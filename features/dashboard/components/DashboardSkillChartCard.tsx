@@ -17,6 +17,15 @@ import {
   SkillType,
   getLocalDateString,
 } from "@/stores/skillChartStore";
+import { computeChartTooltipLayout } from "@/features/analytics/utils/chartGeometry";
+
+const SKILL_DARK_COLORS: Record<SkillType, string> = {
+  dictation: "#38bdf8",
+  shadowing: "#22d3ee",
+  speaking: "#a78bfa",
+  vocab: "#34d399",
+  writing: "#fbbf24",
+};
 
 const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
   <svg
@@ -235,13 +244,21 @@ export function DashboardSkillChartCard({
   const todayIdx = detectedTodayIdx >= 0 ? detectedTodayIdx : 4;
   const subAction = SKILL_SUB_ACTIONS[activeSkillTab] || SKILL_SUB_ACTIONS.vocab;
   const SubActionIcon = subAction.Icon;
+  const darkSkillColor =
+    SKILL_DARK_COLORS[activeSkillTab as SkillType] ?? currentSkillConfig.color;
 
   return (
     <div
       suppressHydrationWarning
+      style={
+        {
+          "--skill-accent": currentSkillConfig.color,
+          "--skill-accent-dark": darkSkillColor,
+        } as React.CSSProperties
+      }
       className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-4"
     >
-      {/* Upper Header: Title & Badges */}
+      {/* Upper Header: Title & Borderless Inline Stats */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-400 border border-blue-200/60 dark:border-blue-800/40 flex items-center justify-center shadow-2xs shrink-0">
@@ -263,32 +280,32 @@ export function DashboardSkillChartCard({
           </div>
         </div>
 
-        {/* Dynamic Metric Badges with AnimatePresence */}
+        {/* Dynamic Inline Metric Readout with AnimatePresence */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeSkillTab}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.18 }}
-            className="flex items-center gap-1.5 shrink-0"
+            initial={{ opacity: 0, y: 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -2 }}
+            transition={{ duration: 0.16 }}
+            className="flex items-center gap-2 text-[11px] sm:text-xs font-mono shrink-0"
           >
             <span
               suppressHydrationWarning
-              className="hidden sm:inline-block px-2.5 py-1 rounded-md text-[11px] font-bold font-mono border shadow-2xs"
-              style={{
-                backgroundColor: `${currentSkillConfig.color}15`,
-                color: currentSkillConfig.color,
-                borderColor: `${currentSkillConfig.color}35`,
-              }}
+              className="hidden sm:inline-flex items-center gap-1.5 font-bold text-[var(--skill-accent)] dark:text-[var(--skill-accent-dark)]"
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-current" />
               {currentSkillConfig.label}: {totalSkillMinutes}m
             </span>
+            <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
             <span
               suppressHydrationWarning
-              className="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[11px] font-bold border border-slate-200/80 dark:border-slate-700/60 shadow-2xs"
+              className="font-semibold text-slate-500 dark:text-slate-400 tabular-nums"
             >
-              Đỉnh: {bestDayMinutes}m
+              Đỉnh:{" "}
+              <span className="font-extrabold text-slate-900 dark:text-white">
+                {bestDayMinutes}m
+              </span>
             </span>
           </motion.div>
         </AnimatePresence>
@@ -337,7 +354,7 @@ export function DashboardSkillChartCard({
 
       {/* Interactive SVG Chart Waveform Canvas / 1:1 Shimmer Skeleton */}
       {isLoadingChart ? (
-        <div className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl border border-slate-200/70 dark:border-slate-800/80 overflow-hidden shadow-2xs before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
+        <div className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
           <div className="w-full relative">
             <svg
               viewBox="0 0 700 210"
@@ -349,9 +366,9 @@ export function DashboardSkillChartCard({
                 return (
                   <g key={sIdx}>
                     <line
-                      x1="52"
+                      x1="64"
                       y1={y}
-                      x2="690"
+                      x2="684"
                       y2={y}
                       stroke="currentColor"
                       className={
@@ -362,7 +379,7 @@ export function DashboardSkillChartCard({
                       strokeDasharray={isBaseline ? undefined : "3 3"}
                     />
                     <text
-                      x="42"
+                      x="52"
                       y={y}
                       textAnchor="end"
                       dominantBaseline="central"
@@ -378,8 +395,8 @@ export function DashboardSkillChartCard({
 
           {/* 7 Interactive Day Column Buttons Skeleton */}
           <div
-            style={{ paddingLeft: "7.43%", paddingRight: "1.43%" }}
-            className="grid grid-cols-7 text-center pt-0 pb-1.5 gap-0 border-t border-slate-100 dark:border-slate-800"
+            style={{ paddingLeft: "9.14%", paddingRight: "2.29%" }}
+            className="grid grid-cols-7 text-center pt-0 pb-1.5 gap-0"
           >
             {[1, 2, 3, 4, 5, 6, 7].map((day) => (
               <div key={day} className="py-1.5 px-0.5">
@@ -389,7 +406,7 @@ export function DashboardSkillChartCard({
           </div>
         </div>
       ) : (
-        <div className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl border border-slate-200/70 dark:border-slate-800/80 overflow-hidden">
+        <div className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden">
           <div className="w-full relative">
             <svg
               viewBox="0 0 700 210"
@@ -407,16 +424,19 @@ export function DashboardSkillChartCard({
                     offset="0%"
                     stopColor={currentSkillConfig.color}
                     stopOpacity="0.25"
+                    className="dark:[stop-color:var(--skill-accent-dark)]"
                   />
                   <stop
                     offset="60%"
                     stopColor={currentSkillConfig.color}
                     stopOpacity="0.08"
+                    className="dark:[stop-color:var(--skill-accent-dark)]"
                   />
                   <stop
                     offset="100%"
                     stopColor={currentSkillConfig.color}
                     stopOpacity="0.00"
+                    className="dark:[stop-color:var(--skill-accent-dark)]"
                   />
                 </linearGradient>
               </defs>
@@ -431,9 +451,9 @@ export function DashboardSkillChartCard({
               ].map((step, sIdx) => (
                 <g key={sIdx}>
                   <line
-                    x1="52"
+                    x1="64"
                     y1={step.y}
-                    x2="690"
+                    x2="684"
                     y2={step.y}
                     stroke="currentColor"
                     className={
@@ -444,7 +464,7 @@ export function DashboardSkillChartCard({
                     strokeDasharray={step.isBaseline ? undefined : "3 3"}
                   />
                   <text
-                    x="42"
+                    x="52"
                     y={step.y}
                     textAnchor="end"
                     dominantBaseline="central"
@@ -456,9 +476,12 @@ export function DashboardSkillChartCard({
               ))}
 
               {(() => {
-                const colWidth = 638 / 7;
+                const padLeft = 64;
+                const padRight = 16;
+                const chartEndX = 700 - padRight;
+                const colWidth = (chartEndX - padLeft) / 7;
                 const animatedPoints = skillWeeklyChartData.map((d, i) => {
-                  const x = 52 + (i + 0.5) * colWidth;
+                  const x = padLeft + (i + 0.5) * colWidth;
                   const y =
                     animatedYPoints[i] ??
                     200 - (Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes) * 176);
@@ -466,12 +489,12 @@ export function DashboardSkillChartCard({
                 });
 
                 const fullCurvePoints = [
-                  { x: 52, y: animatedPoints[0].y },
+                  { x: padLeft, y: animatedPoints[0].y },
                   ...animatedPoints,
-                  { x: 690, y: animatedPoints[6].y },
+                  { x: chartEndX, y: animatedPoints[6].y },
                 ];
 
-                let pathD = `M 52,${animatedPoints[0].y}`;
+                let pathD = `M ${padLeft},${animatedPoints[0].y}`;
                 for (let i = 0; i < fullCurvePoints.length - 1; i++) {
                   const p0 = fullCurvePoints[i];
                   const p1 = fullCurvePoints[i + 1];
@@ -482,10 +505,24 @@ export function DashboardSkillChartCard({
                   pathD += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p1.x},${p1.y}`;
                 }
 
-                const areaD = `${pathD} L 690,200 L 52,200 Z`;
+                const areaD = `${pathD} L ${chartEndX},200 L ${padLeft},200 Z`;
                 const activeIndex =
                   selectedDayIndex !== null ? selectedDayIndex : todayIdx;
                 const selPoint = animatedPoints[activeIndex];
+                const tooltipLayout = selPoint
+                  ? computeChartTooltipLayout({
+                      x: selPoint.x,
+                      y: selPoint.y,
+                      label: `${selPoint.minutes} phút`,
+                      padLeft,
+                      padRight,
+                      svgW: 700,
+                      padTop: 24,
+                      charWidth: 9.6,
+                      badgeHeight: 26,
+                      gap: 12,
+                    })
+                  : null;
 
                 return (
                   <g>
@@ -504,11 +541,11 @@ export function DashboardSkillChartCard({
                       strokeWidth="1.8"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="transition-colors duration-300"
+                      className="stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)] transition-colors duration-300"
                     />
 
-                    {/* Active Vertical Guide Line & Node Indicator */}
-                    {selPoint && (
+                    {/* Active Vertical Guide Line & Floating Value Label */}
+                    {selPoint && tooltipLayout && (
                       <g className="pointer-events-none">
                         <line
                           x1={selPoint.x}
@@ -519,22 +556,35 @@ export function DashboardSkillChartCard({
                           strokeWidth="1.2"
                           strokeDasharray="3 3"
                           strokeOpacity="0.45"
+                          className="stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)]"
                         />
                         <circle
                           cx={selPoint.x}
                           cy={selPoint.y}
                           r="4.5"
-                          fill="#ffffff"
-                          stroke={currentSkillConfig.color}
                           strokeWidth="2.5"
+                          className="fill-white dark:fill-slate-900 stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)]"
                         />
                         <text
-                          suppressHydrationWarning
-                          x={selPoint.x}
-                          y={Math.max(18, selPoint.y - 12)}
+                          aria-hidden="true"
+                          x={tooltipLayout.centerX}
+                          y={tooltipLayout.textY}
                           textAnchor="middle"
-                          fill={currentSkillConfig.color}
-                          className="font-mono text-[21px] sm:text-[16px] font-black tracking-tight select-none"
+                          dominantBaseline="central"
+                          strokeWidth="6.5"
+                          strokeLinejoin="round"
+                          strokeLinecap="round"
+                          className="font-mono text-[17px] sm:text-[16px] font-black tracking-tight select-none fill-none stroke-[#fafbfd] dark:stroke-[#060b1d]"
+                        >
+                          {selPoint.minutes} phút
+                        </text>
+                        <text
+                          suppressHydrationWarning
+                          x={tooltipLayout.centerX}
+                          y={tooltipLayout.textY}
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] font-mono text-[17px] sm:text-[16px] font-black tracking-tight select-none drop-shadow-[0_2px_4px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
                         >
                           {selPoint.minutes} phút
                         </text>
@@ -545,7 +595,7 @@ export function DashboardSkillChartCard({
                     {animatedPoints.map((p, idx) => (
                       <rect
                         key={`col-hitbox-${idx}`}
-                        x={52 + idx * colWidth}
+                        x={padLeft + idx * colWidth}
                         y="0"
                         width={colWidth}
                         height="210"
@@ -564,8 +614,8 @@ export function DashboardSkillChartCard({
 
           {/* 7 Interactive Day Column Buttons */}
           <div
-            style={{ paddingLeft: "7.43%", paddingRight: "1.43%" }}
-            className="grid grid-cols-7 text-center pt-0 pb-1.5 gap-0 border-t border-slate-100 dark:border-slate-800"
+            style={{ paddingLeft: "9.14%", paddingRight: "2.29%" }}
+            className="grid grid-cols-7 text-center pt-0 pb-1.5 gap-0"
           >
             {skillWeeklyChartData.map((d, i) => {
               const isSelected =

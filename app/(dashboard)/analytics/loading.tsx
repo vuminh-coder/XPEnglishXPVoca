@@ -2,7 +2,6 @@
 import React, { useMemo } from "react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
-import { BarChart3 } from "lucide-react";
 import {
   HeatmapMatrixCard,
   SkillAnalyticsCard,
@@ -22,18 +21,13 @@ export default function AnalyticsLoading() {
       <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-4 sm:py-6 space-y-4 sm:space-y-5 pb-24 sm:pb-12">
         {/* 2. WORKSPACE HEADER SKELETON (1:1 with AnalyticsWorkspaceHeader) */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <BarChart3 className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xl font-black text-slate-900 dark:text-white font-display leading-tight">
-                Thống Kê Học Tập
-              </h1>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                Theo dõi tiến độ, thời lượng luyện tập và thứ hạng của bạn
-              </p>
-            </div>
+          <div className="min-w-0">
+            <h1 className="text-xl font-black text-slate-900 dark:text-white font-display leading-tight">
+              Thống Kê Học Tập
+            </h1>
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+              Theo dõi tiến độ, thời lượng luyện tập và thứ hạng của bạn
+            </p>
           </div>
 
           <div className="flex items-center gap-3">
@@ -49,25 +43,27 @@ export default function AnalyticsLoading() {
         </div>
 
         {/* 3. HERO TOP 5 METRICS SKELETON (1:1 with AnalyticsMetricsBar) */}
-        <div className="grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-3">
+        <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-slate-200/80 dark:xl:divide-slate-800">
           {[
-            { label: "Chuỗi dài nhất", bg: "bg-amber-50 dark:bg-amber-950/40", w: "w-14" },
-            { label: "Vốn từ đã tích lũy", bg: "bg-emerald-50 dark:bg-emerald-950/40", w: "w-16" },
-            { label: "Thời gian học", bg: "bg-blue-50 dark:bg-blue-950/40", w: "w-12" },
-            { label: "Tổng điểm tích lũy", bg: "bg-purple-50 dark:bg-purple-950/40", w: "w-20" },
-            { label: "Hạng của bạn", bg: "bg-amber-50 dark:bg-amber-950/40", w: "w-16" },
+            { label: "Chuỗi dài nhất", bg: "bg-amber-500 dark:bg-amber-600/90", w: "w-14" },
+            { label: "Vốn từ đã tích lũy", bg: "bg-emerald-500 dark:bg-emerald-600/90", w: "w-16" },
+            { label: "Thời gian học", bg: "bg-[#0059bb] dark:bg-blue-600/90", w: "w-12" },
+            { label: "Tổng điểm tích lũy", bg: "bg-purple-600 dark:bg-purple-600/85", w: "w-20" },
+            { label: "Hạng của bạn", bg: "bg-amber-500 dark:bg-amber-600/90", w: "w-16" },
           ].map((card, idx) => (
             <div
               key={card.label}
-              className={`p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex items-center gap-3 ${
+              className={`py-0.5 flex items-center gap-3 ${
                 idx === 4
-                  ? "col-span-2 sm:col-span-3 xl:col-span-1"
+                  ? "col-span-2 sm:col-span-3 xl:col-span-1 xl:pl-5"
                   : idx === 3
-                  ? "sm:col-span-3 xl:col-span-1"
-                  : "sm:col-span-2 xl:col-span-1"
+                  ? "sm:col-span-3 xl:col-span-1 xl:px-5"
+                  : idx === 0
+                  ? "sm:col-span-2 xl:col-span-1 xl:pr-5"
+                  : "sm:col-span-2 xl:col-span-1 xl:px-5"
               }`}
             >
-              <div className={`w-10 h-10 rounded-xl ${card.bg} shrink-0 shadow-2xs flex items-center justify-center`} />
+              <div className={`w-10 h-10 rounded-xl ${card.bg} shrink-0 shadow-sm flex items-center justify-center`} />
               <div className="min-w-0 flex-1 space-y-1">
                 <ShimmerBox className={`h-6 ${card.w} rounded-lg`} />
                 <div className="text-xs text-slate-500 dark:text-slate-400 font-bold leading-tight truncate">

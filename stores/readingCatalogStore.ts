@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import {
   READING_PASSAGES_DATA,
+  findReadingPassageById,
   ReadingPassage,
 } from "@/features/reading/data/readingMockData";
 
@@ -152,14 +153,8 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
       return cachedEntry!.data;
     }
 
-    // Resolve from in-memory READING_PASSAGES_DATA (0ms Instant Probe)
-    const found = READING_PASSAGES_DATA.find(
-      (p) =>
-        p.id.toLowerCase() === cleanId ||
-        p.id.toLowerCase() === canonical ||
-        (cleanId.startsWith("r") && p.id.toLowerCase() === cleanId) ||
-        (/^\d+$/.test(cleanId) && p.id.toLowerCase() === `r${cleanId}`)
-    );
+    // Resolve from in-memory catalog (including Roadmap A1/A2 passages)
+    const found = findReadingPassageById(cleanId) ?? findReadingPassageById(canonical);
 
     if (found) {
       set((state) => ({

@@ -87,7 +87,7 @@ export interface ZiczacUnitGroup {
   unitTitle: string;
   unitSubtitle: string;
   steps: ZiczacPathStep[];
-  colorTheme?: "blue" | "emerald" | "purple" | "amber" | "rose";
+  colorTheme?: "blue" | "emerald" | "purple" | "amber" | "teal" | "rose";
   guidebookObjectives?: string[];
   guidebookGrammarTip?: string;
   guidebookKeyPhrases?: ZiczacGuidebookPhrase[];

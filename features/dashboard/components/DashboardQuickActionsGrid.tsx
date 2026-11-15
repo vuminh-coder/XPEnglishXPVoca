@@ -76,19 +76,14 @@ export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickAc
 
   return (
     <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex flex-col justify-between gap-3.5 h-full">
-      {/* 1. Header with Section Badge and Link */}
+      {/* 1. Clean Text Header without Pill Tag */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 font-mono font-bold text-[10px] sm:text-[11px] border border-blue-200/70 dark:border-blue-800/50 shrink-0">
-            PHÍM TẮT
+        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
+          <span className="sm:hidden">Không Gian Luyện Tập</span>
+          <span className="hidden sm:inline">
+            {isInline ? "Truy Cập Nhanh Phòng Học" : "Truy Cập Nhanh Không Gian Học Tập"}
           </span>
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
-            <span className="sm:hidden">Không Gian Luyện Tập</span>
-            <span className="hidden sm:inline">
-              {isInline ? "Truy Cập Nhanh Phòng Học" : "Truy Cập Nhanh Không Gian Học Tập"}
-            </span>
-          </h3>
-        </div>
+        </h3>
         <Link
           href="/study"
           className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0"
@@ -101,9 +96,9 @@ export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickAc
         </Link>
       </div>
 
-      {/* 2. Bento Grid of 4 Quick Action Cards (Concentric rounded-xl inside rounded-2xl per Rule 10) */}
+      {/* 2. Flat Minimal Quick Action Tiles (no heavy inner borders) */}
       <div
-        className={`grid grid-cols-2 gap-2.5 sm:gap-3 flex-1 ${
+        className={`grid grid-cols-2 gap-1.5 sm:gap-2 flex-1 ${
           isInline ? "" : "lg:grid-cols-4"
         }`}
       >
@@ -113,14 +108,14 @@ export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickAc
           return (
             <motion.div
               key={action.title}
-              whileHover={{ y: -2 }}
+              whileHover={{ y: -1 }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 350, damping: 20 }}
               className="h-full"
             >
               <Link
                 href={action.href}
-                className="group flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 hover:border-[#0059bb] dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-slate-900 transition-all duration-200 shadow-2xs hover:shadow-xs relative overflow-hidden h-full"
+                className="group flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl hover:bg-slate-50/95 dark:hover:bg-slate-800/50 transition-colors duration-150 relative h-full"
               >
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                   <div

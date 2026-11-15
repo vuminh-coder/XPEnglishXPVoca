@@ -40,6 +40,7 @@ import { passage_r37 } from "./passage_r37";
 import { passage_r38 } from "./passage_r38";
 import { passage_r39 } from "./passage_r39";
 import { passage_r40 } from "./passage_r40";
+import { ROADMAP_PASSAGES_DATA } from "./roadmapPassages";
 
 export {
   passage_r1,
@@ -126,3 +127,23 @@ export const READING_PASSAGES_DATA = [
   passage_r39,
   passage_r40,
 ];
+
+export { ROADMAP_PASSAGES_DATA };
+
+export const ALL_READING_PASSAGES_DATA = [
+  ...READING_PASSAGES_DATA,
+  ...ROADMAP_PASSAGES_DATA,
+];
+
+export function findReadingPassageById(rawId: string) {
+  const cleanId = (rawId || "").trim();
+  if (!cleanId) return null;
+  const direct = ALL_READING_PASSAGES_DATA.find(
+    (p) => p.id === cleanId || p.id.toLowerCase() === cleanId.toLowerCase()
+  );
+  if (direct) return direct;
+  if (/^\d+$/.test(cleanId)) {
+    return ALL_READING_PASSAGES_DATA.find((p) => p.id === `r${cleanId}`) ?? null;
+  }
+  return null;
+}

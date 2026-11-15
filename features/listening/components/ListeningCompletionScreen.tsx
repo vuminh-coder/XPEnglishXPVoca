@@ -30,6 +30,8 @@ export interface ListeningCompletionScreenProps {
   onSelectLesson: (lessonId: string) => void;
   onBackToListing: () => void;
   onOpenQuiz?: () => void;
+  roadmapReturnUrl?: string;
+  roadmapUnitNumber?: number;
   formatElapsedTime: (sec: number) => string;
   formatLevelBadge: (lvl?: string) => string;
 }
@@ -45,6 +47,8 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
   onSelectLesson,
   onBackToListing,
   onOpenQuiz,
+  roadmapReturnUrl,
+  roadmapUnitNumber,
   formatElapsedTime,
   formatLevelBadge,
 }) => {
@@ -204,11 +208,27 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
             <button
               type="button"
               onClick={() => onNextLesson(nextLesson.id)}
-              className="px-6 py-2.5 rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95 ${
+                roadmapReturnUrl
+                  ? "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 shadow-2xs"
+                  : "bg-[#0059bb] hover:bg-blue-700 text-white shadow-md hover:shadow-lg"
+              }`}
             >
               <span>Bài học tiếp theo</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
+          )}
+
+          {roadmapReturnUrl && (
+            <Link href={roadmapReturnUrl}>
+              <button
+                type="button"
+                className="px-6 py-2.5 rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              >
+                <span>{roadmapUnitNumber ? `Tiếp tục Lộ trình (Unit ${roadmapUnitNumber})` : "Tiếp tục Lộ trình"}</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              </button>
+            </Link>
           )}
         </div>
       </div>

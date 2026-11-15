@@ -48,21 +48,24 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
   return (
     <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-xs border border-blue-200/60 dark:border-blue-800/40 whitespace-nowrap">
-            6 THÁNG
-          </span>
-          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
+        <div className="min-w-0">
+          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display leading-snug">
             Ma trận hoạt động học tập
           </h3>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+            Tổng hợp 6 tháng gần nhất
+          </p>
         </div>
 
         {isLoading ? (
-          <ShimmerBox className="h-7 w-36 rounded-lg" />
+          <ShimmerBox className="h-5 w-32 rounded-md" />
         ) : (
-          <span className="px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums border bg-blue-50/80 dark:bg-blue-950/50 border-blue-200/80 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-400 whitespace-nowrap shadow-2xs">
-            Tổng: {totalActivities} hoạt động
-          </span>
+          <div className="text-xs tabular-nums whitespace-nowrap flex items-center gap-1">
+            <span className="text-slate-500 dark:text-slate-400 font-semibold">Tổng:</span>
+            <span className="font-extrabold text-[#0059bb] dark:text-sky-400">
+              {totalActivities} hoạt động
+            </span>
+          </div>
         )}
       </div>
 
@@ -185,7 +188,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
                   ? `${hoveredHeatmapTile.dateStr}: ${hoveredHeatmapTile.count} hoạt động hoàn thành`
                   : `${totalActivities} hoạt động đã hoàn thành trong 6 tháng qua`}
               </span>
-              <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
+              <span className="hidden xs:inline sm:hidden text-slate-300 dark:text-slate-700">|</span>
               <span className="text-[11px] text-slate-400 hidden xs:inline sm:hidden font-sans">
                 Vuốt ngang để xem đủ 6 tháng ➔
               </span>

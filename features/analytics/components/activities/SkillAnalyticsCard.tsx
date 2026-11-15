@@ -40,13 +40,13 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
     <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-4">
       {/* TIÊU ĐỀ & BỘ CHỌN KỸ NĂNG */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span className="px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold text-xs border border-blue-200/60 dark:border-blue-800/40 whitespace-nowrap">
-            30 NGÀY
-          </span>
+        <div className="min-w-0">
           <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display leading-snug">
             Phân tích thời lượng & XP theo kỹ năng
           </h3>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+            Theo dõi chi tiết 30 ngày gần nhất
+          </p>
         </div>
 
         <div
@@ -90,13 +90,13 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
         {isLoading ? (
           <>
             <WaveformChartSkeleton
-              title={`Thời lượng luyện tập (${modeFilter})`}
+              title="Thời lượng luyện tập"
               themeColor={currentTheme.color}
               unit="phút"
               dates={dates}
             />
             <WaveformChartSkeleton
-              title={`Điểm XP tích lũy (${modeFilter})`}
+              title="Điểm XP tích lũy"
               themeColor="#10b981"
               unit="XP"
               dates={dates}
@@ -105,10 +105,11 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
         ) : (
           <>
             <HighDpiWaveformChart
-              title={`Thời lượng luyện tập (${modeFilter})`}
+              title="Thời lượng luyện tập"
               values={activeSkillData.minutes}
               chartType="MINUTES"
               themeColor={currentTheme.color}
+              darkThemeColor={currentTheme.darkColor}
               gradientId={currentTheme.gradientId}
               unit="phút"
               dates={dates}
@@ -117,10 +118,11 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
             />
 
             <HighDpiWaveformChart
-              title={`Điểm XP tích lũy (${modeFilter})`}
+              title="Điểm XP tích lũy"
               values={activeSkillData.xp}
               chartType="XP"
               themeColor="#10b981"
+              darkThemeColor="#34d399"
               gradientId="xpAnalyticsGradientBig"
               unit="XP"
               dates={dates}

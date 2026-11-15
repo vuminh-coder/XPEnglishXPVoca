@@ -6,6 +6,7 @@ import { WordLinkGame } from "@/features/games";
 import {
   resolveActiveRoadmapContext,
   getPureThemeVocabularyPool,
+  buildRoadmapReturnUrl,
 } from "@/features/roadmap";
 import {
   partitionVocabularyPool,
@@ -75,7 +76,7 @@ export default function WordLinkClient() {
               ? () => handleSelectPart(partitionResult.nextPartNumber!)
               : undefined
           }
-          onBack={() => router.push("/roadmap")}
+          onBack={() => router.push(buildRoadmapReturnUrl(resolvedContext.unitNumber))}
           backLabel="Tiếp tục Lộ trình"
         />
       </div>

@@ -220,7 +220,7 @@ describe("syncRoadmapSessionProgress utility", () => {
   it("8. Synchronizes LISTENING (Stage 4), STORY (Stage 5 odd unit), and SPEAKING (Stage 5 even unit) by unit or lessonId", () => {
     // Stage 4 LISTENING via lessonId
     const resListening = syncRoadmapSessionProgress({
-      lessonId: "listen_a1_001",
+      lessonId: "listen_rm_u1_greetings",
       skillType: "LISTENING",
       completedPart: 1,
       totalParts: 1,
@@ -230,7 +230,7 @@ describe("syncRoadmapSessionProgress utility", () => {
 
     // Stage 5 STORY (Unit 1) via lessonId
     const resStory = syncRoadmapSessionProgress({
-      lessonId: "r2",
+      lessonId: "r41",
       skillType: "STORY",
       completedPart: 1,
       totalParts: 1,
@@ -240,7 +240,7 @@ describe("syncRoadmapSessionProgress utility", () => {
 
     // Stage 5 SPEAKING (Unit 2) via lessonId
     const resSpeaking = syncRoadmapSessionProgress({
-      lessonId: "shadow_ext_002",
+      lessonId: "shadow_rm_u2_intro",
       skillType: "SPEAKING",
       completedPart: 1,
       totalParts: 1,
@@ -271,7 +271,7 @@ describe("All 24 Units Vocabulary Practice Stages in Roadmap", () => {
       const listeningStep = CURATED_ROADMAP_STEPS.find((s) => s.unitNumber === u && s.skillType === "LISTENING");
       expect(listeningStep).toBeDefined();
       expect(listeningStep?.totalSessions).toBe(1);
-      expect(listeningStep?.practicePath).toMatch(/^\/study\/dictation\?id=[a-z0-9_]+&theme=/);
+      expect(listeningStep?.practicePath).toMatch(/^\/study\/dictation\?id=[a-z0-9_-]+&theme=/);
 
       // Check Stage 5 (STORY or SPEAKING)
       const stage5Step = CURATED_ROADMAP_STEPS.find(

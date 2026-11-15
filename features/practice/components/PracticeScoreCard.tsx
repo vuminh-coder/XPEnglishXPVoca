@@ -20,6 +20,9 @@ interface PracticeScoreCardProps {
   nextPartNumber?: number;
   onNextPart?: () => void;
   isCheckpoint?: boolean;
+  isCheckpointPassed?: boolean;
+  roadmapReturnUrl?: string;
+  unitNumber?: number;
 }
 
 export function PracticeScoreCard({
@@ -35,10 +38,14 @@ export function PracticeScoreCard({
   nextPartNumber,
   onNextPart,
   isCheckpoint,
+  isCheckpointPassed = true,
+  roadmapReturnUrl = "/roadmap",
+  unitNumber,
 }: PracticeScoreCardProps) {
   const safeCorrect = Math.max(0, Math.min(totalWords, correctCount));
   const accuracyPercent =
     totalWords > 0 ? Math.round((safeCorrect / totalWords) * 100) : 0;
+  const checkpointFailed = Boolean(isCheckpoint && !isCheckpointPassed);
 
   const character = XP_CHARACTERS[1] || XP_CHARACTERS[0]; // Cô Linh
 
@@ -62,10 +69,18 @@ export function PracticeScoreCard({
         </div>
 
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-black uppercase tracking-wider shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-black uppercase tracking-wider shadow-2xs ${
+              checkpointFailed
+                ? "bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300"
+                : "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+            }`}
+          >
+            {checkpointFailed ? <Target className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
             <span>
-              {isCheckpoint
+              {checkpointFailed
+                ? "Chưa Đạt Chuẩn Mở Khóa (Cần >= 70%)"
+                : isCheckpoint
                 ? "Vượt Qua Cột Mốc Xuất Sắc"
                 : totalParts && totalParts > 1
                 ? `Hoàn Thành Phần ${currentPart}/${totalParts}`
@@ -73,10 +88,16 @@ export function PracticeScoreCard({
             </span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight">
-            {isCheckpoint ? "Đạt Chuẩn Cột Mốc Unit!" : "Tổng Kết Buổi Luyện Tập!"}
+            {checkpointFailed
+              ? `Cố Lên! Cần Thêm Điểm${unitNumber ? ` Cho Unit ${unitNumber}` : ""}`
+              : isCheckpoint
+              ? "Đạt Chuẩn Cột Mốc Unit!"
+              : "Tổng Kết Buổi Luyện Tập!"}
           </h2>
           <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
-            {isCheckpoint
+            {checkpointFailed
+              ? `Bạn trả lời đúng ${safeCorrect}/${totalWords} câu (${accuracyPercent}%). Hãy đạt từ 70% trở lên để mở khóa Unit tiếp theo!`
+              : isCheckpoint
               ? `Bạn đã hoàn thành bài thi tổng hợp ${totalWords} câu hỏi với kết quả ấn tượng!`
               : `Bạn đã ôn tập trọn vẹn ${totalWords} từ vựng với kết quả ấn tượng!`}
           </p>
@@ -119,34 +140,55 @@ export function PracticeScoreCard({
         </div>
       </div>
 
-      {/* 3. Action Buttons Row (3D Duolingo CTA) */}
+      {/* 3. Action Buttons Row (3D Duolingo CTA - AGENTS.md Rule 18 Single Primary CTA) */}
       <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3 max-w-xl mx-auto w-full pt-2">
-        <button
-          type="button"
-          onClick={onRestartSession}
-          className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-2xs transition-all"
-        >
-          <RotateCcw className="w-4 h-4 stroke-[2.4]" />
-          <span>{totalParts && totalParts > 1 ? "Luyện lại phần này" : "Luyện lại bài này"}</span>
-        </button>
-
-        {hasNextPart && onNextPart ? (
-          <button
-            type="button"
-            onClick={onNextPart}
-            className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-[#003d82] bg-[#0059bb] hover:bg-blue-600 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-sm transition-all"
-          >
-            <span>Sang Phần {nextPartNumber}</span>
-            <ArrowRight className="w-4 h-4 stroke-[2.8]" />
-          </button>
+        {checkpointFailed ? (
+          <>
+            <Link
+              href={roadmapReturnUrl}
+              className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-2xs transition-all"
+            >
+              <span>Quay về Lộ trình</span>
+            </Link>
+            <button
+              type="button"
+              onClick={onRestartSession}
+              className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-rose-700 bg-rose-500 hover:bg-rose-600 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-sm transition-all"
+            >
+              <RotateCcw className="w-4 h-4 stroke-[2.6]" />
+              <span>Thi lại Cột mốc</span>
+            </button>
+          </>
         ) : (
-          <Link
-            href="/roadmap"
-            className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-[#003d82] bg-[#0059bb] hover:bg-blue-600 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-sm transition-all"
-          >
-            <span>Tiếp tục Lộ trình</span>
-            <ArrowRight className="w-4 h-4 stroke-[2.8]" />
-          </Link>
+          <>
+            <button
+              type="button"
+              onClick={onRestartSession}
+              className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-2xs transition-all"
+            >
+              <RotateCcw className="w-4 h-4 stroke-[2.4]" />
+              <span>{totalParts && totalParts > 1 ? "Luyện lại phần này" : "Luyện lại bài này"}</span>
+            </button>
+
+            {hasNextPart && onNextPart ? (
+              <button
+                type="button"
+                onClick={onNextPart}
+                className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-[#003d82] bg-[#0059bb] hover:bg-blue-600 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-sm transition-all"
+              >
+                <span>Sang Phần {nextPartNumber}</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.8]" />
+              </button>
+            ) : (
+              <Link
+                href={roadmapReturnUrl}
+                className="w-full sm:flex-1 h-12 rounded-2xl border-2 border-b-[4px] border-[#003d82] bg-[#0059bb] hover:bg-blue-600 text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-sm transition-all"
+              >
+                <span>Tiếp tục Lộ trình</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.8]" />
+              </Link>
+            )}
+          </>
         )}
       </div>
     </motion.div>

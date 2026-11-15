@@ -26,9 +26,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: longestStreak,
       suffix: "ngày",
       Icon: Flame,
-      tile: "bg-amber-50 dark:bg-amber-950/40 text-amber-500",
-      iconClass: "w-5 h-5 fill-amber-400 text-amber-500",
-      hover: "hover:border-amber-300 dark:hover:border-amber-700/50",
+      tile: "bg-amber-500 dark:bg-amber-600/90 text-white",
       skeleton: "w-14",
     },
     {
@@ -36,9 +34,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: savedWords,
       suffix: "từ",
       Icon: BookmarkCheck,
-      tile: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400",
-      iconClass: "w-5 h-5",
-      hover: "hover:border-emerald-300 dark:hover:border-emerald-700/50",
+      tile: "bg-emerald-500 dark:bg-emerald-600/90 text-white",
       skeleton: "w-16",
     },
     {
@@ -46,9 +42,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: minutesStudied,
       suffix: "",
       Icon: Clock,
-      tile: "bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400",
-      iconClass: "w-5 h-5",
-      hover: "hover:border-blue-300 dark:hover:border-blue-700/50",
+      tile: "bg-[#0059bb] dark:bg-blue-600/90 text-white",
       skeleton: "w-12",
     },
     {
@@ -56,9 +50,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: totalXp,
       suffix: "",
       Icon: Target,
-      tile: "bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400",
-      iconClass: "w-5 h-5",
-      hover: "hover:border-purple-300 dark:hover:border-purple-700/50",
+      tile: "bg-purple-600 dark:bg-purple-600/85 text-white",
       skeleton: "w-20",
     },
     {
@@ -66,32 +58,30 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: weeklyRank,
       suffix: "Tuần",
       Icon: Trophy,
-      tile: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400",
-      iconClass: "w-5 h-5 text-amber-500 fill-amber-400",
-      hover: "hover:border-amber-300 dark:hover:border-amber-700/50",
+      tile: "bg-amber-500 dark:bg-amber-600/90 text-white",
       skeleton: "w-16",
     },
   ];
 
-  // Mobile: 2 cột (thẻ cuối trải 2 cột) · Tablet: 3 + 2 cân đối · Desktop rộng: 5 cột
+  // Mobile: 2 cột (thẻ cuối trải 2 cột) · Tablet: 3 + 2 cân đối · Desktop rộng: 5 cột ngăn dọc
   const spanFor = (idx: number) =>
     idx === 4
-      ? "col-span-2 sm:col-span-3 xl:col-span-1"
+      ? "col-span-2 sm:col-span-3 xl:col-span-1 xl:pl-5"
       : idx === 3
-      ? "sm:col-span-3 xl:col-span-1"
-      : "sm:col-span-2 xl:col-span-1";
+      ? "sm:col-span-3 xl:col-span-1 xl:px-5"
+      : idx === 0
+      ? "sm:col-span-2 xl:col-span-1 xl:pr-5"
+      : "sm:col-span-2 xl:col-span-1 xl:px-5";
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-3">
+    <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-slate-200/80 dark:xl:divide-slate-800">
       {cards.map((card, idx) => (
         <div
           key={card.label}
-          className={`p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex items-center gap-3 transition-colors ${card.hover} ${spanFor(
-            idx
-          )}`}
+          className={`py-0.5 flex items-center gap-3 ${spanFor(idx)}`}
         >
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.tile}`}>
-            <card.Icon className={card.iconClass} />
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${card.tile}`}>
+            <card.Icon className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">
             {isLoading ? (

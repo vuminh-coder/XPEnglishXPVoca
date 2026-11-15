@@ -2,6 +2,7 @@ import { parseListeningMarkdown, ListeningLesson } from "../utils/listeningParse
 import { EXTENDED_SHADOWING_LESSONS } from "@/features/shadowing/data/extendedShadowingData";
 import { ensureExtendedLessons } from "../utils/extendedTranscriptEngine";
 import { CURATED_LEVEL_LESSONS } from "./curatedLevelLessons";
+import { ROADMAP_CURATED_AUDIO_LESSONS } from "./roadmapCuratedAudioLessons";
 
 const LESSON_1_MD = `---
 id: listen_001
@@ -5431,6 +5432,7 @@ const RAW_LESSONS_DATA: ListeningLesson[] = [
   parseListeningMarkdown(LESSON_Q3_100_MD),
   parseListeningMarkdown(LESSON_Q3_101_MD),
   ...EXTENDED_SHADOWING_LESSONS,
+  ...ROADMAP_CURATED_AUDIO_LESSONS,
 ];
 
 export const MOCK_LESSONS_DATA: ListeningLesson[] = ensureExtendedLessons(RAW_LESSONS_DATA);

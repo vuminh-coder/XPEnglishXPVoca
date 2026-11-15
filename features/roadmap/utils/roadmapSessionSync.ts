@@ -30,6 +30,8 @@ export interface SyncStepSessionParams {
     | "CHECKPOINT";
   completedPart: number;
   totalParts?: number;
+  checkpointScore?: number;
+  checkpointPassed?: boolean;
 }
 
 export interface SyncStepSessionResult {
@@ -37,6 +39,66 @@ export interface SyncStepSessionResult {
   completedSessions: number;
   totalSessions: number;
   isCompleted: boolean;
+}
+
+export function isAuthenticatedRoadmapUser(userId?: string | null): userId is string {
+  return Boolean(
+    userId &&
+      userId !== "local_user" &&
+      userId !== "guest_user" &&
+      !userId.startsWith("guest")
+  );
+}
+
+export function persistRoadmapProgressToLocal(
+  userId: string | null | undefined,
+  completedStepIds: string[],
+  stepSessions: Record<string, number>
+): void {
+  if (typeof window === "undefined") return;
+  const scopedCompletedKey = getScopedCompletedStepsKey(userId);
+  const scopedSessionsKey = getScopedStepSessionsKey(userId);
+  try {
+    const rawCompleted = JSON.stringify(completedStepIds);
+    localStorage.setItem(STORAGE_KEY_COMPLETED_STEPS, rawCompleted);
+    if (scopedCompletedKey !== STORAGE_KEY_COMPLETED_STEPS) {
+      localStorage.setItem(scopedCompletedKey, rawCompleted);
+    }
+
+    const rawSessions = JSON.stringify(stepSessions);
+    localStorage.setItem(STORAGE_KEY_STEP_SESSIONS, rawSessions);
+    if (scopedSessionsKey !== STORAGE_KEY_STEP_SESSIONS) {
+      localStorage.setItem(scopedSessionsKey, rawSessions);
+    }
+  } catch {
+    // Storage quota handled gracefully
+  }
+}
+
+export async function persistRoadmapProgressToServer(params: {
+  userId?: string | null;
+  completedStepIds?: string[];
+  stepSessions?: Record<string, number>;
+  checkpointScores?: Record<string, number>;
+  mode?: "merge" | "replace";
+}): Promise<void> {
+  if (typeof window === "undefined" || !isAuthenticatedRoadmapUser(params.userId)) {
+    return;
+  }
+  try {
+    await fetch("/api/roadmap/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        completedStepIds: params.completedStepIds,
+        stepSessions: params.stepSessions,
+        checkpointScores: params.checkpointScores,
+        mode: params.mode || "merge",
+      }),
+    });
+  } catch (err) {
+    console.warn("[RoadmapSync] Background DB sync notice:", err);
+  }
 }
 
 /**
@@ -51,6 +113,8 @@ export function syncRoadmapSessionProgress({
   skillType,
   completedPart,
   totalParts = 2,
+  checkpointScore,
+  checkpointPassed,
 }: SyncStepSessionParams): SyncStepSessionResult {
   if (typeof window === "undefined") {
     return { completedSessions: completedPart, totalSessions: totalParts, isCompleted: false };
@@ -106,7 +170,6 @@ export function syncRoadmapSessionProgress({
   const targetTotal = step.totalSessions || totalParts || 1;
 
   try {
-    // 1. Update step sessions in localStorage (both scoped and base key for compatibility)
     let sessions: Record<string, number> = {};
     const rawSessions =
       localStorage.getItem(scopedSessionsKey) ||
@@ -116,17 +179,7 @@ export function syncRoadmapSessionProgress({
         sessions = JSON.parse(rawSessions) || {};
       } catch {}
     }
-    const currentSessions = sessions[stepId] || 0;
-    const newSessions = Math.min(targetTotal, Math.max(currentSessions, completedPart));
-    sessions[stepId] = newSessions;
-    const serializedSessions = JSON.stringify(sessions);
-    localStorage.setItem(STORAGE_KEY_STEP_SESSIONS, serializedSessions);
-    if (scopedSessionsKey !== STORAGE_KEY_STEP_SESSIONS) {
-      localStorage.setItem(scopedSessionsKey, serializedSessions);
-    }
 
-    // 2. Check if all sessions are completed
-    let isCompleted = false;
     let completedSteps: string[] = [];
     const rawCompleted =
       localStorage.getItem(scopedCompletedKey) ||
@@ -137,17 +190,48 @@ export function syncRoadmapSessionProgress({
       } catch {}
     }
 
+    // Do not advance/mark CHECKPOINT completed when user failed below pass threshold
+    if (skillType === "CHECKPOINT" && checkpointPassed === false) {
+      if (typeof checkpointScore === "number") {
+        void persistRoadmapProgressToServer({
+          userId,
+          checkpointScores: { [stepId]: Math.round(checkpointScore) },
+        });
+      }
+      return {
+        stepId,
+        completedSessions: sessions[stepId] || 0,
+        totalSessions: targetTotal,
+        isCompleted: completedSteps.includes(stepId),
+      };
+    }
+
+    // 1. Update step sessions
+    const currentSessions = sessions[stepId] || 0;
+    const newSessions = Math.min(targetTotal, Math.max(currentSessions, completedPart));
+    sessions[stepId] = newSessions;
+
+    // 2. Check if all sessions are completed
+    let isCompleted = completedSteps.includes(stepId);
     if (newSessions >= targetTotal) {
       isCompleted = true;
       if (!completedSteps.includes(stepId)) {
         completedSteps.push(stepId);
-        const serializedCompleted = JSON.stringify(completedSteps);
-        localStorage.setItem(STORAGE_KEY_COMPLETED_STEPS, serializedCompleted);
-        if (scopedCompletedKey !== STORAGE_KEY_COMPLETED_STEPS) {
-          localStorage.setItem(scopedCompletedKey, serializedCompleted);
-        }
       }
     }
+
+    persistRoadmapProgressToLocal(userId, completedSteps, sessions);
+
+    // Non-blocking background sync to Neon DB when authenticated
+    void persistRoadmapProgressToServer({
+      userId,
+      completedStepIds: completedSteps,
+      stepSessions: { [stepId]: newSessions },
+      checkpointScores:
+        typeof checkpointScore === "number"
+          ? { [stepId]: Math.round(checkpointScore) }
+          : undefined,
+    });
 
     // 3. Dispatch storage event so useRoadmapManager reactive listeners update immediately
     window.dispatchEvent(new Event("storage"));

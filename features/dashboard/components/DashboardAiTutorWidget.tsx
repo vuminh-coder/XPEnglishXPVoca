@@ -89,65 +89,61 @@ export function DashboardAiTutorWidget({
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0 shadow-2xs">
-            <Bot className="w-4 h-4" />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-7 h-7 rounded-lg bg-purple-600 dark:bg-purple-600/90 text-white flex items-center justify-center shrink-0 shadow-xs">
+            <Bot className="w-4 h-4 stroke-[2.2]" />
           </span>
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">
+          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
             Hỏi Đáp Nhanh Cùng AI Tutor
           </h3>
-          <span className="px-1.5 py-0.5 rounded bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300 border border-purple-200/70 dark:border-purple-800/50 font-mono font-bold text-[10px] leading-none">
-            AI
-          </span>
-        </div>
-        <div className="flex items-center pr-1" title="AI Tutor đang trực tuyến">
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-          </span>
         </div>
       </div>
 
       {/* Form Input */}
-      <form onSubmit={handleQuickAskSubmit} className="space-y-2 shrink-0">
-        <label
-          htmlFor="ai-prompt-input"
-          className="text-xs font-bold text-slate-700 dark:text-slate-300 block"
-        >
-          Đặt câu hỏi từ vựng, ngữ pháp hoặc dịch thuật:
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="ai-prompt-input"
-            type="text"
-            className="flex-1 min-w-0 h-10 px-3.5 text-xs sm:text-sm font-medium rounded-xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700/80 text-slate-900 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-purple-600 transition-all placeholder:text-slate-400"
-            placeholder="VD: Phân biệt 'affect' và 'effect'?"
-            value={aiQuestion}
-            onChange={(e) => setAiQuestion(e.target.value)}
-          />
-          <button
-            type="submit"
-            disabled={isAiLoading || !aiQuestion.trim()}
-            className={`h-10 px-3.5 sm:px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 ${
-              aiQuestion.trim()
-                ? "bg-purple-600 hover:bg-purple-700 text-white shadow-xs cursor-pointer"
-                : "bg-purple-50/80 dark:bg-purple-950/40 text-purple-600/70 dark:text-purple-400/70 border border-purple-200/80 dark:border-purple-800/60 cursor-not-allowed"
-            }`}
+      <form onSubmit={handleQuickAskSubmit} className="space-y-2.5 shrink-0">
+        <div>
+          <label
+            htmlFor="ai-prompt-input"
+            className="text-xs font-medium text-slate-500 dark:text-slate-400 block mb-1.5"
           >
-            {isAiLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <>
-                <Send className="w-4 h-4" />
-                <span className="hidden sm:inline">Gửi câu hỏi</span>
-              </>
-            )}
-          </button>
+            Hỏi nhanh từ vựng, ngữ pháp hoặc dịch thuật
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="ai-prompt-input"
+              type="text"
+              className="flex-1 min-w-0 h-10 px-3.5 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white focus:outline-none focus:border-purple-600 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-500/15 transition-all placeholder:text-slate-400"
+              placeholder="VD: Phân biệt 'affect' và 'effect'?"
+              value={aiQuestion}
+              onChange={(e) => setAiQuestion(e.target.value)}
+            />
+            <button
+              type="submit"
+              disabled={isAiLoading || !aiQuestion.trim()}
+              className={`h-10 px-3.5 sm:px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 ${
+                aiQuestion.trim()
+                  ? "bg-purple-600 hover:bg-purple-700 text-white shadow-xs cursor-pointer"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 cursor-not-allowed"
+              }`}
+            >
+              {isAiLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <>
+                  <Send className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Gửi câu hỏi</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Quick Prompt Suggestion Chips */}
+        {/* Quick Prompt Suggestion Pills (borderless light tonal pills) */}
         {!hasActiveResponse && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pt-0.5 max-w-full">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap max-w-full">
+            <span className="text-[11px] font-semibold text-slate-400 dark:text-slate-500 shrink-0 mr-0.5">
+              Gợi ý:
+            </span>
             {[
               "Phân biệt affect & effect",
               "Mẹo nghe nối âm TOEIC",
@@ -157,7 +153,7 @@ export function DashboardAiTutorWidget({
                 key={chip}
                 type="button"
                 onClick={() => setAiQuestion(chip)}
-                className="px-2.5 py-1 rounded-lg bg-slate-100/90 hover:bg-purple-50 dark:bg-slate-800/80 dark:hover:bg-purple-950/60 text-slate-600 hover:text-purple-700 dark:text-slate-300 dark:hover:text-purple-300 border border-slate-200/80 hover:border-purple-200 dark:border-slate-700/70 dark:hover:border-purple-800 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2.5 py-1 rounded-full bg-purple-50/75 hover:bg-purple-100/90 dark:bg-purple-950/35 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {chip}
               </button>

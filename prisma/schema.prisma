@@ -59,6 +59,7 @@ model Profile {
   listeningNotes      ListeningNote[]
   dailySkillPractices DailySkillPractice[]
   lessonRequests      LessonRequest[]
+  roadmapProgress     RoadmapProgress?
 
   @@index([totalXp(sort: Desc)])
   @@index([username])
@@ -750,4 +751,16 @@ model EphemeralState {
   @@index([expiresAt])
   @@map("ephemeral_states")
 }
+
+model RoadmapProgress {
+  userId           String   @id @map("user_id") @db.VarChar(255)
+  completedStepIds Json     @default("[]") @map("completed_step_ids")
+  stepSessions     Json     @default("{}") @map("step_sessions")
+  checkpointScores Json     @default("{}") @map("checkpoint_scores")
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at")
+  user             Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("roadmap_progresses")
+}
+
 

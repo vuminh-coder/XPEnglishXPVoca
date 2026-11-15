@@ -447,7 +447,7 @@ function ShadowingStudioWorkspaceComponent({
                     <div
                       ref={wordTrackContainerRef}
                       style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-                      className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto scroll-smooth hide-scrollbar [&::-webkit-scrollbar]:hidden py-1 px-1 w-full min-w-0"
+                      className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-h-[132px] sm:max-h-none overflow-y-auto scroll-smooth hide-scrollbar [&::-webkit-scrollbar]:hidden py-1 px-1 w-full min-w-0"
                     >
                       {currentSentence.text.split(" ").map((word: string, wIdx: number) => {
                         const clean = word.replace(/[.,/#!$%^&*;:{}=\-_`~()?]/g, "").toLowerCase();

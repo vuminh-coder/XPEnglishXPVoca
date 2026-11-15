@@ -23,18 +23,13 @@ export const AnalyticsWorkspaceHeader: React.FC<AnalyticsWorkspaceHeaderProps> =
   onChangeTab,
 }) => (
   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-    <div className="flex items-center gap-3 min-w-0">
-      <div className="w-10 h-10 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shrink-0 shadow-sm">
-        <BarChart3 className="w-5 h-5" />
-      </div>
-      <div className="min-w-0">
-        <h1 className="text-xl font-black text-slate-900 dark:text-white font-display leading-tight">
-          Thống Kê Học Tập
-        </h1>
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-          Theo dõi tiến độ, thời lượng luyện tập và thứ hạng của bạn
-        </p>
-      </div>
+    <div className="min-w-0">
+      <h1 className="text-xl font-black text-slate-900 dark:text-white font-display leading-tight">
+        Thống Kê Học Tập
+      </h1>
+      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+        Theo dõi tiến độ, thời lượng luyện tập và thứ hạng của bạn
+      </p>
     </div>
 
     <div className="flex items-center gap-3">

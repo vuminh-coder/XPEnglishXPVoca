@@ -190,7 +190,7 @@ export default function FloatingAiChatbot() {
           position: "fixed",
           top: 0,
           left: 0,
-          zIndex: 99999,
+          zIndex: isOpen ? 100 : 45,
           touchAction: "none",
         }}
         drag
@@ -294,7 +294,7 @@ export default function FloatingAiChatbot() {
             }}
             exit={{ opacity: 0, y: 25, scale: 0.85 }}
             transition={{ duration: 0.18 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[99998] flex flex-col items-center gap-1.5 pointer-events-none"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] flex flex-col items-center gap-1.5 pointer-events-none"
           >
             <div
               className={`w-12 h-12 rounded-full flex items-center justify-center shadow-xl transition-all duration-200 ${
@@ -335,7 +335,7 @@ export default function FloatingAiChatbot() {
               bottom: "max(72px, calc(env(safe-area-inset-bottom, 0px) + 72px))",
               right: bubblePosition.side === "right" ? PADDING : "auto",
               left: bubblePosition.side === "left" ? PADDING : "auto",
-              zIndex: 99999,
+              zIndex: 100,
               height: "min(520px, calc(100dvh - 120px))",
             }}
             className="w-[94vw] sm:w-[380px] max-w-[calc(100vw-24px)] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/15 border border-slate-200/90 dark:border-slate-800 flex flex-col overflow-hidden backdrop-blur-xl"

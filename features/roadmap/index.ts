@@ -28,3 +28,6 @@ export * from "./hooks/useRoadmapManager";
 // Utils
 export * from "./utils/roadmapSessionSync";
 export * from "./utils/roadmapVocabBridge";
+export * from "./utils/unitScrollSpy";
+export * from "./utils/roadmapStepLabel";
+export * from "./utils/roadmapNavigation";

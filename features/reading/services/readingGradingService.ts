@@ -1,4 +1,8 @@
-import { READING_PASSAGES_DATA, ReadingPassage } from "../data/readingMockData";
+import {
+  ALL_READING_PASSAGES_DATA,
+  findReadingPassageById,
+  ReadingPassage,
+} from "../data/readingMockData";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 
@@ -42,21 +46,10 @@ export interface ReadingGradingResult {
  */
 export function resolveReadingPassage(passageId: string): ReadingPassage | null {
   if (!passageId) return null;
-  const cleanId = passageId.trim();
-
-  // 1. Direct match
-  const direct = READING_PASSAGES_DATA.find(
-    (p) => p.id === cleanId || p.id.toLowerCase() === cleanId.toLowerCase()
-  );
-  if (direct) return direct;
-
-  // 2. Numeric shorthand fallback (e.g., "5" -> "r5")
-  if (/^\d+$/.test(cleanId)) {
-    const prefixed = READING_PASSAGES_DATA.find((p) => p.id === `r${cleanId}`);
-    if (prefixed) return prefixed;
-  }
-
-  return null;
+  const byHelper = findReadingPassageById(passageId);
+  if (byHelper) return byHelper;
+  const cleanId = passageId.trim().toLowerCase();
+  return ALL_READING_PASSAGES_DATA.find((p) => p.id.toLowerCase() === cleanId) ?? null;
 }
 
 /**

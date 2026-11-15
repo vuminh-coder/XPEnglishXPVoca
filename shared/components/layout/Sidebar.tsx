@@ -74,6 +74,12 @@ const sections = [
         icon: <Home className="w-[21px] h-[21px]" strokeWidth={1.9} />,
         page: "dashboard",
       },
+      {
+        name: "Thống kê",
+        path: "/analytics",
+        icon: <BarChart3 className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        page: "analytics",
+      },
     ],
   },
   {
@@ -169,12 +175,6 @@ const sections = [
         icon: <Compass className="w-[21px] h-[21px]" strokeWidth={1.9} />,
         page: "roadmap",
         badge: "AI",
-      },
-      {
-        name: "Thống kê",
-        path: "/analytics",
-        icon: <BarChart3 className="w-[21px] h-[21px]" strokeWidth={1.9} />,
-        page: "analytics",
       },
       {
         name: "Xếp hạng",

@@ -339,3 +339,48 @@
 .animate-combo-float-fade {
   animation: comboFloatFade 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* ============================================================
+   TACTILE ERROR SHAKE & MODAL/POPOVER ENTRANCE UTILITIES
+   ============================================================ */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes uiPopFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-in.fade-in {
+  animation: fadeIn 0.18s ease-out both;
+}
+
+.animate-in.fade-in.zoom-in-95 {
+  animation: uiPopFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}

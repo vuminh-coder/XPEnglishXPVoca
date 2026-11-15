@@ -6,7 +6,7 @@ import {
   X,
   Sparkles,
   Volume2,
-  Turtle,
+  Snail,
   Check,
 } from "lucide-react";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -535,7 +535,7 @@ export function SentenceBuilderGame({
                     aria-label="Nghe phát âm chậm rãi"
                     className="p-1 text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 transition-all hover:scale-110 active:scale-90 cursor-pointer focus:outline-none"
                   >
-                    <Turtle className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" />
+                    <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" />
                   </button>
                 </div>
                 <div className="h-6 w-[1.5px] bg-slate-200 dark:bg-slate-700 shrink-0" />

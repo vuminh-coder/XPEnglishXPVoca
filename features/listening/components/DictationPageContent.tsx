@@ -42,7 +42,12 @@ import {
 } from "@/features/listening/utils/lessonIdHelper";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { processHighPrecisionSubtitles, getLastFetchedVideoMeta } from "@/features/listening/services/youtubeSubtitleService";
-import { syncRoadmapSessionProgress } from "@/features/roadmap";
+import {
+  syncRoadmapSessionProgress,
+  parseRoadmapUrlContext,
+  buildRoadmapReturnUrl,
+  applyTranscriptClipLimit,
+} from "@/features/roadmap";
 
 // Dual Row Level Definition Sets
 const BASIC_LEVELS = new Set(["Easy", "Beginner", "A1", "A2"]);
@@ -90,6 +95,11 @@ export function DictationPageContent({
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawIdParam = searchParams.get("id") || searchParams.get("lessonId");
+  const roadmapCtx = useMemo(() => parseRoadmapUrlContext(searchParams), [searchParams]);
+  const roadmapReturnUrl = useMemo(
+    () => buildRoadmapReturnUrl(roadmapCtx.unitNumber),
+    [roadmapCtx.unitNumber]
+  );
 
   const user = useAuthStore((s) => s.user);
   const awardXp = useAuthStore((s) => s.awardXp);
@@ -164,7 +174,7 @@ export function DictationPageContent({
   const [isInPlaceSwitchingLesson, setIsInPlaceSwitchingLesson] = useState<boolean>(false);
 
   // Universal lesson resolution helper with full alias support
-  const currentLesson = useMemo(() => {
+  const rawCurrentLesson = useMemo(() => {
     if (!selectedLessonId && !rawIdParam) return null;
     const lookupKey = selectedLessonId || rawIdParam || "";
     const canonical = resolveCanonicalLessonId(lookupKey, lessonsList);
@@ -259,6 +269,11 @@ export function DictationPageContent({
 
     return null;
   }, [selectedLessonId, rawIdParam, detailedLessonsMap, lessonsList, isLoadingLessonDetail]);
+
+  const currentLesson = useMemo(
+    () => applyTranscriptClipLimit(rawCurrentLesson, roadmapCtx.clipLimit),
+    [rawCurrentLesson, roadmapCtx.clipLimit]
+  );
 
   // Dynamic page title synchronization
   useEffect(() => {
@@ -948,11 +963,11 @@ export function DictationPageContent({
     setSidebarCollapsed(false);
     lastFetchedLessonRef.current = null;
     localStorage.removeItem("xp_voca_last_listening_lesson");
-    router.push(basePath);
+    router.push(roadmapCtx.isFromRoadmap ? roadmapReturnUrl : basePath);
     setTimeout(() => {
       isLeavingStudioRef.current = false;
     }, 400);
-  }, [router, setCurrentLessonId, setSidebarCollapsed]);
+  }, [router, basePath, roadmapCtx.isFromRoadmap, roadmapReturnUrl, setCurrentLessonId, setSidebarCollapsed]);
 
   // Form State: Create New Article
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -1188,6 +1203,23 @@ export function DictationPageContent({
     }
   }, [currentSentence, playingSentenceText, handleSpeakSentence, currentSentenceIndex, currentLesson]);
 
+  const notifyRoadmapListeningCompleted = useCallback(
+    (lessonId?: string | null) => {
+      if (lessonId) {
+        markLessonCompleted(lessonId);
+      }
+      syncRoadmapSessionProgress({
+        themeId: roadmapCtx.themeId,
+        unitNumber: roadmapCtx.unitNumber,
+        lessonId: lessonId || rawIdParam || undefined,
+        skillType: "LISTENING",
+        completedPart: 1,
+        totalParts: 1,
+      });
+    },
+    [markLessonCompleted, roadmapCtx.themeId, roadmapCtx.unitNumber, rawIdParam]
+  );
+
   const handleNextSentenceInStudio = useCallback(() => {
     stopTTS();
     setPlayingSentenceText(null);
@@ -1197,19 +1229,7 @@ export function DictationPageContent({
     } else {
       setElapsedTime(elapsedTimeRef.current);
       setIsLessonFinished(true);
-      if (currentLesson) {
-        markLessonCompleted(currentLesson.id);
-      }
-      const themeParam = searchParams.get("theme") || searchParams.get("themeId") || undefined;
-      const unitParam = searchParams.get("unit") ? parseInt(searchParams.get("unit")!, 10) : undefined;
-      syncRoadmapSessionProgress({
-        themeId: themeParam,
-        unitNumber: unitParam,
-        lessonId: currentLesson?.id || rawIdParam || undefined,
-        skillType: "LISTENING",
-        completedPart: 1,
-        totalParts: 1,
-      });
+      notifyRoadmapListeningCompleted(currentLesson?.id);
       awardXp(50, "dictation");
       addToast({
         type: "success",
@@ -1238,7 +1258,7 @@ export function DictationPageContent({
         }).catch((e) => console.error("Error saving complete progress to DB:", e));
       }
     }
-  }, [currentSentenceIndex, totalSentencesCount, currentLesson, markLessonCompleted, awardXp, addToast, user, savedSentenceKeys]);
+  }, [currentSentenceIndex, totalSentencesCount, currentLesson, notifyRoadmapListeningCompleted, awardXp, addToast, user, savedSentenceKeys]);
 
   const handleSentenceCompleted = useCallback((stats?: { matchedCount: number; totalCount: number }) => {
     if (stats && stats.totalCount > 0) {
@@ -1270,6 +1290,7 @@ export function DictationPageContent({
           clearTimeout(progressDebounceTimerRef.current);
           progressDebounceTimerRef.current = null;
         }
+        notifyRoadmapListeningCompleted(currentLesson.id);
         fetch("/api/listening/progress", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1316,6 +1337,7 @@ export function DictationPageContent({
         .filter((k) => nextCompleted[Number(k)])
         .map(Number);
       if (completedArr.length >= totalSentencesCount) {
+        notifyRoadmapListeningCompleted(currentLesson.id);
         setTimeout(() => {
           stopTTS();
           setPlayingSentenceText(null);
@@ -1333,7 +1355,7 @@ export function DictationPageContent({
         setSentencePlaybackTime(0);
       }, 700);
     }
-  }, [completedSentences, currentSentenceIndex, awardXp, addToast, currentLesson, totalSentencesCount, user, savedSentenceKeys, autoNextSentence]);
+  }, [completedSentences, currentSentenceIndex, awardXp, addToast, currentLesson, totalSentencesCount, user, savedSentenceKeys, autoNextSentence, notifyRoadmapListeningCompleted]);
 
   const handleAccentChange = useCallback((acc: string) => {
     setCurrentAccent(acc);
@@ -1627,6 +1649,8 @@ export function DictationPageContent({
                 setSentenceStatsMap({});
               }}
               onBackToListing={handleBackToListing}
+              roadmapReturnUrl={roadmapCtx.isFromRoadmap ? roadmapReturnUrl : undefined}
+              roadmapUnitNumber={roadmapCtx.unitNumber}
               formatElapsedTime={formatElapsedTime}
               formatLevelBadge={formatLevelBadge}
             />

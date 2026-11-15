@@ -48,7 +48,11 @@ import {
   isSameLessonId,
 } from "@/features/listening/utils/lessonIdHelper";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
-import { syncRoadmapSessionProgress } from "@/features/roadmap";
+import {
+  syncRoadmapSessionProgress,
+  parseRoadmapUrlContext,
+  buildRoadmapReturnUrl,
+} from "@/features/roadmap";
 import {
   resolveLessonMedia,
   buildEffectiveSentence,
@@ -120,6 +124,11 @@ export function ShadowingPageContent({
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawIdParam = searchParams.get("id") || searchParams.get("lessonId");
+  const roadmapCtx = useMemo(() => parseRoadmapUrlContext(searchParams), [searchParams]);
+  const roadmapReturnUrl = useMemo(
+    () => buildRoadmapReturnUrl(roadmapCtx.unitNumber),
+    [roadmapCtx.unitNumber]
+  );
 
   const user = useAuthStore((s) => s.user);
   const awardXp = useAuthStore((s) => s.awardXp);
@@ -916,11 +925,11 @@ export function ShadowingPageContent({
     setSidebarCollapsed(false);
     setIsLoadingLessonDetail(false);
     lastFetchedLessonRef.current = null;
-    router.push(basePath);
+    router.push(roadmapCtx.isFromRoadmap ? roadmapReturnUrl : basePath);
     setTimeout(() => {
       isLeavingStudioRef.current = false;
     }, 400);
-  }, [router, basePath, setCurrentLessonId, setSidebarCollapsed]);
+  }, [router, basePath, roadmapCtx.isFromRoadmap, roadmapReturnUrl, setCurrentLessonId, setSidebarCollapsed]);
 
   // Sentence Bookmark with Database Persistence
   const currentSentenceKey = `${selectedLessonId || "lesson"}_${currentSentenceIndex}`;
@@ -1029,11 +1038,9 @@ export function ShadowingPageContent({
       setIsLessonFinished(true);
       if (currentLesson) {
         markLessonCompleted(currentLesson.id);
-        const themeParam = searchParams.get("theme") || searchParams.get("themeId") || undefined;
-        const unitParam = searchParams.get("unit") ? parseInt(searchParams.get("unit")!, 10) : undefined;
         syncRoadmapSessionProgress({
-          themeId: themeParam,
-          unitNumber: unitParam,
+          themeId: roadmapCtx.themeId,
+          unitNumber: roadmapCtx.unitNumber,
           lessonId: currentLesson.id || rawIdParam || undefined,
           skillType: "SPEAKING",
           completedPart: 1,
@@ -1064,7 +1071,7 @@ export function ShadowingPageContent({
         message: "Chúc mừng bạn đã hoàn thành xuất sắc toàn bộ bài Shadowing! +50 XP thưởng.",
       });
     }
-  }, [resetCurrentSentenceAudio, currentSentenceIndex, totalSentencesCount, currentLesson, markLessonCompleted, awardXp, user, savedSentenceKeys, addToast]);
+  }, [resetCurrentSentenceAudio, currentSentenceIndex, totalSentencesCount, currentLesson, markLessonCompleted, roadmapCtx.themeId, roadmapCtx.unitNumber, rawIdParam, awardXp, user, savedSentenceKeys, addToast]);
 
   useEffect(() => {
     handleNextSentenceRef.current = handleNextSentence;
@@ -1312,6 +1319,8 @@ export function ShadowingPageContent({
               totalSentencesCount={totalSentencesCount}
               lessonsList={lessonsList}
               onBackToListing={handleBackToListing}
+              roadmapReturnUrl={roadmapCtx.isFromRoadmap ? roadmapReturnUrl : undefined}
+              roadmapUnitNumber={roadmapCtx.unitNumber}
               onRepeatLesson={() => {
                 setIsLessonFinished(false);
                 setCurrentSentenceIndex(0);

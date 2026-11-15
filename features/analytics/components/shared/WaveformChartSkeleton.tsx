@@ -28,16 +28,16 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
   const ySteps = unit === "phút" ? [25, 20, 15, 10, 5, 0] : [250, 200, 150, 100, 50, 0];
 
   return (
-    <div className="flex-1 space-y-3 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2">
+    <div className="flex-1 space-y-2.5 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2 min-w-0">
           <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: themeColor }} />
-          <span>{title}</span>
+          <span className="truncate">{title}</span>
         </div>
-        <ShimmerBox className="h-6 w-28 rounded-lg" />
+        <ShimmerBox className="h-4 w-24 rounded" />
       </div>
 
-      <div className="relative bg-slate-50/70 dark:bg-slate-950/70 rounded-xl border border-slate-200/70 dark:border-slate-800/80 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
+      <div className="relative bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
         <div ref={ref} className="w-full relative" style={{ height: CHART_HEIGHT }}>
           <svg
             viewBox={`0 0 ${svgW} ${CHART_HEIGHT}`}
@@ -65,7 +65,7 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
                     strokeDasharray={isBaseline ? undefined : "3 3"}
                   />
                   <text
-                    x={CHART_PAD_LEFT - 8}
+                    x={CHART_PAD_LEFT - 10}
                     y={y}
                     textAnchor="end"
                     dominantBaseline="central"
@@ -83,7 +83,7 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
 
         <div
           style={{ paddingLeft: CHART_PAD_LEFT, paddingRight: CHART_PAD_RIGHT }}
-          className="grid grid-cols-8 text-center gap-0 border-t border-slate-100 dark:border-slate-800"
+          className="grid grid-cols-8 text-center gap-0"
         >
           {dates.map((d, dIdx) => {
             const isToday = d === "Hôm nay" || dIdx === 4;

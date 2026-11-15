@@ -32,6 +32,7 @@ import {
 import { usePracticeSpeech } from "./usePracticeSpeech";
 
 const QUESTION_TIME_LIMIT = 30;
+export const CHECKPOINT_PASS_PERCENT = 70;
 
 export function usePracticeSession() {
   const searchParams = useSearchParams();
@@ -108,9 +109,11 @@ export function usePracticeSession() {
     };
   }, [isCompleted]);
 
-  // Sync modeParam from URL
+  // Sync modeParam from URL (Checkpoints strictly force Quiz mode to prevent Flashcard bypass)
   useEffect(() => {
-    if (
+    if (isCheckpoint) {
+      setSubMode("quiz");
+    } else if (
       modeParam === "flashcard" ||
       modeParam === "writing" ||
       modeParam === "speaking" ||
@@ -119,8 +122,6 @@ export function usePracticeSession() {
       modeParam === "sentence_builder"
     ) {
       setSubMode(modeParam as SubMode);
-    } else if (isCheckpoint) {
-      setSubMode("quiz");
     }
   }, [modeParam, isCheckpoint, setSubMode]);
 
@@ -301,6 +302,7 @@ export function usePracticeSession() {
 
   // Session-wide mistake & mastery tracking for Roadmap Bridge and accurate ScoreCard
   const mistakeIdsRef = useRef<Set<string>>(new Set());
+  const correctWordIdsRef = useRef<Set<string>>(new Set());
   const [lastEarnedXp, setLastEarnedXp] = useState<number>(10);
 
   // 1. QUIZ SUB-MODE STATE
@@ -354,6 +356,7 @@ export function usePracticeSession() {
 
       if (opt.isCorrect) {
         gameAudio.playCorrectDing();
+        correctWordIdsRef.current.add(wordKey);
         setLastEarnedXp(10);
         awardXp(10);
         setQXp((prev) => prev + 10);
@@ -419,6 +422,7 @@ export function usePracticeSession() {
 
     if (isPassed) {
       gameAudio.playCorrectDing();
+      correctWordIdsRef.current.add(wordKey);
       const earned = wShowHint ? 8 : 15;
       setLastEarnedXp(earned);
       awardXp(earned);
@@ -452,6 +456,7 @@ export function usePracticeSession() {
     (_accuracyScore: number) => {
       if (!currentWord) return;
       gameAudio.playCorrectDing();
+      correctWordIdsRef.current.add(currentWord.id || currentWord.word);
       setLastEarnedXp(15);
       awardXp(15);
       setSXp((prev) => prev + 15);
@@ -614,11 +619,22 @@ export function usePracticeSession() {
     vocabs.length,
     qCorrectCount + fCorrectCount + wCorrectCount + sCorrectCount
   );
+  const accuracyPercent =
+    vocabs.length > 0 ? Math.round((sessionCorrectCount / vocabs.length) * 100) : 0;
+  const isCheckpointPassed = !isCheckpoint || accuracyPercent >= CHECKPOINT_PASS_PERCENT;
 
   const finishSession = useCallback(async () => {
-    setIsCompleted(true);
     const user = useAuthStore.getState().user;
     const mins = Math.max(1, Math.ceil(elapsedTimeRef.current / 60));
+    const finalCorrect = Math.min(
+      vocabs.length,
+      Math.max(sessionCorrectCount, correctWordIdsRef.current.size)
+    );
+    const finalAccuracyPercent =
+      vocabs.length > 0 ? Math.round((finalCorrect / vocabs.length) * 100) : 0;
+    const passedCheckpoint =
+      !isCheckpoint || finalAccuracyPercent >= CHECKPOINT_PASS_PERCENT;
+
     const targetSkill =
       subModeRef.current === "writing"
         ? "writing"
@@ -626,27 +642,11 @@ export function usePracticeSession() {
         ? "speaking"
         : "vocab";
 
-    // 1. Immediately record in client stores
+    // 1. Immediately record in client stores & Roadmap progress before showing scorecard
+    // so quick return clicks to /roadmap never race behind network skill-practice sync.
     useUserStore.getState().addPracticeTime(mins, targetSkill);
     recordSkillPractice(user?.id || "local_user", "Từ vựng", mins, totalEarnedXp);
 
-    // 2. Sync to PostgreSQL Neon DailySkillPractice and Profile + atomic cache invalidation
-    try {
-      await fetch("/api/user/skill-practice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          skill: targetSkill,
-          minutes: mins,
-          xp: totalEarnedXp,
-        }),
-      });
-    } catch (e) {
-      console.warn("[PracticeSession] Background DB sync notice:", e);
-    }
-
-    // 3. Save practiced words & mistake words into Roadmap Vocab Bridge so Stage 2 (Word Link)
-    // and Stage 3 (Sentence Builder) reinforce weak words from Stage 1
     saveStageMatchedVocab({
       themeId: resolvedContext.themeId,
       unitNumber: resolvedContext.unitNumber,
@@ -663,17 +663,44 @@ export function usePracticeSession() {
       skillType: isCheckpoint ? "CHECKPOINT" : "VOCAB",
       completedPart: partitionResult.currentPart,
       totalParts: partitionResult.totalParts,
+      checkpointScore: isCheckpoint ? finalAccuracyPercent : undefined,
+      checkpointPassed: isCheckpoint ? passedCheckpoint : undefined,
     });
 
-    addToast({
-      type: "success",
-      title: isCheckpoint
-        ? "Vượt qua Cột mốc Unit thành công!"
-        : partitionResult.totalParts > 1
-        ? `Hoàn thành Phần ${partitionResult.currentPart}/${partitionResult.totalParts}!`
-        : "Hoàn thành buổi ôn tập từ vựng!",
-      message: `Tổng điểm thưởng: +${totalEarnedXp} XP • ${mins} phút thực hành!`,
-    });
+    setIsCompleted(true);
+
+    if (isCheckpoint && !passedCheckpoint) {
+      addToast({
+        type: "warning",
+        title: `Chưa đạt chuẩn Cột mốc (${finalAccuracyPercent}%)`,
+        message: `Cần tối thiểu ${CHECKPOINT_PASS_PERCENT}% để mở khóa Unit tiếp theo. Hãy thử lại ngay!`,
+      });
+    } else {
+      addToast({
+        type: "success",
+        title: isCheckpoint
+          ? "Vượt qua Cột mốc Unit thành công!"
+          : partitionResult.totalParts > 1
+          ? `Hoàn thành Phần ${partitionResult.currentPart}/${partitionResult.totalParts}!`
+          : "Hoàn thành buổi ôn tập từ vựng!",
+        message: `Tổng điểm thưởng: +${totalEarnedXp} XP • ${mins} phút thực hành!`,
+      });
+    }
+
+    // 2. Sync to PostgreSQL Neon DailySkillPractice and Profile + atomic cache invalidation
+    try {
+      await fetch("/api/user/skill-practice", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          skill: targetSkill,
+          minutes: mins,
+          xp: totalEarnedXp,
+        }),
+      });
+    } catch (e) {
+      console.warn("[PracticeSession] Background DB sync notice:", e);
+    }
   }, [
     setIsCompleted,
     totalEarnedXp,
@@ -684,6 +711,7 @@ export function usePracticeSession() {
     partitionResult.currentPart,
     partitionResult.totalParts,
     vocabs,
+    sessionCorrectCount,
   ]);
 
   // Reset question & session state when partition params change (e.g. advancing from Part 1 to Part 2)
@@ -703,6 +731,7 @@ export function usePracticeSession() {
       setSXp(0);
       setSCorrectCount(0);
       mistakeIdsRef.current.clear();
+      correctWordIdsRef.current.clear();
       resetCurrentQuestionState();
     }
     prevPartitionKeyRef.current = key;
@@ -736,6 +765,7 @@ export function usePracticeSession() {
       setFXp((prev) => prev + xp);
       if (quality === "easy" || quality === "good") {
         gameAudio.playCorrectDing();
+        correctWordIdsRef.current.add(wordKey);
         setFCorrectCount((prev) => prev + 1);
       } else {
         gameAudio.playTap();
@@ -760,6 +790,7 @@ export function usePracticeSession() {
     setSXp(0);
     setSCorrectCount(0);
     mistakeIdsRef.current.clear();
+    correctWordIdsRef.current.clear();
     resetCurrentQuestionState();
   }, [restartSession, resetCurrentQuestionState]);
 
@@ -807,6 +838,7 @@ export function usePracticeSession() {
     hasNextPart: partitionResult.hasNextPart,
     nextPartNumber: partitionResult.nextPartNumber,
     isCheckpoint,
+    isCheckpointPassed,
     // Quiz
     qSelectedOpt,
     qIsAnswered,

@@ -1,12 +1,14 @@
 "use client";
 
 import React, { use, Suspense } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
   ReadingPracticeStudio,
   ReadingStudioSkeleton,
-  READING_PASSAGES_DATA,
+  ALL_READING_PASSAGES_DATA,
+  findReadingPassageById,
 } from "@/features/reading";
+import { parseRoadmapUrlContext, buildRoadmapReturnUrl } from "@/features/roadmap";
 import { useReadingCatalogStore } from "@/stores/readingCatalogStore";
 import { ArrowLeft, BookOpen } from "lucide-react";
 
@@ -17,6 +19,11 @@ interface PageProps {
 function ReadingPracticePageContent({ targetId }: { targetId?: string }) {
   const router = useRouter();
   const routeParams = useParams();
+  const searchParams = useSearchParams();
+  const roadmapCtx = React.useMemo(() => parseRoadmapUrlContext(searchParams), [searchParams]);
+  const backTargetUrl = roadmapCtx.isFromRoadmap
+    ? buildRoadmapReturnUrl(roadmapCtx.unitNumber)
+    : "/study/reading";
   const rawId = (targetId || (routeParams?.id as string) || "").trim();
 
   // 1. Frame-0 Synchronous Passage Probe via Zustand Store & In-Memory Catalog
@@ -27,17 +34,7 @@ function ReadingPracticePageContent({ targetId }: { targetId?: string }) {
   const passage = React.useMemo(() => {
     if (cachedPassage) return cachedPassage;
     if (!rawId) return null;
-
-    const direct = READING_PASSAGES_DATA.find(
-      (p) => p.id === rawId || p.id.toLowerCase() === rawId.toLowerCase()
-    );
-    if (direct) return direct;
-
-    if (/^\d+$/.test(rawId)) {
-      const prefixed = READING_PASSAGES_DATA.find((p) => p.id === `r${rawId}`);
-      if (prefixed) return prefixed;
-    }
-    return null;
+    return findReadingPassageById(rawId);
   }, [rawId, cachedPassage]);
 
   // Background SWR passage detail registration
@@ -64,11 +61,11 @@ function ReadingPracticePageContent({ targetId }: { targetId?: string }) {
           Bài đọc mã &quot;{rawId}&quot; không tồn tại hoặc đã được cập nhật. Vui lòng chọn bài đọc khác từ danh mục.
         </p>
         <button
-          onClick={() => router.push("/study/reading")}
+          onClick={() => router.push(backTargetUrl)}
           className="px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-[#0059bb]/20 flex items-center gap-2 cursor-pointer transition-all active:scale-95"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Quay lại danh mục bài đọc</span>
+          <span>{roadmapCtx.isFromRoadmap ? "Quay về Lộ trình" : "Quay lại danh mục bài đọc"}</span>
         </button>
       </div>
     );
@@ -77,8 +74,10 @@ function ReadingPracticePageContent({ targetId }: { targetId?: string }) {
   return (
     <ReadingPracticeStudio
       passage={passage}
-      allPassages={READING_PASSAGES_DATA}
-      onBack={() => router.push("/study/reading")}
+      allPassages={ALL_READING_PASSAGES_DATA}
+      onBack={() => router.push(backTargetUrl)}
+      roadmapReturnUrl={roadmapCtx.isFromRoadmap ? backTargetUrl : undefined}
+      roadmapUnitNumber={roadmapCtx.unitNumber}
     />
   );
 }

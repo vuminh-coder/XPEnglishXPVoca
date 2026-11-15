@@ -6,6 +6,7 @@ export type AnalyticsTabType = "ACTIVITIES" | "LEADERBOARD";
 export interface SkillThemeConfig {
   label: string;
   color: string;
+  darkColor: string;
   gradientId: string;
   Icon: React.ComponentType<{ className?: string }>;
 }

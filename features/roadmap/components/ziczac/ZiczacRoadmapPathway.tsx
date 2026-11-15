@@ -1,9 +1,16 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
 import { Sparkles, Trophy } from "lucide-react";
 import { ZiczacPathStep, ZiczacStepState, ZiczacStepProgress } from "../../types";
 import { getCuratedUnitGroups } from "../../data/curatedRoadmapPathway";
+import {
+  buildUnitRoadmapUrl,
+  getHeaderDockOffset,
+  getStickyActivationOffset,
+  parseInitialUnitNumber,
+  resolveActiveUnitNumber,
+} from "../../utils/unitScrollSpy";
 import { ZiczacStepNode } from "./ZiczacStepNode";
 import { ZiczacMilestoneCheckpoint } from "./ZiczacMilestoneCheckpoint";
 import { ZiczacUnitHeader } from "./ZiczacUnitHeader";
@@ -17,7 +24,10 @@ interface ZiczacRoadmapPathwayProps {
   onAdvanceSession?: (stepId: string) => void;
   onSelectStep: (step: ZiczacPathStep) => void;
   onToggleComplete?: (stepId: string) => void;
+  onLockedStepClick?: (step: ZiczacPathStep) => void;
   searchQuery?: string;
+  initialUnitNumber?: number;
+  onActiveUnitChange?: (unitNumber: number) => void;
 }
 
 /**
@@ -49,12 +59,14 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   steps,
   selectedStepId,
   completedStepIds,
-  stepSessions,
   getStepProgress,
   onAdvanceSession,
   onSelectStep,
   onToggleComplete,
+  onLockedStepClick,
   searchQuery,
+  initialUnitNumber,
+  onActiveUnitChange,
 }) => {
   const units = useMemo(() => {
     const all = getCuratedUnitGroups();
@@ -72,7 +84,124 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
       return titleMatch || subMatch || stepMatch;
     });
   }, [searchQuery]);
-  const [hoveredStepId, setHoveredStepId] = useState<string | null>(null);
+  const sectionRefs = useRef<Map<number, HTMLElement>>(new Map());
+  const lastSyncedUnitRef = useRef<number | null>(null);
+  const hasAppliedInitialScrollRef = useRef(false);
+  const autoScrollLockUntilRef = useRef(0);
+
+  const syncActiveUnitToUrl = useCallback(() => {
+    if (typeof window === "undefined") return;
+    if (Date.now() < autoScrollLockUntilRef.current) return;
+
+    const measurements = units
+      .map((u) => {
+        const el = sectionRefs.current.get(u.unitNumber);
+        if (!el) return null;
+        const rect = el.getBoundingClientRect();
+        return {
+          unitNumber: u.unitNumber,
+          top: rect.top,
+          bottom: rect.bottom,
+        };
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null);
+
+    const activationOffset = getStickyActivationOffset(window.innerWidth);
+    const activeUnit = resolveActiveUnitNumber(measurements, activationOffset);
+    if (activeUnit === null) return;
+
+    if (lastSyncedUnitRef.current !== activeUnit) {
+      lastSyncedUnitRef.current = activeUnit;
+      onActiveUnitChange?.(activeUnit);
+    }
+
+    const nextUrl = buildUnitRoadmapUrl(
+      window.location.pathname,
+      window.location.search,
+      window.location.hash,
+      activeUnit
+    );
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (currentUrl !== nextUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [units, onActiveUnitChange]);
+
+  // Support deep-linking directly to `/roadmap?unit=N` or `#unit-N` on initial mount
+  useEffect(() => {
+    if (typeof window === "undefined" || hasAppliedInitialScrollRef.current) return;
+
+    const resolvedInitialUnit =
+      initialUnitNumber ?? parseInitialUnitNumber(null, window.location.hash);
+
+    if (!resolvedInitialUnit) {
+      hasAppliedInitialScrollRef.current = true;
+      syncActiveUnitToUrl();
+      return;
+    }
+
+    const targetEl = sectionRefs.current.get(resolvedInitialUnit);
+    if (!targetEl) return;
+
+    if (resolvedInitialUnit === units[0]?.unitNumber) {
+      hasAppliedInitialScrollRef.current = true;
+      syncActiveUnitToUrl();
+      return;
+    }
+
+    autoScrollLockUntilRef.current = Date.now() + 500;
+    lastSyncedUnitRef.current = resolvedInitialUnit;
+    onActiveUnitChange?.(resolvedInitialUnit);
+
+    const scrollToTargetUnit = () => {
+      const el = sectionRefs.current.get(resolvedInitialUnit) || targetEl;
+      const headerOffset = getHeaderDockOffset(window.innerWidth);
+      const targetY = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({
+        top: Math.max(0, targetY),
+        behavior: "instant" as ScrollBehavior,
+      });
+    };
+
+    const frameId = window.requestAnimationFrame(scrollToTargetUnit);
+    // Re-apply once after Next.js App Router Link default scroll-reset cycle settles,
+    // and only mark initial scroll complete if cleanup (e.g. StrictMode double-invoke) didn't cancel it.
+    const settleTimer = window.setTimeout(() => {
+      hasAppliedInitialScrollRef.current = true;
+      scrollToTargetUnit();
+      autoScrollLockUntilRef.current = 0;
+      syncActiveUnitToUrl();
+    }, 150);
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearTimeout(settleTimer);
+    };
+  }, [initialUnitNumber, units, onActiveUnitChange, syncActiveUnitToUrl]);
+
+  // Listen to scroll & resize with rAF throttling so the URL tracks the sticky Unit smoothly
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let rafId: number | null = null;
+    const scheduleSync = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        syncActiveUnitToUrl();
+      });
+    };
+
+    scheduleSync();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, [syncActiveUnitToUrl]);
 
   // Determine step state
   const getStepState = (step: ZiczacPathStep, index: number): ZiczacStepState => {
@@ -87,8 +216,8 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   };
 
   return (
-    <div className="w-full relative py-2 select-none">
-      <div className="space-y-10 sm:space-y-12">
+    <div className="w-full relative pt-0 pb-2 sm:py-2 select-none">
+      <div className="space-y-6 sm:space-y-10">
         {units.length === 0 ? (
           <div className="py-20 text-center space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
@@ -104,95 +233,94 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
         ) : (
           units.map((unit) => {
             return (
-              <div key={`unit-${unit.unitNumber}`} className="relative">
-              {/* 1. DUOLINGO UNIT HEADER BANNER */}
-              <ZiczacUnitHeader unit={unit} />
+              <section
+                key={`unit-${unit.unitNumber}`}
+                id={`unit-${unit.unitNumber}`}
+                data-unit-number={unit.unitNumber}
+                ref={(el) => {
+                  if (el) sectionRefs.current.set(unit.unitNumber, el);
+                  else sectionRefs.current.delete(unit.unitNumber);
+                }}
+                aria-label={unit.unitTitle}
+                className="relative scroll-mt-[56px] lg:scroll-mt-4"
+              >
+                {/* 1. STICKY DUOLINGO UNIT HEADER BANNER */}
+                <ZiczacUnitHeader unit={unit} />
 
-              {/* 2. DUOLINGO S-CURVE PATHWAY STEPS */}
-              <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[460px] pt-10 pb-4">
-                <div className="space-y-10 sm:space-y-12 relative z-10">
-                  {unit.steps.map((step) => {
-                    const stepIndex = steps.findIndex((s) => s.id === step.id);
-                    const state = getStepState(step, stepIndex);
-                    const isSelected = selectedStepId === step.id;
-                    const isHovered = hoveredStepId === step.id;
-                    const stepProg = getStepProgress ? getStepProgress(step.id) : undefined;
+                {/* 2. DUOLINGO S-CURVE PATHWAY STEPS */}
+                <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[440px] sm:min-h-[460px] pt-11 sm:pt-12 pb-6 sm:pb-10">
+                  <div className="space-y-9 sm:space-y-12 relative z-10">
+                    {unit.steps.map((step) => {
+                      const stepIndex = steps.findIndex((s) => s.id === step.id);
+                      const state = getStepState(step, stepIndex);
+                      const isSelected = selectedStepId === step.id;
+                      const stepProg = getStepProgress ? getStepProgress(step.id) : undefined;
 
-                    // Milestone Checkpoint Trophy: Centered with identical vertical rhythm & button size
-                    if (step.isCheckpoint) {
+                      // Milestone Checkpoint Trophy: Centered with identical vertical rhythm & button size
+                      if (step.isCheckpoint) {
+                        return (
+                          <div
+                            key={step.id}
+                            className="relative w-full flex items-center justify-center min-h-[96px] z-10"
+                          >
+                            <ZiczacMilestoneCheckpoint
+                              step={step}
+                              state={state}
+                              isSelected={isSelected}
+                              stepProgress={stepProg}
+                              onAdvanceSession={onAdvanceSession}
+                              onSelect={onSelectStep}
+                              onToggleComplete={onToggleComplete}
+                              onLockedClick={onLockedStepClick}
+                            />
+                          </div>
+                        );
+                      }
+
+                      // Regular Steps: Alternating S-Curve offset
+                      const xPercent = getNodeHorizontalPercent(step.stepNumber);
+                      const side = getShorterWidthSide(xPercent);
+
                       return (
                         <div
                           key={step.id}
-                          className={`relative w-full flex items-center justify-center min-h-[96px] ${
-                            isHovered ? "z-50" : "z-10"
-                          }`}
+                          className="relative w-full flex items-center min-h-[96px] z-10"
                         >
-                          <ZiczacMilestoneCheckpoint
-                            step={step}
-                            state={state}
-                            isSelected={isSelected}
-                            isHovered={isHovered}
-                            onHoverChange={(hovered) => setHoveredStepId(hovered ? step.id : null)}
-                            stepProgress={stepProg}
-                            onAdvanceSession={onAdvanceSession}
-                            onSelect={onSelectStep}
-                            onToggleComplete={onToggleComplete}
-                            placement="top"
-                          />
+                          <div
+                            className="absolute transform -translate-x-1/2 z-10"
+                            style={{ left: `${xPercent}%` }}
+                          >
+                            <ZiczacStepNode
+                              step={step}
+                              state={state}
+                              isSelected={isSelected}
+                              stepProgress={stepProg}
+                              onAdvanceSession={onAdvanceSession}
+                              onSelect={onSelectStep}
+                              onToggleComplete={onToggleComplete}
+                              onLockedClick={onLockedStepClick}
+                              side={side}
+                            />
+                          </div>
                         </div>
                       );
-                    }
-
-                    // Regular Steps: Alternating S-Curve offset
-                    const xPercent = getNodeHorizontalPercent(step.stepNumber);
-                    const side = getShorterWidthSide(xPercent);
-
-                    return (
-                      <div
-                        key={step.id}
-                        className={`relative w-full flex items-center min-h-[96px] ${
-                          isHovered ? "z-50" : "z-10"
-                        }`}
-                      >
-                        <div
-                          className={`absolute transform -translate-x-1/2 ${
-                            isHovered ? "z-50" : "z-10"
-                          }`}
-                          style={{ left: `${xPercent}%` }}
-                        >
-                          <ZiczacStepNode
-                            step={step}
-                            state={state}
-                            isSelected={isSelected}
-                            isHovered={isHovered}
-                            onHoverChange={(hovered) => setHoveredStepId(hovered ? step.id : null)}
-                            stepProgress={stepProg}
-                            onAdvanceSession={onAdvanceSession}
-                            onSelect={onSelectStep}
-                            onToggleComplete={onToggleComplete}
-                            placement="top"
-                            side={side}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
+                    })}
+                  </div>
                 </div>
-              </div>
-            </div>
-          );
-        })
-      )}
+              </section>
+            );
+          })
+        )}
       </div>
 
       {/* Finishing Line Monument */}
-      <div className="mt-14 mb-8 text-center space-y-2">
+      <div className="mt-8 sm:mt-14 mb-4 sm:mb-8 pb-24 lg:pb-28 text-center space-y-2">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-xs font-bold font-display shadow-2xs">
           <Trophy className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
           <span>ĐÍCH ĐẾN: HOÀN THÀNH TOÀN DIỆN {steps.length} CHẶNG HỌC TẬP</span>
           <Sparkles className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
         </div>
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+        <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 font-sans">
           Bạn sẽ sẵn sàng bước vào kỳ thi chuẩn hóa quốc tế hoặc giao tiếp công sở tự tin.
         </p>
       </div>

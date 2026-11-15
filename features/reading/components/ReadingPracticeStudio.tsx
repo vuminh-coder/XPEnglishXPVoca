@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -97,12 +98,16 @@ export interface ReadingPracticeStudioProps {
   passage: ReadingPassage;
   allPassages?: ReadingPassage[];
   onBack?: () => void;
+  roadmapReturnUrl?: string;
+  roadmapUnitNumber?: number;
 }
 
 export function ReadingPracticeStudio({
   passage,
   allPassages = READING_PASSAGES_DATA,
   onBack,
+  roadmapReturnUrl,
+  roadmapUnitNumber,
 }: ReadingPracticeStudioProps) {
   const router = useRouter();
   const { addToast } = useNotificationStore();
@@ -1083,7 +1088,19 @@ export function ReadingPracticeStudio({
                             </button>
                           </div>
 
-                          {nextPassage ? (
+                          {roadmapReturnUrl ? (
+                            <Link
+                              href={roadmapReturnUrl}
+                              className="w-full h-10 rounded-full bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                            >
+                              <span>
+                                {roadmapUnitNumber
+                                  ? `Tiếp tục Lộ trình (Unit ${roadmapUnitNumber})`
+                                  : "Tiếp tục Lộ trình"}
+                              </span>
+                              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                            </Link>
+                          ) : nextPassage ? (
                             <button
                               type="button"
                               onClick={() => router.push(`/study/reading/${nextPassage.id}`)}

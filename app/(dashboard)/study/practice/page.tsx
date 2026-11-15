@@ -24,6 +24,7 @@ import {
   PracticeBottomBar,
 } from "@/features/practice";
 import { buildPartitionUrl } from "@/features/vocabulary/utils/vocabularyPartition";
+import { buildRoadmapReturnUrl } from "@/features/roadmap";
 import { gameAudio } from "@/features/games/utils/gameAudio";
 import PracticeLoading from "./loading";
 
@@ -201,10 +202,10 @@ function PracticeContent() {
       <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between py-2 sm:py-3.5 min-h-0">
         {/* 1. TOP STUDIO BAR (Matching SentenceBuilder 1:1) */}
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-          {/* Exit Button [X] - Matching SentenceBuilder */}
+          {/* Exit Button [X] - Matching SentenceBuilder & Preserving Active Unit */}
           <button
             type="button"
-            onClick={() => router.push("/roadmap")}
+            onClick={() => router.push(buildRoadmapReturnUrl(searchParams.get("unit") || session.unitParam))}
             title="Thoát về Lộ trình"
             aria-label="Thoát về Lộ trình"
             className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
@@ -289,8 +290,8 @@ function PracticeContent() {
           </div>
         </div>
 
-        {/* 2. SUB-MODE SELECTOR TABS */}
-        {!session.isCompleted && (
+        {/* 2. SUB-MODE SELECTOR TABS (Hidden during Checkpoint to prevent bypassing quiz assessment) */}
+        {!session.isCompleted && !session.isCheckpoint && (
           <PracticeSubModeBar
             subMode={session.subMode}
             onSubModeChange={handleSubModeChange}
@@ -438,6 +439,13 @@ function PracticeContent() {
                 : undefined
             }
             isCheckpoint={session.isCheckpoint}
+            isCheckpointPassed={session.isCheckpointPassed}
+            roadmapReturnUrl={buildRoadmapReturnUrl(
+              session.isCheckpoint && session.isCheckpointPassed
+                ? Number(session.unitParam || 0) + 1
+                : searchParams.get("unit") || session.unitParam
+            )}
+            unitNumber={session.unitParam ? Number(session.unitParam) : undefined}
           />
         )}
       </div>

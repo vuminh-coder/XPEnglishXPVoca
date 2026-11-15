@@ -8,7 +8,7 @@ export interface UnitCurriculumConfig {
   title: string;
   titleEn: string;
   subtitle: string;
-  colorTheme: "blue" | "emerald" | "purple" | "amber" | "rose";
+  colorTheme: "blue" | "emerald" | "purple" | "amber" | "teal" | "rose";
   grammarTip: string;
   objectives: string[];
   keyPhrases: { phrase: string; translation: string }[];
@@ -149,7 +149,7 @@ export const UNIT_CURRICULUM_CONFIGS: UnitCurriculumConfig[] = [
     title: "Động Từ Sinh Hoạt Hằng Ngày",
     titleEn: "Daily Routines & Action Verbs",
     subtitle: "Làm chủ 20 động từ hành động tần suất cao nhất từ lúc thức dậy đến khi đi ngủ",
-    colorTheme: "rose",
+    colorTheme: "teal",
     grammarTip:
       "Thì Hiện tại đơn (Present Simple) diễn tả thói quen sinh hoạt lặp đi lặp lại. Chú ý thêm '-s' hoặc '-es' khi chủ ngữ là ngôi thứ ba số ít (he, she, it): 'He wakes up at 6 AM', 'She brushes her teeth'.",
     objectives: [
@@ -291,7 +291,7 @@ export const UNIT_CURRICULUM_CONFIGS: UnitCurriculumConfig[] = [
     title: "Động Vật, Thú Cưng & Thiên Nhiên",
     titleEn: "Animals, Pets & Wildlife",
     subtitle: "Khám phá thế giới động vật muôn màu, thú cưng gia đình và bảo tồn thiên nhiên",
-    colorTheme: "rose",
+    colorTheme: "teal",
     grammarTip:
       "So sánh hơn và So sánh nhất: Tính từ ngắn thêm đuôi '-er/-est' ('faster than', 'the fastest'); tính từ dài dùng 'more... than' và 'the most...' ('more intelligent than', 'the most dangerous').",
     objectives: [
@@ -433,7 +433,7 @@ export const UNIT_CURRICULUM_CONFIGS: UnitCurriculumConfig[] = [
     title: "Mua Sắm, Giá Cả & Tiền Tệ",
     titleEn: "Shopping, Prices, Currency & Discounts",
     subtitle: "Tự tin mặc cả, hỏi giá, thanh toán bằng thẻ và săn ưu đãi tại trung tâm thương mại",
-    colorTheme: "rose",
+    colorTheme: "teal",
     grammarTip:
       "Động từ khuyết thiếu thể hiện sự lịch sự khi mua bán: 'Can I help you?', 'Could you show me a smaller size?', 'Would you like to pay in cash or by credit card?'.",
     objectives: [
@@ -575,7 +575,7 @@ export const UNIT_CURRICULUM_CONFIGS: UnitCurriculumConfig[] = [
     title: "Sân Bay & Du Lịch Thế Giới",
     titleEn: "Airports, Global Travel & Grand Mastery",
     subtitle: "Thực chiến tại sân bay quốc tế, qua cửa an ninh, lên máy bay và hoàn thành lộ trình",
-    colorTheme: "rose",
+    colorTheme: "teal",
     grammarTip:
       "Thì Tương lai gần ('be going to') và Tương lai đơn ('will') để diễn đạt kế hoạch chuyến bay, lịch trình di chuyển và lời chúc hành trình an toàn: 'Our flight is going to depart soon', 'Have a wonderful trip!'.",
     objectives: [
@@ -593,64 +593,64 @@ export const UNIT_CURRICULUM_CONFIGS: UnitCurriculumConfig[] = [
   },
 ];
 
-/** Bài nghe chính tả cụ thể cho toàn bộ 24 chủ đề Unit (kết hợp bài học Audio & Video chuẩn). */
+/** Bài nghe chính tả cụ thể cho toàn bộ 24 chủ đề Unit (chuẩn hóa 100% trình độ A1–A2, không trùng lặp). */
 const DICTATION_LESSON_BY_THEME: Record<string, string> = {
-  t_basic_greetings: "listen_a1_001",
-  t_basic_introductions: "listen_toeic_q3_010",
-  t_basic_numbers: "listen_toeic_q3_005",
-  t_basic_colors_shapes: "listen_toeic_q3_073",
-  t_basic_family: "listen_toeic_q3_062",
-  t_basic_daily_verbs: "vid_ted_science_habits",
-  t_basic_home_objects: "listen_001",
+  t_basic_greetings: "listen_rm_u1_greetings",
+  t_basic_introductions: "listen_rm_u2_intro",
+  t_basic_numbers: "listen_rm_u3_numbers",
+  t_basic_colors_shapes: "listen_rm_u4_colors",
+  t_basic_family: "listen_rm_u5_family",
+  t_basic_daily_verbs: "listen_rm_u6_daily",
+  t_basic_home_objects: "listen_rm_u7_home",
   t_basic_food_drinks: "vid_travel_restaurant_ordering",
   t_basic_kitchen_utensils: "vid_oxford_food_cooking",
-  t_basic_emotions_adjectives: "vid_bbc_laughter_medicine",
-  t_basic_time_calendar: "listen_toeic_q3_016",
-  t_basic_animals: "listen_toeic_q3_093",
-  t_basic_body_parts: "listen_a1_005",
-  t_basic_clothes: "listen_toeic_q3_067",
+  t_basic_emotions_adjectives: "listen_rm_u10_emotions",
+  t_basic_time_calendar: "listen_rm_u11_time",
+  t_basic_animals: "575d216f-b275-468e-8a41-c3b26c0ac1ea",
+  t_basic_body_parts: "listen_rm_u13_body",
+  t_basic_clothes: "listen_rm_u14_clothes",
   t_basic_places_directions: "listen_a1_002",
-  t_basic_transportation: "listen_002",
-  t_basic_weather_nature: "listen_toeic_q3_048",
+  t_basic_transportation: "listen_rm_u16_transport",
+  t_basic_weather_nature: "listen_rm_u17_weather",
   t_basic_shopping_money: "listen_a1_004",
-  t_basic_school_stationery: "listen_toeic_q3_090",
-  t_basic_jobs_occupations: "vid_careervidz_interview",
-  t_basic_hobbies_sports: "listen_toeic_q3_014",
+  t_basic_school_stationery: "listen_rm_u19_school",
+  t_basic_jobs_occupations: "listen_rm_u20_jobs",
+  t_basic_hobbies_sports: "listen_rm_u21_hobbies",
   t_basic_health_medical: "vid_medical_consultation",
-  t_basic_hotel_accommodation: "vid_travel_hotel_checkin",
+  t_basic_hotel_accommodation: "listen_a1_003",
   t_basic_airport_station_travel: "vid_airport_checkin",
 };
 
-/** Bài luyện nói Shadowing cụ thể cho các Unit chẵn theo chủ đề. */
+/** Bài luyện nói Shadowing cụ thể cho 12 Unit chẵn theo chủ đề (A1–A2, tách biệt hoàn toàn Stage 4). */
 const SHADOWING_LESSON_BY_THEME: Record<string, string> = {
-  t_basic_introductions: "shadow_ext_002",
-  t_basic_colors_shapes: "shadow_ext_004",
-  t_basic_daily_verbs: "listen_a1_001",
-  t_basic_food_drinks: "shadow_ext_005",
-  t_basic_emotions_adjectives: "shadow_ext_012",
-  t_basic_animals: "shadow_ext_011",
-  t_basic_clothes: "listen_003",
-  t_basic_transportation: "shadow_ext_001",
-  t_basic_shopping_money: "listen_a1_004",
-  t_basic_jobs_occupations: "shadow_ext_008",
-  t_basic_health_medical: "shadow_ext_003",
-  t_basic_airport_station_travel: "listen_002",
+  t_basic_introductions: "shadow_rm_u2_intro",
+  t_basic_colors_shapes: "shadow_rm_u4_colors",
+  t_basic_daily_verbs: "shadow_rm_u6_daily",
+  t_basic_food_drinks: "listen_a1_001",
+  t_basic_emotions_adjectives: "shadow_rm_u10_emotions",
+  t_basic_animals: "shadow_rm_u12_animals",
+  t_basic_clothes: "shadow_rm_u14_clothes",
+  t_basic_transportation: "shadow_rm_u16_transport",
+  t_basic_shopping_money: "shadow_rm_u18_shopping",
+  t_basic_jobs_occupations: "shadow_rm_u20_jobs",
+  t_basic_health_medical: "listen_a1_005",
+  t_basic_airport_station_travel: "shadow_rm_u24_airport",
 };
 
-/** Bài đọc hiểu (r1…r40, mức A1–B1) cho các Unit lẻ theo chủ đề. */
+/** Bài đọc hiểu (mức A1–A2 đúng chủ đề) cho 12 Unit lẻ theo chủ đề. */
 const READING_PASSAGE_BY_THEME: Record<string, string> = {
-  t_basic_greetings: "r2",
-  t_basic_numbers: "r1",
-  t_basic_family: "r5",
+  t_basic_greetings: "r41",
+  t_basic_numbers: "r42",
+  t_basic_family: "r43",
   t_basic_home_objects: "r6",
-  t_basic_kitchen_utensils: "r8",
-  t_basic_time_calendar: "r7",
-  t_basic_body_parts: "r29",
-  t_basic_places_directions: "r4",
+  t_basic_kitchen_utensils: "r44",
+  t_basic_time_calendar: "r1",
+  t_basic_body_parts: "r45",
+  t_basic_places_directions: "r46",
   t_basic_weather_nature: "r37",
-  t_basic_school_stationery: "r36",
-  t_basic_hobbies_sports: "r27",
-  t_basic_hotel_accommodation: "r30",
+  t_basic_school_stationery: "r47",
+  t_basic_hobbies_sports: "r5",
+  t_basic_hotel_accommodation: "r48",
 };
 
 /**
@@ -781,7 +781,8 @@ const generateCuratedRoadmapSteps = (): ZiczacPathStep[] => {
     currentStepNumber++;
 
     // Stage 4: LISTENING (Nghe đàm thoại & chính tả)
-    const dictationLessonId = DICTATION_LESSON_BY_THEME[unit.themeId] || "listen_a1_001";
+    const dictationLessonId = DICTATION_LESSON_BY_THEME[unit.themeId] || "listen_rm_u1_greetings";
+    const dictationClipSuffix = dictationLessonId.startsWith("vid_") ? "&clipLimit=12" : "";
     allSteps.push({
       id: `step-${currentStepNumber}`,
       stepNumber: currentStepNumber,
@@ -791,7 +792,7 @@ const generateCuratedRoadmapSteps = (): ZiczacPathStep[] => {
       description: `Luyện đôi tai bắt âm nhạy bén, nhận diện âm đuôi và gõ chính tả câu đàm thoại thực tế theo chủ đề ${unit.title}.`,
       skillType: "LISTENING",
       isCheckpoint: false,
-      practicePath: `/study/dictation?id=${dictationLessonId}&theme=${unit.themeId}&unit=${uNum}`,
+      practicePath: `/study/dictation?id=${dictationLessonId}&theme=${unit.themeId}&unit=${uNum}${dictationClipSuffix}`,
       xpReward: 30,
       coinsReward: 15,
       durationMinutes: 20,
