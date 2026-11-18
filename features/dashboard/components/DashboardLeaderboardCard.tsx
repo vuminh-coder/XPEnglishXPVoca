@@ -30,7 +30,7 @@ interface DashboardLeaderboardCardProps {
   topLeaders: LeaderboardLeader[];
 }
 
-export function DashboardLeaderboardCard({
+export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboardCard({
   leaderboardTab,
   setLeaderboardTab,
   leaderboardCriterion,
@@ -56,7 +56,11 @@ export function DashboardLeaderboardCard({
 
         <div className="flex items-center gap-2.5">
           {/* Spring Sliding Pill: Tuần vs Tháng */}
-          <div className="p-0.5 bg-slate-100 dark:bg-slate-800/90 rounded-lg flex items-center relative border border-slate-200/50 dark:border-slate-700/50">
+          <div
+            role="group"
+            aria-label="Chọn chu kỳ bảng xếp hạng"
+            className="p-0.5 bg-slate-100 dark:bg-slate-800/90 rounded-lg flex items-center relative border border-slate-200/50 dark:border-slate-700/50"
+          >
             {(["week", "month"] as const).map((tab) => {
               const isActive = leaderboardTab === tab;
               const label = tab === "week" ? "Tuần" : "Tháng";
@@ -65,11 +69,12 @@ export function DashboardLeaderboardCard({
                 <button
                   key={tab}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => setLeaderboardTab(tab)}
-                  className={`relative px-2.5 sm:px-3 py-1 min-w-[42px] sm:min-w-[46px] text-center rounded-md text-[11px] font-mono transition-colors z-10 cursor-pointer ${
+                  className={`relative px-2.5 sm:px-3 py-1 min-w-[42px] sm:min-w-[46px] text-center rounded-md text-[11px] font-mono transition-colors z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                     isActive
                       ? "font-black text-slate-900 dark:text-white"
-                      : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
                   }`}
                 >
                   {isActive && (
@@ -87,7 +92,7 @@ export function DashboardLeaderboardCard({
 
           <Link
             href="/community/leaderboard"
-            className="text-xs font-bold text-blue-600 dark:text-sky-400 hover:underline shrink-0"
+            className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
           >
             Xem tất cả ➔
           </Link>
@@ -95,14 +100,19 @@ export function DashboardLeaderboardCard({
       </div>
 
       {/* 2. Criterion Switcher with Spring Sliding Pill (Thời gian học vs Điểm XP) */}
-      <div className="p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/50 dark:border-slate-700/50 grid grid-cols-2 gap-1 relative">
+      <div
+        role="group"
+        aria-label="Chọn tiêu chí xếp hạng"
+        className="p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/50 dark:border-slate-700/50 grid grid-cols-2 gap-1 relative"
+      >
         <button
           type="button"
+          aria-pressed={leaderboardCriterion === "time"}
           onClick={() => setLeaderboardCriterion("time")}
-          className={`relative py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer z-10 ${
+          className={`relative py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
             leaderboardCriterion === "time"
               ? "text-[#0059bb] dark:text-blue-400 font-black"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
           }`}
         >
           {leaderboardCriterion === "time" && (
@@ -118,11 +128,12 @@ export function DashboardLeaderboardCard({
 
         <button
           type="button"
+          aria-pressed={leaderboardCriterion === "xp"}
           onClick={() => setLeaderboardCriterion("xp")}
-          className={`relative py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer z-10 ${
+          className={`relative py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
             leaderboardCriterion === "xp"
               ? "text-[#0059bb] dark:text-blue-400 font-black"
-              : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
           }`}
         >
           {leaderboardCriterion === "xp" && (
@@ -145,7 +156,7 @@ export function DashboardLeaderboardCard({
             <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800/40 shadow-2xs">
               <div className="flex items-center gap-2.5 min-w-0">
                 <ShimmerBox className="w-4 h-4 rounded" />
-                <ShimmerCircle className="w-6 h-6 shrink-0" />
+                <ShimmerCircle size="w-6 h-6" />
                 <ShimmerBox className="h-3.5 w-24 rounded" />
               </div>
               <ShimmerBox className="h-4 w-12 rounded" />
@@ -165,7 +176,7 @@ export function DashboardLeaderboardCard({
                   <span className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md border ${badgeStyle}`}>
                     <span className="font-mono text-[11px] font-black text-slate-400/60">{idx + 1}</span>
                   </span>
-                  <ShimmerCircle className="w-6 h-6 shrink-0" />
+                  <ShimmerCircle size="w-6 h-6" />
                   <ShimmerBox className="h-3.5 w-28 rounded" />
                 </div>
                 <ShimmerBox className="h-4 w-12 rounded" />
@@ -228,7 +239,7 @@ export function DashboardLeaderboardCard({
                       <span
                         className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md text-[11px] font-mono font-black shadow-2xs ${
                           idx === 0
-                            ? "bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/30"
+                            ? "bg-amber-400/20 text-amber-700 dark:text-amber-400 border border-amber-400/30"
                             : idx === 1
                             ? "bg-slate-200/60 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 border border-slate-300/40"
                             : "bg-amber-600/15 text-amber-700 dark:text-amber-500 border border-amber-600/30"
@@ -258,7 +269,7 @@ export function DashboardLeaderboardCard({
               {topLeaders.length < 3 && (
                 <Link
                   href="/community"
-                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 hover:border-[#0059bb]/50 dark:hover:border-sky-500/50 hover:bg-blue-50/40 dark:hover:bg-slate-800/50 transition-colors cursor-pointer"
+                  className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 hover:border-[#0059bb]/50 dark:hover:border-sky-500/50 hover:bg-blue-50/40 dark:hover:bg-slate-800/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
                 >
                   <UserPlus className="w-3.5 h-3.5 stroke-[2.2]" />
                   <span>Còn {3 - topLeaders.length} vị trí — mời bạn bè cùng học</span>
@@ -270,4 +281,4 @@ export function DashboardLeaderboardCard({
       </div>
     </div>
   );
-}
+});

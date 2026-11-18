@@ -71,13 +71,18 @@ interface DashboardQuickActionsGridProps {
   variant?: "full" | "inline";
 }
 
-export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickActionsGridProps) {
+export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActionsGrid({
+  variant = "full",
+}: DashboardQuickActionsGridProps) {
   const isInline = variant === "inline";
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex flex-col justify-between gap-3.5 h-full">
-      {/* 1. Clean Text Header without Pill Tag */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2.5">
+    <div
+      data-quick-actions-variant={variant}
+      className="py-1 flex flex-col gap-3 h-full"
+    >
+      {/* 1. Clean Text Header directly on warm paper canvas (borderless block matching /analytics) */}
+      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
         <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
           <span className="sm:hidden">Không Gian Luyện Tập</span>
           <span className="hidden sm:inline">
@@ -86,7 +91,7 @@ export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickAc
         </h3>
         <Link
           href="/study"
-          className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0"
+          className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
         >
           <span className="hidden sm:inline">
             {isInline ? "Tất cả phòng học" : "Khám phá toàn bộ"}
@@ -96,10 +101,10 @@ export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickAc
         </Link>
       </div>
 
-      {/* 2. Flat Minimal Quick Action Tiles (no heavy inner borders) */}
+      {/* 2. Open Borderless Tonal Quick Action Tiles on #fffefb canvas */}
       <div
-        className={`grid grid-cols-2 gap-1.5 sm:gap-2 flex-1 ${
-          isInline ? "" : "lg:grid-cols-4"
+        className={`grid grid-cols-2 gap-2.5 sm:gap-3 ${
+          isInline ? "flex-1 auto-rows-fr" : "content-start lg:grid-cols-4"
         }`}
       >
         {QUICK_ACTIONS.map((action) => {
@@ -115,11 +120,11 @@ export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickAc
             >
               <Link
                 href={action.href}
-                className="group flex items-center justify-between gap-2.5 p-2.5 sm:p-3 rounded-xl hover:bg-slate-50/95 dark:hover:bg-slate-800/50 transition-colors duration-150 relative h-full"
+                className="group flex items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-xl bg-slate-100/75 hover:bg-slate-200/75 dark:bg-slate-900/75 dark:hover:bg-slate-800/85 transition-colors duration-150 relative h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
               >
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                   <div
-                    className={`w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-lg bg-gradient-to-br ${action.gradient} text-white flex items-center justify-center shrink-0 shadow-xs ${action.shadow} group-hover:scale-105 transition-transform`}
+                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${action.gradient} text-white flex items-center justify-center shrink-0 shadow-sm ${action.shadow} group-hover:scale-105 transition-transform`}
                   >
                     <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.2]" />
                   </div>
@@ -142,4 +147,4 @@ export function DashboardQuickActionsGrid({ variant = "full" }: DashboardQuickAc
       </div>
     </div>
   );
-}
+});

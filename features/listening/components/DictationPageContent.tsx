@@ -42,12 +42,12 @@ import {
 } from "@/features/listening/utils/lessonIdHelper";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { processHighPrecisionSubtitles, getLastFetchedVideoMeta } from "@/features/listening/services/youtubeSubtitleService";
+import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {
-  syncRoadmapSessionProgress,
   parseRoadmapUrlContext,
   buildRoadmapReturnUrl,
   applyTranscriptClipLimit,
-} from "@/features/roadmap";
+} from "@/features/roadmap/utils/roadmapNavigation";
 
 // Dual Row Level Definition Sets
 const BASIC_LEVELS = new Set(["Easy", "Beginner", "A1", "A2"]);

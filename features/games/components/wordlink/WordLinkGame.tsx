@@ -9,11 +9,11 @@ import { gameAudio } from "../../utils/gameAudio";
 import { triggerHaptic } from "../../utils/gameFx";
 import { GameResultScreen } from "../shared/GameResultScreen";
 import { recordGameSession } from "../../utils/recordGameSession";
+import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {
-  syncRoadmapSessionProgress,
   saveStageMatchedVocab,
   getStageMatchedVocab,
-} from "@/features/roadmap";
+} from "@/features/roadmap/utils/roadmapVocabBridge";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
 import { XP_CHARACTERS } from "../../data/characterRoster";
 

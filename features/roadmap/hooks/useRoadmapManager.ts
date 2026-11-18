@@ -1,126 +1,63 @@
 "use client";
-import React, { useEffect, useState, useCallback, useMemo } from "react";
-import { useStudyPlanStore } from "@/stores/studyPlanStore";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
-import {
-  TargetCategory,
-  TargetExam,
-  TargetRoadmapPhase,
-  RoadmapTask,
-  ZiczacPathStep,
-  ZiczacStepProgress,
-} from "../types";
-import { generateGoalSpecificRoadmap } from "../data/roadmapGenerators";
+import { ZiczacPathStep, ZiczacStepProgress } from "../types";
 import { CURATED_ROADMAP_STEPS } from "../data/curatedRoadmapPathway";
 import {
-  STORAGE_KEY_COMPLETED_STEPS,
-  STORAGE_KEY_STEP_SESSIONS,
-  getScopedCompletedStepsKey,
-  getScopedStepSessionsKey,
   isAuthenticatedRoadmapUser,
   persistRoadmapProgressToLocal,
   persistRoadmapProgressToServer,
+  readRoadmapProgressFromLocal,
 } from "../utils/roadmapSessionSync";
+import { useLegacyGoalPlanner } from "./useLegacyGoalPlanner";
 
 export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {}) {
   const { includeLegacyPlan = false } = options;
-  const { plan, isLoading, generatePlan, loadPlan } = useStudyPlanStore();
-  const { user } = useAuthStore();
-  const { addToast } = useNotificationStore();
-
-  const [targetCategory, setTargetCategory] = useState<TargetCategory>("EXAM");
-  const [targetExam, setTargetExam] = useState<TargetExam>("TOEIC");
-  const [targetScore, setTargetScore] = useState<string>("750");
-  const [currentLevel, setCurrentLevel] = useState<string>("A2 Elementary");
-  const [weeklyHours, setWeeklyHours] = useState<number>(5);
-  const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
+  // Atomic selector prevents re-renders on unrelated user fields (XP, coins, avatar, etc.)
+  const userId = useAuthStore((s) => s.user?.id);
 
   // 1. Curated Ziczac Roadmap Pathway Management
   const [ziczacSteps] = useState<ZiczacPathStep[]>(CURATED_ROADMAP_STEPS);
 
-  // Completed steps IDs set (loaded from user-scoped or global localStorage, starting empty for new users)
-  const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const userId = useAuthStore.getState().user?.id;
-        const scopedKey = getScopedCompletedStepsKey(userId);
-        const saved =
-          localStorage.getItem(scopedKey) ||
-          localStorage.getItem(STORAGE_KEY_COMPLETED_STEPS);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) {
-            return new Set(parsed);
-          }
-        }
-      } catch {
-        // Fallback below
-      }
+  const stepByIdMap = useMemo(() => {
+    const map = new Map<string, ZiczacPathStep>();
+    for (const step of ziczacSteps) {
+      map.set(step.id, step);
     }
-    return new Set();
-  });
+    return map;
+  }, [ziczacSteps]);
 
-  // Multi-session progress state per step (loaded from user-scoped or global localStorage)
-  const [stepSessions, setStepSessions] = useState<Record<string, number>>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const userId = useAuthStore.getState().user?.id;
-        const scopedKey = getScopedStepSessionsKey(userId);
-        const saved =
-          localStorage.getItem(scopedKey) ||
-          localStorage.getItem(STORAGE_KEY_STEP_SESSIONS);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (parsed && typeof parsed === "object") {
-            return parsed;
-          }
-        }
-      } catch {
-        // Fallback below
-      }
-    }
-    return {};
-  });
+  // Completed steps IDs set (R2: Identical empty initial snapshot on SSR and Client to prevent hydration mismatch)
+  const [completedStepIds, setCompletedStepIds] = useState<Set<string>>(() => new Set());
 
-  // Selected Step for Inspector Companion
-  const [selectedStep, setSelectedStep] = useState<ZiczacPathStep>(() => {
-    return (
-      CURATED_ROADMAP_STEPS.find((s) => !completedStepIds.has(s.id)) ||
-      CURATED_ROADMAP_STEPS[0]
-    );
-  });
+  // Multi-session progress state per step (R2: Identical empty initial snapshot on SSR and Client)
+  const [stepSessions, setStepSessions] = useState<Record<string, number>>(() => ({}));
 
-  // Listen for storage, account changes, or external game completion events to update roadmap session states reactively
+  // Selected Step for Inspector Companion (R2: Identical initial step on SSR and Client)
+  const [selectedStep, setSelectedStep] = useState<ZiczacPathStep>(
+    () => CURATED_ROADMAP_STEPS[0]
+  );
+
+  // Listen for storage (cross-tab), account changes, or same-tab game completion events
   useEffect(() => {
     const reloadSessionsFromStorage = () => {
       try {
         const currentUserId = useAuthStore.getState().user?.id;
-        const scopedSessionsKey = getScopedStepSessionsKey(currentUserId);
-        const scopedCompletedKey = getScopedCompletedStepsKey(currentUserId);
+        const { completedStepIds: localCompleted, stepSessions: localSessions } =
+          readRoadmapProgressFromLocal(currentUserId);
 
-        const savedSessions =
-          localStorage.getItem(scopedSessionsKey) ||
-          localStorage.getItem(STORAGE_KEY_STEP_SESSIONS);
-        if (savedSessions) {
-          const parsed = JSON.parse(savedSessions);
-          if (parsed && typeof parsed === "object") {
-            setStepSessions(parsed);
-          }
-        } else {
-          setStepSessions({});
-        }
+        setStepSessions(localSessions);
+        const safeSet = new Set(localCompleted);
+        setCompletedStepIds(safeSet);
 
-        const savedCompleted =
-          localStorage.getItem(scopedCompletedKey) ||
-          localStorage.getItem(STORAGE_KEY_COMPLETED_STEPS);
-        if (savedCompleted) {
-          const parsed = JSON.parse(savedCompleted);
-          if (Array.isArray(parsed)) {
-            setCompletedStepIds(new Set(parsed));
+        if (localCompleted.length > 0) {
+          const firstUnfinished = CURATED_ROADMAP_STEPS.find((s) => !safeSet.has(s.id));
+          if (firstUnfinished) {
+            setSelectedStep((prev) =>
+              prev.id === CURATED_ROADMAP_STEPS[0]?.id ? firstUnfinished : prev
+            );
           }
-        } else {
-          setCompletedStepIds(new Set());
         }
       } catch {}
     };
@@ -131,45 +68,39 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
 
     // Sync & merge multi-device Roadmap progress from PostgreSQL Neon when authenticated
     let isCancelled = false;
-    const currentUserId = user?.id;
-    if (isAuthenticatedRoadmapUser(currentUserId)) {
+    if (isAuthenticatedRoadmapUser(userId)) {
       fetch("/api/roadmap/progress")
         .then((res) => (res.ok ? res.json() : null))
         .then((payload) => {
           if (isCancelled || !payload?.success || !payload?.data) return;
           const serverCompleted: string[] = Array.isArray(payload.data.completedStepIds)
-            ? payload.data.completedStepIds
+            ? payload.data.completedStepIds.filter(
+                (id: unknown): id is string => typeof id === "string"
+              )
             : [];
           const serverSessions: Record<string, number> =
-            payload.data.stepSessions && typeof payload.data.stepSessions === "object"
+            payload.data.stepSessions &&
+            typeof payload.data.stepSessions === "object" &&
+            !Array.isArray(payload.data.stepSessions)
               ? payload.data.stepSessions
               : {};
 
-          const scopedCompletedKey = getScopedCompletedStepsKey(currentUserId);
-          const scopedSessionsKey = getScopedStepSessionsKey(currentUserId);
-          let localCompleted: string[] = [];
-          let localSessions: Record<string, number> = {};
-          try {
-            const rawC =
-              localStorage.getItem(scopedCompletedKey) ||
-              localStorage.getItem(STORAGE_KEY_COMPLETED_STEPS);
-            if (rawC) localCompleted = JSON.parse(rawC) || [];
-            const rawS =
-              localStorage.getItem(scopedSessionsKey) ||
-              localStorage.getItem(STORAGE_KEY_STEP_SESSIONS);
-            if (rawS) localSessions = JSON.parse(rawS) || {};
-          } catch {}
+          // R1: STRICTLY READ ONLY FROM SCOPED KEYS, NO FALLBACK TO GUEST KEYS
+          const { completedStepIds: localCompleted, stepSessions: localSessions } =
+            readRoadmapProgressFromLocal(userId);
 
           const mergedCompletedSet = new Set([...localCompleted, ...serverCompleted]);
           const mergedSessions: Record<string, number> = { ...localSessions };
           for (const [k, v] of Object.entries(serverSessions)) {
-            mergedSessions[k] = Math.max(mergedSessions[k] || 0, Number(v) || 0);
+            if (typeof k === "string" && Number.isFinite(Number(v))) {
+              mergedSessions[k] = Math.max(mergedSessions[k] || 0, Number(v));
+            }
           }
 
           const mergedCompletedArr = Array.from(mergedCompletedSet);
           setCompletedStepIds(mergedCompletedSet);
           setStepSessions(mergedSessions);
-          persistRoadmapProgressToLocal(currentUserId, mergedCompletedArr, mergedSessions);
+          persistRoadmapProgressToLocal(userId, mergedCompletedArr, mergedSessions);
 
           // If local browser holds steps/sessions not yet saved on Neon DB, upload the union
           const hasLocalAdditions =
@@ -177,7 +108,7 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
             Object.entries(localSessions).some(([k, v]) => v > (serverSessions[k] || 0));
           if (hasLocalAdditions) {
             void persistRoadmapProgressToServer({
-              userId: currentUserId,
+              userId,
               completedStepIds: mergedCompletedArr,
               stepSessions: mergedSessions,
               mode: "merge",
@@ -192,12 +123,12 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
       window.removeEventListener("storage", reloadSessionsFromStorage);
       window.removeEventListener("roadmap_step_advanced", reloadSessionsFromStorage);
     };
-  }, [user?.id]);
+  }, [userId]);
 
   // Toggle Ziczac step completed
   const handleToggleStepCompleted = useCallback(
     (stepId: string) => {
-      const step = ziczacSteps.find((s) => s.id === stepId);
+      const step = stepByIdMap.get(stepId);
       const willBeCompleted = !completedStepIds.has(stepId);
       const total = step?.totalSessions || (step?.isCheckpoint ? 1 : 2);
       const currentUserId = useAuthStore.getState().user?.id;
@@ -242,13 +173,13 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
         });
       }
     },
-    [ziczacSteps, completedStepIds, stepSessions]
+    [stepByIdMap, completedStepIds, stepSessions]
   );
 
-  // Compute step session progress
+  // Compute step session progress in O(1)
   const getStepProgress = useCallback(
     (stepId: string): ZiczacStepProgress => {
-      const step = ziczacSteps.find((s) => s.id === stepId);
+      const step = stepByIdMap.get(stepId);
       const totalSessions = step?.totalSessions || (step?.isCheckpoint ? 1 : 3);
       const isCompleted = completedStepIds.has(stepId);
       const completedSessions = isCompleted
@@ -275,13 +206,13 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
         totalWords,
       };
     },
-    [ziczacSteps, completedStepIds, stepSessions]
+    [stepByIdMap, completedStepIds, stepSessions]
   );
 
   // Advance a single session within a step (e.g. Session 1 -> 2 -> 3)
   const handleAdvanceStepSession = useCallback(
     (stepId: string) => {
-      const step = ziczacSteps.find((s) => s.id === stepId);
+      const step = stepByIdMap.get(stepId);
       const totalSessions = step?.totalSessions || (step?.isCheckpoint ? 1 : 3);
       const current = stepSessions[stepId] || 0;
       const nextSession = current + 1;
@@ -314,101 +245,11 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
         });
       }
     },
-    [ziczacSteps, stepSessions, completedStepIds, handleToggleStepCompleted]
+    [stepByIdMap, stepSessions, completedStepIds, handleToggleStepCompleted]
   );
 
   // 2. Backward compatibility with legacy phase structure (opt-in only)
-  const [manualPhases, setManualPhases] = useState<TargetRoadmapPhase[] | null>(null);
-  const [selectedTask, setSelectedTask] = useState<RoadmapTask | null>(null);
-
-  // Load plan from SWR / DB once on mount when legacy planner is enabled
-  const hasMountedRef = React.useRef(false);
-  useEffect(() => {
-    if (!includeLegacyPlan || hasMountedRef.current) return;
-    hasMountedRef.current = true;
-    loadPlan();
-  }, [includeLegacyPlan, loadPlan]);
-
-  // Derive legacy phases from loaded plan without synchronous setState inside useEffect
-  const syncedPlanPhases = useMemo(() => {
-    if (!includeLegacyPlan || !plan?.targetExam) return null;
-    return generateGoalSpecificRoadmap(
-      plan.targetExam,
-      String(plan.targetScore || "750"),
-      targetCategory
-    );
-  }, [includeLegacyPlan, plan, targetCategory]);
-
-  const defaultLegacyPhases = useMemo(
-    () => (includeLegacyPlan ? generateGoalSpecificRoadmap("TOEIC", "750", "EXAM") : []),
-    [includeLegacyPlan]
-  );
-
-  const phases = manualPhases ?? syncedPlanPhases ?? defaultLegacyPhases;
-  const effectiveSelectedTask = selectedTask ?? phases[0]?.tasks[0] ?? null;
-
-  // Handle generate for legacy modal
-  const handleGenerate = useCallback(
-    (e?: React.FormEvent) => {
-      if (e) e.preventDefault();
-      const targetDate = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
-      const numericScore = parseFloat(targetScore) || 750;
-
-      generatePlan({
-        targetExam,
-        targetScore: numericScore,
-        targetDate,
-        currentLevel,
-        weeklyHours,
-      });
-
-      const newPhases = generateGoalSpecificRoadmap(targetExam, targetScore, targetCategory);
-      setManualPhases(newPhases);
-      if (newPhases[0]?.tasks[0]) {
-        setSelectedTask(newPhases[0].tasks[0]);
-      }
-
-      setIsFormOpen(false);
-      useAuthStore.getState().awardXp(15);
-      addToast({
-        type: "success",
-        title: "Khởi Tạo Lộ Trình AI",
-        message: `Đã khởi tạo lộ trình học AI cho ${targetExam} Target ${targetScore} thành công! (+15 XP)`,
-      });
-    },
-    [targetExam, targetScore, targetCategory, currentLevel, weeklyHours, generatePlan, addToast]
-  );
-
-  // Toggle legacy phase task completion
-  const handleToggleTaskCompleted = useCallback(
-    (taskId: string) => {
-      const targetTask = phases.flatMap((p) => p.tasks).find((t) => t.id === taskId);
-      const isNowCompleted = targetTask ? !targetTask.isCompleted : false;
-      const xpAwarded = targetTask?.xpReward ?? 25;
-
-      setManualPhases((prev) => {
-        const source = prev ?? syncedPlanPhases ?? defaultLegacyPhases;
-        return source.map((phase) => ({
-          ...phase,
-          tasks: phase.tasks.map((t) =>
-            t.id === taskId ? { ...t, isCompleted: !t.isCompleted } : t
-          ),
-        }));
-      });
-
-      if (isNowCompleted && targetTask) {
-        useAuthStore.getState().awardXp(xpAwarded);
-        useNotificationStore.getState().addToast({
-          type: "success",
-          title: `🎉 +${xpAwarded} XP BÀI HỌC HOÀN THÀNH!`,
-          message: `Đã hoàn thành bài học "Ngày ${targetTask.dayNum}: ${targetTask.title}".`,
-        });
-      }
-
-      useStudyPlanStore.getState().toggleTask(taskId, isNowCompleted);
-    },
-    [phases, syncedPlanPhases, defaultLegacyPhases]
-  );
+  const legacyPlanner = useLegacyGoalPlanner(includeLegacyPlan);
 
   // Computed metrics for Ziczac Pathway
   const totalStepsCount = ziczacSteps.length;
@@ -416,8 +257,9 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
   const overallProgress =
     totalStepsCount > 0 ? Math.round((completedStepsCount / totalStepsCount) * 100) : 0;
 
-  // Next active step
+  // Next active step (R4: Safe type guard against empty steps)
   const nextActiveStep = useMemo(() => {
+    if (!ziczacSteps || ziczacSteps.length === 0) return undefined;
     return (
       ziczacSteps.find((s) => !completedStepIds.has(s.id)) ||
       ziczacSteps[ziczacSteps.length - 1]
@@ -426,59 +268,54 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
 
   // Steps remaining until next milestone checkpoint
   const nextCheckpointStep = useMemo(() => {
+    if (!ziczacSteps || ziczacSteps.length === 0) return undefined;
     return ziczacSteps.find((s) => s.isCheckpoint && !completedStepIds.has(s.id));
   }, [ziczacSteps, completedStepIds]);
 
   const stepsUntilNextCheckpoint = useMemo(() => {
-    if (!nextCheckpointStep) return 0;
-    const count = ziczacSteps.filter(
+    if (!nextCheckpointStep || !ziczacSteps || ziczacSteps.length === 0) return 0;
+    return ziczacSteps.filter(
       (s) => s.stepNumber <= nextCheckpointStep.stepNumber && !completedStepIds.has(s.id)
     ).length;
-    return count;
   }, [ziczacSteps, completedStepIds, nextCheckpointStep]);
 
-  const currentActiveExam = plan?.targetExam || targetExam;
-  const currentActiveScore = String(plan?.targetScore || targetScore);
-
-  return {
-    user,
-    plan,
-    isLoading,
-    targetCategory,
-    setTargetCategory,
-    targetExam,
-    setTargetExam,
-    targetScore,
-    setTargetScore,
-    currentLevel,
-    setCurrentLevel,
-    weeklyHours,
-    setWeeklyHours,
-    isFormOpen,
-    setIsFormOpen,
-    // Ziczac Pathway
-    ziczacSteps,
-    completedStepIds,
-    stepSessions,
-    selectedStep,
-    setSelectedStep,
-    handleToggleStepCompleted,
-    handleAdvanceStepSession,
-    getStepProgress,
-    nextActiveStep,
-    nextCheckpointStep,
-    stepsUntilNextCheckpoint,
-    // Legacy support
-    phases,
-    selectedTask: effectiveSelectedTask,
-    setSelectedTask,
-    handleGenerate,
-    handleToggleTaskCompleted,
-    // Shared Metrics
-    overallProgress,
-    totalStepsCount,
-    completedStepsCount,
-    currentActiveExam,
-    currentActiveScore,
-  };
+  return useMemo(
+    () => ({
+      userId,
+      ...legacyPlanner,
+      // Ziczac Pathway
+      ziczacSteps,
+      completedStepIds,
+      stepSessions,
+      selectedStep,
+      setSelectedStep,
+      handleToggleStepCompleted,
+      handleAdvanceStepSession,
+      getStepProgress,
+      nextActiveStep,
+      nextCheckpointStep,
+      stepsUntilNextCheckpoint,
+      // Shared Metrics
+      overallProgress,
+      totalStepsCount,
+      completedStepsCount,
+    }),
+    [
+      userId,
+      legacyPlanner,
+      ziczacSteps,
+      completedStepIds,
+      stepSessions,
+      selectedStep,
+      handleToggleStepCompleted,
+      handleAdvanceStepSession,
+      getStepProgress,
+      nextActiveStep,
+      nextCheckpointStep,
+      stepsUntilNextCheckpoint,
+      overallProgress,
+      totalStepsCount,
+      completedStepsCount,
+    ]
+  );
 }

@@ -89,6 +89,29 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
   const hasAppliedInitialScrollRef = useRef(false);
   const autoScrollLockUntilRef = useRef(0);
 
+  const applyActiveUnit = useCallback(
+    (activeUnit: number) => {
+      if (typeof window === "undefined") return;
+
+      if (lastSyncedUnitRef.current !== activeUnit) {
+        lastSyncedUnitRef.current = activeUnit;
+        onActiveUnitChange?.(activeUnit);
+      }
+
+      const nextUrl = buildUnitRoadmapUrl(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash,
+        activeUnit
+      );
+      const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (currentUrl !== nextUrl) {
+        window.history.replaceState(null, "", nextUrl);
+      }
+    },
+    [onActiveUnitChange]
+  );
+
   const syncActiveUnitToUrl = useCallback(() => {
     if (typeof window === "undefined") return;
     if (Date.now() < autoScrollLockUntilRef.current) return;
@@ -110,22 +133,8 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
     const activeUnit = resolveActiveUnitNumber(measurements, activationOffset);
     if (activeUnit === null) return;
 
-    if (lastSyncedUnitRef.current !== activeUnit) {
-      lastSyncedUnitRef.current = activeUnit;
-      onActiveUnitChange?.(activeUnit);
-    }
-
-    const nextUrl = buildUnitRoadmapUrl(
-      window.location.pathname,
-      window.location.search,
-      window.location.hash,
-      activeUnit
-    );
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (currentUrl !== nextUrl) {
-      window.history.replaceState(null, "", nextUrl);
-    }
-  }, [units, onActiveUnitChange]);
+    applyActiveUnit(activeUnit);
+  }, [units, applyActiveUnit]);
 
   // Support deep-linking directly to `/roadmap?unit=N` or `#unit-N` on initial mount
   useEffect(() => {
@@ -179,41 +188,110 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
     };
   }, [initialUnitNumber, units, onActiveUnitChange, syncActiveUnitToUrl]);
 
-  // Listen to scroll & resize with rAF throttling so the URL tracks the sticky Unit smoothly
+  // Track sticky Unit via IntersectionObserver (zero forced layout reflow on scroll)
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || units.length === 0) return;
 
-    let rafId: number | null = null;
-    const scheduleSync = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = null;
-        syncActiveUnitToUrl();
+    if (typeof IntersectionObserver === "undefined") {
+      syncActiveUnitToUrl();
+      return;
+    }
+
+    let observer: IntersectionObserver | null = null;
+    let resizeRafId: number | null = null;
+    const intersectingUnits = new Set<number>();
+
+    const connectObserver = () => {
+      observer?.disconnect();
+      intersectingUnits.clear();
+
+      const activationOffset = getStickyActivationOffset(window.innerWidth);
+      const bottomMargin = Math.max(0, window.innerHeight - activationOffset);
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const unitAttr = (entry.target as HTMLElement).dataset.unitNumber;
+            const unitNum = unitAttr ? Number.parseInt(unitAttr, 10) : NaN;
+            if (!Number.isFinite(unitNum)) continue;
+            if (entry.isIntersecting) {
+              intersectingUnits.add(unitNum);
+            } else {
+              intersectingUnits.delete(unitNum);
+            }
+          }
+
+          if (Date.now() < autoScrollLockUntilRef.current) return;
+
+          let resolvedUnit: number | null = null;
+          for (const u of units) {
+            if (intersectingUnits.has(u.unitNumber)) {
+              resolvedUnit = u.unitNumber;
+            }
+          }
+          if (resolvedUnit === null && window.scrollY < 120) {
+            resolvedUnit = units[0]?.unitNumber ?? null;
+          }
+          if (resolvedUnit !== null) {
+            applyActiveUnit(resolvedUnit);
+          }
+        },
+        {
+          root: null,
+          rootMargin: `0px 0px -${bottomMargin}px 0px`,
+          threshold: 0,
+        }
+      );
+
+      for (const u of units) {
+        const el = sectionRefs.current.get(u.unitNumber);
+        if (el) observer.observe(el);
+      }
+    };
+
+    connectObserver();
+
+    const handleResize = () => {
+      if (resizeRafId !== null) return;
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = null;
+        connectObserver();
       });
     };
 
-    scheduleSync();
-    window.addEventListener("scroll", scheduleSync, { passive: true });
-    window.addEventListener("resize", scheduleSync, { passive: true });
+    window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
-      window.removeEventListener("scroll", scheduleSync);
-      window.removeEventListener("resize", scheduleSync);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+      window.removeEventListener("resize", handleResize);
+      if (resizeRafId !== null) window.cancelAnimationFrame(resizeRafId);
     };
-  }, [syncActiveUnitToUrl]);
+  }, [units, applyActiveUnit, syncActiveUnitToUrl]);
 
-  // Determine step state
-  const getStepState = (step: ZiczacPathStep, index: number): ZiczacStepState => {
-    if (completedStepIds.has(step.id)) {
-      return "COMPLETED";
-    }
-    const firstUnfinishedIndex = steps.findIndex((s) => !completedStepIds.has(s.id));
-    if (firstUnfinishedIndex === index || (firstUnfinishedIndex === -1 && index === 0)) {
-      return "CURRENT";
-    }
-    return "LOCKED";
-  };
+  // R3: O(1) step lookup Map & memoized first unfinished step index
+  const firstUnfinishedIndex = useMemo(() => {
+    return steps.findIndex((s) => !completedStepIds.has(s.id));
+  }, [steps, completedStepIds]);
+
+  const stepIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    steps.forEach((s, idx) => map.set(s.id, idx));
+    return map;
+  }, [steps]);
+
+  // Determine step state in O(1)
+  const getStepState = useCallback(
+    (stepId: string, index: number): ZiczacStepState => {
+      if (completedStepIds.has(stepId)) {
+        return "COMPLETED";
+      }
+      if (firstUnfinishedIndex === index || (firstUnfinishedIndex === -1 && index === 0)) {
+        return "CURRENT";
+      }
+      return "LOCKED";
+    },
+    [completedStepIds, firstUnfinishedIndex]
+  );
 
   return (
     <div className="w-full relative pt-0 pb-2 sm:py-2 select-none">
@@ -251,8 +329,8 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                 <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[440px] sm:min-h-[460px] pt-11 sm:pt-12 pb-6 sm:pb-10">
                   <div className="space-y-9 sm:space-y-12 relative z-10">
                     {unit.steps.map((step) => {
-                      const stepIndex = steps.findIndex((s) => s.id === step.id);
-                      const state = getStepState(step, stepIndex);
+                      const stepIndex = stepIndexMap.get(step.id) ?? 0;
+                      const state = getStepState(step.id, stepIndex);
                       const isSelected = selectedStepId === step.id;
                       const stepProg = getStepProgress ? getStepProgress(step.id) : undefined;
 

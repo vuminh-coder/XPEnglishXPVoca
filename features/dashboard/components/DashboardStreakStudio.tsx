@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import { Flame, Check, Gift, CheckCircle2, Loader2, CalendarCheck } from "lucide-react";
 import { ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
 import { StreakFlame3D } from "@/shared/components/feedback/StreakFlame3D";
@@ -15,7 +14,7 @@ interface DashboardStreakStudioProps {
   handleCheckIn: () => void;
 }
 
-export function DashboardStreakStudio({
+export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
   user,
   weekDays,
   isLoadingCheckin,
@@ -28,7 +27,7 @@ export function DashboardStreakStudio({
       {/* 1. Speech Bubble */}
       <div className="relative mx-auto max-w-[290px] sm:max-w-[320px] text-center px-3.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 shadow-2xs">
         <p className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 leading-snug">
-          <span className="font-bold text-amber-600 dark:text-amber-400">Chuỗi streak rực lửa!</span>{" "}
+          <span className="font-bold text-amber-700 dark:text-amber-400">Chuỗi streak rực lửa!</span>{" "}
           <span className="text-slate-600 dark:text-slate-300">Học mỗi ngày để nối dài streak.</span>
         </p>
         <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 bg-slate-50 dark:bg-slate-800/90 border-r border-b border-slate-200/80 dark:border-slate-700 rotate-45" />
@@ -39,10 +38,10 @@ export function DashboardStreakStudio({
         <StreakFlame3D size="lg" />
 
         <div className="mt-0.5">
-          <div className="text-3xl sm:text-4xl font-black font-display bg-gradient-to-b from-amber-400 via-amber-500 to-orange-500 bg-clip-text text-transparent tracking-tight leading-none drop-shadow-[0_4px_12px_rgba(245,158,11,0.35)]">
+          <div className="text-3xl sm:text-4xl font-black font-display bg-gradient-to-b from-amber-600 via-amber-700 to-orange-700 dark:from-amber-400 dark:via-amber-500 dark:to-orange-400 bg-clip-text text-transparent tracking-tight leading-none drop-shadow-[0_4px_12px_rgba(245,158,11,0.35)]">
             {user?.currentStreak || 1}
           </div>
-          <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mt-0.5 font-display">
+          <div className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mt-0.5 font-display">
             ngày streak
           </div>
         </div>
@@ -56,7 +55,7 @@ export function DashboardStreakStudio({
               <span className="text-[11px] font-mono font-bold text-slate-400/70 dark:text-slate-500/70">
                 {label}
               </span>
-              <ShimmerCircle className="w-7 h-7 sm:w-8 sm:h-8" />
+              <ShimmerCircle size="w-7 h-7 sm:w-8 sm:h-8" />
             </div>
           ))}
         </div>
@@ -70,7 +69,7 @@ export function DashboardStreakStudio({
             return (
               <div
                 key={i}
-                className="flex flex-col items-center gap-1.5 relative group/day cursor-pointer"
+                className="flex flex-col items-center gap-1.5 relative group/day cursor-default"
                 title={
                   isMilestoneDay
                     ? "Mốc tuần: Học đủ 7 ngày nhận ngay +100 Vàng!"
@@ -80,12 +79,12 @@ export function DashboardStreakStudio({
                 <span
                   className={`text-[11px] font-mono font-bold transition-colors ${
                     isToday
-                      ? "text-amber-600 dark:text-amber-400 font-black"
+                      ? "text-amber-700 dark:text-amber-400 font-black"
                       : isLearned
                       ? "text-slate-800 dark:text-slate-200"
                       : isMilestoneDay
-                      ? "text-amber-600 dark:text-amber-400 font-bold"
-                      : "text-slate-500 dark:text-slate-400 font-semibold"
+                      ? "text-amber-700 dark:text-amber-400 font-bold"
+                      : "text-slate-600 dark:text-slate-400 font-semibold"
                   }`}
                 >
                   {wd.day}
@@ -111,7 +110,7 @@ export function DashboardStreakStudio({
                       <Flame className="w-3.5 h-3.5 fill-white stroke-none" />
                     )
                   ) : isMilestoneDay ? (
-                    <Gift className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <Gift className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                   ) : null}
                 </div>
               </div>
@@ -134,7 +133,7 @@ export function DashboardStreakStudio({
             type="button"
             onClick={handleCheckIn}
             disabled={isCheckingIn || isLoadingCheckin}
-            className="w-full py-2 sm:py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 dark:bg-emerald-950/60 dark:hover:bg-emerald-600 text-emerald-700 hover:text-white dark:text-emerald-300 dark:hover:text-white border border-emerald-200/90 dark:border-emerald-800/80 hover:border-emerald-600 font-bold text-xs sm:text-sm shadow-2xs active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer group/checkin disabled:opacity-60"
+            className="w-full py-2 sm:py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 dark:bg-emerald-950/60 dark:hover:bg-emerald-600 text-emerald-700 hover:text-white dark:text-emerald-300 dark:hover:text-white border border-emerald-200/90 dark:border-emerald-800/80 hover:border-emerald-600 font-bold text-xs sm:text-sm shadow-2xs active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer group/checkin disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
           >
             {isCheckingIn ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -147,4 +146,4 @@ export function DashboardStreakStudio({
       </div>
     </div>
   );
-}
+});

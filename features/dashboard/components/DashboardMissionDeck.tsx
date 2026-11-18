@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Sparkles, ArrowRight } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
@@ -26,13 +26,14 @@ interface DashboardMissionDeckProps {
   activeRoadmapMission?: ActiveRoadmapMissionInfo | null;
 }
 
-export function DashboardMissionDeck({
+export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
   currentTask,
   remainingWords,
   isLoadingPlan,
   studyPlanTargetUrl,
   activeRoadmapMission,
 }: DashboardMissionDeckProps) {
+  const [isDescExpanded, setIsDescExpanded] = useState(false);
   const badgeText = activeRoadmapMission
     ? `UNIT ${activeRoadmapMission.unitNumber} • CHẶNG ${activeRoadmapMission.stageInUnit}/6`
     : "LỘ TRÌNH HÔM NAY";
@@ -67,7 +68,7 @@ export function DashboardMissionDeck({
     : activeRoadmapMission?.practiceUrl || studyPlanTargetUrl;
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0059bb] via-[#004fba] to-[#00388a] text-white border border-blue-400/30 shadow-lg shadow-blue-900/25 space-y-3.5 relative overflow-hidden">
+    <div id="dashboard-mission-deck" className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0059bb] via-[#004fba] to-[#00388a] text-white shadow-lg shadow-blue-900/25 space-y-3.5 relative overflow-hidden">
       {/* Subtle ambient decorative gradient orbs */}
       <div className="absolute -top-10 -right-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none" />
       <div className="absolute -bottom-10 -left-10 w-44 h-44 bg-indigo-400/10 rounded-full blur-2xl pointer-events-none" />
@@ -100,9 +101,25 @@ export function DashboardMissionDeck({
               {displayTitle}
             </h2>
             {displaySubtitle && (
-              <p className="text-xs font-medium text-blue-100/90 leading-relaxed line-clamp-2">
-                {displaySubtitle}
-              </p>
+              <div>
+                <p
+                  className={`text-xs font-medium text-blue-100/90 leading-relaxed ${
+                    isDescExpanded ? "" : "line-clamp-2"
+                  }`}
+                >
+                  {displaySubtitle}
+                </p>
+                {displaySubtitle.length > 90 && (
+                  <button
+                    type="button"
+                    aria-expanded={isDescExpanded}
+                    onClick={() => setIsDescExpanded((prev) => !prev)}
+                    className="mt-1 text-[11px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-xs"
+                  >
+                    {isDescExpanded ? "Thu gọn" : "Xem thêm"}
+                  </button>
+                )}
+              </div>
             )}
           </>
         )}
@@ -143,7 +160,14 @@ export function DashboardMissionDeck({
             <span>Tiến độ mục tiêu ngày</span>
             <span className="text-amber-300 tabular-nums">{progressPercent}%</span>
           </div>
-          <div className="h-2 sm:h-2.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 overflow-hidden">
+          <div
+            role="progressbar"
+            aria-valuenow={progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Tiến độ mục tiêu ngày"
+            className="h-2 sm:h-2.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 overflow-hidden"
+          >
             <div
               className="h-full rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-300 transition-all duration-500 shadow-sm"
               style={{
@@ -153,16 +177,14 @@ export function DashboardMissionDeck({
           </div>
         </div>
 
-        <Link href={targetHref} className="shrink-0">
-          <button
-            type="button"
-            className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#0059bb] font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-all group whitespace-nowrap"
-          >
-            <span>BẮT ĐẦU NGAY</span>
-            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0059bb] group-hover:translate-x-0.5 transition-transform stroke-[2.5]" />
-          </button>
+        <Link
+          href={targetHref}
+          className="shrink-0 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#0059bb] font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0059bb]"
+        >
+          <span>BẮT ĐẦU NGAY</span>
+          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0059bb] group-hover:translate-x-0.5 transition-transform stroke-[2.5]" />
         </Link>
       </div>
     </div>
   );
-}
+});

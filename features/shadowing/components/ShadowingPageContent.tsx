@@ -48,11 +48,11 @@ import {
   isSameLessonId,
 } from "@/features/listening/utils/lessonIdHelper";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
+import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {
-  syncRoadmapSessionProgress,
   parseRoadmapUrlContext,
   buildRoadmapReturnUrl,
-} from "@/features/roadmap";
+} from "@/features/roadmap/utils/roadmapNavigation";
 import {
   resolveLessonMedia,
   buildEffectiveSentence,

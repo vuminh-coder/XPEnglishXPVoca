@@ -11,7 +11,7 @@ interface ZiczacUnitHeaderProps {
   sticky?: boolean;
 }
 
-export const ZiczacUnitHeader: React.FC<ZiczacUnitHeaderProps> = ({
+const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
   unit,
   sticky = true,
 }) => {
@@ -46,27 +46,30 @@ export const ZiczacUnitHeader: React.FC<ZiczacUnitHeaderProps> = ({
     switch (resolvedColor) {
       case "blue":
         return {
-          bg: "bg-[#0059bb]",
-          border: "border-b-4 border-[#003d82]",
+          bg: "bg-[#0059bb] dark:bg-[#004899]",
+          border: "border-b-4 border-[#003d82] dark:border-[#003366]",
           badge: "bg-amber-300 text-amber-950 font-black",
-          subtitle: "text-blue-100",
-          buttonBg: "bg-white hover:bg-blue-50 text-[#0059bb] border-b-2 border-slate-300 shadow-sm",
+          subtitle: "text-blue-100 dark:text-blue-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#0059bb] dark:text-sky-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "emerald":
         return {
-          bg: "bg-emerald-600",
-          border: "border-b-4 border-emerald-800",
+          bg: "bg-emerald-600 dark:bg-emerald-700/80",
+          border: "border-b-4 border-emerald-800 dark:border-emerald-950",
           badge: "bg-amber-300 text-amber-950 font-black",
-          subtitle: "text-emerald-100",
-          buttonBg: "bg-white hover:bg-emerald-50 text-emerald-700 border-b-2 border-slate-300 shadow-sm",
+          subtitle: "text-emerald-100 dark:text-emerald-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "purple":
         return {
-          bg: "bg-purple-600",
-          border: "border-b-4 border-purple-800",
+          bg: "bg-purple-600 dark:bg-purple-700/80",
+          border: "border-b-4 border-purple-800 dark:border-purple-950",
           badge: "bg-amber-300 text-amber-950 font-black",
-          subtitle: "text-purple-100",
-          buttonBg: "bg-white hover:bg-purple-50 text-purple-700 border-b-2 border-slate-300 shadow-sm",
+          subtitle: "text-purple-100 dark:text-purple-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-700 text-purple-700 dark:text-purple-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "amber":
         return {
@@ -270,3 +273,30 @@ export const ZiczacUnitHeader: React.FC<ZiczacUnitHeaderProps> = ({
     </>
   );
 };
+
+const areUnitHeaderPropsEqual = (
+  prev: ZiczacUnitHeaderProps,
+  next: ZiczacUnitHeaderProps
+): boolean => {
+  return (
+    prev.unit.unitNumber === next.unit.unitNumber &&
+    prev.unit.unitTitle === next.unit.unitTitle &&
+    prev.unit.unitSubtitle === next.unit.unitSubtitle &&
+    prev.unit.colorTheme === next.unit.colorTheme &&
+    prev.sticky === next.sticky
+  );
+};
+
+export const MemoizedZiczacUnitHeader = React.memo(
+  ZiczacUnitHeaderComponent,
+  areUnitHeaderPropsEqual
+);
+MemoizedZiczacUnitHeader.displayName = "MemoizedZiczacUnitHeader";
+
+export const ZiczacUnitHeader: React.FC<ZiczacUnitHeaderProps> = Object.assign(
+  function ZiczacUnitHeader(props: ZiczacUnitHeaderProps) {
+    return <MemoizedZiczacUnitHeader {...props} />;
+  },
+  MemoizedZiczacUnitHeader
+);
+ZiczacUnitHeader.displayName = "ZiczacUnitHeader";

@@ -32,7 +32,7 @@ import { useUiStore } from "@/stores/uiStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { speakLessonText, stopTTS } from "@/shared/utils/ttsEngine";
 import { lookupWordDeep, DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
-import { syncRoadmapSessionProgress } from "@/features/roadmap";
+import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {
   ReadingPassage,
   READING_PASSAGES_DATA,

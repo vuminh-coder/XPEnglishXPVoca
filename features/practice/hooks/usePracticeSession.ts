@@ -12,13 +12,13 @@ import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
 import { ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabularies";
 import { partitionVocabularyPool } from "@/features/vocabulary/utils/vocabularyPartition";
+import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {
-  syncRoadmapSessionProgress,
   saveStageMatchedVocab,
   getStageMatchedVocab,
   resolveActiveRoadmapContext,
   getPureThemeVocabularyPool,
-} from "@/features/roadmap";
+} from "@/features/roadmap/utils/roadmapVocabBridge";
 import { gameAudio } from "@/features/games/utils/gameAudio";
 import { usePracticeCatalogStore, INITIAL_PRACTICE_VOCABS } from "@/stores/practiceCatalogStore";
 import { PracticeWord, SubMode, QuizOption, FlashcardRating } from "../types";

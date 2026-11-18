@@ -6,8 +6,8 @@ import { SentenceBuilderGame } from "@/features/games";
 import {
   resolveActiveRoadmapContext,
   getPureThemeVocabularyPool,
-  buildRoadmapReturnUrl,
-} from "@/features/roadmap";
+} from "@/features/roadmap/utils/roadmapVocabBridge";
+import { buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
 import {
   partitionVocabularyPool,
   buildPartitionUrl,

@@ -8,7 +8,7 @@ import {
   ALL_READING_PASSAGES_DATA,
   findReadingPassageById,
 } from "@/features/reading";
-import { parseRoadmapUrlContext, buildRoadmapReturnUrl } from "@/features/roadmap";
+import { parseRoadmapUrlContext, buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
 import { useReadingCatalogStore } from "@/stores/readingCatalogStore";
 import { ArrowLeft, BookOpen } from "lucide-react";
 

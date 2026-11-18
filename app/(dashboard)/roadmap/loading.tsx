@@ -1,4 +1,3 @@
-"use client";
 import React from "react";
 
 /**
@@ -17,7 +16,7 @@ function ShimmerBox({
       style={style}
       className={`relative overflow-hidden bg-slate-200/80 dark:bg-slate-800/80 ${
         hasCustomRounding ? "" : "rounded-lg"
-      } before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${className}`}
+      } before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:motion-reduce:animate-none before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${className}`}
     />
   );
 }
@@ -25,16 +24,16 @@ function ShimmerBox({
 /**
  * RoadmapLoading
  * Skeleton loading bám sát 1:1 hình học giao diện Con Đường Ziczac (CLS = 0px):
- * 1. AppTopHeader (`h-[50px] sm:h-14`, hiển thị trên Mobile/Tablet `lg:hidden`)
+ * 1. AppTopHeader (`h-[50px] sm:h-14`, `lg:hidden` đồng bộ với `page.tsx`) + Desktop inline Search & CTA bar
  * 2. Container `max-w-3xl lg:max-w-4xl` đồng bộ 100% với `page.tsx`
- * 3. Full-width Unit Banner + 6 nút tròn uốn lượn chữ S (`max-w-sm sm:max-w-md`, `[60%, 67%, 58%, 42%, 33%, 40%]`)
+ * 3. Full-width Unit Banner + 6 nút tròn uốn lượn chữ S (`max-w-sm sm:max-w-md`, `[60%, 67%, 58%, 42%, 33%, 50%]`)
  */
 export default function RoadmapLoading() {
   const sCurvePositions = [60, 67, 58, 42, 33, 50];
 
   return (
     <div className="space-y-4 pb-16 md:pb-8 px-0 select-none font-sans">
-      {/* 1. APP TOP HEADER SKELETON (Mobile Only - Hidden on Desktop to match page.tsx) */}
+      {/* 1. APP TOP HEADER SKELETON (Mobile/Tablet Only - matching page.tsx lg:hidden) */}
       <header className="lg:hidden sticky top-0 z-40 w-full h-[50px] sm:h-14 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-3 shadow-2xs">
         {/* Left: Mobile Trigger + Header Tabs */}
         <div className="flex items-center gap-2">
@@ -58,7 +57,13 @@ export default function RoadmapLoading() {
       </header>
 
       {/* 2. UNIFIED MAIN CONTAINER (Matches max-w-3xl lg:max-w-4xl in page.tsx) */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2 sm:space-y-4 pt-0 sm:pt-1">
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2 sm:space-y-4 pt-0 sm:pt-1 lg:pt-5">
+        {/* Desktop-only Inline Search & Primary Continue CTA Skeleton */}
+        <div className="hidden lg:flex items-center justify-between gap-3">
+          <ShimmerBox className="h-10 flex-1 max-w-md rounded-xl" />
+          <ShimmerBox className="h-10 w-44 rounded-xl bg-[#0059bb]/25 dark:bg-[#0059bb]/20 shrink-0" />
+        </div>
+
         {/* 3. FULL WIDTH DUOLINGO PATHWAY SKELETON (0px CLS) */}
         <div className="w-full min-w-0">
           <div className="w-full py-1 sm:py-4">

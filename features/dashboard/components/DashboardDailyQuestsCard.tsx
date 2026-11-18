@@ -95,7 +95,7 @@ const DEFAULT_QUEST_META: QuestMeta = {
   icon: <Sparkles className="w-4 h-4 stroke-[2.2]" />,
 };
 
-export function DashboardDailyQuestsCard({
+export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuestsCard({
   displayChallenges,
   isLoadingChallenges,
   claimingChallengeId,
@@ -108,21 +108,16 @@ export function DashboardDailyQuestsCard({
     ).length;
   }, [displayChallenges]);
 
-  // 2. Quests already completed & claimed
-  const completedCount = useMemo(() => {
+  // 2. Completed quests in order (used to light up the 5 segments from left to right with each quest's semantic color)
+  const completedQuests = useMemo(() => {
     return displayChallenges.filter(
-      (c) => (c.progress >= c.target || c.isCompleted) && c.isClaimed
-    ).length;
+      (c) => c.progress >= c.target || Boolean(c.isCompleted)
+    );
   }, [displayChallenges]);
 
-  // 3. Quests that have reached target (regardless of whether claimed yet)
-  const achievedCount = useMemo(() => {
-    return displayChallenges.filter(
-      (c) => c.progress >= c.target || c.isCompleted
-    ).length;
-  }, [displayChallenges]);
-
+  const achievedCount = completedQuests.length;
   const totalCount = displayChallenges.length;
+  const segmentCount = Math.max(totalCount, 5);
 
   // Smart Priority Sorting:
   // - Ready to claim first (subtle emerald highlight)
@@ -146,10 +141,10 @@ export function DashboardDailyQuestsCard({
   return (
     <div
       id="dashboard-daily-quests-card"
-      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex flex-col justify-between gap-3 h-full"
+      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex flex-col justify-between gap-3.5 h-full"
     >
-      {/* 1. Header with dynamic achievement readout (borderless inline text) */}
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 shrink-0">
+      {/* 1. Header */}
+      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
         <div className="flex items-center gap-2">
           <Target className="w-4.5 h-4.5 stroke-[2.2] text-[#0059bb] dark:text-sky-400 shrink-0" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
@@ -157,43 +152,28 @@ export function DashboardDailyQuestsCard({
           </h3>
         </div>
 
-        {/* Dynamic Status Readout */}
-        {unclaimedCount > 0 ? (
-          <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1 tabular-nums">
+        {unclaimedCount > 0 && (
+          <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1 tabular-nums">
             <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
             <span>{unclaimedCount} chờ nhận thưởng</span>
-          </span>
-        ) : achievedCount === totalCount && totalCount > 0 ? (
-          <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 tabular-nums">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 stroke-[2.2]" />
-            <span>
-              {achievedCount}/{totalCount} hoàn thành
-            </span>
-          </span>
-        ) : (
-          <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-            <span className="font-extrabold text-slate-900 dark:text-white">
-              {achievedCount}
-            </span>
-            /{totalCount} hoàn thành
           </span>
         )}
       </div>
 
-      {/* 2. Flat Minimal Quest Rows (divide-y instead of boxed sub-cards) */}
-      <div className="min-h-[160px] flex-1 flex flex-col">
+      {/* 2. Quest Rows (balanced distribution across full card height) */}
+      <div className="flex-1 flex flex-col justify-center">
         {isLoadingChallenges ? (
           <div className="divide-y divide-slate-100 dark:divide-slate-800/80 flex-1 flex flex-col justify-between">
             {[1, 2, 3, 4, 5].map((idx) => (
               <div
                 key={idx}
-                className="flex items-center justify-between gap-2.5 py-2.5 first:pt-1 last:pb-1"
+                className="flex items-center justify-between gap-3 py-2.5 first:pt-1 last:pb-1"
               >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <ShimmerBox className="w-8 h-8 rounded-lg shrink-0" />
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <ShimmerBox className="w-9 h-9 rounded-lg shrink-0" />
                   <div className="space-y-1.5 flex-1">
                     <ShimmerBox className="h-3.5 w-32 sm:w-44 rounded" />
-                    <ShimmerBox className="h-1 w-24 rounded-full" />
+                    <ShimmerBox className="h-1.5 w-24 rounded-full" />
                   </div>
                 </div>
                 <ShimmerBox className="h-4 w-16 rounded" />
@@ -227,9 +207,9 @@ export function DashboardDailyQuestsCard({
               const rowBody = (
                 <>
                   {/* Left: Solid Semantic Icon & Title + Mini Progress Bar */}
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <span
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
                         !isTaskFullyCompleted ? "group-hover:scale-105" : ""
                       } ${
                         isTaskFullyCompleted
@@ -242,7 +222,7 @@ export function DashboardDailyQuestsCard({
 
                     <div className="min-w-0 flex-1">
                       <h4
-                        className={`text-xs sm:text-[13px] font-bold truncate leading-tight transition-colors ${
+                        className={`text-xs sm:text-[13px] font-bold truncate leading-snug transition-colors ${
                           isTaskFullyCompleted
                             ? "text-slate-400 dark:text-slate-500 line-through decoration-slate-300 dark:decoration-slate-700"
                             : "text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-400"
@@ -253,14 +233,21 @@ export function DashboardDailyQuestsCard({
 
                       {/* Mini Progress Bar for in-progress tasks */}
                       {!hasReachedGoal && (
-                        <div className="flex items-center gap-2 mt-1">
-                          <div className="h-1.5 w-20 sm:w-24 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div className="flex items-center gap-2 mt-1.5">
+                          <div
+                            role="progressbar"
+                            aria-valuenow={ch.progress}
+                            aria-valuemin={0}
+                            aria-valuemax={ch.target}
+                            aria-label={`Tiến độ ${ch.title}`}
+                            className="h-1.5 w-20 sm:w-24 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
+                          >
                             <div
                               className={`h-full ${meta.barGradient} rounded-full transition-all duration-300`}
                               style={{ width: `${progressPercent}%` }}
                             />
                           </div>
-                          <span className="text-[11px] font-mono text-slate-400 dark:text-slate-500 font-semibold tabular-nums">
+                          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 font-semibold tabular-nums">
                             {ch.progress}/{ch.target}
                           </span>
                         </div>
@@ -279,6 +266,7 @@ export function DashboardDailyQuestsCard({
                       <button
                         type="button"
                         disabled={isClaiming}
+                        aria-label={`Nhận thưởng nhiệm vụ: ${ch.title}`}
                         onClick={() =>
                           handleClaimChallenge(
                             ch.id,
@@ -286,7 +274,7 @@ export function DashboardDailyQuestsCard({
                             ch.coinReward
                           )
                         }
-                        className="px-3 py-1.5 text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer whitespace-nowrap disabled:opacity-60"
+                        className="px-3 py-1.5 text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                       >
                         {isClaiming ? "Đang nhận..." : "Nhận thưởng"}
                       </button>
@@ -302,32 +290,74 @@ export function DashboardDailyQuestsCard({
 
               if (!hasReachedGoal) {
                 return (
-                  <Link
-                    key={ch.id}
-                    href={meta.href}
-                    className="group flex items-center justify-between gap-2.5 py-2.5 px-2 -mx-2 rounded-xl hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors cursor-pointer"
-                  >
-                    {rowBody}
-                  </Link>
+                  <div key={ch.id} className="py-2 first:pt-0.5 last:pb-0.5">
+                    <Link
+                      href={meta.href}
+                      className="group flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-xl hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                    >
+                      {rowBody}
+                    </Link>
+                  </div>
                 );
               }
 
               return (
-                <div
-                  key={ch.id}
-                  className={`flex items-center justify-between gap-2.5 py-2.5 px-2 -mx-2 rounded-xl transition-colors ${
-                    isReadyToClaim
-                      ? "bg-emerald-50/50 dark:bg-emerald-950/20"
-                      : "opacity-75"
-                  }`}
-                >
-                  {rowBody}
+                <div key={ch.id} className="py-2 first:pt-0.5 last:pb-0.5">
+                  <div
+                    className={`flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-xl transition-colors ${
+                      isReadyToClaim
+                        ? "bg-emerald-50/50 dark:bg-emerald-950/20"
+                        : "opacity-75"
+                    }`}
+                  >
+                    {rowBody}
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
       </div>
+
+      {/* 3. Progress Label + 5-Segment Semantic Progress Bar (lights up completed quest colors from left to right) */}
+      <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2 shrink-0">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-semibold text-slate-600 dark:text-slate-400">
+            Tiến độ nhiệm vụ ngày
+          </span>
+          <span className="font-mono font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+            {achievedCount}/{segmentCount} hoàn thành
+          </span>
+        </div>
+
+        <div
+          role="progressbar"
+          aria-valuenow={achievedCount}
+          aria-valuemin={0}
+          aria-valuemax={segmentCount}
+          aria-label="Tiến độ hoàn thành 5 nhiệm vụ hôm nay"
+          className="grid grid-cols-5 gap-1.5"
+        >
+          {Array.from({ length: segmentCount }).map((_, idx) => {
+            const completedQuest = completedQuests[idx];
+            const segmentColorClass = completedQuest
+              ? (QUEST_CONFIG[completedQuest.id] || DEFAULT_QUEST_META).barGradient
+              : "bg-slate-100 dark:bg-slate-800";
+
+            return (
+              <div
+                key={idx}
+                title={
+                  completedQuest
+                    ? `Đã hoàn thành: ${completedQuest.title}`
+                    : `Nhiệm vụ ${idx + 1}/${segmentCount} chưa hoàn thành`
+                }
+                className={`h-2.5 rounded-full transition-all duration-500 ${segmentColorClass}`}
+              />
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
-}
+});

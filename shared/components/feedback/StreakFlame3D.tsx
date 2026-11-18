@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useId } from "react";
-import { motion } from "framer-motion";
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface StreakFlame3DProps {
   size?: "xs" | "sm" | "md" | "lg" | "xl";
@@ -69,6 +70,8 @@ export function StreakFlame3D({
   showSparks = true,
 }: StreakFlame3DProps) {
   const baseId = useId().replace(/:/g, "_");
+  const prefersReducedMotion = useReducedMotion();
+  const shouldAnimate = animate && !prefersReducedMotion;
   const sizeClasses = SIZE_MAP[size] || SIZE_MAP.lg;
   const isLarge = size === "lg" || size === "xl";
 
@@ -80,7 +83,7 @@ export function StreakFlame3D({
       {showHalo && (
         <motion.div
           animate={
-            animate
+            shouldAnimate
               ? {
                   scale: [0.96, 1.05, 0.96],
                   opacity: [0.25, 0.45, 0.25],
@@ -101,7 +104,7 @@ export function StreakFlame3D({
       )}
 
       {/* 2. Exactly 3 Tiny Subtle Flying Sparks (Chỉ mấy cái nhỏ nhỏ bay, không hình tròn thừa) */}
-      {showSparks && isLarge && animate && (
+      {showSparks && isLarge && shouldAnimate && (
         <>
           {/* Spark 1 - Upper Right (Tia lửa kim cương 13px góc trên bên phải) */}
           <motion.div
@@ -167,7 +170,7 @@ export function StreakFlame3D({
       <motion.div
         className="w-full h-full relative z-10 flex items-center justify-center"
         animate={
-          animate
+          shouldAnimate
             ? {
                 y: [0, -3.5, 0],
                 scale: [1, 1.035, 1],
@@ -180,15 +183,17 @@ export function StreakFlame3D({
           ease: "easeInOut",
         }}
       >
-        <img
+        <Image
           src="/images/streak-flame-crystal.png"
-          alt="3D Stylized Streak Flame Mascot"
+          alt=""
+          aria-hidden="true"
+          width={96}
+          height={96}
+          priority
           className="w-full h-full object-contain select-none pointer-events-none transition-transform duration-300 hover:scale-105 active:scale-95"
           style={{
             filter: "drop-shadow(0px 6px 14px rgba(245, 158, 11, 0.32))",
           }}
-          loading="eager"
-          decoding="async"
         />
       </motion.div>
     </div>

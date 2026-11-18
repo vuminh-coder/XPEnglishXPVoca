@@ -48,7 +48,6 @@
    ============================================================ */
 @import "./landing.css";
 @import "./(auth)/auth.css";
-@import "./(dashboard)/dashboard/dashboard.css";
 @import "./(dashboard)/vocabulary/vocabulary.css";
 @import "./(dashboard)/study/practice/practice.css";
 @import "./(dashboard)/community/community.css";

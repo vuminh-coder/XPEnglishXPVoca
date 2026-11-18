@@ -1,0 +1,438 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAuthStore } from "@/stores/authStore";
+import { useUserStore, DEFAULT_LEARNER_USER } from "@/stores/userStore";
+import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
+import { useNotificationStore } from "@/stores/notificationStore";
+import {
+  getLocalDateString,
+  hydrateSkillMinutesFromBackend,
+} from "@/stores/skillChartStore";
+import {
+  useDashboardStore,
+  getInitialDashboardFiltersProbe,
+} from "@/stores/dashboardStore";
+import type { ChallengeItem } from "@/features/dashboard/components/DashboardDailyQuestsCard";
+
+export function useDashboardOverview() {
+  const { user: authUser, awardXp, awardCoins } = useAuthStore();
+  const storeUser = useUserStore((s) => s.user);
+  const user = authUser || storeUser || DEFAULT_LEARNER_USER;
+  const { challenges, initChallenges } = useDailyChallengeStore();
+  const { addToast } = useNotificationStore();
+
+  const [claimedList, setClaimedList] = useState<string[]>([]);
+  const [currentTask, setCurrentTask] = useState<string | null>(null);
+  const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(true);
+  const [isCheckedInToday, setIsCheckedInToday] = useState<boolean>(false);
+  const [activeDaysInWeek, setActiveDaysInWeek] = useState<string[]>([]);
+  const [isLoadingCheckin, setIsLoadingCheckin] = useState<boolean>(true);
+  const [isCheckingIn, setIsCheckingIn] = useState(false);
+  const [serverChallenges, setServerChallenges] = useState<ChallengeItem[]>([]);
+  const [isLoadingChallenges, setIsLoadingChallenges] = useState<boolean>(true);
+  const [claimingChallengeId, setClaimingChallengeId] = useState<string | null>(null);
+  const [chartDataVersion, setChartDataVersion] = useState(0);
+  const [isLoadingChart, setIsLoadingChart] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  /* eslint-disable react-hooks/set-state-in-effect -- Client mount detection and safe filter hydration */
+  useEffect(() => {
+    setIsMounted(true);
+
+    const savedFilters = getInitialDashboardFiltersProbe();
+    if (savedFilters) {
+      useDashboardStore.getState().setFilter(savedFilters);
+    }
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  /* eslint-disable react-hooks/set-state-in-effect -- SWR instant cache hydration and dashboard overview fetch */
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      useUserStore.getState().checkSession();
+    }
+
+    initChallenges();
+
+    const overviewCacheKey = `xp_voca_dashboard_overview_${user?.id || "guest"}`;
+    if (typeof window !== "undefined") {
+      try {
+        const rawCached = localStorage.getItem(overviewCacheKey);
+        if (rawCached) {
+          const cached = JSON.parse(rawCached);
+          if (cached.checkin) {
+            setIsCheckedInToday(Boolean(cached.checkin.isCheckedInToday));
+            setActiveDaysInWeek(cached.checkin.activeDaysInWeek || []);
+            setIsLoadingCheckin(false);
+          }
+          if (cached.challenges && cached.challenges.length > 0) {
+            setServerChallenges(cached.challenges);
+            setIsLoadingChallenges(false);
+          }
+          if (cached.studyPlan?.todayTask) {
+            setCurrentTask(cached.studyPlan.todayTask);
+            setIsLoadingPlan(false);
+          }
+          setIsLoadingChart(false);
+        }
+      } catch (err) {
+        console.warn("Failed to load cached dashboard overview:", err);
+      }
+    }
+
+    let mounted = true;
+    const fetchDashboardOverview = async () => {
+      try {
+        const res = await fetch("/api/dashboard/overview");
+        const json = await res.json();
+        if (json.success && json.data && mounted) {
+          const data = json.data;
+
+          if (data.checkin) {
+            setIsCheckedInToday(Boolean(data.checkin.isCheckedInToday));
+            setActiveDaysInWeek(data.checkin.activeDaysInWeek || []);
+
+            const state = useUserStore.getState();
+            const currentUser = state.user;
+            if (currentUser) {
+              state.updateUserStats({
+                currentStreak:
+                  data.checkin.currentStreak ?? currentUser.currentStreak ?? 0,
+                longestStreak: Math.max(
+                  currentUser.longestStreak ?? 0,
+                  data.checkin.longestStreak ?? 0
+                ),
+                totalXp: Math.max(
+                  currentUser.totalXp ?? 0,
+                  data.checkin.totalXp ?? 0
+                ),
+                coins: data.checkin.coins ?? currentUser.coins ?? 0,
+                wordsLearned: Math.max(
+                  currentUser.wordsLearned ?? 0,
+                  data.checkin.wordsLearned ?? 0
+                ),
+                minutesStudied: Math.max(
+                  currentUser.minutesStudied ?? 0,
+                  data.checkin.minutesStudied ?? 0
+                ),
+              });
+            }
+          }
+
+          if (data.challenges) {
+            setServerChallenges(data.challenges);
+          }
+
+          if (data.studyPlan?.todayTask) {
+            setCurrentTask(data.studyPlan.todayTask);
+          }
+
+          if (data.skillPractice) {
+            await hydrateSkillMinutesFromBackend(user?.id, data.skillPractice);
+            if (mounted) {
+              setChartDataVersion((v) => v + 1);
+            }
+          }
+
+          try {
+            useDashboardStore.getState().setOverview(data);
+            localStorage.setItem(overviewCacheKey, JSON.stringify(data));
+          } catch {
+            // ignore storage quota error
+          }
+        }
+      } catch (e) {
+        console.error("Error fetching dashboard overview:", e);
+      } finally {
+        if (mounted) {
+          setIsLoadingCheckin(false);
+          setIsLoadingChallenges(false);
+          setIsLoadingPlan(false);
+          setIsLoadingChart(false);
+        }
+      }
+    };
+
+    fetchDashboardOverview();
+
+    return () => {
+      mounted = false;
+    };
+  }, [initChallenges, user?.id]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const displayChallenges = useMemo<ChallengeItem[]>(() => {
+    if (serverChallenges.length > 0) {
+      return serverChallenges;
+    }
+    return challenges.map((c) => ({
+      ...c,
+      isClaimed: claimedList.includes(c.id),
+    }));
+  }, [serverChallenges, challenges, claimedList]);
+
+  const handleClaimChallenge = useCallback(
+    async (id: string, xp: number, coins: number) => {
+      if (claimingChallengeId) return;
+      setClaimingChallengeId(id);
+
+      // Snapshot for rollback (M08)
+      const prevServerChallenges = [...serverChallenges];
+      const prevClaimedList = [...claimedList];
+      const prevOverview = useDashboardStore.getState().overview;
+      const prevUser = useUserStore.getState().user;
+      const prevStats = prevUser
+        ? {
+            totalXp: prevUser.totalXp ?? 0,
+            coins: prevUser.coins ?? 0,
+            minutesStudied: prevUser.minutesStudied ?? 0,
+          }
+        : null;
+
+      // 1. OPTIMISTIC UPDATE: Immediate 16ms feedback
+      awardXp(xp);
+      awardCoins(coins);
+      useUserStore.getState().addPracticeTime(5);
+      setServerChallenges((prev) => {
+        const updated = prev.map((c) =>
+          c.id === id ? { ...c, isClaimed: true } : c
+        );
+        const currentOverview = useDashboardStore.getState().overview;
+        if (currentOverview) {
+          useDashboardStore
+            .getState()
+            .setOverview({ ...currentOverview, challenges: updated });
+        }
+        return updated;
+      });
+      setClaimedList((prev) => (prev.includes(id) ? prev : [...prev, id]));
+
+      addToast({
+        type: "success",
+        title: "Nhận thưởng thành công!",
+        message: `+${xp} XP và +${coins} Vàng đã được cộng vào tài khoản!`,
+        duration: 3000,
+      });
+
+      const rollbackClaim = () => {
+        setServerChallenges(prevServerChallenges);
+        setClaimedList(prevClaimedList);
+        if (prevOverview) {
+          useDashboardStore.getState().setOverview(prevOverview);
+        }
+        if (prevStats) {
+          useUserStore.getState().updateUserStats(prevStats);
+        }
+        addToast({
+          type: "error",
+          title: "Không thể nhận thưởng",
+          message: "Máy chủ phản hồi lỗi. Vui lòng thử lại.",
+          duration: 3500,
+        });
+      };
+
+      // 2. BACKGROUND PERSISTENCE: Sync with server asynchronously
+      try {
+        const res = await fetch("/api/user/challenges/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ challengeId: id }),
+        });
+        const json = await res.json();
+
+        if (!res.ok || !json?.success) {
+          rollbackClaim();
+          return;
+        }
+
+        if (json.data?.totalXp || json.data?.coins) {
+          useUserStore.getState().updateUserStats({
+            totalXp: json.data.totalXp,
+            coins: json.data.coins,
+          });
+        }
+      } catch {
+        rollbackClaim();
+      } finally {
+        setClaimingChallengeId(null);
+      }
+    },
+    [claimingChallengeId, serverChallenges, claimedList, awardXp, awardCoins, addToast]
+  );
+
+  const handleCheckIn = useCallback(async () => {
+    if (isCheckingIn || isCheckedInToday) {
+      addToast({
+        type: "info",
+        title: "Đã điểm danh hôm nay",
+        message:
+          "Bạn đã hoàn thành điểm danh hôm nay. Hãy tiếp tục duy trì chuỗi nhé!",
+        duration: 3000,
+      });
+      return;
+    }
+
+    setIsCheckingIn(true);
+
+    // Snapshot for rollback (M08)
+    const prevCheckedIn = isCheckedInToday;
+    const prevActiveDays = [...activeDaysInWeek];
+    const prevOverview = useDashboardStore.getState().overview;
+    const cacheKey = `xp_voca_dashboard_overview_${user?.id || "guest"}`;
+    let prevRawCache: string | null = null;
+    try {
+      prevRawCache =
+        typeof window !== "undefined" ? localStorage.getItem(cacheKey) : null;
+    } catch {}
+    const prevUser = useUserStore.getState().user;
+    const prevStats = prevUser
+      ? {
+          currentStreak: prevUser.currentStreak ?? 1,
+          longestStreak: prevUser.longestStreak ?? 1,
+          totalXp: prevUser.totalXp ?? 0,
+          coins: prevUser.coins ?? 0,
+          minutesStudied: prevUser.minutesStudied ?? 0,
+        }
+      : null;
+
+    // 1. OPTIMISTIC UPDATE: Instant 16ms UI feedback
+    setIsCheckedInToday(true);
+    const todayStr = getLocalDateString(new Date());
+    setActiveDaysInWeek((prev) => Array.from(new Set([...prev, todayStr])));
+    awardXp(15);
+    awardCoins(20);
+    useUserStore.getState().addPracticeTime(5);
+
+    addToast({
+      type: "success",
+      title: "Điểm danh thành công!",
+      message:
+        "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
+      duration: 3000,
+    });
+
+    try {
+      const currentOverview = useDashboardStore.getState().overview;
+      if (currentOverview?.checkin) {
+        useDashboardStore.getState().setOverview({
+          ...currentOverview,
+          checkin: {
+            ...currentOverview.checkin,
+            isCheckedInToday: true,
+            activeDaysInWeek: Array.from(
+              new Set([
+                ...(currentOverview.checkin.activeDaysInWeek || []),
+                todayStr,
+              ])
+            ),
+            currentStreak: (currentOverview.checkin.currentStreak || 1) + 1,
+          },
+        });
+      }
+      if (prevRawCache) {
+        const cached = JSON.parse(prevRawCache);
+        if (cached.checkin) {
+          cached.checkin.isCheckedInToday = true;
+          const curDays = cached.checkin.activeDaysInWeek || [];
+          if (!curDays.includes(todayStr)) {
+            cached.checkin.activeDaysInWeek = [...curDays, todayStr];
+          }
+          cached.checkin.currentStreak =
+            (cached.checkin.currentStreak || 1) + 1;
+          localStorage.setItem(cacheKey, JSON.stringify(cached));
+        }
+      }
+    } catch {
+      // ignore
+    }
+
+    const rollbackCheckIn = () => {
+      setIsCheckedInToday(prevCheckedIn);
+      setActiveDaysInWeek(prevActiveDays);
+      if (prevOverview) {
+        useDashboardStore.getState().setOverview(prevOverview);
+      }
+      try {
+        if (prevRawCache !== null && typeof window !== "undefined") {
+          localStorage.setItem(cacheKey, prevRawCache);
+        }
+      } catch {}
+      if (prevStats) {
+        useUserStore.getState().updateUserStats(prevStats);
+      }
+      addToast({
+        type: "error",
+        title: "Điểm danh thất bại",
+        message: "Không thể đồng bộ điểm danh với máy chủ. Đã hoàn tác trạng thái.",
+        duration: 3500,
+      });
+    };
+
+    // 2. BACKGROUND PERSISTENCE
+    try {
+      const res = await fetch("/api/user/daily-checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const json = await res.json();
+
+      if (!res.ok || !json?.success) {
+        rollbackCheckIn();
+        return;
+      }
+
+      if (json.data) {
+        useUserStore.getState().updateUserStats({
+          currentStreak: json.data.currentStreak,
+          longestStreak: json.data.longestStreak,
+          totalXp: json.data.totalXp,
+          coins: json.data.coins,
+        });
+      }
+    } catch {
+      rollbackCheckIn();
+    } finally {
+      setIsCheckingIn(false);
+    }
+  }, [
+    isCheckingIn,
+    isCheckedInToday,
+    activeDaysInWeek,
+    user?.id,
+    awardXp,
+    awardCoins,
+    addToast,
+  ]);
+
+  const handleAiXpAwarded = useCallback(
+    (xpEarned: number) => {
+      awardXp(xpEarned);
+      addToast({
+        type: "success",
+        title: "AI Tutor đã trả lời",
+        message: `+${xpEarned} XP cho tinh thần chủ động học hỏi.`,
+      });
+    },
+    [awardXp, addToast]
+  );
+
+  return {
+    user,
+    isMounted,
+    currentTask,
+    isLoadingPlan,
+    isCheckedInToday,
+    activeDaysInWeek,
+    isLoadingCheckin,
+    isCheckingIn,
+    displayChallenges,
+    isLoadingChallenges,
+    claimingChallengeId,
+    chartDataVersion,
+    isLoadingChart,
+    handleClaimChallenge,
+    handleCheckIn,
+    handleAiXpAwarded,
+  };
+}

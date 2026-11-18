@@ -4,14 +4,23 @@ import { useAuthStore } from "@/stores/authStore";
 export const STORAGE_KEY_COMPLETED_STEPS = "xp_ziczac_completed_steps";
 export const STORAGE_KEY_STEP_SESSIONS = "xp_ziczac_step_sessions";
 
+export function isAuthenticatedRoadmapUser(userId?: string | null): userId is string {
+  return Boolean(
+    userId &&
+      userId !== "local_user" &&
+      userId !== "guest_user" &&
+      !userId.startsWith("guest")
+  );
+}
+
 export function getScopedCompletedStepsKey(userId?: string | null): string {
-  return userId && userId !== "local_user" && userId !== "guest_user"
+  return isAuthenticatedRoadmapUser(userId)
     ? `${STORAGE_KEY_COMPLETED_STEPS}_${userId}`
     : STORAGE_KEY_COMPLETED_STEPS;
 }
 
 export function getScopedStepSessionsKey(userId?: string | null): string {
-  return userId && userId !== "local_user" && userId !== "guest_user"
+  return isAuthenticatedRoadmapUser(userId)
     ? `${STORAGE_KEY_STEP_SESSIONS}_${userId}`
     : STORAGE_KEY_STEP_SESSIONS;
 }
@@ -41,13 +50,54 @@ export interface SyncStepSessionResult {
   isCompleted: boolean;
 }
 
-export function isAuthenticatedRoadmapUser(userId?: string | null): userId is string {
-  return Boolean(
-    userId &&
-      userId !== "local_user" &&
-      userId !== "guest_user" &&
-      !userId.startsWith("guest")
-  );
+/**
+ * Safely reads scoped Roadmap progress from localStorage for the given user.
+ * Authenticated users read strictly from user-scoped keys with zero fallback to guest keys.
+ */
+export function readRoadmapProgressFromLocal(userId?: string | null): {
+  completedStepIds: string[];
+  stepSessions: Record<string, number>;
+} {
+  if (typeof window === "undefined") {
+    return { completedStepIds: [], stepSessions: {} };
+  }
+
+  const isAuth = isAuthenticatedRoadmapUser(userId);
+  const completedKey = isAuth
+    ? getScopedCompletedStepsKey(userId)
+    : STORAGE_KEY_COMPLETED_STEPS;
+  const sessionsKey = isAuth
+    ? getScopedStepSessionsKey(userId)
+    : STORAGE_KEY_STEP_SESSIONS;
+
+  let completedStepIds: string[] = [];
+  const stepSessions: Record<string, number> = {};
+
+  try {
+    const rawCompleted = localStorage.getItem(completedKey);
+    if (rawCompleted) {
+      const parsed = JSON.parse(rawCompleted);
+      if (Array.isArray(parsed)) {
+        completedStepIds = parsed.filter((id): id is string => typeof id === "string");
+      }
+    }
+  } catch {}
+
+  try {
+    const rawSessions = localStorage.getItem(sessionsKey);
+    if (rawSessions) {
+      const parsed = JSON.parse(rawSessions);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        for (const [k, v] of Object.entries(parsed)) {
+          if (typeof k === "string" && Number.isFinite(Number(v))) {
+            stepSessions[k] = Number(v);
+          }
+        }
+      }
+    }
+  } catch {}
+
+  return { completedStepIds, stepSessions };
 }
 
 export function persistRoadmapProgressToLocal(
@@ -56,20 +106,27 @@ export function persistRoadmapProgressToLocal(
   stepSessions: Record<string, number>
 ): void {
   if (typeof window === "undefined") return;
-  const scopedCompletedKey = getScopedCompletedStepsKey(userId);
-  const scopedSessionsKey = getScopedStepSessionsKey(userId);
-  try {
-    const rawCompleted = JSON.stringify(completedStepIds);
-    localStorage.setItem(STORAGE_KEY_COMPLETED_STEPS, rawCompleted);
-    if (scopedCompletedKey !== STORAGE_KEY_COMPLETED_STEPS) {
-      localStorage.setItem(scopedCompletedKey, rawCompleted);
-    }
+  const isAuth = isAuthenticatedRoadmapUser(userId);
+  const targetCompletedKey = isAuth
+    ? getScopedCompletedStepsKey(userId)
+    : STORAGE_KEY_COMPLETED_STEPS;
+  const targetSessionsKey = isAuth
+    ? getScopedStepSessionsKey(userId)
+    : STORAGE_KEY_STEP_SESSIONS;
 
-    const rawSessions = JSON.stringify(stepSessions);
-    localStorage.setItem(STORAGE_KEY_STEP_SESSIONS, rawSessions);
-    if (scopedSessionsKey !== STORAGE_KEY_STEP_SESSIONS) {
-      localStorage.setItem(scopedSessionsKey, rawSessions);
-    }
+  try {
+    const safeCompleted = Array.isArray(completedStepIds)
+      ? completedStepIds.filter((id): id is string => typeof id === "string")
+      : [];
+    const rawCompleted = JSON.stringify(safeCompleted);
+    localStorage.setItem(targetCompletedKey, rawCompleted);
+
+    const safeSessions =
+      stepSessions && typeof stepSessions === "object" && !Array.isArray(stepSessions)
+        ? stepSessions
+        : {};
+    const rawSessions = JSON.stringify(safeSessions);
+    localStorage.setItem(targetSessionsKey, rawSessions);
   } catch {
     // Storage quota handled gracefully
   }
@@ -121,8 +178,7 @@ export function syncRoadmapSessionProgress({
   }
 
   const userId = useAuthStore.getState().user?.id;
-  const scopedSessionsKey = getScopedStepSessionsKey(userId);
-  const scopedCompletedKey = getScopedCompletedStepsKey(userId);
+  const initialLocalProgress = readRoadmapProgressFromLocal(userId);
 
   // Find step in CURATED_ROADMAP_STEPS matching unit, theme, or lessonId and skillType
   let step = CURATED_ROADMAP_STEPS.find((s) => {
@@ -146,16 +202,7 @@ export function syncRoadmapSessionProgress({
 
   // Fallback for direct navigation without URL params: find the first incomplete step matching skillType
   if (!step && !unitNumber && !themeId && !lessonId) {
-    let completedSet = new Set<string>();
-    try {
-      const rawCompleted =
-        localStorage.getItem(scopedCompletedKey) ||
-        localStorage.getItem(STORAGE_KEY_COMPLETED_STEPS);
-      if (rawCompleted) {
-        const parsed = JSON.parse(rawCompleted);
-        if (Array.isArray(parsed)) completedSet = new Set(parsed);
-      }
-    } catch {}
+    const completedSet = new Set(initialLocalProgress.completedStepIds);
     step =
       CURATED_ROADMAP_STEPS.find(
         (s) => s.skillType === skillType && !completedSet.has(s.id)
@@ -170,25 +217,8 @@ export function syncRoadmapSessionProgress({
   const targetTotal = step.totalSessions || totalParts || 1;
 
   try {
-    let sessions: Record<string, number> = {};
-    const rawSessions =
-      localStorage.getItem(scopedSessionsKey) ||
-      localStorage.getItem(STORAGE_KEY_STEP_SESSIONS);
-    if (rawSessions) {
-      try {
-        sessions = JSON.parse(rawSessions) || {};
-      } catch {}
-    }
-
-    let completedSteps: string[] = [];
-    const rawCompleted =
-      localStorage.getItem(scopedCompletedKey) ||
-      localStorage.getItem(STORAGE_KEY_COMPLETED_STEPS);
-    if (rawCompleted) {
-      try {
-        completedSteps = JSON.parse(rawCompleted) || [];
-      } catch {}
-    }
+    const sessions: Record<string, number> = { ...initialLocalProgress.stepSessions };
+    const completedSteps: string[] = [...initialLocalProgress.completedStepIds];
 
     // Do not advance/mark CHECKPOINT completed when user failed below pass threshold
     if (skillType === "CHECKPOINT" && checkpointPassed === false) {
@@ -233,8 +263,7 @@ export function syncRoadmapSessionProgress({
           : undefined,
     });
 
-    // 3. Dispatch storage event so useRoadmapManager reactive listeners update immediately
-    window.dispatchEvent(new Event("storage"));
+    // 3. Dispatch custom event so same-tab reactive listeners update once (leaving storage event for cross-tab sync)
     window.dispatchEvent(
       new CustomEvent("roadmap_step_advanced", {
         detail: { stepId, completedSessions: newSessions, totalSessions: targetTotal, isCompleted },

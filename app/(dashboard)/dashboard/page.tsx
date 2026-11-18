@@ -1,31 +1,24 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
-  Flame,
   Sparkles,
-  Coins,
   Headphones,
   Home,
   Compass,
-  ListOrdered,
   CheckCircle2,
   Loader2,
   CalendarCheck,
   Target,
   Trophy,
 } from "lucide-react";
-import { useAuthStore } from "@/stores/authStore";
-import { useUserStore, DEFAULT_LEARNER_USER } from "@/stores/userStore";
-import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
-import { useNotificationStore } from "@/stores/notificationStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { getXpProgress } from "@/shared/utils/calculateXP";
 import { LEVEL_TITLES } from "@/shared/constants";
 import {
   getWeeklySkillMinutes,
-  hydrateSkillMinutesFromBackend,
   getLocalDateString,
   SkillType,
 } from "@/stores/skillChartStore";
@@ -34,271 +27,99 @@ import {
   HeaderPillContainer,
   HeaderPillItem,
 } from "@/shared/components/layout/AppTopHeader";
-import dynamic from "next/dynamic";
-import {
-  DashboardHeroGreeting,
-  DashboardMissionDeck,
-  DashboardSkillChartCard,
-  DashboardStreakStudio,
-  DashboardLeaderboardCard,
-  DashboardDailyQuestsCard,
-  DashboardQuickActionsGrid,
-} from "@/features/dashboard";
+import { DashboardHeroGreeting } from "@/features/dashboard/components/DashboardHeroGreeting";
+import { DashboardMissionDeck } from "@/features/dashboard/components/DashboardMissionDeck";
+import { DashboardSkillChartCard } from "@/features/dashboard/components/DashboardSkillChartCard";
+import { DashboardStreakStudio } from "@/features/dashboard/components/DashboardStreakStudio";
+import { DashboardLeaderboardCard } from "@/features/dashboard/components/DashboardLeaderboardCard";
+import { DashboardDailyQuestsCard } from "@/features/dashboard/components/DashboardDailyQuestsCard";
+import { DashboardQuickActionsGrid } from "@/features/dashboard/components/DashboardQuickActionsGrid";
+import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import { DashboardWidgetErrorBoundary } from "@/shared/components/feedback/DashboardWidgetErrorBoundary";
+import { useDashboardStore } from "@/stores/dashboardStore";
+import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboardOverview";
+import { useDashboardLeaderboard } from "@/features/dashboard/hooks/useDashboardLeaderboard";
+import { useActiveRoadmapMission } from "@/features/dashboard/hooks/useActiveRoadmapMission";
 
 const DashboardAiTutorWidget = dynamic(
-  () => import("@/features/dashboard").then((m) => m.DashboardAiTutorWidget),
+  () =>
+    import("@/features/dashboard/components/DashboardAiTutorWidget").then(
+      (m) => m.DashboardAiTutorWidget
+    ),
   { ssr: false }
 );
-import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
-
-import {
-  useDashboardStore,
-  getInitialDashboardFiltersProbe,
-} from "@/stores/dashboardStore";
-import { CURATED_ROADMAP_STEPS } from "@/features/roadmap/data/curatedRoadmapPathway";
-import {
-  getScopedCompletedStepsKey,
-  getScopedStepSessionsKey,
-  STORAGE_KEY_COMPLETED_STEPS,
-  STORAGE_KEY_STEP_SESSIONS,
-} from "@/features/roadmap/utils/roadmapSessionSync";
-import type { ActiveRoadmapMissionInfo } from "@/features/dashboard/components/DashboardMissionDeck";
 
 export default function DashboardPage() {
-  const { user: authUser, awardXp, awardCoins } = useAuthStore();
-  const storeUser = useUserStore((s) => s.user);
-  const user = authUser || storeUser || DEFAULT_LEARNER_USER;
-  const { challenges, initChallenges } = useDailyChallengeStore();
-  const { addToast } = useNotificationStore();
   const { learned } = useVocabularyStore();
+  const [mobileSideTab, setMobileSideTab] = useState<"quests" | "leaderboard">(
+    "quests"
+  );
 
-  const [claimedList, setClaimedList] = useState<string[]>([]);
-  const [aiQuestion, setAiQuestion] = useState("");
-  const [aiAnswer, setAiAnswer] = useState<string | null>(null);
-  const [isAiLoading, setIsAiLoading] = useState(false);
+  // Single Source of Truth for Dashboard Filters (M06)
+  const storeFilters = useDashboardStore((s) => s.filters);
 
-  // 1. Deterministic Server & Initial Hydration Baseline (Zero Hydration Mismatch)
-  const [currentTask, setCurrentTask] = useState<string | null>(null);
-  const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(true);
-  const [activeSkillTab, setActiveSkillTabState] = useState<SkillType>("dictation");
-  const [selectedDayIndex, setSelectedDayIndexState] = useState<number | null>(4);
-  const [leaderboardTab, setLeaderboardTabState] = useState<"week" | "month">("week");
-  const [leaderboardCriterion, setLeaderboardCriterionState] = useState<"time" | "xp">("time");
-  const [mobileSideTab, setMobileSideTab] = useState<"quests" | "leaderboard">("quests");
+  const {
+    user,
+    isMounted,
+    currentTask,
+    isLoadingPlan,
+    isCheckedInToday,
+    activeDaysInWeek,
+    isLoadingCheckin,
+    isCheckingIn,
+    displayChallenges,
+    isLoadingChallenges,
+    claimingChallengeId,
+    chartDataVersion,
+    isLoadingChart,
+    handleClaimChallenge,
+    handleCheckIn,
+    handleAiXpAwarded,
+  } = useDashboardOverview();
 
-  const [isCheckedInToday, setIsCheckedInToday] = useState<boolean>(false);
-  const [activeDaysInWeek, setActiveDaysInWeek] = useState<string[]>([]);
-  const [isLoadingCheckin, setIsLoadingCheckin] = useState<boolean>(true);
-  const [isCheckingIn, setIsCheckingIn] = useState(false);
-  const [serverChallenges, setServerChallenges] = useState<any[]>([]);
-  const [isLoadingChallenges, setIsLoadingChallenges] = useState<boolean>(true);
-  const [claimingChallengeId, setClaimingChallengeId] = useState<string | null>(null);
-  const [chartDataVersion, setChartDataVersion] = useState(0);
-  const [isLoadingChart, setIsLoadingChart] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const activeSkillTab: SkillType = isMounted
+    ? storeFilters.activeSkillTab
+    : "dictation";
+  const selectedDayIndex: number | null = isMounted
+    ? storeFilters.selectedDayIndex
+    : 4;
+  const leaderboardTab: "week" | "month" = isMounted
+    ? storeFilters.leaderboardTab
+    : "week";
+  const leaderboardCriterion: "time" | "xp" = isMounted
+    ? storeFilters.leaderboardCriterion
+    : "time";
 
-  // Filter setters synced with useDashboardStore
-  const setActiveSkillTab = (tab: SkillType) => {
-    setActiveSkillTabState(tab);
+  const setActiveSkillTab = useCallback((tab: SkillType) => {
     useDashboardStore.getState().setFilter({ activeSkillTab: tab });
-  };
-
-  const setSelectedDayIndex: React.Dispatch<React.SetStateAction<number | null>> = (
-    action: React.SetStateAction<number | null>
-  ) => {
-    setSelectedDayIndexState((prev) => {
-      const next = typeof action === "function" ? action(prev) : action;
-      useDashboardStore.getState().setFilter({ selectedDayIndex: next });
-      return next;
-    });
-  };
-
-  const setLeaderboardTab = (tab: "week" | "month") => {
-    setLeaderboardTabState(tab);
-    useDashboardStore.getState().setFilter({ leaderboardTab: tab });
-  };
-
-  const setLeaderboardCriterion = (criterion: "time" | "xp") => {
-    setLeaderboardCriterionState(criterion);
-    useDashboardStore.getState().setFilter({ leaderboardCriterion: criterion });
-  };
-
-  /* eslint-disable react-hooks/set-state-in-effect -- Client mount detection and safe filter hydration */
-  useEffect(() => {
-    setIsMounted(true);
-
-    const savedFilters = getInitialDashboardFiltersProbe();
-    if (savedFilters) {
-      if (savedFilters.activeSkillTab) setActiveSkillTabState(savedFilters.activeSkillTab);
-      if (typeof savedFilters.selectedDayIndex !== "undefined") setSelectedDayIndexState(savedFilters.selectedDayIndex);
-      if (savedFilters.leaderboardTab) setLeaderboardTabState(savedFilters.leaderboardTab);
-      if (savedFilters.leaderboardCriterion) setLeaderboardCriterionState(savedFilters.leaderboardCriterion);
-    }
   }, []);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
-  /* eslint-disable react-hooks/set-state-in-effect -- SWR instant cache hydration and dashboard overview fetch */
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      useUserStore.getState().checkSession();
-    }
+  const setSelectedDayIndex: React.Dispatch<
+    React.SetStateAction<number | null>
+  > = useCallback((action: React.SetStateAction<number | null>) => {
+    const prev = useDashboardStore.getState().filters.selectedDayIndex;
+    const next = typeof action === "function" ? action(prev) : action;
+    useDashboardStore.getState().setFilter({ selectedDayIndex: next });
+  }, []);
 
-    initChallenges();
+  const setLeaderboardTab = useCallback((tab: "week" | "month") => {
+    useDashboardStore.getState().setFilter({ leaderboardTab: tab });
+  }, []);
 
-    // 2. SWR Instant 0ms Local Cache Hydration & Consolidated Background Fetch
-    const overviewCacheKey = `xp_voca_dashboard_overview_${user?.id || "guest"}`;
-    if (typeof window !== "undefined") {
-      try {
-        const rawCached = localStorage.getItem(overviewCacheKey);
-        if (rawCached) {
-          const cached = JSON.parse(rawCached);
-          if (cached.checkin) {
-            setIsCheckedInToday(Boolean(cached.checkin.isCheckedInToday));
-            setActiveDaysInWeek(cached.checkin.activeDaysInWeek || []);
-            setIsLoadingCheckin(false);
-          }
-          if (cached.challenges && cached.challenges.length > 0) {
-            setServerChallenges(cached.challenges);
-            setIsLoadingChallenges(false);
-          }
-          if (cached.studyPlan?.todayTask) {
-            setCurrentTask(cached.studyPlan.todayTask);
-            setIsLoadingPlan(false);
-          }
-          setIsLoadingChart(false);
-        }
-      } catch (err) {
-        console.warn("Failed to load cached dashboard overview:", err);
-      }
-    }
+  const setLeaderboardCriterion = useCallback((criterion: "time" | "xp") => {
+    useDashboardStore.getState().setFilter({ leaderboardCriterion: criterion });
+  }, []);
 
-    let isMounted = true;
-    const fetchDashboardOverview = async () => {
-      try {
-        const res = await fetch("/api/dashboard/overview");
-        const json = await res.json();
-        if (json.success && json.data && isMounted) {
-          const data = json.data;
+  const { isLoadingLeaderboard, userRankInLeaderboard, topLeaders } =
+    useDashboardLeaderboard(leaderboardTab, leaderboardCriterion, user);
 
-          // A. Checkin & Profile stats reconciliation
-          if (data.checkin) {
-            setIsCheckedInToday(Boolean(data.checkin.isCheckedInToday));
-            setActiveDaysInWeek(data.checkin.activeDaysInWeek || []);
-
-            const state = useUserStore.getState();
-            const currentUser = state.user;
-            if (currentUser) {
-              state.updateUserStats({
-                currentStreak: data.checkin.currentStreak ?? currentUser.currentStreak ?? 0,
-                longestStreak: Math.max(currentUser.longestStreak ?? 0, data.checkin.longestStreak ?? 0),
-                totalXp: Math.max(currentUser.totalXp ?? 0, data.checkin.totalXp ?? 0),
-                coins: data.checkin.coins ?? currentUser.coins ?? 0,
-                wordsLearned: Math.max(currentUser.wordsLearned ?? 0, data.checkin.wordsLearned ?? 0),
-                minutesStudied: Math.max(currentUser.minutesStudied ?? 0, data.checkin.minutesStudied ?? 0),
-              });
-            }
-          }
-
-          // B. Daily Challenges
-          if (data.challenges) {
-            setServerChallenges(data.challenges);
-          }
-
-          // C. Study Plan
-          if (data.studyPlan?.todayTask) {
-            setCurrentTask(data.studyPlan.todayTask);
-          }
-
-          // D. Skill chart practice minutes
-          if (data.skillPractice) {
-            await hydrateSkillMinutesFromBackend(user?.id, data.skillPractice);
-            if (isMounted) {
-              setChartDataVersion((v) => v + 1);
-            }
-          }
-
-          // E. Update instant SWR cache in LocalStorage & useDashboardStore
-          try {
-            useDashboardStore.getState().setOverview(data);
-            localStorage.setItem(overviewCacheKey, JSON.stringify(data));
-          } catch {
-            // ignore storage quota error
-          }
-        }
-      } catch (e) {
-        console.error("Error fetching dashboard overview:", e);
-      } finally {
-        if (isMounted) {
-          setIsLoadingCheckin(false);
-          setIsLoadingChallenges(false);
-          setIsLoadingPlan(false);
-          setIsLoadingChart(false);
-        }
-      }
-    };
-
-    fetchDashboardOverview();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [initChallenges, user?.id]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  const [leaderboardData, setLeaderboardData] = useState<any[]>([]);
-  const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState<boolean>(true);
-
-  /* eslint-disable react-hooks/set-state-in-effect -- SWR instant leaderboard cache hydration */
-  useEffect(() => {
-    let isMounted = true;
-    const lbKey = `${leaderboardTab}_${leaderboardCriterion}`;
-    const lbCacheKey = `xp_voca_lb_${leaderboardTab}_${leaderboardCriterion}`;
-
-    // Frame 0 Fast sync from RAM cache on filter change
-    const cachedLb = useDashboardStore.getState().leaderboardCache[lbKey];
-    if (cachedLb && Array.isArray(cachedLb.data) && cachedLb.data.length > 0) {
-      setLeaderboardData(cachedLb.data);
-      setIsLoadingLeaderboard(false);
-    } else if (typeof window !== "undefined") {
-      try {
-        const raw = sessionStorage.getItem(lbCacheKey);
-        if (raw) {
-          const cached = JSON.parse(raw);
-          if (Array.isArray(cached) && cached.length > 0) {
-            setLeaderboardData(cached);
-            setIsLoadingLeaderboard(false);
-            useDashboardStore.getState().setLeaderboardData(lbKey, cached);
-          }
-        }
-      } catch {}
-    }
-
-    const fetchLeaderboard = async () => {
-      try {
-        const res = await fetch(`/api/leaderboard?period=${leaderboardTab}&criterion=${leaderboardCriterion}`);
-        const json = await res.json();
-        if (json.success && json.data && isMounted) {
-          setLeaderboardData(json.data);
-          useDashboardStore.getState().setLeaderboardData(lbKey, json.data);
-          try {
-            sessionStorage.setItem(lbCacheKey, JSON.stringify(json.data));
-          } catch {}
-        }
-      } catch (e) {
-        console.error("Error fetching dashboard leaderboard:", e);
-      } finally {
-        if (isMounted) {
-          setIsLoadingLeaderboard(false);
-        }
-      }
-    };
-    fetchLeaderboard();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [leaderboardTab, leaderboardCriterion]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+  const { activeRoadmapMission, effectiveCustomTask, studyPlanTargetUrl } =
+    useActiveRoadmapMission(
+      user?.id,
+      isMounted,
+      chartDataVersion,
+      currentTask
+    );
 
   const wordsPracticedToday = useMemo(() => {
     if (!isMounted || !user) return 0;
@@ -360,7 +181,8 @@ export default function DashboardPage() {
       let status: "learned" | "missed" | "current" | "pending" = "pending";
       const isPast = dateStr < todayStr;
       const isToday = dateStr === todayStr;
-      const hasLearned = activeDaysInWeek.includes(dateStr) || (isToday && isCheckedInToday);
+      const hasLearned =
+        activeDaysInWeek.includes(dateStr) || (isToday && isCheckedInToday);
 
       if (hasLearned) {
         status = "learned";
@@ -386,341 +208,10 @@ export default function DashboardPage() {
     return Math.max(count, user.wordsLearned || 0);
   }, [isMounted, learned, user]);
 
-  const sortedLeaderboardData = useMemo(() => {
-    if (!leaderboardData || leaderboardData.length === 0) return [];
-    const list = [...leaderboardData].map((item) => ({
-      ...item,
-      computedMinutes:
-        typeof item.minutesStudied === "number"
-          ? item.minutesStudied
-          : Math.max(5, Math.round((item.xp || 0) / 10)),
-    }));
-
-    if (leaderboardCriterion === "time") {
-      list.sort((a, b) => b.computedMinutes - a.computedMinutes);
-    } else {
-      list.sort((a, b) => (b.xp || 0) - (a.xp || 0));
-    }
-
-    return list.map((item, idx) => ({
-      ...item,
-      rank: idx + 1,
-    }));
-  }, [leaderboardData, leaderboardCriterion]);
-
-  const userRankInLeaderboard = useMemo(() => {
-    if (!user) return 1;
-    if (sortedLeaderboardData.length > 0) {
-      const found = sortedLeaderboardData.find((l) => l.id === user.id);
-      if (found) return found.rank;
-
-      if (leaderboardCriterion === "time") {
-        const userMins = user.minutesStudied || 0;
-        const higherCount = sortedLeaderboardData.filter(
-          (l) => l.computedMinutes > userMins
-        ).length;
-        return higherCount + 1;
-      } else {
-        const higherXpCount = sortedLeaderboardData.filter(
-          (l) => (l.xp || 0) > (user.totalXp || 0)
-        ).length;
-        return higherXpCount + 1;
-      }
-    }
-    return 1;
-  }, [user, sortedLeaderboardData, leaderboardCriterion]);
-
-  const topLeaders = useMemo(() => {
-    if (sortedLeaderboardData.length > 0) {
-      return sortedLeaderboardData.slice(0, 3);
-    }
-    return [
-      { id: "top1", fullName: "Nga Nguyễn", xp: 1450, computedMinutes: 145, avatarEmoji: "🦊" },
-      {
-        id: "top2",
-        fullName: "Quang Nguyễn Định",
-        xp: 1280,
-        computedMinutes: 128,
-        avatarEmoji: "🦁",
-      },
-      { id: "top3", fullName: "Minh Thu", xp: 1100, computedMinutes: 110, avatarEmoji: "🦉" },
-    ];
-  }, [sortedLeaderboardData]);
-
   const { percent: xpPercent } = getXpProgress(user.level, user.totalXp);
-
-  const displayChallenges = useMemo(() => {
-    if (serverChallenges.length > 0) {
-      return serverChallenges;
-    }
-    return challenges.map((c) => ({
-      ...c,
-      isClaimed: claimedList.includes(c.id),
-    }));
-  }, [serverChallenges, challenges, claimedList]);
-
   const remainingWords = Math.max(0, 10 - wordsPracticedToday);
-  const userTitle = LEVEL_TITLES[user.level] || user.title || "Vocabulary Builder";
-
-  const activeRoadmapMission = useMemo<ActiveRoadmapMissionInfo | null>(() => {
-    void chartDataVersion;
-    const defaultStep = CURATED_ROADMAP_STEPS[0];
-    if (!defaultStep) return null;
-
-    if (!isMounted || typeof window === "undefined") {
-      return {
-        unitNumber: defaultStep.unitNumber,
-        stageInUnit: 1,
-        title: defaultStep.title,
-        description: defaultStep.description,
-        xpReward: defaultStep.xpReward,
-        durationMinutes: defaultStep.durationMinutes,
-        currentPart: 1,
-        totalParts: defaultStep.totalSessions || 1,
-        practiceUrl: defaultStep.practicePath,
-      };
-    }
-
-    let completedSet = new Set<string>();
-    let sessionsMap: Record<string, number> = {};
-    try {
-      const completedKey = getScopedCompletedStepsKey(user?.id);
-      const rawCompleted =
-        localStorage.getItem(completedKey) ||
-        localStorage.getItem(STORAGE_KEY_COMPLETED_STEPS);
-      if (rawCompleted) {
-        const parsed = JSON.parse(rawCompleted);
-        if (Array.isArray(parsed)) completedSet = new Set(parsed);
-      }
-
-      const sessionsKey = getScopedStepSessionsKey(user?.id);
-      const rawSessions =
-        localStorage.getItem(sessionsKey) ||
-        localStorage.getItem(STORAGE_KEY_STEP_SESSIONS);
-      if (rawSessions) {
-        sessionsMap = JSON.parse(rawSessions) || {};
-      }
-    } catch {}
-
-    const activeStep =
-      CURATED_ROADMAP_STEPS.find((s) => !completedSet.has(s.id)) || defaultStep;
-    const totalParts = activeStep.totalSessions || 1;
-    const doneSessions = sessionsMap[activeStep.id] || 0;
-    const currentPart =
-      totalParts > 1 && doneSessions >= 1 ? Math.min(totalParts, doneSessions + 1) : 1;
-
-    const practiceUrl =
-      currentPart > 1
-        ? activeStep.practicePath.replace("part=1", `part=${currentPart}`)
-        : activeStep.practicePath;
-
-    const stageInUnit = ((activeStep.stepNumber - 1) % 6) + 1;
-
-    return {
-      unitNumber: activeStep.unitNumber,
-      stageInUnit,
-      title: activeStep.title,
-      description: activeStep.description,
-      xpReward: activeStep.xpReward,
-      durationMinutes: activeStep.durationMinutes,
-      currentPart,
-      totalParts,
-      practiceUrl,
-    };
-  }, [isMounted, user?.id, chartDataVersion]);
-
-  const effectiveCustomTask = useMemo(() => {
-    if (
-      !currentTask ||
-      currentTask === "Luyện nghe chép Dictation 10 phút & ôn tập từ vựng"
-    ) {
-      return null;
-    }
-    return currentTask;
-  }, [currentTask]);
-
-  const studyPlanTargetUrl = useMemo(() => {
-    if (!effectiveCustomTask) {
-      return activeRoadmapMission?.practiceUrl || "/study/practice";
-    }
-    const t = effectiveCustomTask.toLowerCase();
-    if (t.includes("nghe") || t.includes("dictation") || t.includes("listening")) return "/study/dictation";
-    if (t.includes("nói") || t.includes("shadowing") || t.includes("speaking") || t.includes("phát âm")) return "/study/shadowing";
-    if (t.includes("đề") || t.includes("exam") || t.includes("toeic") || t.includes("ielts")) return "/study/exam-prep";
-    return "/study/practice";
-  }, [effectiveCustomTask, activeRoadmapMission]);
-
-  const handleClaimChallenge = async (id: string, xp: number, coins: number) => {
-    if (claimingChallengeId) return;
-    setClaimingChallengeId(id);
-
-    // 1. OPTIMISTIC UPDATE: Immediate 16ms feedback
-    awardXp(xp);
-    awardCoins(coins);
-    useUserStore.getState().addPracticeTime(5);
-    setServerChallenges((prev) => {
-      const updated = prev.map((c) => (c.id === id ? { ...c, isClaimed: true } : c));
-      const currentOverview = useDashboardStore.getState().overview;
-      if (currentOverview) {
-        useDashboardStore.getState().setOverview({ ...currentOverview, challenges: updated });
-      }
-      return updated;
-    });
-    setClaimedList((prev) => (prev.includes(id) ? prev : [...prev, id]));
-
-    addToast({
-      type: "success",
-      title: "Nhận thưởng thành công!",
-      message: `+${xp} XP và +${coins} Vàng đã được cộng vào tài khoản!`,
-      duration: 3000,
-    });
-
-    // 2. BACKGROUND PERSISTENCE: Sync with server asynchronously
-    try {
-      const res = await fetch("/api/user/challenges/claim", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ challengeId: id }),
-      });
-      const json = await res.json();
-
-      if (json.success && (json.data?.totalXp || json.data?.coins)) {
-        useUserStore.getState().updateUserStats({
-          totalXp: json.data.totalXp,
-          coins: json.data.coins,
-        });
-      }
-    } catch (err) {
-      console.warn("Background claim sync error (optimistic state preserved):", err);
-    } finally {
-      setClaimingChallengeId(null);
-    }
-  };
-
-  const handleCheckIn = async () => {
-    if (isCheckingIn || isCheckedInToday) {
-      addToast({
-        type: "info",
-        title: "Đã điểm danh hôm nay",
-        message: "Bạn đã hoàn thành điểm danh hôm nay. Hãy tiếp tục duy trì chuỗi nhé!",
-        duration: 3000,
-      });
-      return;
-    }
-
-    setIsCheckingIn(true);
-
-    // 1. OPTIMISTIC UPDATE: Instant 16ms UI feedback
-    setIsCheckedInToday(true);
-    const todayStr = getLocalDateString(new Date());
-    setActiveDaysInWeek((prev) => Array.from(new Set([...prev, todayStr])));
-    awardXp(15);
-    awardCoins(20);
-    useUserStore.getState().addPracticeTime(5);
-
-    addToast({
-      type: "success",
-      title: "Điểm danh thành công!",
-      message: "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
-      duration: 3000,
-    });
-
-    // Update local cache optimistically
-    try {
-      const currentOverview = useDashboardStore.getState().overview;
-      if (currentOverview?.checkin) {
-        useDashboardStore.getState().setOverview({
-          ...currentOverview,
-          checkin: {
-            ...currentOverview.checkin,
-            isCheckedInToday: true,
-            activeDaysInWeek: Array.from(new Set([...(currentOverview.checkin.activeDaysInWeek || []), todayStr])),
-            currentStreak: (currentOverview.checkin.currentStreak || 1) + 1,
-          },
-        });
-      }
-      const cacheKey = `xp_voca_dashboard_overview_${user?.id || "guest"}`;
-      const raw = localStorage.getItem(cacheKey);
-      if (raw) {
-        const cached = JSON.parse(raw);
-        if (cached.checkin) {
-          cached.checkin.isCheckedInToday = true;
-          const curDays = cached.checkin.activeDaysInWeek || [];
-          if (!curDays.includes(todayStr)) {
-            cached.checkin.activeDaysInWeek = [...curDays, todayStr];
-          }
-          cached.checkin.currentStreak = (cached.checkin.currentStreak || 1) + 1;
-          localStorage.setItem(cacheKey, JSON.stringify(cached));
-        }
-      }
-    } catch {
-      // ignore
-    }
-
-    // 2. BACKGROUND PERSISTENCE
-    try {
-      const res = await fetch("/api/user/daily-checkin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-      const json = await res.json();
-
-      if (json.success && json.data) {
-        useUserStore.getState().updateUserStats({
-          currentStreak: json.data.currentStreak,
-          longestStreak: json.data.longestStreak,
-          totalXp: json.data.totalXp,
-          coins: json.data.coins,
-        });
-      }
-    } catch (e) {
-      console.warn("Background check-in sync error (optimistic state preserved):", e);
-    } finally {
-      setIsCheckingIn(false);
-    }
-  };
-
-  const handleQuickAskSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!aiQuestion.trim() || isAiLoading) return;
-
-    setIsAiLoading(true);
-    setAiAnswer(null);
-
-    try {
-      const res = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "quick_ask",
-          messages: [
-            {
-              role: "user",
-              text: aiQuestion,
-            },
-          ],
-        }),
-      });
-      const data = await res.json();
-      if (data.success && data.reply) {
-        setAiAnswer(data.reply);
-        const xpEarned = data.xpAwarded || 10;
-        awardXp(xpEarned);
-        addToast({
-          type: "success",
-          title: "AI Tutor đã trả lời",
-          message: `+${xpEarned} XP cho tinh thần chủ động học hỏi.`,
-        });
-      } else {
-        setAiAnswer("AI Tutor đang bận. Vui lòng gửi lại câu hỏi sau giây lát.");
-      }
-    } catch (e) {
-      console.error(e);
-      setAiAnswer("Không có kết nối mạng. Vui lòng kiểm tra lại đường truyền.");
-    } finally {
-      setIsAiLoading(false);
-    }
-  };
+  const userTitle =
+    LEVEL_TITLES[user.level] || user.title || "Vocabulary Builder";
 
   return (
     <div
@@ -732,16 +223,15 @@ export default function DashboardPage() {
         className="lg:hidden"
         rightDesktopContent={
           <div className="flex items-center gap-2">
-            {/* Khối Luyện bài mới làm trong */}
+            {/* Tonal Secondary Action per AGENTS.md Rule #18 so BẮT ĐẦU NGAY is the sole Primary CTA (M11) */}
             <Link
               href="/study/dictation"
-              className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display"
+              className="h-9 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-slate-700 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
             >
-              <Sparkles className="w-3.5 h-3.5 text-sky-200" />
+              <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
               <span>Luyện Bài Mới</span>
             </Link>
 
-            {/* Khối Điểm danh nằm ngoài (Tonal Secondary theo Rule 18) */}
             {isCheckedInToday ? (
               <div
                 className="h-9 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center gap-1.5 shadow-2xs select-none"
@@ -755,7 +245,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={handleCheckIn}
                 disabled={isCheckingIn || isLoadingCheckin}
-                className="h-9 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 border border-emerald-200/90 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 shadow-2xs active:scale-95 transition-all cursor-pointer disabled:opacity-60 font-display"
+                className="h-9 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 border border-emerald-200/90 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 shadow-2xs active:scale-95 transition-all cursor-pointer disabled:opacity-60 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 title="Điểm danh hôm nay (+15 XP)"
               >
                 {isCheckingIn ? (
@@ -776,17 +266,25 @@ export default function DashboardPage() {
             type="button"
             onClick={handleCheckIn}
             disabled={isCheckingIn || isLoadingCheckin}
-            className="lg:hidden relative w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-slate-100/90 hover:bg-transparent sm:hover:bg-slate-200/90 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/60 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0 disabled:opacity-60"
-            title={isCheckedInToday ? "Đã điểm danh hôm nay" : "Điểm danh nhận thưởng (+15 XP)"}
-            aria-label={isCheckedInToday ? "Đã điểm danh hôm nay" : "Điểm danh nhận thưởng (+15 XP)"}
+            className="sm:hidden relative w-9 h-9 rounded-full bg-transparent hover:bg-transparent text-slate-800 dark:text-slate-200 border-0 shadow-none flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+            title={
+              isCheckedInToday
+                ? "Đã điểm danh hôm nay"
+                : "Điểm danh nhận thưởng (+15 XP)"
+            }
+            aria-label={
+              isCheckedInToday
+                ? "Đã điểm danh hôm nay"
+                : "Điểm danh nhận thưởng (+15 XP)"
+            }
           >
             {isCheckingIn ? (
-              <Loader2 className="w-5 h-5 sm:w-4.5 sm:h-4.5 animate-spin text-emerald-600 dark:text-emerald-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
             ) : isCheckedInToday ? (
-              <CheckCircle2 className="w-5 h-5 sm:w-4.5 sm:h-4.5 stroke-[2.4] text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-5 h-5 stroke-[2.4] text-emerald-600 dark:text-emerald-400" />
             ) : (
               <>
-                <CalendarCheck className="w-5 h-5 sm:w-4.5 sm:h-4.5 stroke-[2.2] sm:stroke-[2] text-slate-800 dark:text-slate-200" />
+                <CalendarCheck className="w-5 h-5 stroke-[2.2] text-slate-800 dark:text-slate-200" />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
               </>
             )}
@@ -804,18 +302,13 @@ export default function DashboardPage() {
             href="/roadmap"
             icon={<Compass className="w-3.5 h-3.5 text-amber-500" />}
             label="Lộ trình"
-          />
-          <HeaderPillItem
-            href="/vocabulary"
-            icon={<ListOrdered className="w-3.5 h-3.5 text-emerald-500" />}
-            label="Danh sách từ"
             hideOnSmall
           />
           <HeaderPillItem
             href="/study/dictation"
             icon={<Headphones className="w-3.5 h-3.5 text-indigo-500" />}
             label="Dictation"
-            hideOnSmall
+            hideOnMedium
           />
         </HeaderPillContainer>
       </AppTopHeader>
@@ -823,74 +316,88 @@ export default function DashboardPage() {
       {/* MAIN DASHBOARD CANVAS WITH STAGGERED ENTRANCE */}
       <PageEntranceWrapper className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-7 pb-24 sm:pb-10 space-y-5 sm:space-y-7">
         {/* 1. HERO PROFILE GREETING & 4 MICRO-METRIC CARDS */}
-        <DashboardHeroGreeting
-          user={user}
-          userTitle={userTitle}
-          xpPercent={xpPercent}
-          savedWordsCount={savedWordsCount}
-          isLoadingCheckin={isLoadingCheckin || !isMounted}
-        />
+        <DashboardWidgetErrorBoundary widgetName="Hồ sơ học tập">
+          <DashboardHeroGreeting
+            user={user}
+            userTitle={userTitle}
+            xpPercent={xpPercent}
+            savedWordsCount={savedWordsCount}
+            isLoadingCheckin={isLoadingCheckin || !isMounted}
+          />
+        </DashboardWidgetErrorBoundary>
 
-        {/* 3. BENTO 2-COLUMN MAIN CANVAS (Left: 7/12, Right: 5/12 - 0px CLS Standard & Pixel-Aligned Bottom Edge) */}
+        {/* 3. BENTO 2-COLUMN MAIN CANVAS (Left: 7/12, Right: 5/12) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
           {/* ─── LEFT COLUMN (7/12) ─── */}
           <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
             {/* 3.1. Today's Mission Deck */}
-            <DashboardMissionDeck
-              currentTask={effectiveCustomTask}
-              isLoadingPlan={isLoadingPlan || !isMounted}
-              remainingWords={remainingWords}
-              wordsPracticedToday={wordsPracticedToday}
-              studyPlanTargetUrl={studyPlanTargetUrl}
-              activeRoadmapMission={activeRoadmapMission}
-            />
+            <DashboardWidgetErrorBoundary widgetName="Lộ trình hôm nay">
+              <DashboardMissionDeck
+                currentTask={effectiveCustomTask}
+                isLoadingPlan={isLoadingPlan || !isMounted}
+                remainingWords={remainingWords}
+                wordsPracticedToday={wordsPracticedToday}
+                studyPlanTargetUrl={studyPlanTargetUrl}
+                activeRoadmapMission={activeRoadmapMission}
+              />
+            </DashboardWidgetErrorBoundary>
 
             {/* 3.2. Per-Skill 5-Tab Practice Chart */}
-            <DashboardSkillChartCard
-              activeSkillTab={activeSkillTab}
-              setActiveSkillTab={setActiveSkillTab}
-              selectedDayIndex={selectedDayIndex}
-              setSelectedDayIndex={setSelectedDayIndex}
-              skillWeeklyChartData={skillWeeklyChartData}
-              skillTotalMinutes={skillTotalMinutes}
-              maxSkillMinutes={maxSkillMinutes}
-              targetYPoints={targetYPoints}
-              isLoadingChart={isLoadingChart}
-            />
+            <DashboardWidgetErrorBoundary widgetName="Biểu đồ kỹ năng">
+              <DashboardSkillChartCard
+                activeSkillTab={activeSkillTab}
+                setActiveSkillTab={setActiveSkillTab}
+                selectedDayIndex={selectedDayIndex}
+                setSelectedDayIndex={setSelectedDayIndex}
+                skillWeeklyChartData={skillWeeklyChartData}
+                skillTotalMinutes={skillTotalMinutes}
+                maxSkillMinutes={maxSkillMinutes}
+                targetYPoints={targetYPoints}
+                isLoadingChart={isLoadingChart}
+              />
+            </DashboardWidgetErrorBoundary>
 
-            {/* 3.3. AI Tutor Workspace & Vocabulary Sub-Action */}
-            <DashboardAiTutorWidget
-              aiQuestion={aiQuestion}
-              setAiQuestion={setAiQuestion}
-              isAiLoading={isAiLoading}
-              aiAnswer={aiAnswer}
-              handleQuickAskSubmit={handleQuickAskSubmit}
-            />
+            {/* 3.3. AI Tutor Workspace (Self-contained state — zero keystroke cascade M03) */}
+            <DashboardWidgetErrorBoundary widgetName="AI Tutor">
+              <DashboardAiTutorWidget onXpAwarded={handleAiXpAwarded} />
+            </DashboardWidgetErrorBoundary>
 
-            {/* 3.3b. Quick Action Tiles — Desktop: Bento card inside the 7/12 column, stretches to align 0px with Right Column */}
-            <div id="dashboard-quick-actions-inline" className="hidden lg:flex flex-col flex-1">
-              <DashboardQuickActionsGrid variant="inline" />
+            {/* 3.3b. Quick Action Tiles — Desktop: Bento card inside the 7/12 column */}
+            <div
+              id="dashboard-quick-actions-inline"
+              className="hidden lg:flex flex-col flex-1"
+            >
+              <DashboardWidgetErrorBoundary widgetName="Truy cập nhanh">
+                <DashboardQuickActionsGrid variant="inline" />
+              </DashboardWidgetErrorBoundary>
             </div>
           </div>
 
           {/* ─── RIGHT COLUMN (5/12) ─── */}
           <div className="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
             {/* 3.4. Duolingo Gamified Streak Studio */}
-            <DashboardStreakStudio
-              user={user}
-              isLoadingCheckin={isLoadingCheckin || !isMounted}
-              isCheckedInToday={isCheckedInToday}
-              isCheckingIn={isCheckingIn}
-              weekDays={weekDays}
-              handleCheckIn={handleCheckIn}
-            />
+            <DashboardWidgetErrorBoundary widgetName="Chuỗi Streak">
+              <DashboardStreakStudio
+                user={user}
+                isLoadingCheckin={isLoadingCheckin || !isMounted}
+                isCheckedInToday={isCheckedInToday}
+                isCheckingIn={isCheckingIn}
+                weekDays={weekDays}
+                handleCheckIn={handleCheckIn}
+              />
+            </DashboardWidgetErrorBoundary>
 
-            {/* Mobile Tab Switcher for Quests & Leaderboard (< lg) to reduce vertical scroll fatigue */}
-            <div className="lg:hidden flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 gap-1 select-none">
+            {/* Mobile Tab Switcher for Quests & Leaderboard (< lg) */}
+            <div
+              role="group"
+              aria-label="Chuyển đổi Nhiệm vụ và Bảng xếp hạng"
+              className="lg:hidden flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 gap-1 select-none"
+            >
               <button
                 type="button"
+                aria-pressed={mobileSideTab === "quests"}
                 onClick={() => setMobileSideTab("quests")}
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                   mobileSideTab === "quests"
                     ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-extrabold"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -901,8 +408,9 @@ export default function DashboardPage() {
               </button>
               <button
                 type="button"
+                aria-pressed={mobileSideTab === "leaderboard"}
                 onClick={() => setMobileSideTab("leaderboard")}
-                className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                   mobileSideTab === "leaderboard"
                     ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs font-extrabold"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
@@ -916,13 +424,33 @@ export default function DashboardPage() {
             {/* Mobile View: Render only active tab to save ~400px scroll space */}
             <div className="lg:hidden">
               {mobileSideTab === "quests" ? (
-                <DashboardDailyQuestsCard
-                  displayChallenges={displayChallenges}
-                  isLoadingChallenges={isLoadingChallenges || !isMounted}
-                  claimingChallengeId={claimingChallengeId}
-                  handleClaimChallenge={handleClaimChallenge}
-                />
+                <DashboardWidgetErrorBoundary widgetName="Nhiệm vụ hôm nay">
+                  <DashboardDailyQuestsCard
+                    displayChallenges={displayChallenges}
+                    isLoadingChallenges={isLoadingChallenges || !isMounted}
+                    claimingChallengeId={claimingChallengeId}
+                    handleClaimChallenge={handleClaimChallenge}
+                  />
+                </DashboardWidgetErrorBoundary>
               ) : (
+                <DashboardWidgetErrorBoundary widgetName="Bảng xếp hạng">
+                  <DashboardLeaderboardCard
+                    leaderboardTab={leaderboardTab}
+                    setLeaderboardTab={setLeaderboardTab}
+                    leaderboardCriterion={leaderboardCriterion}
+                    setLeaderboardCriterion={setLeaderboardCriterion}
+                    isLoadingLeaderboard={isLoadingLeaderboard || !isMounted}
+                    userRankInLeaderboard={userRankInLeaderboard}
+                    user={user}
+                    topLeaders={topLeaders}
+                  />
+                </DashboardWidgetErrorBoundary>
+              )}
+            </div>
+
+            {/* Desktop View (>= lg): Both cards rendered stacked in full, stretching last card to match Left Column */}
+            <div className="hidden lg:flex flex-col gap-5 sm:gap-6 flex-1">
+              <DashboardWidgetErrorBoundary widgetName="Bảng xếp hạng">
                 <DashboardLeaderboardCard
                   leaderboardTab={leaderboardTab}
                   setLeaderboardTab={setLeaderboardTab}
@@ -933,36 +461,26 @@ export default function DashboardPage() {
                   user={user}
                   topLeaders={topLeaders}
                 />
-              )}
-            </div>
-
-            {/* Desktop View (>= lg): Both cards rendered stacked in full, stretching last card to match Left Column */}
-            <div className="hidden lg:flex flex-col gap-5 sm:gap-6 flex-1">
-              <DashboardLeaderboardCard
-                leaderboardTab={leaderboardTab}
-                setLeaderboardTab={setLeaderboardTab}
-                leaderboardCriterion={leaderboardCriterion}
-                setLeaderboardCriterion={setLeaderboardCriterion}
-                isLoadingLeaderboard={isLoadingLeaderboard || !isMounted}
-                userRankInLeaderboard={userRankInLeaderboard}
-                user={user}
-                topLeaders={topLeaders}
-              />
+              </DashboardWidgetErrorBoundary>
               <div className="flex-1 flex flex-col">
-                <DashboardDailyQuestsCard
-                  displayChallenges={displayChallenges}
-                  isLoadingChallenges={isLoadingChallenges || !isMounted}
-                  claimingChallengeId={claimingChallengeId}
-                  handleClaimChallenge={handleClaimChallenge}
-                />
+                <DashboardWidgetErrorBoundary widgetName="Nhiệm vụ hôm nay">
+                  <DashboardDailyQuestsCard
+                    displayChallenges={displayChallenges}
+                    isLoadingChallenges={isLoadingChallenges || !isMounted}
+                    claimingChallengeId={claimingChallengeId}
+                    handleClaimChallenge={handleClaimChallenge}
+                  />
+                </DashboardWidgetErrorBoundary>
               </div>
             </div>
           </div>
         </div>
 
-        {/* 4. FULL-WIDTH QUICK ACTION TILES — Mobile/Tablet only (Desktop renders them inside the left column) */}
+        {/* 4. FULL-WIDTH QUICK ACTION TILES — Mobile/Tablet only */}
         <div className="lg:hidden">
-          <DashboardQuickActionsGrid />
+          <DashboardWidgetErrorBoundary widgetName="Truy cập nhanh">
+            <DashboardQuickActionsGrid />
+          </DashboardWidgetErrorBoundary>
         </div>
       </PageEntranceWrapper>
     </div>

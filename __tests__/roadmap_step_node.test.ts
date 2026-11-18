@@ -248,6 +248,22 @@ describe("syncRoadmapSessionProgress utility", () => {
     expect(resSpeaking.stepId).toBe("step-11");
     expect(resSpeaking.isCompleted).toBe(true);
   });
+
+  it("8b. Dispatches only roadmap_step_advanced CustomEvent (without duplicate synthetic storage event)", () => {
+    const dispatchSpy = window.dispatchEvent as ReturnType<typeof vi.fn>;
+    dispatchSpy.mockClear();
+
+    syncRoadmapSessionProgress({
+      themeId: "t_basic_greetings",
+      unitNumber: 1,
+      skillType: "SENTENCE",
+      completedPart: 1,
+      totalParts: 2,
+    });
+
+    const eventTypes = dispatchSpy.mock.calls.map(([evt]) => (evt as Event).type);
+    expect(eventTypes).toEqual(["roadmap_step_advanced"]);
+  });
 });
 
 describe("All 24 Units Vocabulary Practice Stages in Roadmap", () => {

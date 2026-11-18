@@ -24,7 +24,7 @@ import {
   PracticeBottomBar,
 } from "@/features/practice";
 import { buildPartitionUrl } from "@/features/vocabulary/utils/vocabularyPartition";
-import { buildRoadmapReturnUrl } from "@/features/roadmap";
+import { buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
 import { gameAudio } from "@/features/games/utils/gameAudio";
 import PracticeLoading from "./loading";
 

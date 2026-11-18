@@ -62,7 +62,7 @@ export function getStepPracticeUrl(
   return url;
 }
 
-export const ZiczacStepNode: React.FC<ZiczacStepNodeProps> = ({
+const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
   step,
   state,
   stepProgress,
@@ -132,7 +132,7 @@ export const ZiczacStepNode: React.FC<ZiczacStepNodeProps> = ({
         <Link
           href={targetPracticeUrl}
           onClick={handleNodeClick}
-          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce whitespace-nowrap"
+          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
         >
           <div className="px-3 py-1 rounded-xl bg-[#0059bb] text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[#0059bb]/30 whitespace-nowrap">
             BẮT ĐẦU!
@@ -250,3 +250,32 @@ export const ZiczacStepNode: React.FC<ZiczacStepNodeProps> = ({
     </div>
   );
 };
+
+const areStepNodePropsEqual = (
+  prev: ZiczacStepNodeProps,
+  next: ZiczacStepNodeProps
+): boolean => {
+  return (
+    prev.step.id === next.step.id &&
+    prev.state === next.state &&
+    prev.isSelected === next.isSelected &&
+    prev.side === next.side &&
+    prev.stepProgress?.completedSessions === next.stepProgress?.completedSessions &&
+    prev.stepProgress?.isCompleted === next.stepProgress?.isCompleted &&
+    prev.stepProgress?.totalSessions === next.stepProgress?.totalSessions
+  );
+};
+
+export const MemoizedZiczacStepNode = React.memo(
+  ZiczacStepNodeComponent,
+  areStepNodePropsEqual
+);
+MemoizedZiczacStepNode.displayName = "MemoizedZiczacStepNode";
+
+export const ZiczacStepNode: React.FC<ZiczacStepNodeProps> = Object.assign(
+  function ZiczacStepNode(props: ZiczacStepNodeProps) {
+    return <MemoizedZiczacStepNode {...props} />;
+  },
+  MemoizedZiczacStepNode
+);
+ZiczacStepNode.displayName = "ZiczacStepNode";

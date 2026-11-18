@@ -23,7 +23,7 @@ interface ZiczacMilestoneCheckpointProps {
   placement?: "top" | "bottom";
 }
 
-export const ZiczacMilestoneCheckpoint: React.FC<ZiczacMilestoneCheckpointProps> = ({
+const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProps> = ({
   step,
   state,
   stepProgress,
@@ -58,7 +58,7 @@ export const ZiczacMilestoneCheckpoint: React.FC<ZiczacMilestoneCheckpointProps>
         <Link
           href={step.practicePath}
           onClick={handleNodeClick}
-          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce whitespace-nowrap"
+          className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
         >
           <div className="px-3.5 py-1 rounded-xl bg-amber-500 text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-amber-500/30 whitespace-nowrap">
             THI THỬ TỔNG HỢP!
@@ -184,3 +184,31 @@ export const ZiczacMilestoneCheckpoint: React.FC<ZiczacMilestoneCheckpointProps>
     </div>
   );
 };
+
+const areMilestonePropsEqual = (
+  prev: ZiczacMilestoneCheckpointProps,
+  next: ZiczacMilestoneCheckpointProps
+): boolean => {
+  return (
+    prev.step.id === next.step.id &&
+    prev.state === next.state &&
+    prev.isSelected === next.isSelected &&
+    prev.stepProgress?.completedSessions === next.stepProgress?.completedSessions &&
+    prev.stepProgress?.isCompleted === next.stepProgress?.isCompleted &&
+    prev.stepProgress?.totalSessions === next.stepProgress?.totalSessions
+  );
+};
+
+export const MemoizedZiczacMilestoneCheckpoint = React.memo(
+  ZiczacMilestoneCheckpointComponent,
+  areMilestonePropsEqual
+);
+MemoizedZiczacMilestoneCheckpoint.displayName = "MemoizedZiczacMilestoneCheckpoint";
+
+export const ZiczacMilestoneCheckpoint: React.FC<ZiczacMilestoneCheckpointProps> = Object.assign(
+  function ZiczacMilestoneCheckpoint(props: ZiczacMilestoneCheckpointProps) {
+    return <MemoizedZiczacMilestoneCheckpoint {...props} />;
+  },
+  MemoizedZiczacMilestoneCheckpoint
+);
+ZiczacMilestoneCheckpoint.displayName = "ZiczacMilestoneCheckpoint";

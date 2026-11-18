@@ -1,10 +1,5 @@
 import { CURATED_ROADMAP_STEPS, UNIT_CURRICULUM_CONFIGS } from "../data/curatedRoadmapPathway";
-import {
-  STORAGE_KEY_COMPLETED_STEPS,
-  STORAGE_KEY_STEP_SESSIONS,
-  getScopedCompletedStepsKey,
-  getScopedStepSessionsKey,
-} from "./roadmapSessionSync";
+import { readRoadmapProgressFromLocal } from "./roadmapSessionSync";
 import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
 import { ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabularies";
 import { BasicVocabularyItem } from "@/features/vocabulary/data/types";
@@ -229,32 +224,9 @@ export function resolveActiveRoadmapContext(params: {
   }
 
   // Case 2: Direct navigation (e.g. Sidebar click) — infer active Unit & Part from Roadmap progress
-  let completedSteps: string[] = [];
-  let stepSessions: Record<string, number> = {};
-
-  if (typeof window !== "undefined") {
-    try {
-      const userId = useAuthStore.getState().user?.id;
-      const scopedCompletedKey = getScopedCompletedStepsKey(userId);
-      const scopedSessionsKey = getScopedStepSessionsKey(userId);
-
-      const rawCompleted =
-        localStorage.getItem(scopedCompletedKey) ||
-        localStorage.getItem(STORAGE_KEY_COMPLETED_STEPS);
-      if (rawCompleted) {
-        const parsed = JSON.parse(rawCompleted);
-        if (Array.isArray(parsed)) completedSteps = parsed;
-      }
-
-      const rawSessions =
-        localStorage.getItem(scopedSessionsKey) ||
-        localStorage.getItem(STORAGE_KEY_STEP_SESSIONS);
-      if (rawSessions) {
-        const parsed = JSON.parse(rawSessions);
-        if (parsed && typeof parsed === "object") stepSessions = parsed;
-      }
-    } catch {}
-  }
+  const userId = useAuthStore.getState().user?.id;
+  const { completedStepIds: completedSteps, stepSessions } =
+    readRoadmapProgressFromLocal(userId);
 
   const completedSet = new Set(completedSteps);
   const firstIncompleteStep =

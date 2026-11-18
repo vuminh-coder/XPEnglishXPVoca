@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -78,7 +78,7 @@ const SKILL_SUB_ACTIONS: Record<
     href: "/study/dictation",
     Icon: Headphones,
     containerClass:
-      "bg-blue-50/70 dark:bg-blue-950/35 border-blue-200/80 dark:border-blue-900/40",
+      "bg-blue-50/75 dark:bg-blue-950/35",
     iconBoxClass: "bg-[#0059bb] text-white",
     buttonClass:
       "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 border border-blue-200/90 dark:border-blue-800/80 hover:bg-[#0059bb] hover:text-white dark:hover:bg-[#0059bb] dark:hover:text-white",
@@ -92,7 +92,7 @@ const SKILL_SUB_ACTIONS: Record<
     href: "/study/shadowing",
     Icon: Mic,
     containerClass:
-      "bg-cyan-50/70 dark:bg-cyan-950/35 border-cyan-200/80 dark:border-cyan-900/40",
+      "bg-cyan-50/75 dark:bg-cyan-950/35",
     iconBoxClass: "bg-cyan-600 text-white",
     buttonClass:
       "bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-400 border border-cyan-200/90 dark:border-cyan-800/80 hover:bg-cyan-600 hover:text-white",
@@ -106,7 +106,7 @@ const SKILL_SUB_ACTIONS: Record<
     href: "/study/practice?subMode=speaking",
     Icon: SpeakingIcon,
     containerClass:
-      "bg-purple-50/70 dark:bg-purple-950/35 border-purple-200/80 dark:border-purple-900/40",
+      "bg-purple-50/75 dark:bg-purple-950/35",
     iconBoxClass: "bg-purple-600 text-white",
     buttonClass:
       "bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-400 border border-purple-200/90 dark:border-purple-800/80 hover:bg-purple-600 hover:text-white",
@@ -120,7 +120,7 @@ const SKILL_SUB_ACTIONS: Record<
     href: "/vocabulary",
     Icon: BookOpen,
     containerClass:
-      "bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-200/80 dark:border-emerald-900/40",
+      "bg-emerald-50/75 dark:bg-emerald-950/35",
     iconBoxClass: "bg-emerald-600 text-white",
     buttonClass:
       "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border border-emerald-200/90 dark:border-emerald-800/80 hover:bg-emerald-600 hover:text-white",
@@ -134,7 +134,7 @@ const SKILL_SUB_ACTIONS: Record<
     href: "/study/sentence-builder",
     Icon: Wand2,
     containerClass:
-      "bg-amber-50/70 dark:bg-amber-950/35 border-amber-200/80 dark:border-amber-900/40",
+      "bg-amber-50/75 dark:bg-amber-950/35",
     iconBoxClass: "bg-amber-500 text-white",
     buttonClass:
       "bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 border border-amber-200/90 dark:border-amber-800/80 hover:bg-amber-500 hover:text-white",
@@ -146,14 +146,15 @@ const SKILL_SUB_ACTIONS: Record<
  */
 function useInterpolatedYPoints(targetYPoints: number[], duration = 320) {
   const [currentYPoints, setCurrentYPoints] = useState<number[]>(targetYPoints);
+  const currentYRef = useRef<number[]>(targetYPoints);
   const startYRef = useRef<number[]>(targetYPoints);
   const startTimeRef = useRef<number>(0);
   const animFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     startYRef.current =
-      currentYPoints.length === targetYPoints.length
-        ? [...currentYPoints]
+      currentYRef.current.length === targetYPoints.length
+        ? [...currentYRef.current]
         : [...targetYPoints];
     startTimeRef.current = performance.now();
 
@@ -167,6 +168,7 @@ function useInterpolatedYPoints(targetYPoints: number[], duration = 320) {
         return startVal + (targetVal - startVal) * ease;
       });
 
+      currentYRef.current = nextY;
       setCurrentYPoints(nextY);
 
       if (progress < 1) {
@@ -179,7 +181,7 @@ function useInterpolatedYPoints(targetYPoints: number[], duration = 320) {
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [targetYPoints.join(",")]);
+  }, [targetYPoints, duration]);
 
   return currentYPoints;
 }
@@ -199,7 +201,7 @@ interface DashboardSkillChartCardProps {
   targetYPoints?: number[];
 }
 
-export function DashboardSkillChartCard({
+export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCard({
   activeSkillTab,
   setActiveSkillTab,
   selectedDayIndex,
@@ -227,13 +229,16 @@ export function DashboardSkillChartCard({
     propMaxMinutes ?? Math.max(60, Math.ceil(rawMax / 15) * 15);
   const bestDayMinutes = propBestDay ?? rawMax;
 
-  // Compute raw target Y coordinates
-  const targetYPoints =
-    propTargetYPoints ||
-    skillWeeklyChartData.map((d) => {
-      const ratio = Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes);
-      return 200 - ratio * 176;
-    });
+  // Compute raw target Y coordinates with stable reference
+  const targetYPoints = useMemo(
+    () =>
+      propTargetYPoints ||
+      skillWeeklyChartData.map((d) => {
+        const ratio = Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes);
+        return 200 - ratio * 176;
+      }),
+    [propTargetYPoints, skillWeeklyChartData, maxSkillMinutes]
+  );
 
   const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320);
 
@@ -314,9 +319,10 @@ export function DashboardSkillChartCard({
       {/* 5-Skill Segmented Tab Switcher — 5-Column Grid so all 5 tabs fit 100% on both Mobile and Desktop */}
       <div
         role="tablist"
+        aria-label="Chọn kỹ năng luyện tập"
         className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 grid grid-cols-5 gap-1 select-none"
       >
-        {SKILL_TAB_CONFIGS.map((tab) => {
+        {SKILL_TAB_CONFIGS.map((tab, tabIdx) => {
           const isActive = activeSkillTab === tab.id;
           const Icon = tab.Icon;
           return (
@@ -326,8 +332,23 @@ export function DashboardSkillChartCard({
               role="tab"
               id={`tab-${tab.id}`}
               aria-selected={isActive}
+              aria-controls="skill-chart-panel"
+              tabIndex={isActive ? 0 : -1}
               onClick={() => setActiveSkillTab(tab.id)}
-              className={`relative py-1.5 px-0.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs tracking-tight sm:tracking-normal font-bold transition-all duration-200 cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 z-10 select-none leading-tight ${
+              onKeyDown={(e) => {
+                if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                  e.preventDefault();
+                  const dir = e.key === "ArrowRight" ? 1 : -1;
+                  const nextIdx =
+                    (tabIdx + dir + SKILL_TAB_CONFIGS.length) %
+                    SKILL_TAB_CONFIGS.length;
+                  const nextTab = SKILL_TAB_CONFIGS[nextIdx];
+                  setActiveSkillTab(nextTab.id);
+                  const nextBtn = document.getElementById(`tab-${nextTab.id}`);
+                  nextBtn?.focus();
+                }
+              }}
+              className={`relative py-1.5 px-0.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs tracking-tight sm:tracking-normal font-bold transition-all duration-200 cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 z-10 select-none leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                 isActive
                   ? "text-[#0059bb] dark:text-white shadow-2xs font-extrabold"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
@@ -354,7 +375,12 @@ export function DashboardSkillChartCard({
 
       {/* Interactive SVG Chart Waveform Canvas / 1:1 Shimmer Skeleton */}
       {isLoadingChart ? (
-        <div className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
+        <div
+          id="skill-chart-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${activeSkillTab}`}
+          className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none"
+        >
           <div className="w-full relative">
             <svg
               viewBox="0 0 700 210"
@@ -406,7 +432,12 @@ export function DashboardSkillChartCard({
           </div>
         </div>
       ) : (
-        <div className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden">
+        <div
+          id="skill-chart-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${activeSkillTab}`}
+          className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden"
+        >
           <div className="w-full relative">
             <svg
               viewBox="0 0 700 210"
@@ -591,19 +622,28 @@ export function DashboardSkillChartCard({
                       </g>
                     )}
 
-                    {/* Column Hitboxes for touch / click */}
+                    {/* Column Hitboxes for touch / click / keyboard */}
                     {animatedPoints.map((p, idx) => (
                       <rect
                         key={`col-hitbox-${idx}`}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${p.day}: ${p.minutes} phút luyện tập`}
                         x={padLeft + idx * colWidth}
                         y="0"
                         width={colWidth}
                         height="210"
                         fill="transparent"
-                        className="cursor-pointer"
+                        className="cursor-pointer focus:outline-none focus-visible:fill-blue-500/15"
                         onClick={() =>
                           setSelectedDayIndex(selectedDayIndex === idx ? null : idx)
                         }
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSelectedDayIndex(selectedDayIndex === idx ? null : idx);
+                          }
+                        }}
                       />
                     ))}
                   </g>
@@ -626,16 +666,17 @@ export function DashboardSkillChartCard({
                 <button
                   key={i}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() =>
                     setSelectedDayIndex(selectedDayIndex === i ? null : i)
                   }
-                  className={`py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-[11px] sm:text-xs ${
+                  className={`py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-[11px] sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                     isSelected
                       ? isToday
-                        ? "text-amber-600 dark:text-amber-400 font-black border-b-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
+                        ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
                         : "text-[#0059bb] dark:text-sky-400 font-black border-b-2 border-[#0059bb] dark:border-sky-400 bg-blue-50/60 dark:bg-blue-950/30"
                       : isToday
-                      ? "text-amber-600 dark:text-amber-400 font-black border-b-2 border-transparent hover:bg-slate-100/50 dark:hover:bg-slate-800/40"
+                      ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-transparent hover:bg-slate-100/50 dark:hover:bg-slate-800/40"
                       : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold border-b-2 border-transparent"
                   }`}
                 >
@@ -649,7 +690,7 @@ export function DashboardSkillChartCard({
 
       {/* Context-Aware Sub-Action Card Embedded (Rule 18 Secondary/Tonal CTA) */}
       <div
-        className={`p-3 rounded-xl border flex items-center justify-between gap-2.5 sm:gap-3 shadow-2xs transition-colors duration-200 ${subAction.containerClass}`}
+        className={`p-3 rounded-xl flex items-center justify-between gap-2.5 sm:gap-3 transition-colors duration-200 ${subAction.containerClass}`}
       >
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
           <div
@@ -669,16 +710,14 @@ export function DashboardSkillChartCard({
           </div>
         </div>
 
-        <Link href={subAction.href} className="shrink-0">
-          <button
-            type="button"
-            className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer transition-all shadow-2xs active:scale-95 whitespace-nowrap ${subAction.buttonClass}`}
-          >
-            <span>{subAction.ctaLabel}</span>
-            <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />
-          </button>
+        <Link
+          href={subAction.href}
+          className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer transition-all shadow-2xs active:scale-95 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${subAction.buttonClass}`}
+        >
+          <span>{subAction.ctaLabel}</span>
+          <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />
         </Link>
       </div>
     </div>
   );
-}
+});
