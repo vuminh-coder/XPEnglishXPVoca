@@ -3,7 +3,7 @@ import fs from "fs";
 import path from "path";
 import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { checkEquivalenceMatch, stripDiacritics } from "@/features/listening/utils/dictationEngine";
-import { LESSON_TED_BILINGUAL_BRAIN, QUIZ_TED_BILINGUAL_BRAIN } from "@/features/listening/data/lessons/lesson_ted_bilingual_brain";
+import { LESSON_TED_BILINGUAL_BRAIN } from "@/features/listening/data/lessons/lesson_ted_bilingual_brain";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
 describe("TED-Ed: The Benefits of a Bilingual Brain - 100% Verbatim Audit", () => {
@@ -55,7 +55,7 @@ describe("TED-Ed: The Benefits of a Bilingual Brain - 100% Verbatim Audit", () =
     expect(totalWordCount).toBe(715);
   });
 
-  it("should support diacritic tolerance and foreign equivalences seamlessly", () => {
+  it("should support diacritic tolerance and English-only contraction equivalences without non-English mappings", () => {
     expect(stripDiacritics("español")).toBe("espanol");
     expect(stripDiacritics("français")).toBe("francais");
     expect(stripDiacritics("sí")).toBe("si");
@@ -63,10 +63,26 @@ describe("TED-Ed: The Benefits of a Bilingual Brain - 100% Verbatim Audit", () =
     expect(checkEquivalenceMatch("espanol", "español")).toBe(true);
     expect(checkEquivalenceMatch("francais", "français")).toBe(true);
     expect(checkEquivalenceMatch("si", "sí")).toBe(true);
-    expect(checkEquivalenceMatch("yes", "sí")).toBe(true);
-    expect(checkEquivalenceMatch("hui", "会")).toBe(true);
-    expect(checkEquivalenceMatch("ni", "你")).toBe(true);
-    expect(checkEquivalenceMatch("shuo", "说")).toBe(true);
+
+    // English contraction equivalences
+    expect(checkEquivalenceMatch("can't", "can")).toBe(true);
+    expect(checkEquivalenceMatch("can't", "not")).toBe(true);
+    expect(checkEquivalenceMatch("cannot", "can")).toBe(true);
+    expect(checkEquivalenceMatch("it's", "it")).toBe(true);
+    expect(checkEquivalenceMatch("it's", "is")).toBe(true);
+    expect(checkEquivalenceMatch("won't", "will")).toBe(true);
+    expect(checkEquivalenceMatch("won't", "not")).toBe(true);
+    expect(checkEquivalenceMatch("we're", "we")).toBe(true);
+
+    // Removed erroneous & non-English mappings must not match
+    expect(checkEquivalenceMatch("were", "we")).toBe(false);
+    expect(checkEquivalenceMatch("were", "are")).toBe(false);
+    expect(checkEquivalenceMatch("yes", "sí")).toBe(false);
+    expect(checkEquivalenceMatch("hui", "会")).toBe(false);
+    expect(checkEquivalenceMatch("ni", "你")).toBe(false);
+    expect(checkEquivalenceMatch("shuo", "说")).toBe(false);
+    expect(checkEquivalenceMatch("zhongwen", "中文")).toBe(false);
+    expect(checkEquivalenceMatch("ma", "吗")).toBe(false);
   });
 
   it("should match mock data in videoCatalogMockData.ts exactly", () => {

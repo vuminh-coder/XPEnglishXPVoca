@@ -143,7 +143,7 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
    */
   fetchCategories: async (options = {}) => {
     const { forceRefresh = false } = options;
-    const { categories, categoriesTimestamp, isCategoriesLoading } = get();
+    const { categories, categoriesTimestamp } = get();
 
     const hasCache = categories.length > 0;
     const stale = isEntryStale(categoriesTimestamp);
@@ -294,7 +294,12 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
             slug: v.categorySlug,
             name: v.categoryName,
           },
-          totalSentences: (v.segments && v.segments.length > 2) ? v.segments.length : 8,
+          totalSentences:
+            Array.isArray(v.segments) && v.segments.length > 0
+              ? v.segments.length
+              : typeof (v as { totalSentences?: number }).totalSentences === "number"
+                ? (v as { totalSentences?: number }).totalSentences!
+                : 0,
           viewCount: v.viewCount,
         }));
 

@@ -115,7 +115,7 @@ export async function ingestYouTubeVideo(options: IngestOptions) {
   let serverMetaTitle = "";
   let serverMetaAuthor = "";
   let rawItems: NormalizedCue[] = [];
-  let rawVnItems: { startTime: number; endTime?: number; textVn: string }[] = [];
+  const rawVnItems: { startTime: number; endTime?: number; textVn: string }[] = [];
 
   if (Array.isArray(preExtractedSegments) && preExtractedSegments.length > 0) {
     for (const seg of preExtractedSegments) {

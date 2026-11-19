@@ -1,5 +1,14 @@
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+export { isVideoLessonIdentifier } from "./lessonMedia";
+
+/**
+ * Returns true only for genuine authenticated user IDs (excludes empty, "local_user", and "guest*" IDs).
+ */
+export function isAuthenticatedUserId(id?: string | null): boolean {
+  const trimmed = typeof id === "string" ? id.trim() : "";
+  return Boolean(trimmed && !trimmed.startsWith("guest") && trimmed !== "local_user");
+}
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LESSON_PREFIX_REGEX = /^(?:listen|lesson|toeic|ielts)[\w-]*?_?(\d+)$/i;
@@ -36,7 +45,7 @@ export const resolveCanonicalLessonId = (
 
   // 4. UUID & non-numeric identifier protection:
   // Never pass UUIDs (e.g. "1481dc60-fe8a-4fa9-830b-9a227ede9b6e") or video prefixes to parseInt!
-  if (UUID_REGEX.test(strId) || /^(?:vid_|video_|yt_|youtube_)/i.test(strId)) {
+  if (UUID_REGEX.test(strId) || /^(?:vid_|video_|yt_|youtube_|mov_)/i.test(strId)) {
     return strId;
   }
 

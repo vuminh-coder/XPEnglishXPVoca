@@ -99,7 +99,7 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
   const quizzes = lesson.quizzes!;
 
   let currentSection = "";
-  let frontmatterLines: string[] = [];
+  const frontmatterLines: string[] = [];
   let isFrontmatter = false;
   
   let currentSentence: Partial<TranscriptSentence> | null = null;
@@ -210,7 +210,7 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
         const startTime = parseTimestampToSeconds(timestampStr);
 
         // Check for aligned words at the end, e.g., {Attention:0, all:400}
-        let words: WordAlignment[] = [];
+        const words: WordAlignment[] = [];
         const wordsMatch = text.match(/^(.*?)\s*\{(.*?)\}\s*$/);
         if (wordsMatch) {
           text = wordsMatch[1].trim();

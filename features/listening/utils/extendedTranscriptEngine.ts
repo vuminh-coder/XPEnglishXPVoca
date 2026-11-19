@@ -136,7 +136,7 @@ function getEnrichedSentencesForLesson(lesson: ListeningLesson): { speaker: stri
 export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
   if (!lesson) return lesson;
 
-  let rawTranscript = Array.isArray(lesson.transcript) ? [...lesson.transcript] : [];
+  const rawTranscript = Array.isArray(lesson.transcript) ? [...lesson.transcript] : [];
   if (rawTranscript.length === 0) return lesson;
 
   // Enrich with authentic, domain-tailored sentences if transcript is short (< 10 sentences)
@@ -173,7 +173,7 @@ export function ensureExtendedLesson(lesson: ListeningLesson): ListeningLesson {
     const wordsList = sentence.text.trim().split(/\s+/).filter(Boolean);
     const durationPerSentence = Math.max(2.4, Math.round(wordsList.length * 0.38 * 10) / 10);
     
-    let end = typeof sentence.endTime === "number" && sentence.endTime > start 
+    const end = typeof sentence.endTime === "number" && sentence.endTime > start 
       ? sentence.endTime 
       : Math.round((start + durationPerSentence) * 10) / 10;
 

@@ -5,6 +5,10 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { sanitizeInput } from "@/infrastructure/security/validation";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
+function getCanonicalVideoKey(url: string): string {
+  return extractYouTubeVideoId(url) || url;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const authenticatedUserId = await getAuthenticatedUserId(req);
@@ -15,14 +19,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Dữ liệu JSON không hợp lệ" },
+        { status: 400 }
+      );
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { success: false, error: "Dữ liệu yêu cầu không hợp lệ" },
+        { status: 400 }
+      );
+    }
+
     const { youtubeUrl, topicCategory, notes } = body as {
-      youtubeUrl: string;
+      youtubeUrl?: string;
       topicCategory?: string;
       notes?: string;
     };
 
-    if (!youtubeUrl || !youtubeUrl.trim()) {
+    if (typeof youtubeUrl !== "string" || !youtubeUrl.trim()) {
       return NextResponse.json(
         { success: false, error: "Vui lòng nhập đường dẫn YouTube hợp lệ" },
         { status: 400 }
@@ -57,6 +76,8 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const canonicalYoutubeUrl = `https://www.youtube.com/watch?v=${videoId}`;
+
     // Check recent pending request for this video
     const recentRequest = await prisma.lessonRequest.findFirst({
       where: {
@@ -69,28 +90,80 @@ export async function POST(req: NextRequest) {
         topicCategory: true,
         status: true,
         createdAt: true,
+        userId: true,
       },
     });
-
-    if (recentRequest) {
-      return NextResponse.json({
-        success: true,
-        alreadyRequested: true,
-        message: "Video này đã có người gửi yêu cầu và đang được hệ thống xử lý!",
-        request: recentRequest,
-      });
-    }
 
     const existingProfile = await prisma.profile.findUnique({
       where: { id: authenticatedUserId },
       select: { id: true },
     });
 
+    if (recentRequest) {
+      // Allow distinct authenticated profiled users to contribute a community vote row
+      if (existingProfile && recentRequest.userId !== existingProfile.id) {
+        const existingUserVote = await prisma.lessonRequest.findFirst({
+          where: {
+            youtubeUrl: { contains: videoId },
+            userId: existingProfile.id,
+            status: { in: ["PENDING", "PROCESSING"] },
+          },
+          select: { id: true },
+        });
+        if (!existingUserVote) {
+          await prisma.lessonRequest.create({
+            data: {
+              youtubeUrl: canonicalYoutubeUrl,
+              topicCategory:
+                (typeof topicCategory === "string" ? topicCategory.trim().slice(0, 80) : "") ||
+                recentRequest.topicCategory ||
+                "Chung",
+              notes:
+                typeof notes === "string" && notes.trim()
+                  ? sanitizeInput(notes.trim().slice(0, 500))
+                  : null,
+              userId: existingProfile.id,
+              status: "PENDING",
+            },
+          });
+        }
+      }
+
+      const rawCount = await prisma.lessonRequest.count({
+        where: { youtubeUrl: { contains: videoId } },
+      });
+      const votesCount = Math.max(1, Number(rawCount) || 1);
+      const publicRecentRequest = {
+        id: recentRequest.id,
+        youtubeUrl: recentRequest.youtubeUrl,
+        topicCategory: recentRequest.topicCategory,
+        status: recentRequest.status,
+        createdAt: recentRequest.createdAt,
+      };
+
+      return NextResponse.json({
+        success: true,
+        alreadyRequested: true,
+        message: "Video này đã có người gửi yêu cầu và đang được hệ thống xử lý!",
+        votesCount,
+        hasVoted: true,
+        request: {
+          ...publicRecentRequest,
+          votesCount,
+          hasVoted: true,
+        },
+      });
+    }
+
     const created = await prisma.lessonRequest.create({
       data: {
-        youtubeUrl: `https://www.youtube.com/watch?v=${videoId}`,
-        topicCategory: topicCategory?.trim().slice(0, 80) || "Chung",
-        notes: notes ? sanitizeInput(notes.trim().slice(0, 500)) : null,
+        youtubeUrl: canonicalYoutubeUrl,
+        topicCategory:
+          (typeof topicCategory === "string" ? topicCategory.trim().slice(0, 80) : "") || "Chung",
+        notes:
+          typeof notes === "string" && notes.trim()
+            ? sanitizeInput(notes.trim().slice(0, 500))
+            : null,
         // Always derive userId from verified JWT session (null only if profile row absent)
         userId: existingProfile?.id ?? null,
         status: "PENDING",
@@ -105,10 +178,21 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    const rawCount = await prisma.lessonRequest.count({
+      where: { youtubeUrl: { contains: videoId } },
+    });
+    const votesCount = Math.max(1, Number(rawCount) || 1);
+
     return NextResponse.json({
       success: true,
       message: "Gửi yêu cầu bài học thành công! Hệ thống sẽ xử lý và thông báo khi hoàn tất.",
-      request: created,
+      votesCount,
+      hasVoted: true,
+      request: {
+        ...created,
+        votesCount,
+        hasVoted: true,
+      },
     });
   } catch (error: any) {
     console.error("[API video-catalog/request-lesson] Error:", error);
@@ -152,10 +236,53 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const sanitizedRequests = requests.map(({ userId: ownerId, ...rest }) => ({
-      ...rest,
-      isMine: ownerId === authenticatedUserId,
-    }));
+    const voteMap = new Map<string, number>();
+    try {
+      const groupedCounts = await prisma.lessonRequest.groupBy({
+        by: ["youtubeUrl"],
+        ...(where.status ? { where } : {}),
+        _count: { _all: true },
+      });
+      for (const row of groupedCounts) {
+        const key = getCanonicalVideoKey(row.youtubeUrl);
+        const cnt = Number(row._count?._all ?? 0);
+        if (Number.isFinite(cnt) && cnt > 0) {
+          voteMap.set(key, (voteMap.get(key) ?? 0) + cnt);
+        }
+      }
+    } catch {
+      for (const row of requests) {
+        const key = getCanonicalVideoKey(row.youtubeUrl);
+        voteMap.set(key, (voteMap.get(key) ?? 0) + 1);
+      }
+    }
+
+    const dedupMap = new Map<string, any>();
+    for (const { userId: ownerId, ...rest } of requests) {
+      const key = getCanonicalVideoKey(rest.youtubeUrl);
+      const isMine = ownerId === authenticatedUserId;
+      const existing = dedupMap.get(key);
+      if (existing) {
+        if (isMine) {
+          existing.isMine = true;
+          existing.hasVoted = true;
+        }
+      } else {
+        const mappedCount = voteMap.get(key);
+        const votesCount = Math.max(
+          1,
+          typeof mappedCount === "number" && Number.isFinite(mappedCount) ? mappedCount : 1
+        );
+        dedupMap.set(key, {
+          ...rest,
+          isMine,
+          hasVoted: isMine,
+          votesCount,
+        });
+      }
+    }
+
+    const sanitizedRequests = Array.from(dedupMap.values());
 
     return NextResponse.json({
       success: true,

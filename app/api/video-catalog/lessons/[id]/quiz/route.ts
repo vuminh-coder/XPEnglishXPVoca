@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getVideoLessonQuiz } from "@/features/listening/services/videoComprehensionService";
+import {
+  getVideoLessonQuiz,
+  VIDEO_COMPREHENSION_XP_REWARD,
+} from "@/features/listening/services/videoComprehensionService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 
 export async function GET(
   req: NextRequest,
@@ -78,11 +82,19 @@ export async function POST(
       };
     });
 
-    const scorePercentage = Math.round((correctCount / quizData.questions.length) * 100);
-    const xpReward = Math.round((scorePercentage / 100) * quizData.xpReward);
+    const totalQuestions = quizData.questions.length;
+    if (totalQuestions === 0) {
+      return NextResponse.json(
+        { success: false, error: "Bài học chưa có câu hỏi đọc hiểu hợp lệ." },
+        { status: 400 }
+      );
+    }
+
+    const scorePercentage = Math.round((correctCount / totalQuestions) * 100);
+    const xpReward = Math.round((scorePercentage / 100) * VIDEO_COMPREHENSION_XP_REWARD);
     const userId = await getAuthenticatedUserId(req);
 
-    if (userId && !userId.startsWith("guest_") && xpReward > 0) {
+    if (userId && isAuthenticatedUserId(userId) && xpReward > 0) {
       try {
         const todayStr = getLocalDateString(new Date());
         const minutes = Math.max(1, Math.round(timeSpentSeconds / 60));

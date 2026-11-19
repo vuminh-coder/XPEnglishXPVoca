@@ -24,7 +24,7 @@ export interface LrclibLyricResponse {
 export function parseArtistAndTrackFromTitle(videoTitle: string, authorName?: string): { trackName: string; artistName?: string } {
   if (!videoTitle) return { trackName: "" };
 
-  let clean = videoTitle
+  const clean = videoTitle
     .replace(/[\(\[\{].*?[\)\]\}]/g, "") // Remove (Official Video), [MV], etc.
     .replace(/\|\s*.*/g, "") // Remove trailing | comments
     .replace(/ft\..*/i, "")
@@ -199,7 +199,7 @@ async function fetchSingleTrackLyrics(track: {
         }
       }
     }
-  } catch (e) {}
+  } catch {}
   return { songItems: [], title: track.rawTitle };
 }
 
@@ -249,7 +249,7 @@ export async function fetchCompilationTracklistLyrics(videoId: string): Promise<
         const innertubeData = await innertubeRes.json();
         desc = innertubeData?.videoDetails?.shortDescription || "";
       }
-    } catch (e) {}
+    } catch {}
 
     if (!desc) {
       const watchRes = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
@@ -285,7 +285,7 @@ export async function fetchCompilationTracklistLyrics(videoId: string): Promise<
       if (parts.length === 3) seconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
       else if (parts.length === 2) seconds = parts[0] * 60 + parts[1];
 
-      let rawTitle = m[2]
+      const rawTitle = m[2]
         .replace(/^\d+[\.\)]\s*/, "") // Remove track numbering "1. "
         .replace(/-\s*Helions.*/i, "")
         .replace(/-\s*Official.*/i, "")

@@ -6,6 +6,8 @@ import { memoryCache } from "@/infrastructure/cache/memoryCache";
 
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { isVideoLessonIdentifier } from "@/features/listening/utils/lessonMedia";
 
 export async function GET(request: Request) {
   try {
@@ -14,16 +16,14 @@ export async function GET(request: Request) {
     const level = searchParams.get("level");
     const search = searchParams.get("search");
     const mode = searchParams.get("mode") || "all";
-    let userId = searchParams.get("userId");
-
-    if (!userId) {
-      userId = await getAuthenticatedUserId(request);
-    }
+    const rawUserId = await getAuthenticatedUserId(request);
+    const userId = isAuthenticatedUserId(rawUserId) ? rawUserId : null;
 
     const limitParam = searchParams.get("limit");
-    const takeLimit = limitParam ? Math.min(200, Math.max(1, parseInt(limitParam, 10))) : 150;
+    const parsedLimit = limitParam ? parseInt(limitParam, 10) : 150;
+    const takeLimit = Number.isFinite(parsedLimit) ? Math.min(200, Math.max(1, parsedLimit)) : 150;
 
-    const isPersonalized = Boolean(userId && !userId.startsWith("guest") && userId !== "guest_user");
+    const isPersonalized = Boolean(userId);
     const cacheControlHeader = isPersonalized
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
@@ -46,6 +46,7 @@ export async function GET(request: Request) {
     }
 
     const whereClause: any = {};
+    const andConditions: any[] = [];
     if (category && category !== "ALL") {
       whereClause.category = category;
     }
@@ -53,17 +54,26 @@ export async function GET(request: Request) {
       whereClause.level = level;
     }
     if (search) {
-      whereClause.OR = [
-        { title: { contains: search, mode: "insensitive" } },
-        { category: { contains: search, mode: "insensitive" } },
-      ];
+      andConditions.push({
+        OR: [
+          { title: { contains: search, mode: "insensitive" } },
+          { category: { contains: search, mode: "insensitive" } },
+        ],
+      });
     }
     if (mode === "audio") {
-      whereClause.NOT = [
-        { id: { startsWith: "vid_" } },
-        { audioUrl: { contains: "youtube.com" } },
-        { audioUrl: { contains: "youtu.be" } },
-      ];
+      andConditions.push(
+        { NOT: { id: { startsWith: "vid_" } } },
+        { NOT: { id: { startsWith: "yt_" } } },
+        { NOT: { id: { startsWith: "video_" } } },
+        { NOT: { id: { startsWith: "mov_" } } },
+        { NOT: { id: { startsWith: "youtube_" } } },
+        { NOT: { audioUrl: { contains: "youtube.com", mode: "insensitive" } } },
+        { NOT: { audioUrl: { contains: "youtu.be", mode: "insensitive" } } }
+      );
+    }
+    if (andConditions.length > 0) {
+      whereClause.AND = andConditions;
     }
 
     let result = await safeDbExecute(async () => {
@@ -78,6 +88,9 @@ export async function GET(request: Request) {
                 OR: [
                   { id: { startsWith: "vid_" } },
                   { id: { startsWith: "yt_" } },
+                  { id: { startsWith: "video_" } },
+                  { id: { startsWith: "mov_" } },
+                  { id: { startsWith: "youtube_" } },
                   { audioUrl: { contains: "youtube.com" } },
                   { audioUrl: { contains: "youtu.be" } },
                 ],
@@ -135,12 +148,7 @@ export async function GET(request: Request) {
 
         const isCompleted = userProgress?.status === "COMPLETED";
         const ytId = extractYouTubeVideoId(lesson.audioUrl || "");
-        const isYtVideo =
-          Boolean(ytId) ||
-          lesson.id.startsWith("vid_") ||
-          lesson.id.startsWith("yt_") ||
-          (lesson.audioUrl || "").includes("youtube") ||
-          (lesson.audioUrl || "").includes("youtu.be");
+        const isYtVideo = Boolean(ytId) || isVideoLessonIdentifier(lesson.id, lesson);
 
         return {
           id: lesson.id,
@@ -194,14 +202,7 @@ export async function GET(request: Request) {
     if (!result || result.length === 0) {
       let filteredMocks = [...MOCK_LESSONS_DATA];
       if (mode === "audio") {
-        filteredMocks = filteredMocks.filter(
-          (l: any) =>
-            !l.id?.startsWith("vid_") &&
-            !l.audioUrl?.includes("youtube") &&
-            !l.audioUrl?.includes("youtu.be") &&
-            !l.audio_url?.includes("youtube") &&
-            !l.audio_url?.includes("youtu.be")
-        );
+        filteredMocks = filteredMocks.filter((l: any) => !isVideoLessonIdentifier(l.id, l));
       } else if (mode === "video") {
         filteredMocks = [];
       }
@@ -268,7 +269,10 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const userId = (await getAuthenticatedUserId(request)) || "guest_user";
+    const userId = await getAuthenticatedUserId(request);
+    if (!userId || !isAuthenticatedUserId(userId)) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
 
     // Rate limiting: max 10 custom lessons created per minute
     if (isRateLimited(`create_lesson_${userId}`, 10, 60 * 1000)) {
@@ -278,7 +282,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    let body: any;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ success: false, error: "Invalid JSON payload" }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ success: false, error: "Invalid lesson payload" }, { status: 400 });
+    }
+
     const {
       title,
       category = "Bài học của bạn (Custom AI)",
@@ -292,7 +305,13 @@ export async function POST(request: Request) {
       grammarNotes = [],
     } = body;
 
-    if (!title || !transcript || !Array.isArray(transcript) || transcript.length === 0) {
+    if (
+      typeof title !== "string" ||
+      title.trim().length === 0 ||
+      !transcript ||
+      !Array.isArray(transcript) ||
+      transcript.length === 0
+    ) {
       return NextResponse.json(
         { success: false, error: "Vui lòng cung cấp tiêu đề và nội dung đoạn văn bài học." },
         { status: 400 }

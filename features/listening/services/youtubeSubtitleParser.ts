@@ -295,7 +295,7 @@ export function parseTimedTextJson3(jsonContent: string | object): ParsedXmlItem
 
     const cuesForDedup = rawEvents.map((ev, i) => {
       const nextEv = rawEvents[i + 1];
-      let dur = ev.rawDur !== null && !isNaN(ev.rawDur) && ev.rawDur > 0
+      const dur = ev.rawDur !== null && !isNaN(ev.rawDur) && ev.rawDur > 0
         ? ev.rawDur
         : nextEv
         ? Math.min(7.0, Math.max(0.8, parseFloat((nextEv.startTime - ev.startTime).toFixed(3))))

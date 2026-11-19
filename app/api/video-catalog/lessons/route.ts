@@ -11,8 +11,10 @@ export async function GET(req: NextRequest) {
     const level = searchParams.get("level");
     const search = searchParams.get("search");
     const sort = searchParams.get("sort") || "newest";
-    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
-    const limit = Math.min(300, Math.max(1, parseInt(searchParams.get("limit") || "150", 10)));
+    const parsedPage = parseInt(searchParams.get("page") || "1", 10);
+    const page = Math.max(1, Number.isFinite(parsedPage) ? parsedPage : 1);
+    const parsedLimit = parseInt(searchParams.get("limit") || "150", 10);
+    const limit = Math.min(300, Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 150));
     const skip = (page - 1) * limit;
 
     // 1. Process and filter curated Mock Lessons (Curated Movie Lessons + Modular Lessons)
@@ -20,7 +22,9 @@ export async function GET(req: NextRequest) {
 
     if (category && category !== "all") {
       if (category === "has-data" || category === "full-data") {
-        filteredMock = filteredMock.filter((l) => !l.id.startsWith("mov_"));
+        filteredMock = filteredMock.filter(
+          (l) => Array.isArray(l.segments) && l.segments.length > 0
+        );
       } else {
         filteredMock = filteredMock.filter(
           (l) => l.categoryId === category || l.categorySlug === category
@@ -61,7 +65,7 @@ export async function GET(req: NextRequest) {
       viewCount: l.viewCount,
       studyCount: l.studyCount,
       isCommunityCurated: false,
-      hasFullData: !l.id.startsWith("mov_"),
+      hasFullData: Array.isArray(l.segments) && l.segments.length > 0,
       segmentCount: l.segments.length > 2 ? l.segments.length : 8,
       totalSentences: l.segments.length > 2 ? l.segments.length : 8,
       category: {
@@ -75,30 +79,45 @@ export async function GET(req: NextRequest) {
 
     // 2. Fetch from Database if available
     const where: any = {};
+    const andConditions: any[] = [];
 
     if (category && category !== "all") {
-      where.OR = [
-        { categoryId: category },
-        { category: { slug: category } },
-      ];
+      if (category === "has-data" || category === "full-data") {
+        andConditions.push({ segments: { some: {} } });
+      } else {
+        andConditions.push({
+          OR: [
+            { categoryId: category },
+            { category: { slug: category } },
+          ],
+        });
+      }
     }
 
     if (playlist) {
-      where.playlist = {
-        OR: [{ id: playlist }, { slug: playlist }],
-      };
+      andConditions.push({
+        playlist: {
+          OR: [{ id: playlist }, { slug: playlist }],
+        },
+      });
     }
 
     if (level && ["A1", "A2", "B1", "B2", "C1", "C2"].includes(level.toUpperCase())) {
-      where.cefrLevel = level.toUpperCase();
+      andConditions.push({ cefrLevel: level.toUpperCase() });
     }
 
     if (search && search.trim()) {
       const q = search.trim();
-      where.OR = [
-        { title: { contains: q, mode: "insensitive" } },
-        { description: { contains: q, mode: "insensitive" } },
-      ];
+      andConditions.push({
+        OR: [
+          { title: { contains: q, mode: "insensitive" } },
+          { description: { contains: q, mode: "insensitive" } },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
 
     let dbLessons: any[] = [];
@@ -118,6 +137,7 @@ export async function GET(req: NextRequest) {
             OR: [
               { id: { startsWith: "vid_" } },
               { id: { startsWith: "yt_" } },
+              { id: { startsWith: "video_" } },
               { audioUrl: { contains: "youtube.com" } },
               { audioUrl: { contains: "youtu.be" } },
             ],
@@ -137,10 +157,12 @@ export async function GET(req: NextRequest) {
         });
       }
 
+      const dbTake = Math.min(300, Math.max(limit, skip + limit));
+
       const [vLessons, lVideoLessons] = await Promise.all([
         prisma.videoLesson.findMany({
           where,
-          take: 50,
+          take: dbTake,
           orderBy: { createdAt: "desc" },
           include: {
             category: {
@@ -157,7 +179,7 @@ export async function GET(req: NextRequest) {
         includeCustomListening && !playlist
           ? prisma.listeningLesson.findMany({
               where: listeningWhere,
-              take: 30,
+              take: dbTake,
               orderBy: { createdAt: "desc" },
               select: {
                 id: true,
@@ -258,12 +280,18 @@ export async function GET(req: NextRequest) {
           createdAt: l.createdAt.toISOString(),
         };
       })
-      .filter((item): item is NonNullable<typeof item> => item !== null);
+      .filter((item): item is NonNullable<typeof item> => {
+        if (!item) return false;
+        if (category === "has-data" || category === "full-data") {
+          return item.hasFullData;
+        }
+        return true;
+      });
 
-    // 3. Merge: Custom imported videos + DB catalog lessons + Curated Mock lessons (deduplicated)
+    // 3. Merge: DB catalog lessons + Curated Mock lessons + Custom imported videos (deduplicated)
     const seenIds = new Set<string>();
     const combinedLessons: any[] = [];
-    for (const candidate of [...formattedDb, ...formattedCustomListening, ...formattedMock]) {
+    for (const candidate of [...formattedDb, ...formattedMock, ...formattedCustomListening]) {
       const key = candidate.externalId || candidate.id;
       if (seenIds.has(candidate.id) || (key && seenIds.has(key))) continue;
       seenIds.add(candidate.id);
@@ -299,6 +327,7 @@ export async function GET(req: NextRequest) {
       success: true,
       lessons: MOCK_VIDEO_LESSONS.map((l) => ({
         ...l,
+        hasFullData: Array.isArray(l.segments) && l.segments.length > 0,
         segmentCount: l.segments.length > 2 ? l.segments.length : 8,
         totalSentences: l.segments.length > 2 ? l.segments.length : 8,
         category: { id: l.categoryId, slug: l.categorySlug, name: l.categoryName },

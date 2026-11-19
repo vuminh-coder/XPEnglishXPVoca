@@ -83,7 +83,6 @@ export const EQUIVALENCE_MAP: Record<string, string[]> = {
   "you're": ["you", "are"],
   "theyre": ["they", "are"],
   "they're": ["they", "are"],
-  "were": ["we", "are"], // handled with context
   "we're": ["we", "are"],
   "hes": ["he", "is"],
   "he's": ["he", "is"],
@@ -105,13 +104,6 @@ export const EQUIVALENCE_MAP: Record<string, string[]> = {
   "10": ["ten"],
   "&": ["and"],
   "%": ["percent"],
-  "si": ["sí"],
-  "hui": ["会", "huì"],
-  "yes": ["sí", "si"],
-  "ni": ["你"],
-  "shuo": ["说"],
-  "zhongwen": ["中文"],
-  "ma": ["吗"],
 };
 
 export function stripDiacritics(str: string): string {
@@ -138,6 +130,23 @@ export function checkEquivalenceMatch(input: string, target: string): boolean {
   if (targetMapped && (targetMapped.includes(cIn) || targetMapped.includes(normIn))) return true;
 
   return false;
+}
+
+export const MIN_DICTATION_XP_ACCURACY_RATIO = 0.5;
+
+export function isEligibleForDictationXp(
+  matchedCount: number,
+  totalCount: number
+): boolean {
+  if (
+    !Number.isFinite(matchedCount) ||
+    !Number.isFinite(totalCount) ||
+    totalCount <= 0 ||
+    matchedCount < 0
+  ) {
+    return false;
+  }
+  return matchedCount / totalCount >= MIN_DICTATION_XP_ACCURACY_RATIO;
 }
 
 // 4. Zero-Asset Synthetic Dopamine Audio Feedback (Web Audio API)

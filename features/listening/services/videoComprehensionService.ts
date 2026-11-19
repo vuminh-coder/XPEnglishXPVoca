@@ -5,6 +5,8 @@ import type { VideoQuizQuestion, VideoQuizData } from "@/features/listening/data
 
 export type { VideoQuizQuestion, VideoQuizData };
 
+export const VIDEO_COMPREHENSION_XP_REWARD = 25;
+
 /**
  * Generates deterministic, high-quality contextual comprehension questions
  * with full bilingual (English & Vietnamese) support.
@@ -150,7 +152,7 @@ export function generateContextualFallbackQuiz(
     lessonId,
     lessonTitle,
     totalQuestions: questions.length,
-    xpReward: 25,
+    xpReward: VIDEO_COMPREHENSION_XP_REWARD,
     questions,
     generatedBy: "CONTEXTUAL_FALLBACK",
   };
@@ -161,7 +163,7 @@ export function generateContextualFallbackQuiz(
  * Uses Gemini AI with smart memory cache and fallback to deterministic templates.
  */
 export async function getVideoLessonQuiz(lessonId: string): Promise<VideoQuizData> {
-  const cacheKey = `video_quiz_v2:${lessonId}`;
+  const cacheKey = `video_quiz_v3:${lessonId}`;
   const cached = memoryCache.get<VideoQuizData>(cacheKey);
   if (cached) {
     return cached;
@@ -173,10 +175,14 @@ export async function getVideoLessonQuiz(lessonId: string): Promise<VideoQuizDat
     (m) => m.id === lessonId || m.slug === lessonId || m.externalId === lessonId
   );
   if (mock) {
-    // If the modular lesson file defines its own curated quiz, return it immediately (0ms instant)
+    // If the modular lesson file defines its own curated quiz, return a normalized shallow copy (never mutate raw mock)
     if (mock.quiz) {
-      memoryCache.set(cacheKey, mock.quiz, 3600);
-      return mock.quiz;
+      const normalizedQuiz: VideoQuizData = {
+        ...mock.quiz,
+        xpReward: VIDEO_COMPREHENSION_XP_REWARD,
+      };
+      memoryCache.set(cacheKey, normalizedQuiz, 3600);
+      return normalizedQuiz;
     }
     lesson = {
       id: mock.id,
@@ -289,7 +295,7 @@ Strict JSON format:
                 lessonId: lesson.id,
                 lessonTitle: lesson.title,
                 totalQuestions: parsed.questions.length,
-                xpReward: 25,
+                xpReward: VIDEO_COMPREHENSION_XP_REWARD,
                 questions: parsed.questions.map((q: any, idx: number) => {
                   const qEn = q.questionEn || q.question || "Comprehension question";
                   const qVi = q.questionVi || q.question || "Câu hỏi đọc hiểu";

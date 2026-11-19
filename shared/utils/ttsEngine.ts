@@ -102,17 +102,37 @@ export function stringToSeed(str: string): number {
   return Math.abs(hash);
 }
 
+function revokeActiveAudioUrl() {
+  if (typeof window === "undefined") return;
+  const activeUrl = (window as any)._activeAudioObjectUrl;
+  if (activeUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+    try {
+      URL.revokeObjectURL(activeUrl);
+    } catch {}
+  }
+  (window as any)._activeAudioObjectUrl = null;
+}
+
 /**
  * Cleanly stop all active SpeechSynthesis and fallback audio playback
  */
 export function stopTTS() {
   if (typeof window === "undefined") return;
 
+  // 0. Invalidate any in-flight /api/tts fetch requests
+  (window as any)._ttsRequestSeq = ((window as any)._ttsRequestSeq || 0) + 1;
+  if ((window as any)._ttsAbortController) {
+    try {
+      (window as any)._ttsAbortController.abort();
+    } catch {}
+    (window as any)._ttsAbortController = null;
+  }
+
   // 1. Clear any pending pre-speech 0.3s silence delay timer
   if ((window as any)._speechDelayTimer) {
     try {
       clearTimeout((window as any)._speechDelayTimer);
-    } catch (e) {}
+    } catch {}
     (window as any)._speechDelayTimer = null;
   }
 
@@ -120,7 +140,7 @@ export function stopTTS() {
   if ("speechSynthesis" in window) {
     try {
       window.speechSynthesis.cancel();
-    } catch (e) {}
+    } catch {}
   }
 
   // 3. Mark active utterance as canceled & remove handlers
@@ -130,11 +150,11 @@ export function stopTTS() {
       activeUtterance._isCanceled = true;
       activeUtterance.onend = null;
       activeUtterance.onerror = null;
-    } catch (e) {}
+    } catch {}
     (window as any)._activeUtterance = null;
   }
 
-  // 4. Stop active fallback HTML5 Audio
+  // 4. Stop active fallback HTML5 Audio & revoke any blob URL
   if ((window as any)._activeAudio) {
     try {
       const activeAudio = (window as any)._activeAudio as HTMLAudioElement;
@@ -144,9 +164,10 @@ export function stopTTS() {
       activeAudio.pause();
       activeAudio.currentTime = 0;
       activeAudio.src = "";
-    } catch (e) {}
+    } catch {}
     (window as any)._activeAudio = null;
   }
+  revokeActiveAudioUrl();
 }
 
 // Auto-attach browser listeners to stop speech when user switches tabs, minimizes window, or navigates away
@@ -155,7 +176,7 @@ if (typeof window !== "undefined") {
     if (document.hidden) {
       stopTTS();
       if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
+        try { window.speechSynthesis.cancel(); } catch {}
       }
     }
   });
@@ -296,7 +317,8 @@ export function speakLessonText(text: string, options: SpeakOptions = {}) {
 
 function executeSpeech(cleanText: string, options: SpeakOptions) {
   const settings = getTTSSettings();
-  const effectiveRate = options.rate ?? settings.speed;
+  const rawRate = Number(options.rate ?? settings.speed);
+  const safeRate = Number.isFinite(rawRate) && rawRate > 0 ? Math.max(0.25, rawRate) : 1.0;
 
   // Pitch micro-variation
   const seed = stringToSeed(cleanText + (options.lessonId || ""));
@@ -313,7 +335,7 @@ function executeSpeech(cleanText: string, options: SpeakOptions) {
       }
 
       const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.rate = Math.max(0.6, Math.min(effectiveRate, 1.8));
+      utterance.rate = Math.max(0.5, Math.min(safeRate, 1.8));
       utterance.pitch = effectivePitch;
       utterance.volume = options.volume ?? 1.0;
 
@@ -336,10 +358,12 @@ function executeSpeech(cleanText: string, options: SpeakOptions) {
         }
       };
 
-      // Watchdog timer to auto-cleanup in case mobile browser hangs onend
-      const estimatedDurationMs = Math.max(1500, (cleanText.length / 10) * 1000 + 1000);
+      // Watchdog timer to auto-cleanup in case mobile browser hangs onend (scaled inversely by safeRate)
+      const baseEstimatedMs = Math.max(1500, (cleanText.length / 10) * 1000 + 1000);
+      const estimatedDurationMs = Math.round(baseEstimatedMs / safeRate);
       const watchdog = setTimeout(() => {
         if ((window as any)._activeUtterance === utterance) {
+          (utterance as any)._isCanceled = true;
           (window as any)._activeUtterance = null;
           options.onEnd?.();
         }
@@ -381,40 +405,131 @@ function executeSpeech(cleanText: string, options: SpeakOptions) {
  * Fallback MP3 audio stream player using high-res Server TTS Proxy with normalized accent parameters
  */
 function fallbackStreamAudio(text: string, options: SpeakOptions, settings: TTSSettings) {
+  const requestSeq = ((window as any)._ttsRequestSeq || 0) + 1;
+  (window as any)._ttsRequestSeq = requestSeq;
+
+  if ((window as any)._ttsAbortController) {
+    try {
+      (window as any)._ttsAbortController.abort();
+    } catch {}
+    (window as any)._ttsAbortController = null;
+  }
+
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  if (controller) {
+    (window as any)._ttsAbortController = controller;
+  }
+
+  let settled = false;
+  const isCanceled = () =>
+    (window as any)._ttsRequestSeq !== requestSeq || Boolean(controller?.signal.aborted);
+
+  const finishError = (err: any) => {
+    if (settled || isCanceled()) return;
+    settled = true;
+    (window as any)._activeAudio = null;
+    revokeActiveAudioUrl();
+    if (options.onError) {
+      options.onError(err);
+    } else {
+      options.onEnd?.();
+    }
+  };
+
   try {
     let targetLang = normalizeLanguageCode(options.accent || settings.fallbackAccent);
     if (settings.mode === "us") targetLang = "en-US";
     if (settings.mode === "uk") targetLang = "en-GB";
     if (settings.mode === "au") targetLang = "en-AU";
 
+    const rawRate = Number(options.rate ?? settings.speed);
+    const safeRate = Number.isFinite(rawRate) && rawRate > 0 ? Math.max(0.25, rawRate) : 1.0;
+    const playbackRate = Math.max(0.5, Math.min(safeRate, 1.8));
+
     // Use our ultra-reliable, CORS-free Next.js TTS proxy
     const streamUrl = `/api/tts?text=${encodeURIComponent(text.slice(0, 300))}&lang=${targetLang}`;
 
-    const audio = new Audio(streamUrl);
-    audio.playbackRate = Math.max(0.7, Math.min(options.rate ?? settings.speed, 1.5));
-    audio.volume = options.volume ?? 1.0;
+    const attachAndPlay = (audioSrc: string) => {
+      if (isCanceled()) {
+        revokeActiveAudioUrl();
+        return;
+      }
 
-    (window as any)._activeAudio = audio;
+      const audio = new Audio(audioSrc);
+      audio.playbackRate = playbackRate;
+      audio.volume = options.volume ?? 1.0;
 
-    audio.onended = () => {
-      if ((audio as any)._isCanceled) return;
-      (window as any)._activeAudio = null;
-      options.onEnd?.();
+      (window as any)._activeAudio = audio;
+
+      audio.onended = () => {
+        if ((audio as any)._isCanceled || settled || isCanceled()) return;
+        settled = true;
+        (window as any)._activeAudio = null;
+        revokeActiveAudioUrl();
+        options.onEnd?.();
+      };
+
+      audio.onerror = (err) => {
+        if ((audio as any)._isCanceled) return;
+        finishError(err);
+      };
+
+      try {
+        const playResult = audio.play();
+        if (playResult && typeof (playResult as Promise<void>).catch === "function") {
+          (playResult as Promise<void>).catch((err) => {
+            if ((audio as any)._isCanceled) return;
+            console.warn("Server audio stream playback failed:", err);
+            finishError(err);
+          });
+        }
+      } catch (err) {
+        if ((audio as any)._isCanceled) return;
+        console.warn("Server audio stream playback threw:", err);
+        finishError(err);
+      }
     };
 
-    audio.onerror = (err) => {
-      if ((audio as any)._isCanceled) return;
-      (window as any)._activeAudio = null;
-      options.onError?.(err);
-    };
+    if (
+      typeof fetch === "function" &&
+      typeof URL !== "undefined" &&
+      typeof URL.createObjectURL === "function"
+    ) {
+      void (async () => {
+        try {
+          const res = await fetch(streamUrl, controller ? { signal: controller.signal } : undefined);
+          if (isCanceled()) return;
+          if (!res || !res.ok) {
+            throw new Error(`TTS HTTP ${res?.status ?? "unknown"}`);
+          }
+          const blob = await res.blob();
+          if (isCanceled()) return;
+          if (!blob || blob.size === 0) {
+            throw new Error("Empty TTS audio payload");
+          }
+          const objectUrl = URL.createObjectURL(blob);
+          if (isCanceled()) {
+            try {
+              URL.revokeObjectURL(objectUrl);
+            } catch {}
+            return;
+          }
+          revokeActiveAudioUrl();
+          (window as any)._activeAudioObjectUrl = objectUrl;
+          attachAndPlay(objectUrl);
+        } catch (err: any) {
+          if (err?.name === "AbortError" || isCanceled()) return;
+          console.warn("Server audio stream fetch failed:", err);
+          finishError(err);
+        }
+      })();
+      return;
+    }
 
-    audio.play().catch((err) => {
-      if ((audio as any)._isCanceled) return;
-      console.warn("Server audio stream playback failed:", err);
-      (window as any)._activeAudio = null;
-    });
+    attachAndPlay(streamUrl);
   } catch (err) {
     console.warn("Fallback audio failed:", err);
+    finishError(err);
   }
 }
 
@@ -426,6 +541,9 @@ export function prefetchAudioSentence(text: string, accent?: string) {
   try {
     const targetLang = normalizeLanguageCode(accent || "en-US");
     const streamUrl = `/api/tts?text=${encodeURIComponent(text.slice(0, 300))}&lang=${targetLang}`;
-    fetch(streamUrl, { priority: "low" as any }).catch(() => {});
+    const p = fetch(streamUrl, { priority: "low" as any });
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {});
+    }
   } catch {}
 }

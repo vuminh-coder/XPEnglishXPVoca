@@ -280,7 +280,7 @@ export async function getSmartVideoRecommendations(
   limit: number = 6
 ): Promise<VideoRecommendationItem[]> {
   // 1. Fetch user learning profile & weak vocabulary if logged in
-  let profile: UserLearningProfile = {
+  const profile: UserLearningProfile = {
     cefrLevel: "B1",
     preferredAccent: "en-US",
     targetExam: "GENERAL",

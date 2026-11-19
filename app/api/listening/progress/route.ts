@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
@@ -7,59 +8,87 @@ import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { EXTENDED_SHADOWING_LESSONS } from "@/features/shadowing/data/extendedShadowingData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { isAuthenticatedUserId, resolveCanonicalLessonId } from "@/features/listening/utils/lessonIdHelper";
 
 export async function POST(request: Request) {
   try {
+    // Progress changes XP and personal records; the request body must not choose
+    // which account is written to.
     const userId = await getAuthenticatedUserId(request);
-    const body = await request.json();
+    if (!userId || !isAuthenticatedUserId(userId)) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    let body: any;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ success: false, error: "Invalid JSON payload" }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ success: false, error: "Invalid progress payload" }, { status: 400 });
+    }
+
     const {
-      lessonId,
-      status = "IN_PROGRESS",
-      completedSentences = [],
-      bookmarkedSentences = [],
-      inlineAiScores = {},
-      timeSpent = 0,
+      lessonId: rawLessonId,
       xpEarned = 0,
       skill = "dictation",
     } = body;
 
-    // Progress changes XP and personal records; the request body must not choose
-    // which account is written to.
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (typeof lessonId !== "string" || !lessonId) {
+    const lessonId = typeof rawLessonId === "string" ? rawLessonId.trim() : "";
+    if (!lessonId) {
       return NextResponse.json(
         { success: false, error: "Thiếu userId hoặc lessonId" },
         { status: 400 }
       );
     }
 
+    const safeSkill =
+      typeof skill === "string" && skill.trim() ? skill.trim().slice(0, 50) : "dictation";
+
     if (
-      !["NOT_STARTED", "IN_PROGRESS", "COMPLETED"].includes(status) ||
-      !Array.isArray(completedSentences) ||
-      !Array.isArray(bookmarkedSentences) ||
-      typeof inlineAiScores !== "object" ||
-      inlineAiScores === null
+      (body.status !== undefined &&
+        (typeof body.status !== "string" ||
+          !["NOT_STARTED", "IN_PROGRESS", "COMPLETED"].includes(body.status))) ||
+      (body.completedSentences !== undefined && !Array.isArray(body.completedSentences)) ||
+      (body.bookmarkedSentences !== undefined && !Array.isArray(body.bookmarkedSentences)) ||
+      (body.inlineAiScores !== undefined &&
+        (typeof body.inlineAiScores !== "object" ||
+          body.inlineAiScores === null ||
+          Array.isArray(body.inlineAiScores))) ||
+      (body.timeSpent !== undefined &&
+        ((typeof body.timeSpent !== "number" &&
+          (typeof body.timeSpent !== "string" || body.timeSpent.trim() === "")) ||
+          !Number.isFinite(Number(body.timeSpent))))
     ) {
       return NextResponse.json({ success: false, error: "Invalid progress payload" }, { status: 400 });
     }
 
     const todayStr = getLocalDateString(new Date());
-    const safeTimeSpent = Math.min(14_400, Math.max(0, Number(timeSpent) || 0));
+    const hasTimeSpent = body.timeSpent !== undefined;
+    const safeTimeSpent = hasTimeSpent
+      ? Math.min(14_400, Math.max(0, Number(body.timeSpent) || 0))
+      : 0;
     const safeXpEarned = Math.min(100, Math.max(0, Math.floor(Number(xpEarned) || 0)));
-    const addedMinutes = Math.ceil(safeTimeSpent / 60);
 
     const result = await prisma.$transaction(async (tx) => {
         // 0. Ensure foreign key constraint is satisfied: Self-heal if lesson is a video lesson or known mock/shadowing lesson
-        let targetLessonId = lessonId;
-        const existingLesson = await tx.listeningLesson.findUnique({
+        const canonicalInputId = resolveCanonicalLessonId(lessonId);
+        let targetLessonId = canonicalInputId || lessonId;
+        let existingLesson = await tx.listeningLesson.findUnique({
           where: { id: lessonId },
           select: { id: true },
         });
+        if (!existingLesson && canonicalInputId && canonicalInputId !== lessonId) {
+          existingLesson = await tx.listeningLesson.findUnique({
+            where: { id: canonicalInputId },
+            select: { id: true },
+          });
+        }
 
-        if (!existingLesson) {
+        if (existingLesson) {
+          targetLessonId = existingLesson.id;
+        } else {
           // Check if it's a VideoLesson in DB (match by id, slug, or externalId)
           const videoLesson = await tx.videoLesson.findFirst({
             where: {
@@ -67,6 +96,9 @@ export async function POST(request: Request) {
                 { id: lessonId },
                 { slug: lessonId },
                 { externalId: lessonId },
+                ...(canonicalInputId && canonicalInputId !== lessonId
+                  ? [{ id: canonicalInputId }, { slug: canonicalInputId }]
+                  : []),
               ],
             },
             include: { category: true, segments: { orderBy: { orderIndex: "asc" } } },
@@ -110,11 +142,17 @@ export async function POST(request: Request) {
             }
           } else {
             const known =
-              MOCK_LESSONS_DATA.find((l) => l.id === lessonId) ||
-              (EXTENDED_SHADOWING_LESSONS as any[]).find((l) => l.id === lessonId);
+              MOCK_LESSONS_DATA.find((l) => l.id === lessonId || l.id === canonicalInputId) ||
+              (EXTENDED_SHADOWING_LESSONS as any[]).find(
+                (l) => l.id === lessonId || l.id === canonicalInputId
+              );
 
             const mockVideo = MOCK_VIDEO_LESSONS.find(
-              (v) => v.id === lessonId || v.slug === lessonId || v.externalId === lessonId
+              (v) =>
+                v.id === lessonId ||
+                v.slug === lessonId ||
+                v.externalId === lessonId ||
+                (canonicalInputId && (v.id === canonicalInputId || v.slug === canonicalInputId))
             );
 
             if (known) {
@@ -193,36 +231,46 @@ export async function POST(request: Request) {
         });
 
         const prevTime = prevProgress?.timeSpent || 0;
-        const updatedTime = Math.max(prevTime, safeTimeSpent);
-        const deltaSeconds = Math.max(0, updatedTime - prevTime);
+        const updatedTime = hasTimeSpent ? Math.max(prevTime, safeTimeSpent) : prevTime;
+        const deltaSeconds = hasTimeSpent ? Math.max(0, updatedTime - prevTime) : 0;
         const dynamicAddedMinutes = Math.floor(deltaSeconds / 60);
+
+        const updateData: Prisma.ListeningProgressUpdateInput = {
+          lastPracticedAt: new Date(),
+        };
+        if (body.status !== undefined) updateData.status = body.status;
+        if (body.completedSentences !== undefined) {
+          updateData.completedSentences = body.completedSentences as Prisma.InputJsonValue;
+        }
+        if (body.bookmarkedSentences !== undefined) {
+          updateData.bookmarkedSentences = body.bookmarkedSentences as Prisma.InputJsonValue;
+        }
+        if (body.inlineAiScores !== undefined) {
+          updateData.inlineAiScores = body.inlineAiScores as Prisma.InputJsonValue;
+        }
+        if (hasTimeSpent) {
+          updateData.timeSpent = updatedTime;
+        }
 
         // 1. Upsert ListeningProgress
         const progress = await tx.listeningProgress.upsert({
           where: {
             userId_lessonId: { userId, lessonId: targetLessonId },
           },
-          update: {
-            status,
-            completedSentences,
-            bookmarkedSentences,
-            inlineAiScores,
-            timeSpent: updatedTime,
-            lastPracticedAt: new Date(),
-          },
+          update: updateData,
           create: {
             userId,
             lessonId: targetLessonId,
-            status,
-            completedSentences,
-            bookmarkedSentences,
-            inlineAiScores,
-            timeSpent: updatedTime,
+            status: body.status ?? "IN_PROGRESS",
+            completedSentences: (body.completedSentences ?? []) as Prisma.InputJsonValue,
+            bookmarkedSentences: (body.bookmarkedSentences ?? []) as Prisma.InputJsonValue,
+            inlineAiScores: (body.inlineAiScores ?? {}) as Prisma.InputJsonValue,
+            timeSpent: hasTimeSpent ? updatedTime : 0,
           },
         });
 
         // Increment videoLesson studyCount if this is a video lesson
-        if (status === "COMPLETED") {
+        if (body.status === "COMPLETED") {
           try {
             await tx.videoLesson.updateMany({
               where: {
@@ -237,13 +285,7 @@ export async function POST(request: Request) {
         }
 
         // 2. Award XP and update profile metrics for real authenticated users
-        if (
-          userId &&
-          userId !== "guest_user" &&
-          userId !== "guest-user" &&
-          userId !== "local_user" &&
-          !userId.startsWith("guest")
-        ) {
+        if (isAuthenticatedUserId(userId)) {
           // Update Profile
           if (safeXpEarned > 0 || dynamicAddedMinutes > 0) {
             await tx.profile.update({
@@ -262,7 +304,7 @@ export async function POST(request: Request) {
               where: {
                 userId_skill_date: {
                   userId,
-                  skill: skill || "dictation",
+                  skill: safeSkill,
                   date: todayStr,
                 },
               },
@@ -273,7 +315,7 @@ export async function POST(request: Request) {
               },
               create: {
                 userId,
-                skill: skill || "dictation",
+                skill: safeSkill,
                 date: todayStr,
                 minutes: Math.max(1, dynamicAddedMinutes),
                 xpEarned: safeXpEarned,
@@ -285,16 +327,18 @@ export async function POST(request: Request) {
         return { ...progress, targetLessonId };
     });
 
-    if (userId && !userId.startsWith("guest") && userId !== "local_user") {
+    if (isAuthenticatedUserId(userId)) {
       invalidateDashboardCache(userId);
     }
 
     // Invalidate detail cache for both input lessonId and canonical targetLessonId
-    const resolvedId = (result as any)?.targetLessonId || lessonId;
+    const resolvedId = String((result as any)?.targetLessonId || lessonId);
+    const escapedLessonId = lessonId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapedResolvedId = resolvedId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     memoryCache.delete(`listening_lesson_detail:${lessonId}:${userId}`);
     memoryCache.delete(`listening_lesson_detail:${resolvedId}:${userId}`);
-    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${lessonId}`));
-    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${resolvedId}`));
+    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${escapedLessonId}`));
+    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${escapedResolvedId}`));
     memoryCache.invalidatePattern(/listening_lessons/);
 
     return NextResponse.json({
@@ -314,11 +358,15 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
+    if (!userId || !isAuthenticatedUserId(userId)) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     let bodyLessonId: string | null = null;
 
     try {
       const body = await request.json();
-      if (body) {
+      if (body && typeof body.lessonId === "string") {
         bodyLessonId = body.lessonId;
       }
     } catch {
@@ -328,11 +376,7 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const queryLessonId = searchParams.get("lessonId");
 
-    const lessonId = bodyLessonId || queryLessonId;
-
-    if (!userId) {
-      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
-    }
+    const lessonId = (bodyLessonId || queryLessonId || "").trim();
 
     if (!lessonId) {
       return NextResponse.json(
@@ -341,12 +385,21 @@ export async function DELETE(request: Request) {
       );
     }
 
-    let targetLessonId = lessonId;
+    const canonicalId = resolveCanonicalLessonId(lessonId);
+    let targetLessonId = canonicalId || lessonId;
+
     const existing = await prisma.listeningLesson.findFirst({
-      where: { id: lessonId },
+      where: {
+        OR: [
+          { id: lessonId },
+          ...(canonicalId && canonicalId !== lessonId ? [{ id: canonicalId }] : []),
+        ],
+      },
       select: { id: true },
     });
-    if (!existing) {
+    if (existing) {
+      targetLessonId = existing.id;
+    } else {
       const video = await prisma.videoLesson.findFirst({
         where: {
           OR: [{ id: lessonId }, { slug: lessonId }, { externalId: lessonId }],
@@ -356,18 +409,24 @@ export async function DELETE(request: Request) {
       if (video) targetLessonId = video.id;
     }
 
+    const lessonIdsToDelete = Array.from(
+      new Set([lessonId, targetLessonId, ...(canonicalId ? [canonicalId] : [])].filter(Boolean))
+    );
+
     const deleteResult = await prisma.listeningProgress.deleteMany({
       where: {
         userId,
-        lessonId: { in: [lessonId, targetLessonId] },
+        lessonId: { in: lessonIdsToDelete },
       },
     });
 
-    memoryCache.delete(`listening_lesson_detail:${lessonId}:${userId}`);
-    memoryCache.delete(`listening_lesson_detail:${targetLessonId}:${userId}`);
-    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${lessonId}`));
-    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${targetLessonId}`));
+    for (const idToClear of lessonIdsToDelete) {
+      memoryCache.delete(`listening_lesson_detail:${idToClear}:${userId}`);
+      const escaped = idToClear.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${escaped}`));
+    }
     memoryCache.invalidatePattern(/listening_lessons/);
+    invalidateDashboardCache(userId);
 
     return NextResponse.json({
       success: true,
