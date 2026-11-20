@@ -214,6 +214,13 @@ export async function POST(request: Request) {
           }
         );
       } catch (txError: any) {
+        if (
+          txError?.code === "P1001" ||
+          txError?.code === "P1000" ||
+          txError?.code === "P1002"
+        ) {
+          throw txError;
+        }
         console.warn("[skill-practice] Transaction timed out or pool busy, executing resilient fallback:", txError?.message || txError);
         // Fallback: sequential execution ensures user practice minutes and XP are always recorded
         updatedRecord = await prisma.dailySkillPractice.upsert({

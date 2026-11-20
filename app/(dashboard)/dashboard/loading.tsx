@@ -116,7 +116,7 @@ export default function DashboardLoading() {
                 ))}
               </div>
 
-              {/* Progress Bar & Green CTA Button Skeleton */}
+              {/* Progress Bar & Clean White Button CTA */}
               <div className="flex items-center justify-between gap-3 sm:gap-4 pt-3 sm:pt-3.5 border-t border-white/25 relative z-10">
                 <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
                   <div className="flex items-center justify-between">
@@ -129,7 +129,7 @@ export default function DashboardLoading() {
                 </div>
 
                 <div className="shrink-0">
-                  <ShimmerBox className="h-9 sm:h-10 w-36 sm:w-44 rounded-xl bg-emerald-400/50 dark:bg-emerald-500/30 shadow-md" />
+                  <ShimmerBox className="h-9 sm:h-10 w-36 sm:w-44 rounded-xl bg-white/90 dark:bg-white/20 shadow-md" />
                 </div>
               </div>
             </div>

@@ -2,9 +2,14 @@
 
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { History, X, RefreshCw, Clock } from "lucide-react";
-import { PastSession } from "../types";
+import { ArrowLeft, ChevronRight, ExternalLink, History, X } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import type { PastSession } from "../types";
+import {
+  getConversationTopic,
+  saveConversationResultSnapshot,
+  sessionRecordToConversationSnapshot,
+} from "../utils/evaluation";
 
 interface AiConversationHistoryDrawerProps {
   isOpen: boolean;
@@ -13,6 +18,7 @@ interface AiConversationHistoryDrawerProps {
   selectedPastSession: PastSession | null;
   onSelectPastSession: (session: PastSession | null) => void;
   isLoadingHistory: boolean;
+  onOpenSessionResult?: (sessionId: string) => void;
 }
 
 export function AiConversationHistoryDrawer({
@@ -22,29 +28,35 @@ export function AiConversationHistoryDrawer({
   selectedPastSession,
   onSelectPastSession,
   isLoadingHistory,
+  onOpenSessionResult,
 }: AiConversationHistoryDrawerProps) {
+  const handleViewFullResult = (session: PastSession) => {
+    if (!session?.sessionId) return;
+    saveConversationResultSnapshot(sessionRecordToConversationSnapshot(session));
+    onClose();
+    onOpenSessionResult?.(session.sessionId);
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/40 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-[2px]">
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 200 }}
+            transition={{ type: "spring", damping: 28, stiffness: 240 }}
             className="w-full max-w-md h-full bg-white dark:bg-slate-900 border-l border-slate-200/90 dark:border-slate-800 shadow-2xl flex flex-col min-h-0"
           >
-            {/* Drawer Header */}
-            <div className="p-3.5 sm:p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center border border-fuchsia-200/60">
-                  <History className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
-                    Lịch Sử Hội Thoại AI
+            {/* Flat Header */}
+            <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <History className="w-4.5 h-4.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                <div className="min-w-0">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display leading-tight">
+                    Lịch sử hội thoại AI
                   </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                     {pastSessions.length} buổi học đã lưu
                   </p>
                 </div>
@@ -55,135 +67,178 @@ export function AiConversationHistoryDrawer({
                   onClose();
                   onSelectPastSession(null);
                 }}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors cursor-pointer"
-                title="Đóng ngăn kéo"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                aria-label="Đóng lịch sử"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
 
-            {/* Drawer Body */}
-            <div className="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3">
+            {/* Flat Body */}
+            <div className="flex-1 overflow-y-auto min-h-0">
               {isLoadingHistory ? (
-                <div className="space-y-2.5">
-                  {[1, 2, 3].map((i) => (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {[1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className="p-3 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 space-y-2.5 shadow-2xs"
+                      className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3"
                     >
-                      <div className="flex items-center justify-between">
-                        <ShimmerBox className="w-32 h-4 rounded" />
-                        <ShimmerBox className="w-20 h-5 rounded-md" />
+                      <div className="space-y-2 flex-1">
+                        <ShimmerBox className="w-36 h-4 rounded" />
+                        <ShimmerBox className="w-28 h-3 rounded" />
                       </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-700/60">
-                        <ShimmerBox className="w-16 h-3.5 rounded" />
-                        <ShimmerBox className="w-12 h-3.5 rounded" />
-                        <ShimmerBox className="w-14 h-3.5 rounded" />
-                      </div>
+                      <ShimmerBox className="w-16 h-5 rounded-md shrink-0" />
                     </div>
                   ))}
                 </div>
               ) : selectedPastSession ? (
-                /* Detail View of a Selected Past Session */
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => onSelectPastSession(null)}
-                    className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-1 cursor-pointer"
-                  >
-                    ← Quay lại danh sách buổi học
-                  </button>
+                /* Flat Detail View */
+                <div className="flex flex-col">
+                  <div className="px-4 sm:px-5 py-2.5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex items-center justify-between gap-2 sticky top-0 z-10 backdrop-blur-xs">
+                    <button
+                      type="button"
+                      onClick={() => onSelectPastSession(null)}
+                      className="text-xs font-bold text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                      <span>Danh sách</span>
+                    </button>
 
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase text-slate-500">
-                        {selectedPastSession.createdAt
-                          ? new Date(selectedPastSession.createdAt).toLocaleString("vi-VN")
-                          : "Gần đây"}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-300 font-mono">
-                        Hạng {selectedPastSession.grade || "A"} • {selectedPastSession.overallScore || 85}/100
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-slate-900 dark:text-white">
-                      Chủ đề: {selectedPastSession.topicId?.toUpperCase() || "NHÀ HÀNG"}
-                    </p>
+                    {onOpenSessionResult && selectedPastSession?.sessionId && (
+                      <button
+                        type="button"
+                        onClick={() => handleViewFullResult(selectedPastSession)}
+                        className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Mở trang đánh giá</span>
+                        <ExternalLink className="w-3 h-3 shrink-0" />
+                      </button>
+                    )}
                   </div>
 
-                  {/* Message Transcript */}
-                  <div className="space-y-2 pt-1">
-                    <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Kịch bản đối thoại ({selectedPastSession.messages?.length || 0} câu):
-                    </div>
-                    {selectedPastSession.messages?.map((m, idx) => (
-                      <div
-                        key={idx}
-                        className={`p-2.5 rounded-xl text-xs space-y-1.5 ${
-                          m.role === "ai"
-                            ? "bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/40 text-slate-900 dark:text-white"
-                            : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"
-                        }`}
-                      >
-                        <span className="font-bold text-[#0059bb] dark:text-sky-400">
-                          {m.role === "ai" ? "AI Tutor" : "Bạn"}
-                        </span>
-                        <p className="leading-relaxed">{m.text}</p>
-                        {m.vietnameseTranslation && (
-                          <p className="text-xs text-slate-500 dark:text-slate-400 pt-0.5 border-t border-slate-200/60 dark:border-slate-800">
-                            [Dịch] {m.vietnameseTranslation}
+                  {(() => {
+                    const customTopic =
+                      selectedPastSession.customTopic ||
+                      (selectedPastSession as Record<string, any>)?.evaluationMetrics?.customTopic;
+                    const topic = getConversationTopic(selectedPastSession.topicId, customTopic);
+                    return (
+                      <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                            {topic.name}
                           </p>
-                        )}
-                        {m.grammarCorrection?.hasError && (
-                          <div className="p-2 rounded bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs">
-                            <strong>Sửa ngữ pháp:</strong> {m.grammarCorrection.corrected}
-                          </div>
-                        )}
+                          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            {selectedPastSession.createdAt
+                              ? new Date(selectedPastSession.createdAt).toLocaleString("vi-VN")
+                              : "Gần đây"}
+                          </p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-black text-[#0059bb] dark:text-sky-400 font-mono tabular-nums">
+                            {selectedPastSession.overallScore || 85}/100
+                          </p>
+                          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                            Hạng {selectedPastSession.grade || "A"} · +
+                            {selectedPastSession.xpEarned || 35} XP
+                          </p>
+                        </div>
                       </div>
-                    ))}
+                    );
+                  })()}
+
+                  {/* Flat Conversational Feed */}
+                  <div className="px-4 sm:px-5 pt-3 pb-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                      Hội thoại ({selectedPastSession.messages?.length || 0} lượt)
+                    </p>
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800/70">
+                      {selectedPastSession.messages?.map((m, idx) => (
+                        <div key={idx} className="py-2.5 space-y-1 text-xs">
+                          <span
+                            className={`font-bold ${
+                              m.role === "ai"
+                                ? "text-[#0059bb] dark:text-sky-400"
+                                : "text-slate-900 dark:text-white"
+                            }`}
+                          >
+                            {m.role === "ai" ? "AI" : "Bạn"}
+                          </span>
+                          <p className="text-slate-700 dark:text-slate-200 leading-relaxed text-[13px]">
+                            {m.text}
+                          </p>
+                          {m.vietnameseTranslation && (
+                            <p className="text-xs text-slate-500 dark:text-slate-400 border-l-2 border-slate-200 dark:border-slate-700 pl-2.5 mt-1 leading-relaxed">
+                              {m.vietnameseTranslation}
+                            </p>
+                          )}
+                          {m.grammarCorrection?.hasError && (
+                            <p className="text-xs text-amber-700 dark:text-amber-300 pt-0.5">
+                              Sửa ngữ pháp: <strong>{m.grammarCorrection.corrected}</strong>
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ) : pastSessions.length > 0 ? (
-                /* List View of All Past Sessions */
-                <div className="space-y-2.5">
-                  {pastSessions.map((session, idx) => (
-                    <div
-                      key={session.sessionId || idx}
-                      onClick={() => onSelectPastSession(session)}
-                      className="p-3 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 hover:border-[#0059bb] dark:hover:border-sky-500 shadow-2xs cursor-pointer transition-all space-y-2 group"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                          <span className="text-xs font-bold text-slate-900 dark:text-white font-display">
-                            Chủ đề {session.topicId?.toUpperCase() || "HỘI THOẠI"}
-                          </span>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-md text-xs font-bold font-mono bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border border-blue-200/60">
-                          {session.overallScore || 85}/100 (Hạng {session.grade || "A"})
-                        </span>
-                      </div>
+                /* Flat List View */
+                <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  {pastSessions.map((session, idx) => {
+                    const customTopic =
+                      session.customTopic ||
+                      (session as Record<string, any>)?.evaluationMetrics?.customTopic;
+                    const topic = getConversationTopic(session.topicId, customTopic);
+                    const durationMins = session.timeSpentSeconds
+                      ? `${Math.max(1, Math.ceil(session.timeSpentSeconds / 60))} phút`
+                      : "1 phút";
+                    const dateLabel = session.createdAt
+                      ? new Date(session.createdAt).toLocaleDateString("vi-VN")
+                      : "Hôm nay";
 
-                      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-100 dark:border-slate-700/60">
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {session.timeSpentSeconds ? `${Math.ceil(session.timeSpentSeconds / 60)} phút` : "1 phút"}
-                        </span>
-                        <span>+{session.xpEarned || 35} XP</span>
-                        <span className="text-slate-400">
-                          {session.createdAt ? new Date(session.createdAt).toLocaleDateString("vi-VN") : "Hôm nay"}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    return (
+                      <button
+                        key={session.sessionId || idx}
+                        type="button"
+                        onClick={() => onSelectPastSession(session)}
+                        className="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors flex items-center justify-between gap-3 cursor-pointer group"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                            <span className="text-[13px] font-bold text-slate-900 dark:text-white truncate group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+                              {topic.name}
+                            </span>
+                            <span className="text-xs text-slate-400 shrink-0">· {dateLabel}</span>
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 pl-4 tabular-nums">
+                            {durationMins} · +{session.xpEarned || 35} XP
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="text-right">
+                            <span className="text-sm font-black text-[#0059bb] dark:text-sky-400 font-mono tabular-nums block leading-tight">
+                              {session.overallScore || 85}
+                            </span>
+                            <span className="text-[11px] font-bold text-slate-400 uppercase">
+                              Hạng {session.grade || "A"}
+                            </span>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors shrink-0" />
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-16 text-center space-y-2 text-slate-400">
-                  <History className="w-8 h-8 stroke-1 text-slate-300 dark:text-slate-600" />
-                  <p className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                <div className="flex flex-col items-center justify-center py-20 px-6 text-center space-y-2 text-slate-400">
+                  <History className="w-7 h-7 stroke-1 text-slate-300 dark:text-slate-600" />
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
                     Chưa có lịch sử buổi học
                   </p>
-                  <p className="text-xs text-slate-400 max-w-xs">
-                    Khi bạn hoàn thành và bấm "Chấm điểm" một buổi hội thoại, toàn bộ kịch bản sẽ được lưu tại đây.
+                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
+                    Hoàn thành và bấm Chấm điểm ở phòng hội thoại để lưu lại kết quả tại đây.
                   </p>
                 </div>
               )}

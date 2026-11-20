@@ -74,6 +74,7 @@ export interface AiPersona {
 export interface PastSession {
   sessionId: string;
   topicId: string;
+  customTopic?: Topic;
   personaId?: string;
   messages: Message[];
   timeSpentSeconds: number;
@@ -81,4 +82,24 @@ export interface PastSession {
   grade?: string;
   xpEarned?: number;
   createdAt?: string;
+}
+
+export interface ConversationGrammarNote {
+  original: string;
+  corrected: string;
+  explanation?: string;
+  betterPhrasing?: string;
+}
+
+export interface ConversationResultSnapshot {
+  sessionId: string;
+  topicId: string;
+  customTopic?: Topic;
+  personaId: string;
+  difficulty: ConversationDifficulty;
+  messages: Message[];
+  completedGoalIds: string[];
+  elapsedTime: number;
+  createdAt: string;
+  evaluation: SessionEvaluation;
 }

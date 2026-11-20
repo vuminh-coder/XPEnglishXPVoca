@@ -5,8 +5,8 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import { useUserStore } from "@/stores/userStore";
 import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/aiSessionStore";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
-import { aiTopics } from "../data/aiTopics";
-import { Message, Topic, PastSession } from "../types";
+import { fetchConversationHistorySessions } from "../utils/evaluation";
+import type { Message, PastSession, Topic } from "../types";
 
 export function useAiConversationSession() {
   const { addToast } = useNotificationStore();
@@ -14,6 +14,10 @@ export function useAiConversationSession() {
   const [selectedTopicId, setSelectedTopicId] = useState<string>(() => {
     const probe = getInitialConversationSessionProbe();
     return probe?.selectedTopicId || "at1";
+  });
+  const [customTopic, setCustomTopic] = useState<Topic | null>(() => {
+    const probe = getInitialConversationSessionProbe();
+    return probe?.customTopic || null;
   });
   const [selectedPersonaId, setSelectedPersonaId] = useState<string>(() => {
     const probe = getInitialConversationSessionProbe();
@@ -52,6 +56,7 @@ export function useAiConversationSession() {
   const sessionIdRef = useRef(sessionId);
   const elapsedTimeRef = useRef(0);
   const selectedTopicIdRef = useRef(selectedTopicId);
+  const customTopicRef = useRef(customTopic);
   const selectedPersonaIdRef = useRef(selectedPersonaId);
   const hasUserInteractedRef = useRef(false);
   const activeTimeRef = useRef(0);
@@ -65,6 +70,9 @@ export function useAiConversationSession() {
   useEffect(() => {
     selectedTopicIdRef.current = selectedTopicId;
   }, [selectedTopicId]);
+  useEffect(() => {
+    customTopicRef.current = customTopic;
+  }, [customTopic]);
   useEffect(() => {
     selectedPersonaIdRef.current = selectedPersonaId;
     try {
@@ -101,12 +109,13 @@ export function useAiConversationSession() {
     useAiSessionStore.getState().setConversationSession({
       sessionId,
       selectedTopicId,
+      customTopic,
       selectedPersonaId,
       selectedDifficulty,
       elapsedTime,
       isSessionCompleted,
     });
-  }, [sessionId, selectedTopicId, selectedPersonaId, selectedDifficulty, elapsedTime, isSessionCompleted]);
+  }, [sessionId, selectedTopicId, customTopic, selectedPersonaId, selectedDifficulty, elapsedTime, isSessionCompleted]);
 
   // Helper to sync in-progress session to DB & LocalStorage immediately
   const syncActiveSessionToDb = useCallback(
@@ -114,12 +123,14 @@ export function useAiConversationSession() {
       const elapsed = newElapsed ?? elapsedTimeRef.current;
       const sid = sessionIdRef.current;
       const topicId = selectedTopicIdRef.current;
+      const activeCustomTopic = customTopicRef.current;
       const personaId = selectedPersonaIdRef.current;
 
       // Realtime RAM store sync
       useAiSessionStore.getState().setConversationSession({
         sessionId: sid,
         selectedTopicId: topicId,
+        customTopic: activeCustomTopic,
         selectedPersonaId: personaId,
         messages: newMessages,
         elapsedTime: elapsed,
@@ -131,6 +142,7 @@ export function useAiConversationSession() {
           JSON.stringify({
             sessionId: sid,
             topicId,
+            customTopic: activeCustomTopic,
             personaId,
             messages: newMessages,
             elapsedTime: elapsed,
@@ -156,17 +168,11 @@ export function useAiConversationSession() {
     []
   );
 
-  // Fetch past conversation history from API
+  // Fetch past conversation history from API / local fallback
   const fetchSessionHistory = useCallback(async () => {
     setIsLoadingHistory(true);
     try {
-      const res = await fetch("/api/ai/sessions?mode=conversation");
-      const data = await res.json();
-      if (data.success && Array.isArray(data.sessions)) {
-        setPastSessions(data.sessions);
-      }
-    } catch (err) {
-      console.warn("Could not fetch conversation session history:", err);
+      setPastSessions(await fetchConversationHistorySessions());
     } finally {
       setIsLoadingHistory(false);
     }
@@ -191,11 +197,14 @@ export function useAiConversationSession() {
     try {
       localStorage.removeItem("xp_active_conv_session");
     } catch {}
+    return newSid;
   }, []);
 
   return {
     selectedTopicId,
     setSelectedTopicId,
+    customTopic,
+    setCustomTopic,
     selectedPersonaId,
     setSelectedPersonaId,
     selectedDifficulty,

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { Topic } from "@/features/ai/conversation/types";
 
 export interface AiSuggestedWord {
   word: string;
@@ -41,6 +42,7 @@ export interface AiTutorSessionState {
 export interface AiConversationSessionState {
   sessionId: string;
   selectedTopicId: string;
+  customTopic?: Topic | null;
   selectedPersonaId: string;
   selectedDifficulty: "Beginner" | "Intermediate" | "Advanced" | null;
   soundEnabled: boolean;
@@ -124,6 +126,7 @@ export function getInitialConversationSessionProbe(): AiConversationSessionState
           const session: AiConversationSessionState = {
             sessionId: parsed.sessionId,
             selectedTopicId: parsed.topicId || "at1",
+            customTopic: parsed.customTopic || null,
             selectedPersonaId: parsed.personaId || "native_friend",
             selectedDifficulty: parsed.selectedDifficulty || null,
             soundEnabled: parsed.soundEnabled ?? true,

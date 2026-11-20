@@ -6,18 +6,19 @@ import {
   Volume2,
   VolumeX,
   Sparkles,
-  RefreshCw,
   Languages,
   Copy,
   Check,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
-import { Message, Topic } from "../types";
+import { AiPersona, ConversationDifficulty, Message, Topic } from "../types";
 
 interface AiConversationChatStreamProps {
   messages: Message[];
   currentTopic: Topic;
+  currentPersona?: AiPersona;
+  effectiveDifficulty?: ConversationDifficulty;
   isAiTyping: boolean;
   soundEnabled: boolean;
   onToggleSound: () => void;
@@ -35,6 +36,8 @@ interface AiConversationChatStreamProps {
 export function AiConversationChatStream({
   messages,
   currentTopic,
+  currentPersona,
+  effectiveDifficulty = "Beginner",
   isAiTyping,
   soundEnabled,
   onToggleSound,
@@ -70,7 +73,6 @@ export function AiConversationChatStream({
     } catch {}
   };
 
-  // Pre-index target vocabulary for subtle pedagogical highlights
   const targetWordsSet = useMemo(() => {
     const set = new Set<string>();
     if (currentTopic?.suggestedWords) {
@@ -81,7 +83,6 @@ export function AiConversationChatStream({
     return set;
   }, [currentTopic]);
 
-  // Clean, high-fidelity inline text rendering preserving natural spacing & punctuation
   const renderInteractiveText = (text: string) => {
     const words = text.split(" ");
 
@@ -127,10 +128,9 @@ export function AiConversationChatStream({
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 min-w-0 space-y-2">
-      {/* Header Trong Khung Chat (Mobile Only — Desktop uses unified AiConversationTopBar) */}
-      <div className="lg:hidden flex flex-col border-b border-slate-100 dark:border-slate-800 pb-2 gap-1.5 shrink-0 select-none">
-        {/* Row 1: Topic Selector & Persona/Level */}
+    <div className="flex flex-col flex-1 min-h-0 min-w-0">
+      {/* Mobile Sub-Header Strip (< lg) */}
+      <div className="lg:hidden flex flex-col border-b border-slate-200/80 dark:border-slate-800 px-3 py-2 gap-1.5 shrink-0 select-none bg-white dark:bg-slate-900">
         <div className="flex items-center justify-between gap-2 min-w-0">
           {headerLeftMobileContent ? (
             headerLeftMobileContent
@@ -141,24 +141,21 @@ export function AiConversationChatStream({
           )}
         </div>
 
-        {/* Row 2: Goals + Sound + Finish & Grade */}
         <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100/80 dark:border-slate-800/60">
-          <div className="flex items-center gap-1.5">
-            {headerRightMobileContent}
-          </div>
+          <div className="flex items-center gap-1.5">{headerRightMobileContent}</div>
 
           <button
             type="button"
             onClick={onToggleSound}
-            className={`h-7 px-2.5 rounded-lg text-xs font-bold border transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0 ${
+            className={`h-7 px-2.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
               soundEnabled
-                ? "bg-slate-50 dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-[#0059bb]"
-                : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/30 text-rose-600 dark:text-rose-400"
+                ? "text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-blue-950/40"
+                : "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
             }`}
             title={soundEnabled ? "Tắt âm thanh phát" : "Bật âm thanh phát"}
           >
             {soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <Volume2 className="w-3.5 h-3.5" />
             ) : (
               <VolumeX className="w-3.5 h-3.5" />
             )}
@@ -167,229 +164,251 @@ export function AiConversationChatStream({
         </div>
       </div>
 
-      {/* Scrollable Chat Stream Box */}
-      <div className="flex-1 min-h-0 overflow-y-auto space-y-2.5 sm:space-y-3 p-1 pr-1.5 scrollbar-thin overscroll-contain">
-        {messages.map((msg, idx) => {
-          const isAi = msg.role === "ai";
-          const isTranslated = showTranslations[msg.id];
-          const isCurrentSpeaking = speakingMsgId === msg.id && isSpeaking;
-
-          return (
-            <div
-              key={`${msg.id || "msg"}_${idx}`}
-              className={`flex items-start gap-2.5 ${isAi ? "justify-start" : "justify-end"}`}
-            >
-              {isAi && (
-                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5 border border-blue-200/80 dark:border-blue-800/50 shadow-2xs text-xs font-mono font-bold">
-                  <Bot className="w-4 h-4 stroke-[2]" />
+      {/* Borderless Centered Conversation Stream */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 scrollbar-thin overscroll-contain">
+        <div
+          className={`w-full max-w-3xl mx-auto flex flex-col min-h-full py-5 sm:py-7 ${
+            messages.length <= 1 ? "justify-center" : "space-y-4 sm:space-y-5"
+          }`}
+        >
+          {messages.length === 1 && (
+            <div className="mb-5 pb-4 border-b border-slate-200/75 dark:border-slate-800/80 flex items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>
+                    Tình huống nhập vai ·{" "}
+                    {effectiveDifficulty === "Beginner"
+                      ? "Cơ bản"
+                      : effectiveDifficulty === "Intermediate"
+                      ? "Trung cấp"
+                      : "Nâng cao"}
+                    {currentPersona ? ` · ${currentPersona.name}` : ""}
+                  </span>
                 </div>
-              )}
+                <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+                  {currentTopic.name}
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                  {currentTopic.description}
+                </p>
+              </div>
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Sẵn sàng hội thoại
+              </span>
+            </div>
+          )}
 
+          {messages.map((msg, idx) => {
+            const isAi = msg.role === "ai";
+            const isTranslated = showTranslations[msg.id];
+            const isCurrentSpeaking = speakingMsgId === msg.id && isSpeaking;
+
+            return (
               <div
-                className={`space-y-1.5 max-w-[92%] sm:max-w-[85%] ${
-                  isAi ? "w-fit" : "items-end flex flex-col ml-auto w-fit"
-                }`}
+                key={`${msg.id || "msg"}_${idx}`}
+                className={`flex items-start gap-2.5 sm:gap-3 ${isAi ? "justify-start" : "justify-end"}`}
               >
-                {/* Chat Bubble with Natural Width and Tail Corner */}
-                <div
-                  className={`p-3 sm:p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-2xs transition-all w-fit ${
-                    isAi
-                      ? "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white rounded-tl-xs"
-                      : "bg-[#0059bb] text-white shadow-xs rounded-tr-xs"
-                  }`}
-                >
-                  {isAi ? (
-                    renderInteractiveText(msg.text)
-                  ) : (
-                    <p className="leading-relaxed">{msg.text}</p>
-                  )}
-                </div>
-
-                {/* Vietnamese Translation: Clean natural text without box/block */}
-                {isAi && isTranslated && msg.vietnameseTranslation && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -2 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="text-xs text-slate-600 dark:text-slate-300 flex items-start gap-1.5 px-1 pt-0.5 leading-relaxed"
-                  >
-                    <span className="font-semibold text-[#0059bb] dark:text-sky-400 shrink-0">
-                      Dịch:
-                    </span>
-                    <span className="font-normal text-slate-700 dark:text-slate-300">
-                      {msg.vietnameseTranslation}
-                    </span>
-                  </motion.div>
+                {isAi && (
+                  <div className="w-8 h-8 rounded-full bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5 border border-slate-200/90 dark:border-slate-700 shadow-2xs">
+                    <Bot className="w-4 h-4 stroke-[2]" />
+                  </div>
                 )}
 
-                {/* AI Coach Feedback for User Message: Unified, clean, direct */}
-                {!isAi && (msg.grammarCorrection?.hasError || msg.betterPhrasing) && (
-                  <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/95 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 text-xs space-y-2 text-left w-full max-w-md shadow-2xs">
-                    {/* Section 1: Grammar Correction (if errors exist) */}
-                    {msg.grammarCorrection?.hasError && (
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-                          <span>Sửa ngữ pháp:</span>
-                        </div>
-                        <div className="flex items-center flex-wrap gap-1.5 text-xs">
-                          <span className="line-through text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-lg border border-rose-200/60 dark:border-rose-900/30 font-medium">
-                            {msg.grammarCorrection.original}
-                          </span>
-                          <span className="text-slate-400 dark:text-slate-500 font-bold">➔</span>
-                          <span className="font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-900/30">
-                            {msg.grammarCorrection.corrected}
-                          </span>
-                        </div>
-                        {msg.grammarCorrection.explanation && (
-                          <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 pt-0.5">
-                            {msg.grammarCorrection.explanation.replace(/^\((.*)\)$/, "$1").trim()}
-                          </p>
-                        )}
-                      </div>
+                <div
+                  className={`space-y-1.5 max-w-[90%] sm:max-w-[82%] ${
+                    isAi ? "w-fit" : "items-end flex flex-col ml-auto w-fit"
+                  }`}
+                >
+                  <div
+                    className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm leading-relaxed transition-all w-fit ${
+                      isAi
+                        ? "bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 text-slate-900 dark:text-white rounded-tl-xs shadow-2xs"
+                        : "bg-[#0059bb] text-white shadow-xs rounded-tr-xs"
+                    }`}
+                  >
+                    {isAi ? (
+                      renderInteractiveText(msg.text)
+                    ) : (
+                      <p className="leading-relaxed">{msg.text}</p>
                     )}
+                  </div>
 
-                    {/* Section 2: More Natural Native Phrasing (Conditional Divider only when grammar error present) */}
-                    {msg.betterPhrasing && (
-                      <div
-                        className={`space-y-1.5 ${
-                          msg.grammarCorrection?.hasError
-                            ? "pt-2 border-t border-slate-200/60 dark:border-slate-800"
-                            : ""
-                        }`}
-                      >
-                        <div className="flex items-center gap-1 text-xs font-semibold text-[#0059bb] dark:text-sky-400">
-                          <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-                          <span>Diễn đạt tự nhiên hơn:</span>
+                  {isAi && isTranslated && msg.vietnameseTranslation && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -2 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="text-xs text-slate-600 dark:text-slate-300 flex items-start gap-1.5 px-1 pt-0.5 leading-relaxed"
+                    >
+                      <span className="font-semibold text-[#0059bb] dark:text-sky-400 shrink-0">
+                        Dịch:
+                      </span>
+                      <span className="font-normal text-slate-700 dark:text-slate-300">
+                        {msg.vietnameseTranslation}
+                      </span>
+                    </motion.div>
+                  )}
+
+                  {!isAi && (msg.grammarCorrection?.hasError || msg.betterPhrasing) && (
+                    <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-100/90 dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 text-xs space-y-2 text-left w-full max-w-md">
+                      {msg.grammarCorrection?.hasError && (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
+                            <span>Sửa ngữ pháp:</span>
+                          </div>
+                          <div className="flex items-center flex-wrap gap-1.5 text-xs">
+                            <span className="line-through text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-lg border border-rose-200/60 dark:border-rose-900/30 font-medium">
+                              {msg.grammarCorrection.original}
+                            </span>
+                            <span className="text-slate-400 dark:text-slate-500 font-bold">➔</span>
+                            <span className="font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-200/60 dark:border-emerald-900/30">
+                              {msg.grammarCorrection.corrected}
+                            </span>
+                          </div>
+                          {msg.grammarCorrection.explanation && (
+                            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 pt-0.5">
+                              {msg.grammarCorrection.explanation.replace(/^\((.*)\)$/, "$1").trim()}
+                            </p>
+                          )}
                         </div>
-                        <div className="flex items-start justify-between gap-2 pt-0.5">
-                          <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed select-text">
-                            {msg.betterPhrasing
-                              .replace(/^["']|["']$/g, "")
-                              .replace(
-                                /^(A more natural way to say that (would be|is)|You could say|A better phrasing is|Try saying|Consider saying),?\s*/i,
-                                ""
-                              )
-                              .replace(/^["']|["']$/g, "")
-                              .trim()}
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const cleanText = msg.betterPhrasing
-                                ?.replace(/^["']|["']$/g, "")
+                      )}
+
+                      {msg.betterPhrasing && (
+                        <div
+                          className={`space-y-1.5 ${
+                            msg.grammarCorrection?.hasError
+                              ? "pt-2 border-t border-slate-200/60 dark:border-slate-800"
+                              : ""
+                          }`}
+                        >
+                          <div className="flex items-center gap-1 text-xs font-semibold text-[#0059bb] dark:text-sky-400">
+                            <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                            <span>Diễn đạt tự nhiên hơn:</span>
+                          </div>
+                          <div className="flex items-start justify-between gap-2 pt-0.5">
+                            <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed select-text">
+                              {msg.betterPhrasing
+                                .replace(/^["']|["']$/g, "")
                                 .replace(
                                   /^(A more natural way to say that (would be|is)|You could say|A better phrasing is|Try saying|Consider saying),?\s*/i,
                                   ""
                                 )
                                 .replace(/^["']|["']$/g, "")
-                                .trim();
-                              if (cleanText) onSpeakText(cleanText);
-                            }}
-                            className="px-2 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/50 text-[#0059bb] dark:text-sky-400 flex items-center gap-1 text-xs font-semibold cursor-pointer transition-colors shrink-0"
-                            title="Nghe phát âm câu mẫu tự nhiên"
-                          >
-                            <Volume2 className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">Nghe mẫu</span>
-                          </button>
+                                .trim()}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const cleanText = msg.betterPhrasing
+                                  ?.replace(/^["']|["']$/g, "")
+                                  .replace(
+                                    /^(A more natural way to say that (would be|is)|You could say|A better phrasing is|Try saying|Consider saying),?\s*/i,
+                                    ""
+                                  )
+                                  .replace(/^["']|["']$/g, "")
+                                  .trim();
+                                if (cleanText) onSpeakText(cleanText);
+                              }}
+                              className="px-2 py-1 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-950/50 text-[#0059bb] dark:text-sky-400 flex items-center gap-1 text-xs font-semibold cursor-pointer transition-colors shrink-0"
+                              title="Nghe phát âm câu mẫu tự nhiên"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" />
+                              <span className="hidden sm:inline">Nghe mẫu</span>
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* AI Action Strip: Thanh tác vụ thanh thoát, không đóng khối */}
-                {isAi && (
-                  <div className="flex items-center gap-3.5 pt-0.5 px-1 select-none text-xs">
-                    {/* 1. Nút Nghe lại */}
-                    <button
-                      type="button"
-                      onClick={() => handlePlayMessage(msg.id, msg.text)}
-                      className={`font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                        isCurrentSpeaking
-                          ? "text-[#0059bb] dark:text-sky-400 font-bold"
-                          : "text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-300"
-                      }`}
-                      title="Nghe AI phát âm lại câu này"
-                    >
-                      {isCurrentSpeaking ? (
-                        <>
-                          <Volume2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 animate-pulse" strokeWidth={2.2} />
-                          <span>Đang phát...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
-                          <span>Nghe lại</span>
-                        </>
                       )}
-                    </button>
+                    </div>
+                  )}
 
-                    {/* 2. Nút Xem bản dịch */}
-                    {msg.vietnameseTranslation && (
+                  {isAi && (
+                    <div className="flex items-center gap-3.5 pt-0.5 px-1 select-none text-xs">
                       <button
                         type="button"
-                        onClick={() => onToggleTranslation(msg.id)}
+                        onClick={() => handlePlayMessage(msg.id, msg.text)}
                         className={`font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                          isTranslated
+                          isCurrentSpeaking
                             ? "text-[#0059bb] dark:text-sky-400 font-bold"
                             : "text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-300"
                         }`}
-                        title={isTranslated ? "Ẩn bản dịch tiếng Việt" : "Xem bản dịch tiếng Việt"}
+                        title="Nghe AI phát âm lại câu này"
                       >
-                        <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
-                        <span>{isTranslated ? "Ẩn dịch" : "Xem bản dịch"}</span>
+                        <Volume2
+                          className={`w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 ${
+                            isCurrentSpeaking ? "animate-pulse" : ""
+                          }`}
+                          strokeWidth={2}
+                        />
+                        <span>{isCurrentSpeaking ? "Đang phát..." : "Nghe lại"}</span>
                       </button>
-                    )}
 
-                    {/* 3. Nút Sao chép */}
-                    <button
-                      type="button"
-                      onClick={() => handleCopyText(msg.text, msg.id)}
-                      className="font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 flex items-center gap-1 cursor-pointer transition-colors"
-                      title="Sao chép nội dung câu"
-                    >
-                      {copiedMsgId === msg.id ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2.2} />
-                          <span className="text-emerald-600 dark:text-emerald-400 text-xs">Đã chép</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" strokeWidth={1.8} />
-                          <span className="text-xs">Sao chép</span>
-                        </>
+                      {msg.vietnameseTranslation && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleTranslation(msg.id)}
+                          className={`font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                            isTranslated
+                              ? "text-[#0059bb] dark:text-sky-400 font-bold"
+                              : "text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-300"
+                          }`}
+                          title={isTranslated ? "Ẩn bản dịch tiếng Việt" : "Xem bản dịch tiếng Việt"}
+                        >
+                          <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
+                          <span>{isTranslated ? "Ẩn dịch" : "Xem bản dịch"}</span>
+                        </button>
                       )}
-                    </button>
-                  </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopyText(msg.text, msg.id)}
+                        className="font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 flex items-center gap-1 cursor-pointer transition-colors"
+                        title="Sao chép nội dung câu"
+                      >
+                        {copiedMsgId === msg.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2.2} />
+                            <span className="text-emerald-600 dark:text-emerald-400 text-xs">Đã chép</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" strokeWidth={1.8} />
+                            <span className="text-xs">Sao chép</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {!isAi && (
+                  <UserAvatar
+                    avatar={(user as any)?.avatar}
+                    avatarUrl={(user as any)?.avatarUrl}
+                    imageUrl={user?.imageUrl}
+                    emoji={user?.avatarEmoji}
+                    name={user?.fullName || user?.username || user?.email}
+                    size="w-8 h-8"
+                    className="mt-0.5 shrink-0"
+                  />
                 )}
               </div>
+            );
+          })}
 
-              {!isAi && (
-                <UserAvatar
-                  avatar={(user as any)?.avatar}
-                  avatarUrl={(user as any)?.avatarUrl}
-                  imageUrl={user?.imageUrl}
-                  emoji={user?.avatarEmoji}
-                  name={user?.fullName || user?.username || user?.email}
-                  size="w-8 h-8"
-                  className="mt-0.5 shrink-0"
-                />
-              )}
+          {isAiTyping && (
+            <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/60 dark:border-purple-800/40 text-purple-700 dark:text-purple-300 text-xs font-bold w-fit shadow-2xs">
+              <div className="flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "300ms" }} />
+              </div>
+              <span>AI đang suy nghĩ câu trả lời...</span>
             </div>
-          );
-        })}
-
-        {isAiTyping && (
-          <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/60 dark:border-purple-800/40 text-purple-700 dark:text-purple-300 text-xs font-bold w-fit shadow-2xs">
-            <div className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "300ms" }} />
-            </div>
-            <span>AI đang suy nghĩ câu trả lời...</span>
-          </div>
-        )}
-        <div ref={chatBottomRef} />
+          )}
+          <div ref={chatBottomRef} />
+        </div>
       </div>
     </div>
   );

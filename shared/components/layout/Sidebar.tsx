@@ -44,7 +44,7 @@ import {
 import { prefetchRouteData } from "@/shared/utils/prefetchEngine";
 
 const SpeakingIcon = ({
-  className = "w-[21px] h-[21px]",
+  className = "w-[23px] h-[23px]",
 }: {
   className?: string;
 }) => (
@@ -71,13 +71,13 @@ const sections = [
       {
         name: "Trang chủ",
         path: "/dashboard",
-        icon: <Home className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Home className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "dashboard",
       },
       {
         name: "Thống kê",
         path: "/analytics",
-        icon: <BarChart3 className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <BarChart3 className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "analytics",
       },
     ],
@@ -88,57 +88,57 @@ const sections = [
       {
         name: "Dictation",
         path: "/study/dictation",
-        icon: <Headphones className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Headphones className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "dictation",
       },
       {
         name: "Shadowing",
         path: "/study/shadowing",
-        icon: <Mic className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Mic className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "shadowing",
       },
       {
         name: "Luyện nói",
         path: "/ai/tutor",
-        icon: <SpeakingIcon className="w-[21px] h-[21px]" />,
+        icon: <SpeakingIcon className="w-[23px] h-[23px]" />,
         page: "aitutor",
         badge: "AI",
       },
       {
         name: "Hội thoại AI",
         path: "/ai/conversation",
-        icon: <Wand2 className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Wand2 className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "aichat",
         badge: "AI",
       },
       {
         name: "Đọc hiểu",
         path: "/study/reading",
-        icon: <BookText className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <BookText className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "reading",
       },
       {
         name: "Luyện từ vựng",
         path: "/study/practice",
-        icon: <BookOpen className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <BookOpen className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "practice",
       },
       {
         name: "Nối từ",
         path: "/study/word-link",
-        icon: <Link2 className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Link2 className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "wordlink",
       },
       {
         name: "Ghép câu",
         path: "/study/sentence-builder",
-        icon: <Puzzle className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Puzzle className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "sentencebuilder",
       },
       {
         name: "Thi thử đề",
         path: "/study/exam-prep",
-        icon: <FileText className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <FileText className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "examprep",
       },
     ],
@@ -149,19 +149,19 @@ const sections = [
       {
         name: "Video của tôi",
         path: "/myvideo",
-        icon: <Video className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Video className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "myvideo",
       },
       {
         name: "Danh sách từ",
         path: "/vocabulary",
-        icon: <ListOrdered className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <ListOrdered className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "vocabulary",
       },
       {
         name: "Ngữ pháp AI",
         path: "/study/grammar",
-        icon: <BookMarked className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <BookMarked className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "grammar",
       },
     ],
@@ -172,14 +172,14 @@ const sections = [
       {
         name: "Lộ trình",
         path: "/roadmap",
-        icon: <Compass className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Compass className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "roadmap",
         badge: "AI",
       },
       {
         name: "Xếp hạng",
         path: "/community/leaderboard",
-        icon: <Trophy className="w-[21px] h-[21px]" strokeWidth={1.9} />,
+        icon: <Trophy className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "community",
       },
     ],
@@ -234,8 +234,8 @@ function SidebarNavInner({
       >
         {/* 1. TOP BRAND HEADER */}
         <div
-          className={`flex items-center justify-between px-3.5 min-h-[56px] lg:h-14 shrink-0 ${
-            sidebarCollapsed ? "lg:px-2" : "lg:px-3.5"
+          className={`flex items-center justify-between px-4 min-h-[60px] lg:h-[60px] shrink-0 ${
+            sidebarCollapsed ? "lg:px-2" : "lg:px-4"
           }`}
         >
           {/* Desktop View (>= 1024px) */}
@@ -260,9 +260,9 @@ function SidebarNavInner({
               <>
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 group min-w-0"
+                  className="flex items-center gap-2 group min-w-0"
                 >
-                  <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1 truncate font-display leading-none tracking-tight select-none">
+                  <div className="text-[18px] sm:text-[19.5px] font-black text-slate-900 dark:text-white flex items-center gap-1 truncate font-display leading-none tracking-tight select-none">
                     <span className="text-[#0059bb]">XP</span> English
                     <span className="text-amber-500 font-normal">|</span>
                     <span className="text-amber-500">XP Voca</span>
@@ -276,7 +276,7 @@ function SidebarNavInner({
                   title="Thu gọn thanh bên"
                   aria-label="Thu gọn thanh bên"
                 >
-                  <PanelLeftClose className="w-5 h-5 stroke-[2]" />
+                  <PanelLeftClose className="w-[22px] h-[22px] stroke-[2]" />
                 </button>
               </>
             )}
@@ -289,7 +289,7 @@ function SidebarNavInner({
               onClick={() => sidebarOpen && toggleSidebar()}
               className="flex items-center gap-1.5 group min-w-0"
             >
-              <div className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1 truncate font-display leading-none tracking-tight select-none">
+              <div className="text-[18px] sm:text-[19.5px] font-black text-slate-900 dark:text-white flex items-center gap-1 truncate font-display leading-none tracking-tight select-none">
                 <span className="text-[#0059bb]">XP</span> English
                 <span className="text-amber-500 font-normal">|</span>
                 <span className="text-amber-500">XP Voca</span>
@@ -303,26 +303,26 @@ function SidebarNavInner({
               title="Đóng thanh bên"
               aria-label="Đóng thanh bên"
             >
-              <PanelLeftClose className="w-5 h-5 stroke-[2]" />
+              <PanelLeftClose className="w-[22px] h-[22px] stroke-[2]" />
             </button>
           </div>
         </div>
 
         {/* 2. NAVIGATION LINKS */}
         <div
-          className={`sidebar-nav flex-1 overflow-y-auto px-2 pb-8 lg:pb-2 py-3 space-y-4 hide-scrollbar select-none ${
-            sidebarCollapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3 lg:space-y-4"
+          className={`sidebar-nav flex-1 overflow-y-auto px-2.5 pb-8 lg:pb-2 py-3.5 space-y-4 hide-scrollbar select-none ${
+            sidebarCollapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3.5 lg:space-y-4"
           }`}
         >
           {sections.map((section, idx) => (
             <div key={idx} className="sidebar-section">
               {/* Section Header Divider */}
               <div
-                className={`items-center gap-2 px-2 mb-1.5 select-none flex ${
+                className={`items-center gap-2 px-2.5 mb-2 select-none flex ${
                   sidebarCollapsed ? "lg:hidden" : "lg:flex"
                 }`}
               >
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 font-display shrink-0">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 font-display shrink-0">
                   {section.title}
                 </span>
                 <div className="h-[1px] flex-1 border-b border-dashed border-slate-200 dark:border-white/10" />
@@ -352,14 +352,14 @@ function SidebarNavInner({
                           isActive
                             ? "active bg-[#e8edf5] text-slate-900 dark:bg-slate-800 dark:text-white font-extrabold"
                             : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-900/60 font-semibold"
-                        } transition-all duration-200 flex items-center justify-between px-3 py-2 w-full rounded-xl relative ${
+                        } transition-all duration-200 flex items-center justify-between px-3.5 py-2.5 w-full rounded-xl relative ${
                           sidebarCollapsed
-                            ? "lg:justify-center lg:px-0 lg:w-10 lg:h-9.5 lg:mx-auto lg:rounded-xl lg:before:!hidden"
-                            : "lg:justify-between lg:px-3 lg:py-2 lg:w-full lg:rounded-xl"
+                            ? "lg:justify-center lg:px-0 lg:w-11 lg:h-10 lg:mx-auto lg:rounded-xl lg:before:!hidden"
+                            : "lg:justify-between lg:px-3.5 lg:py-2.5 lg:w-full lg:rounded-xl"
                         }`}
                       >
                         <div
-                          className={`flex items-center gap-3 min-w-0 overflow-visible ${
+                          className={`flex items-center gap-3.5 min-w-0 overflow-visible ${
                             sidebarCollapsed ? "lg:justify-center" : ""
                           }`}
                         >
@@ -367,7 +367,7 @@ function SidebarNavInner({
                             {link.icon}
                           </span>
                           <span
-                            className={`font-bold text-[13px] whitespace-nowrap overflow-visible select-none inline-block pr-1 ${
+                            className={`font-bold text-[14.5px] whitespace-nowrap overflow-visible select-none inline-block pr-1 ${
                               sidebarCollapsed ? "lg:hidden" : "lg:inline-block"
                             }`}
                           >
@@ -375,7 +375,7 @@ function SidebarNavInner({
                           </span>
                           {link.badge && (
                             <span
-                              className={`px-1.5 py-0.2 rounded-full text-[9px] font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-xs shrink-0 inline-block ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-xs shrink-0 inline-block ${
                                 sidebarCollapsed ? "lg:hidden" : "lg:inline-block"
                               }`}
                             >
@@ -390,17 +390,17 @@ function SidebarNavInner({
                         <Link
                           href="/premium"
                           onClick={() => sidebarOpen && toggleSidebar()}
-                          className={`sidebar-link font-bold transition-all duration-200 flex items-center justify-between px-3 py-2 w-full rounded-xl lg:hidden mt-1 ${
+                          className={`sidebar-link font-bold transition-all duration-200 flex items-center justify-between px-3.5 py-2.5 w-full rounded-xl lg:hidden mt-1 ${
                             user?.isPremium
                               ? "text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100/70"
                               : "text-[#0059bb] dark:text-sky-400 hover:bg-blue-50/70 dark:hover:bg-blue-950/40"
                           }`}
                         >
-                          <div className="flex items-center gap-3 min-w-0 overflow-visible">
+                          <div className="flex items-center gap-3.5 min-w-0 overflow-visible">
                             <span className="sidebar-link-icon shrink-0">
-                              <Crown className="w-[21px] h-[21px] text-amber-500" strokeWidth={1.8} />
+                              <Crown className="w-[23px] h-[23px] text-amber-500" strokeWidth={1.8} />
                             </span>
-                            <span className="font-bold text-[13px] whitespace-nowrap overflow-visible select-none pr-1">
+                            <span className="font-bold text-[14.5px] whitespace-nowrap overflow-visible select-none pr-1">
                               {user?.isPremium ? "Hội viên PRO VIP" : "Nâng cấp Premium"}
                             </span>
                           </div>
@@ -420,15 +420,15 @@ function SidebarNavInner({
               <button
                 type="button"
                 onClick={toggleSidebarCollapsed}
-                className="w-10 h-9.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
+                className="w-11 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
                 title="Mở rộng thanh bên"
               >
-                <PanelLeft className="w-[21px] h-[21px] stroke-[1.9]" />
+                <PanelLeft className="w-[23px] h-[23px] stroke-[1.9]" />
               </button>
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="w-10 h-9.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
+                className="w-11 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
                 title={
                   theme === "dark"
                     ? "Chuyển sang giao diện Sáng"
@@ -437,12 +437,12 @@ function SidebarNavInner({
               >
                 {theme === "dark" ? (
                   <Sun
-                    className="w-[21px] h-[21px] text-amber-400"
+                    className="w-[23px] h-[23px] text-amber-400"
                     strokeWidth={1.9}
                   />
                 ) : (
                   <Moon
-                    className="w-[21px] h-[21px] text-indigo-500"
+                    className="w-[23px] h-[23px] text-indigo-500"
                     strokeWidth={1.9}
                   />
                 )}
@@ -456,22 +456,22 @@ function SidebarNavInner({
           className={`sidebar-footer shrink-0 hidden lg:block border-t border-slate-100 dark:border-slate-800/80 ${
             sidebarCollapsed
               ? "lg:p-2.5 lg:space-y-0 lg:bg-white dark:lg:bg-slate-900 lg:z-20"
-              : "lg:p-3 lg:space-y-2.5"
+              : "lg:p-3.5 lg:space-y-3"
           }`}
         >
           {/* Desktop Expanded Premium Card */}
           <div className={`${sidebarCollapsed ? "hidden" : "hidden lg:block"}`}>
             <Link
               href="/premium"
-              className={`w-full py-2.5 px-3.5 rounded-xl border text-xs font-black flex items-center justify-between transition-colors shadow-2xs ${
+              className={`w-full py-3 px-4 rounded-xl border text-[13px] font-black flex items-center justify-between transition-colors shadow-2xs ${
                 user?.isPremium
                   ? "bg-amber-50/90 dark:bg-amber-950/40 border-amber-300/80 dark:border-amber-800/80 text-amber-700 dark:text-amber-300 hover:bg-amber-100/90"
                   : "bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/40 text-[#0059bb] dark:text-sky-400 hover:bg-blue-100/80"
               }`}
             >
-              <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-2">
                 <Crown
-                  className={`w-3.5 h-3.5 ${
+                  className={`w-4 h-4 ${
                     user?.isPremium ? "text-amber-500 fill-amber-500" : "text-amber-500"
                   }`}
                   strokeWidth={2}
@@ -505,8 +505,8 @@ function SidebarNavInner({
                   transition={{ duration: 0.15, ease: "easeOut" }}
                   className={`absolute z-[9999] p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-xl shadow-slate-300/40 dark:shadow-black/70 space-y-0.5 select-none ${
                     sidebarCollapsed
-                      ? "bottom-full mb-2 left-0 right-0 lg:left-full lg:ml-3 lg:bottom-0 lg:w-48 lg:right-auto"
-                      : "bottom-full mb-2 left-0 right-0"
+                      ? "bottom-full mb-2 left-0 right-0 lg:left-full lg:ml-3 lg:bottom-0 lg:w-64 lg:right-auto"
+                      : "bottom-full mb-2 left-0 right-0 min-w-[248px]"
                   }`}
                 >
                   {/* 1. Hồ sơ & Định hướng / Quản trị */}
@@ -518,9 +518,9 @@ function SidebarNavInner({
                       setShowUserMenu(false);
                       if (sidebarOpen) toggleSidebar();
                     }}
-                    className="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-[13px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-[14px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <User className="w-4 h-4 text-slate-700 dark:text-slate-200 stroke-[1.8]" />
+                    <User className="w-[18px] h-[18px] text-slate-700 dark:text-slate-200 stroke-[1.8] shrink-0" />
                     <span>Hồ sơ</span>
                   </Link>
 
@@ -530,9 +530,9 @@ function SidebarNavInner({
                       setShowUserMenu(false);
                       if (sidebarOpen) toggleSidebar();
                     }}
-                    className="flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-[13px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-[14px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <GraduationCap className="w-4 h-4 text-[#0059bb] dark:text-sky-400 stroke-[1.8]" />
+                    <GraduationCap className="w-[18px] h-[18px] text-[#0059bb] dark:text-sky-400 stroke-[1.8] shrink-0" />
                     <span>Kiểm tra trình độ</span>
                   </Link>
 
@@ -543,9 +543,9 @@ function SidebarNavInner({
                         setShowUserMenu(false);
                         if (sidebarOpen) toggleSidebar();
                       }}
-                      className="flex items-center gap-3 px-3 py-2 rounded-xl font-semibold text-[13px] text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer"
+                      className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-[14px] text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400 stroke-[1.8]" />
+                      <ShieldAlert className="w-[18px] h-[18px] text-amber-600 dark:text-amber-400 stroke-[1.8] shrink-0" />
                       <span>Quản trị Admin</span>
                     </Link>
                   )}
@@ -557,23 +557,23 @@ function SidebarNavInner({
                     <button
                       type="button"
                       onClick={() => setShowThemeSubmenu(!showThemeSubmenu)}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[13px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl font-medium text-[14px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 shrink-0">
                         {theme === "dark" ? (
-                          <Moon className="w-4 h-4 text-slate-700 dark:text-slate-200 stroke-[1.8]" />
+                          <Moon className="w-[18px] h-[18px] text-slate-700 dark:text-slate-200 stroke-[1.8] shrink-0" />
                         ) : (
-                          <Sun className="w-4 h-4 text-slate-700 dark:text-slate-200 stroke-[1.8]" />
+                          <Sun className="w-[18px] h-[18px] text-slate-700 dark:text-slate-200 stroke-[1.8] shrink-0" />
                         )}
                         <span>Giao diện</span>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                           {theme === "dark" ? "Tối" : "Sáng"}
                         </span>
                         <ChevronRight
-                          className={`w-4 h-4 text-slate-400 stroke-[1.8] transition-transform duration-200 ${
+                          className={`w-[18px] h-[18px] text-slate-400 stroke-[1.8] transition-transform duration-200 shrink-0 ${
                             showThemeSubmenu ? "rotate-90 text-[#0059bb]" : ""
                           }`}
                         />
@@ -644,9 +644,9 @@ function SidebarNavInner({
                       setShowUserMenu(false);
                       onLogout();
                     }}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-[13px] text-[#f04438] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-medium text-[14px] text-[#f04438] dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <LogOut className="w-4 h-4 text-[#f04438] dark:text-rose-400 stroke-[1.8]" />
+                    <LogOut className="w-[18px] h-[18px] text-[#f04438] dark:text-rose-400 stroke-[1.8] shrink-0" />
                     <span>Đăng xuất</span>
                   </button>
                 </motion.div>
@@ -660,7 +660,7 @@ function SidebarNavInner({
                 <button
                   type="button"
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="hidden lg:flex w-10 h-10 rounded-full items-center justify-center mx-auto shadow-2xs hover:opacity-90 transition-opacity cursor-pointer border-none outline-none overflow-hidden shrink-0"
+                  className="hidden lg:flex w-11 h-11 rounded-full items-center justify-center mx-auto shadow-2xs hover:opacity-90 transition-opacity cursor-pointer border-none outline-none overflow-hidden shrink-0"
                   title={userName}
                 >
                   <UserAvatar
@@ -669,7 +669,7 @@ function SidebarNavInner({
                     avatar={(user as any)?.avatar}
                     emoji={user?.avatarEmoji}
                     name={userName}
-                    size="w-10 h-10"
+                    size="w-11 h-11"
                     className="w-full h-full"
                   />
                 </button>
@@ -678,22 +678,22 @@ function SidebarNavInner({
                 <button
                   type="button"
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="flex lg:hidden w-full items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer text-left shadow-2xs"
+                  className="flex lg:hidden w-full items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer text-left shadow-2xs"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <UserAvatar
                       avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
                       imageUrl={user?.imageUrl}
                       avatar={(user as any)?.avatar}
                       emoji={user?.avatarEmoji}
                       name={userName}
-                      size="w-[34px] h-[34px]"
+                      size="w-[38px] h-[38px]"
                     />
                     <div className="min-w-0 flex-1">
-                      <span className="text-[13px] font-bold text-slate-900 dark:text-white truncate block">
+                      <span className="text-[14px] font-bold text-slate-900 dark:text-white truncate block">
                         {userName}
                       </span>
-                      <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
+                      <span className="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
                         {user?.email ||
                           (user?.username
                             ? `@${user.username}`
@@ -703,7 +703,7 @@ function SidebarNavInner({
                   </div>
 
                   <ChevronDown
-                    className={`w-4 h-4 text-slate-400 shrink-0 stroke-[1.8] transition-transform duration-200 ${
+                    className={`w-[18px] h-[18px] text-slate-400 shrink-0 stroke-[1.8] transition-transform duration-200 ${
                       showUserMenu ? "rotate-180" : ""
                     }`}
                   />
@@ -714,22 +714,22 @@ function SidebarNavInner({
               <button
                 type="button"
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="w-full flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer text-left shadow-2xs"
+                className="w-full flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer text-left shadow-2xs"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-3 min-w-0">
                   <UserAvatar
                     avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
                     imageUrl={user?.imageUrl}
                     avatar={(user as any)?.avatar}
                     emoji={user?.avatarEmoji}
                     name={userName}
-                    size="w-[34px] h-[34px]"
+                    size="w-[38px] h-[38px]"
                   />
                   <div className="min-w-0 flex-1">
-                    <span className="text-[13px] font-bold text-slate-900 dark:text-white truncate block">
+                    <span className="text-[14px] font-bold text-slate-900 dark:text-white truncate block">
                       {userName}
                     </span>
-                    <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
+                    <span className="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
                       {user?.email ||
                         (user?.username
                           ? `@${user.username}`
@@ -739,7 +739,7 @@ function SidebarNavInner({
                 </div>
 
                 <ChevronDown
-                  className={`w-4 h-4 text-slate-400 shrink-0 stroke-[1.8] transition-transform duration-200 ${
+                  className={`w-[18px] h-[18px] text-slate-400 shrink-0 stroke-[1.8] transition-transform duration-200 ${
                     showUserMenu ? "rotate-180" : ""
                   }`}
                 />
@@ -758,21 +758,21 @@ function SidebarNavInner({
 }
 
 const LINK_WIDTH_MAP: Record<string, string> = {
-  "Trang chủ": "w-[64px]",
-  "Phát âm IPA": "w-[82px]",
-  "Dictation": "w-[58px]",
-  "Shadowing": "w-[72px]",
-  "Luyện nói": "w-[66px]",
-  "Hội thoại AI": "w-[78px]",
-  "Đọc hiểu": "w-[66px]",
-  "Luyện từ vựng": "w-[88px]",
-  "Thi thử đề": "w-[68px]",
-  "Video của tôi": "w-[84px]",
-  "Danh sách từ": "w-[82px]",
-  "Ngữ pháp AI": "w-[78px]",
-  "Lộ trình": "w-[50px]",
-  "Thống kê": "w-[56px]",
-  "Xếp hạng": "w-[62px]",
+  "Trang chủ": "w-[72px]",
+  "Phát âm IPA": "w-[92px]",
+  "Dictation": "w-[64px]",
+  "Shadowing": "w-[80px]",
+  "Luyện nói": "w-[74px]",
+  "Hội thoại AI": "w-[86px]",
+  "Đọc hiểu": "w-[74px]",
+  "Luyện từ vựng": "w-[98px]",
+  "Thi thử đề": "w-[76px]",
+  "Video của tôi": "w-[94px]",
+  "Danh sách từ": "w-[92px]",
+  "Ngữ pháp AI": "w-[86px]",
+  "Lộ trình": "w-[56px]",
+  "Thống kê": "w-[62px]",
+  "Xếp hạng": "w-[70px]",
 };
 
 export function SidebarSkeleton({
@@ -781,7 +781,7 @@ export function SidebarSkeleton({
 }: {
   collapsed?: boolean;
   open?: boolean;
-  }) {
+}) {
   const pathname = usePathname();
 
   return (
@@ -795,8 +795,8 @@ export function SidebarSkeleton({
       >
         {/* 1. TOP BRAND HEADER SKELETON */}
         <div
-          className={`flex items-center justify-between px-3.5 min-h-[56px] lg:h-14 shrink-0 ${
-            collapsed ? "lg:px-2" : "lg:px-3.5"
+          className={`flex items-center justify-between px-4 min-h-[60px] lg:h-[60px] shrink-0 ${
+            collapsed ? "lg:px-2" : "lg:px-4"
           }`}
         >
           {/* Desktop View (>= 1024px) */}
@@ -809,17 +809,17 @@ export function SidebarSkeleton({
             ) : (
               /* When expanded on Desktop: Brand Text + Collapse Toggle Button */
               <>
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <div className="text-base sm:text-lg font-black flex items-center gap-1 leading-none tracking-tight select-none font-display">
-                    <ShimmerBox className="h-5 w-6 rounded bg-[#0059bb]/30 dark:bg-[#0059bb]/40" />
-                    <ShimmerBox className="h-5 w-14 rounded bg-slate-200/90 dark:bg-slate-700/80" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="text-[18px] sm:text-[19.5px] font-black flex items-center gap-1 leading-none tracking-tight select-none font-display">
+                    <ShimmerBox className="h-[22px] w-7 rounded bg-[#0059bb]/30 dark:bg-[#0059bb]/40" />
+                    <ShimmerBox className="h-[22px] w-16 rounded bg-slate-200/90 dark:bg-slate-700/80" />
                     <div className="h-4 w-1 rounded-full bg-amber-400/40" />
-                    <ShimmerBox className="h-5 w-16 rounded bg-amber-500/25 dark:bg-amber-400/25" />
+                    <ShimmerBox className="h-[22px] w-20 rounded bg-amber-500/25 dark:bg-amber-400/25" />
                   </div>
                 </div>
 
                 <div className="p-1.5 py-[7px] my-[1px] rounded text-slate-400 shrink-0">
-                  <ShimmerBox className="w-5 h-5 rounded-md" />
+                  <ShimmerBox className="w-[22px] h-[22px] rounded-md" />
                 </div>
               </>
             )}
@@ -827,36 +827,36 @@ export function SidebarSkeleton({
 
           {/* Mobile View (< 1024px): ALWAYS Expanded Brand Text & Close Drawer Button */}
           <div className="flex lg:hidden items-center justify-between w-full">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <div className="text-base sm:text-lg font-black flex items-center gap-1 leading-none tracking-tight select-none font-display">
-                <ShimmerBox className="h-5 w-6 rounded bg-[#0059bb]/30 dark:bg-[#0059bb]/40" />
-                <ShimmerBox className="h-5 w-14 rounded bg-slate-200/90 dark:bg-slate-700/80" />
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="text-[18px] sm:text-[19.5px] font-black flex items-center gap-1 leading-none tracking-tight select-none font-display">
+                <ShimmerBox className="h-[22px] w-7 rounded bg-[#0059bb]/30 dark:bg-[#0059bb]/40" />
+                <ShimmerBox className="h-[22px] w-16 rounded bg-slate-200/90 dark:bg-slate-700/80" />
                 <div className="h-4 w-1 rounded-full bg-amber-400/40" />
-                <ShimmerBox className="h-5 w-16 rounded bg-amber-500/25 dark:bg-amber-400/25" />
+                <ShimmerBox className="h-[22px] w-20 rounded bg-amber-500/25 dark:bg-amber-400/25" />
               </div>
             </div>
 
             <div className="p-1.5 py-[7px] my-[1px] rounded text-slate-400 shrink-0">
-              <ShimmerBox className="w-5 h-5 rounded-md" />
+              <ShimmerBox className="w-[22px] h-[22px] rounded-md" />
             </div>
           </div>
         </div>
 
         {/* 2. NAVIGATION SKELETON */}
         <div
-          className={`sidebar-nav flex-1 overflow-y-auto px-2 pb-8 lg:pb-2 py-3 space-y-4 hide-scrollbar select-none ${
-            collapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3 lg:space-y-4"
+          className={`sidebar-nav flex-1 overflow-y-auto px-2.5 pb-8 lg:pb-2 py-3.5 space-y-4 hide-scrollbar select-none ${
+            collapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3.5 lg:space-y-4"
           }`}
         >
           {sections.map((section, sIdx) => (
             <div key={sIdx} className="sidebar-section">
               {/* Section Header Divider */}
               <div
-                className={`items-center gap-2 px-2 mb-1.5 select-none flex ${
+                className={`items-center gap-2 px-2.5 mb-2 select-none flex ${
                   collapsed ? "lg:hidden" : "lg:flex"
                 }`}
               >
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 font-display shrink-0">
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400 font-display shrink-0">
                   {section.title}
                 </span>
                 <div className="h-[1px] flex-1 border-b border-dashed border-slate-200 dark:border-white/10" />
@@ -878,20 +878,20 @@ export function SidebarSkeleton({
                           isActive
                             ? "active bg-[#e8edf5] text-slate-900 dark:bg-slate-800 dark:text-white font-extrabold"
                             : "font-semibold"
-                        } transition-all duration-200 flex items-center justify-between px-3 py-2 w-full rounded-xl relative ${
+                        } transition-all duration-200 flex items-center justify-between px-3.5 py-2.5 w-full rounded-xl relative ${
                           collapsed
-                            ? "lg:justify-center lg:px-0 lg:w-10 lg:h-9.5 lg:mx-auto lg:rounded-xl lg:before:!hidden"
-                            : "lg:justify-between lg:px-3 lg:py-2 lg:w-full lg:rounded-xl"
+                            ? "lg:justify-center lg:px-0 lg:w-11 lg:h-10 lg:mx-auto lg:rounded-xl lg:before:!hidden"
+                            : "lg:justify-between lg:px-3.5 lg:py-2.5 lg:w-full lg:rounded-xl"
                         }`}
                       >
                         <div
-                          className={`flex items-center gap-3 min-w-0 ${
+                          className={`flex items-center gap-3.5 min-w-0 ${
                             collapsed ? "lg:justify-center" : ""
                           }`}
                         >
                           <span className="sidebar-link-icon text-current shrink-0 flex items-center justify-center">
                             <ShimmerBox
-                              className={`w-[21px] h-[21px] rounded-md ${
+                              className={`w-[23px] h-[23px] rounded-md ${
                                 isActive
                                   ? "bg-[#0059bb]/30 dark:bg-sky-400/30"
                                   : "bg-slate-200/90 dark:bg-slate-700/80"
@@ -899,13 +899,13 @@ export function SidebarSkeleton({
                             />
                           </span>
                           <span
-                            className={`font-bold text-[13px] truncate inline-flex items-center ${
+                            className={`font-bold text-[14.5px] truncate inline-flex items-center ${
                               collapsed ? "lg:hidden" : "lg:inline-flex"
                             }`}
                           >
                             <ShimmerBox
-                              className={`h-[14px] rounded-md ${
-                                LINK_WIDTH_MAP[link.name] || "w-[64px]"
+                              className={`h-[16px] rounded-md ${
+                                LINK_WIDTH_MAP[link.name] || "w-[72px]"
                               } ${
                                 isActive
                                   ? "bg-slate-300 dark:bg-slate-600"
@@ -920,10 +920,10 @@ export function SidebarSkeleton({
                               }`}
                             >
                               <ShimmerBox
-                                className={`h-[15px] rounded-full ${
+                                className={`h-[17px] rounded-full ${
                                   link.badge === "HOT"
-                                    ? "w-[28px] bg-rose-500/25 dark:bg-rose-500/35"
-                                    : "w-[22px] bg-purple-500/25 dark:bg-purple-500/35"
+                                    ? "w-[32px] bg-rose-500/25 dark:bg-rose-500/35"
+                                    : "w-[24px] bg-purple-500/25 dark:bg-purple-500/35"
                                 }`}
                               />
                             </span>
@@ -934,15 +934,15 @@ export function SidebarSkeleton({
                       {/* Inline Premium Upgrade Link under Xếp hạng (Mobile ONLY) */}
                       {link.name === "Xếp hạng" && (
                         <div
-                          className="sidebar-link font-bold transition-all duration-200 flex items-center justify-between px-3 py-2 w-full rounded-xl lg:hidden mt-1 bg-blue-50/50 dark:bg-blue-950/30"
+                          className="sidebar-link font-bold transition-all duration-200 flex items-center justify-between px-3.5 py-2.5 w-full rounded-xl lg:hidden mt-1 bg-blue-50/50 dark:bg-blue-950/30"
                         >
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-center gap-3.5 min-w-0">
                             <span className="sidebar-link-icon shrink-0 flex items-center justify-center">
-                              <ShimmerBox className="w-[21px] h-[21px] rounded-md bg-amber-500/30 dark:bg-amber-400/30" />
+                              <ShimmerBox className="w-[23px] h-[23px] rounded-md bg-amber-500/30 dark:bg-amber-400/30" />
                             </span>
-                            <ShimmerBox className="h-[14px] w-[114px] rounded-md bg-[#0059bb]/30 dark:bg-sky-400/25" />
+                            <ShimmerBox className="h-[16px] w-[128px] rounded-md bg-[#0059bb]/30 dark:bg-sky-400/25" />
                           </div>
-                          <ShimmerBox className="w-3.5 h-3.5 rounded-sm bg-amber-500/30 shrink-0" />
+                          <ShimmerBox className="w-4 h-4 rounded-sm bg-amber-500/30 shrink-0" />
                         </div>
                       )}
                     </React.Fragment>
@@ -955,11 +955,11 @@ export function SidebarSkeleton({
           {/* DESKTOP ONLY: Expand Sidebar Button & Theme Switcher when Collapsed */}
           {collapsed && (
             <div className="pt-2 border-t border-slate-100 dark:border-white/5 hidden lg:flex flex-col items-center gap-1">
-              <div className="w-10 h-9.5 rounded-xl flex items-center justify-center">
-                <ShimmerBox className="w-[21px] h-[21px] rounded-md" />
+              <div className="w-11 h-10 rounded-xl flex items-center justify-center">
+                <ShimmerBox className="w-[23px] h-[23px] rounded-md" />
               </div>
-              <div className="w-10 h-9.5 rounded-xl flex items-center justify-center">
-                <ShimmerBox className="w-[21px] h-[21px] rounded-md" />
+              <div className="w-11 h-10 rounded-xl flex items-center justify-center">
+                <ShimmerBox className="w-[23px] h-[23px] rounded-md" />
               </div>
             </div>
           )}
@@ -970,38 +970,38 @@ export function SidebarSkeleton({
           className={`sidebar-footer shrink-0 hidden lg:block border-t border-slate-100 dark:border-slate-800/80 ${
             collapsed
               ? "lg:p-2.5 lg:space-y-0 lg:bg-white dark:lg:bg-slate-900 lg:z-20"
-              : "lg:p-3 lg:space-y-2.5"
+              : "lg:p-3.5 lg:space-y-3"
           }`}
         >
           {/* Desktop Expanded Premium Card Skeleton */}
           <div className={`${collapsed ? "hidden" : "hidden lg:block"}`}>
-            <div className="w-full py-2.5 px-3.5 rounded-xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/70 dark:bg-blue-950/40 flex items-center justify-between shadow-2xs">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <ShimmerBox className="w-3.5 h-3.5 rounded-sm bg-amber-400/50" />
-                <ShimmerBox className="h-[13px] w-[116px] rounded-md bg-[#0059bb]/30 dark:bg-sky-400/30" />
+            <div className="w-full py-3 px-4 rounded-xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/70 dark:bg-blue-950/40 flex items-center justify-between shadow-2xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShimmerBox className="w-4 h-4 rounded-sm bg-amber-400/50" />
+                <ShimmerBox className="h-[14px] w-[128px] rounded-md bg-[#0059bb]/30 dark:bg-sky-400/30" />
               </div>
-              <ShimmerBox className="w-3.5 h-3.5 rounded-sm bg-amber-400/50 shrink-0" />
+              <ShimmerBox className="w-4 h-4 rounded-sm bg-amber-400/50 shrink-0" />
             </div>
           </div>
 
           <div className="relative">
             {collapsed ? (
               /* Desktop Collapsed Compact Avatar Button Skeleton */
-              <div className="hidden lg:flex w-10 h-10 rounded-full items-center justify-center mx-auto shadow-2xs overflow-hidden shrink-0">
-                <ShimmerCircle size="w-10 h-10" />
+              <div className="hidden lg:flex w-11 h-11 rounded-full items-center justify-center mx-auto shadow-2xs overflow-hidden shrink-0">
+                <ShimmerCircle size="w-11 h-11" />
               </div>
             ) : (
               /* Expanded Full User Card Skeleton */
-              <div className="w-full flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xs">
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <ShimmerCircle size="w-[34px] h-[34px]" />
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <ShimmerBox className="h-[14px] w-24 rounded-md bg-slate-300 dark:bg-slate-600" />
-                    <ShimmerBox className="h-[10px] w-32 rounded-md bg-slate-200/80 dark:bg-slate-700/70" />
+              <div className="w-full flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xs">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <ShimmerCircle size="w-[38px] h-[38px]" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <ShimmerBox className="h-[15px] w-28 rounded-md bg-slate-300 dark:bg-slate-600" />
+                    <ShimmerBox className="h-[12px] w-36 rounded-md bg-slate-200/80 dark:bg-slate-700/70" />
                   </div>
                 </div>
 
-                <ShimmerBox className="w-4 h-4 rounded-md bg-slate-200/80 dark:bg-slate-700/70 shrink-0 ml-2" />
+                <ShimmerBox className="w-[18px] h-[18px] rounded-md bg-slate-200/80 dark:bg-slate-700/70 shrink-0 ml-2" />
               </div>
             )}
           </div>

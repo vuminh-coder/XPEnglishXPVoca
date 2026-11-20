@@ -1,53 +1,23 @@
 import { PrismaClient, Prisma } from '@prisma/client';
-import { execSync } from 'child_process';
-
-/**
- * Resolves an IPv4 address for a hostname synchronously on platforms (like Windows)
- * where IPv6 routing might be broken/black-holed by the local ISP, causing 20s+ P2024 connection pool timeouts.
- */
-function resolveIpv4Sync(hostname: string): string | null {
-  try {
-    // Request IPv4 (A) records and parse ONLY the answer block after "Name:" so we never
-    // accidentally capture the local/ISP DNS resolver IP printed in the leading "Server:" header.
-    const stdout = execSync(`nslookup -type=A ${hostname}`, { timeout: 2000, encoding: 'utf8' });
-    const answerIndex = stdout.search(/\bName:\s/i);
-    if (answerIndex === -1) {
-      return null;
-    }
-
-    const answerSection = stdout.slice(answerIndex);
-    const matches = answerSection.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || [];
-    const candidates = matches.filter(
-      (ip) =>
-        !ip.startsWith('192.168.') &&
-        !ip.startsWith('127.') &&
-        !ip.startsWith('10.') &&
-        !ip.startsWith('172.') &&
-        !ip.startsWith('0.')
-    );
-    return candidates[0] || null;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Enhanced Database URL Optimizer.
- * Injects connection pooling, pgbouncer flags & keepalive parameters.
+ * Injects connection pooling, pgbouncer flags & keepalive parameters while
+ * preserving the original database hostname so OS dual-stack DNS (IPv6 + IPv4)
+ * and TLS SNI failover remain intact across networks.
  */
-function getOptimizedDatabaseUrl(): string | undefined {
-  const url = process.env.DATABASE_URL;
-  if (!url) return undefined;
+export function getOptimizedDatabaseUrl(rawUrl = process.env.DATABASE_URL): string | undefined {
+  if (!rawUrl) return undefined;
 
   try {
-    const parsed = new URL(url);
-    
+    const parsed = new URL(rawUrl);
+
     // Auto-detect Neon / Supabase PgBouncer poolers
     const isPooler =
       parsed.port === '6543' ||
-      url.includes('pooler.supabase.com') ||
-      url.includes('-pooler.') ||
-      url.includes('neon.tech');
+      rawUrl.includes('pooler.supabase.com') ||
+      rawUrl.includes('-pooler.') ||
+      rawUrl.includes('neon.tech');
 
     if (isPooler) {
       parsed.searchParams.set('pgbouncer', 'true');
@@ -64,43 +34,44 @@ function getOptimizedDatabaseUrl(): string | undefined {
     if (!parsed.searchParams.has('pool_timeout')) {
       parsed.searchParams.set('pool_timeout', '30');
     }
-    if (!parsed.searchParams.has('connect_timeout')) {
-      parsed.searchParams.set('connect_timeout', '15');
-    }
 
-    // On Windows development environments where Windows Winsock prefix policy prioritizes IPv6
-    // over unroutable/black-holed local ISP IPv6 paths, resolve to IPv4 directly with Neon endpoint routing.
-    if (process.platform === 'win32' && parsed.hostname.includes('neon.tech')) {
-      const ipv4 = resolveIpv4Sync(parsed.hostname);
-      if (ipv4) {
-        const endpointId = parsed.hostname.split('-pooler')[0].split('.')[0];
-        parsed.hostname = ipv4;
-        if (!parsed.password.startsWith('endpoint=')) {
-          parsed.password = `endpoint=${endpointId};${parsed.password}`;
-        }
-      }
+    // Cap connect_timeout to <= 10s so unreachable IP families never stall requests for 30s-60s
+    const currentConnectTimeout = parseInt(parsed.searchParams.get('connect_timeout') || '0', 10);
+    if (!currentConnectTimeout || currentConnectTimeout > 10) {
+      parsed.searchParams.set('connect_timeout', '10');
     }
 
     return parsed.toString();
   } catch {
-    return url;
+    return rawUrl;
   }
 }
 
 const globalForPrisma = globalThis as unknown as {
   prismaBase: PrismaClient | undefined;
+  prismaUrl: string | undefined;
 };
 
 const optimizedUrl = getOptimizedDatabaseUrl();
+const shouldReuseClient = Boolean(
+  globalForPrisma.prismaBase && globalForPrisma.prismaUrl === optimizedUrl
+);
 
-const basePrisma =
-  globalForPrisma.prismaBase ??
-  new PrismaClient({
-    datasourceUrl: optimizedUrl,
-    log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
-  });
+if (!shouldReuseClient && globalForPrisma.prismaBase) {
+  void globalForPrisma.prismaBase.$disconnect().catch(() => {});
+}
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prismaBase = basePrisma;
+const basePrisma = shouldReuseClient
+  ? globalForPrisma.prismaBase!
+  : new PrismaClient({
+      datasourceUrl: optimizedUrl,
+      log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+    });
+
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prismaBase = basePrisma;
+  globalForPrisma.prismaUrl = optimizedUrl;
+}
 
 /**
  * Executes a Prisma database operation with automatic reconnect & retry
@@ -148,7 +119,6 @@ export async function withPrismaRetry<T>(
         msg.includes("Engine is not yet connected") ||
         msg.includes("Response from the Engine was empty") ||
         msg.includes("kind: Io(") ||
-        error?.code === "P1001" ||
         error?.code === "P1017" ||
         error?.code === "P2024" ||
         error?.code === "P2028" ||

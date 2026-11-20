@@ -20,7 +20,7 @@
 
   .left-sidebar,
   .left-sidebar.collapsed {
-    width: min(85vw, 290px) !important;
+    width: min(86vw, 310px) !important;
     transform: translateX(-100%);
     z-index: 120 !important;
   }
@@ -97,7 +97,7 @@
 
 @media (max-width: 768px) {
   :root {
-    --sidebar-width: 255px;
+    --sidebar-width: 288px;
   }
 
   .top-navbar {
@@ -114,7 +114,7 @@
 
   .left-sidebar,
   .left-sidebar.collapsed {
-    width: min(85vw, 290px) !important;
+    width: min(86vw, 310px) !important;
     transform: translateX(-100%);
   }
   .left-sidebar.open,

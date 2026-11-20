@@ -26,7 +26,7 @@ export function WordLookupModal({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 16, scale: 0.96 }}
           transition={{ duration: 0.18, ease: "easeOut" }}
-          className="fixed right-3 bottom-[215px] lg:right-[35.5%] lg:bottom-20 z-50 w-[275px] xs:w-[290px] sm:w-[310px] p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-xl space-y-2 select-none"
+          className="fixed left-3 right-3 bottom-[225px] sm:left-auto sm:right-6 sm:bottom-24 lg:right-[316px] xl:right-[332px] lg:bottom-24 z-50 sm:w-[310px] p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-xl space-y-2 select-none"
         >
           {/* Top Row: Word, Phonetic, Meaning & Top Right Actions (Bookmark & Close) */}
           <div className="flex items-start justify-between gap-2">

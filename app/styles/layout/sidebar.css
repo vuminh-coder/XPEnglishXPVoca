@@ -50,7 +50,7 @@
   .sidebar-profile-email {
     font-size: var(--text-xs);
     color: var(--text-secondary);
-    max-width: 150px;
+    max-width: 185px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -65,7 +65,7 @@
     margin-bottom: var(--space-5);
   }
   .sidebar-section-title {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -105,8 +105,8 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    width: 2.5px;
-    height: 72%;
+    width: 4px;
+    height: 70%;
     background: #0059bb;
     border-radius: var(--radius-full);
   }
@@ -114,8 +114,8 @@
     display: none !important;
   }
   .sidebar-link-icon {
-    font-size: 1.125rem;
-    width: 22px;
+    font-size: 1.25rem;
+    width: 24px;
     text-align: center;
     flex-shrink: 0;
     transition: transform var(--transition-premium);
