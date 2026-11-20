@@ -259,7 +259,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
         <button
           type="button"
           onClick={handleFocusPostComposer}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-xs transition-all cursor-pointer shrink-0"
         >
           <PenSquare className="w-3.5 h-3.5" />
           <span>Đăng Bài Viết +20 XP</span>
@@ -271,7 +271,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
       return (
         <Link
           href="/study/practice"
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-xs transition-all cursor-pointer shrink-0"
         >
           <Zap className="w-3.5 h-3.5 fill-current text-amber-300" />
           <span>Luyện Tập Đua Top +15 XP</span>
@@ -290,7 +290,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
               input.scrollIntoView({ behavior: "smooth", block: "center" });
             }
           }}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-xs transition-all cursor-pointer shrink-0"
         >
           <UserPlus className="w-3.5 h-3.5" />
           <span>Tìm Bạn Mới +10 XP</span>
@@ -302,7 +302,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
   };
 
   return (
-    <PageEntranceWrapper className="space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans" suppressHydrationWarning>
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-slate-950 space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans" suppressHydrationWarning>
       {/* 1. APP TOP HEADER INTEGRATION WITH SPRING SLIDING PILL */}
       <AppTopHeader
         rightDesktopContent={renderHeaderRightContent()}

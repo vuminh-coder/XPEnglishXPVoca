@@ -48,7 +48,7 @@ export default function ProfilePage() {
   } = useProfileManager();
 
   return (
-    <PageEntranceWrapper className="space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans" suppressHydrationWarning>
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-4 pb-24 md:pb-10 px-0 relative select-none font-sans" suppressHydrationWarning>
       {/* ─── 0. APP TOP HEADER INTEGRATION (56px Baseline) ─── */}
       <AppTopHeader
         rightDesktopContent={
@@ -56,7 +56,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={shareProfile}
-              className="h-9 px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0"
+              className="h-9 px-3.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0"
               title="Sao chép liên kết hồ sơ"
             >
               <Share2 className="w-3.5 h-3.5 text-slate-500 stroke-[2.2]" />
@@ -66,7 +66,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setIsEditing(!isEditing)}
-              className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display"
+              className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] border border-transparent border-b-2 border-b-[#003d82] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
             >
               <Edit3 className="w-3.5 h-3.5 text-sky-200 stroke-[2.2]" />
               <span>{isEditing ? "Đóng cài đặt" : "Chỉnh sửa"}</span>

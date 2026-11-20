@@ -19,8 +19,8 @@
     position: relative;
   }
   .tab:hover {
-    color: var(--primary-500);
-    background: rgba(78, 197, 241, 0.05);
+    color: var(--color-primary);
+    background: var(--color-primary-tint);
     border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
   .tab.active {

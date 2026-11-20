@@ -1,18 +1,62 @@
-# Danh Mục API Endpoints Backend (`/app/api`)
+# Tài Liệu Tra Cứu: Danh Mục API Routes Backend (`/app/api`)
 
-| Phân hệ | Endpoint | Phương thức | Mô tả |
-| :--- | :--- | :--- | :--- |
-| **Xác thực (`auth`)** | `/api/auth/login`, `/api/auth/register`, `/api/auth/logout`, `/api/auth/me`, `/api/auth/refresh` | `POST`, `GET` | Xác thực JWT, làm mới phiên và quản lý thông tin tài khoản. |
-| | `/api/auth/google`, `/api/auth/facebook` | `GET` | Đăng nhập OAuth2 qua Google và Facebook. |
-| **Dashboard & Hồ sơ** | `/api/dashboard/overview` | `GET` | Hợp nhất dữ liệu Check-in, Nhiệm vụ ngày, Kế hoạch học và Thời lượng 5 kỹ năng qua `Promise.all()`. |
-| | `/api/user/daily-checkin` | `POST` | Điểm danh nhận thưởng XP/Vàng, cập nhật chuỗi Streak theo múi giờ `Asia/Ho_Chi_Minh`. |
-| | `/api/user/challenges`, `/api/user/challenges/claim` | `GET`, `POST` | Lấy danh sách nhiệm vụ ngày và nhận thưởng hoàn thành nhiệm vụ. |
-| | `/api/user/analytics`, `/api/user/skill-practice` | `GET`, `POST` | Thống kê dữ liệu biểu đồ sóng âm và ma trận hoạt động 6 tháng. |
-| **Lộ trình & Từ vựng** | `/api/roadmap/progress` | `GET`, `POST` | Đồng bộ tiến độ 144 chặng lộ trình S-Curve (`completedStepIds`, `stepSessions`, `checkpointScores`). |
-| | `/api/vocabulary`, `/api/vocabulary/themes`, `/api/user/vocab/review-submit` | `GET`, `POST` | Truy vấn kho từ vựng và cập nhật thuật toán lặp lại ngắt quãng SM-2. |
-| | `/api/dictionary/lookup`, `/api/dictionary/deep-lookup` | `GET`, `POST` | Tra từ điển 1-chạm kèm phân tích từ gốc, IPA và ví dụ ngữ cảnh. |
-| **Gia sư AI & Giọng nói** | `/api/ai/chat`, `/api/ai/tutor`, `/api/ai/pronunciation`, `/api/ai/grammar`, `/api/ai/writing` | `POST` | Các động cơ Gemini AI cho Hỏi đáp nhanh, Gia sư 1-on-1, Chấm phát âm và Sửa ngữ pháp. |
-| | `/api/tts` | `GET`, `POST` | Tổng hợp giọng đọc tiếng Anh bản xứ (Text-to-Speech). |
-| **Nghe, Đọc & YouTube** | `/api/listening/lessons`, `/api/listening/evaluate-speech`, `/api/reading/[id]/submit` | `GET`, `POST` | Dữ liệu bài nghe/đọc và chấm điểm phát âm Shadowing. |
-| | `/api/youtube/captions`, `/api/youtube/subtitles/tracks`, `/api/youtube/subtitles/proxy` | `GET`, `POST` | Bóc tách phụ đề YouTube đa tầng chống bịa nội dung và Proxy vượt CORS an toàn. |
-| **Thi thử, PvP & Cửa hàng** | `/api/exams`, `/api/exams/attempts`, `/api/pvp/room`, `/api/shop/purchase`, `/api/leaderboard` | `GET`, `POST` | Đề thi chuẩn TOEIC/IELTS, Phòng đấu 1v1, Mua vật phẩm nguyên tử và Bảng xếp hạng. |
+> **`[khi cần tra]`** — Đối chiếu 1:1 với toàn bộ Route Handlers thực tế trong `app/api/` và thông số kỹ thuật từ `README.md`.
+
+---
+
+## 1. Xác Thực & OAuth 2.0 (`/api/auth/*`)
+*Giới hạn Sliding Window Rate Limiter: **5 requests / 15 phút** (`infrastructure/security/rateLimiter.ts`).*
+- `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout` — Quản lý phiên qua HTTP-Only Cookie JWT (`xp_voca_session` 30 ngày), PBKDF2 SHA-512 (10.000 vòng), `select` loại bỏ tuyệt đối `passwordHash`.
+- `GET /api/auth/me`, `POST /api/auth/refresh` — Truy vấn & làm mới phiên hiện tại.
+- `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — Đặt lại mật khẩu kiểm tra `passwordResetExpires > now`.
+- `GET /api/auth/google`, `/api/auth/google/callback`, `/api/auth/facebook`, `/api/auth/facebook/callback` — OAuth 2.0 chuẩn OWASP dùng CSRF 32-byte nonce (`timingSafeEqual`).
+
+## 2. Dashboard, Tiến Độ Học Tập & Mùa Giải
+- `GET /api/dashboard/overview` — Single Root Query + `inFlightOverviewMap` coalescing + Contiguous Index Range Scan + MemoryCache TTL `30s`.
+- `GET /api/user/analytics` — Single Root Query `Profile` + Scalar Raw Count thứ hạng tuần + ma trận 168 ngày + biểu đồ 30 ngày (TTL `60s`).
+- `GET / POST /api/user/daily-checkin` — Điểm danh Server-Authoritative (`+15 XP`, `+20 Coins`, kiểm tra đa nguồn 4 bảng, tính streak theo `Asia/Ho_Chi_Minh`, chống điểm danh trùng; trả `401` khi khách chưa đăng nhập).
+- `GET /api/user/challenges` & `POST /api/user/challenges/claim` — Nhiệm vụ ngày đối chiếu CSDL nguyên tử trước khi cộng thưởng.
+- `POST /api/user/activity-award` & `POST /api/user/skill-practice` — Cộng dồn XP/Coins/phút học vào `Profile` & `DailySkillPractice`, tự động gọi `invalidateDashboardCache(userId)` & `invalidateAnalyticsCache(userId)`.
+- `GET / POST /api/user/profile` — Lấy/cập nhật hồ sơ, khóa cứng Mass-Assignment (`totalXp`, `level`, `coins`, `streakFreezes`).
+- `GET /api/season` & `POST /api/season/claim` — 6 Rank Tiers mùa giải (`Cache-Control: private, no-store`); nhận thưởng cuối mùa chống nhận lặp (`409`).
+- `GET /api/leaderboard` — Top 50 theo `period=week|month|all`, TTL `60s`, sắp xếp đa tầng tất định.
+
+## 3. Lộ Trình AI, Từ Vựng & Từ Điển
+- `GET /api/study-plan/current`, `POST /api/study-plan/generate` — Lộ trình 30 ngày / TOEIC / IELTS (fallback khách không chạm DB).
+- `POST /api/study-plan/task` & `POST /api/study-plan/task-complete` — Dùng `updateMany({ where: { id, xpClaimed: false } })` chống Race Condition cộng XP lặp.
+- `GET / POST /api/roadmap/progress` — Đồng bộ tiến độ hoàn thành chặng S-Curve 24 Unit / 144 bước.
+- `GET /api/vocabulary`, `GET /api/vocabulary/[id]`, `GET /api/vocabulary/themes` — Truy vấn kho 60 chủ đề A1–A2 (1.248+ từ) & 155 chủ đề B1–C2 (8.900+ từ) bằng Selective Projection.
+- `GET / POST /api/user/vocab` & `POST /api/user/vocab/review-submit` — Đồng bộ Sổ từ cá nhân & tính toán lịch ôn tập Spaced Repetition SM-2 theo ngày (`ensureVocabularyExists`).
+- `GET /api/dictionary/lookup` & `GET /api/dictionary/deep-lookup` — Tra từ nhanh & tra sâu (IPA, collocations, word family, từ đồng nghĩa).
+
+## 4. Luyện Nghe, Nói, Đọc, Ngữ Pháp & Video YouTube
+- `GET / POST /api/listening/lessons` & `GET /api/listening/lessons/[id]` — Nạp danh mục (Selective Projection giảm 98% payload) & chi tiết bài học (MemoryCache TTL `300s`).
+- `GET / POST / DELETE /api/listening/progress` — Transaction ACID cập nhật tiến độ + XP + `DailySkillPractice` (tự xóa bản ghi dở dang khi xong bài 100%).
+- `POST /api/listening/notes`, `POST /api/listening/reports`, `POST /api/listening/evaluate-speech` — Ghi chú đám mây, báo lỗi câu & chấm phát âm.
+- `POST /api/reading/[id]/submit` & `GET / POST /api/reading/progress` — Chấm điểm bài đọc Reading (40 passages / 200 câu) tại máy chủ + giải thích dẫn chứng tiếng Việt.
+- `GET /api/video-catalog/categories`, `/lessons`, `/lessons/[id]`, `/lessons/[id]/quiz`, `/recommendations`, `GET / POST /api/video-catalog/request-lesson`, `POST /api/video-catalog/ingest` — Hệ sinh thái Video 8 danh mục, khuyến nghị 8 khía cạnh, đọc hiểu ngữ cảnh video & ingest tự động.
+- `GET / POST /api/youtube/captions`, `POST /api/youtube/ai-transcribe`, `POST /api/youtube/study-set` — Bóc tách phụ đề (trả `404` / `422 RAW_TRANSCRIPT_REQUIRED` nếu thiếu CC — chống bịa đặt) và trích xuất Flashcard/Quiz từ phụ đề thật.
+- `GET /api/youtube/subtitles/proxy`, `/tracks`, `/download`, `/inject` — Same-Origin SSRF-validated TimedText Proxy & 4-tier external proxy fallback chain + xuất JSON/SRT/VTT.
+
+## 5. Gia Sư AI, Ngữ Pháp AI & Thi Thử (39 Đề)
+*Tất cả `/api/ai/*` yêu cầu phiên đăng nhập hợp lệ + rate limit; giới hạn payload `<= 1MB`.*
+- `POST /api/ai/chat`, `/api/ai/tutor`, `/api/ai/sessions` — Hội thoại SSE Token Streaming / JSON & Gia sư 1-on-1 kèm sửa lỗi ngữ pháp `betterPhrasing` và lưu phiên.
+- `POST /api/ai/pronunciation`, `POST /api/ai/writing`, `POST /api/ai/ui-critique` — Đánh giá phát âm 6 tiêu chí, chấm viết luận & phản hồi.
+- `GET / POST /api/ai/chatbot/recommendations` — Truy vấn song song 6 bảng Neon DB đưa ra đề xuất bài học cho Messenger Chatbot.
+- `GET / POST /api/ai/grammar`, `/explain`, `/progress` — 60 chuyên đề ngữ pháp AI & lưu tiến độ học.
+- `GET /api/exams`, `GET /api/exams/[id]` — Danh mục 39 đề chuẩn hóa TOEIC/IELTS (Bounded Pagination `limit <= 50`, Selective Projection, MemoryCache `60s`).
+- `POST /api/exams/attempts`, `GET /api/exams/stats` — Chấm điểm Server-Authoritative trong transaction duy nhất + `invalidateDashboardCache(userId)`.
+- `POST /api/ai/exam-generate`, `/exam-explain`, `/exam-writing-grade` — Sinh đề thi Gemini AI, giải thích đáp án và chấm bài thi viết.
+- `GET / POST /api/tts` — Tổng hợp giọng đọc Text-to-Speech đa giọng bản xứ.
+
+## 6. Mini-Games, PvP, Study Rooms, Cộng Đồng, Shop & Quản Trị
+- `POST /api/games/record` — Ghi nhận Mini-game chống gian lận (`>= 8s/ván`, `>= 12s` cooldown, trần `60 XP / 15 Coins`).
+- `POST /api/pvp/room` & `POST /api/pvp/match-submit` — Phòng đấu 1v1 mã 5 số, WebRTC/realtime sync, trần thưởng `50 XP`.
+- `GET / POST /api/study-rooms`, `/[id]/members`, `/[id]/messages`, `/[id]/signal` — Phòng học nhóm & tín hiệu WebRTC Voice Channel.
+- `GET / POST /api/posts`, `/posts/[id]/like`, `/comment`, `/comments` — Bảng tin cộng đồng Optimistic UI (`+20 XP`).
+- `GET / POST /api/friends`, `/requests`, `/search`, `/suggestions` & `GET / POST /api/groups`, `/[id]/join`, `/stats` — Kết bạn và Nhóm học tập.
+- `GET /api/shop/inventory`, `POST /api/shop/purchase`, `POST /api/shop/equip` — Bảng giá cố định `ITEM_COSTS`, trừ Coins & equip ngoại trang nguyên tử.
+- `POST /api/subscription/checkout`, `/confirm`, `/webhook`, `GET /status`, `/history` — Thanh toán VIP PRO xác thực HMAC Webhook & Idempotency key.
+- `GET /api/admin/overview`, `/api/admin/vocab` — Chỉ `role === "ADMIN"` (bắt buộc bởi `proxy.ts`).
+- `GET / POST /api/cron/daily-maintenance` — Bảo trì chuỗi Streak & reset BXH tuần (xác thực `CRON_SECRET`).
+- `GET /api/health/ping` — Kiểm tra sống dịch vụ & DB health.

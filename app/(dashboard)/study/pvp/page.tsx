@@ -67,7 +67,7 @@ export default function PvpQuizArenaPage() {
   const currentPackage = questions[currentQuestionIndex] || questions[0];
 
   return (
-    <PageEntranceWrapper className="min-h-screen bg-slate-50 dark:bg-[#070709] text-slate-900 dark:text-slate-100 pb-16">
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] text-slate-900 dark:text-slate-100 pb-24 sm:pb-10">
       {/* App Top Header with Semantic Header Pills */}
       <AppTopHeader showGamificationStats={false} hideMobileSearch={true}>
         <HeaderPillContainer>

@@ -261,6 +261,8 @@ export function useDashboardOverview() {
     [claimingChallengeId, serverChallenges, claimedList, awardXp, awardCoins, addToast]
   );
 
+  const currentUserId = user?.id;
+
   const handleCheckIn = useCallback(async () => {
     if (isCheckingIn || isCheckedInToday) {
       addToast({
@@ -279,7 +281,7 @@ export function useDashboardOverview() {
     const prevCheckedIn = isCheckedInToday;
     const prevActiveDays = [...activeDaysInWeek];
     const prevOverview = useDashboardStore.getState().overview;
-    const cacheKey = `xp_voca_dashboard_overview_${user?.id || "guest"}`;
+    const cacheKey = `xp_voca_dashboard_overview_${currentUserId || "guest"}`;
     let prevRawCache: string | null = null;
     try {
       prevRawCache =
@@ -296,25 +298,37 @@ export function useDashboardOverview() {
         }
       : null;
 
-    // 1. OPTIMISTIC UPDATE: Instant 16ms UI feedback
+    const isAuthenticatedSession = Boolean(
+      currentUserId &&
+        currentUserId !== "local_user" &&
+        !currentUserId.startsWith("guest")
+    );
+
+    // 1. OPTIMISTIC UPDATE: Instant 16ms UI feedback (defer green toast for unauthenticated sessions until server confirms)
     setIsCheckedInToday(true);
     const todayStr = getLocalDateString(new Date());
+    const wasTodayAlreadyActive = prevActiveDays.includes(todayStr);
     setActiveDaysInWeek((prev) => Array.from(new Set([...prev, todayStr])));
     awardXp(15);
     awardCoins(20);
     useUserStore.getState().addPracticeTime(5);
 
-    addToast({
-      type: "success",
-      title: "Điểm danh thành công!",
-      message:
-        "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
-      duration: 3000,
-    });
+    if (isAuthenticatedSession) {
+      addToast({
+        type: "success",
+        title: "Điểm danh thành công!",
+        message:
+          "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
+        duration: 3000,
+      });
+    }
 
     try {
       const currentOverview = useDashboardStore.getState().overview;
       if (currentOverview?.checkin) {
+        const nextStreak = wasTodayAlreadyActive
+          ? currentOverview.checkin.currentStreak || 1
+          : (currentOverview.checkin.currentStreak || 1) + 1;
         useDashboardStore.getState().setOverview({
           ...currentOverview,
           checkin: {
@@ -326,7 +340,7 @@ export function useDashboardOverview() {
                 todayStr,
               ])
             ),
-            currentStreak: (currentOverview.checkin.currentStreak || 1) + 1,
+            currentStreak: nextStreak,
           },
         });
       }
@@ -337,9 +351,9 @@ export function useDashboardOverview() {
           const curDays = cached.checkin.activeDaysInWeek || [];
           if (!curDays.includes(todayStr)) {
             cached.checkin.activeDaysInWeek = [...curDays, todayStr];
+            cached.checkin.currentStreak =
+              (cached.checkin.currentStreak || 1) + 1;
           }
-          cached.checkin.currentStreak =
-            (cached.checkin.currentStreak || 1) + 1;
           localStorage.setItem(cacheKey, JSON.stringify(cached));
         }
       }
@@ -347,7 +361,11 @@ export function useDashboardOverview() {
       // ignore
     }
 
-    const rollbackCheckIn = () => {
+    const rollbackCheckIn = (toastConfig?: {
+      type: "error" | "info" | "warning";
+      title: string;
+      message: string;
+    }) => {
       setIsCheckedInToday(prevCheckedIn);
       setActiveDaysInWeek(prevActiveDays);
       if (prevOverview) {
@@ -362,9 +380,11 @@ export function useDashboardOverview() {
         useUserStore.getState().updateUserStats(prevStats);
       }
       addToast({
-        type: "error",
-        title: "Điểm danh thất bại",
-        message: "Không thể đồng bộ điểm danh với máy chủ. Đã hoàn tác trạng thái.",
+        type: toastConfig?.type ?? "error",
+        title: toastConfig?.title ?? "Điểm danh thất bại",
+        message:
+          toastConfig?.message ??
+          "Không thể đồng bộ điểm danh với máy chủ. Đã hoàn tác trạng thái.",
         duration: 3500,
       });
     };
@@ -377,9 +397,29 @@ export function useDashboardOverview() {
       });
       const json = await res.json();
 
+      if (res.status === 401) {
+        rollbackCheckIn({
+          type: "info",
+          title: "Cần đăng nhập để điểm danh",
+          message:
+            "Vui lòng đăng nhập tài khoản để lưu chuỗi Streak và nhận +15 XP, +20 Vàng.",
+        });
+        return;
+      }
+
       if (!res.ok || !json?.success) {
         rollbackCheckIn();
         return;
+      }
+
+      if (!isAuthenticatedSession) {
+        addToast({
+          type: "success",
+          title: "Điểm danh thành công!",
+          message:
+            "+15 XP, +20 Vàng và +5 phút luyện tập đã được cộng vào tài khoản!",
+          duration: 3000,
+        });
       }
 
       if (json.data) {
@@ -399,7 +439,7 @@ export function useDashboardOverview() {
     isCheckingIn,
     isCheckedInToday,
     activeDaysInWeek,
-    user?.id,
+    currentUserId,
     awardXp,
     awardCoins,
     addToast,

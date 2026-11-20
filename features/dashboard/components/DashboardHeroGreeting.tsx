@@ -47,8 +47,8 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display leading-snug">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+              <h1 className="text-[15px] sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display leading-snug">
                 <span className="text-slate-600 dark:text-slate-300 font-bold sm:font-extrabold sm:text-slate-900 dark:sm:text-white">
                   Chào mừng trở lại,
                 </span>{" "}
@@ -58,7 +58,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                   <span>{displayName}!</span>
                 )}
               </h1>
-              <span className="px-2 py-0.5 rounded-md bg-blue-50/80 dark:bg-slate-800 text-[#0059bb] dark:text-sky-300 text-[11px] font-bold font-mono border border-blue-200/70 dark:border-slate-700/60 shadow-2xs shrink-0 self-end sm:self-center">
+              <span className="px-2 py-0.5 rounded-md bg-blue-50/80 dark:bg-slate-800 text-[#0059bb] dark:text-sky-300 text-[11px] font-bold font-mono border border-blue-200/70 dark:border-slate-700/60 shadow-2xs shrink-0 self-start sm:self-center">
                 Lv.{user?.level || 1} • {userTitle}
               </span>
             </div>
@@ -72,14 +72,14 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
             href="/myvideo"
-            className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+            className="px-3 py-2 rounded-xl bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
           >
             <Video className="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <span>Video/Audio</span>
           </Link>
           <Link
             href="/community"
-            className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+            className="px-3 py-2 rounded-xl bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
           >
             <MessageSquare className="w-4 h-4 text-slate-500 dark:text-slate-400" />
             <span>Cộng đồng</span>
@@ -87,18 +87,18 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
         </div>
       </div>
 
-      {/* 4 Unified Hero Metric Stats (Borderless open strip with vertical dividers on desktop, matching /analytics) */}
-      <div className="py-1 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3.5 sm:gap-x-5 lg:gap-0 lg:divide-x lg:divide-slate-200/80 dark:lg:divide-slate-800">
+      {/* 4 Unified Hero Metric Stats (Borderless tonal tiles on mobile/tablet, open horizontal strip on desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-0 lg:py-1 lg:divide-x lg:divide-slate-200/80 dark:lg:divide-slate-800">
         {/* Metric 1: Streak (Amber Gold) */}
-        <div className="py-0.5 lg:pr-5 flex items-center gap-2.5 sm:gap-3 group">
-          <div className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-amber-500 dark:bg-amber-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:pr-5 flex items-center gap-2 sm:gap-3 group">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500 dark:bg-amber-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <Flame className="w-4.5 h-4.5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
               <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
             ) : (
-              <div className="text-lg sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
+              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
                 {user?.currentStreak || 1}{" "}
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-sans">
                   ngày
@@ -113,15 +113,15 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
         </div>
 
         {/* Metric 2: Study Time (Sky Blue) */}
-        <div className="py-0.5 lg:px-5 flex items-center gap-2.5 sm:gap-3 group">
-          <div className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-sky-500 dark:bg-sky-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:px-5 flex items-center gap-2 sm:gap-3 group">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-500 dark:bg-sky-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <Clock className="w-4.5 h-4.5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
               <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
             ) : (
-              <div className="text-lg sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
+              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
                 {Math.floor((user?.minutesStudied || 15) / 60)}h {(user?.minutesStudied || 15) % 60}m
               </div>
             )}
@@ -133,15 +133,15 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
         </div>
 
         {/* Metric 3: Saved Words (Emerald Green) */}
-        <div className="py-0.5 lg:px-5 flex items-center gap-2.5 sm:gap-3 group">
-          <div className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 dark:bg-emerald-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:px-5 flex items-center gap-2 sm:gap-3 group">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 dark:bg-emerald-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <BookmarkCheck className="w-4.5 h-4.5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
               <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
             ) : (
-              <div className="text-lg sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
+              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
                 {savedWordsCount}{" "}
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-sans">
                   từ
@@ -156,23 +156,23 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
         </div>
 
         {/* Metric 4: Total XP & Level Bar (Royal Blue) */}
-        <div className="py-0.5 lg:pl-5 flex items-center gap-2.5 sm:gap-3 group">
-          <div className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-[#0059bb] dark:bg-blue-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:pl-5 flex items-center gap-2 sm:gap-3 group">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0059bb] dark:bg-blue-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <Target className="w-4.5 h-4.5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
               <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
             ) : (
-              <div className="text-lg sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
+              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
                 {user?.totalXp || 0}{" "}
                 <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 font-sans">
                   XP
                 </span>
               </div>
             )}
-            <div className="flex items-center gap-1.5 mt-1">
-              <div className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-none shrink-0 font-mono">
+            <div className="flex items-center gap-1 sm:gap-1.5 mt-1">
+              <div className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-none shrink-0 font-mono">
                 Lv.{user?.level || 1}
               </div>
               <div
@@ -181,7 +181,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label="Tiến độ cấp độ XP"
-                className="h-1.5 flex-1 min-w-[24px] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
+                className="h-1.5 flex-1 min-w-[20px] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
               >
                 <div
                   className="h-full rounded-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-500"

@@ -46,7 +46,7 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     title: "Thi Thử Đề Chuẩn",
     mobileTitle: "Thi Thử Chuẩn",
     badge: "37 Đề TOEIC & IELTS",
-    mobileBadge: "37 Đề TOEIC, IELTS",
+    mobileBadge: "37 Đề thi chuẩn",
     href: "/study/exam-prep",
     icon: FileText,
     gradient: "from-rose-500 to-red-600",
@@ -103,7 +103,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
 
       {/* 2. Open Borderless Tonal Quick Action Tiles on #fffefb canvas */}
       <div
-        className={`grid grid-cols-2 gap-2.5 sm:gap-3 ${
+        className={`grid grid-cols-2 gap-2 sm:gap-3 ${
           isInline ? "flex-1 auto-rows-fr" : "content-start lg:grid-cols-4"
         }`}
       >
@@ -120,11 +120,11 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
             >
               <Link
                 href={action.href}
-                className="group flex items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-xl bg-slate-100/75 hover:bg-slate-200/75 dark:bg-slate-900/75 dark:hover:bg-slate-800/85 transition-colors duration-150 relative h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                className="group flex items-center justify-between gap-2 sm:gap-2.5 p-2.5 sm:p-3.5 rounded-xl bg-slate-100/75 hover:bg-slate-200/75 dark:bg-slate-900/75 dark:hover:bg-slate-800/85 transition-colors duration-150 relative h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
               >
-                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                   <div
-                    className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${action.gradient} text-white flex items-center justify-center shrink-0 shadow-sm ${action.shadow} group-hover:scale-105 transition-transform`}
+                    className={`w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${action.gradient} text-white flex items-center justify-center shrink-0 shadow-sm ${action.shadow} group-hover:scale-105 transition-transform`}
                   >
                     <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.2]" />
                   </div>
@@ -133,7 +133,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
                       <span className="sm:hidden">{action.mobileTitle || action.title}</span>
                       <span className="hidden sm:inline">{action.title}</span>
                     </h4>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+                    <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
                       <span className="sm:hidden">{action.mobileBadge}</span>
                       <span className="hidden sm:inline">{action.badge}</span>
                     </p>

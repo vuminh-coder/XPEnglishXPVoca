@@ -92,7 +92,11 @@ export default function FloatingAiChatbot() {
         initX = screenW - BUBBLE_SIZE - PADDING;
         initY = screenH - BUBBLE_SIZE - 90;
       } else {
-        initX = Math.max(PADDING, Math.min(initX, screenW - BUBBLE_SIZE - PADDING));
+        // Keep the bubble anchored cleanly to its snapped screen edge across viewport resizes
+        initX =
+          bubblePosition.side === "left"
+            ? PADDING
+            : Math.max(PADDING, screenW - BUBBLE_SIZE - PADDING);
         initY = Math.max(PADDING + 40, Math.min(initY, screenH - BUBBLE_SIZE - PADDING - 40));
       }
 
@@ -103,7 +107,7 @@ export default function FloatingAiChatbot() {
     clampPosition();
     window.addEventListener("resize", clampPosition);
     return () => window.removeEventListener("resize", clampPosition);
-  }, [mounted, bubblePosition.x, bubblePosition.y, motionX, motionY]);
+  }, [mounted, bubblePosition.x, bubblePosition.y, bubblePosition.side, motionX, motionY]);
 
   // Snap to edge handler with live DOM bounding box detection
   const handleSnapToEdge = () => {

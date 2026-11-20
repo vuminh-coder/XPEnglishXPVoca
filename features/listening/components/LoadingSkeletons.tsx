@@ -549,7 +549,7 @@ export function ListeningStudioSkeleton() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between px-0.5 text-xs font-bold select-none">
                 <div className="flex items-center gap-1.5">
-                  <ShimmerBox className="w-3.5 h-3.5 rounded-xs" />
+                  <ShimmerBox className="w-3.5 h-3.5 rounded-md" />
                   <ShimmerBox className="h-3.5 w-40 rounded" />
                 </div>
                 <ShimmerBox className="h-3 w-44 rounded hidden sm:inline-block opacity-60" />
@@ -872,7 +872,7 @@ export function VideoStudioSkeleton() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between px-0.5 text-xs font-bold select-none">
                 <div className="flex items-center gap-1.5">
-                  <ShimmerBox className="w-3.5 h-3.5 rounded-xs" />
+                  <ShimmerBox className="w-3.5 h-3.5 rounded-md" />
                   <ShimmerBox className="h-3.5 w-40 rounded" />
                 </div>
                 <ShimmerBox className="h-3 w-44 rounded hidden sm:inline-block opacity-60" />
@@ -989,7 +989,7 @@ export function DictationWorkspaceLoadingSkeleton() {
       <div className="space-y-1.5">
         <div className="flex items-center justify-between px-0.5 text-xs font-bold select-none">
           <div className="flex items-center gap-1.5">
-            <ShimmerBox className="w-3.5 h-3.5 rounded-xs" />
+            <ShimmerBox className="w-3.5 h-3.5 rounded-md" />
             <ShimmerBox className="h-3.5 w-40 rounded" />
           </div>
           <ShimmerBox className="h-3 w-44 rounded hidden sm:inline-block opacity-60" />

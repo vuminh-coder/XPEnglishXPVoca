@@ -252,7 +252,7 @@ function SidebarNavInner({
                   alt="XP Logo"
                   width={32}
                   height={32}
-                  className="w-full h-full object-contain block select-none pointer-events-none rounded-xs"
+                  className="w-full h-full object-contain block select-none pointer-events-none rounded-lg"
                 />
               </Link>
             ) : (
@@ -804,7 +804,7 @@ export function SidebarSkeleton({
             {collapsed ? (
               /* Compact logo icon when collapsed on Desktop */
               <div className="mx-auto flex items-center justify-center w-8 h-8 my-[1.5px] py-[0.5px] select-none">
-                <ShimmerBox className="w-8 h-8 rounded-xs bg-[#0059bb]/30 dark:bg-sky-400/25" />
+                <ShimmerBox className="w-8 h-8 rounded-lg bg-[#0059bb]/30 dark:bg-sky-400/25" />
               </div>
             ) : (
               /* When expanded on Desktop: Brand Text + Collapse Toggle Button */

@@ -15,18 +15,18 @@ export const DoubleBezelCard = React.forwardRef<HTMLDivElement, DoubleBezelCardP
       <div
         ref={ref}
         className={cn(
-          "group relative p-1.5 rounded-xl bg-[#f0f4f9] dark:bg-slate-900/60 border border-[#e9eef5] dark:border-white/10 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all duration-300",
-          hoverable && "hover:border-slate-300 dark:hover:border-white/20 hover:shadow-md",
+          "group relative p-1.5 rounded-2xl bg-[#f5f7fa] dark:bg-slate-900/70 border border-slate-200/85 dark:border-slate-800 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)] transition-[border-color,box-shadow] duration-200",
+          hoverable && "hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.09)]",
           outerClassName,
           className
         )}
         {...props}
       >
-        {/* Inner Core with concentric border radius: rounded-lg */}
+        {/* Inner Core with concentric border radius: rounded-xl (calc(16px - 6px) ≈ 10-12px) */}
         <div
           className={cn(
-            "w-full h-full p-5 rounded-lg bg-white dark:bg-slate-950/80 backdrop-blur-xl border border-[#e9eef5]/60 dark:border-white/5 shadow-2xs transition-transform duration-300",
-            hoverable && "group-hover:scale-[0.995]",
+            "w-full h-full p-5 rounded-xl bg-white dark:bg-slate-950/90 border border-slate-200/60 dark:border-slate-800/80 transition-transform duration-200",
+            hoverable && "group-hover:scale-[0.996]",
             innerClassName
           )}
         >

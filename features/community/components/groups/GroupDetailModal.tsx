@@ -291,7 +291,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCriterion("xp")}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-all cursor-pointer flex items-center gap-1 ${
+                      className={`px-2.5 py-1 rounded-md text-xs font-mono transition-all cursor-pointer flex items-center gap-1 ${
                         criterion === "xp"
                           ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 font-black shadow-2xs"
                           : "text-slate-500 dark:text-slate-400 font-medium"
@@ -313,15 +313,15 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     return (
                       <div
                         key={member.id}
-                        className={`flex items-center justify-between p-2.5 sm:p-3 rounded-xl border transition-colors shadow-2xs ${
+                        className={`flex items-center justify-between p-2.5 sm:p-3 rounded-xl border transition-colors ${
                           isTop1
                             ? "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-900/50"
-                            : "bg-slate-50/80 dark:bg-slate-950/60 border-slate-200/60 dark:border-slate-800"
+                            : "bg-[#f5f7fa] dark:bg-slate-950/60 border-transparent"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
-                            className={`w-5 h-5 rounded-md flex items-center justify-center font-mono text-[11px] font-black shrink-0 ${
+                            className={`w-5 h-5 rounded-md flex items-center justify-center font-mono text-xs font-black shrink-0 ${
                               isTop1
                                 ? "bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/40"
                                 : isTop2
@@ -347,12 +347,12 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                                 {member.fullName}
                               </span>
                               {member.role === "ADMIN" && (
-                                <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
+                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                                   Trưởng nhóm
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                               Cấp {member.level} • {member.title}
                             </span>
                           </div>
@@ -373,7 +373,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-950/40">
+        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-[#f5f7fa] dark:bg-slate-950/40">
           <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
             Tối đa {group?.maxMembers || 50} thành viên
           </span>
@@ -383,10 +383,10 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             onClick={() => {
               if (groupId) onJoinToggle(groupId);
             }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
               isJoined
-                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-300/60 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300"
-                : "bg-[#0059bb] hover:bg-[#004ba0] text-white"
+                ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-300/60 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 font-bold"
+                : "bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] font-extrabold text-white"
             }`}
           >
             {isJoined ? (

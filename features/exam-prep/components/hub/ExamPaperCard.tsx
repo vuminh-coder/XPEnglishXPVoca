@@ -45,14 +45,14 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
 
   // Unified Academic Accent Palette harmonized with Website Theme
   const accentBorderHover = "hover:border-[#0059bb]/50 dark:hover:border-sky-500/40";
-  const btnBg = "bg-[#0059bb] hover:bg-[#004ba0] shadow-blue-600/15";
+  const btnBg = "bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] font-extrabold";
 
   return (
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ duration: 0.2 }}
       onClick={() => onStartExam(exam)}
-      className={`rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 ${accentBorderHover} hover:shadow-lg shadow-2xs flex flex-col overflow-hidden relative group transition-all cursor-pointer select-none`}
+      className={`rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 ${accentBorderHover} hover:shadow-lg shadow-[0_2px_10px_rgba(15,23,42,0.03)] flex flex-col overflow-hidden relative group transition-all cursor-pointer select-none`}
     >
       {/* 1. VISUAL COVER BANNER: FULL-BLEED KHỐI TRÊN CÙNG CHỨA TÊN ĐỀ SẠCH */}
       <ExamPaperCover exam={exam} />

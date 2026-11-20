@@ -89,7 +89,7 @@ export function ResultQuestionReviewTab({
 
           {/* 2. Structured Filter Buttons (Balanced Layout with Clear Lucide Icons) */}
           <div className="space-y-2">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block font-sans">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block font-sans">
               Lọc trạng thái câu hỏi:
             </span>
 
@@ -97,10 +97,10 @@ export function ResultQuestionReviewTab({
             <button
               type="button"
               onClick={() => setReviewFilter("ALL")}
-              className={`w-full px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-between border font-sans ${
+              className={`w-full px-3 py-2 rounded-lg text-xs transition-all cursor-pointer flex items-center justify-between font-sans ${
                 reviewFilter === "ALL"
-                  ? "bg-[#0059bb] text-white border-[#0059bb] shadow-2xs font-bold"
-                  : "bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700"
+                  ? "bg-[#0059bb] border-b-[3px] border-[#003d82] font-extrabold text-white"
+                  : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -111,7 +111,7 @@ export function ResultQuestionReviewTab({
                 <span>Tất cả câu hỏi</span>
               </div>
               <span
-                className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md ${
+                className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md ${
                   reviewFilter === "ALL"
                     ? "bg-white/20 text-white"
                     : "bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
@@ -127,10 +127,10 @@ export function ResultQuestionReviewTab({
               <button
                 type="button"
                 onClick={() => setReviewFilter("CORRECT")}
-                className={`px-2.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-between border font-sans ${
+                className={`px-2.5 py-2 rounded-lg text-xs transition-all cursor-pointer flex items-center justify-between font-sans ${
                   reviewFilter === "CORRECT"
-                    ? "bg-emerald-600 text-white border-emerald-600 shadow-2xs font-bold"
-                    : "bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    ? "bg-emerald-600 border-b-[3px] border-emerald-800 font-extrabold text-white"
+                    : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold"
                 }`}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -141,7 +141,7 @@ export function ResultQuestionReviewTab({
                   <span className="truncate">Đúng</span>
                 </div>
                 <span
-                  className={`text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
+                  className={`text-xs font-mono font-bold px-1.5 py-0.2 rounded-md ${
                     reviewFilter === "CORRECT"
                       ? "bg-white/20 text-white"
                       : "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
@@ -155,10 +155,10 @@ export function ResultQuestionReviewTab({
               <button
                 type="button"
                 onClick={() => setReviewFilter("INCORRECT")}
-                className={`px-2.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-between border font-sans ${
+                className={`px-2.5 py-2 rounded-lg text-xs transition-all cursor-pointer flex items-center justify-between font-sans ${
                   reviewFilter === "INCORRECT"
-                    ? "bg-rose-600 text-white border-rose-600 shadow-2xs font-bold"
-                    : "bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700"
+                    ? "bg-rose-600 border-b-[3px] border-rose-800 font-extrabold text-white"
+                    : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold"
                 }`}
               >
                 <div className="flex items-center gap-1.5 min-w-0">

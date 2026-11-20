@@ -212,7 +212,7 @@ export default function MyVocabularyPage() {
 
   return (
     <PageEntranceWrapper
-      className="space-y-4 pb-20 font-sans antialiased text-slate-800 dark:text-slate-200 select-none"
+      className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-4 pb-24 sm:pb-12 font-sans antialiased text-slate-800 dark:text-slate-200 select-none"
       suppressHydrationWarning
     >
       {/* ─── APP TOP HEADER (56px Baseline with VocabSuiteNavTabs) ─── */}
@@ -222,7 +222,7 @@ export default function MyVocabularyPage() {
         rightDesktopContent={
           <Link
             href="/study/practice"
-            className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display"
+            className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] border border-transparent border-b-2 border-b-[#003d82] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
             <span>Luyện Tập Ngay</span>
@@ -233,35 +233,35 @@ export default function MyVocabularyPage() {
       </AppTopHeader>
 
       {/* ─── MAIN CONTENT CONTAINER ─── */}
-      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-1">
-        {/* 1. SLIM TITLE & MASTERY PROGRESS ROW (~36px height) */}
+      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-2">
+        {/* 1. SLIM TITLE & MASTERY PROGRESS ROW */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1 pt-1">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border border-[#0059bb]/20 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
               <BookMarked className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div className="flex items-center gap-2">
               <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white font-display">
                 Sổ Tay Từ Vựng • My Vocab Studio
               </h1>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-[#0059bb] dark:text-sky-300 border border-blue-500/20 hidden xs:inline-flex">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/60 hidden sm:inline-flex">
                 {enrichedLearned.length} Từ Đã Lưu
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 px-3 py-1.5 rounded-xl shadow-2xs">
-            <span className="text-slate-500 dark:text-slate-400 font-medium">Đã làm chủ:</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+          <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-[#f5f7fa] dark:bg-slate-900/70 px-3 py-1.5 rounded-xl">
+            <span className="text-slate-600 dark:text-slate-400 font-medium">Đã làm chủ:</span>
+            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
               {masteredWords.length}/{enrichedLearned.length} từ
             </span>
-            <div className="w-20 sm:w-28 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/60 dark:border-slate-700/60">
+            <div className="w-20 sm:w-28 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#0059bb] to-emerald-500 rounded-full transition-all duration-500"
+                className="h-full bg-linear-to-r from-[#0059bb] to-emerald-500 rounded-full transition-all duration-500"
                 style={{ width: `${masteryPercent}%` }}
               />
             </div>
-            <span className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300">
+            <span className="text-xs font-mono font-bold tabular-nums text-slate-700 dark:text-slate-300">
               {masteryPercent}%
             </span>
           </div>
@@ -549,7 +549,7 @@ export default function MyVocabularyPage() {
                           .map((_, i) => (
                             <div
                               key={i}
-                              className={`w-2 h-1.5 rounded-xs transition-all ${
+                              className={`w-2 h-1.5 rounded-sm transition-all ${
                                 i < proficiency
                                   ? "bg-emerald-500"
                                   : "bg-slate-200 dark:bg-slate-800"

@@ -71,7 +71,7 @@ const SKILL_SUB_ACTIONS: Record<
 > = {
   dictation: {
     title: "Nâng cao phản xạ Nghe Chép Chính Tả!",
-    mobileTitle: "Nghe Chép Chính Tả",
+    mobileTitle: "Nghe Chính Tả",
     subtitle: "Luyện nghe bắt âm chuẩn xác qua các bài hội thoại thực tế.",
     mobileSubtitle: "Bắt âm qua hội thoại",
     ctaLabel: "Nghe ngay",
@@ -81,13 +81,13 @@ const SKILL_SUB_ACTIONS: Record<
       "bg-blue-50/75 dark:bg-blue-950/35",
     iconBoxClass: "bg-[#0059bb] text-white",
     buttonClass:
-      "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 border border-blue-200/90 dark:border-blue-800/80 hover:bg-[#0059bb] hover:text-white dark:hover:bg-[#0059bb] dark:hover:text-white",
+      "bg-blue-100/90 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 border border-blue-200/90 dark:border-blue-800/80 hover:bg-[#0059bb] hover:text-white dark:hover:bg-[#0059bb] dark:hover:text-white",
   },
   shadowing: {
     title: "Chuẩn hóa ngữ điệu bản xứ cùng Shadowing!",
-    mobileTitle: "Luyện Nói Shadowing",
+    mobileTitle: "Nói Shadowing",
     subtitle: "Nhại giọng theo từng nhịp câu và nhận phân tích phát âm chi tiết.",
-    mobileSubtitle: "Chuẩn ngữ điệu bản xứ",
+    mobileSubtitle: "Ngữ điệu bản xứ",
     ctaLabel: "Tập nói ngay",
     href: "/study/shadowing",
     Icon: Mic,
@@ -95,13 +95,13 @@ const SKILL_SUB_ACTIONS: Record<
       "bg-cyan-50/75 dark:bg-cyan-950/35",
     iconBoxClass: "bg-cyan-600 text-white",
     buttonClass:
-      "bg-white dark:bg-slate-900 text-cyan-700 dark:text-cyan-400 border border-cyan-200/90 dark:border-cyan-800/80 hover:bg-cyan-600 hover:text-white",
+      "bg-cyan-100/90 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 border border-cyan-200/90 dark:border-cyan-800/80 hover:bg-cyan-600 hover:text-white",
   },
   speaking: {
     title: "Thực hành Phản Xạ Nói cùng AI Coach!",
-    mobileTitle: "Phản Xạ Nói Cùng AI",
+    mobileTitle: "Phản Xạ Nói AI",
     subtitle: "Chấm điểm phát âm 6 tiêu chí thời gian thực bằng giọng nói.",
-    mobileSubtitle: "Chấm phát âm 6 tiêu chí",
+    mobileSubtitle: "Chấm âm 6 tiêu chí",
     ctaLabel: "Luyện nói AI",
     href: "/study/practice?subMode=speaking",
     Icon: SpeakingIcon,
@@ -109,13 +109,13 @@ const SKILL_SUB_ACTIONS: Record<
       "bg-purple-50/75 dark:bg-purple-950/35",
     iconBoxClass: "bg-purple-600 text-white",
     buttonClass:
-      "bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-400 border border-purple-200/90 dark:border-purple-800/80 hover:bg-purple-600 hover:text-white",
+      "bg-purple-100/90 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 border border-purple-200/90 dark:border-purple-800/80 hover:bg-purple-600 hover:text-white",
   },
   vocab: {
     title: "Mở rộng vốn từ vựng học thuật!",
-    mobileTitle: "Học Từ Vựng Cốt Lõi",
+    mobileTitle: "Học Từ Cốt Lõi",
     subtitle: "Học 10 từ mới mỗi ngày để hoàn thành mục tiêu 3,000 từ cốt lõi.",
-    mobileSubtitle: "10 từ mới mỗi ngày",
+    mobileSubtitle: "10 từ mỗi ngày",
     ctaLabel: "Học ngay",
     href: "/vocabulary",
     Icon: BookOpen,
@@ -123,11 +123,11 @@ const SKILL_SUB_ACTIONS: Record<
       "bg-emerald-50/75 dark:bg-emerald-950/35",
     iconBoxClass: "bg-emerald-600 text-white",
     buttonClass:
-      "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 border border-emerald-200/90 dark:border-emerald-800/80 hover:bg-emerald-600 hover:text-white",
+      "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600/90 dark:hover:bg-emerald-600 border-b-[3px] border-emerald-800 active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold",
   },
   writing: {
     title: "Luyện Viết & Ghép Câu Chuẩn Ngữ Pháp!",
-    mobileTitle: "Viết & Ghép Câu AI",
+    mobileTitle: "Viết & Ghép Câu",
     subtitle: "Thực hành sắp xếp cấu trúc câu theo chủ đề từ vựng thực chiến.",
     mobileSubtitle: "Ghép câu theo chủ đề",
     ctaLabel: "Ghép câu ngay",
@@ -137,7 +137,7 @@ const SKILL_SUB_ACTIONS: Record<
       "bg-amber-50/75 dark:bg-amber-950/35",
     iconBoxClass: "bg-amber-500 text-white",
     buttonClass:
-      "bg-white dark:bg-slate-900 text-amber-700 dark:text-amber-400 border border-amber-200/90 dark:border-amber-800/80 hover:bg-amber-500 hover:text-white",
+      "bg-amber-100/90 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200/90 dark:border-amber-800/80 hover:bg-amber-500 hover:text-white",
   },
 };
 
@@ -320,7 +320,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
       <div
         role="tablist"
         aria-label="Chọn kỹ năng luyện tập"
-        className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 grid grid-cols-5 gap-1 select-none"
+        className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 grid grid-cols-5 gap-0.5 sm:gap-1 select-none"
       >
         {SKILL_TAB_CONFIGS.map((tab, tabIdx) => {
           const isActive = activeSkillTab === tab.id;
@@ -348,7 +348,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   nextBtn?.focus();
                 }
               }}
-              className={`relative py-1.5 px-0.5 sm:px-2.5 rounded-lg text-[11px] sm:text-xs tracking-tight sm:tracking-normal font-bold transition-all duration-200 cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 z-10 select-none leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              className={`relative py-1.5 px-0.5 sm:px-2.5 rounded-lg text-[10px] sm:text-xs tracking-tighter sm:tracking-normal font-bold transition-all duration-200 cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 z-10 select-none leading-tight min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                 isActive
                   ? "text-[#0059bb] dark:text-white shadow-2xs font-extrabold"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
@@ -690,9 +690,9 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
       {/* Context-Aware Sub-Action Card Embedded (Rule 18 Secondary/Tonal CTA) */}
       <div
-        className={`p-3 rounded-xl flex items-center justify-between gap-2.5 sm:gap-3 transition-colors duration-200 ${subAction.containerClass}`}
+        className={`p-2.5 sm:p-3 rounded-xl flex items-center justify-between gap-2 sm:gap-3 transition-colors duration-200 ${subAction.containerClass}`}
       >
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-2xs shrink-0 transition-colors ${subAction.iconBoxClass}`}
           >
@@ -703,7 +703,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
               <span className="sm:hidden">{subAction.mobileTitle}</span>
               <span className="hidden sm:inline">{subAction.title}</span>
             </h4>
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-400 leading-tight truncate mt-0.5">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 leading-tight truncate mt-0.5">
               <span className="sm:hidden">{subAction.mobileSubtitle}</span>
               <span className="hidden sm:inline">{subAction.subtitle}</span>
             </p>
@@ -712,7 +712,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
         <Link
           href={subAction.href}
-          className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer transition-all shadow-2xs active:scale-95 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${subAction.buttonClass}`}
+          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-all shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${subAction.buttonClass}`}
         >
           <span>{subAction.ctaLabel}</span>
           <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />

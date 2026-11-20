@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-[#070709] p-4">
+        <div className="min-h-screen flex items-center justify-center bg-[#fffefb] dark:bg-[#05070b] p-4">
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 space-y-4">
             <div className="h-7 w-2/3 mx-auto rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
             <div className="h-4 w-5/6 mx-auto rounded-lg bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
@@ -272,7 +272,7 @@ function ForgotPasswordContent() {
 
   return (
     <div
-      className="mobile-locked-container min-h-screen text-slate-800 dark:text-slate-200 flex flex-col justify-between bg-slate-50 dark:bg-[#070709] relative w-full font-sans antialiased select-text"
+      className="mobile-locked-container min-h-screen text-slate-800 dark:text-slate-200 flex flex-col justify-between bg-[#fffefb] dark:bg-[#05070b] relative w-full font-sans antialiased select-text"
       onClick={handleContainerClick}
       suppressHydrationWarning
     >
@@ -520,7 +520,7 @@ function ForgotPasswordContent() {
 
           {/* Right Column: High-End Interactive Forgot Card (Agency Tier) */}
           <div className="lg:col-span-5 w-full flex justify-center items-center">
-            <div className="w-full max-w-[440px] bg-white dark:bg-[#0c0c10] border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 relative backdrop-blur-md">
+            <div className="w-full max-w-[440px] bg-white dark:bg-[#0c0c10] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 relative backdrop-blur-md">
               {/* Error Banner with Dismiss Button */}
               {errorMsg && (
                 <div
@@ -587,7 +587,7 @@ function ForgotPasswordContent() {
                           autoCapitalize="none"
                           autoCorrect="off"
                           spellCheck={false}
-                          className="w-full h-11 pl-10 pr-9 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
+                          className="w-full h-11 pl-10 pr-9 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#f7f9fc] dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
                           required
                         />
                         {email && (
@@ -606,7 +606,7 @@ function ForgotPasswordContent() {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-11 sm:h-12 mt-2 bg-[#0059bb] hover:bg-[#004ba0] active:scale-[0.98] text-white font-bold rounded-xl text-xs sm:text-sm shadow-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+                      className="w-full h-11 sm:h-12 mt-2 bg-[#0059bb] hover:bg-[#004ba0] border border-transparent border-b-[3px] border-b-[#003d82] active:translate-y-[1px] active:border-b text-white font-bold rounded-xl text-xs sm:text-sm shadow-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
                     >
                       {isLoading ? (
                         <div className="flex items-center gap-2">
@@ -753,7 +753,7 @@ function ForgotPasswordContent() {
                           autoCapitalize="none"
                           autoCorrect="off"
                           spellCheck={false}
-                          className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-mono focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
+                          className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#f7f9fc] dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-mono focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
                           required
                         />
                       </div>
@@ -785,7 +785,7 @@ function ForgotPasswordContent() {
                           onKeyUp={handleKeyEvent}
                           placeholder="Tối thiểu 6 ký tự"
                           autoComplete="new-password"
-                          className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
+                          className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#f7f9fc] dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
                           required
                         />
                         <button
@@ -859,7 +859,7 @@ function ForgotPasswordContent() {
                           onKeyUp={handleKeyEvent}
                           placeholder="Nhập lại mật khẩu mới"
                           autoComplete="new-password"
-                          className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-slate-50/60 dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:outline-none transition-all ${
+                          className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-[#f7f9fc] dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:outline-none transition-all ${
                             isPasswordMismatch
                               ? "border-rose-300 dark:border-rose-800 focus:border-rose-500 focus:ring-rose-500/20"
                               : isPasswordMatch
@@ -883,7 +883,7 @@ function ForgotPasswordContent() {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="w-full h-11 sm:h-12 mt-2 bg-[#0059bb] hover:bg-[#004ba0] active:scale-[0.98] text-white font-bold rounded-xl text-xs sm:text-sm shadow-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+                      className="w-full h-11 sm:h-12 mt-2 bg-[#0059bb] hover:bg-[#004ba0] border border-transparent border-b-[3px] border-b-[#003d82] active:translate-y-[1px] active:border-b text-white font-bold rounded-xl text-xs sm:text-sm shadow-xs flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
                     >
                       {isLoading ? (
                         <div className="flex items-center gap-2">

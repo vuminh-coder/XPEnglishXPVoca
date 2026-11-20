@@ -1,30 +1,88 @@
-# Danh Mục Các Trang & Routes Frontend (`/app`)
+# Tài Liệu Tra Cứu: Danh Mục Routes Frontend (`/app`)
 
-| Nhóm | Route | File Nguồn | Mô tả chức năng |
-| :--- | :--- | :--- | :--- |
-| **Landing & Auth** | `/` | `app/page.tsx` | Trang chủ giới thiệu nền tảng XP English & XP Voca. |
-| | `/login`, `/register` | `app/(auth)/login/page.tsx`, `app/(auth)/register/page.tsx` | Đăng nhập, đăng ký tài khoản & OAuth Google/Facebook. |
-| | `/forgot-password` | `app/(auth)/forgot-password/page.tsx` | Khôi phục mật khẩu qua email. |
-| **Tổng Quan** | `/dashboard` | `app/(dashboard)/dashboard/page.tsx` | Bảng điều khiển học tập Bento 2 cột (`7/12` & `5/12`), Biểu đồ 5 kỹ năng, Streak, Nhiệm vụ 5 đoạn màu & AI Tutor. |
-| | `/analytics` | `app/(dashboard)/analytics/page.tsx` | Thống kê thời lượng kỹ năng, Ma trận hoạt động 6 tháng & Bảng xếp hạng XP. |
-| | `/roadmap` | `app/(dashboard)/roadmap/page.tsx` | Lộ trình học tập 24 Unit S-Curve (144 chặng) đồng bộ tiến độ 2 chiều. |
-| **Từ Vựng & Ôn Tập** | `/vocabulary` | `app/(dashboard)/vocabulary/page.tsx` | Kho 3.000+ từ vựng cốt lõi theo chủ đề CEFR A1–C2. |
-| | `/myvocab` | `app/(dashboard)/myvocab/page.tsx` | Sổ tay từ vựng cá nhân đã lưu. |
-| | `/review` | `app/(dashboard)/review/page.tsx` | Phòng ôn tập lặp lại ngắt quãng (Spaced Repetition SM-2). |
-| **Phòng Luyện Kỹ Năng** | `/study/practice` | `app/(dashboard)/study/practice/page.tsx` | Studio luyện từ vựng & phản xạ nói 100dvh. |
-| | `/study/dictation` | `app/(dashboard)/study/dictation/page.tsx` | Luyện nghe chép chính tả Audio & Video YouTube (`/audio`, `/video`). |
-| | `/study/shadowing` | `app/(dashboard)/study/shadowing/page.tsx` | Luyện nói nhại giọng bản xứ AI chấm điểm 6 tiêu chí (`/audio`, `/video`). |
-| | `/study/reading` | `app/(dashboard)/study/reading/page.tsx` | Phòng luyện đọc hiểu song ngữ theo cấp độ (`/study/reading/[id]`). |
-| | `/study/grammar` | `app/(dashboard)/study/grammar/page.tsx` | Chuyên đề ngữ pháp tương tác (`/study/grammar/[id]`). |
-| | `/study/exam-prep` | `app/(dashboard)/study/exam-prep/page.tsx` | Phòng thi thử 37 đề chuẩn TOEIC & IELTS (`/study/exam-prep/result`). |
-| **Trò Chơi & Đấu Trường** | `/study/pvp` | `app/(dashboard)/study/pvp/page.tsx` | Đấu trường từ vựng 1v1 thời gian thực. |
-| | `/study/word-link` | `app/(dashboard)/study/word-link/page.tsx` | Trò chơi nối từ vựng theo chặng lộ trình. |
-| | `/study/sentence-builder` | `app/(dashboard)/study/sentence-builder/page.tsx` | Trò chơi ghép câu chuẩn ngữ pháp theo chủ đề. |
-| | `/study/match` | `app/(dashboard)/study/match/page.tsx` | Trò chơi lật thẻ ghép cặp từ – nghĩa tốc độ. |
-| **Gia Sư AI** | `/ai`, `/ai/tutor` | `app/(dashboard)/ai/tutor/page.tsx` | Gia sư tiếng Anh AI 1-on-1 giao tiếp giọng nói & sửa lỗi ngữ pháp tức thì. |
-| | `/ai/conversation` | `app/(dashboard)/ai/conversation/page.tsx` | Nhập vai hội thoại AI theo tình huống thực tế (Nhà hàng, Du lịch, Phỏng vấn). |
-| **Cộng Đồng & Cá Nhân** | `/community` | `app/(dashboard)/community/page.tsx` | Diễn đàn cộng đồng, Bạn bè (`/friends`), Nhóm học (`/groups`), BXH (`/leaderboard`). |
-| | `/myvideo` | `app/(dashboard)/myvideo/page.tsx` | Thư viện video YouTube cá nhân hóa kèm bóc tách phụ đề song ngữ. |
-| | `/shop`, `/premium` | `app/(dashboard)/shop/page.tsx`, `app/(dashboard)/premium/page.tsx` | Cửa hàng vật phẩm XP/Streak & Gói nâng cấp PRO VIP. |
-| | `/profile`, `/settings` | `app/(dashboard)/profile/page.tsx`, `app/(dashboard)/settings/page.tsx` | Hồ sơ học viên, Thành tích (`/achievements`) & Cài đặt tài khoản. |
-| | `/admin` | `app/(dashboard)/admin/page.tsx` | Bảng quản trị hệ thống (bảo vệ bởi RBAC `role === "ADMIN"`). |
+> **`[khi cần tra]`** — Đối chiếu trực tiếp từ cây thư mục `app/` thực tế, `next.config.ts` và thông số thiết kế trong `README.md`. Mọi route trong `(dashboard)` & `(auth)` đều trang bị `loading.tsx` (trừ vài route tĩnh đơn giản như `/onboarding`, `/study/match`, `/privacy`, `/terms`).
+
+---
+
+## 1. Public & Auth Routes
+| Route | Mục Đích | Ghi Chú Kỹ Thuật & Skeleton |
+|:---|:---|:---|
+| `/` | Trang chủ Landing Page | Hero Flashcard Wanderlust, 5 Thẻ Bento SRS/PvP/AI, 1:1 `app/loading.tsx`. |
+| `/privacy`, `/terms` | Chính sách bảo mật & Điều khoản | Trang tĩnh nội dung pháp lý. |
+| `/login` | Đăng nhập (Email, Google, Facebook OAuth 2.0) | CSRF 32-byte cookie `state`, Strength/Caps Lock UX, `app/(auth)/login/loading.tsx`. |
+| `/register` | Đăng ký tài khoản mới | Thước đo độ mạnh mật khẩu 4 mức, khớp mật khẩu tức thì, `loading.tsx`. |
+| `/forgot-password` | Khôi phục & đặt lại mật khẩu 3 bước | Email -> Cooldown 60s -> `?token=...` reset, `loading.tsx`. |
+
+---
+
+## 2. Dashboard, Tiến Độ & Cá Nhân Hóa
+| Route | Mục Đích | Ghi Chú Kỹ Thuật |
+|:---|:---|:---|
+| `/dashboard` | Trung tâm chỉ huy học tập | Grid 12 cột Bento (Hero, MissionDeck, Check-in Emerald CTA StreakStudio, SkillChart 5 kỹ năng, DailyQuests, Wide Leaderboard), SWR Frame-0 + Rollback, ẩn `AppTopHeader` Desktop (`lg:hidden`), 1:1 `loading.tsx`. |
+| `/analytics` | Thống kê chuyên sâu & BXH XP | Tab "Hoạt động" (168 ô Heatmap 6 tháng + 2 biểu đồ Interval Bucketing 30 ngày) & Tab "Bảng xếp hạng XP" (Podium Top 3 khớp đáy `0px Delta`), ẩn `AppTopHeader` Desktop (`lg:hidden`). |
+| `/roadmap` | Lộ trình Duolingo S-Curve 24 Unit / 144 chặng | Sticky Banner theo `?unit=N` (`unitScrollSpy.ts`), Guide modal Portal `z-[500]`, Goal-Setting Form, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
+| `/onboarding` | Khảo sát & thiết lập mục tiêu ban đầu | Trích chọn trình độ CEFR & mục tiêu TOEIC/IELTS. |
+
+---
+
+## 3. Phân Hệ Luyện Tập (`/study/*`)
+| Route | Mục Đích | Ghi Chú Kỹ Thuật |
+|:---|:---|:---|
+| `/study` | Trung tâm tổng hợp phân hệ Luyện tập | Hub điều hướng nhanh các phòng học + `loading.tsx`. |
+| `/study/dictation` | Trang gốc Chép chính tả (2 nhánh Audio/Video) | Phân giải `?id=` đồng bộ qua `lessonIdHelper.ts`, ẩn `BottomNav` khi vào Studio. |
+| `/study/dictation/audio` | Kho & Phòng Audio Dictation (122 bài / 1.285+ câu) | Carousel 4 bài/hàng, Single-Row Track `scrollTo({ left })`, `0px window.scrollY`, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
+| `/study/dictation/video` | Kho & Phòng Video Dictation (48 trích đoạn phim & 19+ bài) | Tích hợp "+ Đề xuất video", "Thêm Video YouTube" (Auto CC / SRT / Transcript), `VideoCinemaFrame` 16:9 Theater Mode. |
+| `/study/dictation/video/comprehension/[id]` | Phòng đọc hiểu ngữ cảnh video song ngữ | Tách riêng phòng câu hỏi theo ngữ cảnh từng video + `loading.tsx`. |
+| `/study/shadowing` | Phòng Luyện Nói Nhại Âm Shadowing | WebRTC VAD mic, ma trận AI 6 tiêu chí, ẩn `Accent` switcher cho Studio Nói. |
+| `/study/shadowing/audio` | Kho & Phòng Audio Shadowing | Đồng bộ câu mẫu & từ vựng `wordTimings` theo thời gian thực. |
+| `/study/shadowing/video` | Kho & Phòng Video Shadowing | Đồng bộ karaoke theo phụ đề YouTube & Video catalog. |
+| `/study/reading` | Kho 40 bài đọc học thuật Master Edition | Carousel 4 bài/hàng A1–A2 & B1–C2, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
+| `/study/reading/[id]` | Dual-Pane Reading Studio (60/40) | Trình đọc song ngữ, 1-Click Lexicon + 5 câu trắc nghiệm/bài, tự thu gọn Sidebar. |
+| `/study/practice` | Vocabulary Practice Studio `100dvh` | 25 câu ngẫu nhiên API, 4 chế độ (Quiz, 3D Flashcard, Writing, Speaking), Rule 18 CTA. |
+| `/study/exam-prep` | Đấu trường Thi thử 39 đề ETS/IELTS & AI Generator | 3 chế độ Hub / Live Test / Review Studio, điểm nhấn Rose `#f43f5e`, ẩn Global Chatbot. |
+| `/study/exam-prep/result` | Báo cáo & Giải thích chi tiết sau bài thi | Radial Gauge, phân tích theo Part, Diagnostic Studio. |
+| `/study/grammar`, `/study/grammar/[id]` | Hệ thống 60 chuyên đề Ngữ pháp AI & Bài tập | Bộ lọc trình độ, bài giảng tương tác & lưu tiến độ PostgreSQL. |
+| `/study/games` | Mini-Games Từ Vựng (3x3 Grid: Word Scramble, Memory Match, Wordle...) | Z-index phân tầng chuẩn, chống che deck selector, 0ms `gameCatalogStore` SWR. |
+| `/study/match`, `/study/word-link`, `/study/sentence-builder` | Các chế độ luyện ghép từ, nối từ & ghép câu | Liên kết tab phụ từ `Luyện từ vựng` / `Mini-Games`. |
+| `/study/pvp` | Đấu trường 1v1 PvP Live | Phòng mã 5 chữ số, mạng sinh mệnh Cherry Rose, giới hạn trần server 50 XP. |
+| `/study/rooms` | Phòng học & Voice Chat nhóm WebRTC | Kết nối peer-to-peer Voice Channel + `roomQuizBank` + chat phòng. |
+
+---
+
+## 4. Thư Viện Từ Vựng, Video Cá Nhân & AI Studios
+| Route | Mục Đích | Ghi Chú Kỹ Thuật |
+|:---|:---|:---|
+| `/vocabulary` | Kho từ vựng kép A1–A2 (60 chủ đề) & B1–C2 (155 chủ đề) | Segmented Level Switcher 0ms, Live Search, 4 Bento Stats. |
+| `/vocabulary/[id]` | Phòng học chủ đề từ vựng 4 chế độ | Flashcard 3D, List View, Quiz Arena, AI Coach Tutor. |
+| `/myvocab` | Sổ tay từ vựng cá nhân | Đồng bộ bookmark CSDL & hàng đợi SM-2. |
+| `/review` | Phòng ôn tập Spaced Repetition SM-2 | Quản lý lịch ôn theo ngày (`Asia/Ho_Chi_Minh`) & `ensureVocabularyExists`. |
+| `/myvideo` | YouTube Video Learner & AI Flashcard Studio | Audio Anticipation `+0.4s`, Zero-Time Deadlock, Smart Combobox chủ đề, SR/VTT/Auto CC + Flashcard/Quiz extractor. |
+| `/ai` | Trung tâm AI Tổng hợp | Hub truy cập nhanh các công cụ AI học tập. |
+| `/ai/tutor` | Gia sư Tiếng Anh AI 1-on-1 (Voice & Grammar) | Sửa lỗi ngữ pháp tức thì, 1-Click `deepDictionary` lemma lookup, `0px` bottomDelta View 1 & View 2. |
+| `/ai/conversation` | Luyện giao tiếp AI theo tình huống (6 Personas CEFR) | Chat Stream tự nhiên `w-fit max-w-[85%]`, CEFR Score Card & Share Modal. |
+
+---
+
+## 5. Cộng Đồng, Hồ Sơ, Thương Mại & Quản Trị
+| Route | Mục Đích | Ghi Chú Kỹ Thuật |
+|:---|:---|:---|
+| `/community` | Unified Multi-Tab Social Hub (Feed, Ranks, Friends, Groups) | Zero Reload `?tab=`, polling BXH 10s + `processLeaderboardWithUser`. |
+| `/community/leaderboard`, `/friends`, `/groups` | Route trực tiếp delegate sang `CommunityHub` | Mở đúng `initialTab` tương ứng với `0ms` chuyển qua lại. |
+| `/profile` | Hồ sơ cá nhân, thống kê 5 kỹ năng, danh hiệu & kho vật phẩm | Avatar Concentric Aura, Edit Drawer live preview, Lucide Vector Icons. |
+| `/profile/achievements` | Bộ sưu tập huy chương thành tích | Bộ lọc `Tất cả` / `Đã đạt` / `Chưa mở`. |
+| `/settings` | Cài đặt tài khoản, TTS, bảo mật & liên kết `/onboarding` | Quản lý cấu hình cá nhân. |
+| `/shop` | Cửa hàng vật phẩm XP Shop (Streak Freeze, Double XP, Avatar Frames...) | Mua & trang bị vật phẩm atomic transaction via Coins. |
+| `/premium`, `/premium/checkout` | Trang nâng cấp PRO VIP Pass & Cổng thanh toán | Mô phỏng tăng điểm TOEIC/IELTS, FAQ Accordion, bảo hiểm 7 ngày. |
+| `/admin` | Trung tâm Quản trị hệ thống | Bảo vệ bắt buộc `role === "ADMIN"` tại `proxy.ts`. |
+
+---
+
+## 6. Bảng Chuyển Hướng Vĩnh Viễn (`308 Redirects` trong `next.config.ts`)
+Để bảo toàn bookmark cũ và khử route trùng lặp (`BUG-14`):
+- `/leaderboard` $\rightarrow$ `/community/leaderboard`
+- `/dictation` $\rightarrow$ `/study/dictation`
+- `/shadowing` $\rightarrow$ `/study/shadowing`
+- `/study/listening` $\rightarrow$ `/study/dictation`
+- `/study/listening/:path*` $\rightarrow$ `/study/dictation/:path*`
+- `/study/plan` $\rightarrow$ `/analytics`
+- `/study/dictation/video/:id([^/]+)/comprehension` $\rightarrow$ `/study/dictation/video/comprehension/:id`

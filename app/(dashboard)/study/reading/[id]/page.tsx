@@ -50,7 +50,7 @@ function ReadingPracticePageContent({ targetId }: { targetId?: string }) {
 
   if (!passage) {
     return (
-      <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center font-sans">
+      <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center font-sans">
         <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4">
           <BookOpen className="w-8 h-8" />
         </div>
@@ -62,7 +62,7 @@ function ReadingPracticePageContent({ targetId }: { targetId?: string }) {
         </p>
         <button
           onClick={() => router.push(backTargetUrl)}
-          className="px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-[#0059bb]/20 flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+          className="px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-sm flex items-center gap-2 cursor-pointer transition-all"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{roadmapCtx.isFromRoadmap ? "Quay về Lộ trình" : "Quay lại danh mục bài đọc"}</span>

@@ -426,4 +426,119 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     const loadingQaTiles = loadingContainer.querySelectorAll(".bg-slate-100\\/75.rounded-xl");
     expect(loadingQaTiles.length).toBe(8); // 4 desktop inline + 4 mobile/tablet full
   });
+
+  it("Mobile Responsive Borderless Compatibility: AI Tutor suggestion pills wrap cleanly, HeroGreeting metric tiles have mobile tonal containers without outer borders, and QuickActions mobile subtitles fit cleanly", () => {
+    const { container } = render(
+      <div>
+        <DashboardHeroGreeting
+          user={{ fullName: "Học viên XP Voca", level: 2, totalXp: 165, currentStreak: 1, minutesStudied: 18 }}
+          userTitle="Beginner"
+          savedWordsCount={10}
+          xpPercent={43}
+          isLoadingCheckin={false}
+        />
+        <DashboardAiTutorWidget />
+        <DashboardQuickActionsGrid />
+      </div>
+    );
+
+    // AI Tutor chips wrap cleanly on mobile without overflow-x-auto / whitespace-nowrap clipping
+    const chipsRow = container.querySelector('[data-testid="ai-suggestion-chips"]') as HTMLElement;
+    expect(chipsRow).not.toBeNull();
+    expect(chipsRow.className).toContain("flex-wrap");
+    expect(chipsRow.className).not.toContain("overflow-x-auto");
+    const chipButtons = chipsRow.querySelectorAll("button");
+    expect(chipButtons.length).toBe(3);
+    for (const btn of Array.from(chipButtons)) {
+      expect(btn.className).not.toContain("whitespace-nowrap");
+    }
+
+    // HeroGreeting metric tiles use borderless mobile tonal background reverting to transparent on desktop lg:
+    const hero = container.querySelector("#dashboard-hero-greeting") as HTMLElement;
+    const metricTiles = hero.querySelectorAll(".grid.grid-cols-2 > div");
+    expect(metricTiles.length).toBe(4);
+    for (const tile of Array.from(metricTiles)) {
+      expect(tile.className).toContain("bg-slate-100/70");
+      expect(tile.className).toContain("lg:bg-transparent");
+      expect(tile.className).not.toMatch(/\bborder\b/);
+    }
+
+    // QuickActions exam tile uses concise mobile badge so it doesn't ellipsis-truncate on 360px/390px viewports
+    expect(screen.getByText("37 Đề thi chuẩn")).toBeDefined();
+  });
+
+  it("Check-in Button Color Semantics & Skeleton Parity: Amber Tonal CTA -> Emerald Completed Pill, Skeleton when loading, and 401 clean rollback", async () => {
+    // 1. Loading state shows shimmer instead of dimmed button text
+    const { rerender } = render(
+      <DashboardStreakStudio
+        user={{ currentStreak: 2 }}
+        weekDays={[]}
+        isLoadingCheckin={true}
+        isCheckedInToday={false}
+        isCheckingIn={false}
+        handleCheckIn={vi.fn()}
+      />
+    );
+    expect(screen.getByLabelText("Đang tải trạng thái điểm danh")).toBeDefined();
+    expect(screen.queryByRole("button", { name: /Điểm danh ngay/i })).toBeNull();
+
+    // 2. Actionable state renders Solid Emerald Green CTA with White text & full XP+Coins reward
+    rerender(
+      <DashboardStreakStudio
+        user={{ currentStreak: 2 }}
+        weekDays={[]}
+        isLoadingCheckin={false}
+        isCheckedInToday={false}
+        isCheckingIn={false}
+        handleCheckIn={vi.fn()}
+      />
+    );
+    const checkinBtn = screen.getByRole("button", { name: /Điểm danh ngay/i });
+    expect(checkinBtn.className).toContain("from-emerald-600");
+    expect(checkinBtn.className).toContain("text-white");
+    expect(checkinBtn.textContent).toContain("+15 XP");
+    expect(checkinBtn.textContent).toContain("+20 Vàng");
+
+    // 3. Completed state switches distinctly to Emerald completion badge
+    rerender(
+      <DashboardStreakStudio
+        user={{ currentStreak: 3 }}
+        weekDays={[]}
+        isLoadingCheckin={false}
+        isCheckedInToday={true}
+        isCheckingIn={false}
+        handleCheckIn={vi.fn()}
+      />
+    );
+    expect(screen.queryByRole("button", { name: /Điểm danh ngay/i })).toBeNull();
+    const completedBadge = screen.getByText("Đã điểm danh hôm nay").parentElement as HTMLElement;
+    expect(completedBadge.className).toContain("bg-emerald-500/10");
+    expect(completedBadge.className).toContain("text-emerald-700");
+
+    // 4. Unauthenticated 401 check-in rolls back cleanly without false optimistic checked-in state
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async (url: string) => {
+        if (url === "/api/dashboard/overview") {
+          return {
+            ok: true,
+            json: async () => ({
+              success: true,
+              data: { checkin: { isCheckedInToday: false, activeDaysInWeek: [] }, challenges: [] },
+            }),
+          };
+        }
+        return {
+          ok: false,
+          status: 401,
+          json: async () => ({ error: "Unauthorized" }),
+        };
+      })
+    );
+    const { result } = renderHook(() => useDashboardOverview());
+    await act(async () => {
+      await result.current.handleCheckIn();
+    });
+    expect(result.current.isCheckedInToday).toBe(false);
+  });
 });

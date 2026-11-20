@@ -88,7 +88,7 @@ export default function MyVocabLoading() {
               <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((d) => (
-                    <div key={d} className="w-2 h-1.5 rounded-xs bg-slate-200 dark:bg-slate-800" />
+                    <div key={d} className="w-2 h-1.5 rounded-sm bg-slate-200 dark:bg-slate-800" />
                   ))}
                   <div className="h-3 w-6 bg-slate-100 dark:bg-slate-800/60 rounded-md ml-1" />
                 </div>

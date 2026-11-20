@@ -38,7 +38,7 @@ function CheckoutContent() {
 
   return (
     <div
-      className="min-h-screen bg-slate-50/60 dark:bg-slate-950 space-y-6 pb-28 font-sans antialiased text-slate-800 dark:text-slate-200"
+      className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-6 pb-28 font-sans antialiased text-slate-800 dark:text-slate-200"
       suppressHydrationWarning
     >
       {/* ─── 1. TOP HEADER (56px Baseline with Standard Gamification Stats) ─── */}
@@ -47,7 +47,7 @@ function CheckoutContent() {
         leftContent={
           <Link
             href="/premium"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-2xs"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all active:translate-y-[1px] shadow-2xs"
           >
             <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Quay lại gói cước</span>

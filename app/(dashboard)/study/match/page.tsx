@@ -7,7 +7,7 @@ export default function MatchPairsPage() {
   return (
     <Suspense
       fallback={
-        <div className="w-full min-h-screen bg-slate-50 dark:bg-slate-950 p-6 flex flex-col items-center justify-center gap-4">
+        <div className="w-full min-h-screen bg-[#fffefb] dark:bg-[#05070b] p-6 flex flex-col items-center justify-center gap-4">
           <div className="w-full max-w-2xl space-y-4">
             <div className="h-10 w-48 mx-auto rounded-xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
             <div className="grid grid-cols-2 gap-4">

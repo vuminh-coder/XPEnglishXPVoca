@@ -3,13 +3,13 @@
 
 ## Modular Documentation & `.antigravity` Structure Rule
 All detailed specifications, route catalogs, design tokens, policies, rules, and agent skills are organized modularly inside `.antigravity/`:
-- `.antigravity/agents/` — Role definitions for specialized agents.
-- `.antigravity/commands/` — Reusable workflow playbooks.
-- `.antigravity/hooks/` — Lifecycle hook configurations.
-- `.antigravity/policies/` — Security, DB caching, and anti-hallucination policies.
-- `.antigravity/references/` — Modular technical documentation (`routes-directory.md`, `api-endpoints.md`, `design-tokens.md`, `feature-modules.md`, `changelog-archive.md`).
-- `.antigravity/rules/` — UI/UX 20 rules, Next.js 16 conventions, and documentation sync rules.
-- `.antigravity/skills/` — On-demand skills registered via `.agents/skills.json`.
+- `.antigravity/rules/` — `[luôn đọc]` Token-lean core rules divided into `agent/`, `code/`, and `docs/`.
+- `.antigravity/agents/` — `[khi nhận vai]` Role definitions for specialized agents.
+- `.antigravity/commands/` — `[khi bạn gõ lệnh]` Reusable command playbooks (`/build`, `/audit-page`, `/sync-docs`, `/verify-release`).
+- `.antigravity/hooks/` — `[tự động]` Lifecycle hook configurations.
+- `.antigravity/policies/` — `[khi sắp ghi file]` File safety, DB caching, RBAC/anti-cheat, and YouTube anti-hallucination policies.
+- `.antigravity/references/` — `[khi cần tra]` Modular technical documentation (`architecture-and-roadmap.md`, `ui-ux-guidelines.md`, `design-tokens.md`, `routes-directory.md`, `api-endpoints.md`, `feature-modules.md`, `changelog-archive.md`).
+- `.antigravity/skills/` — `[khi đúng việc]` On-demand skills registered via `.agents/skills.json`.
 
-Whenever adding, modifying, or removing any pages, routes, features, or UI design tokens in this repository, update the corresponding modular file in `.antigravity/references/` (and keep the root `README.md` concise under 250 lines).
+Whenever adding, modifying, or removing any pages, routes, features, or UI design tokens in this repository, keep `.antigravity/rules/` concise (high-signal mandates only), update the corresponding detailed file in `.antigravity/references/` or `.antigravity/policies/`, and keep the root `README.md` concise under 250 lines.
 <!-- END:project-rules -->

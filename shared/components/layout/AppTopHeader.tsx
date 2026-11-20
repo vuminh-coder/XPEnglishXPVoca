@@ -36,7 +36,7 @@ export interface HeaderPillContainerProps {
 export function HeaderPillContainer({ children, className = "" }: HeaderPillContainerProps) {
   return (
     <div
-      className={`p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 hidden sm:inline-flex items-center gap-0.5 shrink-0 max-w-full overflow-x-auto scrollbar-none ${className}`}
+      className={`p-0.5 sm:p-1 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 hidden sm:inline-flex items-center gap-0.5 shrink-0 max-w-full overflow-x-auto scrollbar-none ${className}`}
     >
       {children}
     </div>
@@ -253,7 +253,7 @@ export function AppTopHeader({
 
   return (
     <div
-      className={`w-full h-[50px] sm:h-14 bg-gradient-to-b from-white via-slate-50/90 to-slate-100/80 dark:from-slate-800/90 dark:via-slate-900/95 dark:to-slate-950/95 backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-slate-200/80 dark:border-slate-800 shadow-[0_1px_3px_rgba(0,0,0,0.02)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] sticky top-0 z-30 ${className}`}
+      className={`w-full h-[50px] sm:h-14 bg-[#fffefb]/95 dark:bg-slate-950/95 backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-slate-200/80 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] sticky top-0 z-30 ${className}`}
     >
       {/* ─── LEFT SECTION: Hamburger Toggle / Back + Custom Page Mode Switcher ─── */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
@@ -261,7 +261,7 @@ export function AppTopHeader({
           <button
             type="button"
             onClick={onBack}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-slate-100/90 hover:bg-transparent sm:hover:bg-slate-200/90 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/60 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-[#f5f7fa] hover:bg-transparent sm:hover:bg-slate-200/80 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/70 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
             aria-label="Quay lại"
             title="Quay lại"
           >
@@ -271,7 +271,7 @@ export function AppTopHeader({
           <button
             type="button"
             onClick={toggleSidebar}
-            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-slate-100/90 hover:bg-transparent sm:hover:bg-slate-200/90 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/60 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
+            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-[#f5f7fa] hover:bg-transparent sm:hover:bg-slate-200/80 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/70 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
             aria-label="Mở danh mục thanh bên"
             title="Mở thanh bên"
           >
@@ -311,7 +311,7 @@ export function AppTopHeader({
               value={searchProps.value}
               onChange={(e) => searchProps.onChange(e.target.value)}
               placeholder={searchProps.placeholder || "Tìm kiếm bài học..."}
-              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-xl bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
+              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-xl bg-[#f7f9fc] dark:bg-slate-800/90 border-[1.5px] border-slate-200/90 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
             />
             {searchProps.value && (
               <button
@@ -594,7 +594,7 @@ export function AppTopHeader({
 
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`text-[11px] font-semibold transition-colors ${
+                      className={`text-xs font-semibold transition-colors ${
                         isAiActive
                           ? "text-[#0059bb] dark:text-sky-400 font-bold"
                           : "text-slate-400 dark:text-slate-500"

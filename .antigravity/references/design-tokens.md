@@ -1,33 +1,74 @@
-# Design Tokens & Agency Bento System (`.antigravity/references/design-tokens.md`)
+# Tài Liệu Tra Cứu: Design Tokens & Hệ Thống CSS 5 Tầng
 
-## 1. Quy Tắc Phối Màu 60 - 30 - 10 & Semantic Accents (Rule #20)
-
-| Vai trò | Token / Hex | Tailwind Class | Phạm vi sử dụng |
-| :--- | :--- | :--- | :--- |
-| **60% Nền & Cấu trúc** | `#fffefb` / `#020617` | `bg-[#fffefb] dark:bg-slate-950` | Nền giấy ấm chống mỏi mắt (Light) & Slate-950 (Dark). |
-| **Open-Canvas Sections** | Trong suốt trên nền chính | `space-y-4` / `lg:divide-x` | Header, thanh chỉ số mở (`AnalyticsMetricsBar`, `DashboardHeroGreeting`) & lưới phím tắt (`DashboardQuickActionsGrid`) đặt trực tiếp lên nền `#fffefb` không cần viền card bao ngoài. |
-| **Borderless Tonal Wells** | Nền sắc độ nhẹ không viền | `bg-slate-50/80` / `bg-slate-100/75` | Khối nội dung lớn bên trong Bento card (`HighDpiWaveformChart`, `DashboardSkillChartCard`, vùng phản hồi `DashboardAiTutorWidget`) & các ô phím tắt `DashboardQuickActionsGrid` (`rounded-xl`, không dùng `border` hay `shadow-inner`). |
-| **Bento Card Surface** | `#ffffff` / `#0f172a` | `bg-white dark:bg-slate-900` | Bề mặt thẻ Bento cho các module phân tích/tương tác kèm viền `border-slate-200/90 dark:border-slate-800`. |
-| **30% Thương hiệu** | `#0059bb` | `bg-[#0059bb] text-[#0059bb]` | Nút Primary CTA duy nhất trên màn hình (Rule #18), Tab đang chọn, Icon thương hiệu. |
-| **10% Vàng Amber** | `#f59e0b` / `#b45309` | `amber-500` / `text-amber-700` | Gamification, Chuỗi Streak, Top 1 Bảng xếp hạng, Thưởng Vàng. |
-| **10% Xanh Emerald** | `#10b981` / `#047857` | `emerald-500` / `text-emerald-700` | Đáp án đúng, Điểm danh hoàn tất, Nhận thưởng XP, Từ đã thuộc. |
-| **10% Tím AI** | `#8b5cf6` / `#7c3aed` | `purple-600` / `text-purple-700` | Gemini AI Tutor, Hội thoại AI, Ngữ pháp AI. |
-| **10% Đỏ Cherry / Rose** | `#f43f5e` / `#e11d48` | `rose-500` / `text-rose-600` | Phòng Thi Thử Đề Chuẩn (`/study/exam-prep`), Đếm ngược gấp, Báo lỗi sai, Trái tim PvP. |
+> **`[khi cần tra]`** — Thông số màu sắc, CSS Architecture, Iconography, Layout Container, Toast và Biểu đồ SVG tổng hợp từ `README.md` và chuẩn hóa **XP-Voca Unified v3.0** (xem thêm phân tích VOCA.VN tại [voca-design-system.md](./voca-design-system.md)).
 
 ---
 
-## 2. Bo Góc Đồng Tâm (Concentric Border Radii — Rule #10)
+## 1. Kiến Trúc CSS 5 Tầng & Co-location (`app/styles/`)
 
-- **Outer Bento Card**: `rounded-2xl` (`14px`) + `p-4 sm:p-5`
-- **Inner Pod / Sub-card / Tab Bar**: `rounded-xl` (`10px`)
-- **Action Button / Pill**: `rounded-xl` (`10px`) hoặc `rounded-lg` (`8px`)
-- **Micro Badge / Tag**: `rounded-md` (`6px`)
+Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống tổ chức CSS qua orchestrator [`app/globals.css`](../../app/globals.css) (~40 dòng `@import` giữ đúng thứ tự cascade) và kiểm định AST tự động bằng `node scripts/verify_css_parity.js` (`4.601 CSS rules`, `29 keyframes`):
+
+1. **Tầng 1 — Core (`app/styles/core/`):**
+   - `tokens.css`: `:root`, `[data-theme="dark"]`, CSS custom properties (`--primary-50..900`, `--neutral-650`, `--bg-card`, `--shadow-md`).
+   - `agency-utilities.css`: Double-bezel, `.tactile`, `.lift`, `.icon-well`.
+   - `base.css`: `@layer base`, reset, headings `h1–h6`.
+   - `utilities.css`: `@layer utilities`, `.hide-scrollbar`, tiện ích UI/UX.
+   - `animations.css`: `@keyframes` (`shimmer`, `audioBar`, `authBlobMorph`, `fadeIn`, `bounce`, `spin`).
+2. **Tầng 2 — Components (`app/styles/components/`):** `buttons.css`, `inputs.css`, `cards.css`, `badges-avatars.css`, `tabs-tags.css`, `feedback.css`, `rewards.css`.
+3. **Tầng 3 — Layout (`app/styles/layout/`):** `navbar.css`, `sidebar.css`, `right-sidebar.css`, `main-content.css`.
+4. **Tầng 4 — Page Co-location:** CSS riêng theo màn hình (`app/landing.css`, `app/(auth)/auth.css`, `vocabulary.css`, `practice.css`, `community.css`, `review.css`, `ai-chat.css`, `profile.css`, `admin.css`). *(Lưu ý: `dashboard.css` thừa đã được loại bỏ trong đợt Audit `M14`).*
+5. **Tầng 5 — Responsive & Print (`app/styles/responsive.css`):** Media queries `@media (max-width: 1280px)` và `@media print`.
 
 ---
 
-## 3. Typography & Độ Tương Phản (WCAG 2.1 AA)
+## 2. Hệ Màu Thương Hiệu & Tokens
 
-- **Font Families**:
-  - `--font-sans` / `--font-display`: `"Be Vietnam Pro"`, sans-serif
-  - `--font-mono`: `ui-monospace`, `SFMono-Regular`, monospace (`tabular-nums`)
-- **Minimum Font Size**: `12px` (`text-xs`) cho toàn bộ nội dung đọc; `11px` (`text-[11px] font-mono`) chỉ dùng cho huy hiệu số liệu phụ có độ tương phản `>= 4.5:1`.
+| Token / Vai Trò | Light Mode | Dark Mode (Desaturated - Rule 17) | Ghi Chú |
+|:---|:---|:---|:---|
+| **Warm Paper Canvas (60%)** | `#fffefb` / `bg-slate-50/60` | `#020617` (`bg-slate-950`) | Nền giấy ấm bảo vệ mắt |
+| **Card Surface** | `#ffffff` + `border-slate-200/90` | `bg-slate-900` + `border-slate-800` | Bóng đổ `shadow-sm` / `shadow-md` |
+| **Brand Primary (30%)** | `#0059bb` (`--primary-500`) | `--primary-400: #72a4dc`, `--primary-500: #558cc9`, `--primary-600: #4173ab` | Nút Primary, Active Tabs |
+| **Neutral Text** | `--neutral-650: #3d4b5f` / `slate-900` | `slate-100` / `slate-300` | Tương phản WCAG AA `>= 4.5:1` |
+| **Amber Gold (Streak/Top)** | `#f59e0b` | `dark:text-amber-400` | Điểm Streak, Vàng, Podium |
+| **Emerald (Success/Check-in)**| `#10b981` | `dark:text-emerald-400` | Đáp án đúng, XP, Từ thuộc, Nút Điểm danh |
+| **Purple / Indigo (AI)** | `#8b5cf6` | `dark:text-purple-400` | AI Tutor, AI Grammar, AI Chat |
+| **Sky (Activity/Comments)** | `#0284c7` | `dark:text-sky-400` | Thời lượng học, Tương tác |
+| **Cherry / Rose (Selective)**| `#f43f5e` / `#e11d48` | `dark:text-rose-400` | Chỉ dùng ở Exam Prep, PvP, Timer gấp, Error |
+
+---
+
+## 3. Thương Hiệu, PWA & Triệt Tiêu Tap-Highlight
+- **Exclusive Brand Display Rule:** Không hiển thị đồng thời ảnh logo mascot và chữ `XP English | XP Voca` tại cùng một vị trí (Sidebar mở rộng hiển thị text; Sidebar thu gọn hiển thị duy nhất icon).
+- **PWA Manifest (`public/manifest.json`):** Toàn bộ icons dùng `"purpose": "any"` giữ nền trong suốt trên iOS Safari & Android Chrome (`public/icons/icon-any-192x192.png`, `512x512`, `public/apple-touch-icon.png` 180x180, `favicon-16x16/32x32`).
+- **Mobile Touch Polish:** `-webkit-tap-highlight-color: transparent` toàn cục; mở khóa pinch-zoom trên `viewport` trong `app/layout.tsx`.
+
+---
+
+## 4. Layout Container, Top Header & Suite Nav Tabs
+- **Fluid Ultra-Wide Canvas:** `w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 sm:py-6 pb-24 sm:pb-8`. *(Một số studio đọc/nghe/nói chuẩn hóa `max-w-6xl xl:max-w-7xl mx-auto` + nền `#fffefb` và ẩn `AppTopHeader` trên Desktop bằng `lg:hidden` để hợp nhất header ngay vào khối Studio).*
+- **`AppTopHeader` (`h-[50px] sm:h-14`):** Đồng bộ chiều cao với Mobile `BottomNav` (`h-[50px]`), `hideThemeAndAvatarOnDesktop = true` tránh lặp User Card với `Sidebar.tsx`; Mobile Sidebar Drawer giữ cố định chiều rộng `min(85vw, 290px)` và ẩn Footer Card (`hidden lg:block`).
+- **Quy Tắc Tối Đa 4 Tab (`<= 4 tabs`):** Toàn bộ các cụm tab trong `shared/components/layout/nav-tabs/` dùng chung `layoutId` chuẩn Spring (`stiffness: 450, damping: 32, mass: 0.8`) + `prefetch={true}`:
+  - `StudySuiteNavTabs` (`studySuiteNavActiveTab`): Dictation, Shadowing, Luyện từ vựng, Thi thử đề.
+  - `AiSuiteNavTabs` (`aiSuiteNavActiveTab`): Trung tâm AI, Luyện nói, Hội thoại AI, Ngữ pháp AI.
+  - `VocabSuiteNavTabs` (`vocabSuiteNavActiveTab`): Danh sách từ, Sổ từ của tôi, Lịch ôn tập, Video của tôi.
+  - `ProgressSuiteNavTabs` (`progressSuiteNavActiveTab`): Lộ trình, Thống kê, Xếp hạng.
+  - `ProfileSuiteNavTabs` (`profileSuiteNavActiveTab`): Hồ sơ, Thành tích, Cài đặt.
+  - `ShopSuiteNavTabs` (`shopSuiteNavActiveTab`): Cửa hàng, Nâng cấp Premium, Hồ sơ.
+- **Bảng Màu Icon Đa Sắc Ngữ Nghĩa (`HeaderPillItem` & `Sidebar.tsx`):**
+  - `Trang chủ` / `Hồ sơ` / `Video của tôi` / `Hội thoại AI`: `text-[#0059bb] dark:text-sky-400`
+  - `Lộ trình` / `Xếp hạng` / `Premium`: `text-amber-500`
+  - `Từ vựng` / `Sổ từ` / `Luyện đọc`: `text-emerald-500`
+  - `Dictation` / `Cài đặt` / `Phòng học`: `text-indigo-500`
+  - `Shadowing` / `Bạn bè`: `text-sky-500`
+  - `Luyện nói AI`: `text-purple-500`
+  - `Thi thử đề` / `Đấu trường PvP`: `text-rose-500`
+  - `Thống kê` / `Bảng tin`: `text-blue-500`
+
+---
+
+## 5. Animation, Toast, Charts & Skeleton Tokens
+- **Page Entrance (`PageEntranceWrapper` & `MotionItem`):** `containerVariants` (`staggerChildren: 0.04, delayChildren: 0.04`), `itemVariants` (`type: "spring", stiffness: 120, damping: 20`). Chuyển sub-tab `<AnimatePresence mode="wait">` rút gọn còn `0.09s–0.11s` với cubic-bezier `[0.2, 0, 0, 1]`.
+- **Toast Dynamic Island:** Mobile (`< 640px`) neo góc phải dưới Avatar (`top-[52px] right-3`), `max-w-[205px] xs:max-w-[225px]`, `px-2 py-1.5`, icon `w-5 h-5 rounded-md`; Desktop giữ `max-w-sm top-20 right-5`.
+- **Biểu Đồ Đường Bezier (Line Chart):** Nét vẽ siêu mảnh `1.3px` (`strokeWidth="1.3"`), trục Y co giãn động (`Math.max(maxVal, defaultMax)`), canvas `700x210` (Dashboard, `padLeft = 64`) & `700x254` (Analytics, `CHART_PAD_LEFT = 56`, 6 mốc Oy chia đều `44px`), nội suy tọa độ `useInterpolatedYPoints` (`320ms`).
+- **Audio Spectrum (`StudioWaveformCard`):** 95 cột (`JAGGED_ACOUSTIC_SPEECH_SPIKES_95`), phát sự kiện năng lượng mic qua CustomEvent `xp:audio-energy` -> CSS variable `--live-audio-energy` (GPU `scaleY`, 0 React re-render).
+- **Zero-CLS Skeleton (`loading.tsx`):** Dùng `<ShimmerBox>`, `<ShimmerCircle>`, `<ShimmerText>` với `before:animate-shimmer`; nút bấm UI chuẩn `Button.tsx` (`rounded-xl focus-visible:ring-[#0059bb]`).

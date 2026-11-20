@@ -31,7 +31,7 @@ export default function PremiumPage() {
 
   return (
     <div
-      className="min-h-screen bg-slate-50/60 dark:bg-slate-950 space-y-6 pb-20 font-sans antialiased text-slate-800 dark:text-slate-200"
+      className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-6 pb-24 sm:pb-12 font-sans antialiased text-slate-800 dark:text-slate-200"
       suppressHydrationWarning
     >
       {/* ─── 1. TOP HEADER (56px Baseline with Standard Gamification Stats) ─── */}

@@ -213,56 +213,56 @@ export default function AchievementsPage() {
   };
 
   return (
-    <PageEntranceWrapper className="min-h-screen pb-16">
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] pb-24 sm:pb-12">
       {/* ─── 1. STANDARDIZED APPTOPHEADER ─── */}
       <AppTopHeader>
         <ProfileSuiteNavTabs />
       </AppTopHeader>
 
       {/* ─── 2. FLUID ULTRA-WIDE MAIN CONTAINER ─── */}
-      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 sm:space-y-6 pt-1">
+      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-5 sm:space-y-6 pt-2">
         
-        {/* HERO SPOTLIGHT STAGE */}
+        {/* HERO SPOTLIGHT STAGE (60-30-10 compliant Royal Surface + Amber 10% Accent) */}
         <MotionItem>
-          <div className="p-4 sm:p-6 rounded-2xl bg-linear-to-r from-amber-600 via-amber-500 to-yellow-600 text-white shadow-md shadow-amber-500/15 relative overflow-hidden">
-            <div className="absolute -right-10 -bottom-10 w-48 sm:w-60 h-48 sm:h-60 bg-yellow-300/20 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute inset-0 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] opacity-15 pointer-events-none" />
+          <div className="p-5 sm:p-7 rounded-2xl bg-linear-to-br from-[#0059bb] via-[#004ba0] to-[#00316d] text-white shadow-md relative overflow-hidden border border-[#003d82]">
+            <div className="absolute -right-10 -bottom-10 w-48 sm:w-60 h-48 sm:h-60 bg-amber-300/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute inset-0 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] opacity-10 pointer-events-none" />
 
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1.5 max-w-2xl">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-white/20 text-white border border-white/30 backdrop-blur-md shadow-2xs">
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wide bg-amber-400/20 text-amber-200 border border-amber-300/35">
                     Huy Chương Thành Tích
                   </span>
-                  <span className="text-[11px] font-semibold text-amber-100/90">
+                  <span className="text-xs font-semibold text-blue-100/90">
                     Mở khóa huy chương nhận thưởng XP đặc biệt
                   </span>
                 </div>
                 <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white font-display">
                   Bộ Sưu Tập Huy Chương ({unlockedCount}/{achievements.length})
                 </h1>
-                <p className="text-xs sm:text-sm text-amber-100/95 leading-relaxed font-normal">
+                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal">
                   Bạn đã mở khóa thành công {unlockedCount} trên tổng số {achievements.length} danh hiệu cao quý và nhận tổng cộng +{totalBonusXp} XP thưởng.
                 </p>
 
                 {/* Progress Bar in Hero */}
                 <div className="pt-2 max-w-md">
-                  <div className="h-2.5 rounded-full bg-black/20 overflow-hidden backdrop-blur-sm p-0.5">
+                  <div className="h-2.5 rounded-full bg-black/25 overflow-hidden p-0.5">
                     <div
-                      className="h-full rounded-full bg-white transition-all duration-700 shadow-xs"
+                      className="h-full rounded-full bg-amber-400 transition-all duration-700 shadow-xs"
                       style={{ width: `${(unlockedCount / achievements.length) * 100}%` }}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="hidden lg:flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3 shrink-0">
-                <div className="w-10 h-10 rounded-lg bg-white/20 border border-white/30 flex items-center justify-center text-white">
+              <div className="hidden lg:flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3.5 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/35 flex items-center justify-center text-amber-300">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-white uppercase tracking-wider">Đã Nhận Thưởng</div>
-                  <div className="text-[11px] text-amber-100">+{totalBonusXp} Bonus XP</div>
+                  <div className="text-xs font-mono font-bold text-amber-200">+{totalBonusXp} Bonus XP</div>
                 </div>
               </div>
             </div>

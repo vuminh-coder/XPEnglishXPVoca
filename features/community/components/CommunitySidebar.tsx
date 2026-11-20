@@ -33,7 +33,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
   return (
     <aside className="hidden lg:block space-y-4">
       {/* Widget 1: Top Learners Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
+      <div className="bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3.5">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center shrink-0">
@@ -45,7 +45,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
           </div>
           <Link
             href="/community?tab=leaderboard"
-            className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 hover:underline"
+            className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline"
           >
             Tất cả
           </Link>
@@ -57,7 +57,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             {[1, 2, 3].map((r) => (
               <div
                 key={r}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between"
+                className="p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/60 flex items-center justify-between"
               >
                 <div className="flex items-center gap-2">
                   <ShimmerCircle size="w-6 h-6" />
@@ -68,7 +68,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             ))}
           </div>
         ) : topLearners.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-2 font-medium">
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-2 font-medium">
             Chưa có bảng xếp hạng tuần này.
           </p>
         ) : (
@@ -78,11 +78,11 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
               return (
                 <div
                   key={learner.id}
-                  className="flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                  className="flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-[#f5f7fa] dark:hover:bg-slate-800/50 transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`w-5 h-5 rounded-full text-[10px] flex items-center justify-center shrink-0 font-mono shadow-2xs ${getRankBadgeClass(
+                      className={`w-5 h-5 rounded-full text-xs flex items-center justify-center shrink-0 font-mono shadow-2xs ${getRankBadgeClass(
                         learner.rank || 1
                       )}`}
                     >
@@ -104,7 +104,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
                       <Flame className="w-3.5 h-3.5 fill-amber-500" />
                       {learner.streak || 1}
                     </span>
-                    <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
                       {learner.xp?.toLocaleString()} XP
                     </span>
                   </div>
@@ -116,7 +116,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
       </div>
 
       {/* Widget 2: Study Groups Card */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5">
+      <div className="bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3.5">
         <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
@@ -128,7 +128,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
           </div>
           <Link
             href="/community?tab=groups"
-            className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 hover:underline"
+            className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline"
           >
             Khám phá
           </Link>
@@ -140,7 +140,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             {[1, 2].map((g) => (
               <div
                 key={g}
-                className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 space-y-1.5"
+                className="p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/60 space-y-1.5"
               >
                 <ShimmerBox className="h-3.5 w-36 rounded-md" />
                 <ShimmerBox className="h-3 w-48 rounded-md" />
@@ -148,7 +148,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             ))}
           </div>
         ) : studyGroups.length === 0 ? (
-          <p className="text-xs text-slate-400 text-center py-2 font-medium">
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-2 font-medium">
             Chưa có nhóm học nào.
           </p>
         ) : (
@@ -157,17 +157,17 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
               <Link
                 key={group.id}
                 href="/community?tab=groups"
-                className="block p-3 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 rounded-xl space-y-1 transition-all border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700/80 shadow-2xs group"
+                className="block p-3 bg-[#f5f7fa] dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl space-y-1 transition-all border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700/80 group"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1 font-display group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
                     {group.name}
                   </span>
-                  <span className="text-[10px] font-bold text-blue-600 dark:text-sky-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md font-mono shrink-0">
+                  <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md font-mono shrink-0">
                     {group.tag || "Cộng đồng"}
                   </span>
                 </div>
-                <span className="text-[11px] text-slate-400 font-medium block">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
                   {group.memberCount} thành viên
                 </span>
               </Link>
@@ -177,7 +177,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
       </div>
 
       {/* Widget 3: Daily Study Tip Card (MATCHING loading.tsx 1:1 ZERO CLS) */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-blue-500/10 via-blue-500/5 to-transparent border border-blue-200/80 dark:border-blue-800/60 shadow-2xs space-y-2">
+      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-blue-500/10 via-blue-500/5 to-transparent border-[1.5px] border-blue-200/80 dark:border-blue-800/60 space-y-2">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
           <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-display">
@@ -189,7 +189,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
         </p>
         <Link
           href="/study/practice"
-          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0059bb] dark:text-sky-400 hover:underline pt-0.5"
+          className="inline-flex items-center gap-1 text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline pt-0.5"
         >
           <span>Luyện tập ngay</span>
           <ArrowRight className="w-3 h-3" />

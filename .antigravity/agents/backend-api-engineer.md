@@ -14,3 +14,8 @@ Specialized agent for Next.js Route Handlers (`app/api/**`), Prisma ORM queries,
    - Enforce `role === "ADMIN"` checks in `proxy.ts` and `/api/admin/*`.
    - Validate all user inputs and protect external proxy endpoints against SSRF.
    - Respect `Asia/Ho_Chi_Minh` timezone boundaries (`shared/utils/dateUtils.ts`) for daily streaks and challenges.
+
+## Tài Liệu Mở Khi Nhận Vai
+- [api-endpoints.md](../references/api-endpoints.md) (Danh mục API routes & rate limit)
+- [database-and-caching.md](../policies/database-and-caching.md) (Golden Rule, 8 Optimization Layers, SWR & MemoryCache)
+- [security-and-rbac.md](../policies/security-and-rbac.md) (OWASP Auth, RBAC `proxy.ts`, Anti-Cheat, SSRF)

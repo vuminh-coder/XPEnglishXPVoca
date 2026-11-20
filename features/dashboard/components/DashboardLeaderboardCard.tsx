@@ -46,15 +46,15 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
       className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-3.5"
     >
       {/* 1. Header with Trophy and Period Switcher */}
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div className="flex items-center gap-2 text-amber-500">
-          <Trophy className="w-4 h-4 stroke-[2.2]" />
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-amber-500 min-w-0">
+          <Trophy className="w-4 h-4 stroke-[2.2] shrink-0" />
+          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
             Bảng Xếp Hạng
           </h3>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Spring Sliding Pill: Tuần vs Tháng */}
           <div
             role="group"
@@ -71,7 +71,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => setLeaderboardTab(tab)}
-                  className={`relative px-2.5 sm:px-3 py-1 min-w-[42px] sm:min-w-[46px] text-center rounded-md text-[11px] font-mono transition-colors z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+                  className={`relative px-2 sm:px-3 py-1 min-w-[36px] sm:min-w-[46px] text-center rounded-md text-[11px] font-mono transition-colors z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                     isActive
                       ? "font-black text-slate-900 dark:text-white"
                       : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
@@ -92,9 +92,10 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
 
           <Link
             href="/community/leaderboard"
-            className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+            className="text-[11px] sm:text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline shrink-0 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
           >
-            Xem tất cả ➔
+            <span className="sm:hidden">Tất cả →</span>
+            <span className="hidden sm:inline">Xem tất cả ➔</span>
           </Link>
         </div>
       </div>
@@ -216,7 +217,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                     Bạn (Hiện tại)
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-600 text-white shadow-2xs shrink-0">
+                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-[#0059bb] text-white shadow-2xs shrink-0">
                   {leaderboardCriterion === "xp"
                     ? `${user?.totalXp || 0} XP`
                     : `${user?.minutesStudied || 0}m`}
@@ -233,11 +234,11 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                 return (
                   <div
                     key={leader.id || idx}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800 shadow-2xs hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-colors"
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md text-[11px] font-mono font-black shadow-2xs ${
+                        className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md text-xs font-mono font-black shadow-2xs ${
                           idx === 0
                             ? "bg-amber-400/20 text-amber-700 dark:text-amber-400 border border-amber-400/30"
                             : idx === 1
@@ -258,7 +259,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                         {leader.fullName}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
+                    <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
                       {displayScore}
                     </span>
                   </div>

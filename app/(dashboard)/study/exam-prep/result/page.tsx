@@ -318,7 +318,7 @@ Yêu cầu phân tích chi tiết:
   };
 
   return (
-    <div className="w-full min-h-screen bg-slate-50/60 dark:bg-slate-950 flex flex-col font-sans select-none pb-24 md:pb-12">
+    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-24 md:pb-12">
       {/* 0. BRAND TOP HEADER (56px h-14 Baseline) WITH 3 REPORT TABS & ACTION BUTTONS */}
       <AppTopHeader
         onBack={handleReturnToHub}
@@ -327,7 +327,7 @@ Yêu cầu phân tích chi tiết:
             <button
               type="button"
               onClick={handleReturnToHub}
-              className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-all shadow-2xs flex items-center justify-center font-sans active:scale-95 shrink-0"
+              className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-[#f5f7fa] dark:hover:bg-slate-800 cursor-pointer transition-all shadow-2xs flex items-center justify-center font-sans active:scale-95 shrink-0"
             >
               ← Danh Sách Đề
             </button>
@@ -335,7 +335,7 @@ Yêu cầu phân tích chi tiết:
               <button
                 type="button"
                 onClick={() => handleStartExam(selectedExam)}
-                className="px-3.5 py-1.5 rounded-xl bg-[#0059bb] hover:bg-[#004799] text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display active:scale-95 shrink-0"
+                className="px-3.5 py-1.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer font-display transition-all shrink-0"
               >
                 <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
                 <span>Thi Lại</span>

@@ -398,7 +398,7 @@ function ExamPrepContent() {
   const currentQ = filteredQuestions[currentQuestionIndex];
 
   return (
-    <PageEntranceWrapper className="space-y-3.5 pb-16 md:pb-6 px-0 relative select-none font-sans">
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-slate-950 space-y-3.5 pb-16 md:pb-6 px-0 relative select-none font-sans">
       {/* ========================================================================= */}
       {/* MODE 1: EXAM HUB / TEST PICKER LIST */}
       {/* ========================================================================= */}
@@ -412,10 +412,10 @@ function ExamPrepContent() {
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`h-9 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0 ${
+                className={`h-9 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-all shrink-0 ${
                   configMode === "AI_GEN"
-                    ? "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
-                    : "bg-[#0059bb] hover:bg-[#004899] text-white"
+                    ? "bg-[#f5f7fa] hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold active:scale-95"
+                    : "bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] font-extrabold text-white"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -436,10 +436,10 @@ function ExamPrepContent() {
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`h-8 px-2.5 rounded-xl text-xs font-bold shadow-xs flex items-center gap-1 cursor-pointer active:scale-95 transition-all shrink-0 ${
+                className={`h-8 px-2.5 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
                   configMode === "AI_GEN"
-                    ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
-                    : "bg-[#0059bb] text-white"
+                    ? "bg-[#f5f7fa] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold"
+                    : "bg-[#0059bb] border-b-[2px] border-[#003d82] font-extrabold text-white"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -491,7 +491,7 @@ function ExamPrepContent() {
 
             {/* 3. EXAM CARDS GRID (Standardized Exams) */}
             {filteredExams.length === 0 ? (
-              <div className="py-16 text-center text-slate-400 dark:text-slate-500 text-xs rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-8 shadow-xs">
+              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 p-8 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
                 <BookOpen className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
                 <p className="font-bold text-sm sm:text-base text-slate-700 dark:text-slate-300">
                   Không tìm thấy bộ đề thi nào phù hợp
@@ -505,7 +505,7 @@ function ExamPrepContent() {
                     setFilterType("ALL");
                     setSearchQuery("");
                   }}
-                  className="mt-4 px-4 py-2 rounded-xl bg-[#0059bb] text-white text-xs font-bold hover:bg-[#004899] cursor-pointer shadow-xs transition-colors"
+                  className="mt-4 px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold cursor-pointer transition-all"
                 >
                   Xem tất cả đề thi
                 </button>

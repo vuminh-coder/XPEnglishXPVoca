@@ -1,64 +1,60 @@
 # XP English & XP Voca — Hệ Thống Học Tiếng Anh Thông Minh AI
 
-Nền tảng học tiếng Anh tương tác tích hợp **Gia sư AI 1-on-1**, **Lộ trình 24 Unit S-Curve**, **Luyện nghe chép chính tả (Dictation)**, **Luyện nói nhại giọng bản xứ (Shadowing)**, **Thi thử 37 đề chuẩn TOEIC/IELTS** và **Đấu trường từ vựng 1v1 (PvP)**.
+Nền tảng học tiếng Anh tương tác tích hợp **Gia sư AI 1-on-1**, **Lộ trình 24 Unit S-Curve (144 chặng)**, **Luyện nghe chép chính tả (Dictation)**, **Luyện nói nhại giọng bản xứ (Shadowing)**, **40 bài đọc chuyên sâu**, **Thi thử 39 đề chuẩn TOEIC/IELTS** và **Đấu trường từ vựng 1v1 (PvP)**.
 
 ---
 
-## 🧠 Kiến Trúc Tài Liệu & Cấu Hình Mô-Đun (`.antigravity/`)
+## 🧠 Kiến Trúc Tài Liệu & Sổ Tay Dự Án (`.antigravity/`)
 
-Toàn bộ quy tắc thiết kế, kỹ năng AI Agent, danh mục trang, API và tài liệu kỹ thuật được tổ chức gọn gàng theo chuẩn mô-đun trong thư mục [`.antigravity/`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/README.md):
+Toàn bộ nội quy cốt lõi (`[luôn đọc]`), vai trò AI Agent, danh mục trang, API, Design Tokens, quy chuẩn bảo mật & cơ sở dữ liệu được tổ chức mô-đun theo mức độ ưu tiên token trong [`.antigravity/README.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/README.md):
 
 ```text
-.antigravity/
-├── agents/                     # Chuyên gia AI: Frontend UI, Backend API, AI Pedagogy, QA Auditor
-├── commands/                   # Playbooks: /audit-page, /sync-docs, /verify-release
-├── hooks/                      # Lifecycle hooks (hooks.json)
-├── policies/                   # Bảo mật RBAC, Tối ưu Prisma/Cache, Chống bịa phụ đề YouTube
-├── references/                 # Tài liệu kỹ thuật chi tiết & Lịch sử cập nhật
-├── rules/                      # 20 Quy tắc UI/UX, Quy ước Next.js 16 & Đồng bộ tài liệu
-├── skills/                     # 8 gói kỹ năng chuyên biệt (Progressive Disclosure)
-│   ├── animation-vocabulary/
-│   ├── apple-design/
-│   ├── context-handoff/
-│   ├── diagram-design/
-│   ├── emil-design-eng/
-│   ├── improve-animations/
-│   ├── qa-testing/
-│   └── review-animations/
-└── README.md
+.antigravity/               sổ tay dự án
+├── README.md               mục lục của sổ tay                       [khi cần]
+├── rules/                  nội quy cốt lõi, tối ưu token            [luôn đọc]
+│   ├── agent/              cách làm việc: gọn gàng, chia việc
+│   ├── code/               kiến trúc modular, Next.js 16, 60-30-10
+│   └── docs/               tài liệu để đâu, cập nhật roadmap
+├── agents/                 vai trò: Frontend UI, Backend, AI, QA    [khi nhận vai]
+├── commands/               lệnh tắt: /build, /audit-page, /sync-docs [khi bạn gõ lệnh]
+├── skills/                 8 cẩm nang UI/Animation/QA/Handoff       [khi đúng việc]
+├── references/             tra cứu chi tiết (Stack, Routes, API...) [khi cần tra]
+├── policies/               an toàn file, DB/Cache, RBAC & YouTube   [khi sắp ghi file]
+└── hooks/                  lifecycle hooks (hooks.json)             [tự động]
 ```
 
-### 📚 Chỉ Mục Tài Liệu Tham Chiếu Nhanh
-- 🎨 **Design Tokens & Quy tắc 60-30-10**: [`.antigravity/references/design-tokens.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/design-tokens.md)
-- 🗺️ **Danh mục Trang & Routes (`/app`)**: [`.antigravity/references/routes-directory.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/routes-directory.md)
+### 📚 Chỉ Mục Tài Liệu Tham Chiếu Nhanh (`[khi cần]`)
+- 🏛️ **Kiến trúc, Tech Stack, Lệnh & Roadmap**: [`.antigravity/references/architecture-and-roadmap.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/architecture-and-roadmap.md)
+- ✨ **20 Quy tắc UI/UX Wadhah Aloui & Mobile/A11y**: [`.antigravity/references/ui-ux-guidelines.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/ui-ux-guidelines.md)
+- 🎨 **Design Tokens, Hệ CSS 5 tầng & NavTabs**: [`.antigravity/references/design-tokens.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/design-tokens.md)
+- 🗺️ **Danh mục Trang & Redirects (`/app`)**: [`.antigravity/references/routes-directory.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/routes-directory.md)
 - ⚡ **Danh mục API Endpoints (`/app/api`)**: [`.antigravity/references/api-endpoints.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/api-endpoints.md)
-- 🧩 **Kiến trúc các Phân hệ cốt lõi**: [`.antigravity/references/feature-modules.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/feature-modules.md)
-- 🛡️ **Chính sách Bảo mật, CSDL & YouTube**: [`.antigravity/policies/`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/policies/security-and-rbac.md)
-- 📜 **Lưu trữ Lịch sử Kiểm toán & Changelog chi tiết**: [`.antigravity/references/changelog-archive.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/changelog-archive.md)
+- 🧩 **Đặc tả Các Phân Hệ & Kho Học Liệu**: [`.antigravity/references/feature-modules.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/feature-modules.md)
+- 🛡️ **Quy định An toàn File, DB/Cache, Bảo mật & YouTube**: [`.antigravity/policies/file-safety-and-refactoring.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/policies/file-safety-and-refactoring.md) · [`database-and-caching.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/policies/database-and-caching.md) · [`security-and-rbac.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/policies/security-and-rbac.md) · [`anti-hallucination-youtube.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/policies/anti-hallucination-youtube.md)
+- 📜 **Kho Lưu Trữ Lịch Sử & Changelog Đầy Đủ**: [`.antigravity/references/changelog-archive.md`](file:///e:/XP%20English%20%20XP%20Voca/.antigravity/references/changelog-archive.md)
 
 ---
 
 ## 🏛️ Cấu Trúc Mã Nguồn (Feature-Based Modular Architecture)
 
 ```text
-├── .antigravity/               # Hệ thống Agents, Commands, Hooks, Policies, References, Rules & Skills
+├── .antigravity/               # Sổ tay dự án: Rules, Agents, Commands, Skills, References, Policies, Hooks
 ├── .agents/                    # Cầu nối tự động nạp skills.json & AGENTS.md cho Antigravity
-├── app/                        # Next.js 16 App Router (Pages, Layouts, Loading Skeletons & API Routes)
-│   ├── (auth)/                 # Đăng nhập, Đăng ký, Khôi phục mật khẩu
+├── app/                        # Next.js 16 App Router (Pages, Layouts, CSS 5 tầng, Loading Skeletons & API)
+│   ├── (auth)/                 # Đăng nhập (OAuth 2.0/Email), Đăng ký, Khôi phục mật khẩu
 │   ├── (dashboard)/            # Không gian học tập chính (/dashboard, /roadmap, /study/*, /ai/*, /analytics)
 │   └── api/                    # RESTful Route Handlers
-├── features/                   # Các phân hệ nghiệp vụ độc lập (components, hooks, services, utils, data)
-│   ├── ai/ & ai-tutor/         # Gia sư AI 1-on-1 & Hội thoại tình huống
-│   ├── analytics/              # Biểu đồ sóng âm & Ma trận hoạt động 6 tháng
-│   ├── dashboard/              # 8 Bento Widgets & Custom Hooks trang Bảng điều khiển
-│   ├── exam-prep/              # Phòng thi thử 37 đề TOEIC & IELTS
-│   ├── listening/ & shadowing/ # Studio luyện nghe Dictation, Shadowing & Bóc tách phụ đề YouTube
-│   ├── practice/ & review/     # Phòng luyện từ vựng 100dvh & Ôn tập SM-2
-│   ├── roadmap/                # Lộ trình 24 Unit S-Curve (144 chặng)
-│   └── vocabulary/             # Kho từ vựng CEFR & Từ điển 1-chạm (deepDictionary)
-├── infrastructure/             # Prisma DB Client, Upstash Redis sharedStore, Auth & Rate Limiter
-├── shared/                     # UI Components dùng chung, Hooks, Utils & Types
-├── stores/                     # Zustand State Stores (auth, user, dashboard, skillChart, vocabulary)
+├── features/                   # 21 phân hệ nghiệp vụ độc lập (components, hooks, services, utils, data)
+│   ├── ai/ & ai-tutor/         # Gia sư AI 1-on-1, Chatbot toàn cục (Ctrl+/) & Hội thoại 6 Personas CEFR
+│   ├── analytics/ & dashboard/ # Dashboard 12-cột, Check-in Emerald CTA, Heatmap 6 tháng & Waveform SVG
+│   ├── exam-prep/ & reading/   # Thi thử 39 đề TOEIC/IELTS (2.908Q) & 40 bài đọc Master Edition (200Q)
+│   ├── listening/, shadowing/  # Studio Dictation, Shadowing (122 audio / 1.285+ câu, 48 movie clips) & YouTube
+│   ├── practice/ & review/     # Phòng luyện từ vựng 100dvh & Ôn tập Spaced Repetition SM-2
+│   ├── roadmap/ & pvp/         # Lộ trình 24 Unit S-Curve (144 chặng) & Đấu trường 1v1 PvP Live
+│   └── vocabulary/             # 60 chủ đề A1–A2 (1.248+ từ) + 155 chủ đề B1–C2 (8.900+ từ) + deepDictionary
+├── infrastructure/             # Prisma DB Client, Upstash Redis sharedStore, Auth (PBKDF2/JWT), Rate Limiter
+├── shared/                     # UI Components dùng chung, AppTopHeader, Sidebar, Hooks, Utils & Types
+├── stores/                     # Zustand State Stores (auth, user, dashboard, skillChart, vocabulary, video)
 └── __tests__/ & tests/         # Bộ kiểm thử đơn vị/DOM (Vitest) & E2E (Playwright)
 ```
 

@@ -10,7 +10,7 @@ import React from "react";
 export default function HomeLoading() {
   return (
     <div
-      className="min-h-[100dvh] flex flex-col justify-between bg-slate-50 dark:bg-[#070709] text-slate-900 dark:text-slate-100 overflow-x-hidden relative select-none animate-pulse font-sans"
+      className="min-h-[100dvh] flex flex-col justify-between bg-[#fffefb] dark:bg-[#05070b] text-slate-900 dark:text-slate-100 overflow-x-hidden relative select-none animate-pulse font-sans"
       aria-busy="true"
       aria-label="Đang tải trang chủ..."
     >
@@ -140,7 +140,7 @@ export default function HomeLoading() {
               <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 gap-2">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-full border-2 border-[#0059bb]/40 bg-blue-50/50 dark:bg-blue-950/30 flex items-center justify-center shrink-0">
-                    <div className="h-3 w-4 rounded-xs bg-[#0059bb]/40" />
+                    <div className="h-3 w-4 rounded-sm bg-[#0059bb]/40" />
                   </div>
                   <div className="space-y-1">
                     <div className="h-2.5 w-14 rounded-md bg-slate-300 dark:bg-slate-700" />

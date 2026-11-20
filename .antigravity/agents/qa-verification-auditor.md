@@ -12,3 +12,8 @@ Specialized agent for automated testing, static analysis, accessibility verifica
    - Stub `localStorage` and `sessionStorage` cleanly when running under Node v22+/v25 `jsdom`.
 3. **Production Build Gate**:
    - `npx next build --webpack` must compile and generate all static/dynamic routes without error.
+
+## Tài Liệu Mở Khi Nhận Vai
+- [architecture-and-roadmap.md](../references/architecture-and-roadmap.md) (Dev commands, CSS AST check & Production build target)
+- [verify-release.md](../commands/verify-release.md) & [qa-testing/SKILL.md](../skills/qa-testing/SKILL.md)
+- [file-safety-and-refactoring.md](../policies/file-safety-and-refactoring.md)

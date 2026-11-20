@@ -12,3 +12,7 @@ Specialized agent for AI Tutor (`/ai/tutor`), AI Conversation (`/ai/conversation
    - Provide actionable, contextual grammar corrections (`betterPhrasing`) in `/api/ai/tutor` and `/api/ai/chat`.
 3. **Isolated Horizontal Track Auto-Scroll**:
    - In Dictation and Shadowing studios, scroll the word track container via `container.scrollTo({ left })` rather than `scrollIntoView()` so `window.scrollY` stays at `0px`.
+
+## Tài Liệu Mở Khi Nhận Vai
+- [feature-modules.md](../references/feature-modules.md) (Kho học liệu Dictation/Shadowing/Reading/AI/MyVideo)
+- [anti-hallucination-youtube.md](../policies/anti-hallucination-youtube.md) (Quy chuẩn trích xuất phụ đề, LRCLIB & +0.4s lead time)

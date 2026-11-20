@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Flame, Check, Gift, CheckCircle2, Loader2, CalendarCheck } from "lucide-react";
-import { ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
+import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
 import { StreakFlame3D } from "@/shared/components/feedback/StreakFlame3D";
 
 interface DashboardStreakStudioProps {
@@ -95,7 +95,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                     isLearned
                       ? "bg-gradient-to-tr from-amber-500 to-orange-400 text-white shadow-xs shadow-orange-500/25 ring-1 ring-amber-400/20"
                       : isToday
-                      ? "bg-gradient-to-tr from-amber-500 to-orange-500 text-white ring-4 ring-amber-400/35 shadow-md shadow-amber-500/35 animate-pulse"
+                      ? "bg-gradient-to-tr from-amber-500 to-orange-500 text-white ring-4 ring-amber-400/35 shadow-md shadow-amber-500/35 animate-pulse motion-reduce:animate-none"
                       : isMilestoneDay
                       ? "bg-amber-500/10 dark:bg-amber-500/15 border border-dashed border-amber-400/70 dark:border-amber-500/50 hover:bg-amber-500/20 transition-colors"
                       : "bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80"
@@ -119,28 +119,43 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
         </div>
       )}
 
-      {/* 4. Checkin Button CTA (Rule 18 Tonal Secondary Emerald CTA) */}
+      {/* 4. Checkin Button CTA (Solid Emerald Green + White Text -> Tonal Completed Pill) */}
       <div className="pt-1 sm:pt-1.5">
-        {isCheckedInToday ? (
+        {isLoadingCheckin ? (
+          <div role="status" aria-label="Đang tải trạng thái điểm danh">
+            <ShimmerBox className="h-9.5 sm:h-10.5 w-full rounded-xl bg-emerald-600/20 dark:bg-emerald-500/20" />
+          </div>
+        ) : isCheckedInToday ? (
           <div
-            className="w-full py-2 sm:py-2.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-default select-none shadow-2xs"
+            className="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-default select-none shadow-2xs"
           >
-            <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
+            <CheckCircle2 className="w-4 h-4 stroke-[2.5] shrink-0" />
             <span>Đã điểm danh hôm nay</span>
           </div>
         ) : (
           <button
             type="button"
             onClick={handleCheckIn}
-            disabled={isCheckingIn || isLoadingCheckin}
-            className="w-full py-2 sm:py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 dark:bg-emerald-950/60 dark:hover:bg-emerald-600 text-emerald-700 hover:text-white dark:text-emerald-300 dark:hover:text-white border border-emerald-200/90 dark:border-emerald-800/80 hover:border-emerald-600 font-bold text-xs sm:text-sm shadow-2xs active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer group/checkin disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+            disabled={isCheckingIn}
+            className="w-full py-2 sm:py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 dark:from-emerald-600/90 dark:to-teal-700/90 dark:hover:from-emerald-600 dark:hover:to-teal-600 text-white font-bold text-xs sm:text-sm shadow-sm shadow-emerald-600/20 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer group/checkin disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
           >
             {isCheckingIn ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
             ) : (
-              <CalendarCheck className="w-4 h-4 stroke-[2.2] text-emerald-600 group-hover/checkin:text-white dark:text-emerald-400 dark:group-hover/checkin:text-white transition-colors" />
+              <CalendarCheck className="w-4 h-4 stroke-[2.2] text-white shrink-0 transition-transform group-hover/checkin:scale-105" />
             )}
-            <span>{isCheckingIn ? "Đang điểm danh..." : "Điểm danh ngay (+15 XP)"}</span>
+            <span className="truncate">
+              {isCheckingIn ? (
+                "Đang điểm danh..."
+              ) : (
+                <>
+                  Điểm danh ngay{" "}
+                  <span className="font-mono text-[11px] sm:text-xs font-extrabold text-emerald-50">
+                    (+15 XP • +20 Vàng)
+                  </span>
+                </>
+              )}
+            </span>
           </button>
         )}
       </div>

@@ -1,32 +1,59 @@
-# Kiến Trúc Các Phân Hệ Cốt Lõi (`.antigravity/references/feature-modules.md`)
+# Tài Liệu Tra Cứu: Các Phân Hệ Tính Năng & Kho Học Liệu
 
-## 1. Bảng Điều Khiển Học Tập (`/dashboard` & `features/dashboard/`)
-- **Kiến trúc Custom Hooks & `React.memo`**:
-  - `useDashboardOverview.ts`: Quản lý SWR cache `localStorage`, đồng bộ `/api/dashboard/overview` và tự động rollback Optimistic UI khi API điểm danh hoặc nhận thưởng báo lỗi (`M08`).
-  - `useDashboardLeaderboard.ts` & `useActiveRoadmapMission.ts`: Đồng bộ bảng xếp hạng và tiến độ lộ trình thực tế (`readRoadmapProgressFromLocal`).
-  - Toàn bộ 8 widget được bọc trong `React.memo` và `DashboardWidgetErrorBoundary.tsx`; trạng thái gõ câu hỏi AI được cô lập hoàn toàn bên trong `DashboardAiTutorWidget.tsx`.
-- **Khối Lớn Không Viền Trên Nền Giấy Ấm (Đồng bộ phong cách `/analytics`)**:
-  - `DashboardHeroGreeting.tsx`: Đặt trực tiếp trên nền `#fffefb` (`dark:bg-slate-950`), loại bỏ card viền/đổ bóng bao quanh và vạch chia ngang thừa; dải 4 chỉ số dùng `lg:divide-x`, icon `rounded-xl` và cỡ số `text-lg sm:text-xl font-black` đồng nhất với `AnalyticsMetricsBar`.
-  - `DashboardMissionDeck.tsx`: Loại bỏ viền `border` bao ngoài khối gradient Royal Blue.
-  - `DashboardSkillChartCard.tsx` & `DashboardAiTutorWidget.tsx`: Khối biểu đồ, thanh gợi ý luyện tập và vùng phản hồi/loading của AI Tutor bên trong Bento card dùng nền sắc độ nhẹ (`bg-slate-50/80 dark:bg-slate-950/70 rounded-xl`) không viền/đổ bóng lồng nhau.
-  - `DashboardQuickActionsGrid.tsx`: Bỏ card viền/đổ bóng bao quanh ở cả chế độ `inline` (Desktop `flex-1 auto-rows-fr`) và `full` (Mobile/Tablet), giữ tiêu đề đường kẻ mảnh và 4 ô phím tắt nền sắc độ nhẹ không viền (`bg-slate-100/75 dark:bg-slate-900/75`); đồng bộ 1:1 với `app/(dashboard)/dashboard/loading.tsx` (`0px CLS` kể cả kích thước `ShimmerCircle`).
-- **Khối Nhiệm Vụ Hôm Nay (`DashboardDailyQuestsCard.tsx`)**:
-  - 5 dòng nhiệm vụ phân bổ cân đối với chiều cao khớp khít cột bên trái (`flex-1 h-full`).
-  - Chân thẻ tích hợp nhãn `Tiến độ nhiệm vụ ngày — X/5 hoàn thành` và **Thanh tiến độ 5 đoạn (`grid-cols-5`)** tự động bật sáng màu icon tương ứng của từng nhiệm vụ hoàn thành từ trái sang phải.
+> **`[khi cần tra]`** — Mô tả chuyên sâu từng phân hệ chức năng và quy mô học liệu được chắt lọc từ `README.md`.
 
-## 2. Lộ Trình 24 Unit S-Curve (`/roadmap` & `features/roadmap/`)
-- **Đồng bộ 2 chiều Server + Local (`roadmapSessionSync.ts`)**:
-  - Phân lập khóa `localStorage` nghiêm ngặt theo `userId` (`isAuthenticatedRoadmapUser`), đồng bộ tự động với `/api/roadmap/progress`.
-- **Thanh tìm kiếm & Học tiếp nội tuyến trên Desktop**:
-  - Ẩn `AppTopHeader` trên Desktop (`lg:hidden`), hiển thị thanh công cụ tìm kiếm Unit/Chặng và nút `"Học tiếp: Chặng X"` ngay trên đỉnh trang Desktop.
-  - Tính toán Unit đang xem bằng thuật toán nhị phân `O(log N)` (`unitScrollSpy.ts`).
+---
 
-## 3. Studio Luyện Nghe Dictation & Luyện Nói Shadowing (`/study/dictation` & `/study/shadowing`)
-- **Khung từ 1 hàng ngang & Cuộn ngang cô lập (`0px window.scrollY`)**:
-  - Sử dụng `container.scrollTo({ left })` thay vì `scrollIntoView()` để tự động trượt đón từ tiếp theo mà không làm giật cuộn khung nhìn trang chính.
-- **Hệ thống bóc tách phụ đề YouTube đa tầng (`youtubeTrackExtractor.ts` & `subtitleNormalizer.ts`)**:
-  - Khám phá phụ đề qua nhiều Innertube client + Same-Origin Proxy (`/api/youtube/subtitles/proxy`), khử trùng lặp rolling ASR và tuân thủ tuyệt đối chính sách không tự bịa phụ đề.
+## 1. Dashboard Trung Tâm (`/dashboard`) & Phân Tích (`/analytics`)
+- **Kiến trúc Dashboard (`features/dashboard/`):** Tách 3 hooks chuyên biệt (`useDashboardOverview` có Snapshot & Rollback khi điểm danh/nhận thưởng lỗi, `useDashboardLeaderboard`, `useActiveRoadmapMission` đọc cache theo `userId`), đồng bộ trạng thái qua `useDashboardStore`, bọc 8 widget trong `React.memo` + `DashboardWidgetErrorBoundary` và tuân thủ `M01–M14` (WCAG 2.1 AA, không lồng `<button>` trong `<Link>`, không vòng đo DOM).
+- **Khu Điểm Danh (`DashboardStreakStudio`):** Mascot 3D `StreakFlame3D` (hỗ trợ `useReducedMotion`), stepper 7 ngày và **Primary Green CTA** nổi bật (`from-emerald-600 to-teal-600 text-white` cho nút Điểm danh `+15 XP & +20 Coins`; tự hiển thị gợi ý thân thiện nếu khách `401` chưa đăng nhập) thay cho nút nhạt cũ, kèm đường dẫn hành động rõ ràng sau điểm danh.
+- **Tương thích Mobile & Desktop:** Grid 12 cột Bento (Desktop Row 3 `LeaderboardCard` toàn chiều rộng, Mobile Segmented Tab Switcher + `DashboardQuickActionsGrid`), `AppTopHeader` ẩn trên Desktop (`lg:hidden`) để giải phóng không gian first-fold.
+- **Analytics (`/analytics`):** Single Root Query, Ma trận hoạt động 6 tháng (168 ô đa nguồn từ Skill + Exam + Listening), Biểu đồ 30 ngày Interval Bucketing (8 mốc 5 ngày, `DD/MM`), và Tab Bảng xếp hạng Podium Top 3 khớp đáy `0px Delta` với danh sách Top 50.
+- **Bộ đếm thời gian (`useStudyTimeTracker`):** Theo dõi phút học thực ở tất cả phòng học, tự lọc treo máy `> 90s` và gửi batch mỗi `30s`.
 
-## 4. Gia Sư AI 1-on-1 & Hội Thoại Tình Huống (`/ai/tutor` & `/ai/conversation`)
-- **Từ điển 1-chạm (`deepDictionary.ts`)**: Tự động đưa từ chia số nhiều/động từ về từ gốc để tra phiên âm IPA và nghĩa tiếng Việt chính xác.
-- **Khớp đáy `0px Delta` & `0px CLS`**: Giữ cố định chiều cao khung chat và thanh nhập liệu cả khi thu âm và phát âm.
+---
+
+## 2. Lộ Trình S-Curve (`/roadmap`) & Trợ Lý AI Toàn Cầu (`FloatingAiChatbot`)
+- **Lộ trình AI (`features/roadmap/`):** Chế độ *Đường cong Duolingo S-Curve* **24 Units / 144 Steps** với `ZiczacUnitHeader` (`position: sticky`), tự cập nhật URL `?unit=N` (`unitScrollSpy.ts`), modal Sổ Tay Hướng Dẫn Portal `z-[500]` và Form Goal-Setting (TOEIC `550–950` / IELTS `5.5–8.5`, lộ trình 30–60 ngày).
+- **Messenger AI Mentor (`features/ai/components/FloatingAiChatbot/`):** Nhúng tại Root Layout (tự động ẩn trong phòng thi `/study/exam-prep`), vật lý kéo thả `snap-to-edge` 60fps, phím tắt **`Ctrl + /`** (`Cmd + /`, `Alt + C`), Markdown parser sạch, 4 nút thao tác nhanh, Dual-mode STT (`EN`/`VI`) và thẻ gợi ý từ Neon DB (`/api/ai/chatbot/recommendations`).
+
+---
+
+## 3. Kho Từ Vựng, Ôn Tập SM-2 & Vocabulary Practice Studio
+- **Kho Từ Vựng Kép (`/vocabulary`, `/vocabulary/[id]`):**
+  - **Kho Cơ bản (A1–A2, `basicVocabularies.ts`):** **60 chủ đề** / **1.248+ từ vựng** (đầy đủ IPA, POS, 2 câu ví dụ song ngữ).
+  - **Kho Nâng cao (B1–C2, `advancedVocabularies.ts`):** **155 chủ đề** / **8.900+ từ vựng** học thuật, TOEIC, IELTS & chuyên ngành.
+  - **4 chế độ học tại `/vocabulary/[id]`:** Flashcard 3D Active Recall, List View lọc 4 trạng thái, Quiz Arena phím tắt `1–4`, AI Coach Tutor.
+- **Sổ Từ & Ôn Tập Ngắt Quãng (`/myvocab`, `/review`):** Thuật toán SM-2 (`interval`, `easeFactor`, `repetitions`, `proficiency`), ranh giới ngày theo `Asia/Ho_Chi_Minh`.
+- **Phòng Luyện Từ Vựng Studio `100dvh` (`/study/practice`):** 25 câu ngẫu nhiên từ `/api/vocabulary?limit=25&random=true`, 4-in-1 Arena (Quiz 2x2, 3D Flashcard `[1/2/3]`, Writing gợi ý `-7 XP`, Speaking Micro STT), đồng hồ đếm 30s/câu (Slate -> Amber -> Rose `<= 3s`) và chốt XP nguyên tử qua `finishSession`.
+
+---
+
+## 4. Phòng Đọc, Nghe Chép Chính Tả, Nhại Giọng & Video YouTube
+- **Reading Studio (`/study/reading` & `/study/reading/[id]`):** **40 bài đọc Master Edition** (`passage_r1.ts`..`passage_r40.ts`, A1–C2), 100% `Exact WordCount` & đối ứng đoạn văn song ngữ 1:1, **200 câu hỏi** (5 câu chuẩn CEFR/bài), trình đọc 60% + Single-Question Focus 40%, 1-Click Lexicon Analyzer + Audio 1.0x/0.75x.
+- **Dictation & Shadowing Studios (`/study/dictation/{audio,video}`, `/study/shadowing/{audio,video}`):**
+  - **Quy mô học liệu:** **122 bài Audio (1.285+ câu độc nhất 100%)** cho Dictation TOEIC Q3 (10 câu/bài) & Shadowing Masterclass (14 câu đối thoại/bài), kết hợp kho Video **48 trích đoạn phim điện ảnh & 19+ bài YouTube tuyển chọn**.
+  - **Cơ chế kỹ thuật đặc trưng:**
+    - Chống lộ đáp án câu đang học (`•••••`), dung sai gõ phím Levenshtein `<= 1`, nhận diện viết tắt tương đương (`don't` ⟷ `do not`), 3 chế độ (*Chuẩn*, *Gợi ý*, *Blind*).
+    - Thanh từ **Single-Row Horizontal Track** trượt ngang tự động cô lập qua `container.scrollTo({ left })` (`0px` ảnh hưởng `window.scrollY`).
+    - Audio Spectrum `95-spikes` Zero-Rerender (`xp:audio-energy` CSS var), Shadowing WebRTC VAD + Ma trận AI 6 tiêu chí (*Fluency, Pronunciation, Intonation, Completeness, WPM, Stress*).
+    - Tải đồng bộ SWR Frame-0 + phân giải ID `resolveCanonicalLessonId` (`lessonIdHelper.ts`) chống kẹt Loading / Blank Screen.
+- **MyVideo (`/myvideo`) & Trích Xuất Phụ Đề YouTube:** Đón đầu âm thanh **`+0.400s` Audio Anticipation Lead Time**, `0.0s` Zero-Time Deadlock elimination, Linger Window `200ms`, Anti-Rubber-Banding Seek Lock `800ms`, 4-tier external proxy bypass + Same-Origin SSRF Proxy + AI Study Set Flashcard/Quiz extractor.
+
+---
+
+## 5. Thi Thử Quốc Tế (39 Đề), Gia Sư AI & Hội Thoại AI
+- **Exam Prep (`/study/exam-prep`, `/study/exam-prep/result`):**
+  - **Ngân hàng 39 đề thi chuẩn hóa** (`2.908 câu hỏi` đồng bộ PostgreSQL qua `prisma/seedExamsData.ts`): TOEIC Full L&R 200Q (`toeic_lr_2026_01..05`), IELTS Academic 4-Skills (`ielts_academic_4k_01..07`), IELTS General (`ielts_general_4k_01`), TOEIC/IELTS Speaking & Writing Pro, Single-Skill Sprints, 10 Combo 2 kỹ năng và Master 4-Skills `toeic_full_4k_01` (219Q).
+  - **Bố cục 3 chế độ:** Exam Hub (+ AI Exam Generator), Live Test Split View 60/40 (+ Mobile Thumb Dock), Master-Detail Review Studio (Radial Gauge + Giải thích chi tiết + AI Diagnostic). Điểm nhấn độc quyền **Rose/Cherry `#f43f5e`**.
+- **AI Voice Tutor (`/ai/tutor`) & AI Conversation (`/ai/conversation`):**
+  - **6 Personas chuẩn CEFR (`aiPersonas.ts`):** *Emma Friendly (A1–A2)*, *Mia Barista (A2–B1)*, *David Corporate (B2–C1)*, *Alex Tech Lead (B2–C1)*, *Sarah Examiner (B2–C2)*, *Professor James (C1–C2)*.
+  - `deepDictionary.ts` chuẩn hóa hậu tố (`-ies`, `-es`, `-s`, `-ed`, `-ing`, `-ly`) về từ gốc lemma khi tra 1-chạm; tự sửa ngữ pháp & gợi ý `betterPhrasing`; CEFR Score Card & Share Modal; khớp đáy 2 cột Bento `bottomDelta = 0px`.
+
+---
+
+## 6. Mini-Games, PvP, Study Rooms, Shop, Mùa Giải, Cộng Đồng & Zero Blank Screen
+- **Mini-Games (`/study/games`, `match`, `word-link`, `sentence-builder`):** Ma trận 3x3 trò chơi (Word Scramble, Memory Match, Wordle English, Sentence Builder, 1v1 PvP, Gauntlet...), nạp tức thì 150 từ via `gameCatalogStore` SWR, khóa Z-index Toolbar chống che dropdown.
+- **Shop & Season Rank:** 6 hạng E-Sports (**Đồng -> Bạc -> Vàng -> Bạch Kim -> Kim Cương -> Thách Đấu**), vật phẩm Streak Freeze Shield, 2X XP, khung avatar, nón cử nhân (`GraduationCap`).
+- **Community Hub (`/community`):** 4 tab trong 1 Hub `0ms` chuyển đổi (Feed, Leaderboard, Friends, Groups) với động cơ đối soát thứ hạng `processLeaderboardWithUser` + polling `10s`.
+- **Zero Blank Screen (`DEFAULT_LEARNER_USER`):** `userStore.ts` tự khởi tạo hồ sơ học viên mẫu `150 XP / 100 Coins / Lv.1` khi chưa đăng nhập, loại bỏ mọi `if (!user) return null` trên UI để không bao giờ trắng trang.

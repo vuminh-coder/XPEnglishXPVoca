@@ -223,7 +223,7 @@ export default function DashboardPage() {
         className="lg:hidden"
         rightDesktopContent={
           <div className="flex items-center gap-2">
-            {/* Tonal Secondary Action per AGENTS.md Rule #18 so BẮT ĐẦU NGAY is the sole Primary CTA (M11) */}
+            {/* Tonal Secondary Action per AGENTS.md Rule #18 so BẮT ĐẦU NGAY is the sole Primary CTA (M11); check-in lives solely in DashboardStreakStudio on Tablet to avoid duplicate CTAs */}
             <Link
               href="/study/dictation"
               className="h-9 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-slate-700 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
@@ -231,34 +231,6 @@ export default function DashboardPage() {
               <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
               <span>Luyện Bài Mới</span>
             </Link>
-
-            {isCheckedInToday ? (
-              <div
-                className="h-9 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 font-bold text-xs flex items-center gap-1.5 shadow-2xs select-none"
-                title="Đã điểm danh hôm nay"
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 stroke-[2.5]" />
-                <span>Đã điểm danh</span>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleCheckIn}
-                disabled={isCheckingIn || isLoadingCheckin}
-                className="h-9 px-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 border border-emerald-200/90 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 shadow-2xs active:scale-95 transition-all cursor-pointer disabled:opacity-60 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                title="Điểm danh hôm nay (+15 XP)"
-              >
-                {isCheckingIn ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <CalendarCheck className="w-4 h-4 stroke-[2.2] text-emerald-600 dark:text-emerald-400" />
-                )}
-                <span>{isCheckingIn ? "Đang điểm danh..." : "Điểm danh"}</span>
-                {!isCheckingIn && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                )}
-              </button>
-            )}
           </div>
         }
         customMobileSearchReplacement={
@@ -266,16 +238,20 @@ export default function DashboardPage() {
             type="button"
             onClick={handleCheckIn}
             disabled={isCheckingIn || isLoadingCheckin}
-            className="sm:hidden relative w-9 h-9 rounded-full bg-transparent hover:bg-transparent text-slate-800 dark:text-slate-200 border-0 shadow-none flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+            className={`sm:hidden relative w-10 h-10 rounded-full bg-transparent hover:bg-transparent border-0 shadow-none flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+              isCheckedInToday
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-emerald-700 dark:text-emerald-400"
+            }`}
             title={
               isCheckedInToday
                 ? "Đã điểm danh hôm nay"
-                : "Điểm danh nhận thưởng (+15 XP)"
+                : "Điểm danh ngay (+15 XP, +20 Vàng)"
             }
             aria-label={
               isCheckedInToday
                 ? "Đã điểm danh hôm nay"
-                : "Điểm danh nhận thưởng (+15 XP)"
+                : "Điểm danh ngay (+15 XP, +20 Vàng)"
             }
           >
             {isCheckingIn ? (
@@ -284,8 +260,8 @@ export default function DashboardPage() {
               <CheckCircle2 className="w-5 h-5 stroke-[2.4] text-emerald-600 dark:text-emerald-400" />
             ) : (
               <>
-                <CalendarCheck className="w-5 h-5 stroke-[2.2] text-slate-800 dark:text-slate-200" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse" />
+                <CalendarCheck className="w-5 h-5 stroke-[2.2] text-emerald-700 dark:text-emerald-400" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse motion-reduce:animate-none" />
               </>
             )}
           </button>

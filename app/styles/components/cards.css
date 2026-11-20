@@ -2,28 +2,20 @@
 /* ---- Cards ---- */
   .card {
     background: var(--bg-card);
-    border: 1px solid var(--border-light);
-    border-radius: var(--radius-xl);
+    border: 1.5px solid var(--border-light);
+    border-radius: var(--radius-2xl);
     padding: var(--space-6);
-    box-shadow:
-      var(--shadow-sm),
-      inset 0 1px 0px rgba(255, 255, 255, 0.6);
-    transition: all var(--transition-premium);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
   }
   .card:hover {
-    box-shadow:
-      var(--shadow-md),
-      inset 0 1px 0px rgba(255, 255, 255, 0.8);
+    box-shadow: var(--shadow-elevated);
   }
   [data-theme="dark"] .card {
-    box-shadow:
-      var(--shadow-sm),
-      inset 0 1px 0px rgba(255, 255, 255, 0.05);
+    box-shadow: var(--shadow-card);
   }
   [data-theme="dark"] .card:hover {
-    box-shadow:
-      var(--shadow-md),
-      inset 0 1px 0px rgba(255, 255, 255, 0.08);
+    box-shadow: var(--shadow-elevated);
   }
 
   .card-glass {

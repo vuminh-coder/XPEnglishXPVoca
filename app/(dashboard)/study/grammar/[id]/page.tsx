@@ -120,7 +120,7 @@ export default function GrammarTopicDetailPage() {
               type="button"
               onClick={generateExercises}
               disabled={loadingExercises}
-              className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer font-display active:scale-95 shrink-0 disabled:opacity-50"
+              className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer font-display shrink-0 disabled:opacity-50"
             >
               {loadingExercises ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

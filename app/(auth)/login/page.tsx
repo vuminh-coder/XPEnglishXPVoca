@@ -159,7 +159,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className="mobile-locked-container min-h-screen text-slate-800 dark:text-slate-200 flex flex-col justify-between bg-slate-50 dark:bg-[#070709] relative w-full font-sans antialiased select-text"
+      className="mobile-locked-container min-h-screen text-slate-800 dark:text-slate-200 flex flex-col justify-between bg-[#fffefb] dark:bg-[#05070b] relative w-full font-sans antialiased select-text"
       onClick={handleContainerClick}
       suppressHydrationWarning
     >
@@ -405,9 +405,9 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Right Column: High-End Auth Card (Agency Tier) */}
+          {/* Right Column: High-End Auth Card (XP-Voca Unified v3.0) */}
           <div className="lg:col-span-5 w-full flex justify-center items-center">
-            <div className="w-full max-w-[440px] bg-white dark:bg-[#0c0c10] border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 relative backdrop-blur-md">
+            <div className="w-full max-w-[440px] bg-white dark:bg-[#0c0c10] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 relative backdrop-blur-md">
               {/* Card Title */}
               <div className="mb-6 text-center">
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight font-display">
@@ -447,7 +447,7 @@ export default function LoginPage() {
                   disabled={isLoading}
                   title="Đăng nhập bằng Google"
                   aria-label="Đăng nhập bằng Google"
-                  className="h-11 border border-slate-200/90 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 shadow-2xs active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                  className="h-11 border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 shadow-2xs active:translate-y-[1px] disabled:opacity-50 cursor-pointer"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24">
                     <path
@@ -476,7 +476,7 @@ export default function LoginPage() {
                   disabled={isLoading}
                   title="Đăng nhập bằng Facebook"
                   aria-label="Đăng nhập bằng Facebook"
-                  className="h-11 border border-slate-200/90 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 shadow-2xs active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                  className="h-11 border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 shadow-2xs active:translate-y-[1px] disabled:opacity-50 cursor-pointer"
                 >
                   <svg className="w-4 h-4 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -516,7 +516,7 @@ export default function LoginPage() {
                       autoCapitalize="none"
                       autoCorrect="off"
                       spellCheck={false}
-                      className="w-full h-11 pl-10 pr-9 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
+                      className="w-full h-11 pl-10 pr-9 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#f7f9fc] dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
                       required
                     />
                     {emailOrUsername && (
@@ -551,7 +551,7 @@ export default function LoginPage() {
                       onKeyUp={handleKeyEvent}
                       placeholder="••••••••"
                       autoComplete="current-password"
-                      className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
+                      className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#f7f9fc] dark:bg-[#121316] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:bg-white dark:focus:bg-[#0c0d0e] focus:ring-2 focus:ring-[#0059bb]/20 focus:outline-none transition-all"
                       required
                     />
                     <button
@@ -601,7 +601,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-11 sm:h-12 mt-2 bg-[#0059bb] hover:bg-[#004ba0] active:scale-[0.98] text-white font-bold rounded-xl text-xs sm:text-sm shadow-sm hover:shadow-md hover:shadow-blue-500/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+                  className="w-full h-11 sm:h-12 mt-2 bg-[#0059bb] hover:bg-[#004696] border border-transparent border-b-[3px] border-b-[#003d82] active:translate-y-[1px] active:border-b text-white font-extrabold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isLoading ? (
                     <div className="flex items-center gap-2">

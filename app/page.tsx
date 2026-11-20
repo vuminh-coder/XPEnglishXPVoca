@@ -90,18 +90,18 @@ export default function LandingPage() {
   return (
     <main
       id="app-content"
-      className="min-h-[100dvh] flex flex-col justify-between bg-slate-50 dark:bg-[#070709] text-slate-900 dark:text-slate-100 overflow-x-hidden relative select-none font-sans"
+      className="min-h-[100dvh] flex flex-col justify-between bg-[#fffefb] dark:bg-[#05070b] text-slate-900 dark:text-slate-100 overflow-x-hidden relative select-none font-sans"
     >
       {/* Background Mesh Gradients */}
-      <div className="hidden md:block absolute top-[-5%] left-[-5%] w-[45vw] h-[45vw] rounded-full bg-[#0059bb]/10 dark:bg-[#0059bb]/15 blur-[120px] pointer-events-none z-0" />
-      <div className="hidden md:block absolute bottom-[15%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-amber-500/10 dark:bg-amber-500/15 blur-[120px] pointer-events-none z-0" />
+      <div className="hidden md:block absolute top-[-5%] left-[-5%] w-[45vw] h-[45vw] rounded-full bg-[#0059bb]/8 dark:bg-[#0059bb]/15 blur-[120px] pointer-events-none z-0" />
+      <div className="hidden md:block absolute bottom-[15%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-amber-500/8 dark:bg-amber-500/12 blur-[120px] pointer-events-none z-0" />
 
       {/* Sticky Top Navbar */}
       <header
         className={`fixed top-0 left-0 right-0 w-full h-14 border-b flex items-center z-50 backdrop-blur-md transition-all duration-200 ${
           isScrolled
-            ? "bg-white/95 dark:bg-[#08080b]/95 border-slate-200/90 dark:border-slate-800 shadow-2xs"
-            : "bg-white/80 dark:bg-transparent border-slate-200/60 dark:border-slate-800/80"
+            ? "bg-white/95 dark:bg-[#05070b]/95 border-slate-200/90 dark:border-slate-800 shadow-xs"
+            : "bg-[#fffefb]/85 dark:bg-[#05070b]/85 border-slate-200/70 dark:border-slate-800/80"
         }`}
       >
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between px-4 md:px-6">
@@ -144,26 +144,28 @@ export default function LandingPage() {
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-2.5">
             {user ? (
-              <Link href="/dashboard">
-                <button className="bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs h-9 px-4 rounded-xl flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer">
-                  <span>Vào Dashboard</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+              <Link
+                href="/dashboard"
+                className="bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs h-9 px-4 rounded-xl inline-flex items-center gap-1.5 border border-transparent border-b-2 border-b-[#003d82] shadow-xs transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+              >
+                <span>Vào Dashboard</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="text-xs font-bold text-slate-700 dark:text-slate-300 h-9 px-3.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors flex items-center gap-1.5"
+                  className="text-xs font-bold text-slate-700 dark:text-slate-300 h-9 px-3.5 rounded-xl border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:translate-y-[1px] inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>Đăng nhập</span>
                 </Link>
-                <Link href="/register">
-                  <button className="bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs h-9 px-4 rounded-xl flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer">
-                    <UserPlus className="w-3.5 h-3.5 text-amber-300" />
-                    <span>Bắt đầu miễn phí</span>
-                  </button>
+                <Link
+                  href="/register"
+                  className="bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs h-9 px-4 rounded-xl inline-flex items-center gap-1.5 border border-transparent border-b-2 border-b-[#003d82] shadow-xs transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-amber-300" />
+                  <span>Bắt đầu miễn phí</span>
                 </Link>
               </>
             )}
@@ -258,26 +260,32 @@ export default function LandingPage() {
 
               <div className="flex flex-col gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
                 {user ? (
-                  <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)}>
-                    <button className="w-full h-10 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-2xs active:scale-[0.99] transition-all cursor-pointer">
-                      <span>Vào Dashboard</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="w-full h-10 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs rounded-xl border border-transparent border-b-2 border-b-[#003d82] flex items-center justify-center gap-2 shadow-xs active:translate-y-[1px] transition-all cursor-pointer"
+                  >
+                    <span>Vào Dashboard</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 ) : (
                   <>
-                    <Link href="/register" onClick={() => setIsMobileMenuOpen(false)}>
-                      <button className="w-full h-10 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-2xs active:scale-[0.99] transition-all cursor-pointer">
-                        <UserPlus className="w-3.5 h-3.5 text-amber-300" />
-                        <span>Bắt đầu học miễn phí</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </button>
+                    <Link
+                      href="/register"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full h-10 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs rounded-xl border border-transparent border-b-2 border-b-[#003d82] flex items-center justify-center gap-2 shadow-xs active:translate-y-[1px] transition-all cursor-pointer"
+                    >
+                      <UserPlus className="w-3.5 h-3.5 text-amber-300" />
+                      <span>Bắt đầu học miễn phí</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
-                    <Link href="/login" onClick={() => setIsMobileMenuOpen(false)}>
-                      <button className="w-full h-10 bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 active:scale-[0.99] transition-all cursor-pointer">
-                        <LogIn className="w-3.5 h-3.5" />
-                        <span>Đăng nhập</span>
-                      </button>
+                    <Link
+                      href="/login"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="w-full h-10 bg-white hover:bg-slate-50 dark:bg-slate-800/80 dark:hover:bg-slate-800 border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 active:translate-y-[1px] transition-all cursor-pointer"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>Đăng nhập</span>
                     </Link>
                   </>
                 )}
@@ -320,59 +328,62 @@ export default function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-3 mb-6 sm:mb-8">
               {user ? (
-                <Link href="/dashboard">
-                  <button className="h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer">
-                    <span>Vào Học Ngay</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                <Link
+                  href="/dashboard"
+                  className="h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl inline-flex items-center justify-center gap-2 border border-transparent border-b-[3px] border-b-[#003d82] shadow-sm transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                >
+                  <span>Vào Học Ngay</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : (
-                <Link href="/register">
-                  <button className="h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer">
-                    <span>Bắt đầu miễn phí</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
+                <Link
+                  href="/register"
+                  className="h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl inline-flex items-center justify-center gap-2 border border-transparent border-b-[3px] border-b-[#003d82] shadow-sm transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                >
+                  <span>Bắt đầu miễn phí</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
               <button
+                type="button"
                 onClick={() => scrollToSection("features")}
-                className="h-11 border border-slate-300 dark:border-slate-700 rounded-xl font-bold text-xs sm:text-sm text-slate-700 dark:text-slate-300 px-5 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="h-11 bg-white dark:bg-slate-900 border border-slate-200 border-b-[3px] border-b-slate-300 dark:border-slate-700 dark:border-b-slate-800 rounded-xl font-bold text-xs sm:text-sm text-slate-700 dark:text-slate-200 px-5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
               >
                 Khám phá tính năng
               </button>
             </div>
 
-            {/* Clean Stats Row */}
-            <div className="grid grid-cols-4 gap-2 sm:gap-3 pt-5 border-t border-slate-200/90 dark:border-slate-800">
-              <div className="p-2.5 rounded-xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 text-center sm:text-left">
-                <div className="text-lg sm:text-xl md:text-2xl font-display font-black text-[#0059bb] dark:text-sky-400">
+            {/* Clean Tonal Stats Row (Zero redundant borders per Design System §5) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-slate-200/80 dark:border-slate-800">
+              <div className="p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-900/70 text-center sm:text-left">
+                <div className="text-lg sm:text-xl md:text-2xl font-display font-black tabular-nums text-[#0059bb] dark:text-sky-400">
                   15K+
                 </div>
-                <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-0.5">
                   Học viên
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 text-center sm:text-left">
-                <div className="text-lg sm:text-xl md:text-2xl font-display font-black text-amber-500">
+              <div className="p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-900/70 text-center sm:text-left">
+                <div className="text-lg sm:text-xl md:text-2xl font-display font-black tabular-nums text-amber-500">
                   5,000+
                 </div>
-                <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-0.5">
                   Từ vựng
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 text-center sm:text-left">
-                <div className="text-lg sm:text-xl md:text-2xl font-display font-black text-emerald-500">
+              <div className="p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-900/70 text-center sm:text-left">
+                <div className="text-lg sm:text-xl md:text-2xl font-display font-black tabular-nums text-emerald-600 dark:text-emerald-400">
                   98%
                 </div>
-                <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-0.5">
                   Ghi nhớ lâu
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 text-center sm:text-left">
-                <div className="text-lg sm:text-xl md:text-2xl font-display font-black text-purple-500">
+              <div className="p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-900/70 text-center sm:text-left">
+                <div className="text-lg sm:text-xl md:text-2xl font-display font-black tabular-nums text-purple-600 dark:text-purple-400">
                   400+
                 </div>
-                <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 mt-0.5">
+                <div className="text-xs font-bold text-slate-600 dark:text-slate-400 mt-0.5">
                   Bài luyện tập
                 </div>
               </div>
@@ -390,10 +401,10 @@ export default function LandingPage() {
               
               {/* Header Badges */}
               <div className="flex justify-between items-center gap-2">
-                <span className="bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 text-[11px] font-bold px-2.5 py-0.5 rounded-lg uppercase tracking-wide border border-blue-200 dark:border-blue-800">
+                <span className="bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 text-xs font-bold px-2.5 py-0.5 rounded-lg uppercase tracking-wide border border-blue-200 dark:border-blue-800">
                   BẬC CAO CẤP
                 </span>
-                <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/60 px-2.5 py-0.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div className="flex items-center gap-1.5 bg-[#f5f7fa] dark:bg-slate-800/60 px-2.5 py-0.5 rounded-lg">
                   <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                   <span className="text-xs font-bold text-slate-700 dark:text-slate-300 font-mono">
                     B2 / C1
@@ -411,6 +422,7 @@ export default function LandingPage() {
                     /ˈwɒn.dɚ.lʌst/
                   </span>
                   <button
+                    type="button"
                     onClick={playAudioSample}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs ${
                       isPlayingAudio
@@ -429,7 +441,7 @@ export default function LandingPage() {
 
               {/* Vietnamese Definition */}
               <div>
-                <h4 className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider mb-1">
+                <h4 className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider mb-1">
                   Định nghĩa tiếng Việt
                 </h4>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
@@ -438,13 +450,13 @@ export default function LandingPage() {
               </div>
 
               {/* Retention Status & Next Review */}
-              <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 gap-2">
+              <div className="flex items-center justify-between bg-[#f5f7fa] dark:bg-slate-800/50 p-3 rounded-xl gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full border-2 border-[#0059bb] flex items-center justify-center text-[10px] font-black text-[#0059bb] dark:text-sky-400 font-mono shrink-0">
+                  <div className="w-9 h-9 rounded-full border-2 border-[#0059bb] flex items-center justify-center text-xs font-black text-[#0059bb] dark:text-sky-400 font-mono shrink-0">
                     80%
                   </div>
                   <div>
-                    <span className="block text-[9px] font-bold text-slate-400 uppercase tracking-wide">
+                    <span className="block text-xs font-bold text-slate-500 dark:text-slate-400">
                       Trình độ nhớ
                     </span>
                     <span className="block text-xs font-bold text-slate-900 dark:text-white">
@@ -452,7 +464,7 @@ export default function LandingPage() {
                     </span>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-lg shrink-0">
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-lg shrink-0">
                   ÔN: 4 ngày
                 </span>
               </div>
@@ -505,12 +517,12 @@ export default function LandingPage() {
             </div>
 
             {/* Dynamic SVG Chart */}
-            <div className="w-full bg-slate-50 dark:bg-neutral-950 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
-              <div className="flex justify-between items-center mb-2.5">
-                <span className="text-[10px] sm:text-xs font-bold text-[#0059bb] dark:text-sky-400 uppercase tracking-wider">
+            <div className="w-full bg-[#f5f7fa] dark:bg-slate-900/70 p-4 rounded-xl">
+              <div className="flex justify-between items-center mb-2.5 gap-2">
+                <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 tracking-wide">
                   Đồ thị lãng quên & điểm rơi ôn tập SRS
                 </span>
-                <span className="text-[10px] font-bold text-slate-500 bg-slate-200/60 dark:bg-neutral-800 px-2 py-0.5 rounded-md shrink-0">
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md shrink-0">
                   100% RETAIN
                 </span>
               </div>
@@ -560,24 +572,24 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="flex flex-col gap-2 bg-slate-50 dark:bg-neutral-950 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800">
+            <div className="flex flex-col gap-2 bg-[#f5f7fa] dark:bg-slate-900/70 p-3.5 rounded-xl">
               <div className="flex justify-between items-center">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#0059bb]" /> IELTS Academic
                 </span>
-                <span className="text-xs text-slate-400 font-mono font-semibold">1,200 từ</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-semibold">1,200 từ</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-amber-500" /> TOEIC Chuyên Ngành
                 </span>
-                <span className="text-xs text-slate-400 font-mono font-semibold">900 từ</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono font-semibold">900 từ</span>
               </div>
               <div className="flex justify-between items-center pt-1.5 border-t border-slate-200/60 dark:border-slate-800">
                 <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 flex items-center gap-1.5">
                   <FolderPlus className="w-4 h-4" /> Bộ từ của tôi
                 </span>
-                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md">Tùy chỉnh</span>
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md">Tùy chỉnh</span>
               </div>
             </div>
           </motion.div>
@@ -599,19 +611,19 @@ export default function LandingPage() {
                   Đấu Trường <span className="text-rose-600 dark:text-rose-400">PvP Trực Tiếp</span>
                 </h3>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                 So tài từ vựng trực tiếp theo thời gian thực, thách đấu hào hứng cùng bạn học toàn quốc.
               </p>
             </div>
 
-            <div className="bg-slate-50 dark:bg-neutral-950 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+            <div className="bg-[#f5f7fa] dark:bg-slate-900/70 p-3.5 rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-blue-500/20 text-[#0059bb] dark:text-sky-400 flex items-center justify-center text-xs font-bold border border-blue-500/30">
                   HA
                 </div>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Bạn</span>
               </div>
-              <span className="text-[10px] font-black text-rose-500 bg-rose-500/10 px-2.5 py-1 rounded-md">VS</span>
+              <span className="text-xs font-black text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-md">VS</span>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">MinhDuc</span>
                 <div className="w-8 h-8 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs font-bold border border-amber-500/30">
@@ -638,17 +650,17 @@ export default function LandingPage() {
                   Nghe Chính Tả & <span className="text-purple-600 dark:text-purple-400">Phát Âm IPA</span>
                 </h3>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                 Luyện nghe chép chính tả Dictation chuyên sâu & chuẩn hóa phát âm giọng bản ngữ chính xác.
               </p>
             </div>
 
-            <div className="bg-slate-50 dark:bg-neutral-950 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+            <div className="bg-[#f5f7fa] dark:bg-slate-900/70 p-3.5 rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Mic className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Dictation Mode</span>
               </div>
-              <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/50 px-2.5 py-1 rounded-md border border-purple-200 dark:border-purple-800">Phản xạ</span>
+              <span className="text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/50 px-2.5 py-0.5 rounded-md border border-purple-200 dark:border-purple-800">Phản xạ</span>
             </div>
           </motion.div>
 
@@ -670,17 +682,17 @@ export default function LandingPage() {
                   Bảng Xếp Hạng & <span className="text-emerald-600 dark:text-emerald-400">Thăng Cấp XP</span>
                 </h3>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                 Tích lũy kinh nghiệm XP qua mỗi bài học, thăng hạng bảng vinh danh tuần & giữ ngọn lửa Streak.
               </p>
             </div>
 
-            <div className="bg-slate-50 dark:bg-neutral-950 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+            <div className="bg-[#f5f7fa] dark:bg-slate-900/70 p-3.5 rounded-xl flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-amber-500 text-white font-bold text-[10px] flex items-center justify-center shadow-2xs">1</span>
+                <span className="w-6 h-6 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center shadow-2xs">1</span>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">HoangAnh</span>
               </div>
-              <span className="text-xs font-bold text-amber-500 flex items-center gap-1 font-mono">
+              <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1 font-mono tabular-nums">
                 <Flame className="w-4 h-4 fill-amber-500" /> 2,450 XP
               </span>
             </div>
@@ -734,7 +746,7 @@ export default function LandingPage() {
       <section className="py-8 md:py-12 px-4 md:px-6 max-w-7xl mx-auto w-full z-10">
         <div className="rounded-2xl bg-gradient-to-r from-blue-500/10 via-indigo-500/10 to-purple-500/10 border border-blue-500/20 dark:border-slate-800 p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="max-w-2xl text-left space-y-1.5">
-            <span className="text-[10px] sm:text-xs font-bold text-[#0059bb] dark:text-sky-400 uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 rounded-lg inline-block shadow-2xs">
+            <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1 rounded-lg inline-block shadow-2xs">
               BÁO CÁO THÔNG MINH
             </span>
             <h3 className="text-lg sm:text-2xl md:text-3xl font-display font-black text-slate-900 dark:text-white leading-snug">
@@ -748,18 +760,20 @@ export default function LandingPage() {
 
           <div className="w-full md:w-auto shrink-0">
             {user ? (
-              <Link href="/dashboard" className="w-full sm:w-auto block">
-                <button className="w-full sm:w-auto h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer">
-                  <span>Xem Báo Cáo Của Bạn</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+              <Link
+                href="/dashboard"
+                className="w-full sm:w-auto h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl inline-flex items-center justify-center gap-2 border border-transparent border-b-[3px] border-b-[#003d82] shadow-xs transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+              >
+                <span>Xem Báo Cáo Của Bạn</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             ) : (
-              <Link href="/register" className="w-full sm:w-auto block">
-                <button className="w-full sm:w-auto h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 cursor-pointer">
-                  <span>Trải Nghiệm Ngay Miễn Phí</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+              <Link
+                href="/register"
+                className="w-full sm:w-auto h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm px-6 rounded-xl inline-flex items-center justify-center gap-2 border border-transparent border-b-[3px] border-b-[#003d82] shadow-xs transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+              >
+                <span>Trải Nghiệm Ngay Miễn Phí</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             )}
           </div>
@@ -767,7 +781,7 @@ export default function LandingPage() {
       </section>
 
       {/* SECTION 5: TESTIMONIALS */}
-      <section id="testimonials" className="scroll-mt-20 py-12 md:py-16 lg:py-24 bg-slate-100/60 dark:bg-[#08080b] border-y border-slate-200/90 dark:border-slate-800 px-4 md:px-6 z-10">
+      <section id="testimonials" className="scroll-mt-20 py-12 md:py-16 lg:py-24 bg-[#f5f7fa] dark:bg-[#0b1018] border-y border-slate-200/80 dark:border-slate-800 px-4 md:px-6 z-10">
         <div className="max-w-7xl mx-auto">
           {/* Testimonials Header */}
           <div className="text-center max-w-3xl mx-auto mb-10 md:mb-16">
@@ -867,21 +881,23 @@ export default function LandingPage() {
             Bắt đầu hành trình chinh phục tiếng Anh hoàn toàn miễn phí!
           </p>
 
-          {/* Glowing CTA Button */}
+          {/* Tactile High-Contrast CTA Button */}
           <div className="mt-2 relative z-10">
             {user ? (
-              <Link href="/dashboard">
-                <button className="h-12 bg-white text-[#0059bb] hover:bg-amber-300 hover:text-slate-900 font-black text-xs md:text-sm px-8 md:px-10 rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer">
-                  <span>Vào Dashboard Ngay</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+              <Link
+                href="/dashboard"
+                className="h-12 bg-white text-[#0059bb] hover:bg-amber-300 hover:text-slate-900 font-black text-xs md:text-sm px-8 md:px-10 rounded-xl inline-flex items-center justify-center gap-2 border border-transparent border-b-[3px] border-b-blue-200 hover:border-b-amber-500 shadow-lg transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span>Vào Dashboard Ngay</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             ) : (
-              <Link href="/register">
-                <button className="h-12 bg-white text-[#0059bb] hover:bg-amber-300 hover:text-slate-900 font-black text-xs md:text-sm px-8 md:px-10 rounded-xl flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 cursor-pointer">
-                  <span>Đăng Ký Học Miễn Phí</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+              <Link
+                href="/register"
+                className="h-12 bg-emerald-500 hover:bg-emerald-400 text-white font-black text-xs md:text-sm px-8 md:px-10 rounded-xl inline-flex items-center justify-center gap-2 border border-transparent border-b-[3px] border-b-emerald-700 shadow-lg transition-all active:translate-y-[1px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span>Đăng Ký Học Miễn Phí</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             )}
           </div>
@@ -889,7 +905,7 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="w-full mt-auto bg-white dark:bg-[#040406] border-t border-slate-200/90 dark:border-slate-800 py-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] z-10">
+      <footer className="w-full mt-auto bg-white dark:bg-[#05070b] border-t border-slate-200/90 dark:border-slate-800 py-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] z-10">
         <div className="max-w-7xl mx-auto w-full px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-5">
           <div className="flex flex-col items-center md:items-start gap-1 text-center md:text-left">
             <Link href="/" className="flex items-center gap-2">
@@ -904,7 +920,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center md:justify-end items-center gap-6 text-xs font-bold">
+          <div className="flex flex-wrap justify-center md:justify-end items-center gap-5 sm:gap-6 text-xs font-bold">
             <Link href="/vocabulary" className="text-slate-700 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors">
               Kho từ vựng
             </Link>
@@ -914,6 +930,12 @@ export default function LandingPage() {
             <Link href="/community" className="text-slate-700 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors">
               Cộng đồng
             </Link>
+            <Link href="/privacy" className="text-slate-700 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors">
+              Bảo mật
+            </Link>
+            <Link href="/terms" className="text-slate-700 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors">
+              Điều khoản
+            </Link>
             <a href="mailto:support@xpenglish.com" className="text-slate-700 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors">
               Liên hệ hỗ trợ
             </a>
@@ -921,7 +943,7 @@ export default function LandingPage() {
         </div>
 
         <div className="max-w-7xl mx-auto px-4 md:px-6 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-center md:text-left">
-          <span className="text-xs text-slate-400 font-medium">
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
             © 2026 XP English / XP Voca. Đã bảo lưu mọi quyền.
           </span>
         </div>

@@ -131,7 +131,7 @@ export default function VocabularyThemesClientList({
   }, [search, setSearch]);
 
   return (
-    <PageEntranceWrapper className="space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans">
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-slate-950 space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans">
       {/* 0. BRAND TOP HEADER (Unified 56px Baseline with Pill Actions) */}
       <AppTopHeader
         showGamificationStats={false}
@@ -149,7 +149,7 @@ export default function VocabularyThemesClientList({
         rightDesktopContent={
           <Link
             href="/study/practice"
-            className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer font-display active:scale-95 shrink-0"
+            className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer font-display shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5 text-sky-200 fill-sky-200/40" />
             <span>Luyện Trí Nhớ Flashcards</span>
@@ -163,7 +163,7 @@ export default function VocabularyThemesClientList({
       <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-1">
         {/* 1. SINGLE-TIER SLEEK CONTROL DOCK (Header + Level Switcher + Search) */}
         <MotionItem>
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+          <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 min-w-0">
               {/* Brand Title Block */}
               <div className="min-w-0">
@@ -185,7 +185,7 @@ export default function VocabularyThemesClientList({
               {/* Action Controls: Level Mode Switcher & Active Filter Indicator */}
               <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto shrink-0">
                 {/* Fluid Spring-Sliding Level Segmented Control with Real-Time Counters */}
-                <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 flex sm:inline-flex items-center gap-1 w-full sm:w-auto shrink-0">
+                <div className="p-1 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 flex sm:inline-flex items-center gap-1 w-full sm:w-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => handleLevelChange("basic")}
@@ -208,7 +208,7 @@ export default function VocabularyThemesClientList({
                       <Compass className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">60 Cơ Bản</span>
                       {search.trim() !== "" && (
-                        <span className="px-1.5 py-0.2 rounded-md bg-blue-100 dark:bg-blue-900/60 text-[#0059bb] dark:text-sky-300 text-[10px] font-mono font-bold tabular-nums shrink-0">
+                        <span className="px-1.5 py-0.2 rounded-md bg-blue-100 dark:bg-blue-900/60 text-[#0059bb] dark:text-sky-300 text-xs font-mono font-bold tabular-nums shrink-0">
                           {basicMatchesCount}
                         </span>
                       )}
@@ -237,7 +237,7 @@ export default function VocabularyThemesClientList({
                       <GraduationCap className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">155 Nâng Cao</span>
                       {search.trim() !== "" && (
-                        <span className="px-1.5 py-0.2 rounded-md bg-blue-100 dark:bg-blue-900/60 text-[#0059bb] dark:text-sky-300 text-[10px] font-mono font-bold tabular-nums shrink-0">
+                        <span className="px-1.5 py-0.2 rounded-md bg-blue-100 dark:bg-blue-900/60 text-[#0059bb] dark:text-sky-300 text-xs font-mono font-bold tabular-nums shrink-0">
                           {advancedMatchesCount}
                         </span>
                       )}
@@ -285,7 +285,7 @@ export default function VocabularyThemesClientList({
               <button
                 type="button"
                 onClick={() => handleLevelChange(levelMode === "basic" ? "advanced" : "basic")}
-                className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95 shrink-0 flex items-center gap-1.5"
+                className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
               >
                 <span>Xem {oppositeMatchesCount} chủ đề trong {levelMode === "basic" ? "155 Nâng Cao" : "60 Cơ Bản"}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -296,8 +296,8 @@ export default function VocabularyThemesClientList({
 
         {/* 3. MAIN BENTO THEMES GRID */}
         {filteredThemes.length === 0 ? (
-          <MotionItem className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto text-slate-400">
+          <MotionItem className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-[#f5f7fa] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto text-slate-400">
               <Search className="w-6 h-6" />
             </div>
             <p className="text-base font-bold text-slate-900 dark:text-white font-display">
@@ -311,7 +311,7 @@ export default function VocabularyThemesClientList({
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="h-10 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer active:scale-95 inline-flex items-center gap-1.5 mt-2"
+              className="h-10 px-5 rounded-xl bg-[#f5f7fa] hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer active:scale-95 inline-flex items-center gap-1.5 mt-2"
             >
               <X className="w-4 h-4" />
               <span>Xóa Từ Khóa Tìm Kiếm</span>
@@ -332,18 +332,18 @@ export default function VocabularyThemesClientList({
               <button
                 type="button"
                 onClick={loadMoreThemes}
-                className="w-full sm:w-auto h-11 sm:h-12 px-6 sm:px-8 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb]/50 text-slate-900 dark:text-white hover:text-[#0059bb] dark:hover:text-sky-400 font-display text-sm font-bold shadow-sm hover:shadow-md transition-all duration-300 inline-flex items-center justify-center gap-2.5 sm:gap-3 group active:scale-[0.98] cursor-pointer"
+                className="w-full sm:w-auto h-11 sm:h-12 px-6 sm:px-8 rounded-2xl bg-white dark:bg-slate-900 hover:bg-[#f5f7fa] dark:hover:bg-slate-800 border-[1.5px] border-slate-200/90 dark:border-slate-800 border-b-[3px] hover:border-[#0059bb]/60 text-slate-900 dark:text-white hover:text-[#0059bb] dark:hover:text-sky-400 font-display text-sm font-bold shadow-2xs transition-all duration-200 inline-flex items-center justify-center gap-2.5 sm:gap-3 group active:translate-y-[1px] active:border-b-[2px] cursor-pointer"
               >
                 <div className="w-7 h-7 rounded-xl bg-blue-500/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <span>Xem Thêm Chủ Đề</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-mono font-bold group-hover:bg-blue-50 dark:group-hover:bg-blue-950/60 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+                <span className="px-2.5 py-0.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-mono font-bold group-hover:bg-blue-50 dark:group-hover:bg-blue-950/60 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
                   +{currentThemesPool.length - displayedCount}
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold font-display shadow-2xs">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f5f7fa] dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold font-display">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Đã hiển thị trọn bộ {currentThemesPool.length} chủ đề</span>
               </div>

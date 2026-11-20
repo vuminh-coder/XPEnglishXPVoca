@@ -68,7 +68,7 @@ export default function ShopPage() {
       name: "Bảo Hộ Lửa (Streak Freeze)",
       desc: "Bảo vệ chuỗi ngọn lửa Streak của bạn không bị ngắt quãng khi bạn lỡ bận 1 ngày không học.",
       cost: 50,
-      icon: <Flame className="w-5 h-5 text-orange-500 stroke-[2.2] animate-pulse" />,
+      icon: <Flame className="w-5 h-5 text-orange-500 stroke-[2.2]" />,
       accentBg: "bg-orange-50 dark:bg-orange-950/40 border-orange-200/80 dark:border-orange-800",
       accentText: "text-orange-600 dark:text-orange-400",
       category: "consumable",
@@ -79,7 +79,7 @@ export default function ShopPage() {
       name: "Thẻ Nhân Đôi XP (30 Phút)",
       desc: "Tăng gấp đôi 2x toàn bộ số điểm XP nhận được khi luyện tập bài học trong 30 phút kế tiếp.",
       cost: 100,
-      icon: <Zap className="w-5 h-5 text-amber-500 stroke-[2.2] animate-bounce" />,
+      icon: <Zap className="w-5 h-5 text-amber-500 stroke-[2.2]" />,
       accentBg: "bg-amber-50 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-800",
       accentText: "text-amber-600 dark:text-amber-400",
       category: "consumable",
@@ -285,18 +285,18 @@ export default function ShopPage() {
   };
 
   return (
-    <div className="space-y-6 pb-20 font-sans antialiased text-slate-800 dark:text-slate-200" suppressHydrationWarning>
+    <div className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-6 pb-24 sm:pb-12 font-sans antialiased text-slate-800 dark:text-slate-200" suppressHydrationWarning>
       {/* ─── APP TOP HEADER (56px Baseline) ─── */}
       <AppTopHeader
         rightDesktopContent={
           <div className="flex items-center gap-2">
             <div className="h-9 px-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
               <Coins className="w-4 h-4 text-amber-500" />
-              <span>{user?.coins ?? 0} <span className="font-normal text-amber-600/80">Vàng</span></span>
+              <span className="tabular-nums">{user?.coins ?? 0} <span className="font-normal text-amber-600/80">Vàng</span></span>
             </div>
             <div className="h-9 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800 text-[#0059bb] dark:text-sky-400 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
               <Flame className="w-4 h-4 text-orange-500" />
-              <span>{user?.streakFreezes || 0} Khiên</span>
+              <span className="tabular-nums">{user?.streakFreezes || 0} Khiên</span>
             </div>
           </div>
         }
@@ -304,7 +304,7 @@ export default function ShopPage() {
         <ShopSuiteNavTabs />
       </AppTopHeader>
 
-      <PageEntranceWrapper className="space-y-6">
+      <PageEntranceWrapper className="max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-6">
         {/* 1. BENTO GRID LAYOUT (Cột Trái 7/12 - Cột Phải 5/12) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
@@ -312,16 +312,17 @@ export default function ShopPage() {
           <div className="lg:col-span-7 space-y-4">
             
             {/* Category Filter Pills Bar */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#0c0c0f] border border-slate-200/90 dark:border-slate-800 shadow-md space-y-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-3">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
                 <h3 className="text-xs font-black uppercase tracking-wider text-[#0059bb] dark:text-sky-400 flex items-center gap-1.5 font-display">
                   <ShoppingBag className="w-4 h-4 stroke-[2.2]" /> DANH MỤC VẬT PHẨM
                 </h3>
-                <span className="text-xs font-bold text-slate-400">{filteredItems.length} Vật phẩm</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 tabular-nums">{filteredItems.length} Vật phẩm</span>
               </div>
 
-              <div className="p-1 bg-slate-100 dark:bg-slate-800/60 rounded-xl flex items-center gap-1 border border-slate-200/60 dark:border-slate-800">
+              <div className="p-1 bg-[#f5f7fa] dark:bg-slate-950/70 rounded-xl flex items-center gap-1">
                 <button
+                  type="button"
                   onClick={() => setCategoryFilter("all")}
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
                     categoryFilter === "all"
@@ -332,6 +333,7 @@ export default function ShopPage() {
                   Tất cả ({shopItems.length})
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCategoryFilter("consumable")}
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
                     categoryFilter === "consumable"
@@ -342,6 +344,7 @@ export default function ShopPage() {
                   Hỗ trợ
                 </button>
                 <button
+                  type="button"
                   onClick={() => setCategoryFilter("cosmetic")}
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
                     categoryFilter === "cosmetic"
@@ -366,11 +369,11 @@ export default function ShopPage() {
                 return (
                   <div
                     key={item.id}
-                    className="p-5 rounded-2xl bg-white dark:bg-[#0c0c0f] border border-slate-200/90 dark:border-slate-800 shadow-md space-y-3.5 transition-all hover:border-[#0059bb]/50"
+                    className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-3.5 transition-all hover:border-[#0059bb]/40 hover:shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3.5 min-w-0">
-                        <div className={`w-11 h-11 rounded-xl ${item.accentBg} flex items-center justify-center shrink-0 shadow-2xs`}>
+                        <div className={`w-11 h-11 rounded-xl ${item.accentBg} flex items-center justify-center shrink-0`}>
                           {item.icon}
                         </div>
 
@@ -379,18 +382,18 @@ export default function ShopPage() {
                             <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
                               {item.name}
                             </h3>
-                            <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black ${item.accentBg} ${item.accentText}`}>
+                            <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold ${item.accentBg} ${item.accentText}`}>
                               {item.tag}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+                          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                             {item.desc}
                           </p>
                         </div>
                       </div>
 
                       {/* Price Pill */}
-                      <div className="px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-xs font-black font-mono shrink-0 flex items-center gap-1 shadow-2xs">
+                      <div className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-xs font-black font-mono tabular-nums shrink-0 flex items-center gap-1">
                         <Coins className="w-4 h-4 text-amber-500" />
                         <span>{item.cost} Vàng</span>
                       </div>
@@ -398,7 +401,7 @@ export default function ShopPage() {
 
                     {/* Action Bar Strip */}
                     <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                      <span className="text-xs font-medium text-slate-400">
+                      <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                         {item.category === "cosmetic"
                           ? isPurchased ? "Đã mở khóa vĩnh viễn" : "Trang phục vĩnh viễn"
                           : "Vật phẩm tiêu hao"}
@@ -406,12 +409,13 @@ export default function ShopPage() {
 
                       {item.category === "cosmetic" && isPurchased ? (
                         <button
+                          type="button"
                           onClick={() => handleEquip(item.id, !isEquipped)}
                           disabled={isEquipping === item.id}
-                          className={`h-9 px-4 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1 active:scale-95 ${
+                          className={`h-9 px-4 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1 active:translate-y-[1px] ${
                             isEquipped
-                              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                              : "bg-[#0059bb] hover:bg-[#004ba0] text-white"
+                              ? "bg-emerald-600 hover:bg-emerald-700 border-b-2 border-emerald-800 text-white"
+                              : "bg-[#0059bb] hover:bg-[#004ba0] border-b-2 border-[#003d82] text-white"
                           }`}
                         >
                           {isEquipping === item.id ? (
@@ -426,16 +430,17 @@ export default function ShopPage() {
                         </button>
                       ) : (
                         <button
+                          type="button"
                           onClick={() => handlePurchase(item.id, item.cost)}
                           disabled={Boolean((item as { comingSoon?: boolean }).comingSoon) || isPurchasing || isSuccess || !canAfford}
-                          className={`h-9 px-4 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center gap-1 active:scale-95 ${
+                          className={`h-9 px-4 rounded-xl text-xs font-bold transition-all flex items-center gap-1 ${
                             (item as { comingSoon?: boolean }).comingSoon
                               ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
                               : isSuccess
-                              ? "bg-emerald-600 text-white cursor-default"
+                              ? "bg-emerald-600 text-white border-b-2 border-emerald-800 cursor-default"
                               : canAfford
-                              ? "bg-[#0059bb] hover:bg-[#004ba0] text-white cursor-pointer"
-                              : "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+                              ? "bg-[#0059bb] hover:bg-[#004ba0] border-b-[3px] border-[#003d82] text-white cursor-pointer active:translate-y-[1px] shadow-xs"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed"
                           }`}
                         >
                           {(item as { comingSoon?: boolean }).comingSoon ? (
@@ -465,27 +470,27 @@ export default function ShopPage() {
           <div className="lg:col-span-5 space-y-4">
             
             {/* Widget 1: My Inventory & Active Boosts */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#0c0c0f] border border-slate-200/90 dark:border-slate-800 shadow-md space-y-4">
+            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
                 <h3 className="text-xs font-bold text-slate-900 dark:text-white font-display flex items-center gap-1.5 uppercase tracking-wider">
                   <PackageCheck className="w-4 h-4 text-[#0059bb] dark:text-sky-400" /> TỦ ĐỒ & VẬT PHẨM SỞ HỮU
                 </h3>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 text-[#0059bb] dark:text-sky-400">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400">
                   Kho đồ
                 </span>
               </div>
 
               {/* Current Equipped Avatar Box */}
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800 space-y-3">
+              <div className="p-4 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/50 space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#0059bb] text-white flex items-center justify-center font-black text-2xl shrink-0 shadow-2xs font-display">
+                  <div className="w-12 h-12 rounded-xl bg-[#0059bb] text-white flex items-center justify-center font-black text-2xl shrink-0 font-display">
                     {user?.avatarEmoji || "🦉"}
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white font-display">
                       Avatar Hiện Tại
                     </h4>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       {user?.avatarEmoji === "🎓" ? "Cú Tốt Nghiệp 🎓"
                         : user?.avatarEmoji === "🕶️" ? "Kính Cyberpunk 🕶️"
                         : user?.avatarEmoji === "👑" ? "Vương Miện Hoàng Gia 👑"
@@ -497,8 +502,8 @@ export default function ShopPage() {
 
                 {/* Purchased cosmetics quick equip list */}
                 {Array.from(purchasedItems).filter(id => id in itemEmojiMap).length > 0 && (
-                  <div className="pt-2.5 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
-                    <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">Trang phục đã sở hữu:</span>
+                  <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2">
+                    <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block">Trang phục đã sở hữu:</span>
                     <div className="flex flex-wrap gap-2">
                       {Array.from(purchasedItems).filter(id => id in itemEmojiMap).map((itemId) => {
                         const item = itemEmojiMap[itemId];
@@ -506,12 +511,13 @@ export default function ShopPage() {
                         return (
                           <button
                             key={itemId}
+                            type="button"
                             onClick={() => handleEquip(itemId, !isEquipped)}
                             disabled={isEquipping === itemId}
                             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
                               isEquipped
                                 ? "bg-[#0059bb] text-white border-[#0059bb] shadow-xs"
-                                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+                                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                             }`}
                           >
                             <span>{item.emoji}</span>
@@ -526,18 +532,18 @@ export default function ShopPage() {
 
               {/* Active Consumables Inventory Strip */}
               <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="p-3 rounded-xl bg-orange-50/60 dark:bg-orange-950/30 border border-orange-200/60 dark:border-orange-900/40 flex items-center gap-2.5">
+                <div className="p-3 rounded-xl bg-orange-50/70 dark:bg-orange-950/30 flex items-center gap-2.5">
                   <Flame className="w-5 h-5 text-orange-500 shrink-0" />
                   <div className="min-w-0">
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Bảo Hộ Lửa</span>
-                    <span className="text-sm font-black text-slate-900 dark:text-white font-mono">{user?.streakFreezes || 0} bình</span>
+                    <span className="text-xs font-bold text-slate-600 dark:text-slate-400 block">Bảo Hộ Lửa</span>
+                    <span className="text-sm font-black text-slate-900 dark:text-white font-mono tabular-nums">{user?.streakFreezes || 0} bình</span>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 flex items-center gap-2.5">
+                <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 flex items-center gap-2.5">
                   <Zap className="w-5 h-5 text-amber-500 shrink-0" />
                   <div className="min-w-0">
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Nhân Đôi XP</span>
+                    <span className="text-xs font-bold text-slate-600 dark:text-slate-400 block">Nhân Đôi XP</span>
                     <span className="text-sm font-black text-slate-900 dark:text-white font-mono">
                       {user?.isPremium
                         ? "VIP 2X vĩnh viễn"
@@ -551,7 +557,7 @@ export default function ShopPage() {
             </div>
 
             {/* Widget 2: How to Earn Gold Tips */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#0c0c0f] border border-slate-200/90 dark:border-slate-800 shadow-md space-y-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-3">
               <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
                 <div className="flex items-center gap-2 text-amber-500">
                   <Coins className="w-4 h-4 stroke-[2.2]" />
@@ -559,29 +565,29 @@ export default function ShopPage() {
                     MẸO TÍCH LŨY VÀNG
                   </span>
                 </div>
-                <span className="text-[10px] font-bold text-slate-400">Cơ chế thưởng</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Cơ chế thưởng</span>
               </div>
 
-              <div className="space-y-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300">
+                <div className="py-3 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 truncate">
                     🔥 Điểm danh chuỗi Streak mỗi ngày
                   </span>
-                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono">+15 Vàng</span>
+                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums shrink-0">+15 Vàng</span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
+                <div className="py-3 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 truncate">
                     🎯 Hoàn thành Thử thách Hàng ngày
                   </span>
-                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono">+20 Vàng</span>
+                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums shrink-0">+20 Vàng</span>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between">
+                <div className="py-3 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 truncate">
                     ⚔️ Chiến thắng trận đấu PvP Từ Vựng
                   </span>
-                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono">+50 Vàng</span>
+                  <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums shrink-0">+50 Vàng</span>
                 </div>
               </div>
             </div>

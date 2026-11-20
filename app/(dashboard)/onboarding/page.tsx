@@ -123,7 +123,8 @@ export default function OnboardingPage() {
   const progressPct = ((currentIndex + 1) / PLACEMENT_QUESTIONS.length) * 100;
 
   return (
-    <PageEntranceWrapper className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 sm:space-y-6 pt-1 pb-16">
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] w-full pb-24 sm:pb-12">
+      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 sm:space-y-6 pt-1">
       {/* Top Header Standard */}
       <AppTopHeader>
         <HeaderPillContainer>
@@ -155,8 +156,7 @@ export default function OnboardingPage() {
             const levelInfo = getLevel();
             const earnedXp = score * 5 + 30;
             return (
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0059bb] via-[#004799] to-[#002b5b] p-6 sm:p-8 text-white shadow-xl shadow-royal/10">
-                <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-royal-light/20 rounded-full blur-3xl pointer-events-none" />
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0059bb] via-[#004ba0] to-[#002b5b] p-6 sm:p-8 text-white shadow-md border border-[#003d82]">
                 <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-4xl sm:text-5xl shrink-0 shadow-lg">
                     {levelInfo.emoji}
@@ -188,12 +188,12 @@ export default function OnboardingPage() {
           })()}
 
           {/* Breakdown Review Grid */}
-          <Card variant="bezel" className="p-5 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800 pb-3">
-              <h2 className="text-sm font-black text-slate-800 dark:text-white flex items-center gap-2">
-                <Compass className="w-4 h-4 text-royal" /> Chi Tiết 10 Câu Hỏi
+          <Card variant="default" className="space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h2 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                <Compass className="w-4 h-4 text-[#0059bb] dark:text-sky-400" /> Chi Tiết 10 Câu Hỏi
               </h2>
-              <span className="text-xs text-muted font-bold">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-bold tabular-nums">
                 Tỷ lệ chính xác: {Math.round((correctCount / PLACEMENT_QUESTIONS.length) * 100)}%
               </span>
             </div>
@@ -204,24 +204,24 @@ export default function OnboardingPage() {
                 return (
                   <div
                     key={q.id}
-                    className={`flex items-center justify-between p-3 rounded-xl border transition-all ${
+                    className={`flex items-center justify-between p-3 rounded-xl transition-all ${
                       isCorrect
-                        ? "bg-emerald-500/5 border-emerald-500/20 dark:bg-emerald-950/15 dark:border-emerald-500/30"
-                        : "bg-rose-500/5 border-rose-500/20 dark:bg-rose-950/15 dark:border-rose-500/30"
+                        ? "bg-emerald-50/70 dark:bg-emerald-950/20"
+                        : "bg-rose-50/70 dark:bg-rose-950/20"
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
                       {isCorrect ? (
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       ) : (
-                        <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                        <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
                       )}
                       <div className="truncate">
                         <p className="text-xs font-black text-slate-800 dark:text-white truncate">
                           Câu {q.id}: {q.text.replace("___", "...")}
                         </p>
-                        <p className="text-[11px] text-muted">
-                          Đáp án đúng: <span className="font-bold text-slate-700 dark:text-slate-300">{q.options[q.correct]}</span>
+                        <p className="text-xs text-slate-600 dark:text-slate-400">
+                          Đáp án đúng: <span className="font-bold text-slate-800 dark:text-slate-200">{q.options[q.correct]}</span>
                         </p>
                       </div>
                     </div>
@@ -233,7 +233,7 @@ export default function OnboardingPage() {
                           ? "primary"
                           : "danger"
                       }
-                      className="text-[10px] shrink-0"
+                      className="shrink-0"
                     >
                       {q.difficulty === "easy" ? "Dễ" : q.difficulty === "medium" ? "TB" : "Khó"}
                     </Badge>
@@ -242,14 +242,14 @@ export default function OnboardingPage() {
               })}
             </div>
 
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 dark:border-neutral-800">
-              <p className="text-xs text-muted">
+            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 Hệ thống đã tự động tối ưu giáo trình học tập của bạn theo kết quả này.
               </p>
               <Button
                 variant="primary"
                 size="md"
-                className="w-full sm:w-auto text-white dark:text-white px-6 font-bold shadow-lg shadow-royal/20"
+                className="w-full sm:w-auto px-6"
                 onClick={() => {
                   const levelInfo = getLevel();
                   addToast({
@@ -269,27 +269,27 @@ export default function OnboardingPage() {
         /* Quiz Stage */
         <MotionItem className="max-w-2xl mx-auto space-y-5">
           {/* Progress Tracker Card */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 shadow-sm space-y-2.5">
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-2.5">
             <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
-              <span className="flex items-center gap-1.5 text-royal font-black">
+              <span className="flex items-center gap-1.5 text-[#0059bb] dark:text-sky-400 font-black">
                 <GraduationCap className="w-4 h-4" /> Câu hỏi {currentIndex + 1} / {PLACEMENT_QUESTIONS.length}
               </span>
-              <span className="text-slate-500 dark:text-slate-400">
+              <span className="text-slate-600 dark:text-slate-400 tabular-nums">
                 {Math.round(progressPct)}% hoàn thành
               </span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-neutral-800 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-royal to-royal-light transition-all duration-300"
+                className="h-full rounded-full bg-[#0059bb] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
 
           {/* Question Card */}
-          <Card variant="bezel" className="p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800 pb-4">
-              <Badge variant="neutral" className="text-xs font-bold">
+          <Card variant="default" className="space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+              <Badge variant="neutral" className="font-bold">
                 Câu Số {currentIndex + 1}
               </Badge>
               <Badge
@@ -300,14 +300,13 @@ export default function OnboardingPage() {
                     ? "primary"
                     : "danger"
                 }
-                className="text-xs"
               >
                 Độ khó: {question.difficulty === "easy" ? "Cơ bản" : question.difficulty === "medium" ? "Trung bình" : "Nâng cao"}
               </Badge>
             </div>
 
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-wider font-bold text-slate-600 dark:text-slate-400">
+              <p className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
                 Chọn từ thích hợp điền vào chỗ trống
               </p>
               <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white leading-relaxed">
@@ -315,26 +314,27 @@ export default function OnboardingPage() {
               </h2>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {question.options.map((option, i) => {
                 const isSelected = answers[question.id] === i;
                 const letter = String.fromCharCode(65 + i);
                 return (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => selectAnswer(i)}
-                    className={`w-full p-4 rounded-xl text-sm font-bold text-left transition-all border flex items-center justify-between ${
+                    className={`w-full p-4 rounded-xl text-sm font-bold text-left transition-all border-[1.5px] flex items-center justify-between cursor-pointer ${
                       isSelected
-                        ? "border-royal bg-royal/10 text-royal dark:bg-royal/20 dark:text-blue-200 shadow-sm"
-                        : "border-slate-200 dark:border-neutral-800 hover:border-slate-300 dark:hover:border-neutral-700 bg-white dark:bg-neutral-900 text-slate-700 dark:text-slate-200"
+                        ? "border-[#0059bb] border-b-[3px] bg-blue-50/80 text-[#0059bb] dark:bg-blue-950/30 dark:text-sky-300"
+                        : "border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <span
                         className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black transition-all ${
                           isSelected
-                            ? "bg-royal text-white shadow-sm"
-                            : "bg-slate-100 dark:bg-neutral-800 text-slate-600 dark:text-slate-400"
+                            ? "bg-[#0059bb] text-white"
+                            : "bg-[#f5f7fa] dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                         }`}
                       >
                         {letter}
@@ -342,21 +342,21 @@ export default function OnboardingPage() {
                       <span>{option}</span>
                     </div>
                     {isSelected && (
-                      <CheckCircle className="w-5 h-5 text-royal shrink-0" />
+                      <CheckCircle className="w-5 h-5 text-[#0059bb] dark:text-sky-400 shrink-0" />
                     )}
                   </button>
                 );
               })}
             </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between">
-              <p className="text-xs text-muted hidden sm:block">
+            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
                 Chọn 1 phương án chính xác nhất để tiếp tục
               </p>
               <Button
                 variant="primary"
                 size="md"
-                className="w-full sm:w-auto text-white dark:text-white px-7 font-bold shadow-lg shadow-royal/20 justify-center"
+                className="w-full sm:w-auto px-7 justify-center"
                 disabled={answers[question.id] === undefined}
                 onClick={goNext}
               >
@@ -374,6 +374,7 @@ export default function OnboardingPage() {
           </Card>
         </MotionItem>
       )}
+      </div>
     </PageEntranceWrapper>
   );
 }

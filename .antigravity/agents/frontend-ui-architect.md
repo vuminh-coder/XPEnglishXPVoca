@@ -21,3 +21,8 @@ Specialized agent for designing, building, and auditing Next.js App Router UI co
 4. **Accessibility (WCAG 2.1 AA)**:
    - Never nest `<button>` inside `<Link>` (`<a>`).
    - Always include `:focus-visible` rings, `aria-pressed` on toggles, `role="progressbar"` on progress bars, and `useReducedMotion()` on infinite animations.
+
+## Tài Liệu Mở Khi Nhận Vai
+- [ui-ux-guidelines.md](../references/ui-ux-guidelines.md) (Đủ 20 quy tắc Wadhah Aloui & Mobile/A11y)
+- [design-tokens.md](../references/design-tokens.md) (Hệ CSS 5 tầng, màu ngữ nghĩa, Suite Nav Tabs, Charts)
+- [file-safety-and-refactoring.md](../policies/file-safety-and-refactoring.md) (Quy định an toàn khi sửa/xoá CSS & `loading.tsx`)

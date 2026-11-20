@@ -362,7 +362,7 @@ export default function ThemeDetailPage({
   }, [handleKeyDown]);
 
   return (
-    <div className="space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans" suppressHydrationWarning>
+    <div className="min-h-screen bg-[#fffefb] dark:bg-slate-950 space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans" suppressHydrationWarning>
       {/* Toast Notification Container */}
       <AnimatePresence>
         {toast && (
@@ -373,7 +373,7 @@ export default function ThemeDetailPage({
             transition={{ type: "spring", stiffness: 120, damping: 15 }}
             className="fixed bottom-16 sm:bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 z-[600] flex justify-center sm:justify-end pointer-events-none"
           >
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 rounded-2xl shadow-xl flex items-center gap-3 w-full max-w-[340px] sm:max-w-md pointer-events-auto">
+            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-[1.5px] border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 rounded-2xl shadow-xl flex items-center gap-3 w-full max-w-[340px] sm:max-w-md pointer-events-auto">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={2} />
               <div>
                 <div className="text-xs font-bold font-display text-slate-900 dark:text-white">{toast.title}</div>
@@ -399,7 +399,7 @@ export default function ThemeDetailPage({
                 showToastMsg("Bắt đầu ôn tập", "Đã khởi động bài luyện tập! +15 XP");
               }
             }}
-            className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer font-display active:scale-95 shrink-0"
+            className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer font-display shrink-0"
           >
             <Zap className="w-3.5 h-3.5 fill-current" />
             <span>Luyện Ngay +15 XP</span>

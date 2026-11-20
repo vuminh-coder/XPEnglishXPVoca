@@ -157,7 +157,7 @@ export default function GamesPage() {
 
 
   return (
-    <PageEntranceWrapper className="space-y-4 pb-28 sm:pb-36 font-sans antialiased" suppressHydrationWarning>
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-4 pb-28 sm:pb-36 font-sans antialiased" suppressHydrationWarning>
       {/* 1. Universal Top Navigation & Action Header (Dashboard Standard - Max 4 Tabs) */}
       <AppTopHeader
         onBack={activeGame ? () => setActiveGame(null) : undefined}
@@ -173,7 +173,7 @@ export default function GamesPage() {
               <button
                 type="button"
                 onClick={() => setActiveGame(null)}
-                className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer font-display shadow-2xs active:scale-95"
+                className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer font-display shadow-2xs active:translate-y-[1px]"
               >
                 <Gamepad2 className="w-3.5 h-3.5 text-[#0059bb]" />
                 <span>Đổi trò chơi</span>
@@ -183,7 +183,7 @@ export default function GamesPage() {
             <div className="flex items-center gap-2">
               <Link
                 href="/study/pvp"
-                className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display"
+                className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] border border-transparent border-b-2 border-b-[#003d82] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
               >
                 <Swords className="w-3.5 h-3.5 text-sky-200" />
                 <span>Đấu Trường 1v1</span>

@@ -9,18 +9,18 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#070709] text-slate-800 dark:text-slate-200 py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] text-slate-800 dark:text-slate-200 py-10 sm:py-14 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Top Header */}
-        <div className="flex items-center justify-between pb-6 border-b border-slate-200/90 dark:border-slate-800">
+        <div className="flex items-center justify-between pb-5 border-b border-slate-200/90 dark:border-slate-800">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all active:translate-y-[1px] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" /> Quay lại trang chủ
           </Link>
-          <span className="text-xs text-slate-400 font-mono">Cập nhật: Tháng 8/2026</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Cập nhật: Tháng 8/2026</span>
         </div>
 
         {/* Title */}

@@ -3,7 +3,7 @@ import React from "react";
 
 export default function LoginLoading() {
   return (
-    <div className="min-h-screen text-slate-800 dark:text-slate-200 flex flex-col justify-between bg-slate-50 dark:bg-[#070709] relative w-full font-sans antialiased select-none">
+    <div className="min-h-screen text-slate-800 dark:text-slate-200 flex flex-col justify-between bg-[#fffefb] dark:bg-[#05070b] relative w-full font-sans antialiased select-none">
       {/* Ambient Radial Gradients */}
       <div className="hidden md:block absolute top-[-5%] left-[-5%] w-[45vw] h-[45vw] rounded-full bg-[#0059bb]/5 dark:bg-[#0059bb]/10 blur-[120px] pointer-events-none z-0" />
       <div className="hidden md:block absolute bottom-[15%] right-[-5%] w-[40vw] h-[40vw] rounded-full bg-amber-500/5 dark:bg-amber-500/10 blur-[120px] pointer-events-none z-0" />
@@ -73,7 +73,7 @@ export default function LoginLoading() {
 
           {/* Right Column: High-End Auth Card */}
           <div className="lg:col-span-5 w-full flex justify-center items-center">
-            <div className="w-full max-w-[440px] bg-white dark:bg-[#0c0c10] border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 relative backdrop-blur-md animate-pulse">
+            <div className="w-full max-w-[440px] bg-white dark:bg-[#0c0c10] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-xl shadow-slate-900/5 dark:shadow-black/40 relative backdrop-blur-md animate-pulse">
               
               {/* Card Title & Subtitle */}
               <div className="mb-6 text-center space-y-2">

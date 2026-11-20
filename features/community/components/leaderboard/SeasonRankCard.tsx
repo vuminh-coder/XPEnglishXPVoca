@@ -167,7 +167,7 @@ export const SeasonRankCard: React.FC = () => {
   return (
     <section
       aria-label="Mùa giải và hạng"
-      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4"
+      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4"
     >
       {/* 1. HEADER: Season Name & Countdown badge */}
       <div className="flex items-center justify-between gap-2">
@@ -175,7 +175,7 @@ export const SeasonRankCard: React.FC = () => {
           <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
           <span>{season.name}</span>
         </h4>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f5f7fa] dark:bg-slate-800 text-xs font-mono font-bold text-slate-600 dark:text-slate-400">
           <Clock className="w-3 h-3 text-slate-400" />
           <span>Còn {season.daysLeft} ngày</span>
         </span>
@@ -191,7 +191,7 @@ export const SeasonRankCard: React.FC = () => {
               </div>
 
               <div className="min-w-0 flex-1">
-                <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 block leading-tight">
+                <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 block leading-tight">
                   Hạng Hiện Tại
                 </span>
                 <span className={`text-base sm:text-lg font-black font-display tracking-tight leading-snug ${style.text}`}>
@@ -200,7 +200,7 @@ export const SeasonRankCard: React.FC = () => {
               </div>
 
               <div className="text-right shrink-0">
-                <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 block leading-tight">
+                <span className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block leading-tight">
                   XP Mùa Này
                 </span>
                 <span className="text-base sm:text-lg font-black font-mono text-slate-900 dark:text-white leading-snug">
@@ -224,7 +224,7 @@ export const SeasonRankCard: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
                 <span>
                   {progress?.nextTier ? (
                     <>
@@ -250,16 +250,16 @@ export const SeasonRankCard: React.FC = () => {
           </div>
         </>
       ) : (
-        <p className="text-xs text-slate-500 dark:text-slate-400 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800">
+        <p className="text-xs text-slate-500 dark:text-slate-400 p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/40">
           Đăng nhập để tính XP mùa giải, leo hạng và nhận thưởng khi mùa kết thúc.
         </p>
       )}
 
       {/* 3. TIER ROADMAP (5 Columns, Clean labels, No text truncation/wrapping issues) */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-0.5">
+        <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-0.5">
           <span>Lộ trình thăng hạng</span>
-          <span className="font-mono text-[10px] text-slate-400 font-normal">5 Cấp độ</span>
+          <span className="font-mono text-xs text-slate-400 font-normal">5 Cấp độ</span>
         </div>
 
         <ul className="grid grid-cols-5 gap-1 sm:gap-1.5" aria-label="Các hạng và mốc XP">
@@ -272,14 +272,14 @@ export const SeasonRankCard: React.FC = () => {
                 key={t.id}
                 className={`relative rounded-xl border p-1 sm:p-1.5 flex flex-col items-center justify-between text-center transition-all ${
                   isCurrent
-                    ? `${tStyle.activeRing} bg-slate-50/90 dark:bg-slate-800/60 shadow-2xs`
-                    : "border-slate-200/80 dark:border-slate-800/90 bg-white/50 dark:bg-slate-900/40 opacity-75 hover:opacity-100"
+                    ? `${tStyle.activeRing} bg-[#f5f7fa] dark:bg-slate-800/60 shadow-2xs`
+                    : "border-slate-200/80 dark:border-slate-800/90 bg-white/50 dark:bg-slate-900/40 opacity-80 hover:opacity-100"
                 }`}
               >
                 {/* Visual Active Pin indicator */}
                 {isCurrent && (
                   <span
-                    className="absolute -top-1.5 left-1/2 -translate-x-1/2 px-1 py-px rounded-full bg-[#0059bb] text-white text-[8px] font-black uppercase tracking-wider shadow-2xs leading-none whitespace-nowrap z-10"
+                    className="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#0059bb] text-white text-xs font-black uppercase tracking-wider shadow-2xs leading-none whitespace-nowrap z-10"
                     title="Vị trí hiện tại của bạn"
                   >
                     Bạn
@@ -292,14 +292,14 @@ export const SeasonRankCard: React.FC = () => {
 
                 <div className="w-full mt-1">
                   <span
-                    className={`block font-bold text-[10px] sm:text-[11px] leading-tight truncate tracking-tight ${
+                    className={`block font-bold text-xs leading-tight truncate tracking-tight ${
                       isCurrent ? tStyle.text : "text-slate-700 dark:text-slate-300"
                     }`}
                     title={t.name}
                   >
                     {t.name}
                   </span>
-                  <span className="block text-[9px] font-mono text-slate-400 dark:text-slate-500 leading-tight mt-0.5">
+                  <span className="block text-xs font-mono text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
                     {formatRankXp(t.minXp)}
                   </span>
                 </div>
@@ -314,20 +314,20 @@ export const SeasonRankCard: React.FC = () => {
         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
           {prev.claimed ? (
             /* Claimed state: Elegant Status Badge (Rule 18: No fake disabled primary button) */
-            <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <div className="p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-850 flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0">
                 <TierShieldIcon tierId={prev.tier.id} className="w-5 h-5 shrink-0" />
                 <div className="min-w-0">
-                  <span className="text-[10px] text-slate-400 block font-medium">
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
                     {prev.season.name}
                   </span>
-                  <p className="text-slate-700 dark:text-slate-300 text-[11px] truncate font-medium">
+                  <p className="text-slate-700 dark:text-slate-300 text-xs truncate font-medium">
                     Đạt hạng <strong className="font-bold text-slate-900 dark:text-white">{prev.tier.name}</strong>
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-semibold text-[11px] shrink-0">
+              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-semibold text-xs shrink-0">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>Đã nhận thưởng</span>
               </div>
@@ -339,7 +339,7 @@ export const SeasonRankCard: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <TierShieldIcon tierId={prev.tier.id} className="w-5 h-5 shrink-0" />
                   <div>
-                    <span className="text-[10px] text-amber-700 dark:text-amber-400 block font-bold">
+                    <span className="text-xs text-amber-700 dark:text-amber-400 block font-bold">
                       {prev.season.name} đã kết thúc
                     </span>
                     <span className="text-slate-800 dark:text-slate-200 text-xs">
@@ -357,7 +357,7 @@ export const SeasonRankCard: React.FC = () => {
                 id="season-claim-reward"
                 onClick={handleClaim}
                 disabled={claiming}
-                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 border-b-[3px] border-amber-700 active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-xs transition-all cursor-pointer disabled:opacity-50"
               >
                 <Gift className="w-3.5 h-3.5" />
                 <span>{claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins Thưởng`}</span>
@@ -366,7 +366,7 @@ export const SeasonRankCard: React.FC = () => {
           ) : null}
 
           {message && (
-            <p role="status" className="text-[11px] font-bold text-slate-600 dark:text-slate-300 px-1">
+            <p role="status" className="text-xs font-bold text-slate-600 dark:text-slate-300 px-1">
               {message}
             </p>
           )}
