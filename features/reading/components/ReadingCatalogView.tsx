@@ -6,11 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   BookOpen,
-  RefreshCw,
-  Clock,
   Check,
-  ArrowRight,
-  FileText,
   Search,
   X,
   ChevronLeft,
@@ -30,13 +26,14 @@ import {
 // Module-scope constants
 const BASIC_LEVELS = new Set(["Easy", "Beginner", "A1", "A2"]);
 const ADVANCED_LEVELS = new Set(["Hard", "Advanced", "C1", "C2"]);
-const CARDS_PER_SECTION = 4;
+const CARDS_PER_SECTION = 5;
 
 const CATEGORY_LABELS_VI: Record<string, string> = {
   Workplace: "Công sở",
   Business: "Kinh doanh",
   Travel: "Du lịch",
   "Daily Life": "Đời sống",
+  Lifestyle: "Lối sống",
   Science: "Khoa học",
   Technology: "Công nghệ",
   Health: "Sức khỏe",
@@ -47,6 +44,8 @@ const CATEGORY_LABELS_VI: Record<string, string> = {
   Economics: "Kinh tế",
   History: "Lịch sử",
   Art: "Nghệ thuật",
+  Architecture: "Kiến trúc",
+  Exploration: "Khám phá",
 };
 
 export function formatReadingCategoryVi(category?: string): string {
@@ -80,7 +79,7 @@ function PassageCardCover({
       alt={alt}
       fill
       unoptimized
-      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 20vw"
       className="object-cover lg:group-hover:scale-105 transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]"
       onError={() => setHasError(true)}
     />
@@ -105,9 +104,7 @@ export function ReadingCatalogView() {
   const activeCategoryTab = useReadingCatalogStore((s) => s.filters.activeCategoryTab);
   const setActiveCategoryTab = useReadingCatalogStore((s) => s.setActiveCategoryTab);
   const shuffleSeedBasic = useReadingCatalogStore((s) => s.filters.shuffleSeedBasic);
-  const setShuffleSeedBasic = useReadingCatalogStore((s) => s.setShuffleSeedBasic);
   const shuffleSeedAdvanced = useReadingCatalogStore((s) => s.filters.shuffleSeedAdvanced);
-  const setShuffleSeedAdvanced = useReadingCatalogStore((s) => s.setShuffleSeedAdvanced);
   const completedPassageIds = useReadingCatalogStore((s) => s.completedPassageIds);
   const fetchReadingProgress = useReadingCatalogStore((s) => s.fetchReadingProgress);
 
@@ -133,24 +130,20 @@ export function ReadingCatalogView() {
     return map[level || ""] || level || "A1";
   };
 
-  // 1. Basic Pool
+  // 1. Basic Pool (Strict A1 - A2)
   const basicPool = React.useMemo(() => {
     const easy = READING_PASSAGES_DATA.filter((p) => BASIC_LEVELS.has(p.level || ""));
-    const mid = READING_PASSAGES_DATA.filter(
-      (p) => p.level === "Intermediate" || p.level === "B1" || p.level === "B2"
-    );
-    const combined = [...easy, ...mid.slice(0, Math.ceil(mid.length / 2))];
-    return combined.length > 0 ? combined : READING_PASSAGES_DATA.slice(0, 20);
+    return easy.length > 0 ? easy : READING_PASSAGES_DATA.slice(0, 12);
   }, []);
 
-  // 2. Advanced Pool
+  // 2. Advanced Pool (B1 - C2)
   const advancedPool = React.useMemo(() => {
-    const hard = READING_PASSAGES_DATA.filter((p) => ADVANCED_LEVELS.has(p.level || ""));
     const mid = READING_PASSAGES_DATA.filter(
       (p) => p.level === "Intermediate" || p.level === "B1" || p.level === "B2"
     );
-    const combined = [...hard, ...mid.slice(Math.ceil(mid.length / 2))];
-    return combined.length > 0 ? combined : READING_PASSAGES_DATA.slice(20);
+    const hard = READING_PASSAGES_DATA.filter((p) => ADVANCED_LEVELS.has(p.level || ""));
+    const combined = [...mid, ...hard];
+    return combined.length > 0 ? combined : READING_PASSAGES_DATA.slice(12);
   }, []);
 
   // Deterministic seed-based ordering for the full horizontal carousel (4 cards per view)
@@ -199,14 +192,6 @@ export function ReadingCatalogView() {
     );
   }, [listingSearch]);
 
-  const handleShuffleBasic = () => {
-    setShuffleSeedBasic((prev) => prev + 1);
-  };
-
-  const handleShuffleAdvanced = () => {
-    setShuffleSeedAdvanced((prev) => prev + 1);
-  };
-
   const categoryTabs: { id: ReadingCategoryTab; label: string }[] = [
     { id: "all", label: "Tất cả bài đọc" },
     { id: "basic", label: "Cơ bản (A1-A2)" },
@@ -222,75 +207,55 @@ export function ReadingCatalogView() {
       <Link
         key={passage.id}
         href={`/study/reading/${passage.id}`}
-        prefetch={true}
-        className={`rounded-2xl bg-white dark:bg-slate-900 lg:hover:-translate-y-0.5 lg:hover:shadow-lg lg:hover:shadow-slate-900/[0.04] shadow-2xs transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col group select-none active:scale-[0.99] isolate ${extraClassName}`}
+        prefetch={false}
+        className={`group flex flex-col bg-transparent border-0 rounded-xl cursor-pointer select-none active:scale-[0.99] transition-opacity duration-200 ${extraClassName}`}
       >
-        {/* Unbroken 4-corner & 4-edge 1px border overlay rendered above GPU image layer */}
+        {/* 1. CLEAN UNBOXED LANDSCAPE PHOTO (No outer card container) */}
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-2xl border border-slate-200 dark:border-slate-800 lg:group-hover:border-[#0059bb]/70 dark:lg:group-hover:border-sky-500/70 transition-colors duration-300 z-30"
-        />
-
-        {/* 1. VISUAL COVER BANNER (No bg-slate-950 black bleed or double border-radius clip) */}
-        <div className="relative h-36 sm:h-[120px] w-full overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800/80">
+          data-testid="reading-card-thumb"
+          className="relative w-full aspect-[16/10] rounded-xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08] lg:group-hover:ring-[#0059bb]/40 dark:lg:group-hover:ring-sky-400/40 transition-all duration-300"
+        >
           <PassageCardCover
             src={passage.coverImage}
             alt={passage.title}
             icon={passage.icon}
           />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/10 to-transparent pointer-events-none" />
-
-          {/* Top Floating Badges */}
-          <div className="absolute top-3 sm:top-2.5 inset-x-3 sm:inset-x-2.5 flex items-center justify-between gap-2 z-20">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-950/60 text-white backdrop-blur-md border border-white/20 shadow-2xs whitespace-nowrap">
-              {getLevelLabel(passage.level)}
-            </span>
-
-            {isCompleted ? (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/90 text-white backdrop-blur-md shadow-2xs flex items-center gap-1 whitespace-nowrap">
-                <Check className="w-3 h-3 stroke-[3]" />
-                <span>Đã đọc</span>
-              </span>
-            ) : (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-950/60 text-white/95 backdrop-blur-md border border-white/20 shadow-2xs tabular-nums flex items-center gap-1 shrink-0">
-                <Clock className="w-2.5 h-2.5 text-white/90 stroke-[2]" />
-                <span>{passage.duration || "4 min"}</span>
-              </span>
-            )}
-          </div>
         </div>
 
-        {/* 2. BALANCED CARD BODY & SINGLE-LINE FOOTER */}
-        <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-2.5 min-w-0 bg-white dark:bg-slate-900">
-          <div className="space-y-1">
-            {/* Single Clean Eyebrow Metadata Row in Vietnamese */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+        {/* 2. OPEN EDITORIAL METADATA & TITLE DIRECTLY ON CANVAS */}
+        <div className="pt-2.5 flex-1 flex flex-col justify-between gap-1.5 min-w-0">
+          <div className="space-y-1 min-w-0">
+            <div className="flex items-center gap-1.5 text-[11.5px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0">
+              <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                {getLevelLabel(passage.level)}
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
               <span className="truncate">{formatReadingCategoryVi(passage.category)}</span>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <span className="font-mono tabular-nums shrink-0">{passage.wordCount || 150} từ</span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="font-mono tabular-nums shrink-0">
+                {passage.duration || "4 min"}
+              </span>
+              {isCompleted && (
+                <span
+                  className="ml-auto inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0"
+                  title="Đã hoàn thành"
+                >
+                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span className="hidden sm:inline">Đã đọc</span>
+                </span>
+              )}
             </div>
 
-            {/* Title: natural height on single-card Mobile view, fixed 2-line min-height on multi-column Tablet/Desktop */}
             <h3
-              className="text-[15px] font-bold font-sans line-clamp-2 sm:min-h-[2.6rem] leading-snug transition-colors text-slate-900 dark:text-white lg:group-hover:text-[#0059bb] dark:lg:group-hover:text-sky-400"
+              className="text-[13.5px] sm:text-sm font-bold font-sans line-clamp-2 leading-snug transition-colors text-slate-900 dark:text-white lg:group-hover:text-[#0059bb] dark:lg:group-hover:text-sky-400"
               title={passage.title}
             >
               {passage.title}
             </h3>
           </div>
 
-          {/* Card Footer: Single-Line Non-Wrapping Metadata + Secondary Pill (Rule 18) */}
-          <div className="pt-2 sm:pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-medium text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-              <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
-              <span>{passage.questions?.length || 5} câu hỏi</span>
-            </span>
-
-            <span className="h-7 px-3 rounded-full bg-slate-100 dark:bg-slate-800 lg:group-hover:bg-[#0059bb] text-slate-700 dark:text-slate-200 lg:group-hover:text-white text-xs font-bold flex items-center justify-center gap-1 transition-all shrink-0 whitespace-nowrap">
-              <span>Đọc bài</span>
-              <ArrowRight className="w-3 h-3 stroke-[2.2] lg:group-hover:translate-x-0.5 transition-transform" />
-            </span>
+          <div className="text-[11.5px] sm:text-xs text-slate-400 dark:text-slate-500 font-medium tabular-nums">
+            {passage.wordCount || 150} từ · {passage.questions?.length || 5} câu hỏi
           </div>
         </div>
       </Link>
@@ -298,7 +263,7 @@ export function ReadingCatalogView() {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-16">
+    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-24 sm:pb-14">
       {/* 1. MOBILE-ONLY TOP HEADER (Hidden on Desktop lg:hidden, Preserved on Mobile) */}
       <AppTopHeader
         className="lg:hidden"
@@ -315,27 +280,45 @@ export function ReadingCatalogView() {
       </AppTopHeader>
 
       {/* 2. SPACIOUS CENTERED READING CATALOG WORKSPACE */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-8 space-y-4 sm:space-y-5">
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-6 pb-8 space-y-4 sm:space-y-5">
+        {/* COMPACT PAGE H1 & READING PROGRESS COUNTER */}
+        <div className="flex items-baseline justify-between gap-3 flex-wrap">
+          <div className="flex items-baseline gap-2.5 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+              Đọc hiểu
+            </h1>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              {completedPassageIds.length}/{READING_PASSAGES_DATA.length} bài đã đọc
+            </span>
+          </div>
+        </div>
+
         {/* CATEGORY FILTER PILLS + DESKTOP INLINE SEARCH */}
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar max-w-full">
-            {categoryTabs.map((tab) => {
-              const isActive = activeCategoryTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveCategoryTab(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
-                    isActive
-                      ? "bg-[#0059bb] text-white shadow-xs"
-                      : "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50 hover:text-[#0059bb] dark:hover:text-sky-400"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="relative max-w-full min-w-0 flex-1 lg:flex-initial">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 pr-6 sm:pr-0 hide-scrollbar">
+              {categoryTabs.map((tab) => {
+                const isActive = activeCategoryTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveCategoryTab(tab.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
+                      isActive
+                        ? "bg-[#0059bb] text-white shadow-xs"
+                        : "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50 hover:text-[#0059bb] dark:hover:text-sky-400"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none sm:hidden absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#fffefb] dark:from-slate-950 to-transparent"
+            />
           </div>
 
           {/* Desktop Search Box (Since AppTopHeader is hidden on Desktop) */}
@@ -372,12 +355,14 @@ export function ReadingCatalogView() {
               </h2>
             </div>
             {searchFilteredPassages.length === 0 ? (
-              <div className="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
-                <p className="font-semibold text-sm">Không tìm thấy bài đọc nào phù hợp</p>
-                <p className="mt-1">Hãy thử tìm với từ khóa khác hoặc xóa ô tìm kiếm</p>
-              </div>
+              <ReadingEmptyState
+                message="Không tìm thấy bài đọc nào phù hợp"
+                hint="Hãy thử tìm với từ khóa khác hoặc xóa bộ lọc tìm kiếm"
+                actionLabel="Xóa từ khóa tìm kiếm"
+                onAction={() => setListingSearch("")}
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-5 gap-y-6">
                 {searchFilteredPassages.map((p) => renderPassageCard(p))}
               </div>
             )}
@@ -391,18 +376,21 @@ export function ReadingCatalogView() {
               </h2>
             </div>
             {tabFilteredPassages.length === 0 ? (
-              <div className="py-16 text-center text-slate-400 dark:text-slate-500 text-xs">
-                <p className="font-semibold text-sm">Chưa có bài đọc nào trong danh mục này</p>
-              </div>
+              <ReadingEmptyState
+                message="Chưa có bài đọc nào trong danh mục này"
+                hint="Bạn có thể bắt đầu ngay với các bài đọc cơ bản hoặc xem toàn bộ thư viện"
+                actionLabel="Khám phá tất cả bài đọc"
+                onAction={() => setActiveCategoryTab("all")}
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-5 gap-y-6">
                 {tabFilteredPassages.map((p) => renderPassageCard(p))}
               </div>
             )}
           </div>
         ) : (
-          /* CASE C: DEFAULT AIRY 2-ROW HORIZONTAL CAROUSEL (4 Cards per View, Slide 4 at a Time) */
-          <div className="space-y-5 sm:space-y-6">
+          /* CASE C: DEFAULT AIRY 5-PER-ROW HORIZONTAL CAROUSEL */
+          <div className="space-y-6 sm:space-y-7">
             {/* HÀNG 1: BÀI ĐỌC CƠ BẢN (A1 - A2) */}
             <HorizontalReadingRow
               badgeText="A1 - A2"
@@ -427,6 +415,34 @@ export function ReadingCatalogView() {
   );
 }
 
+interface ReadingEmptyStateProps {
+  message: string;
+  hint: string;
+  actionLabel: string;
+  onAction: () => void;
+}
+
+function ReadingEmptyState({ message, hint, actionLabel, onAction }: ReadingEmptyStateProps) {
+  return (
+    <div className="py-16 text-center space-y-3 text-slate-500 dark:text-slate-400">
+      <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center mx-auto text-[#0059bb] dark:text-sky-400">
+        <BookOpen className="w-5 h-5" />
+      </div>
+      <div className="space-y-1">
+        <p className="font-semibold text-sm text-slate-700 dark:text-slate-300">{message}</p>
+        <p className="text-xs">{hint}</p>
+      </div>
+      <button
+        type="button"
+        onClick={onAction}
+        className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 text-xs font-bold hover:bg-blue-100/80 dark:hover:bg-blue-900/60 cursor-pointer transition-colors"
+      >
+        {actionLabel}
+      </button>
+    </div>
+  );
+}
+
 interface HorizontalReadingRowProps {
   badgeText: string;
   badgeVariant: "blue" | "indigo";
@@ -447,10 +463,9 @@ function HorizontalReadingRow({
   const [currentPage, setCurrentPage] = useState(0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
-
   const [isMobileView, setIsMobileView] = useState(false);
 
-  // Group passages into pages of 4 cards so each horizontal slide displays 4 cards on Desktop
+  // Group passages into pages of 5 unboxed tiles (1 row x 5 columns on Desktop)
   const slides = React.useMemo(() => {
     const chunks: ReadingPassage[][] = [];
     for (let i = 0; i < passages.length; i += CARDS_PER_SECTION) {
@@ -461,10 +476,21 @@ function HorizontalReadingRow({
 
   const totalPages = isMobileView ? passages.length : slides.length;
 
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const syncMobile = () => setIsMobileView(mq.matches);
+    const raf = window.requestAnimationFrame(syncMobile);
+    mq.addEventListener("change", syncMobile);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      mq.removeEventListener("change", syncMobile);
+    };
+  }, []);
+
   const updateScrollBounds = useCallback(() => {
     if (!scrollRef.current) return;
     const mobile = typeof window !== "undefined" && window.innerWidth < 640;
-    setIsMobileView(mobile);
     const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
     setCanScrollLeft(scrollLeft > 8);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 8);
@@ -529,12 +555,12 @@ function HorizontalReadingRow({
           >
             {badgeText}
           </span>
-          <h2 className="text-sm sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight truncate">
+          <h2 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight truncate">
             {title}
           </h2>
         </div>
 
-        {/* Horizontal Carousel Navigation Controls (Slide 4 Cards on Desktop, 1 Full Card on Mobile) */}
+        {/* Horizontal Carousel Navigation Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
           <span className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 mr-1 tabular-nums">
             {currentPage + 1}/{totalPages}
@@ -564,10 +590,7 @@ function HorizontalReadingRow({
         </div>
       </div>
 
-      {/* Horizontal Scroll Container:
-          - py-2 -my-2 prevents overflow-x-auto from slicing off top/bottom borders & hover lift!
-          - On Mobile (< sm): 1 complete card per view (w-full min-w-full), zero half-cut cards on the right edge.
-          - On Desktop (lg): 4 complete cards per view (lg:grid-cols-4). */}
+      {/* Horizontal Slide Strip: 5 unboxed cover-image items per row on Desktop (lg:grid-cols-5), 1 full item per swipe on Mobile */}
       <div className="relative">
         <div
           ref={scrollRef}
@@ -577,7 +600,7 @@ function HorizontalReadingRow({
           {slides.map((slidePassages, slideIdx) => (
             <div
               key={slideIdx}
-              className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 lg:grid-cols-4 sm:gap-5"
+              className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 sm:gap-4 xl:gap-5"
             >
               {slidePassages.map((passage) =>
                 renderCard(

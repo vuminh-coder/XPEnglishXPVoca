@@ -1,20 +1,20 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import {
-  MessageSquare,
-  ChevronDown,
+  Search,
   CheckCircle2,
   Bot,
   SlidersHorizontal,
-  PencilLine,
   Volume2,
   VolumeX,
   History,
+  CornerDownLeft,
+  X,
 } from "lucide-react";
 import { Topic, AiPersona, ConversationDifficulty } from "../types";
-import { TOPIC_ICONS } from "../data/aiTopics";
-import { AiConversationTopicPicker } from "./AiConversationTopicPicker";
+import { DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
+import { getTopicSuggestions, normalizeSearchText } from "../utils/topicHelpers";
 
 interface AiConversationTopBarProps {
   currentTopic: Topic;
@@ -26,7 +26,8 @@ interface AiConversationTopBarProps {
   onFinishConversation?: () => void;
   currentPersona?: AiPersona;
   currentDifficulty?: ConversationDifficulty;
-  onOpenAiSettings?: () => void;
+  onCyclePersona?: () => void;
+  onCycleDifficulty?: () => void;
   soundEnabled?: boolean;
   onToggleSound?: () => void;
   onOpenHistoryDrawer?: () => void;
@@ -42,14 +43,16 @@ export function AiConversationTopBar({
   onFinishConversation,
   currentPersona,
   currentDifficulty = "Beginner",
-  onOpenAiSettings,
+  onCyclePersona,
+  onCycleDifficulty,
   soundEnabled = true,
   onToggleSound,
   onOpenHistoryDrawer,
   pastSessionsCount = 0,
 }: AiConversationTopBarProps) {
-  const [isTopicOpen, setIsTopicOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [isEditingTopic, setIsEditingTopic] = useState(false);
+  const [topicDraft, setTopicDraft] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const difficultyLabel =
     currentDifficulty === "Beginner"
@@ -58,101 +61,152 @@ export function AiConversationTopBar({
       ? "Vừa"
       : "Khó";
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setIsTopicOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const cleanDraft = topicDraft.trim();
+  const matchingSuggestions = useMemo(
+    () =>
+      cleanDraft
+        ? getTopicSuggestions(allTopics, cleanDraft, currentTopic.id, 0, 4)
+        : [],
+    [allTopics, cleanDraft, currentTopic.id]
+  );
+
+  const resetTopicEditor = () => {
+    setIsEditingTopic(false);
+    setTopicDraft("");
+  };
+
+  const handleSubmitTopicDraft = () => {
+    if (cleanDraft.length < 2) return;
+    const norm = normalizeSearchText(cleanDraft);
+    if (norm === "tu do" || norm === "tro chuyen tu do" || norm === "free talk") {
+      onSelectTopic?.(DEFAULT_FREE_TALK_TOPIC);
+    } else if (matchingSuggestions.length === 1 && matchingSuggestions[0]) {
+      onSelectTopic?.(matchingSuggestions[0]);
+    } else {
+      onSelectCustomTopic?.(cleanDraft);
+    }
+    resetTopicEditor();
+    inputRef.current?.blur();
+  };
 
   const ghostBtn =
     "h-8.5 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer";
 
   return (
-    <div
-      ref={containerRef}
-      className="relative z-30 border-b border-slate-200/80 dark:border-slate-800/80 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900"
-    >
-      {/* Left: Topic + Persona + Difficulty (flat, unboxed) */}
-      <div className="flex items-center gap-1 min-w-0">
-        <div className="relative shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsTopicOpen(!isTopicOpen)}
-            className={`${ghostBtn} text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 max-w-[260px]`}
-            title="Đổi chủ đề hội thoại"
-            aria-expanded={isTopicOpen}
+    <div className="relative z-30 border-b border-slate-200/80 dark:border-slate-800/80 px-3 xl:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900">
+      {/* Left: Unboxed Inline Topic Search + Persona + Difficulty */}
+      <div className="flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
+        <div className="flex items-center gap-1.5 flex-1 min-w-0 max-w-[320px] h-8.5 px-2.5 rounded-lg hover:bg-slate-100/80 focus-within:bg-slate-100/90 dark:hover:bg-slate-800/60 dark:focus-within:bg-slate-800/80 transition-colors">
+          <label
+            htmlFor="conv-topic-inline-input"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 cursor-text select-none"
           >
-            <span className="shrink-0 flex items-center">
-              {TOPIC_ICONS[currentTopic.id] || (
-                <MessageSquare className="w-3.5 h-3.5 text-[#0059bb]" strokeWidth={2.2} />
-              )}
-            </span>
-            <span className="truncate">{currentTopic.name}</span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
-                isTopicOpen ? "rotate-180 text-[#0059bb]" : ""
-              }`}
+            <Search
+              className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0"
               strokeWidth={2.2}
             />
-          </button>
+            <span>Chủ đề:</span>
+          </label>
 
-          {isTopicOpen && (
-            <div className="absolute left-0 top-full mt-1.5 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl p-3 z-50">
-              <AiConversationTopicPicker
-                allTopics={allTopics}
-                currentTopicId={currentTopic.id}
-                onSelectTopic={(topic) => {
-                  setIsTopicOpen(false);
-                  onSelectTopic?.(topic);
+          <input
+            ref={inputRef}
+            id="conv-topic-inline-input"
+            type="text"
+            value={isEditingTopic ? topicDraft : currentTopic.name}
+            onFocus={() => {
+              setIsEditingTopic(true);
+              setTopicDraft("");
+            }}
+            onChange={(e) => {
+              setIsEditingTopic(true);
+              setTopicDraft(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleSubmitTopicDraft();
+              } else if (e.key === "Escape") {
+                e.preventDefault();
+                resetTopicEditor();
+                inputRef.current?.blur();
+              }
+            }}
+            onBlur={() => {
+              resetTopicEditor();
+            }}
+            placeholder="Tìm hoặc nhập chủ đề..."
+            title="Nhấp để tìm hoặc nhập chủ đề bất kỳ (Enter để bắt đầu)"
+            className="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-medium focus:outline-none"
+          />
+
+          {isEditingTopic && (
+            <div className="flex items-center gap-0.5 shrink-0">
+              {cleanDraft.length >= 2 && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleSubmitTopicDraft}
+                  aria-label="Áp dụng chủ đề"
+                  title="Áp dụng chủ đề (Enter)"
+                  className="p-1 rounded-md text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-sky-950/50 transition-colors cursor-pointer"
+                >
+                  <CornerDownLeft className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  if (topicDraft) {
+                    setTopicDraft("");
+                    inputRef.current?.focus();
+                  } else {
+                    resetTopicEditor();
+                    inputRef.current?.blur();
+                  }
                 }}
-                onSelectCustomTopic={(title) => {
-                  setIsTopicOpen(false);
-                  onSelectCustomTopic?.(title);
-                }}
-              />
+                aria-label={topicDraft ? "Xóa chữ đã nhập" : "Đóng nhập chủ đề"}
+                title={topicDraft ? "Xóa chữ" : "Đóng"}
+                className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
         </div>
 
-        {currentPersona && (
-          <span
-            className={`${ghostBtn} text-slate-700 dark:text-slate-300 cursor-default select-none`}
-            title={`Huấn luyện viên AI: ${currentPersona.name} - ${currentPersona.roleTitle}`}
-          >
-            <Bot className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
-            <span>{currentPersona.name}</span>
-          </span>
-        )}
-
         <span
-          className={`${ghostBtn} text-slate-700 dark:text-slate-300 cursor-default select-none`}
-          title={`Độ khó phản xạ: ${difficultyLabel}`}
-        >
-          <SlidersHorizontal className="w-3 h-3 text-slate-500 shrink-0" />
-          <span>{difficultyLabel}</span>
-        </span>
+          className="h-4 w-px bg-slate-200/80 dark:bg-slate-800 mx-0.5 shrink-0"
+          aria-hidden="true"
+        />
 
-        {onOpenAiSettings && (
+        {currentPersona && (
           <button
             type="button"
             onClick={() => {
-              setIsTopicOpen(false);
-              onOpenAiSettings();
+              resetTopicEditor();
+              onCyclePersona?.();
             }}
-            className={`${ghostBtn} text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-sky-950/40`}
-            title="Thay đổi Huấn luyện viên AI & Độ khó"
+            className={`${ghostBtn} text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 hover:text-[#0059bb] dark:hover:bg-slate-800/70 dark:hover:text-sky-400 active:scale-[0.98]`}
+            title={`Nhấn để chuyển giọng AI (${currentPersona.name} · ${currentPersona.countryName} · ${currentPersona.accent})`}
           >
-            <PencilLine className="w-3.5 h-3.5 shrink-0" />
-            <span>Thay đổi</span>
+            <Bot className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+            <span>{currentPersona.name}</span>
           </button>
         )}
+
+        <button
+          type="button"
+          onClick={() => {
+            resetTopicEditor();
+            onCycleDifficulty?.();
+          }}
+          className={`${ghostBtn} text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 hover:text-[#0059bb] dark:hover:bg-slate-800/70 dark:hover:text-sky-400 active:scale-[0.98]`}
+          title={`Nhấn để chuyển cấp độ (hiện tại: ${difficultyLabel})`}
+        >
+          <SlidersHorizontal className="w-3 h-3 text-slate-500 shrink-0" />
+          <span>{difficultyLabel}</span>
+        </button>
       </div>
 
       {/* Right: Studio Controls (Lightweight Ghost History & Sound + Raised 3D Evaluate) */}
@@ -173,7 +227,7 @@ export function AiConversationTopBar({
             ) : (
               <VolumeX className="w-3.5 h-3.5 shrink-0" />
             )}
-            <span>{soundEnabled ? "Bật âm" : "Tắt âm"}</span>
+            <span className="hidden xl:inline">{soundEnabled ? "Bật âm" : "Tắt âm"}</span>
           </button>
         )}
 
@@ -181,7 +235,7 @@ export function AiConversationTopBar({
           <button
             type="button"
             onClick={() => {
-              setIsTopicOpen(false);
+              resetTopicEditor();
               onOpenHistoryDrawer();
             }}
             className="h-8.5 px-2.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-100 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
@@ -201,7 +255,7 @@ export function AiConversationTopBar({
           <button
             type="button"
             onClick={() => {
-              setIsTopicOpen(false);
+              resetTopicEditor();
               onFinishConversation();
             }}
             disabled={isFinishing}

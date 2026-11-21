@@ -92,8 +92,8 @@ export default function BottomNav() {
       icon: Headphones,
     },
     {
-      name: "AI Tutor",
-      path: "/ai/tutor",
+      name: "Hội thoại AI",
+      path: "/ai/conversation",
       icon: Bot,
     },
     {

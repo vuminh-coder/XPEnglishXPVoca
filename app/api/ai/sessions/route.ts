@@ -105,6 +105,7 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const mode = searchParams.get("mode") || "all";
+    const includeLegacyTutor = searchParams.get("includeLegacyTutor") === "true";
     const statusQuery = searchParams.get("status") || "all";
     const authUserId = await getAuthenticatedUserId(request);
 
@@ -224,8 +225,12 @@ export async function GET(request: Request) {
       const queryParams: any[] = [userId];
 
       if (mode !== "all") {
-        querySql += ` AND mode = $2`;
-        queryParams.push(mode);
+        if (mode === "conversation" && includeLegacyTutor) {
+          querySql += ` AND mode IN ('conversation', 'tutor')`;
+        } else {
+          querySql += ` AND mode = $2`;
+          queryParams.push(mode);
+        }
       }
       querySql += ` ORDER BY updated_at DESC LIMIT 30`;
 
@@ -254,7 +259,13 @@ export async function GET(request: Request) {
     // Combine with memory fallback if DB history is empty
     if (historySessions.length === 0 && sessionMemoryStore[userId]) {
       historySessions = sessionMemoryStore[userId]
-        .filter((s) => (mode === "all" || s.mode === mode) && s.status === "COMPLETED")
+        .filter((s) => {
+          const matchesMode =
+            mode === "all" ||
+            s.mode === mode ||
+            (mode === "conversation" && includeLegacyTutor && s.mode === "tutor");
+          return matchesMode && s.status === "COMPLETED";
+        })
         .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
     }
 
@@ -278,7 +289,7 @@ export async function POST(request: Request) {
     // Guests: acknowledge without persisting to any shared store
     if (!authUserId) {
       const guestSessionId =
-        body.sessionId || `ai_${body.mode || "tutor"}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        body.sessionId || `ai_${body.mode || "conversation"}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       return NextResponse.json({
         success: true,
         sessionId: guestSessionId,
@@ -290,8 +301,8 @@ export async function POST(request: Request) {
     const userId = authUserId;
 
     const {
-      sessionId = `ai_${body.mode || "tutor"}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-      mode = "tutor",
+      sessionId = `ai_${body.mode || "conversation"}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      mode = "conversation",
       topicId,
       personaId,
       messages = [],
@@ -352,6 +363,8 @@ export async function POST(request: Request) {
              $1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9::jsonb, $10, $11, $12, NOW()
            )
            ON CONFLICT (id) DO UPDATE SET
+             topic_id = EXCLUDED.topic_id,
+             persona_id = EXCLUDED.persona_id,
              messages = EXCLUDED.messages,
              time_spent_seconds = EXCLUDED.time_spent_seconds,
              status = EXCLUDED.status,

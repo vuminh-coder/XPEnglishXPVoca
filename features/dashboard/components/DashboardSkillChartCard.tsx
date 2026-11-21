@@ -47,7 +47,7 @@ const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => 
 const SKILL_TAB_CONFIGS = [
   { id: "dictation", label: "Dictation", shortLabel: "Dictation", Icon: Headphones },
   { id: "shadowing", label: "Shadowing", shortLabel: "Shadowing", Icon: Mic },
-  { id: "speaking", label: "Nói (AI)", shortLabel: "Nói AI", Icon: SpeakingIcon },
+  { id: "speaking", label: "Hội thoại AI", shortLabel: "Hội thoại", Icon: SpeakingIcon },
   { id: "vocab", label: "Từ vựng", shortLabel: "Từ vựng", Icon: BookOpen },
   { id: "writing", label: "Viết (AI)", shortLabel: "Viết AI", Icon: Wand2 },
 ] as const;
@@ -98,12 +98,12 @@ const SKILL_SUB_ACTIONS: Record<
       "bg-cyan-100/90 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 border border-cyan-200/90 dark:border-cyan-800/80 hover:bg-cyan-600 hover:text-white",
   },
   speaking: {
-    title: "Thực hành Phản Xạ Nói cùng AI Coach!",
-    mobileTitle: "Phản Xạ Nói AI",
-    subtitle: "Chấm điểm phát âm 6 tiêu chí thời gian thực bằng giọng nói.",
-    mobileSubtitle: "Chấm âm 6 tiêu chí",
-    ctaLabel: "Luyện nói AI",
-    href: "/study/practice?subMode=speaking",
+    title: "Luyện Phản Xạ Nói & Hội Thoại Cùng AI!",
+    mobileTitle: "Hội thoại AI",
+    subtitle: "Trò chuyện tự do mọi chủ đề hoặc nhập vai, sửa ngữ pháp & gợi ý từ vựng tức thì.",
+    mobileSubtitle: "Trò chuyện tự do & nhập vai",
+    ctaLabel: "Vào Hội thoại AI",
+    href: "/ai/conversation",
     Icon: SpeakingIcon,
     containerClass:
       "bg-purple-50/75 dark:bg-purple-950/35",

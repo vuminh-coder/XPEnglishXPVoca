@@ -215,10 +215,12 @@ export function AiConversationScoreCard({
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
             <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
               <Target className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span>Mục tiêu đạt</span>
+              <span>{currentTopic.id === "free_talk" ? "Mạch hội thoại" : "Mục tiêu đạt"}</span>
             </span>
             <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
-              {completedGoalsCount}/{currentTopic.goals.length} ({sessionEvaluation.goalsScore}%)
+              {currentTopic.id === "free_talk"
+                ? `${sessionEvaluation.goalsScore}%`
+                : `${completedGoalsCount}/${currentTopic.goals.length} (${sessionEvaluation.goalsScore}%)`}
             </span>
           </div>
 

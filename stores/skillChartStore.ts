@@ -35,7 +35,7 @@ export const SKILL_CONFIGS: Record<SkillType, SkillConfig> = {
   },
   speaking: {
     id: "speaking",
-    label: "Luyện nói",
+    label: "Hội thoại AI",
     iconName: "SpeakingIcon",
     color: "#8b5cf6",
     gradientId: "gradientSpeaking",
@@ -148,7 +148,16 @@ export function modeNameToSkillType(mode: string): SkillType {
   const normalized = mode.trim().toLowerCase();
   if (normalized === "dictation") return "dictation";
   if (normalized === "shadowing") return "shadowing";
-  if (normalized === "nói" || normalized === "speaking") return "speaking";
+  if (
+    normalized === "nói" ||
+    normalized === "speaking" ||
+    normalized === "luyện nói" ||
+    normalized === "hội thoại" ||
+    normalized === "hội thoại ai" ||
+    normalized === "nói (ai)"
+  ) {
+    return "speaking";
+  }
   if (normalized === "từ vựng" || normalized === "vocab") return "vocab";
   if (normalized === "viết" || normalized === "writing") return "writing";
   return "dictation";

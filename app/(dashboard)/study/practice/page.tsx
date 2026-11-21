@@ -26,6 +26,7 @@ import {
 import { buildPartitionUrl } from "@/features/vocabulary/utils/vocabularyPartition";
 import { buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
 import { gameAudio } from "@/features/games/utils/gameAudio";
+import { useUiStore } from "@/stores/uiStore";
 import PracticeLoading from "./loading";
 
 const DEDICATED_PRACTICE_ROUTES: Record<string, string> = {
@@ -42,6 +43,18 @@ function PracticeContent() {
 
   useEffect(() => {
     setIsMuted(gameAudio.isMuted());
+  }, []);
+
+  // Auto-collapse global navigation sidebar while inside Focus Practice Studio and restore on exit
+  useEffect(() => {
+    const uiStore = useUiStore.getState();
+    const prevCollapsed = uiStore.sidebarCollapsed;
+    uiStore.setSidebarCollapsed(true);
+    uiStore.setHideBottomNav(true);
+    return () => {
+      useUiStore.getState().setSidebarCollapsed(prevCollapsed);
+      useUiStore.getState().setHideBottomNav(false);
+    };
   }, []);
 
   const toggleAudio = () => {
@@ -197,12 +210,11 @@ function PracticeContent() {
   };
 
   return (
-    <div className="w-full min-h-dvh h-dvh flex flex-col justify-between bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden">
-      {/* Centered Single-Column Studio Arena Container */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between py-2 sm:py-3.5 min-h-0">
-        {/* 1. TOP STUDIO BAR (Matching SentenceBuilder 1:1) */}
+    <div className="w-full min-h-dvh h-dvh flex flex-col bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden">
+      {/* 1. TOP STUDIO HEADER & SUB-MODE PILLS */}
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5">
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-          {/* Exit Button [X] - Matching SentenceBuilder & Preserving Active Unit */}
+          {/* Exit Button [X] */}
           <button
             type="button"
             onClick={() => router.push(buildRoadmapReturnUrl(searchParams.get("unit") || session.unitParam))}
@@ -213,7 +225,7 @@ function PracticeContent() {
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
 
-          {/* Chunky Emerald Progress Bar with Spring Animation - Matching SentenceBuilder */}
+          {/* Emerald Progress Bar */}
           <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
             <motion.div
               className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
@@ -225,8 +237,23 @@ function PracticeContent() {
             </motion.div>
           </div>
 
-          {/* Top Bar Right Actions & Counters - Matching SentenceBuilder */}
+          {/* Right Context Chips & Counters */}
           <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+            {session.currentWord?.topic && !session.isCompleted && (
+              <div
+                data-testid="practice-topic-badge"
+                title={`${session.currentWord.level ? `${session.currentWord.level} · ` : ""}${session.currentWord.topic}`}
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 max-w-[200px] shrink-0"
+              >
+                {session.currentWord.level && (
+                  <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                    {session.currentWord.level}
+                  </span>
+                )}
+                <span className="truncate">{session.currentWord.topic}</span>
+              </div>
+            )}
+
             {session.totalEarnedXp > 0 && (
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
@@ -290,7 +317,7 @@ function PracticeContent() {
           </div>
         </div>
 
-        {/* 2. SUB-MODE SELECTOR TABS (Hidden during Checkpoint to prevent bypassing quiz assessment) */}
+        {/* SUB-MODE SELECTOR TABS (Hidden during Checkpoint) */}
         {!session.isCompleted && !session.isCheckpoint && (
           <PracticeSubModeBar
             subMode={session.subMode}
@@ -299,13 +326,14 @@ function PracticeContent() {
             totalWords={session.vocabs.length}
           />
         )}
+      </div>
 
-        {/* 3. MAIN ARENA VIEWPORT */}
+      {/* 2. BALANCED CENTER ARENA VIEWPORT */}
+      <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4 overflow-y-auto">
         {!session.isCompleted && session.currentWord ? (
-          <div className="flex-1 flex flex-col justify-between min-h-0 gap-2 sm:gap-3 py-1">
-            {/* 3.1 & 3.2 BALANCED WORKSPACE: COMPANION PROMPT & INTERACTIVE STAGE */}
-            <div className="flex-1 flex flex-col justify-center min-h-0 gap-2 sm:gap-3 lg:gap-4 pb-0.5 sm:pb-1">
-              {/* 3.1 3D COMPANION MASCOT & SPEECH BUBBLE */}
+          <div className="w-full flex flex-col justify-center gap-3 sm:gap-5 my-auto">
+            {/* 3D Companion Prompt (Omitted in Flashcard mode where the hero 3D card itself leads) */}
+            {session.subMode !== "flashcard" && (
               <PracticeCompanionSpeech
                 currentWord={session.currentWord}
                 subMode={session.subMode}
@@ -315,113 +343,87 @@ function PracticeContent() {
                 fIsFlipped={session.fIsFlipped}
                 onPlayAudio={session.playWordAudio}
               />
+            )}
 
-              {/* 3.2 SUB-MODES INTERACTIVE STAGE WITH FLUID CHOREOGRAPHY */}
-              <div className="w-full relative">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={`${session.subMode}-${session.currentIndex}`}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.15 }}
-                    className="w-full flex flex-col justify-center min-h-0"
-                  >
-                    {session.subMode === "quiz" && (
-                      <PracticeQuizArena
-                        currentWord={session.currentWord}
-                        quizOptions={session.quizOptions}
-                        qSelectedOpt={session.qSelectedOpt}
-                        qIsAnswered={session.qIsAnswered}
-                        questionTimeLeft={session.questionTimeLeft}
-                        isCurrentBookmarked={session.isCurrentBookmarked}
-                        onToggleBookmark={session.handleToggleBookmark}
-                        onPlayAudio={session.playWordAudio}
-                        onSelectOption={session.handleSelectQuizOption}
-                      />
-                    )}
+            {/* Sub-Mode Interactive Stage */}
+            <div className="w-full relative">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`${session.subMode}-${session.currentIndex}`}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.15 }}
+                  className="w-full flex flex-col justify-center min-h-0"
+                >
+                  {session.subMode === "quiz" && (
+                    <PracticeQuizArena
+                      currentWord={session.currentWord}
+                      quizOptions={session.quizOptions}
+                      qSelectedOpt={session.qSelectedOpt}
+                      qIsAnswered={session.qIsAnswered}
+                      questionTimeLeft={session.questionTimeLeft}
+                      isCurrentBookmarked={session.isCurrentBookmarked}
+                      onToggleBookmark={session.handleToggleBookmark}
+                      onPlayAudio={session.playWordAudio}
+                      onSelectOption={session.handleSelectQuizOption}
+                    />
+                  )}
 
-                    {session.subMode === "flashcard" && (
-                      <PracticeFlashcardArena
-                        currentWord={session.currentWord}
-                        fIsFlipped={session.fIsFlipped}
-                        questionTimeLeft={session.questionTimeLeft}
-                        isCurrentBookmarked={session.isCurrentBookmarked}
-                        onToggleBookmark={session.handleToggleBookmark}
-                        onPlayAudio={session.playWordAudio}
-                        onFlipCard={handleFlipCard}
-                        onRateFlashcard={session.handleFlashcardRating}
-                        onSkip={session.handleNextQuestion}
-                      />
-                    )}
+                  {session.subMode === "flashcard" && (
+                    <PracticeFlashcardArena
+                      currentWord={session.currentWord}
+                      fIsFlipped={session.fIsFlipped}
+                      questionTimeLeft={session.questionTimeLeft}
+                      isCurrentBookmarked={session.isCurrentBookmarked}
+                      onToggleBookmark={session.handleToggleBookmark}
+                      onPlayAudio={session.playWordAudio}
+                      onFlipCard={handleFlipCard}
+                      onRateFlashcard={session.handleFlashcardRating}
+                      onSkip={session.handleNextQuestion}
+                    />
+                  )}
 
-                    {session.subMode === "writing" && (
-                      <PracticeWritingArena
-                        currentWord={session.currentWord}
-                        writingInputRef={session.writingInputRef}
-                        wInput={session.wInput}
-                        setWInput={session.setWInput}
-                        wIsAnswered={session.wIsAnswered}
-                        wIsCorrect={session.wIsCorrect}
-                        wShowHint={session.wShowHint}
-                        setWShowHint={session.setWShowHint}
-                        questionTimeLeft={session.questionTimeLeft}
-                        isCurrentBookmarked={session.isCurrentBookmarked}
-                        onToggleBookmark={session.handleToggleBookmark}
-                        onCheckWriting={session.handleCheckWriting}
-                      />
-                    )}
+                  {session.subMode === "writing" && (
+                    <PracticeWritingArena
+                      currentWord={session.currentWord}
+                      writingInputRef={session.writingInputRef}
+                      wInput={session.wInput}
+                      setWInput={session.setWInput}
+                      wIsAnswered={session.wIsAnswered}
+                      wIsCorrect={session.wIsCorrect}
+                      wShowHint={session.wShowHint}
+                      setWShowHint={session.setWShowHint}
+                      questionTimeLeft={session.questionTimeLeft}
+                      isCurrentBookmarked={session.isCurrentBookmarked}
+                      onToggleBookmark={session.handleToggleBookmark}
+                      onCheckWriting={session.handleCheckWriting}
+                    />
+                  )}
 
-                    {session.subMode === "speaking" && (
-                      <PracticeSpeakingArena
-                        currentWord={session.currentWord}
-                        isListening={session.speech.isListening}
-                        transcript={session.speech.transcript}
-                        accuracy={session.speech.accuracy}
-                        isCorrect={session.speech.isCorrect}
-                        isAnswered={session.speech.isAnswered}
-                        speechError={session.speech.speechError}
-                        questionTimeLeft={session.questionTimeLeft}
-                        isCurrentBookmarked={session.isCurrentBookmarked}
-                        onToggleBookmark={session.handleToggleBookmark}
-                        onPlayAudio={session.playWordAudio}
-                        onStartSpeaking={session.handleStartSpeaking}
-                        onStopSpeaking={session.speech.stopSpeaking}
-                      />
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                  {session.subMode === "speaking" && (
+                    <PracticeSpeakingArena
+                      currentWord={session.currentWord}
+                      isListening={session.speech.isListening}
+                      transcript={session.speech.transcript}
+                      accuracy={session.speech.accuracy}
+                      isCorrect={session.speech.isCorrect}
+                      isAnswered={session.speech.isAnswered}
+                      speechError={session.speech.speechError}
+                      questionTimeLeft={session.questionTimeLeft}
+                      isCurrentBookmarked={session.isCurrentBookmarked}
+                      onToggleBookmark={session.handleToggleBookmark}
+                      onPlayAudio={session.playWordAudio}
+                      onStartSpeaking={session.handleStartSpeaking}
+                      onStopSpeaking={session.speech.stopSpeaking}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
-
-            {/* 3.3 DUOLINGO-STYLE STICKY BOTTOM ACTION SHEET */}
-            {session.subMode !== "match_pairs" &&
-              session.subMode !== "sentence_builder" &&
-              session.subMode !== "flashcard" && (
-                <PracticeBottomBar
-                  canSubmit={canSubmit}
-                  isAnswered={isAnswered}
-                  isCorrect={isCorrect}
-                  correctAnswerText={correctAnswerText}
-                  targetWord={session.currentWord.word}
-                  example={session.currentWord.example}
-                  exampleVi={session.currentWord.exampleVi}
-                  subMode={session.subMode}
-                  earnedXp={session.lastEarnedXp}
-                  onSubmit={handleSubmit}
-                  onNext={session.handleNextQuestion}
-                  onSkip={session.handleNextQuestion}
-                  onPlayAudio={() => session.playWordAudio(session.currentWord.word)}
-                  onPlayExampleAudio={() =>
-                    session.playWordAudio(
-                      session.currentWord.example || session.currentWord.word
-                    )
-                  }
-                />
-              )}
           </div>
         ) : (
-          /* 4. STUDIO SCORECARD SUMMARY */
+          /* Studio Scorecard Summary */
           <PracticeScoreCard
             totalWords={session.vocabs.length}
             totalEarnedXp={session.totalEarnedXp}
@@ -449,6 +451,36 @@ function PracticeContent() {
           />
         )}
       </div>
+
+      {/* 3. FULL-BLEED STICKY BOTTOM ACTION & FEEDBACK BAR (Includes Flashcard controls) */}
+      {!session.isCompleted &&
+        session.currentWord &&
+        session.subMode !== "match_pairs" &&
+        session.subMode !== "sentence_builder" && (
+          <PracticeBottomBar
+            canSubmit={canSubmit}
+            isAnswered={isAnswered}
+            isCorrect={isCorrect}
+            correctAnswerText={correctAnswerText}
+            targetWord={session.currentWord.word}
+            example={session.currentWord.example}
+            exampleVi={session.currentWord.exampleVi}
+            subMode={session.subMode}
+            earnedXp={session.lastEarnedXp}
+            fIsFlipped={session.fIsFlipped}
+            onFlipCard={handleFlipCard}
+            onRateFlashcard={session.handleFlashcardRating}
+            onSubmit={handleSubmit}
+            onNext={session.handleNextQuestion}
+            onSkip={session.handleNextQuestion}
+            onPlayAudio={() => session.playWordAudio(session.currentWord.word)}
+            onPlayExampleAudio={() =>
+              session.playWordAudio(
+                session.currentWord.example || session.currentWord.word
+              )
+            }
+          />
+        )}
     </div>
   );
 }

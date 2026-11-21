@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { Volume2, RotateCw, Star } from "lucide-react";
+import React from "react";
+import { Volume2, Star } from "lucide-react";
 import { PracticeWord, FlashcardRating } from "../types";
+import { formatPartOfSpeechVi } from "../utils/cleanText";
 
 interface PracticeFlashcardArenaProps {
   currentWord: PracticeWord;
@@ -12,29 +13,9 @@ interface PracticeFlashcardArenaProps {
   onToggleBookmark?: () => void;
   onPlayAudio: (word: string) => void;
   onFlipCard: () => void;
-  onRateFlashcard: (rating: FlashcardRating) => void;
+  onRateFlashcard?: (rating: FlashcardRating) => void;
   onSkip?: () => void;
 }
-
-const formatPos = (pos?: string) => {
-  if (!pos) return "";
-  const map: Record<string, string> = {
-    interjection: "Thán từ",
-    interj: "Thán từ",
-    noun: "Danh từ",
-    verb: "Động từ",
-    adjective: "Tính từ",
-    adj: "Tính từ",
-    adverb: "Phó từ",
-    adv: "Phó từ",
-    preposition: "Giới từ",
-    prep: "Giới từ",
-    conjunction: "Liên từ",
-    conj: "Liên từ",
-    pronoun: "Đại từ",
-  };
-  return map[pos.toLowerCase()] || pos;
-};
 
 export function PracticeFlashcardArena({
   currentWord,
@@ -43,20 +24,18 @@ export function PracticeFlashcardArena({
   onToggleBookmark,
   onPlayAudio,
   onFlipCard,
-  onRateFlashcard,
-  onSkip,
 }: PracticeFlashcardArenaProps) {
-  // Keyboard hotkeys (Space, 1-2-3, B) are centrally handled by usePracticeKeyboard to prevent double-flip / double-rating
+  // Keyboard hotkeys (Space, 1-2-3, B) and bottom rating/flip actions live in usePracticeKeyboard & PracticeBottomBar.
 
   return (
-    <div className="flex-1 flex flex-col justify-between min-h-0 select-none py-1 sm:py-2 w-full max-w-xl mx-auto gap-3">
-      {/* 1. HERO 3D FLIPPABLE FLASHCARD */}
+    <div className="flex-1 flex flex-col justify-center min-h-0 select-none py-1 sm:py-2 w-full max-w-xl mx-auto">
+      {/* HERO 3D FLIPPABLE FLASHCARD */}
       <div
         onClick={onFlipCard}
-        className="flex-1 w-full flex items-center justify-center my-auto min-h-0 [perspective:1000px] cursor-pointer group"
+        className="w-full flex items-center justify-center min-h-0 [perspective:1000px] cursor-pointer group"
       >
         <div
-          className={`w-full h-[250px] sm:h-[270px] rounded-3xl border-2 border-b-[5px] transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_12px_32px_rgba(0,0,0,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.35)] ${
+          className={`w-full h-[270px] sm:h-[310px] rounded-3xl border-2 border-b-[5px] transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_12px_32px_rgba(0,0,0,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.35)] ${
             fIsFlipped
               ? "[transform:rotateY(180deg)] bg-white dark:bg-slate-900 border-[#0059bb]/40 dark:border-blue-700/50"
               : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-blue-400/60 dark:hover:border-blue-600/60"
@@ -79,7 +58,7 @@ export function PracticeFlashcardArena({
                 )}
                 {currentWord.type && (
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                    • {formatPos(currentWord.type)}
+                    • {formatPartOfSpeechVi(currentWord.type)}
                   </span>
                 )}
               </div>
@@ -240,73 +219,12 @@ export function PracticeFlashcardArena({
         </div>
       </div>
 
-      {/* 2. DUOLINGO-STYLE TACTILE BOTTOM CONTROLS */}
-      {!fIsFlipped ? (
-        <div className="w-full shrink-0 flex items-center justify-between gap-3 pt-1">
-          {onSkip ? (
-            <button
-              type="button"
-              onClick={onSkip}
-              className="h-11 sm:h-12 px-3 sm:px-4 text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer active:scale-95 transition-all shrink-0"
-              title="Bỏ qua từ này"
-            >
-              <span>Bỏ qua</span>
-            </button>
-          ) : (
-            <div />
-          )}
-
-          <button
-            type="button"
-            onClick={onFlipCard}
-            className="flex-1 sm:max-w-xs h-11 sm:h-12 px-6 rounded-2xl bg-[#0059bb] hover:bg-blue-600 text-white font-black font-display uppercase tracking-wider text-xs sm:text-sm flex items-center justify-center gap-2 border-b-[4px] border-[#003d82] active:translate-y-[2px] active:border-b-2 shadow-sm transition-all cursor-pointer ml-auto"
-            title="Lật thẻ để xem giải nghĩa (Phím Space)"
-          >
-            <RotateCw className="w-4 h-4 stroke-[2.4]" />
-            <span>Lật thẻ</span>
-          </button>
-        </div>
-      ) : (
-        <div className="w-full shrink-0 pt-1 animate-fade-in">
-          <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-lg mx-auto">
-            {/* 1. Cần ôn lại */}
-            <button
-              type="button"
-              onClick={() => onRateFlashcard("again")}
-              className="h-11 sm:h-12 px-3 rounded-2xl border-2 border-b-[4px] border-rose-300 hover:border-rose-400 bg-rose-50/90 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300 font-bold flex items-center justify-center transition-all cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-2xs"
-              title="Cần ôn lại (Phím 1)"
-            >
-              <span className="text-xs sm:text-sm font-black font-display">
-                1. Cần ôn lại
-              </span>
-            </button>
-
-            {/* 2. Đã nhớ */}
-            <button
-              type="button"
-              onClick={() => onRateFlashcard("good")}
-              className="h-11 sm:h-12 px-3 rounded-2xl border-2 border-b-[4px] border-blue-400 hover:border-blue-500 bg-blue-50/90 hover:bg-blue-100 text-[#0059bb] dark:bg-blue-950/40 dark:border-blue-800 dark:text-sky-300 font-bold flex items-center justify-center transition-all cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-2xs"
-              title="Đã nhớ (Phím 2)"
-            >
-              <span className="text-xs sm:text-sm font-black font-display">
-                2. Đã nhớ
-              </span>
-            </button>
-
-            {/* 3. Thuộc lòng */}
-            <button
-              type="button"
-              onClick={() => onRateFlashcard("easy")}
-              className="h-11 sm:h-12 px-3 rounded-2xl border-2 border-b-[4px] border-emerald-400 hover:border-emerald-500 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-300 font-bold flex items-center justify-center transition-all cursor-pointer active:translate-y-[2px] active:border-b-2 shadow-2xs"
-              title="Thuộc lòng (Phím 3)"
-            >
-              <span className="text-xs sm:text-sm font-black font-display">
-                3. Thuộc lòng
-              </span>
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Subtle shortcut caption beneath card (primary CTA anchored in full-width bottom bar) */}
+      <p className="text-center text-xs font-medium text-slate-400 dark:text-slate-500 pt-3">
+        {fIsFlipped
+          ? "Chọn mức độ ghi nhớ bên dưới hoặc nhấn phím 1–3"
+          : "Chạm thẻ hoặc nhấn Space để lật xem nghĩa"}
+      </p>
     </div>
   );
 }

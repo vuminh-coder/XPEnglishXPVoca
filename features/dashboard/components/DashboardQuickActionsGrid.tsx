@@ -34,9 +34,10 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     shadow: "shadow-emerald-500/25",
   },
   {
-    title: "Luyện Nói",
-    badge: "AI Chấm điểm 6 tiêu chí",
-    mobileBadge: "Chấm điểm AI",
+    title: "Shadowing",
+    mobileTitle: "Shadowing",
+    badge: "Nhại giọng AI 6 tiêu chí",
+    mobileBadge: "Nhại giọng AI",
     href: "/study/shadowing",
     icon: Mic,
     gradient: "from-[#0059bb] to-indigo-600",

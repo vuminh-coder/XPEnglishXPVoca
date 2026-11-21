@@ -1,31 +1,29 @@
 "use client";
 
-import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
+import React, { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Plus,
   Sparkles,
-  RefreshCw,
-  Clock,
-  Check,
-  Play,
   CheckCircle2,
-  ListChecks,
-  ChevronLeft,
-  ChevronRight,
-  ArrowRight,
   X,
 } from "lucide-react";
 import { Button } from "@/shared/components/ui";
 import { LessonCoverImage } from "@/shared/components/feedback/LessonCoverImage";
 import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
-import { ShimmerBox } from "./LoadingSkeletons";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { StudySuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { VideoCatalogBrowseView } from "./VideoCatalogBrowseView";
 import { StudyMediaHubTabs } from "./StudyMediaHubTabs";
+import {
+  EditorialCarouselRow,
+  EditorialMediaTile,
+  EditorialTileSkeleton,
+  EDITORIAL_GRID_5_CLASS,
+  EDITORIAL_PAGE_SIZE,
+} from "./EditorialMediaCatalog";
 import { useAudioCatalogStore, AudioCategoryTab } from "@/stores/audioCatalogStore";
 import { useVideoCatalogStore } from "@/stores";
 
@@ -208,7 +206,7 @@ export function ListeningListingView({
     if (allIntermediateLessons.length === 0) return [];
     const pool = allIntermediateLessons;
     if (intermediateSeed === 0) return pool;
-    const offset = (intermediateSeed * 4) % Math.max(1, pool.length);
+    const offset = (intermediateSeed * EDITORIAL_PAGE_SIZE) % Math.max(1, pool.length);
     return [...pool.slice(offset), ...pool.slice(0, offset)];
   }, [allIntermediateLessons, intermediateSeed]);
 
@@ -634,10 +632,10 @@ export function ListeningListingView({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.15 }}
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+                  className={EDITORIAL_GRID_5_CLASS}
                 >
-                  {Array.from({ length: 4 }, (_, i) => (
-                    <LessonCardShimmer key={i} />
+                  {Array.from({ length: EDITORIAL_PAGE_SIZE }, (_, i) => (
+                    <EditorialTileSkeleton key={i} />
                   ))}
                 </motion.div>
               ) : searchFilteredLessons ? (
@@ -666,7 +664,7 @@ export function ListeningListingView({
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div className={EDITORIAL_GRID_5_CLASS}>
                       {searchFilteredLessons.map((lesson) => (
                         <LessonCardItem
                           key={lesson.id}
@@ -690,7 +688,7 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-mono font-bold text-xs border border-blue-200/60 dark:border-blue-800/40">
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-mono font-bold text-xs border border-blue-200/60 dark:border-blue-800/40">
                         A1 - A2
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -702,7 +700,7 @@ export function ListeningListingView({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  <div className={EDITORIAL_GRID_5_CLASS}>
                     {allBasicLessons.map((lesson) => (
                       <LessonCardItem
                         key={lesson.id}
@@ -725,7 +723,7 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs border border-amber-200/60 dark:border-amber-800/40">
+                      <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs border border-amber-200/60 dark:border-amber-800/40">
                         B1 - B2
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -737,7 +735,7 @@ export function ListeningListingView({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  <div className={EDITORIAL_GRID_5_CLASS}>
                     {allIntermediateLessons.map((lesson) => (
                       <LessonCardItem
                         key={lesson.id}
@@ -760,7 +758,7 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono font-bold text-xs border border-purple-200/60 dark:border-purple-800/40">
+                      <span className="px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono font-bold text-xs border border-purple-200/60 dark:border-purple-800/40">
                         C1 - C2
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -772,7 +770,7 @@ export function ListeningListingView({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  <div className={EDITORIAL_GRID_5_CLASS}>
                     {allAdvancedLessons.map((lesson) => (
                       <LessonCardItem
                         key={lesson.id}
@@ -795,7 +793,7 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs border border-emerald-200/60 dark:border-emerald-800/40">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs border border-emerald-200/60 dark:border-emerald-800/40">
                         ĐÃ HỌC
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -818,7 +816,7 @@ export function ListeningListingView({
                       </p>
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div className={EDITORIAL_GRID_5_CLASS}>
                       {completedLessons.map((lesson) => (
                         <LessonCardItem
                           key={lesson.id}
@@ -832,14 +830,14 @@ export function ListeningListingView({
                   )}
                 </motion.div>
               ) : (
-                /* Standard Curated Horizontal Carousel Rows (4 Cards per Row, Slide 4 at a time) */
+                /* Curated 5-Per-Row Unboxed Horizontal Carousel Rows */
                 <motion.div
                   key="all-curated-view"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.2 }}
-                  className="space-y-9"
+                  className="space-y-7"
                 >
                   {/* ROW 1: BÀI HỌC CƠ BẢN (A1 - A2) */}
                   <HorizontalLessonRow
@@ -917,156 +915,36 @@ function HorizontalLessonRow({
   onShuffle,
   isShuffling = false,
 }: HorizontalLessonRowProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  // Group into pages of 4 lessons so each desktop swipe shows 4 full cards
-  const pages = useMemo(() => {
-    const result: any[][] = [];
-    for (let i = 0; i < lessons.length; i += 4) {
-      let chunk = lessons.slice(i, i + 4);
-      if (chunk.length < 4 && lessons.length >= 4) {
-        const needed = 4 - chunk.length;
-        const extras = lessons.filter((item) => !chunk.some((c) => c.id === item.id)).slice(0, needed);
-        chunk = [...chunk, ...extras];
-      }
-      result.push(chunk);
-    }
-    return result;
-  }, [lessons]);
-
-  const totalPages = pages.length;
-
-  const checkScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 12);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 12);
-    if (clientWidth > 0) {
-      setCurrentPage(Math.round(scrollLeft / clientWidth));
-    }
-  }, []);
-
-  useEffect(() => {
-    checkScroll();
-    const el = scrollRef.current;
-    if (!el) return;
-    el.addEventListener("scroll", checkScroll, { passive: true });
-    window.addEventListener("resize", checkScroll);
-    return () => {
-      el.removeEventListener("scroll", checkScroll);
-      window.removeEventListener("resize", checkScroll);
-    };
-  }, [checkScroll, lessons]);
-
-  const handleScroll = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const scrollAmount = el.clientWidth + 20;
-    el.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  };
-
-  if (lessons.length === 0 && !isShuffling) return null;
-
   return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800 gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
+    <EditorialCarouselRow
+      items={lessons}
+      ariaLabelPrefix={title}
+      onShuffle={onShuffle}
+      isShuffling={isShuffling}
+      headerLeft={
+        <>
           <span
-            className={`px-2.5 py-0.5 rounded-md font-mono font-bold text-xs border shrink-0 ${badgeClassName}`}
+            className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs border shrink-0 whitespace-nowrap ${badgeClassName}`}
           >
             {badge}
           </span>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+          <h2 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
             {title}
           </h2>
           <span className="text-xs text-slate-400 hidden md:inline truncate">
-            • {subtitle}
+            · {subtitle}
           </span>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          {onShuffle && (
-            <button
-              type="button"
-              onClick={onShuffle}
-              className="h-8 px-2.5 sm:px-3 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs active:scale-95"
-              title="Đổi bài ngẫu nhiên"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-              <span className="hidden sm:inline">Đổi bài</span>
-            </button>
-          )}
-
-          {totalPages > 1 && (
-            <span className="hidden sm:inline text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 mr-0.5 tabular-nums">
-              {Math.min(currentPage + 1, totalPages)}/{totalPages}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => handleScroll("left")}
-            disabled={!canScrollLeft}
-            aria-label={`Lướt trái ${title}`}
-            className="w-8 h-8 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#0059bb] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleScroll("right")}
-            disabled={!canScrollRight}
-            aria-label={`Lướt phải ${title}`}
-            className="w-8 h-8 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#0059bb] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {isShuffling ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {Array.from({ length: 4 }, (_, i) => (
-            <LessonCardShimmer key={i} />
-          ))}
-        </div>
-      ) : (
-        /* Horizontal Carousel:
-           - Mobile (< 640px): 1 full card per swipe (`w-full min-w-full`) with `items-start`
-           - Desktop (lg): 4 cards per page (`lg:grid-cols-4`), each swipe moves 4 full cards */
-        <div
-          ref={scrollRef}
-          className="flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory py-1"
-        >
-          {pages.map((pageLessons, pageIdx) => (
-            <div
-              key={pageIdx}
-              className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 lg:grid-cols-4 sm:gap-5"
-            >
-              {pageLessons.map((lesson) => (
-                <div
-                  key={lesson.id}
-                  className="w-full min-w-full shrink-0 snap-start sm:w-auto sm:min-w-0 sm:shrink"
-                >
-                  <LessonCardItem
-                    lesson={lesson}
-                    isSelected={lesson.id === selectedLessonId}
-                    isCompleted={completedLessonIds.includes(lesson.id)}
-                    onSelect={() => onSelectLesson(lesson.id)}
-                  />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
+        </>
+      }
+      renderItem={(lesson) => (
+        <LessonCardItem
+          lesson={lesson}
+          isSelected={lesson.id === selectedLessonId}
+          isCompleted={completedLessonIds.includes(lesson.id)}
+          onSelect={() => onSelectLesson(lesson.id)}
+        />
       )}
-    </section>
+    />
   );
 }
 
@@ -1082,114 +960,22 @@ function LessonCardItem({
   onSelect: () => void;
 }) {
   return (
-    <motion.div
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.99 }}
-      onClick={onSelect}
-      className="group relative rounded-2xl bg-white dark:bg-slate-900 shadow-xs lg:hover:shadow-md transition-all cursor-pointer flex flex-col overflow-hidden select-none h-full"
-    >
-      {/* Crisp 4-Corner & 4-Edge Border Overlay (Rendered above image GPU layer) */}
-      <div
-        className={`pointer-events-none absolute inset-0 rounded-2xl border transition-colors z-30 ${
-          isSelected
-            ? "border-[#0059bb] ring-2 ring-[#0059bb]/20"
-            : "border-slate-200 dark:border-slate-800 lg:group-hover:border-[#0059bb]/70 dark:lg:group-hover:border-sky-500/60"
-        }`}
-      />
-
-      {/* 1. VISUAL COVER BANNER (Clean 120px/144px Header, Zero Corner Bleed) */}
-      <div className="relative h-36 sm:h-[120px] w-full overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800/80">
+    <EditorialMediaTile
+      media={
         <LessonCoverImage
           lesson={lesson}
           className="w-full h-full object-cover lg:group-hover:scale-105 transition-transform duration-500"
           showBadge={false}
         />
-
-        {/* Soft Directional Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-slate-950/10 to-transparent pointer-events-none" />
-
-        {/* Top Badges */}
-        <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1.5 z-20">
-          {isSelected ? (
-            <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#0059bb]/90 text-white backdrop-blur-md border border-white/25 flex items-center gap-1 whitespace-nowrap">
-              <Play className="w-2.5 h-2.5 fill-white" />
-              <span>Đang chọn</span>
-            </span>
-          ) : (
-            <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-900/65 text-white backdrop-blur-md border border-white/15 whitespace-nowrap">
-              {formatLevelBadge(lesson.level)}
-            </span>
-          )}
-
-          {isCompleted ? (
-            <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-500/90 text-white backdrop-blur-md flex items-center gap-1 whitespace-nowrap">
-              <Check className="w-2.5 h-2.5 stroke-[3]" />
-              <span>Đã học</span>
-            </span>
-          ) : (
-            <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-slate-900/60 text-white backdrop-blur-md tabular-nums flex items-center gap-1 shrink-0">
-              <Clock className="w-2.5 h-2.5 text-white/90" />
-              <span>{lesson.duration || "5 min"}</span>
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* 2. CARD BODY & FOOTER CONTAINER */}
-      <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5 min-w-0 bg-white dark:bg-slate-900">
-        <div className="space-y-1">
-          <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span className="truncate">{translateCategoryLabel(lesson.category)}</span>
-          </div>
-
-          <h3
-            className={`text-sm font-bold leading-[19px] line-clamp-2 overflow-hidden sm:h-[38px] transition-colors ${
-              isSelected
-                ? "text-[#0059bb] dark:text-sky-400"
-                : "text-slate-900 dark:text-white lg:group-hover:text-[#0059bb] dark:lg:group-hover:text-sky-400"
-            }`}
-          >
-            {lesson.title}
-          </h3>
-        </div>
-
-        {/* Card Footer: Secondary Pill CTA (Rule 18 - Avoid repeating solid blue Primary buttons on every card) */}
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-            <ListChecks className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>{lesson.totalSentences || lesson.transcript?.length || 10} câu nghe</span>
-          </span>
-
-          <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 lg:group-hover:bg-[#0059bb] lg:group-hover:text-white transition-colors">
-            <span>{isCompleted ? "Ôn lại" : "Luyện nghe"}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </span>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function LessonCardShimmer() {
-  return (
-    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden select-none">
-      <div className="relative h-36 sm:h-[120px] w-full overflow-hidden shrink-0 border-b border-slate-100 dark:border-slate-800">
-        <ShimmerBox className="w-full h-full" />
-      </div>
-      <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <ShimmerBox className="h-3.5 w-24 rounded" />
-            <ShimmerBox className="h-3.5 w-12 rounded" />
-          </div>
-          <ShimmerBox className="h-4 w-full rounded" />
-          <ShimmerBox className="h-4 w-3/4 rounded" />
-        </div>
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <ShimmerBox className="h-3.5 w-14 rounded" />
-          <ShimmerBox className="h-7 w-24 rounded-full" />
-        </div>
-      </div>
-    </div>
+      }
+      levelLabel={formatLevelBadge(lesson.level)}
+      categoryLabel={translateCategoryLabel(lesson.category)}
+      durationLabel={lesson.duration || "5 min"}
+      title={lesson.title}
+      countLabel={`${lesson.totalSentences || lesson.transcript?.length || 10} câu nghe`}
+      isSelected={isSelected}
+      isCompleted={isCompleted}
+      onSelect={onSelect}
+    />
   );
 }

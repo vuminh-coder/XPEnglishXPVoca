@@ -364,7 +364,7 @@ export default function StudyRoomsPage() {
     { id: "ALL", label: "Tất cả" },
     { id: "TOEIC", label: "TOEIC 4K" },
     { id: "IELTS", label: "IELTS Academic" },
-    { id: "SPEAKING", label: "Luyện Nói AI" },
+    { id: "SPEAKING", label: "Hội Thoại AI" },
     { id: "VOCAB", label: "Từ Vựng & Phản Xạ" },
   ];
 
@@ -787,7 +787,7 @@ export default function StudyRoomsPage() {
                         >
                           <option value="TOEIC">TOEIC 4K</option>
                           <option value="IELTS">IELTS Academic</option>
-                          <option value="SPEAKING">Luyện Nói AI</option>
+                          <option value="SPEAKING">Hội Thoại AI</option>
                           <option value="VOCAB">Từ Vựng & Phản Xạ</option>
                         </select>
                       </div>

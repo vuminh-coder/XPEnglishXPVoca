@@ -43,27 +43,6 @@ import {
 } from "@/shared/components/feedback/ShimmerSkeleton";
 import { prefetchRouteData } from "@/shared/utils/prefetchEngine";
 
-const SpeakingIcon = ({
-  className = "w-[23px] h-[23px]",
-}: {
-  className?: string;
-}) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.9"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M14 15a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v2" />
-    <circle cx="9" cy="7" r="3" />
-    <path d="M17 9a3 3 0 0 1 0 6" />
-    <path d="M20 7a6 6 0 0 1 0 10" />
-  </svg>
-);
-
 const sections = [
   {
     title: "TỔNG QUAN",
@@ -98,18 +77,10 @@ const sections = [
         page: "shadowing",
       },
       {
-        name: "Luyện nói",
-        path: "/ai/tutor",
-        icon: <SpeakingIcon className="w-[23px] h-[23px]" />,
-        page: "aitutor",
-        badge: "AI",
-      },
-      {
         name: "Hội thoại AI",
         path: "/ai/conversation",
         icon: <Wand2 className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "aichat",
-        badge: "AI",
       },
       {
         name: "Đọc hiểu",
@@ -241,10 +212,10 @@ function SidebarNavInner({
           {/* Desktop View (>= 1024px) */}
           <div className="hidden lg:flex items-center justify-between w-full">
             {sidebarCollapsed ? (
-              /* Show compact logo icon when collapsed on Desktop */
+              /* Show compact logo icon when collapsed on Desktop without corner clipping */
               <Link
                 href="/dashboard"
-                className="mx-auto flex items-center justify-center w-8 h-8 transition-transform active:scale-95 my-[1.5px] py-[0.5px] select-none"
+                className="mx-auto flex items-center justify-center w-9 h-9 p-0.5 overflow-visible transition-transform active:scale-95 select-none"
                 title="Trang chủ"
               >
                 <Image
@@ -252,7 +223,7 @@ function SidebarNavInner({
                   alt="XP Logo"
                   width={32}
                   height={32}
-                  className="w-full h-full object-contain block select-none pointer-events-none rounded-lg"
+                  className="w-8 h-8 object-contain block select-none pointer-events-none shrink-0"
                 />
               </Link>
             ) : (
@@ -272,11 +243,11 @@ function SidebarNavInner({
                 <button
                   type="button"
                   onClick={toggleSidebarCollapsed}
-                  className="p-1.5 py-[7px] my-[1px] rounded hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                  className="p-0.5 bg-transparent hover:bg-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0 border-0 outline-none flex items-center justify-center"
                   title="Thu gọn thanh bên"
                   aria-label="Thu gọn thanh bên"
                 >
-                  <PanelLeftClose className="w-[22px] h-[22px] stroke-[2]" />
+                  <PanelLeftClose className="w-[21px] h-[21px] stroke-[2]" />
                 </button>
               </>
             )}
@@ -299,11 +270,11 @@ function SidebarNavInner({
             <button
               type="button"
               onClick={toggleSidebar}
-              className="p-1.5 py-[7px] my-[1px] rounded hover:bg-slate-100 dark:hover:bg-slate-900 text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+              className="p-0.5 bg-transparent hover:bg-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0 border-0 outline-none flex items-center justify-center"
               title="Đóng thanh bên"
               aria-label="Đóng thanh bên"
             >
-              <PanelLeftClose className="w-[22px] h-[22px] stroke-[2]" />
+              <PanelLeftClose className="w-[21px] h-[21px] stroke-[2]" />
             </button>
           </div>
         </div>
@@ -371,7 +342,16 @@ function SidebarNavInner({
                               sidebarCollapsed ? "lg:hidden" : "lg:inline-block"
                             }`}
                           >
-                            {link.name}
+                            {link.name === "Hội thoại AI" ? (
+                              <>
+                                Hội thoại{" "}
+                                <span className="ml-4 bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent text-[16.5px] leading-none font-black tracking-wide">
+                                  AI
+                                </span>
+                              </>
+                            ) : (
+                              link.name
+                            )}
                           </span>
                           {link.badge && (
                             <span
@@ -420,10 +400,11 @@ function SidebarNavInner({
               <button
                 type="button"
                 onClick={toggleSidebarCollapsed}
-                className="w-11 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
+                className="w-11 h-10 bg-transparent hover:bg-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
                 title="Mở rộng thanh bên"
+                aria-label="Mở rộng thanh bên"
               >
-                <PanelLeft className="w-[23px] h-[23px] stroke-[1.9]" />
+                <PanelLeft className="w-[22px] h-[22px] stroke-[1.9]" />
               </button>
               <button
                 type="button"
@@ -762,7 +743,6 @@ const LINK_WIDTH_MAP: Record<string, string> = {
   "Phát âm IPA": "w-[92px]",
   "Dictation": "w-[64px]",
   "Shadowing": "w-[80px]",
-  "Luyện nói": "w-[74px]",
   "Hội thoại AI": "w-[86px]",
   "Đọc hiểu": "w-[74px]",
   "Luyện từ vựng": "w-[98px]",

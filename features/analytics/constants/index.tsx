@@ -35,7 +35,7 @@ export const SKILL_THEMES: Record<SkillMode, SkillThemeConfig> = {
     Icon: Mic,
   },
   "Nói": {
-    label: "Nói (AI)",
+    label: "Hội thoại AI",
     color: "#10b981",
     darkColor: "#34d399",
     gradientId: "speakingAnalyticsGradient",

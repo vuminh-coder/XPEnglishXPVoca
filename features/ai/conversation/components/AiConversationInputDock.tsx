@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { Sparkles, Square, Mic, RotateCcw, Send } from "lucide-react";
 import { SuggestedWord } from "../types";
 
@@ -16,10 +16,12 @@ interface AiConversationInputDockProps {
     words: SuggestedWord[];
     phrases: string[];
   };
+  inputRef?: React.RefObject<HTMLInputElement | null>;
   onMicrophoneToggle: () => void;
   onResetSpeech: () => void;
   onSendMessage: (textToSend?: string) => void;
   onInsertWord?: (word: string) => void;
+  onInsertPhrase?: (phrase: string) => void;
 }
 
 export function AiConversationInputDock({
@@ -29,14 +31,39 @@ export function AiConversationInputDock({
   isRecording,
   isAiTyping,
   currentSuggestions,
+  inputRef,
   onMicrophoneToggle,
   onResetSpeech,
   onSendMessage,
   onInsertWord,
+  onInsertPhrase,
 }: AiConversationInputDockProps) {
+  const internalInputRef = useRef<HTMLInputElement>(null);
+  const resolvedInputRef = inputRef || internalInputRef;
   const hasTextToSubmit = Boolean(inputText.trim() || spokenText.trim());
   const topWords = currentSuggestions.words.slice(0, 3);
   const topPhrases = currentSuggestions.phrases.slice(0, 2);
+
+  const handlePickPhrase = (phrase: string) => {
+    if (onInsertPhrase) {
+      onInsertPhrase(phrase);
+    } else {
+      const prepared = phrase.trim().endsWith("...")
+        ? `${phrase.trim().slice(0, -3).trimEnd()} `
+        : phrase.trim();
+      setInputText(prepared);
+    }
+    requestAnimationFrame(() => resolvedInputRef.current?.focus());
+  };
+
+  const handlePickWord = (word: string) => {
+    if (onInsertWord) {
+      onInsertWord(word);
+    } else {
+      setInputText(inputText.trim() ? `${inputText.trim()} ${word}` : word);
+    }
+    requestAnimationFrame(() => resolvedInputRef.current?.focus());
+  };
 
   return (
     <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-slate-950 dark:via-slate-950/95 shrink-0 select-none">
@@ -53,9 +80,9 @@ export function AiConversationInputDock({
               <button
                 key={`sug_p_${idx}`}
                 type="button"
-                onClick={() => onSendMessage(phrase)}
+                onClick={() => handlePickPhrase(phrase)}
                 className="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-slate-200/80 dark:border-slate-700 hover:border-[#0059bb]/50 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-300 transition-colors cursor-pointer shrink-0 max-w-[230px] truncate shadow-2xs"
-                title={`Bấm để gửi ngay: "${phrase}"`}
+                title={`Chèn vào ô nhập: "${phrase}"`}
               >
                 "{phrase}"
               </button>
@@ -65,7 +92,7 @@ export function AiConversationInputDock({
               <button
                 key={`sug_w_${idx}`}
                 type="button"
-                onClick={() => (onInsertWord ? onInsertWord(w.word) : onSendMessage(w.word))}
+                onClick={() => handlePickWord(w.word)}
                 className="px-2.5 py-1 rounded-full bg-amber-50/90 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 border border-amber-200/80 dark:border-amber-800/50 text-xs font-bold text-amber-800 dark:text-amber-200 transition-colors cursor-pointer shrink-0 flex items-center gap-1"
                 title={w.meaning ? `${w.word} — ${w.meaning} (nhấp để chèn)` : w.word}
               >
@@ -102,6 +129,7 @@ export function AiConversationInputDock({
 
           <div className="relative flex-1 min-w-0">
             <input
+              ref={resolvedInputRef}
               type="text"
               disabled={isAiTyping}
               value={isRecording ? spokenText : inputText}

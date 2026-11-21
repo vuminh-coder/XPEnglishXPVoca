@@ -19,11 +19,55 @@ import {
   Landmark,
   Car,
   FileCheck,
-  MessageCircle
+  MessageCircle,
+  Sparkles,
 } from "lucide-react";
 import { Topic } from "../types";
 
+export const DEFAULT_FREE_TALK_TOPIC: Topic = {
+  id: "free_talk",
+  name: "Trò chuyện tự do",
+  nameEn: "Free Conversation",
+  description: "Muốn nói về chủ đề nào thì nói về chủ đề ấy — AI phản hồi và gợi ý theo đúng ý bạn.",
+  level: "Beginner",
+  goals: [
+    {
+      id: "free_talk_g1",
+      name: "Mở đầu câu chuyện theo ý thích",
+      nameEn: "Start a topic freely",
+      keywords: ["hobby", "like", "love", "enjoy", "today", "work", "study", "movie", "music", "food", "travel", "want", "think", "hello", "hi"],
+    },
+    {
+      id: "free_talk_g2",
+      name: "Chia sẻ chi tiết hoặc lý do cá nhân",
+      nameEn: "Share details or reasons",
+      keywords: ["because", "since", "usually", "favorite", "really", "actually", "often", "weekend", "important", "interesting", "feel", "experience"],
+    },
+    {
+      id: "free_talk_g3",
+      name: "Đặt câu hỏi hoặc trao đổi 2 chiều",
+      nameEn: "Keep dialogue flowing",
+      keywords: ["what", "how", "why", "do you", "have you", "agree", "opinion", "thanks", "agree", "sure"],
+    },
+  ],
+  welcomeMessage: {
+    text: "Hello! Feel free to talk about anything on your mind today — from your hobbies and work to daily life!",
+    vi: "Xin chào! Hãy thoải mái trò chuyện về bất kỳ chủ đề nào bạn muốn hôm nay — từ sở thích, công việc cho đến cuộc sống hàng ngày!",
+  },
+  suggestions: [
+    "I'd love to tell you about...",
+    "To be honest, my favorite thing is...",
+  ],
+  suggestedWords: [
+    { word: "hobby", meaning: "sở thích" },
+    { word: "routine", meaning: "thói quen" },
+    { word: "experience", meaning: "trải nghiệm" },
+  ],
+  advice: "Bạn muốn nói về chủ đề nào cứ mở lời tự nhiên. AI sẽ tự động sinh từ vựng ngữ cảnh & mẫu câu gợi ý sát với điều bạn đang nói!",
+};
+
 export const TOPIC_ICONS: Record<string, React.ReactNode> = {
+  free_talk: React.createElement(Sparkles, { className: "w-4 h-4 text-[#0059bb]", strokeWidth: 1.9 }),
   at1: React.createElement(Utensils, { className: "w-4 h-4 text-amber-500", strokeWidth: 1.8 }),
   at2: React.createElement(Briefcase, { className: "w-4 h-4 text-[#0059bb]", strokeWidth: 1.8 }),
   at3: React.createElement(Plane, { className: "w-4 h-4 text-emerald-500", strokeWidth: 1.8 }),

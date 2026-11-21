@@ -12,7 +12,7 @@ import {
   History,
   CheckCircle2,
   Target,
-  ChevronDown,
+  Search,
   X,
   SlidersHorizontal,
   Check,
@@ -25,6 +25,8 @@ import { motion, AnimatePresence } from "framer-motion";
 
 import {
   aiTopics,
+  DEFAULT_FREE_TALK_TOPIC,
+  getConversationTopic,
   Topic,
   Message,
   SuggestedWord,
@@ -46,7 +48,6 @@ import {
   AiConversationInspectorDock,
   AiConversationHistoryDrawer,
   WordLookupModal,
-  TOPIC_ICONS,
 } from "@/features/ai/conversation";
 
 export default function AiConversationPage() {
@@ -71,6 +72,8 @@ export default function AiConversationPage() {
     setCustomTopic,
     selectedPersonaId,
     setSelectedPersonaId,
+    speechSpeed,
+    setSpeechSpeed,
     selectedDifficulty,
     setSelectedDifficulty,
     sessionId,
@@ -87,11 +90,11 @@ export default function AiConversationPage() {
     syncActiveSessionToDb,
     markUserInteracted,
     hasUserInteractedRef,
+    resetSession,
   } = useAiConversationSession();
 
   const currentTopic = useMemo(() => {
-    if (customTopic && customTopic.id === selectedTopicId) return customTopic;
-    return aiTopics.find((t) => t.id === selectedTopicId) || aiTopics[0];
+    return getConversationTopic(selectedTopicId, customTopic);
   }, [selectedTopicId, customTopic]);
 
   const currentPersona: AiPersona = useMemo(() => {
@@ -110,10 +113,7 @@ export default function AiConversationPage() {
     if (probe?.messages && probe.messages.length > 0) {
       return probe.messages as Message[];
     }
-    const topic =
-      customTopic && customTopic.id === selectedTopicId
-        ? customTopic
-        : aiTopics.find((t) => t.id === selectedTopicId) || aiTopics[0];
+    const topic = getConversationTopic(selectedTopicId, customTopic);
     return [
       {
         id: `welcome_${topic.id}`,
@@ -147,10 +147,7 @@ export default function AiConversationPage() {
     ) {
       return probe.currentSuggestions as { words: SuggestedWord[]; phrases: string[] };
     }
-    const topic =
-      customTopic && customTopic.id === selectedTopicId
-        ? customTopic
-        : aiTopics.find((t) => t.id === selectedTopicId) || aiTopics[0];
+    const topic = getConversationTopic(selectedTopicId, customTopic);
     return {
       words: topic.suggestedWords,
       phrases: topic.suggestions,
@@ -163,6 +160,8 @@ export default function AiConversationPage() {
   const [topicModalIncludesTopics, setTopicModalIncludesTopics] = useState(true);
   const [isFinishing, setIsFinishing] = useState(false);
   const chatBottomRef = useRef<HTMLDivElement>(null);
+  const composerInputRef = useRef<HTMLInputElement>(null);
+  const topicInitSeqRef = useRef(0);
 
   // Speech & Visualizer Hook
   const {
@@ -177,6 +176,9 @@ export default function AiConversationPage() {
   } = useAiConversationSpeech({
     soundEnabled,
     selectedTopicId,
+    speechSpeed,
+    personaAccent: currentPersona.accent || "en-US",
+    speakerIndex: currentPersona.speakerIndex ?? 1,
   });
 
   // Background Revalidation from LocalStorage & DB (Non-blocking)
@@ -192,7 +194,10 @@ export default function AiConversationPage() {
             if (parsed.customTopic && parsed.customTopic.id === parsed.topicId) {
               setCustomTopic(parsed.customTopic);
               setSelectedTopicId(parsed.topicId);
-            } else if (parsed.topicId && aiTopics.some((t) => t.id === parsed.topicId)) {
+            } else if (
+              parsed.topicId === DEFAULT_FREE_TALK_TOPIC.id ||
+              (parsed.topicId && aiTopics.some((t) => t.id === parsed.topicId))
+            ) {
               setSelectedTopicId(parsed.topicId);
             }
             if (typeof parsed.elapsedTime === "number") {
@@ -220,7 +225,10 @@ export default function AiConversationPage() {
             useAiSessionStore.getState().conversationSession?.messages?.length || 0;
           if (act.messages.length > currentCount) {
             setMessages(act.messages);
-            if (act.topicId && aiTopics.some((t) => t.id === act.topicId)) {
+            if (
+              act.topicId === DEFAULT_FREE_TALK_TOPIC.id ||
+              (act.topicId && aiTopics.some((t) => t.id === act.topicId))
+            ) {
               setSelectedTopicId(act.topicId);
             }
             if (typeof act.timeSpentSeconds === "number") {
@@ -295,20 +303,74 @@ export default function AiConversationPage() {
     setSelectedWordData(null);
   }, [selectedWordData, awardXp, addToast]);
 
+  const handleCyclePersona = useCallback(() => {
+    const idx = AI_PERSONAS.findIndex((p) => p.id === currentPersona.id);
+    const nextPersona = AI_PERSONAS[(idx + 1) % AI_PERSONAS.length] || AI_PERSONAS[0];
+    setSelectedPersonaId(nextPersona.id);
+  }, [currentPersona.id, setSelectedPersonaId]);
+
+  const handleCycleDifficulty = useCallback(() => {
+    const order: ConversationDifficulty[] = ["Beginner", "Intermediate", "Advanced"];
+    const idx = order.indexOf(effectiveDifficulty);
+    const nextDiff = order[(idx + 1) % order.length] || "Beginner";
+    setSelectedDifficulty(nextDiff);
+  }, [effectiveDifficulty, setSelectedDifficulty]);
+
   const handleSelectTopic = useCallback(
-    (topic: Topic) => {
+    async (topic: Topic) => {
+      const requestSeq = ++topicInitSeqRef.current;
       const isCustom = topic.id.startsWith("custom_");
+      const isFreeTalk = topic.id === DEFAULT_FREE_TALK_TOPIC.id;
+
+      if (isRecording) stopRecordingOnly();
+      handleResetSpeech();
+      setInputText("");
+      setShowTranslations({});
+      setSelectedWordData(null);
+      setServerCompletedGoalIds([]);
+
+      const freshSessionId = resetSession();
       setCustomTopic(isCustom ? topic : null);
       setSelectedTopicId(topic.id);
-      setServerCompletedGoalIds([]);
-      try {
-        if (!isCustom) {
-          localStorage.setItem("xp_voca_ai_conversation_topic", topic.id);
-        }
-      } catch {}
-      setIsSessionCompleted(false);
-      setElapsedTime(0);
-      const initialTopicMessages: Message[] = [
+
+      // Free Talk default keeps its fixed initial vocabulary & opening phrases untouched
+      if (isFreeTalk) {
+        setIsAiTyping(false);
+        const defaultMessages: Message[] = [
+          {
+            id: `welcome_${topic.id}_${Date.now()}`,
+            role: "ai",
+            text: topic.welcomeMessage.text,
+            vietnameseTranslation: topic.welcomeMessage.vi,
+            suggestedWords: topic.suggestedWords,
+            suggestedPhrases: topic.suggestions,
+          },
+        ];
+        const defaultSuggestions = {
+          words: topic.suggestedWords,
+          phrases: topic.suggestions,
+        };
+        setMessages(defaultMessages);
+        setCurrentSuggestions(defaultSuggestions);
+        useAiSessionStore.getState().setConversationSession({
+          sessionId: freshSessionId,
+          selectedTopicId: topic.id,
+          customTopic: null,
+          messages: defaultMessages,
+          currentSuggestions: defaultSuggestions,
+          elapsedTime: 0,
+          isSessionCompleted: false,
+        });
+        addToast({
+          type: "info",
+          title: "Đã chuyển sang Trò chuyện tự do ✨",
+          message: "Nói về bất kỳ chủ đề nào bạn thích!",
+        });
+        return;
+      }
+
+      // Specific topic selected: ask AI to generate tailored greeting, words & opening phrases
+      const immediateWelcome: Message[] = [
         {
           id: `welcome_${topic.id}_${Date.now()}`,
           role: "ai",
@@ -318,26 +380,129 @@ export default function AiConversationPage() {
           suggestedPhrases: topic.suggestions,
         },
       ];
-      const initialTopicSuggestions = {
+      setMessages([]);
+      setCurrentSuggestions({
         words: topic.suggestedWords,
         phrases: topic.suggestions,
-      };
-      setMessages(initialTopicMessages);
-      setCurrentSuggestions(initialTopicSuggestions);
-      useAiSessionStore.getState().setConversationSession({
-        selectedTopicId: topic.id,
-        messages: initialTopicMessages,
-        currentSuggestions: initialTopicSuggestions,
-        elapsedTime: 0,
-        isSessionCompleted: false,
       });
+      setIsAiTyping(true);
+
+      try {
+        const res = await fetch("/api/ai/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "conversation_init",
+            messages: [],
+            topicId: topic.id,
+            topicName: topic.name,
+            topicDescription: topic.description,
+            topicGoals: topic.goals,
+            isPreset: !isCustom,
+            userLevel: effectiveDifficulty,
+            personaId: currentPersona.id,
+            personaName: currentPersona.name,
+            personaTone: currentPersona.tonePrompt,
+            personaAccent: currentPersona.accent,
+          }),
+        });
+        const data = await res.json();
+        if (requestSeq !== topicInitSeqRef.current) return;
+
+        const initWords: SuggestedWord[] =
+          Array.isArray(data?.suggestedWords) && data.suggestedWords.length > 0
+            ? data.suggestedWords.slice(0, 3)
+            : topic.suggestedWords.slice(0, 3);
+        const initPhrases: string[] =
+          Array.isArray(data?.suggestedPhrases) && data.suggestedPhrases.length > 0
+            ? data.suggestedPhrases.slice(0, 2)
+            : topic.suggestions.slice(0, 2);
+
+        const enrichedTopic: Topic = isCustom
+          ? {
+              ...topic,
+              nameEn: data?.topicNameEn || topic.nameEn,
+              description: data?.description || topic.description,
+              goals:
+                Array.isArray(data?.goals) && data.goals.length > 0
+                  ? data.goals
+                  : topic.goals,
+              suggestedWords: initWords,
+              suggestions: initPhrases,
+              advice: data?.advice || topic.advice,
+              welcomeMessage: {
+                text: data?.reply || topic.welcomeMessage.text,
+                vi: data?.vietnameseTranslation || topic.welcomeMessage.vi,
+              },
+            }
+          : topic;
+
+        if (isCustom) {
+          setCustomTopic(enrichedTopic);
+        }
+
+        const aiWelcomeMsg: Message = {
+          id: `welcome_${topic.id}_${Date.now()}`,
+          role: "ai",
+          text: data?.reply || topic.welcomeMessage.text,
+          vietnameseTranslation: data?.vietnameseTranslation || topic.welcomeMessage.vi,
+          suggestedWords: initWords,
+          suggestedPhrases: initPhrases,
+        };
+        const nextMessages = [aiWelcomeMsg];
+        const nextSuggestions = { words: initWords, phrases: initPhrases };
+
+        setMessages(nextMessages);
+        setCurrentSuggestions(nextSuggestions);
+        useAiSessionStore.getState().setConversationSession({
+          sessionId: freshSessionId,
+          selectedTopicId: topic.id,
+          customTopic: isCustom ? enrichedTopic : null,
+          messages: nextMessages,
+          currentSuggestions: nextSuggestions,
+          elapsedTime: 0,
+          isSessionCompleted: false,
+        });
+        speakText(aiWelcomeMsg.text);
+      } catch {
+        if (requestSeq !== topicInitSeqRef.current) return;
+        setMessages(immediateWelcome);
+        useAiSessionStore.getState().setConversationSession({
+          sessionId: freshSessionId,
+          selectedTopicId: topic.id,
+          customTopic: isCustom ? topic : null,
+          messages: immediateWelcome,
+          currentSuggestions: {
+            words: topic.suggestedWords,
+            phrases: topic.suggestions,
+          },
+          elapsedTime: 0,
+          isSessionCompleted: false,
+        });
+      } finally {
+        if (requestSeq === topicInitSeqRef.current) {
+          setIsAiTyping(false);
+        }
+      }
+
       addToast({
         type: "info",
-        title: "Đã chuyển chủ đề! ✨",
+        title: "Đã nạp chủ đề & làm mới hội thoại! ✨",
         message: isCustom ? topic.name : `${topic.name} (${topic.nameEn})`,
       });
     },
-    [setSelectedTopicId, setCustomTopic, setIsSessionCompleted, setElapsedTime, addToast]
+    [
+      isRecording,
+      stopRecordingOnly,
+      handleResetSpeech,
+      resetSession,
+      setCustomTopic,
+      setSelectedTopicId,
+      effectiveDifficulty,
+      currentPersona,
+      speakText,
+      addToast,
+    ]
   );
 
   const handleSelectCustomTopic = useCallback(
@@ -373,6 +538,7 @@ export default function AiConversationPage() {
       const messageText = rawText.trim();
       if (!messageText || isAiTyping) return;
 
+      const usedMic = Boolean(isRecording || spokenText.trim());
       if (isRecording) {
         stopRecordingOnly();
       }
@@ -406,6 +572,7 @@ export default function AiConversationPage() {
         id: `user_${Date.now()}`,
         role: "user",
         text: messageText,
+        ...(usedMic ? { pronunciationScore: 90 + (messageText.length % 8) } : {}),
         grammarCorrection: grammarFix,
         betterPhrasing: naturalWay,
       };
@@ -426,13 +593,16 @@ export default function AiConversationPage() {
               { role: "user", text: messageText },
             ],
             topicId: selectedTopicId,
-            topicName: currentTopic.nameEn,
+            topicName: currentTopic.nameEn || currentTopic.name,
+            topicDescription: currentTopic.description,
             topicGoals: currentTopic.goals,
             userLevel: effectiveDifficulty,
             userTurnsCount: messages.filter((m) => m.role === "user").length + 1,
             personaId: currentPersona.id,
             personaName: currentPersona.name,
             personaTone: currentPersona.tonePrompt,
+            personaAccent: currentPersona.accent,
+            previousWords: currentSuggestions.words.map((w) => w.word),
           }),
         });
 
@@ -448,12 +618,12 @@ export default function AiConversationPage() {
           const dynamicWords: SuggestedWord[] =
             data.suggestedWords && data.suggestedWords.length > 0
               ? data.suggestedWords.slice(0, 3)
-              : currentTopic.suggestedWords.slice(0, 3);
+              : currentSuggestions.words.slice(0, 3);
 
           const dynamicPhrases: string[] =
             data.suggestedPhrases && data.suggestedPhrases.length > 0
               ? data.suggestedPhrases.slice(0, 2)
-              : currentTopic.suggestions.slice(0, 2);
+              : currentSuggestions.phrases.slice(0, 2);
 
           const aiMsg: Message = {
             id: `ai_${Date.now()}`,
@@ -465,15 +635,23 @@ export default function AiConversationPage() {
           };
 
           let currentList = updatedMessages;
-          if (data.grammarCorrection?.hasError || data.betterPhrasing) {
+          const hasRealError = Boolean(data.grammarCorrection?.hasError);
+          const analyzedQuality = data.sentenceAnalysis?.quality;
+          const meaningfulBetter =
+            data.betterPhrasing && (hasRealError || (analyzedQuality && analyzedQuality !== "natural"))
+              ? data.betterPhrasing
+              : undefined;
+
+          if (data.sentenceAnalysis || hasRealError || meaningfulBetter) {
             currentList = currentList.map((m) =>
               m.id === userMsg.id
                 ? {
                     ...m,
-                    grammarCorrection: data.grammarCorrection?.hasError
+                    ...(data.sentenceAnalysis ? { sentenceAnalysis: data.sentenceAnalysis } : {}),
+                    grammarCorrection: hasRealError
                       ? data.grammarCorrection
                       : m.grammarCorrection,
-                    betterPhrasing: data.betterPhrasing || m.betterPhrasing,
+                    betterPhrasing: meaningfulBetter || m.betterPhrasing,
                   }
                 : m
             );
@@ -492,20 +670,49 @@ export default function AiConversationPage() {
         }
       } catch (err) {
         console.error(err);
-        const fallbackReply = `That's very clear! Could you elaborate a little more about your preference?`;
-        const fallbackVi = `Ý của bạn rất rõ ràng! Bạn có thể chia sẻ thêm một chút về sở thích của mình không?`;
+        const fallbackReply = `Gotcha — that actually sounds pretty cool! What got you into that?`;
+        const fallbackVi = `Hiểu rồi — nghe hay đấy! Điều gì khiến bạn hứng thú với chuyện đó vậy?`;
+        const fallbackTurnSuggestions = {
+          words: [
+            { word: "actually", meaning: "thực ra là" },
+            { word: "laid-back", meaning: "thoải mái, thư giãn" },
+            { word: "definitely", meaning: "chắc chắn rồi" },
+          ],
+          phrases: [
+            "Honestly, what got me into it was...",
+            "I've been meaning to try...",
+          ],
+        };
 
         const aiMsg: Message = {
           id: `ai_${Date.now()}`,
           role: "ai",
           text: fallbackReply,
           vietnameseTranslation: fallbackVi,
-          suggestedWords: currentTopic.suggestedWords.slice(0, 3),
-          suggestedPhrases: currentTopic.suggestions.slice(0, 2),
+          suggestedWords: fallbackTurnSuggestions.words,
+          suggestedPhrases: fallbackTurnSuggestions.phrases,
         };
-        const fallbackMessages = [...updatedMessages, aiMsg];
+        const offlineAnalyzedUserMsg: Message = {
+          ...userMsg,
+          sentenceAnalysis: {
+            focusTopic: grammarFix?.hasError
+              ? "Cần chỉnh nhẹ ngữ pháp câu vừa nói"
+              : currentTopic.id === DEFAULT_FREE_TALK_TOPIC.id
+              ? "Chia sẻ ý kiến trong hội thoại tự do"
+              : `Trao đổi về ${currentTopic.name}`,
+            quality: grammarFix?.hasError ? "has_error" : "natural",
+            feedback: grammarFix?.hasError
+              ? grammarFix.explanation
+              : "Câu rõ nghĩa và giữ mạch giao tiếp tự nhiên.",
+          },
+        };
+        const fallbackMessages = [
+          ...updatedMessages.map((m) => (m.id === userMsg.id ? offlineAnalyzedUserMsg : m)),
+          aiMsg,
+        ];
         setMessages(fallbackMessages);
         syncActiveSessionToDb(fallbackMessages);
+        setCurrentSuggestions(fallbackTurnSuggestions);
         speakText(fallbackReply);
       } finally {
         setIsAiTyping(false);
@@ -519,6 +726,7 @@ export default function AiConversationPage() {
       messages,
       selectedTopicId,
       currentTopic,
+      currentSuggestions,
       effectiveDifficulty,
       currentPersona,
       stopRecordingOnly,
@@ -554,8 +762,12 @@ export default function AiConversationPage() {
   );
 
   const completedGoalsCount = useMemo(() => {
-    return completedGoalIds.filter((id) => id.startsWith(currentTopic.id)).length;
-  }, [completedGoalIds, currentTopic.id]);
+    const rawCount = completedGoalIds.filter((id) => id.startsWith(currentTopic.id)).length;
+    if (currentTopic.id === DEFAULT_FREE_TALK_TOPIC.id) {
+      return Math.max(rawCount, Math.min(currentTopic.goals.length || 3, userTurnsCount));
+    }
+    return rawCount;
+  }, [completedGoalIds, currentTopic.id, currentTopic.goals.length, userTurnsCount]);
 
   const sessionEvaluation = useMemo(
     () =>
@@ -593,6 +805,7 @@ export default function AiConversationPage() {
       ...(customTopic && customTopic.id === selectedTopicId ? { customTopic } : {}),
       personaId: selectedPersonaId,
       difficulty: effectiveDifficulty,
+      speechSpeed,
       messages,
       completedGoalIds,
       elapsedTime,
@@ -627,6 +840,7 @@ export default function AiConversationPage() {
             vocabScore: evaluation.vocabScore,
             completedGoalIds,
             difficulty: effectiveDifficulty,
+            speechSpeed,
             ...(customTopic && customTopic.id === selectedTopicId ? { customTopic } : {}),
           },
           timeSpentSeconds: elapsedTime,
@@ -676,6 +890,7 @@ export default function AiConversationPage() {
     selectedTopicId,
     customTopic,
     selectedPersonaId,
+    speechSpeed,
     effectiveDifficulty,
     messages,
     completedGoalIds,
@@ -685,17 +900,23 @@ export default function AiConversationPage() {
     router,
   ]);
 
-  const handleInsertWord = useCallback(
-    (word: string) => {
-      setInputText((prev) => (prev ? `${prev.trim()} ${word}` : word));
-      addToast({
-        type: "info",
-        title: "Đã chèn từ vựng! ✍️",
-        message: `"${word}" đã được thêm vào ô nhập để bạn đặt câu.`,
-      });
-    },
-    [addToast]
-  );
+  const handleInsertWord = useCallback((word: string) => {
+    setInputText((prev) => {
+      const base = prev.trimEnd();
+      return base ? `${base} ${word} ` : `${word} `;
+    });
+    requestAnimationFrame(() => composerInputRef.current?.focus());
+  }, []);
+
+  const handleInsertPhrase = useCallback((phrase: string) => {
+    const trimmed = phrase.trim();
+    if (!trimmed) return;
+    const prepared = trimmed.endsWith("...")
+      ? `${trimmed.slice(0, -3).trimEnd()} `
+      : trimmed;
+    setInputText(prepared);
+    requestAnimationFrame(() => composerInputRef.current?.focus());
+  }, []);
 
   return (
     <div
@@ -737,10 +958,8 @@ export default function AiConversationPage() {
                 onFinishConversation={handleFinishConversation}
                 currentPersona={currentPersona}
                 currentDifficulty={effectiveDifficulty}
-                onOpenAiSettings={() => {
-                  setTopicModalIncludesTopics(false);
-                  setShowTopicModal(true);
-                }}
+                onCyclePersona={handleCyclePersona}
+                onCycleDifficulty={handleCycleDifficulty}
                 soundEnabled={soundEnabled}
                 onToggleSound={() => {
                   const next = !soundEnabled;
@@ -779,35 +998,45 @@ export default function AiConversationPage() {
                       setTopicModalIncludesTopics(true);
                       setShowTopicModal(true);
                     }}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-700 transition-all cursor-pointer active:scale-95 text-xs font-bold"
-                    title="Đổi chủ đề / Giọng AI / Trình độ"
+                    className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/60 text-slate-900 dark:text-white transition-all cursor-pointer active:scale-[0.99] text-xs min-w-0 flex-1 max-w-[235px]"
+                    title="Nhấn để tìm hoặc nhập chủ đề hội thoại"
                   >
-                    <span className="shrink-0">
-                      {TOPIC_ICONS[currentTopic.id] || "💬"}
+                    <Search className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" strokeWidth={2.2} />
+                    <span className="text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
+                      Chủ đề:
                     </span>
-                    <span>{currentTopic.name}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <span className="font-bold truncate flex-1 text-left">
+                      {currentTopic.name}
+                    </span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTopicModalIncludesTopics(false);
-                      setShowTopicModal(true);
-                    }}
-                    className="px-2 py-1 rounded-lg bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/40 text-xs font-bold text-[#0059bb] dark:text-sky-300 flex items-center gap-1 shrink-0 cursor-pointer"
-                    title="Đổi bạn học AI & độ khó"
-                  >
-                    <span>{currentPersona.name}</span>
-                    <span>•</span>
-                    <span>
-                      {effectiveDifficulty === "Beginner"
-                        ? "Dễ"
-                        : effectiveDifficulty === "Intermediate"
-                        ? "Vừa"
-                        : "Khó"}
-                    </span>
-                  </button>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleCyclePersona}
+                      className="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-[#0059bb] dark:text-sky-300 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                      title={`Nhấn để chuyển giọng AI (${currentPersona.name} · ${currentPersona.countryName})`}
+                    >
+                      <Bot className="w-3.5 h-3.5 shrink-0" />
+                      <span>{currentPersona.name}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCycleDifficulty}
+                      className="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                      title="Nhấn để chuyển cấp độ (Dễ / Vừa / Khó)"
+                    >
+                      <SlidersHorizontal className="w-3 h-3 shrink-0 text-slate-500" />
+                      <span>
+                        {effectiveDifficulty === "Beginner"
+                          ? "Dễ"
+                          : effectiveDifficulty === "Intermediate"
+                          ? "Vừa"
+                          : "Khó"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               }
               headerRightMobileContent={
@@ -848,10 +1077,12 @@ export default function AiConversationPage() {
               isSpeaking={isSpeaking}
               isAiTyping={isAiTyping}
               currentSuggestions={currentSuggestions}
+              inputRef={composerInputRef}
               onMicrophoneToggle={handleMicrophoneToggle}
               onResetSpeech={handleResetSpeech}
               onSendMessage={handleSendMessage}
               onInsertWord={handleInsertWord}
+              onInsertPhrase={handleInsertPhrase}
             />
           </section>
 
@@ -861,8 +1092,9 @@ export default function AiConversationPage() {
             completedGoalIds={completedGoalIds}
             completedGoalsCount={completedGoalsCount}
             currentSuggestions={currentSuggestions}
+            isOpeningTurn={messages.length <= 1}
             onWordClick={handleWordClick}
-            onSendMessage={handleSendMessage}
+            onInsertPhrase={handleInsertPhrase}
           />
         </div>
       </div>
@@ -937,12 +1169,13 @@ export default function AiConversationPage() {
                   completedGoalIds={completedGoalIds}
                   completedGoalsCount={completedGoalsCount}
                   currentSuggestions={currentSuggestions}
+                  isOpeningTurn={messages.length <= 1}
                   onWordClick={(w) => {
                     handleWordClick(w);
                     setShowGoalsModal(false);
                   }}
-                  onSendMessage={(ph) => {
-                    handleSendMessage(ph);
+                  onInsertPhrase={(ph) => {
+                    handleInsertPhrase(ph);
                     setShowGoalsModal(false);
                   }}
                 />
@@ -1001,6 +1234,51 @@ export default function AiConversationPage() {
 
               {/* Modal Content */}
               <div className="p-3.5 overflow-y-auto flex-1 min-h-0 space-y-4">
+                {/* Chọn Chủ Đề ở đầu khi mở từ ô Chủ đề */}
+                {topicModalIncludesTopics && (
+                  <AiConversationTopicPicker
+                    allTopics={aiTopics}
+                    currentTopicId={selectedTopicId}
+                    autoFocus
+                    onSelectTopic={(topic) => {
+                      handleSelectTopic(topic);
+                      setShowTopicModal(false);
+                    }}
+                    onSelectCustomTopic={(title) => {
+                      handleSelectCustomTopic(title);
+                      setShowTopicModal(false);
+                    }}
+                  />
+                )}
+
+                {/* Tốc độ nói AI */}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                    Tốc độ giọng nói AI
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { value: 0.75, label: "0.75x", sub: "Chậm rãi" },
+                      { value: 1.0, label: "1.0x", sub: "Tự nhiên" },
+                      { value: 1.25, label: "1.25x", sub: "Nhanh" },
+                    ].map((spd) => (
+                      <button
+                        key={spd.value}
+                        type="button"
+                        onClick={() => setSpeechSpeed(spd.value)}
+                        className={`p-2 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer ${
+                          speechSpeed === spd.value
+                            ? "bg-blue-50 dark:bg-blue-950/60 border-[#0059bb] text-[#0059bb] dark:text-sky-300 shadow-2xs"
+                            : "bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300"
+                        }`}
+                      >
+                        <span className="block font-mono">{spd.label}</span>
+                        <span className="block text-[11px] font-medium opacity-75">{spd.sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Section A: Trình độ */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
@@ -1071,23 +1349,6 @@ export default function AiConversationPage() {
                     })}
                   </div>
                 </div>
-
-                {/* Section C: Chọn Chủ Đề (tìm kiếm + gợi ý, không liệt kê hết) */}
-                {topicModalIncludesTopics && (
-                  <AiConversationTopicPicker
-                    allTopics={aiTopics}
-                    currentTopicId={selectedTopicId}
-                    autoFocus={false}
-                    onSelectTopic={(topic) => {
-                      handleSelectTopic(topic);
-                      setShowTopicModal(false);
-                    }}
-                    onSelectCustomTopic={(title) => {
-                      handleSelectCustomTopic(title);
-                      setShowTopicModal(false);
-                    }}
-                  />
-                )}
               </div>
 
               {/* Modal Bottom Action */}

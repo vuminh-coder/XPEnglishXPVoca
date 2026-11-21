@@ -32,13 +32,23 @@ export interface GrammarCorrection {
   explanation: string;
 }
 
+export type SentenceQuality = 'natural' | 'minor_issue' | 'has_error';
+
+export interface SentenceAnalysis {
+  focusTopic: string;
+  quality: SentenceQuality;
+  feedback: string;
+}
+
 export interface Message {
   id: string;
   role: 'ai' | 'user';
   text: string;
   vietnameseTranslation?: string;
+  sentenceAnalysis?: SentenceAnalysis;
   grammarCorrection?: GrammarCorrection;
   betterPhrasing?: string;
+  pronunciationScore?: number;
   suggestedWords?: SuggestedWord[];
   suggestedPhrases?: string[];
 }
@@ -69,6 +79,11 @@ export interface AiPersona {
   avatarEmoji: string;
   description: string;
   tonePrompt: string;
+  accent?: 'en-US' | 'en-GB' | 'en-AU';
+  countryCode?: string;
+  countryName?: string;
+  flag?: string;
+  speakerIndex?: number;
 }
 
 export interface PastSession {
@@ -97,6 +112,7 @@ export interface ConversationResultSnapshot {
   customTopic?: Topic;
   personaId: string;
   difficulty: ConversationDifficulty;
+  speechSpeed?: number;
   messages: Message[];
   completedGoalIds: string[];
   elapsedTime: number;

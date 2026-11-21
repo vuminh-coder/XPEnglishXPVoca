@@ -40,7 +40,7 @@
 
 ## 5. Gia Sư AI, Ngữ Pháp AI & Thi Thử (39 Đề)
 *Tất cả `/api/ai/*` yêu cầu phiên đăng nhập hợp lệ + rate limit; giới hạn payload `<= 1MB`.*
-- `POST /api/ai/chat`, `/api/ai/tutor`, `/api/ai/sessions` — Hội thoại SSE Token Streaming / JSON & Gia sư 1-on-1 kèm sửa lỗi ngữ pháp `betterPhrasing` và lưu phiên.
+- `POST /api/ai/chat`, `/api/ai/tutor` (legacy), `/api/ai/sessions` — Hội thoại AI hợp nhất (`conversation`, `conversation_init`), sửa lỗi ngữ pháp `betterPhrasing`, sinh từ vựng/mẫu câu ngữ cảnh và lưu phiên (kèm `includeLegacyTutor=true` cho lịch sử cũ).
 - `POST /api/ai/pronunciation`, `POST /api/ai/writing`, `POST /api/ai/ui-critique` — Đánh giá phát âm 6 tiêu chí, chấm viết luận & phản hồi.
 - `GET / POST /api/ai/chatbot/recommendations` — Truy vấn song song 6 bảng Neon DB đưa ra đề xuất bài học cho Messenger Chatbot.
 - `GET / POST /api/ai/grammar`, `/explain`, `/progress` — 60 chuyên đề ngữ pháp AI & lưu tiến độ học.

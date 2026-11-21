@@ -1,19 +1,18 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNotificationStore } from "@/stores/notificationStore";
 import { useUserStore } from "@/stores/userStore";
 import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/aiSessionStore";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
+import { DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
+import { normalizeConversationPersonaId } from "../data/aiPersonas";
 import { fetchConversationHistorySessions } from "../utils/evaluation";
 import type { Message, PastSession, Topic } from "../types";
 
 export function useAiConversationSession() {
-  const { addToast } = useNotificationStore();
-
   const [selectedTopicId, setSelectedTopicId] = useState<string>(() => {
     const probe = getInitialConversationSessionProbe();
-    return probe?.selectedTopicId || "at1";
+    return probe?.selectedTopicId || DEFAULT_FREE_TALK_TOPIC.id;
   });
   const [customTopic, setCustomTopic] = useState<Topic | null>(() => {
     const probe = getInitialConversationSessionProbe();
@@ -21,11 +20,28 @@ export function useAiConversationSession() {
   });
   const [selectedPersonaId, setSelectedPersonaId] = useState<string>(() => {
     const probe = getInitialConversationSessionProbe();
-    if (probe?.selectedPersonaId) return probe.selectedPersonaId;
+    if (probe?.selectedPersonaId) {
+      return normalizeConversationPersonaId(probe.selectedPersonaId);
+    }
     if (typeof window !== "undefined") {
-      return localStorage.getItem("xp_voca_ai_conversation_persona") || "native_friend";
+      const saved =
+        localStorage.getItem("xp_voca_ai_conversation_persona") ||
+        localStorage.getItem("xp_voca_ai_tutor_persona");
+      return normalizeConversationPersonaId(saved);
     }
     return "native_friend";
+  });
+  const [speechSpeed, setSpeechSpeed] = useState<number>(() => {
+    const probe = getInitialConversationSessionProbe();
+    if (typeof probe?.speechSpeed === "number") return probe.speechSpeed;
+    if (typeof window !== "undefined") {
+      const saved =
+        localStorage.getItem("xp_voca_ai_conversation_speed") ||
+        localStorage.getItem("xp_voca_ai_tutor_speed");
+      const parsed = saved ? parseFloat(saved) : NaN;
+      if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 2.0) return parsed;
+    }
+    return 1.0;
   });
   const [selectedDifficulty, setSelectedDifficulty] = useState<
     "Beginner" | "Intermediate" | "Advanced" | null
@@ -58,6 +74,7 @@ export function useAiConversationSession() {
   const selectedTopicIdRef = useRef(selectedTopicId);
   const customTopicRef = useRef(customTopic);
   const selectedPersonaIdRef = useRef(selectedPersonaId);
+  const speechSpeedRef = useRef(speechSpeed);
   const hasUserInteractedRef = useRef(false);
   const activeTimeRef = useRef(0);
 
@@ -79,6 +96,12 @@ export function useAiConversationSession() {
       localStorage.setItem("xp_voca_ai_conversation_persona", selectedPersonaId);
     } catch {}
   }, [selectedPersonaId]);
+  useEffect(() => {
+    speechSpeedRef.current = speechSpeed;
+    try {
+      localStorage.setItem("xp_voca_ai_conversation_speed", String(speechSpeed));
+    } catch {}
+  }, [speechSpeed]);
 
   // Track active study time as speaking skill
   useStudyTimeTracker("speaking", {
@@ -112,10 +135,11 @@ export function useAiConversationSession() {
       customTopic,
       selectedPersonaId,
       selectedDifficulty,
+      speechSpeed,
       elapsedTime,
       isSessionCompleted,
     });
-  }, [sessionId, selectedTopicId, customTopic, selectedPersonaId, selectedDifficulty, elapsedTime, isSessionCompleted]);
+  }, [sessionId, selectedTopicId, customTopic, selectedPersonaId, selectedDifficulty, speechSpeed, elapsedTime, isSessionCompleted]);
 
   // Helper to sync in-progress session to DB & LocalStorage immediately
   const syncActiveSessionToDb = useCallback(
@@ -125,6 +149,7 @@ export function useAiConversationSession() {
       const topicId = selectedTopicIdRef.current;
       const activeCustomTopic = customTopicRef.current;
       const personaId = selectedPersonaIdRef.current;
+      const currentSpeed = speechSpeedRef.current;
 
       // Realtime RAM store sync
       useAiSessionStore.getState().setConversationSession({
@@ -132,6 +157,7 @@ export function useAiConversationSession() {
         selectedTopicId: topicId,
         customTopic: activeCustomTopic,
         selectedPersonaId: personaId,
+        speechSpeed: currentSpeed,
         messages: newMessages,
         elapsedTime: elapsed,
       });
@@ -144,6 +170,7 @@ export function useAiConversationSession() {
             topicId,
             customTopic: activeCustomTopic,
             personaId,
+            speechSpeed: currentSpeed,
             messages: newMessages,
             elapsedTime: elapsed,
             savedAt: Date.now(),
@@ -207,6 +234,8 @@ export function useAiConversationSession() {
     setCustomTopic,
     selectedPersonaId,
     setSelectedPersonaId,
+    speechSpeed,
+    setSpeechSpeed,
     selectedDifficulty,
     setSelectedDifficulty,
     sessionId,

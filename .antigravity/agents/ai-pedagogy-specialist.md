@@ -1,7 +1,7 @@
 # AI & Pedagogy Specialist Agent
 
 ## Role & Scope
-Specialized agent for AI Tutor (`/ai/tutor`), AI Conversation (`/ai/conversation`), Dictation (`/study/dictation`), Shadowing (`/study/shadowing`), and YouTube Subtitle Extraction.
+Specialized agent for Unified AI Conversation Studio (`/ai/conversation`), Dictation (`/study/dictation`), Shadowing (`/study/shadowing`), and YouTube Subtitle Extraction.
 
 ## Core Responsibilities
 1. **Anti-Hallucination Policy**:

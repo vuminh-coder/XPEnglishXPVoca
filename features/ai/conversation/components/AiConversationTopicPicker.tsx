@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { MessageSquare, Search, Shuffle, Sparkles, X, CornerDownLeft } from "lucide-react";
 import type { Topic } from "../types";
-import { TOPIC_ICONS } from "../data/aiTopics";
+import { DEFAULT_FREE_TALK_TOPIC, TOPIC_ICONS } from "../data/aiTopics";
 import { getCustomTopicIdeas, getTopicSuggestions } from "../utils/topicHelpers";
 
 interface AiConversationTopicPickerProps {
@@ -12,6 +12,8 @@ interface AiConversationTopicPickerProps {
   onSelectTopic: (topic: Topic) => void;
   onSelectCustomTopic: (title: string) => void;
   autoFocus?: boolean;
+  externalQuery?: string;
+  hideSearchInput?: boolean;
 }
 
 /**
@@ -24,11 +26,14 @@ export function AiConversationTopicPicker({
   onSelectTopic,
   onSelectCustomTopic,
   autoFocus = true,
+  externalQuery,
+  hideSearchInput = false,
 }: AiConversationTopicPickerProps) {
   const [query, setQuery] = useState("");
   const [seed, setSeed] = useState(0);
 
-  const cleanQuery = query.trim();
+  const effectiveQuery = externalQuery !== undefined ? externalQuery : query;
+  const cleanQuery = effectiveQuery.trim();
 
   const topicSuggestions = useMemo(
     () => getTopicSuggestions(allTopics, cleanQuery, currentTopicId, seed, 4),
@@ -47,46 +52,66 @@ export function AiConversationTopicPicker({
 
   return (
     <div className="space-y-2.5">
-      <div className="space-y-1">
-        <label
-          htmlFor="conv-topic-search"
-          className="text-xs font-bold text-slate-700 dark:text-slate-300"
-        >
-          Chủ đề hội thoại
-        </label>
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            id="conv-topic-search"
-            type="text"
-            autoFocus={autoFocus}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && cleanQuery.length >= 2) {
-                e.preventDefault();
-                if (topicSuggestions.length === 1 && topicSuggestions[0]) {
-                  onSelectTopic(topicSuggestions[0]);
-                } else {
-                  submitCustom(cleanQuery);
+      {!hideSearchInput && (
+        <div className="space-y-1">
+          <label
+            htmlFor="conv-topic-search"
+            className="text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
+            Chủ đề hội thoại
+          </label>
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              id="conv-topic-search"
+              type="text"
+              autoFocus={autoFocus}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && cleanQuery.length >= 2) {
+                  e.preventDefault();
+                  if (topicSuggestions.length === 1 && topicSuggestions[0]) {
+                    onSelectTopic(topicSuggestions[0]);
+                  } else {
+                    submitCustom(cleanQuery);
+                  }
                 }
-              }
-            }}
-            placeholder="Gõ bất kỳ chủ đề nào: Nhà hàng, Phỏng vấn, Đi khám..."
-            className="w-full h-9 pl-8 pr-8 text-xs font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label="Xóa nội dung tìm kiếm"
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
+              }}
+              placeholder="Gõ bất kỳ chủ đề nào: Nhà hàng, Phỏng vấn, Đi khám..."
+              className="w-full h-9 pl-8 pr-8 text-xs font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Xóa nội dung tìm kiếm"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {cleanQuery.length < 2 && currentTopicId !== DEFAULT_FREE_TALK_TOPIC.id && (
+        <button
+          type="button"
+          onClick={() => onSelectTopic(DEFAULT_FREE_TALK_TOPIC)}
+          className="w-full text-left px-2.5 py-2 rounded-xl bg-blue-50/75 hover:bg-blue-100/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 flex items-center gap-2 cursor-pointer transition-colors"
+        >
+          <Sparkles className="w-3.5 h-3.5 shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-xs font-bold truncate">
+              Trò chuyện tự do (Nói mọi chủ đề)
+            </span>
+            <span className="block text-[11px] opacity-80 truncate">
+              Muốn nói về chủ đề nào thì nói về chủ đề ấy
+            </span>
+          </span>
+        </button>
+      )}
 
       {cleanQuery.length >= 2 && (
         <button

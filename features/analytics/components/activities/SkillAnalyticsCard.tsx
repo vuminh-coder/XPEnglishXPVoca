@@ -31,7 +31,7 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
   const skillTabs = [
     { id: "Dictation" as const, label: "Dictation", Icon: Headphones },
     { id: "Shadowing" as const, label: "Shadowing", Icon: Mic },
-    { id: "Nói" as const, label: "Nói (AI)", Icon: SpeakingIcon },
+    { id: "Nói" as const, label: "Hội thoại AI", Icon: SpeakingIcon },
     { id: "Từ vựng" as const, label: "Từ vựng", Icon: BookOpen },
     { id: "Viết" as const, label: "Viết (AI)", Icon: Wand2 },
   ] as const;

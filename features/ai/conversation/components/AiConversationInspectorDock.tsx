@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Target, CheckCircle2, Sparkles, Volume2, Lightbulb, Send } from "lucide-react";
+import { Target, CheckCircle2, Sparkles, Volume2, Lightbulb, Plus } from "lucide-react";
 import { Topic, SuggestedWord } from "../types";
 
 interface AiConversationInspectorDockProps {
@@ -12,8 +12,10 @@ interface AiConversationInspectorDockProps {
     words: SuggestedWord[];
     phrases: string[];
   };
+  isOpeningTurn?: boolean;
   onWordClick: (word: string) => void;
-  onSendMessage: (phrase: string) => void;
+  onInsertPhrase?: (phrase: string) => void;
+  onSendMessage?: (phrase: string) => void;
 }
 
 export function AiConversationInspectorDock({
@@ -21,7 +23,9 @@ export function AiConversationInspectorDock({
   completedGoalIds,
   completedGoalsCount,
   currentSuggestions,
+  isOpeningTurn = false,
   onWordClick,
+  onInsertPhrase,
   onSendMessage,
 }: AiConversationInspectorDockProps) {
   return (
@@ -110,15 +114,16 @@ export function AiConversationInspectorDock({
         </div>
       )}
 
-      {/* 3. MẪU CÂU GỢI Ý */}
+      {/* 3. MẪU CÂU MỞ ĐẦU / GỢI Ý */}
       {currentSuggestions.phrases.length > 0 && (
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> Mẫu câu gợi ý
+              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />{" "}
+              {isOpeningTurn ? "Mẫu câu mở đầu" : "Mẫu câu gợi ý"}
             </span>
             <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
-              Click để gửi
+              Click để chèn
             </span>
           </div>
 
@@ -127,13 +132,14 @@ export function AiConversationInspectorDock({
               <button
                 key={idx}
                 type="button"
-                onClick={() => onSendMessage(ph)}
+                onClick={() => (onInsertPhrase ? onInsertPhrase(ph) : onSendMessage?.(ph))}
+                title="Chèn mẫu câu vào ô nhập (chưa gửi ngay)"
                 className="w-full text-left border-l-2 border-amber-400 hover:border-amber-500 hover:bg-amber-50/65 dark:hover:bg-amber-950/30 pl-2.5 pr-1.5 py-2 rounded-r-lg text-slate-800 dark:text-slate-200 transition-all flex items-center justify-between gap-2 group cursor-pointer"
               >
                 <span className="text-xs font-semibold leading-snug line-clamp-2 flex-1 group-hover:text-amber-950 dark:group-hover:text-amber-100">
                   "{ph}"
                 </span>
-                <Send className="w-3.5 h-3.5 text-amber-600/80 dark:text-amber-400 group-hover:text-amber-600 group-hover:scale-110 transition-all shrink-0" />
+                <Plus className="w-3.5 h-3.5 text-amber-600/80 dark:text-amber-400 group-hover:text-amber-600 group-hover:scale-110 transition-all shrink-0" />
               </button>
             ))}
           </div>

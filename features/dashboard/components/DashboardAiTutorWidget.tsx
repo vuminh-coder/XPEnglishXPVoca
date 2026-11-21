@@ -88,7 +88,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
             <Bot className="w-4 h-4 stroke-[2.2]" />
           </span>
           <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
-            Hỏi Đáp Nhanh Cùng AI Tutor
+            Hỏi Đáp Nhanh Với AI
           </h3>
         </div>
       </div>
@@ -173,7 +173,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               <div className="flex items-center gap-2">
                 <Bot className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-pulse" />
                 <span className="text-xs font-bold text-purple-600 dark:text-purple-400 font-display">
-                  AI Tutor đang tư duy & giải nghĩa...
+                  Trợ lý AI đang tư duy & giải nghĩa...
                 </span>
               </div>
               <div className="space-y-2 pt-1">
@@ -194,7 +194,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/70 pb-2 shrink-0 sticky top-0 bg-slate-50/80 dark:bg-slate-950/70 backdrop-blur-xs z-10 -mx-1 px-1">
                 <span className="font-extrabold text-purple-600 dark:text-purple-400 flex items-center gap-1.5 text-xs font-display">
                   <Bot className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                  <span>Phản hồi từ AI Tutor</span>
+                  <span>Phản hồi từ AI</span>
                 </span>
                 <button
                   type="button"

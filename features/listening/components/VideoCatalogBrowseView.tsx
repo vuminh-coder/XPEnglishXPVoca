@@ -1,19 +1,17 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Video,
   Search,
   Sparkles,
-  Clock,
   PlusCircle,
   X,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
-  ListChecks,
   Heart,
   Flame,
   Tv,
@@ -28,7 +26,13 @@ import { VideoYouTubeImportModal } from "./VideoYouTubeImportModal";
 import { VideoComprehensionQuizModal } from "./VideoComprehensionQuizModal";
 import { VideoCategoryIcon } from "./VideoCategoryIcon";
 import { getLessonCoverImage } from "../utils/lessonImageMapper";
-import { ShimmerBox } from "./LoadingSkeletons";
+import {
+  EditorialCarouselRow,
+  EditorialMediaTile,
+  EditorialTileSkeleton,
+  EDITORIAL_GRID_5_CLASS,
+  EDITORIAL_PAGE_SIZE,
+} from "./EditorialMediaCatalog";
 import {
   MOCK_VIDEO_LESSONS,
   MOCK_VIDEO_CATEGORIES,
@@ -474,9 +478,9 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
 
       {/* 2. VIDEO CONTENT CANVAS */}
       {isLoadingLessons ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {Array.from({ length: 4 }, (_, i) => (
-            <VideoCardShimmer key={i} />
+        <div className={EDITORIAL_GRID_5_CLASS}>
+          {Array.from({ length: EDITORIAL_PAGE_SIZE }, (_, i) => (
+            <EditorialTileSkeleton key={i} includeActionsRow={true} />
           ))}
         </div>
       ) : lessons.length === 0 ? (
@@ -501,7 +505,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           </button>
         </div>
       ) : isBrowsingAll ? (
-        <div className="space-y-9">
+        <div className="space-y-7">
           <HorizontalVideoTopicRow
             title="Phim Lãng Mạn & Cảm Xúc"
             icon={<Heart className="w-4.5 h-4.5 text-rose-500 fill-rose-500/15 shrink-0" />}
@@ -573,7 +577,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className={EDITORIAL_GRID_5_CLASS}>
           {lessons.map((lesson) => (
             <VideoCardItem
               key={lesson.id}
@@ -649,18 +653,10 @@ const VideoCardItem: React.FC<{
   className?: string;
 }> = ({ lesson, practiceMode = "dictation", onSelectVideoLesson, className = "" }) => {
   return (
-    <motion.div
-      key={lesson.id}
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.99 }}
-      onClick={() => onSelectVideoLesson?.(lesson)}
-      className={`group relative rounded-2xl bg-white dark:bg-slate-900 shadow-xs lg:hover:shadow-md transition-all cursor-pointer flex flex-col overflow-hidden select-none h-full ${className}`}
-    >
-      {/* Crisp 4-Corner & 4-Edge Border Overlay (Rendered above image GPU layer) */}
-      <div className="pointer-events-none absolute inset-0 rounded-2xl border border-slate-200 dark:border-slate-800 lg:group-hover:border-[#0059bb]/70 dark:lg:group-hover:border-sky-500/60 transition-colors z-30" />
-
-      {/* 1. VISUAL COVER BANNER */}
-      <div className="relative h-36 sm:h-[120px] w-full overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800/80">
+    <EditorialMediaTile
+      className={className}
+      titleAs="h4"
+      media={
         <img
           src={lesson.thumbnailUrl}
           alt={lesson.title}
@@ -683,72 +679,37 @@ const VideoCardItem: React.FC<{
           }}
           className="w-full h-full object-cover lg:group-hover:scale-105 transition-transform duration-500"
         />
-
-        {/* Soft Directional Scrim */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/10 to-transparent pointer-events-none" />
-
-        {/* Top Badges */}
-        <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1.5 z-20">
-          <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider bg-slate-900/65 text-white backdrop-blur-md border border-white/15 whitespace-nowrap">
-            {lesson.cefrLevel}
-          </span>
-
-          <span className="px-2 py-0.5 rounded-lg text-[10px] font-mono font-semibold bg-slate-900/60 text-white backdrop-blur-md tabular-nums flex items-center gap-1 shrink-0">
-            <Clock className="w-2.5 h-2.5 text-white/90" />
-            <span>{lesson.durationFormatted}</span>
-          </span>
-        </div>
-      </div>
-
-      {/* 2. CARD BODY & FOOTER */}
-      <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5 min-w-0 bg-white dark:bg-slate-900">
-        <div className="space-y-1">
-          <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            <span className="truncate flex items-center gap-1.5">
-              <VideoCategoryIcon
-                slug={lesson.category?.slug}
-                className="w-3 h-3 shrink-0"
-              />
-              <span className="truncate">
-                {formatShortVideoCategoryName(lesson.category?.name, lesson.category?.slug)}
-              </span>
-            </span>
-            <span className="font-mono tabular-nums shrink-0 flex items-center gap-1 text-slate-400">
-              <ListChecks className="w-3 h-3" />
-              <span>{lesson.totalSentences} câu</span>
-            </span>
-          </div>
-
-          <h4
-            className="text-sm font-bold text-slate-900 dark:text-white leading-[19px] line-clamp-2 overflow-hidden sm:h-[38px] lg:group-hover:text-[#0059bb] dark:lg:group-hover:text-sky-400 transition-colors"
-            title={lesson.title}
-          >
-            {lesson.title}
-          </h4>
-        </div>
-
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+      }
+      levelLabel={lesson.cefrLevel}
+      categoryLabel={formatShortVideoCategoryName(lesson.category?.name, lesson.category?.slug)}
+      durationLabel={lesson.durationFormatted}
+      title={lesson.title}
+      countLabel={`${lesson.totalSentences} câu`}
+      onSelect={() => onSelectVideoLesson?.(lesson)}
+      footerActions={
+        <>
           <Link
             href={`/study/dictation/video/comprehension/${lesson.id}${
               practiceMode === "shadowing" ? "?from=shadowing" : ""
             }`}
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-violet-700 dark:text-violet-300 bg-violet-50/80 dark:bg-violet-950/40 hover:bg-violet-100 transition-colors"
+            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-violet-600 dark:text-violet-400 hover:underline whitespace-nowrap shrink-0"
             title="Làm bài trắc nghiệm đọc hiểu AI • +25 XP"
           >
-            <Sparkles className="w-3 h-3 text-violet-600 dark:text-violet-400 shrink-0" />
+            <Sparkles className="w-3 h-3 shrink-0" />
             <span>Đọc hiểu AI</span>
           </Link>
 
-          <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 lg:group-hover:bg-[#0059bb] lg:group-hover:text-white transition-colors">
+          <button
+            type="button"
+            onClick={() => onSelectVideoLesson?.(lesson)}
+            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-slate-600 dark:text-slate-300 lg:group-hover:text-[#0059bb] dark:lg:group-hover:text-sky-400 hover:underline cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+          >
             <span>Học Ngay</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </span>
-        </div>
-      </div>
-    </motion.div>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </>
+      }
+    />
   );
 };
 
@@ -772,67 +733,12 @@ function HorizontalVideoTopicRow({
   onSelectVideoLesson,
   onViewCategory,
 }: HorizontalVideoTopicRowProps) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-  const [currentPage, setCurrentPage] = useState(0);
-
-  // Group into pages of 4 lessons so each desktop swipe moves 4 full cards
-  const pages = useMemo(() => {
-    const result: VideoCatalogLessonItem[][] = [];
-    for (let i = 0; i < lessons.length; i += 4) {
-      let chunk = lessons.slice(i, i + 4);
-      if (chunk.length < 4 && lessons.length >= 4) {
-        const needed = 4 - chunk.length;
-        const extras = lessons.filter((item) => !chunk.some((c) => c.id === item.id)).slice(0, needed);
-        chunk = [...chunk, ...extras];
-      }
-      result.push(chunk);
-    }
-    return result;
-  }, [lessons]);
-
-  const totalPages = pages.length;
-
-  const checkScroll = useCallback(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 12);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 12);
-    if (clientWidth > 0) {
-      setCurrentPage(Math.round(scrollLeft / clientWidth));
-    }
-  }, []);
-
-  useEffect(() => {
-    checkScroll();
-    const el = scrollRef.current;
-    if (!el) return;
-    el.addEventListener("scroll", checkScroll, { passive: true });
-    window.addEventListener("resize", checkScroll);
-    return () => {
-      el.removeEventListener("scroll", checkScroll);
-      window.removeEventListener("resize", checkScroll);
-    };
-  }, [checkScroll, lessons]);
-
-  const handleScroll = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const scrollAmount = el.clientWidth + 20;
-    el.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-  };
-
-  if (lessons.length === 0) return null;
-
   return (
-    <section className="space-y-4">
-      {/* Row Header */}
-      <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800 gap-2">
+    <EditorialCarouselRow
+      items={lessons}
+      ariaLabelPrefix={title}
+      includeActionsRowSkeleton={true}
+      headerLeft={
         <button
           type="button"
           onClick={() => onViewCategory(categorySlug)}
@@ -840,90 +746,18 @@ function HorizontalVideoTopicRow({
           title={`Xem tất cả video ${title}`}
         >
           {icon}
-          <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+          <h3 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
             {title}
           </h3>
         </button>
-
-        {/* Row Header Actions: Page indicator + Navigation chevrons */}
-        <div className="flex items-center gap-2 shrink-0">
-          {totalPages > 1 && (
-            <span className="hidden sm:inline text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 mr-0.5 tabular-nums">
-              {Math.min(currentPage + 1, totalPages)}/{totalPages}
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={() => handleScroll("left")}
-            disabled={!canScrollLeft}
-            className="w-8 h-8 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#0059bb] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-            title="Lướt sang trái"
-            aria-label={`Lướt trái ${title}`}
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleScroll("right")}
-            disabled={!canScrollRight}
-            className="w-8 h-8 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-[#0059bb] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
-            title="Lướt sang phải"
-            aria-label={`Lướt phải ${title}`}
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-      </div>
-
-      {/* Horizontal Carousel: 4 full cards per slide on Desktop, 1 full card per swipe on Mobile */}
-      <div
-        ref={scrollRef}
-        className="flex items-start sm:items-stretch gap-4 sm:gap-5 overflow-x-auto scroll-smooth no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory py-1"
-      >
-        {pages.map((pageLessons, pageIdx) => (
-          <div
-            key={pageIdx}
-            className="contents sm:grid sm:w-full sm:min-w-full sm:shrink-0 sm:snap-start sm:grid-cols-2 lg:grid-cols-4 sm:gap-5"
-          >
-            {pageLessons.map((lesson) => (
-              <div
-                key={lesson.id}
-                className="w-full min-w-full shrink-0 snap-start sm:w-auto sm:min-w-0 sm:shrink"
-              >
-                <VideoCardItem
-                  lesson={lesson}
-                  practiceMode={practiceMode}
-                  onSelectVideoLesson={onSelectVideoLesson}
-                />
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function VideoCardShimmer() {
-  return (
-    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden select-none">
-      <div className="relative h-36 sm:h-[120px] w-full overflow-hidden shrink-0 border-b border-slate-100 dark:border-slate-800">
-        <ShimmerBox className="w-full h-full" />
-      </div>
-      <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <ShimmerBox className="h-3.5 w-24 rounded" />
-            <ShimmerBox className="h-3.5 w-12 rounded" />
-          </div>
-          <ShimmerBox className="h-4 w-full rounded" />
-          <ShimmerBox className="h-4 w-3/4 rounded" />
-        </div>
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <ShimmerBox className="h-6 w-20 rounded-full" />
-          <ShimmerBox className="h-7 w-24 rounded-full" />
-        </div>
-      </div>
-    </div>
+      }
+      renderItem={(lesson) => (
+        <VideoCardItem
+          lesson={lesson}
+          practiceMode={practiceMode}
+          onSelectVideoLesson={onSelectVideoLesson}
+        />
+      )}
+    />
   );
 }

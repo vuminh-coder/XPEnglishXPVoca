@@ -49,7 +49,6 @@
 @import "./landing.css";
 @import "./(auth)/auth.css";
 @import "./(dashboard)/vocabulary/vocabulary.css";
-@import "./(dashboard)/study/practice/practice.css";
 @import "./(dashboard)/community/community.css";
 @import "./(dashboard)/review/review.css";
 @import "./(dashboard)/ai/ai-chat.css";

@@ -50,3 +50,30 @@ export function isPureVocabularyWord(item: { word?: string | null; pos?: string 
   const tokens = w.split(/\s+/);
   return tokens.length <= 2;
 }
+
+const POS_LABELS_VI: Record<string, string> = {
+  interjection: "Thán từ",
+  interj: "Thán từ",
+  noun: "Danh từ",
+  n: "Danh từ",
+  verb: "Động từ",
+  v: "Động từ",
+  adjective: "Tính từ",
+  adj: "Tính từ",
+  adverb: "Phó từ",
+  adv: "Phó từ",
+  preposition: "Giới từ",
+  prep: "Giới từ",
+  conjunction: "Liên từ",
+  conj: "Liên từ",
+  pronoun: "Đại từ",
+  pron: "Đại từ",
+};
+
+/**
+ * Translates an English part-of-speech tag to concise Vietnamese.
+ */
+export function formatPartOfSpeechVi(pos?: string): string {
+  if (!pos) return "";
+  return POS_LABELS_VI[pos.toLowerCase().trim()] || pos;
+}

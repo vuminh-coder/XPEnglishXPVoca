@@ -25,13 +25,13 @@ describe("AI Conversation Mobile Ergonomics & Layout Architecture (/ai/conversat
       expect(pageContent).toContain("suppressHydrationWarning");
     });
 
-    it("docks cleanly right above BottomNav on mobile with pb-[52px] lg:pb-2.5", () => {
-      expect(pageContent).toContain("pb-[52px] lg:pb-2.5");
+    it("docks cleanly right above BottomNav on mobile with pb-[50px] md:pb-0", () => {
+      expect(pageContent).toContain("pb-[50px] md:pb-0");
     });
   });
 
   describe("2. Top Header Mobile Ergonomics", () => {
-    it("provides customMobileSearchReplacement with History button matching /ai/tutor", () => {
+    it("provides customMobileSearchReplacement with unified History button", () => {
       expect(pageContent).toContain("customMobileSearchReplacement=");
       expect(pageContent).toContain("handleOpenHistoryDrawer");
       expect(pageContent).toContain("History");
@@ -59,7 +59,7 @@ describe("AI Conversation Mobile Ergonomics & Layout Architecture (/ai/conversat
     it("renders Topic & AI Settings bottom sheet modal on mobile", () => {
       expect(pageContent).toContain("showTopicModal");
       expect(pageContent).toContain("AI_PERSONAS.map");
-      expect(pageContent).toContain("aiTopics.map");
+      expect(pageContent).toContain("<AiConversationTopicPicker");
     });
 
     it("does not force full-screen segmented switcher between chat and inspector on mobile", () => {
@@ -73,9 +73,10 @@ describe("AI Conversation Mobile Ergonomics & Layout Architecture (/ai/conversat
       expect(chatStreamContent).toContain("overscroll-contain");
     });
 
-    it("organizes suggestion chips without horizontal overflow on mobile", () => {
-      expect(inputDockContent).toContain("flex items-center gap-1.5 flex-wrap min-w-0");
-      expect(inputDockContent).toContain("mob_w_");
+    it("organizes inline suggestion chips without horizontal page overflow on mobile", () => {
+      expect(inputDockContent).toContain("flex items-center gap-1.5 overflow-x-auto");
+      expect(inputDockContent).toContain("sug_w_");
+      expect(inputDockContent).toContain("sug_p_");
       expect(inputDockContent).toContain("currentSuggestions.phrases");
     });
   });

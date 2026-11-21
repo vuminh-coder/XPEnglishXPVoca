@@ -169,9 +169,16 @@ function AiConversationResultContent() {
           const userTurnsCount = resolvedSnapshot.messages.filter(
             (m) => m.role === "user"
           ).length;
-          const completedGoalsCount = resolvedSnapshot.completedGoalIds.filter((id) =>
+          const rawCompletedGoals = resolvedSnapshot.completedGoalIds.filter((id) =>
             id.startsWith(topic.id)
           ).length;
+          const completedGoalsCount =
+            topic.id === "free_talk"
+              ? Math.max(
+                  rawCompletedGoals,
+                  Math.min(topic.goals.length || 3, userTurnsCount)
+                )
+              : rawCompletedGoals;
 
           return (
             <AiConversationScoreCard

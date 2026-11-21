@@ -46,9 +46,10 @@
 - **Exam Prep (`/study/exam-prep`, `/study/exam-prep/result`):**
   - **Ngân hàng 39 đề thi chuẩn hóa** (`2.908 câu hỏi` đồng bộ PostgreSQL qua `prisma/seedExamsData.ts`): TOEIC Full L&R 200Q (`toeic_lr_2026_01..05`), IELTS Academic 4-Skills (`ielts_academic_4k_01..07`), IELTS General (`ielts_general_4k_01`), TOEIC/IELTS Speaking & Writing Pro, Single-Skill Sprints, 10 Combo 2 kỹ năng và Master 4-Skills `toeic_full_4k_01` (219Q).
   - **Bố cục 3 chế độ:** Exam Hub (+ AI Exam Generator), Live Test Split View 60/40 (+ Mobile Thumb Dock), Master-Detail Review Studio (Radial Gauge + Giải thích chi tiết + AI Diagnostic). Điểm nhấn độc quyền **Rose/Cherry `#f43f5e`**.
-- **AI Voice Tutor (`/ai/tutor`) & AI Conversation (`/ai/conversation`):**
-  - **6 Personas chuẩn CEFR (`aiPersonas.ts`):** *Emma Friendly (A1–A2)*, *Mia Barista (A2–B1)*, *David Corporate (B2–C1)*, *Alex Tech Lead (B2–C1)*, *Sarah Examiner (B2–C2)*, *Professor James (C1–C2)*.
-  - `deepDictionary.ts` chuẩn hóa hậu tố (`-ies`, `-es`, `-s`, `-ed`, `-ing`, `-ly`) về từ gốc lemma khi tra 1-chạm; tự sửa ngữ pháp & gợi ý `betterPhrasing`; CEFR Score Card & Share Modal; khớp đáy 2 cột Bento `bottomDelta = 0px`.
+- **Hội thoại AI hợp nhất (`/ai/conversation` & `/ai/conversation/result`, legacy `/ai/tutor` redirect):**
+  - **Mặc định Trò chuyện tự do (`DEFAULT_FREE_TALK_TOPIC`) + AI Topic Init:** Khi mới vào, dùng chủ đề tự do (`"Trò chuyện tự do"`, từ vựng `hobby`/`routine`/`experience` & mẫu câu mở đầu cố định); khi chọn hoặc nhập chủ đề mới, reset phiên chat và gọi AI `mode: "conversation_init"` để sinh lời chào, từ vựng ngữ cảnh & mẫu câu mở đầu; mỗi lượt phản hồi luôn sinh gợi ý mới theo ngữ cảnh.
+  - **6 Personas & Accent (`aiPersonas.ts`):** *Alex (`en-US`)*, *Emma (`en-GB`)*, *Chloe (`en-AU`)*, *Ms. Eleanor (`en-GB`)*, *David (`en-US`)*, *Victor (`en-US`)* kèm chỉnh tốc độ giọng `0.75x / 1.0x / 1.25x`.
+  - `deepDictionary.ts` chuẩn hóa hậu tố (`-ies`, `-es`, `-s`, `-ed`, `-ing`, `-ly`) về từ gốc lemma khi tra 1-chạm; tự sửa ngữ pháp & gợi ý `betterPhrasing`; CEFR Score Card & Share Modal; gộp lịch sử `mode IN ('conversation', 'tutor')`.
 
 ---
 

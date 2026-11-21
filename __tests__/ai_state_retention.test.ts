@@ -127,6 +127,16 @@ describe("AI State Retention & Frame-0 Probe (Page 8: /ai/tutor & /ai/conversati
       useAiSessionStore.getState().resetConversationSession();
       expect(useAiSessionStore.getState().conversationSession).toBeNull();
     });
+
+    it("should default conversation session to free_talk topic and speechSpeed 1.0", () => {
+      useAiSessionStore.getState().setConversationSession({
+        sessionId: "conv_default_probe",
+      });
+      const session = useAiSessionStore.getState().conversationSession;
+      expect(session?.selectedTopicId).toBe("free_talk");
+      expect(session?.selectedPersonaId).toBe("native_friend");
+      expect(session?.speechSpeed).toBe(1.0);
+    });
   });
 
   describe("2. Frame-0 Probes (Instant 0ms Render)", () => {
@@ -366,6 +376,43 @@ describe("AI State Retention & Frame-0 Probe (Page 8: /ai/tutor & /ai/conversati
       expect(restored.difficulty).toBe("Advanced");
       expect(restored.completedGoalIds).toEqual(goalIds);
       expect(restored.evaluation.grade).toBe("S");
+    });
+
+    it("should migrate legacy xp_tutor_result_* snapshot seamlessly in loadConversationResultSnapshot", () => {
+      localStorageMock.setItem(
+        "xp_tutor_result_legacy_tutor_1",
+        JSON.stringify({
+          sessionId: "legacy_tutor_1",
+          personaId: "emma",
+          speechSpeed: 1.25,
+          messages: [
+            { id: "m1", role: "ai", text: "Hello from legacy tutor!" },
+            { id: "m2", role: "user", text: "Hi Emma, I want to practice fluency." },
+          ],
+          elapsedTime: 90,
+          createdAt: "2026-11-21T01:00:00.000Z",
+          evaluation: {
+            overallScore: 88,
+            grade: "A",
+            pronunciationScore: 90,
+            fluencyScore: 86,
+            intonationScore: 89,
+            grammarScore: 100,
+            xpAward: 45,
+            userTurnsCount: 1,
+            corrections: [],
+            coachFeedback: "Smooth delivery!",
+          },
+        })
+      );
+
+      const migrated = loadConversationResultSnapshot("legacy_tutor_1");
+      expect(migrated).not.toBeNull();
+      expect(migrated?.sessionId).toBe("legacy_tutor_1");
+      expect(migrated?.topicId).toBe("free_talk");
+      expect(migrated?.personaId).toBe("emma");
+      expect(migrated?.speechSpeed).toBe(1.25);
+      expect(migrated?.evaluation.overallScore).toBe(88);
     });
   });
 });

@@ -57,11 +57,10 @@
 | `/myvocab` | Sổ tay từ vựng cá nhân | Đồng bộ bookmark CSDL & hàng đợi SM-2. |
 | `/review` | Phòng ôn tập Spaced Repetition SM-2 | Quản lý lịch ôn theo ngày (`Asia/Ho_Chi_Minh`) & `ensureVocabularyExists`. |
 | `/myvideo` | YouTube Video Learner & AI Flashcard Studio | Audio Anticipation `+0.4s`, Zero-Time Deadlock, Smart Combobox chủ đề, SR/VTT/Auto CC + Flashcard/Quiz extractor. |
-| `/ai` | Trung tâm AI Tổng hợp | Hub truy cập nhanh các công cụ AI học tập. |
-| `/ai/tutor` | Gia sư Tiếng Anh AI 1-on-1 (Voice & Grammar) | Borderless chat canvas, sửa lỗi ngữ pháp tức thì, 1-Click `deepDictionary` lemma lookup, nút `Chấm điểm` điều hướng sang `/ai/tutor/result`. |
-| `/ai/tutor/result` | Trang Đánh Giá Buổi Luyện Nói AI 1-on-1 (`?sessionId=...`) | Bảng điểm phản xạ, phát âm, độ trôi chảy, ngữ pháp, ghi chú sửa lỗi, transcript và nhận xét của gia sư bản xứ (0ms local snapshot + DB `/api/ai/sessions` fallback). |
-| `/ai/conversation` | Luyện giao tiếp AI theo tình huống (CEFR) | Borderless chat canvas, thanh gợi ý inline, slim utility rail 288px–304px, nút `Chấm điểm` điều hướng sang `/ai/conversation/result`. |
-| `/ai/conversation/result` | Trang Đánh Giá Buổi Hội Thoại AI (`?sessionId=...`) | Bảng điểm 4 trục CEFR, lời khuyên, góp ý ngữ pháp & diễn đạt bản xứ, transcript, Share Modal (0ms local snapshot + DB fallback). |
+| `/ai` | Trung tâm AI Tổng hợp | Hub truy cập nhanh **Hội thoại AI** & **Ngữ pháp AI**. |
+| `/ai/conversation` | Hội thoại AI (Unified Speaking & Roleplay Studio) | Hợp nhất Luyện nói AI + Hội thoại AI: mặc định `Trò chuyện tự do` (`free_talk`), AI Topic Init (`mode: "conversation_init"`), chọn 6 Personas & tốc độ `0.75x–1.25x`, 1-Click `deepDictionary` lookup, thanh gợi ý inline, slim utility rail 288px–304px, nút `Chấm điểm` sang `/ai/conversation/result`. |
+| `/ai/conversation/result` | Trang Đánh Giá Buổi Hội Thoại AI (`?sessionId=...`) | Bảng điểm 4 trục CEFR, lời khuyên, góp ý ngữ pháp & diễn đạt bản xứ, transcript, Share Modal (0ms local snapshot gồm cả migration từ `xp_tutor_result_*` + DB `/api/ai/sessions?includeLegacyTutor=true` fallback). |
+| `/ai/tutor`, `/ai/tutor/result` | Soft Redirect Legacy Route | Tự động chuyển hướng về `/ai/conversation` & `/ai/conversation/result?sessionId=...`. |
 
 ---
 

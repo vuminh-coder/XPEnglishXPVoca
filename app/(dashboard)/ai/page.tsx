@@ -4,15 +4,10 @@ import React from "react";
 import Link from "next/link";
 import {
   Bot,
-  MessageSquare,
   Sparkles,
   ArrowRight,
-  Headphones,
   CheckCircle2,
-  Cpu,
-  Zap,
-  Mic,
-  PenTool,
+  BookMarked,
 } from "lucide-react";
 import { PageEntranceWrapper, MotionItem } from "@/shared/components/feedback/PageEntranceAnimation";
 import { DoubleBezelCard } from "@/shared/components/ui/DoubleBezelCard";
@@ -22,28 +17,38 @@ import { AiSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 
 const AI_MODULES = [
   {
-    id: "tutor",
-    title: "1-on-1 AI Speaking Tutor (Gia Sư AI)",
-    subtitle: "Luyện phát âm & Phản xạ hội thoại 24/7",
-    description: "Đối thoại trực tiếp bằng giọng nói, chấm điểm phát âm IPA theo thời gian thực, sửa lỗi ngữ điệu và gợi ý câu trả lời tự nhiên.",
-    href: "/ai/tutor",
+    id: "conversation",
+    title: "Hội Thoại AI Toàn Diện (Voice & Chat)",
+    subtitle: "Trò chuyện tự do mọi chủ đề & Nhập vai 24/7",
+    description:
+      "Luyện nói và nhắn tin song ngữ cùng gia sư AI đa giọng (Mỹ, Anh, Úc), tự do nói bất kỳ chủ đề nào hoặc chọn kịch bản nhập vai, sinh từ vựng ngữ cảnh & sửa ngữ pháp chi tiết từng lượt.",
+    href: "/ai/conversation",
     icon: Bot,
-    badge: "Voice & Speech",
+    badge: "Voice & Chat",
     badgeColor: "primary" as const,
-    highlights: ["Chấm điểm phát âm IPA chuẩn xác", "Đối thoại tự nhiên 24/7 theo ngữ cảnh", "Gợi ý từ vựng band điểm cao tức thì"],
-    cta: "Luyện nói ngay",
+    highlights: [
+      "Trò chuyện tự do mọi chủ đề hoặc nhập kịch bản bất kỳ",
+      "Giọng chuẩn Mỹ / Anh / Úc, điều chỉnh tốc độ 0.75x - 1.25x",
+      "Luôn sinh từ vựng ngữ cảnh, mẫu câu gợi ý & sửa ngữ pháp tức thì",
+    ],
+    cta: "Vào Hội thoại AI",
   },
   {
-    id: "conversation",
-    title: "AI Conversation Studio (Phản Xạ Hội Thoại & Chat)",
-    subtitle: "Đối thoại đa chủ đề & Phân tích cấu trúc câu",
-    description: "Tương tác giọng nói và văn bản 2 chiều, chấm điểm phản xạ, sửa lỗi ngữ pháp chi tiết từng câu và nâng cấp diễn đạt tự nhiên.",
-    href: "/ai/conversation",
-    icon: MessageSquare,
-    badge: "Conversation & Chat",
+    id: "grammar",
+    title: "Ngữ Pháp AI & Cấu Trúc Câu",
+    subtitle: "Học sâu trọng tâm & Giải thích lỗi sai tức thì",
+    description:
+      "Hệ thống ngữ pháp chuẩn TOEIC & IELTS kết hợp AI giải thích chi tiết bản chất từng cấu trúc, ví dụ trực quan và bài tập ứng dụng.",
+    href: "/study/grammar",
+    icon: BookMarked,
+    badge: "AI Grammar",
     badgeColor: "legendary" as const,
-    highlights: ["Sửa lỗi ngữ pháp & diễn đạt tự nhiên", "Hội thoại đa chủ đề đời sống & công việc", "Nhận diện giọng nói & phát âm chuẩn xác"],
-    cta: "Luyện hội thoại ngay",
+    highlights: [
+      "Giải thích ngữ pháp bằng AI kèm ví dụ thực tế",
+      "Luyện tập bài trắc nghiệm & nhận diện lỗi sai nhanh",
+      "Lưu ghi chú lỗi sai về ôn tập lặp lại ngắt quãng SM-2",
+    ],
+    cta: "Học Ngữ pháp AI",
   },
 ];
 

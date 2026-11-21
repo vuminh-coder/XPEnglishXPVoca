@@ -132,54 +132,65 @@ export function PracticeSpeakingArena({
         </button>
       </div>
 
-      {/* Transcript & feedback panel (informational, so no 3D button-like border) */}
-      <div
-        role="status"
-        aria-live="polite"
-        className="w-full max-w-md px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1"
-      >
-        <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">{instruction}</p>
+      {/* Transcript & feedback: unboxed helper caption before speaking; structured result card only when transcript/error/fail exists */}
+      {transcript || isFailed || speechError ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="w-full max-w-md px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1 shadow-2xs"
+        >
+          <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">{instruction}</p>
 
-        {transcript ? (
-          <div className="space-y-1">
-            <p className="text-base sm:text-lg font-extrabold font-display text-slate-900 dark:text-white">
-              &ldquo;{transcript}&rdquo;
-            </p>
-            <div className="flex items-center justify-center gap-2">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Độ giống:</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-xs font-display tabular-nums font-black ${
-                  accuracy >= 80
-                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-                    : accuracy >= 50
-                    ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300"
-                    : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
-                }`}
-              >
-                {accuracy}%
-              </span>
+          {transcript ? (
+            <div className="space-y-1">
+              <p className="text-base sm:text-lg font-extrabold font-display text-slate-900 dark:text-white">
+                &ldquo;{transcript}&rdquo;
+              </p>
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Độ giống:</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-xs font-display tabular-nums font-black ${
+                    accuracy >= 80
+                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                      : accuracy >= 50
+                      ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                      : "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                  }`}
+                >
+                  {accuracy}%
+                </span>
+              </div>
             </div>
-          </div>
-        ) : isFailed ? (
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Chưa thu được âm thanh. Nhấn nút Mic để thử lại.
-          </p>
-        ) : isListening ? null : (
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Hệ thống nhận diện giọng nói của bạn rồi so khớp với từ mục tiêu
-          </p>
-        )}
+          ) : (
+            isFailed && (
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Chưa thu được âm thanh. Nhấn nút Mic để thử lại.
+              </p>
+            )
+          )}
 
-        {speechError && (
-          <div
-            role="alert"
-            className="p-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-center gap-1.5 font-medium"
-          >
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{speechError}</span>
-          </div>
-        )}
-      </div>
+          {speechError && (
+            <div
+              role="alert"
+              className="p-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-center gap-1.5 font-medium"
+            >
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>{speechError}</span>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div role="status" aria-live="polite" className="text-center space-y-0.5 px-2">
+          <p className="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+            {instruction}
+          </p>
+          {!isListening && (
+            <p className="text-xs text-slate-400 dark:text-slate-500">
+              Hệ thống nhận diện giọng nói và chấm điểm so khớp với từ mục tiêu
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@
 import React from "react";
 import { Mic, Video, Sparkles } from "lucide-react";
 import { JAGGED_ACOUSTIC_SPEECH_SPIKES_95 } from "@/features/listening/components/StudioWaveformCard";
+import { EditorialTileSkeleton } from "@/features/listening/components/EditorialMediaCatalog";
 
 /**
  * High-End Shimmer Skeleton Box helper
@@ -94,132 +95,51 @@ export function ShadowingListingSkeleton() {
 
         {/* ROW 1: BÀI HỌC CƠ BẢN (A1 - A2) */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <ShimmerBox className="h-6 w-16 rounded-md bg-blue-500/20 dark:bg-blue-500/10" />
+              <ShimmerBox className="h-6 w-16 rounded-full bg-blue-500/20 dark:bg-blue-500/10" />
               <ShimmerBox className="h-6 w-40 sm:w-56 rounded-md" />
             </div>
-            <ShimmerBox className="h-7 w-32 rounded-lg" />
+            <ShimmerBox className="h-8 w-28 rounded-full" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden select-none"
-              >
-                {/* 16/10 Aspect Cover Skeleton */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0 border-b border-slate-100 dark:border-slate-800">
-                  <ShimmerBox className="w-full h-full" />
-                  <div className="absolute top-2.5 left-2.5 w-14 h-5 rounded-lg bg-slate-900/40" />
-                  <div className="absolute top-2.5 right-2.5 w-12 h-5 rounded-lg bg-slate-900/40" />
-                </div>
-
-                {/* Body Info Skeleton */}
-                <div className="px-3 pt-2 pb-2.5 sm:px-3.5 sm:pt-2 sm:pb-2.5 flex-1 flex flex-col justify-between space-y-1.5 min-w-0">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <ShimmerBox className="h-3.5 w-24 rounded" />
-                      <ShimmerBox className="h-3.5 w-12 rounded" />
-                    </div>
-                    <ShimmerBox className="h-4.5 w-full rounded" />
-                    <ShimmerBox className="h-4.5 w-4/5 rounded" />
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800 text-xs gap-2">
-                    <ShimmerBox className="h-3.5 w-14 rounded" />
-                    <ShimmerBox className="h-8 w-24 rounded-xl bg-[#0059bb]/30" />
-                  </div>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 xl:gap-5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <EditorialTileSkeleton key={i} className={i > 1 ? "hidden sm:flex" : ""} />
             ))}
           </div>
         </div>
 
         {/* ROW 2: BÀI HỌC TRUNG CẤP (B1 - B2) */}
-        <div className="space-y-4 pt-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="space-y-4 pt-2">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <ShimmerBox className="h-6 w-16 rounded-md bg-amber-500/20 dark:bg-amber-500/10" />
+              <ShimmerBox className="h-6 w-16 rounded-full bg-amber-500/20 dark:bg-amber-500/10" />
               <ShimmerBox className="h-6 w-44 sm:w-60 rounded-md" />
             </div>
-            <ShimmerBox className="h-7 w-32 rounded-lg" />
+            <ShimmerBox className="h-8 w-28 rounded-full" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden select-none"
-              >
-                {/* 16/10 Aspect Cover Skeleton */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0 border-b border-slate-100 dark:border-slate-800">
-                  <ShimmerBox className="w-full h-full" />
-                  <div className="absolute top-2.5 left-2.5 w-14 h-5 rounded-lg bg-slate-900/40" />
-                  <div className="absolute top-2.5 right-2.5 w-12 h-5 rounded-lg bg-slate-900/40" />
-                </div>
-
-                {/* Body Info Skeleton */}
-                <div className="px-3 pt-2 pb-2.5 sm:px-3.5 sm:pt-2 sm:pb-2.5 flex-1 flex flex-col justify-between space-y-1.5 min-w-0">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <ShimmerBox className="h-3.5 w-24 rounded" />
-                      <ShimmerBox className="h-3.5 w-12 rounded" />
-                    </div>
-                    <ShimmerBox className="h-4.5 w-full rounded" />
-                    <ShimmerBox className="h-4.5 w-4/5 rounded" />
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800 text-xs gap-2">
-                    <ShimmerBox className="h-3.5 w-14 rounded" />
-                    <ShimmerBox className="h-8 w-24 rounded-xl bg-amber-500/30" />
-                  </div>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 xl:gap-5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <EditorialTileSkeleton key={i} className={i > 1 ? "hidden sm:flex" : ""} />
             ))}
           </div>
         </div>
 
         {/* ROW 3: BÀI HỌC NÂNG CAO (C1 - C2) */}
-        <div className="space-y-4 pt-3">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="space-y-4 pt-2">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <ShimmerBox className="h-6 w-16 rounded-md bg-purple-500/20 dark:bg-purple-500/10" />
+              <ShimmerBox className="h-6 w-16 rounded-full bg-purple-500/20 dark:bg-purple-500/10" />
               <ShimmerBox className="h-6 w-44 sm:w-60 rounded-md" />
             </div>
-            <ShimmerBox className="h-7 w-32 rounded-lg" />
+            <ShimmerBox className="h-8 w-28 rounded-full" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden select-none"
-              >
-                {/* 16/10 Aspect Cover Skeleton */}
-                <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0 border-b border-slate-100 dark:border-slate-800">
-                  <ShimmerBox className="w-full h-full" />
-                  <div className="absolute top-2.5 left-2.5 w-14 h-5 rounded-lg bg-slate-900/40" />
-                  <div className="absolute top-2.5 right-2.5 w-12 h-5 rounded-lg bg-slate-900/40" />
-                </div>
-
-                {/* Body Info Skeleton */}
-                <div className="px-3 pt-2 pb-2.5 sm:px-3.5 sm:pt-2 sm:pb-2.5 flex-1 flex flex-col justify-between space-y-1.5 min-w-0">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <ShimmerBox className="h-3.5 w-24 rounded" />
-                      <ShimmerBox className="h-3.5 w-12 rounded" />
-                    </div>
-                    <ShimmerBox className="h-4.5 w-full rounded" />
-                    <ShimmerBox className="h-4.5 w-4/5 rounded" />
-                  </div>
-
-                  <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800 text-xs gap-2">
-                    <ShimmerBox className="h-3.5 w-14 rounded" />
-                    <ShimmerBox className="h-8 w-24 rounded-xl bg-purple-600/30" />
-                  </div>
-                </div>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 xl:gap-5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <EditorialTileSkeleton key={i} className={i > 1 ? "hidden sm:flex" : ""} />
             ))}
           </div>
         </div>
@@ -610,36 +530,10 @@ export function ShadowingStudioSkeleton() {
 }
 
 /**
- * 1 single card shimmer matching Shadowing lesson cards (Full-Bleed 16/10)
+ * 1 single card shimmer matching unboxed 5-column Shadowing lesson tiles
  */
 export function LessonCardShimmer() {
-  return (
-    <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col overflow-hidden select-none">
-      {/* 16/10 Aspect Cover Skeleton */}
-      <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0 border-b border-slate-100 dark:border-slate-800">
-        <ShimmerBox className="w-full h-full" />
-        <div className="absolute top-2.5 left-2.5 w-14 h-5 rounded-lg bg-slate-900/40" />
-        <div className="absolute top-2.5 right-2.5 w-12 h-5 rounded-lg bg-slate-900/40" />
-      </div>
-
-      {/* Body Info Skeleton */}
-      <div className="px-3 pt-2 pb-2.5 sm:px-3.5 sm:pt-2 sm:pb-2.5 flex-1 flex flex-col justify-between space-y-1.5 min-w-0">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <ShimmerBox className="h-3.5 w-24 rounded" />
-            <ShimmerBox className="h-3.5 w-12 rounded" />
-          </div>
-          <ShimmerBox className="h-4.5 w-full rounded" />
-          <ShimmerBox className="h-4.5 w-4/5 rounded" />
-        </div>
-
-        <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800 text-xs gap-2">
-          <ShimmerBox className="h-3.5 w-14 rounded" />
-          <ShimmerBox className="h-8 w-24 rounded-xl bg-[#0059bb]/30" />
-        </div>
-      </div>
-    </div>
-  );
+  return <EditorialTileSkeleton />;
 }
 
 /**
@@ -786,34 +680,23 @@ export function ShadowingVideoListingSkeleton() {
           </div>
         </div>
 
-        {/* 2. VIDEO CARDS 16:9 GRID SKELETON */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {Array.from({ length: 8 }, (_, i) => (
-            <div
+        {/* 2. VIDEO 5-COLUMN UNBOXED ROWS SKELETON */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 xl:gap-5">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <EditorialTileSkeleton
               key={i}
-              className="p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col space-y-3 select-none"
-            >
-              {/* 16:9 Aspect Video Inner Thumbnail (Rule 10 Concentric Radii) */}
-              <div className="relative aspect-video w-full rounded-xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
-                <ShimmerBox className="w-full h-full rounded-xl" />
-                {/* Duration Badge Bottom-Right */}
-                <div className="absolute bottom-2 right-2 w-12 h-4 rounded bg-slate-900/60 backdrop-blur-xs" />
-                {/* Level Badge Top-Left */}
-                <div className="absolute top-2 left-2 w-8 h-4 rounded bg-blue-600/40" />
-              </div>
-
-              {/* Title & Channel & Stats */}
-              <div className="space-y-2 flex-1 flex flex-col justify-between">
-                <div className="space-y-1.5">
-                  <ShimmerBox className="h-4.5 w-full rounded" />
-                  <ShimmerBox className="h-4.5 w-3/4 rounded" />
-                </div>
-                <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 dark:border-slate-800 text-xs gap-2">
-                  <ShimmerBox className="h-8 w-24 rounded-xl" />
-                  <ShimmerBox className="h-8 w-24 rounded-xl bg-[#0059bb]/30" />
-                </div>
-              </div>
-            </div>
+              includeActionsRow={true}
+              className={i > 1 ? "hidden sm:flex" : ""}
+            />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 xl:gap-5">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <EditorialTileSkeleton
+              key={i}
+              includeActionsRow={true}
+              className={i > 1 ? "hidden sm:flex" : ""}
+            />
           ))}
         </div>
       </div>

@@ -45,6 +45,7 @@ export interface AiConversationSessionState {
   customTopic?: Topic | null;
   selectedPersonaId: string;
   selectedDifficulty: "Beginner" | "Intermediate" | "Advanced" | null;
+  speechSpeed?: number;
   soundEnabled: boolean;
   messages: AiChatMessage[];
   elapsedTime: number;
@@ -125,10 +126,11 @@ export function getInitialConversationSessionProbe(): AiConversationSessionState
         if (parsed.sessionId && Array.isArray(parsed.messages) && parsed.messages.length > 0) {
           const session: AiConversationSessionState = {
             sessionId: parsed.sessionId,
-            selectedTopicId: parsed.topicId || "at1",
+            selectedTopicId: parsed.topicId || "free_talk",
             customTopic: parsed.customTopic || null,
             selectedPersonaId: parsed.personaId || "native_friend",
             selectedDifficulty: parsed.selectedDifficulty || null,
+            speechSpeed: typeof parsed.speechSpeed === "number" ? parsed.speechSpeed : 1.0,
             soundEnabled: parsed.soundEnabled ?? true,
             messages: parsed.messages,
             elapsedTime: typeof parsed.elapsedTime === "number" ? parsed.elapsedTime : 0,
@@ -193,9 +195,10 @@ export const useAiSessionStore = create<AiSessionStore>((set) => ({
         ? { ...state.conversationSession, ...session }
         : {
             sessionId: session.sessionId || `ai_conv_${Date.now()}`,
-            selectedTopicId: session.selectedTopicId || "at1",
+            selectedTopicId: session.selectedTopicId || "free_talk",
             selectedPersonaId: session.selectedPersonaId || "native_friend",
             selectedDifficulty: session.selectedDifficulty ?? null,
+            speechSpeed: session.speechSpeed ?? 1.0,
             soundEnabled: session.soundEnabled ?? true,
             messages: session.messages || [],
             elapsedTime: session.elapsedTime ?? 0,

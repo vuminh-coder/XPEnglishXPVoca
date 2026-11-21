@@ -35,7 +35,7 @@ export const RoadmapSkillBadge: React.FC<RoadmapSkillBadgeProps> = ({
         };
       case "SPEAKING":
         return {
-          name: "Luyện Nói AI",
+          name: "Hội thoại AI",
           icon: <Mic className="w-4 h-4 stroke-[2.2] text-amber-600 dark:text-amber-400 shrink-0" />,
           bg: "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200/80 dark:border-amber-800/80",
         };

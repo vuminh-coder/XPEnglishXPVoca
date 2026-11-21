@@ -70,26 +70,35 @@ function sanitizeDeepDefinition(
   def: DeepWordDefinition,
   passageText: string
 ): DeepWordDefinition {
-  const isGenericDetail =
-    !def.detailMeaning ||
-    def.detailMeaning.includes("Nghĩa từ vựng trong ngữ cảnh bài đọc") ||
-    def.detailMeaning.includes("Nghĩa của từ");
+  const placeholderViRegex =
+    /nghĩa từ vựng trong ngữ cảnh|nghĩa của từ|bấm (biểu tượng )?loa để nghe|nghe phát âm chuẩn|lưu vào sổ tay|gốc từ\s*["']|dạng biến thể/i;
+
+  const isGenericDetail = !def.detailMeaning || placeholderViRegex.test(def.detailMeaning);
 
   const isGenericExample =
     !def.example ||
     def.example.includes("Usage example of") ||
-    def.example.includes("Usage in reading passage context");
+    def.example.includes("Usage in reading passage context") ||
+    placeholderViRegex.test(def.example);
 
   const realSynonyms = (def.synonyms || []).filter(
     (s) => s && s.toLowerCase() !== "word" && s.toLowerCase() !== "vocabulary"
   );
 
   const contextSentence = extractContextSentenceFromPassage(passageText, def.word);
+  const containsWordInPassage =
+    Boolean(contextSentence) &&
+    new RegExp(`\\b${def.word.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&")}[a-z]*\\b`, "i").test(
+      contextSentence
+    );
 
   return {
     ...def,
     detailMeaning: isGenericDetail ? "" : def.detailMeaning,
-    example: isGenericExample ? contextSentence : def.example,
+    example:
+      containsWordInPassage || isGenericExample
+        ? contextSentence || ""
+        : def.example,
     synonyms: realSynonyms,
   };
 }
@@ -113,11 +122,14 @@ export function ReadingPracticeStudio({
   const { addToast } = useNotificationStore();
   const { awardXp } = useUserStore();
 
-  // Full-width Studio Mode: collapse sidebar & hide bottom nav
+  // Full-width Studio Mode: collapse sidebar on entry and restore previous state on leave
   useEffect(() => {
-    useUiStore.getState().setSidebarCollapsed(true);
-    useUiStore.getState().setHideBottomNav(true);
+    const uiStore = useUiStore.getState();
+    const prevCollapsed = uiStore.sidebarCollapsed;
+    uiStore.setSidebarCollapsed(true);
+    uiStore.setHideBottomNav(true);
     return () => {
+      useUiStore.getState().setSidebarCollapsed(prevCollapsed);
       useUiStore.getState().setHideBottomNav(false);
       stopTTS();
     };
@@ -466,12 +478,6 @@ export function ReadingPracticeStudio({
               localStorage.setItem("xp_reading_completed_passages", JSON.stringify(list));
             }
           } catch {}
-
-          addToast({
-            type: "success",
-            title: `🎉 Hoàn thành bài đọc: ${data.summary.accuracy}%`,
-            message: `Bạn làm đúng ${data.summary.correctCount}/${data.summary.totalQuestions} câu! +${data.summary.xpEarned} XP đã được xác thực${data.persisted ? " và đồng bộ máy chủ" : ""}.`,
-          });
           return;
         }
       }
@@ -501,12 +507,6 @@ export function ReadingPracticeStudio({
           localStorage.setItem("xp_reading_completed_passages", JSON.stringify(list));
         }
       } catch {}
-
-      addToast({
-        type: "success",
-        title: `🎉 Hoàn thành bài đọc: ${quizScore.percent}%`,
-        message: `Bạn làm đúng ${quizScore.correct}/${quizScore.total} câu! +${xpReward} XP thưởng.`,
-      });
     } finally {
       setIsSubmitting(false);
     }
@@ -600,86 +600,6 @@ export function ReadingPracticeStudio({
         </span>
       </AppTopHeader>
 
-      {/* 1B. DESKTOP FLOATING STUDIO BAR (No AppTopHeader on Desktop) */}
-      <header className="hidden lg:flex w-full max-w-6xl xl:max-w-7xl mx-auto px-8 pt-4 pb-2 items-center justify-between gap-3 shrink-0 z-20">
-        {/* Left: Back Button */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="h-9 px-3.5 rounded-full text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 active:scale-95 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex items-center gap-1.5 font-bold text-xs"
-            title="Quay lại danh mục bài đọc"
-          >
-            <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
-            <span>Danh mục bài đọc</span>
-          </button>
-        </div>
-
-        {/* Right: Audio, Font Sizer & Bilingual Switcher */}
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Read Whole Passage Audio Toggle */}
-          <button
-            type="button"
-            onClick={handleTogglePassageAudio}
-            className={`h-9 px-3.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 ${
-              isPlayingPassageAudio
-                ? "bg-[#0059bb] text-white border-[#0059bb]"
-                : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#0059bb]/40 hover:text-[#0059bb]"
-            }`}
-            title={isPlayingPassageAudio ? "Dừng đọc audio" : "Nghe toàn bộ bài đọc qua audio"}
-          >
-            {isPlayingPassageAudio ? (
-              <>
-                <VolumeX className="w-3.5 h-3.5" />
-                <span>Dừng nghe</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 stroke-[2.2]" />
-                <span>Nghe bài đọc</span>
-              </>
-            )}
-          </button>
-
-          {/* Font Size Adjuster: A- A A+ */}
-          <div className="flex items-center bg-white dark:bg-slate-900 p-0.5 rounded-full border border-slate-200/80 dark:border-slate-800 shadow-2xs">
-            {(["sm", "base", "lg"] as const).map((lvl, idx) => (
-              <button
-                key={lvl}
-                type="button"
-                onClick={() => setFontSizeLevel(lvl)}
-                className={`px-2.5 py-1 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-                  fontSizeLevel === lvl
-                    ? "bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400 font-extrabold"
-                    : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                {idx === 0 ? "A-" : idx === 1 ? "A" : "A+"}
-              </button>
-            ))}
-          </div>
-
-          {/* Inline Bilingual Mode Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowBilingual((prev) => !prev)}
-            className={`h-9 px-3.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 ${
-              showBilingual
-                ? "bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-[#0059bb] dark:text-sky-400 font-extrabold"
-                : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#0059bb]/40"
-            }`}
-            title="Bật/Tắt chế độ xem song ngữ"
-          >
-            {showBilingual ? (
-              <EyeOff className="w-3.5 h-3.5" />
-            ) : (
-              <Eye className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 stroke-[2.2]" />
-            )}
-            <span>{showBilingual ? "Ẩn dịch" : "Song ngữ"}</span>
-          </button>
-        </div>
-      </header>
-
       {/* 1.5. MOBILE VIEWPORT SEGMENTED CAPSULE (< 1024px) */}
       <div className="block lg:hidden shrink-0 px-4 pt-2.5 pb-2 z-10">
         <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
@@ -730,22 +650,113 @@ export function ReadingPracticeStudio({
         </div>
       </div>
 
-      {/* 2. SPACIOUS CENTERED STUDIO WORKSPACE (Both Left & Right Cards Align 1:1 at the Top!) */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 pb-4 sm:pb-6 pt-1 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 lg:gap-8 min-h-0 overflow-hidden">
-        {/* CỘT TRÁI: TRANG GIẤY BÀI ĐỌC THOÁNG ĐÃNG (EDITORIAL SHEET) */}
-        <div
+      {/* 2. BORDERLESS EDITORIAL CANVAS + SLIM RIGHT UTILITY DOCK (Mirrors /ai/conversation) */}
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 overflow-hidden">
+        {/* CỘT TRÁI: TRANG ĐỌC MỞ RỘNG + TOPBAR ĐỒNG BỘ */}
+        <section
           className={`${
-            mobileViewTab === "passage" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
-          } h-full min-h-0 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-xs overflow-hidden`}
+            mobileViewTab === "passage" ? "flex flex-col flex-1" : "hidden lg:flex lg:flex-col lg:flex-1"
+          } min-w-0 h-full min-h-0 bg-[#fffefb] dark:bg-slate-950 relative overflow-hidden`}
         >
-          <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-9 sm:py-8 lg:px-11 lg:py-9">
-            <div className="max-w-[65ch] mx-auto space-y-6">
+          {/* Desktop Unified Left TopBar (Matches AiConversationTopBar height & surface) */}
+          <header className="hidden lg:flex h-[52px] px-5 lg:px-8 border-b border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 items-center justify-between gap-3 shrink-0 z-20">
+            <button
+              type="button"
+              onClick={handleBack}
+              className="h-8 px-2.5 -ml-2 rounded-lg text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0 active:scale-95 flex items-center gap-1.5 font-semibold text-xs"
+              title="Quay lại danh mục bài đọc"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[2]" />
+              <span>Danh mục bài đọc</span>
+            </button>
+
+            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 min-w-0">
+              <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                {getLevelLabel(passage.level)}
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="font-medium truncate max-w-[300px] text-slate-700 dark:text-slate-300">
+                {passage.title}
+              </span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="font-mono tabular-nums shrink-0">
+                {Object.keys(answers).length}/{passage.questions.length} câu
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleTogglePassageAudio}
+                className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 ${
+                  isPlayingPassageAudio
+                    ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-bold"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-[#0059bb]"
+                }`}
+                title={isPlayingPassageAudio ? "Dừng đọc audio" : "Nghe toàn bộ bài đọc qua audio"}
+              >
+                {isPlayingPassageAudio ? (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5" />
+                    <span>Dừng nghe</span>
+                  </>
+                ) : (
+                  <>
+                    <Volume2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 stroke-[2]" />
+                    <span>Nghe bài đọc</span>
+                  </>
+                )}
+              </button>
+
+              <span className="w-px h-4 bg-slate-200 dark:bg-slate-800 mx-0.5" aria-hidden="true" />
+
+              <div className="flex items-center gap-0.5">
+                {(["sm", "base", "lg"] as const).map((lvl, idx) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setFontSizeLevel(lvl)}
+                    className={`px-2 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                      fontSizeLevel === lvl
+                        ? "bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400 font-bold"
+                        : "text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/60 dark:hover:bg-slate-800/50"
+                    }`}
+                  >
+                    {idx === 0 ? "A-" : idx === 1 ? "A" : "A+"}
+                  </button>
+                ))}
+              </div>
+
+              <span className="w-px h-4 bg-slate-200 dark:bg-slate-800 mx-0.5" aria-hidden="true" />
+
+              <button
+                type="button"
+                onClick={() => setShowBilingual((prev) => !prev)}
+                className={`h-8 px-2.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer active:scale-95 ${
+                  showBilingual
+                    ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-bold"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 hover:text-[#0059bb]"
+                }`}
+                title="Bật/Tắt chế độ xem song ngữ"
+              >
+                {showBilingual ? (
+                  <EyeOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 stroke-[2]" />
+                )}
+                <span>{showBilingual ? "Ẩn dịch" : "Song ngữ"}</span>
+              </button>
+            </div>
+          </header>
+
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-6 lg:py-7 scrollbar-thin">
+            <div data-testid="reading-passage-sheet" className="w-full max-w-3xl mx-auto space-y-6 select-text">
               {/* Editorial Header */}
-              <div className="space-y-2.5 pb-5 border-b border-slate-100 dark:border-slate-800/80">
+              <div className="space-y-2 pb-4 border-b border-slate-200/70 dark:border-slate-800/80 select-none">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 border border-blue-200/60 dark:border-blue-800/60">
-                      Level {getLevelLabel(passage.level)}
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300">
+                      {getLevelLabel(passage.level)}
                     </span>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                       {formatReadingCategoryVi(passage.category)} · {passage.wordCount} từ
@@ -754,7 +765,7 @@ export function ReadingPracticeStudio({
 
                   <span className="inline-flex items-center gap-1 text-xs text-[#0059bb] dark:text-sky-400 font-medium">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>Chạm từ bất kỳ để tra nghĩa</span>
+                    <span>Chạm từ bất kỳ để tra</span>
                   </span>
                 </div>
 
@@ -763,14 +774,14 @@ export function ReadingPracticeStudio({
                 </h1>
               </div>
 
-              {/* Reading Paragraphs */}
+              {/* Reading Paragraphs (Natural word spacing + selectable text) */}
               <div
-                className={`space-y-5 font-sans text-slate-800 dark:text-slate-200 ${
+                className={`space-y-5 font-sans text-slate-800 dark:text-slate-200 select-text ${
                   fontSizeLevel === "sm"
-                    ? "text-sm leading-[1.85]"
+                    ? "text-sm leading-[1.8]"
                     : fontSizeLevel === "lg"
-                    ? "text-lg leading-[2.0]"
-                    : "text-[15.5px] sm:text-base leading-[1.95]"
+                    ? "text-lg leading-[1.9]"
+                    : "text-[15.5px] sm:text-base leading-[1.85]"
                 }`}
               >
                 {paragraphs.map((paragraph, pIdx) => {
@@ -778,7 +789,7 @@ export function ReadingPracticeStudio({
                   const lines = paragraph.split("\n");
 
                   return (
-                    <div key={pIdx} className="space-y-2.5">
+                    <div key={pIdx} className="space-y-2">
                       <div className="space-y-2">
                         {lines.map((line, lIdx) => {
                           const trimmedLine = line.trim();
@@ -815,12 +826,12 @@ export function ReadingPracticeStudio({
                                     {core && (
                                       <span
                                         onClick={() => handleWordClick(core)}
-                                        className={`cursor-pointer transition-colors duration-150 rounded-md inline ${
+                                        className={`cursor-pointer transition-colors duration-150 inline ${
                                           isSelected
-                                            ? "bg-[#0059bb] text-white font-medium px-1.5 py-0.5 shadow-2xs"
+                                            ? "bg-[#0059bb] text-white font-medium rounded px-1 -mx-0.5 py-0.5 shadow-2xs"
                                             : isKeyVocab
-                                            ? "text-[#0059bb] dark:text-sky-300 font-semibold underline underline-offset-4 decoration-[#0059bb]/40 dark:decoration-sky-400/45 hover:bg-blue-50 dark:hover:bg-blue-950/60 px-0.5 py-0.5"
-                                            : "hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-[#0059bb] dark:hover:text-sky-300 px-0.5 py-0.5"
+                                            ? "text-[#0059bb] dark:text-sky-300 font-semibold underline underline-offset-4 decoration-[#0059bb]/45 dark:decoration-sky-400/50 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 rounded-xs"
+                                            : "hover:text-[#0059bb] dark:hover:text-sky-300 hover:underline underline-offset-4 decoration-[#0059bb]/35"
                                         }`}
                                       >
                                         {core}
@@ -836,7 +847,7 @@ export function ReadingPracticeStudio({
                       </div>
 
                       {showBilingual && transPara && (
-                        <div className="pl-4 py-2 border-l-2 border-[#0059bb]/60 dark:border-sky-400/60 bg-slate-50/80 dark:bg-slate-800/40 rounded-r-2xl text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+                        <div className="pl-3.5 py-0.5 border-l-2 border-[#0059bb]/35 dark:border-sky-400/35 text-[13px] sm:text-sm text-slate-500 dark:text-slate-400 font-normal leading-relaxed">
                           {transPara}
                         </div>
                       )}
@@ -848,7 +859,7 @@ export function ReadingPracticeStudio({
           </div>
 
           {/* Mobile Bottom Action to Jump to Questions */}
-          <div className="block lg:hidden shrink-0 p-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div className="block lg:hidden shrink-0 px-4 pt-2.5 pb-3 border-t border-slate-200/70 dark:border-slate-800 bg-[#fffefb] dark:bg-slate-950">
             <button
               type="button"
               onClick={() => {
@@ -861,59 +872,61 @@ export function ReadingPracticeStudio({
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
             </button>
           </div>
-        </div>
+        </section>
 
-        {/* CỘT PHẢI: KHUNG TƯƠNG TÁC CÂU HỎI & TỪ ĐIỂN (CĂN THẲNG HÀNG ĐỈNH 1:1 VỚI CỘT TRÁI) */}
-        <div
+        {/* CỘT PHẢI: SLIM INSPECTOR DOCK GIỐNG /ai/conversation */}
+        <aside
+          data-testid="reading-right-panel"
           className={`${
-            mobileViewTab !== "passage" ? "flex flex-col" : "hidden lg:flex lg:flex-col"
-          } h-full min-h-0 rounded-3xl border border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-xs overflow-hidden`}
+            mobileViewTab !== "passage" ? "flex flex-col flex-1 lg:flex-none" : "hidden lg:flex lg:flex-col"
+          } w-full lg:w-[320px] xl:w-[336px] shrink-0 lg:border-l border-slate-200/80 dark:border-slate-800/80 bg-[#fffefb] lg:bg-white dark:bg-slate-950 dark:lg:bg-slate-900 h-full min-h-0 overflow-hidden`}
         >
-          {/* Integrated Top Tab Bar Inside the Right Card */}
-          <div className="hidden lg:flex items-center justify-between gap-2 px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
-            <div className="inline-flex p-1 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70">
-              <button
-                type="button"
-                onClick={() => setActiveRightTab("questions")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeRightTab === "questions"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-2xs font-extrabold"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>Câu hỏi ({Object.keys(answers).length}/{passage.questions.length})</span>
-              </button>
+          {/* Desktop Tab Switcher Aligned 1:1 With Left TopBar (52px) */}
+          <div className="hidden lg:flex items-center gap-5 px-4 h-[52px] border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveRightTab("questions")}
+              className={`h-full flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-px ${
+                activeRightTab === "questions"
+                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Câu hỏi ({Object.keys(answers).length}/{passage.questions.length})</span>
+            </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveRightTab("dictionary")}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeRightTab === "dictionary"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-2xs font-extrabold"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                <GraduationCap className="w-3.5 h-3.5" />
-                <span>Tra từ điển</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setActiveRightTab("dictionary")}
+              className={`h-full flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-px ${
+                activeRightTab === "dictionary"
+                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <GraduationCap className="w-3.5 h-3.5" />
+              <span>Tra từ điển</span>
+            </button>
           </div>
 
-          {/* Right Card Scrollable Body */}
-          <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-5 flex flex-col justify-between gap-5 min-h-0">
-            {activeRightTab === "questions" ? (
-              (() => {
-                const q = passage.questions[currentQuestionIndex] || passage.questions[0];
-                if (!q) return null;
+          {/* Right Dock Content Area */}
+          {activeRightTab === "questions" ? (
+            (() => {
+              const q = passage.questions[currentQuestionIndex] || passage.questions[0];
+              if (!q) return null;
 
-                const selectedOption = answers[q.id];
+              const selectedOption = answers[q.id];
 
-                return (
-                  <>
-                    <div className="space-y-4">
-                      {/* Clickable Question Step Pills */}
-                      <div className="flex items-center gap-1.5 flex-wrap">
+              return (
+                <>
+                  <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3.5 scrollbar-thin">
+                    {/* Compact Numeric Step Indicators */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        Câu {currentQuestionIndex + 1}/{passage.questions.length}
+                      </span>
+                      <div className="flex items-center gap-1">
                         {passage.questions.map((item, idx) => {
                           const isCurrent = idx === currentQuestionIndex;
                           const isAnsweredItem = answers[item.id] !== undefined;
@@ -927,206 +940,216 @@ export function ReadingPracticeStudio({
                             <button
                               key={item.id}
                               type="button"
+                              aria-label={`Câu ${idx + 1}`}
                               onClick={() => setCurrentQuestionIndex(idx)}
-                              className={`h-7 px-3 rounded-full text-xs font-bold font-mono transition-all cursor-pointer ${
+                              className={`h-6 min-w-6 px-1.5 rounded-md text-xs font-bold font-mono transition-all cursor-pointer ${
                                 isCorrectItem
-                                  ? "bg-emerald-500 text-white"
+                                  ? `bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 ${
+                                      isCurrent
+                                        ? "ring-2 ring-emerald-500 dark:ring-emerald-400"
+                                        : "border border-emerald-200/80 dark:border-emerald-800/60"
+                                    }`
                                   : isWrongItem
-                                  ? "bg-rose-500 text-white"
+                                  ? `bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 ${
+                                      isCurrent
+                                        ? "ring-2 ring-rose-500 dark:ring-rose-400"
+                                        : "border border-rose-200/80 dark:border-rose-800/60"
+                                    }`
                                   : isCurrent
-                                  ? "bg-[#0059bb] text-white shadow-2xs"
+                                  ? "bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 ring-1 ring-[#0059bb]/35 dark:ring-sky-400/50"
                                   : isAnsweredItem
-                                  ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/70 dark:border-blue-800"
-                                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200/70"
+                                  ? "bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400"
+                                  : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                               }`}
                             >
-                              Câu {idx + 1}
+                              {idx + 1}
                             </button>
                           );
                         })}
                       </div>
-
-                      {/* Question Prompt */}
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">
-                        {q.text}
-                      </h3>
-
-                      {/* 4 Answer Options */}
-                      <div className="space-y-2.5">
-                        {q.options.map((opt, optIdx) => {
-                          const isOptionChosen = selectedOption === optIdx;
-                          const isThisCorrect = isSubmitted && optIdx === q.correct;
-                          const isThisWrongChosen =
-                            isSubmitted && isOptionChosen && optIdx !== q.correct;
-
-                          return (
-                            <button
-                              key={optIdx}
-                              disabled={isSubmitted}
-                              type="button"
-                              onClick={() => handleSelectOption(q.id, optIdx)}
-                              className={`w-full p-3 sm:p-3.5 rounded-2xl border text-left text-xs sm:text-[13.5px] font-medium flex items-center justify-between gap-3 transition-all cursor-pointer ${
-                                isThisCorrect
-                                  ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold"
-                                  : isThisWrongChosen
-                                  ? "bg-rose-50/70 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-100 font-bold"
-                                  : isOptionChosen
-                                  ? "bg-blue-50/80 dark:bg-blue-950/60 border-[#0059bb] text-[#0059bb] dark:text-sky-200 font-bold shadow-2xs"
-                                  : "bg-slate-50/60 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#0059bb]/40 hover:bg-slate-50"
-                              }`}
-                            >
-                              <div className="flex items-center gap-3 min-w-0">
-                                <span
-                                  className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-mono font-bold shrink-0 transition-colors ${
-                                    isThisCorrect
-                                      ? "bg-emerald-600 text-white"
-                                      : isThisWrongChosen
-                                      ? "bg-rose-600 text-white"
-                                      : isOptionChosen
-                                      ? "bg-[#0059bb] text-white"
-                                      : "bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-                                  }`}
-                                >
-                                  {String.fromCharCode(65 + optIdx)}
-                                </span>
-                                <span className="leading-snug">{opt}</span>
-                              </div>
-
-                              {isThisCorrect && (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                              )}
-                              {isThisWrongChosen && (
-                                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Explanation after submission */}
-                      {isSubmitted && (
-                        <div className="p-3.5 rounded-2xl bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-800/60 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1">
-                          <span className="font-bold text-[#0059bb] dark:text-sky-400 block font-display">
-                            Giải thích đáp án:
-                          </span>
-                          <p className="leading-relaxed">{q.explanation}</p>
-                        </div>
-                      )}
                     </div>
 
-                    {/* Unified Question Footer Navigation & Submission CTA (Never overflows) */}
-                    <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800 shrink-0">
-                      {!isSubmitted ? (
-                        <div className="flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            disabled={currentQuestionIndex === 0}
-                            onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
-                            className="h-10 px-3.5 rounded-full border border-slate-200/90 dark:border-slate-700 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer transition-all shrink-0"
-                          >
-                            <ChevronLeft className="w-3.5 h-3.5" />
-                            <span>Trước</span>
-                          </button>
+                    {/* Question Prompt */}
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      {q.text}
+                    </h3>
 
-                          <button
-                            type="button"
-                            onClick={handleSubmitQuiz}
-                            disabled={isSubmitting}
-                            className="flex-1 h-10 px-4 rounded-full bg-[#0059bb] hover:bg-blue-700 disabled:opacity-75 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
-                          >
-                            {isSubmitting ? (
-                              <>
-                                <RotateCcw className="w-3.5 h-3.5 animate-spin" />
-                                <span>Đang chấm...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                                <span>Nộp bài ({Object.keys(answers).length}/{passage.questions.length})</span>
-                              </>
-                            )}
-                          </button>
+                    {/* 4 Clean Answer Options */}
+                    <div className="space-y-2">
+                      {q.options.map((opt, optIdx) => {
+                        const isOptionChosen = selectedOption === optIdx;
+                        const isThisCorrect = isSubmitted && optIdx === q.correct;
+                        const isThisWrongChosen =
+                          isSubmitted && isOptionChosen && optIdx !== q.correct;
 
+                        return (
                           <button
+                            key={optIdx}
+                            disabled={isSubmitted}
                             type="button"
-                            disabled={currentQuestionIndex >= passage.questions.length - 1}
-                            onClick={() =>
-                              setCurrentQuestionIndex((prev) =>
-                                Math.min(passage.questions.length - 1, prev + 1)
-                              )
-                            }
-                            className="h-10 px-3.5 rounded-full border border-slate-200/90 dark:border-slate-700 disabled:opacity-35 disabled:cursor-not-allowed text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer transition-all shrink-0"
+                            onClick={() => handleSelectOption(q.id, optIdx)}
+                            className={`w-full py-2.5 px-3 rounded-xl border text-left text-xs sm:text-[13px] font-medium flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                              isThisCorrect
+                                ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold"
+                                : isThisWrongChosen
+                                ? "bg-rose-50/70 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-100 font-bold"
+                                : isOptionChosen
+                                ? "bg-blue-50/75 dark:bg-blue-950/60 border-[#0059bb] text-[#0059bb] dark:text-sky-200 font-bold"
+                                : "bg-white dark:bg-slate-900/40 border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-[#0059bb]/40 hover:bg-slate-50/70 dark:hover:bg-slate-800/50"
+                            }`}
                           >
-                            <span>Tiếp</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-200/70 flex items-center justify-center font-black text-xs">
-                                {serverFeedback?.accuracy ?? quizScore.percent}%
-                              </div>
-                              <div>
-                                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                                  Đúng {quizScore.correct}/{quizScore.total} câu
-                                </p>
-                                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-                                  +{serverFeedback?.xpEarned ?? quizScore.correct * 15 + 20} XP Đọc hiểu
-                                </span>
-                              </div>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span
+                                className={`w-5.5 h-5.5 rounded-md flex items-center justify-center text-[11px] font-mono font-bold shrink-0 transition-colors ${
+                                  isThisCorrect
+                                    ? "bg-emerald-600 text-white"
+                                    : isThisWrongChosen
+                                    ? "bg-rose-600 text-white"
+                                    : isOptionChosen
+                                    ? "bg-[#0059bb] text-white"
+                                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                                }`}
+                              >
+                                {String.fromCharCode(65 + optIdx)}
+                              </span>
+                              <span className="leading-snug">{opt}</span>
                             </div>
 
-                            <button
-                              type="button"
-                              onClick={handleResetQuiz}
-                              className="px-3 py-1.5 rounded-full border border-slate-200/90 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer transition-colors"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>Làm lại</span>
-                            </button>
+                            {isThisCorrect && (
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            )}
+                            {isThisWrongChosen && (
+                              <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Explanation after submission */}
+                    {isSubmitted && (
+                      <div className="p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800/50 text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                        <span className="font-bold text-[#0059bb] dark:text-sky-400 block font-display">
+                          Giải thích đáp án:
+                        </span>
+                        <p className="leading-relaxed">{q.explanation}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Pinned Dock Bottom Footer */}
+                  <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800/80 bg-[#fffefb] lg:bg-white dark:bg-slate-950 dark:lg:bg-slate-900 shrink-0">
+                    {!isSubmitted ? (
+                      <div className="flex items-center justify-between gap-1.5">
+                        <button
+                          type="button"
+                          disabled={currentQuestionIndex === 0}
+                          onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
+                          className="h-9 px-2 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/70 flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" />
+                          <span>Trước</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleSubmitQuiz}
+                          disabled={isSubmitting}
+                          className="flex-1 h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-blue-700 disabled:opacity-75 text-white font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                        >
+                          {isSubmitting ? (
+                            <>
+                              <RotateCcw className="w-3.5 h-3.5 animate-spin" />
+                              <span>Đang chấm...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                              <span>Nộp bài ({Object.keys(answers).length}/{passage.questions.length})</span>
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={currentQuestionIndex >= passage.questions.length - 1}
+                          onClick={() =>
+                            setCurrentQuestionIndex((prev) =>
+                              Math.min(passage.questions.length - 1, prev + 1)
+                            )
+                          }
+                          className="h-9 px-2 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/70 flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
+                        >
+                          <span>Tiếp</span>
+                          <ChevronRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-200/70 flex items-center justify-center font-black text-xs tabular-nums">
+                              {serverFeedback?.accuracy ?? quizScore.percent}%
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-900 dark:text-white">
+                                Đúng {quizScore.correct}/{quizScore.total} câu
+                              </p>
+                              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                                +{serverFeedback?.xpEarned ?? quizScore.correct * 15 + 20} XP Đọc hiểu
+                              </span>
+                            </div>
                           </div>
 
-                          {roadmapReturnUrl ? (
-                            <Link
-                              href={roadmapReturnUrl}
-                              className="w-full h-10 rounded-full bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
-                            >
-                              <span>
-                                {roadmapUnitNumber
-                                  ? `Tiếp tục Lộ trình (Unit ${roadmapUnitNumber})`
-                                  : "Tiếp tục Lộ trình"}
-                              </span>
-                              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                            </Link>
-                          ) : nextPassage ? (
-                            <button
-                              type="button"
-                              onClick={() => router.push(`/study/reading/${nextPassage.id}`)}
-                              className="w-full h-10 rounded-full bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
-                            >
-                              <span>Bài đọc tiếp theo</span>
-                              <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={handleBack}
-                              className="w-full h-10 rounded-full bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer"
-                            >
-                              <span>Quay lại danh mục</span>
-                            </button>
-                          )}
+                          <button
+                            type="button"
+                            onClick={handleResetQuiz}
+                            className="px-2.5 py-1.5 rounded-lg border border-slate-200/90 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-800 flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Làm lại</span>
+                          </button>
                         </div>
-                      )}
-                    </div>
-                  </>
-                );
-              })()
-            ) : (
-              /* TAB 2: STREAMLINED, REAL-CONTEXT DICTIONARY INSPECTOR */
-              <div className="space-y-5">
+
+                        {roadmapReturnUrl ? (
+                          <Link
+                            href={roadmapReturnUrl}
+                            className="w-full h-9 rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                          >
+                            <span>
+                              {roadmapUnitNumber
+                                ? `Tiếp tục Lộ trình (Unit ${roadmapUnitNumber})`
+                                : "Tiếp tục Lộ trình"}
+                            </span>
+                            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                          </Link>
+                        ) : nextPassage ? (
+                          <button
+                            type="button"
+                            onClick={() => router.push(`/study/reading/${nextPassage.id}`)}
+                            className="w-full h-9 rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                          >
+                            <span>Bài đọc tiếp theo</span>
+                            <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={handleBack}
+                            className="w-full h-9 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <span>Quay lại danh mục</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </>
+              );
+            })()
+          ) : (
+            /* TAB 2: STREAMLINED, REAL-CONTEXT DICTIONARY INSPECTOR */
+            <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin">
                 {/* Search Input */}
                 <div className="relative">
                   <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -1314,7 +1337,7 @@ export function ReadingPracticeStudio({
                             onClick={() => handleWordClick(v.word)}
                             className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                               isThisSelected
-                                ? "bg-[#0059bb] text-white border-[#0059bb] shadow-2xs"
+                                ? "bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 border-[#0059bb]/45 dark:border-sky-500/50 font-bold"
                                 : "bg-slate-50 dark:bg-slate-800/60 border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#0059bb]/50"
                             }`}
                           >
@@ -1327,8 +1350,7 @@ export function ReadingPracticeStudio({
                 )}
               </div>
             )}
-          </div>
-        </div>
+        </aside>
       </div>
     </div>
   );

@@ -7,11 +7,17 @@ import type {
   SessionEvaluation,
   Topic,
 } from "../types";
-import { aiTopics } from "../data/aiTopics";
-import { AI_PERSONAS, DEFAULT_AI_PERSONA } from "../data/aiPersonas";
+import { aiTopics, DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
+import {
+  AI_PERSONAS,
+  DEFAULT_AI_PERSONA,
+  normalizeConversationPersonaId,
+} from "../data/aiPersonas";
 
 export const CONV_LAST_RESULT_KEY = "xp_conv_last_result";
 export const CONV_RESULT_KEY_PREFIX = "xp_conv_result_";
+const LEGACY_TUTOR_LAST_RESULT_KEY = "xp_tutor_last_result";
+const LEGACY_TUTOR_RESULT_KEY_PREFIX = "xp_tutor_result_";
 
 export function formatElapsedTime(seconds: number): string {
   const safeSeconds = Math.max(0, Math.floor(seconds || 0));
@@ -27,11 +33,15 @@ export function getConversationTopic(
   if (customTopic && (!topicId || customTopic.id === topicId)) {
     return customTopic;
   }
-  return aiTopics.find((t) => t.id === topicId) || customTopic || aiTopics[0];
+  if (!topicId || topicId === DEFAULT_FREE_TALK_TOPIC.id) {
+    return DEFAULT_FREE_TALK_TOPIC;
+  }
+  return aiTopics.find((t) => t.id === topicId) || customTopic || DEFAULT_FREE_TALK_TOPIC;
 }
 
 export function getConversationPersona(personaId?: string | null) {
-  return AI_PERSONAS.find((p) => p.id === personaId) || DEFAULT_AI_PERSONA;
+  const safeId = normalizeConversationPersonaId(personaId);
+  return AI_PERSONAS.find((p) => p.id === safeId) || DEFAULT_AI_PERSONA;
 }
 
 export function extractConversationGrammarCorrections(
@@ -107,11 +117,16 @@ export function evaluateConversationSession({
     };
   }
 
-  const completedGoalsCount = completedGoalIds.filter((id) =>
+  const rawCompletedCount = completedGoalIds.filter((id) =>
     id.startsWith(topic.id)
   ).length;
   const totalGoals = topic.goals.length || 3;
-  const goalsScore = Math.min(100, Math.round((completedGoalsCount / totalGoals) * 100));
+  // In free-talk mode, natural multi-turn participation should count fairly alongside keyword matches
+  const effectiveGoalsCount =
+    topic.id === DEFAULT_FREE_TALK_TOPIC.id
+      ? Math.max(rawCompletedCount, Math.min(totalGoals, userTurnsCount))
+      : rawCompletedCount;
+  const goalsScore = Math.min(100, Math.round((effectiveGoalsCount / totalGoals) * 100));
 
   const corrections = extractConversationGrammarCorrections(messages);
   const errorsCount = corrections.filter((g) => g.corrected).length;
@@ -132,6 +147,51 @@ export function evaluateConversationSession({
     interactionScore,
     vocabScore,
     ...meta,
+  };
+}
+
+function legacyTutorSnapshotToConversationSnapshot(
+  rawParsed: any
+): ConversationResultSnapshot | null {
+  if (!rawParsed || typeof rawParsed.sessionId !== "string" || !Array.isArray(rawParsed.messages)) {
+    return null;
+  }
+  const ev = rawParsed.evaluation || {};
+  const overall = typeof ev.overallScore === "number" ? ev.overallScore : 80;
+  const meta = getConversationGradeMetadata(overall);
+  const userTurns = rawParsed.messages.filter((m: any) => m?.role === "user").length;
+
+  return {
+    sessionId: rawParsed.sessionId,
+    topicId: DEFAULT_FREE_TALK_TOPIC.id,
+    personaId: normalizeConversationPersonaId(rawParsed.personaId),
+    difficulty: "Beginner",
+    ...(typeof rawParsed.speechSpeed === "number" ? { speechSpeed: rawParsed.speechSpeed } : {}),
+    messages: rawParsed.messages,
+    completedGoalIds:
+      userTurns >= 3
+        ? ["free_talk_g1", "free_talk_g2", "free_talk_g3"]
+        : userTurns >= 2
+        ? ["free_talk_g1", "free_talk_g2"]
+        : userTurns >= 1
+        ? ["free_talk_g1"]
+        : [],
+    elapsedTime: Number(rawParsed.elapsedTime || 0),
+    createdAt: rawParsed.createdAt || new Date().toISOString(),
+    evaluation: {
+      overallScore: overall,
+      goalsScore: typeof ev.fluencyScore === "number" ? ev.fluencyScore : overall,
+      grammarScore: typeof ev.grammarScore === "number" ? ev.grammarScore : 90,
+      interactionScore: Math.min(100, Math.max(60, userTurns * 25)),
+      vocabScore: typeof ev.pronunciationScore === "number" ? ev.pronunciationScore : overall,
+      grade:
+        ev.grade === "S" || ev.grade === "A" || ev.grade === "B" || ev.grade === "C"
+          ? ev.grade
+          : meta.grade,
+      label: ev.label || meta.label,
+      color: ev.color || meta.color,
+      xpAward: typeof ev.xpAward === "number" ? ev.xpAward : meta.xpAward,
+    },
   };
 }
 
@@ -157,15 +217,24 @@ export function loadConversationResultSnapshot(
     const raw = sessionId
       ? localStorage.getItem(`${CONV_RESULT_KEY_PREFIX}${sessionId}`)
       : localStorage.getItem(CONV_LAST_RESULT_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (
-      parsed &&
-      typeof parsed.sessionId === "string" &&
-      Array.isArray(parsed.messages) &&
-      parsed.evaluation
-    ) {
-      return parsed as ConversationResultSnapshot;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (
+        parsed &&
+        typeof parsed.sessionId === "string" &&
+        Array.isArray(parsed.messages) &&
+        parsed.evaluation
+      ) {
+        return parsed as ConversationResultSnapshot;
+      }
+    }
+
+    // Legacy fallback: check old /ai/tutor result snapshots seamlessly
+    const legacyRaw = sessionId
+      ? localStorage.getItem(`${LEGACY_TUTOR_RESULT_KEY_PREFIX}${sessionId}`)
+      : localStorage.getItem(LEGACY_TUTOR_LAST_RESULT_KEY);
+    if (legacyRaw) {
+      return legacyTutorSnapshotToConversationSnapshot(JSON.parse(legacyRaw));
     }
   } catch {}
   return null;
@@ -223,6 +292,8 @@ export function sessionRecordToConversationSnapshot(
       goalsScore:
         typeof metrics.goalsScore === "number"
           ? metrics.goalsScore
+          : typeof metrics.fluencyScore === "number"
+          ? metrics.fluencyScore
           : computed.goalsScore,
       grammarScore:
         typeof metrics.grammarScore === "number"
@@ -235,6 +306,8 @@ export function sessionRecordToConversationSnapshot(
       vocabScore:
         typeof metrics.vocabScore === "number"
           ? metrics.vocabScore
+          : typeof metrics.pronunciationScore === "number"
+          ? metrics.pronunciationScore
           : computed.vocabScore,
       grade:
         session?.grade === "S" ||
@@ -256,14 +329,25 @@ export function sessionRecordToConversationSnapshot(
 export function loadLocalConversationResultHistory(): PastSession[] {
   if (typeof window === "undefined") return [];
   const items: PastSession[] = [];
+  const seen = new Set<string>();
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (!key || !key.startsWith(CONV_RESULT_KEY_PREFIX)) continue;
+      if (
+        !key ||
+        (!key.startsWith(CONV_RESULT_KEY_PREFIX) &&
+          !key.startsWith(LEGACY_TUTOR_RESULT_KEY_PREFIX))
+      ) {
+        continue;
+      }
       const raw = localStorage.getItem(key);
       if (!raw) continue;
-      const snap = JSON.parse(raw) as ConversationResultSnapshot;
-      if (snap && typeof snap.sessionId === "string" && Array.isArray(snap.messages)) {
+      const parsed = JSON.parse(raw);
+      const snap = key.startsWith(LEGACY_TUTOR_RESULT_KEY_PREFIX)
+        ? legacyTutorSnapshotToConversationSnapshot(parsed)
+        : (parsed as ConversationResultSnapshot);
+      if (snap && typeof snap.sessionId === "string" && Array.isArray(snap.messages) && !seen.has(snap.sessionId)) {
+        seen.add(snap.sessionId);
         items.push({
           sessionId: snap.sessionId,
           topicId: snap.topicId,
@@ -275,7 +359,13 @@ export function loadLocalConversationResultHistory(): PastSession[] {
           grade: snap.evaluation?.grade ?? "A",
           xpEarned: snap.evaluation?.xpAward ?? 35,
           createdAt: snap.createdAt,
-          ...( { evaluationMetrics: snap.evaluation, completedGoalIds: snap.completedGoalIds, difficulty: snap.difficulty, customTopic: snap.customTopic } as Record<string, unknown> ),
+          ...({
+            evaluationMetrics: snap.evaluation,
+            completedGoalIds: snap.completedGoalIds,
+            difficulty: snap.difficulty,
+            ...(typeof snap.speechSpeed === "number" ? { speechSpeed: snap.speechSpeed } : {}),
+            customTopic: snap.customTopic,
+          } as Record<string, unknown>),
         });
       }
     }
@@ -287,7 +377,7 @@ export function loadLocalConversationResultHistory(): PastSession[] {
 }
 
 /**
- * Fetches AI Conversation history from `/api/ai/sessions?mode=conversation`
+ * Fetches unified AI Conversation + legacy AI Tutor history from `/api/ai/sessions`
  * and merges local snapshot fallbacks when offline/unauthenticated.
  */
 export async function fetchConversationHistorySessions(): Promise<PastSession[]> {
@@ -295,7 +385,7 @@ export async function fetchConversationHistorySessions(): Promise<PastSession[]>
   let remoteItems: PastSession[] = [];
 
   try {
-    const res = await fetch("/api/ai/sessions?mode=conversation");
+    const res = await fetch("/api/ai/sessions?mode=conversation&includeLegacyTutor=true");
     if (res.ok) {
       const data = await res.json();
       if (data.success && Array.isArray(data.sessions)) {

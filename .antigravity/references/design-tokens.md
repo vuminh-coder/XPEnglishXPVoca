@@ -16,7 +16,7 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
    - `animations.css`: `@keyframes` (`shimmer`, `audioBar`, `authBlobMorph`, `fadeIn`, `bounce`, `spin`).
 2. **Tầng 2 — Components (`app/styles/components/`):** `buttons.css`, `inputs.css`, `cards.css`, `badges-avatars.css`, `tabs-tags.css`, `feedback.css`, `rewards.css`.
 3. **Tầng 3 — Layout (`app/styles/layout/`):** `navbar.css`, `sidebar.css`, `right-sidebar.css`, `main-content.css`.
-4. **Tầng 4 — Page Co-location:** CSS riêng theo màn hình (`app/landing.css`, `app/(auth)/auth.css`, `vocabulary.css`, `practice.css`, `community.css`, `review.css`, `ai-chat.css`, `profile.css`, `admin.css`). *(Lưu ý: `dashboard.css` thừa đã được loại bỏ trong đợt Audit `M14`).*
+4. **Tầng 4 — Page Co-location:** CSS riêng theo màn hình (`app/landing.css`, `app/(auth)/auth.css`, `vocabulary.css`, `community.css`, `review.css`, `ai-chat.css`, `profile.css`, `admin.css`). *(Lưu ý: `dashboard.css` thừa đã được loại bỏ trong đợt Audit `M14`, và `practice.css` legacy đã được gỡ bỏ khi chuyển `/study/practice` sang Tailwind focus studio).*
 5. **Tầng 5 — Responsive & Print (`app/styles/responsive.css`):** Media queries `@media (max-width: 1280px)` và `@media print`.
 
 ---
@@ -49,7 +49,7 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 - **`AppTopHeader` (`h-[50px] sm:h-14`):** Đồng bộ chiều cao với Mobile `BottomNav` (`h-[50px]`), `hideThemeAndAvatarOnDesktop = true` tránh lặp User Card với `Sidebar.tsx`; Mobile Sidebar Drawer giữ cố định chiều rộng `min(85vw, 290px)` và ẩn Footer Card (`hidden lg:block`).
 - **Quy Tắc Tối Đa 4 Tab (`<= 4 tabs`):** Toàn bộ các cụm tab trong `shared/components/layout/nav-tabs/` dùng chung `layoutId` chuẩn Spring (`stiffness: 450, damping: 32, mass: 0.8`) + `prefetch={true}`:
   - `StudySuiteNavTabs` (`studySuiteNavActiveTab`): Dictation, Shadowing, Luyện từ vựng, Thi thử đề.
-  - `AiSuiteNavTabs` (`aiSuiteNavActiveTab`): Trung tâm AI, Luyện nói, Hội thoại AI, Ngữ pháp AI.
+  - `AiSuiteNavTabs` (`aiSuiteNavActiveTab`): Trung tâm AI, Hội thoại AI, Ngữ pháp AI.
   - `VocabSuiteNavTabs` (`vocabSuiteNavActiveTab`): Danh sách từ, Sổ từ của tôi, Lịch ôn tập, Video của tôi.
   - `ProgressSuiteNavTabs` (`progressSuiteNavActiveTab`): Lộ trình, Thống kê, Xếp hạng.
   - `ProfileSuiteNavTabs` (`profileSuiteNavActiveTab`): Hồ sơ, Thành tích, Cài đặt.
@@ -60,7 +60,7 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
   - `Từ vựng` / `Sổ từ` / `Luyện đọc`: `text-emerald-500`
   - `Dictation` / `Cài đặt` / `Phòng học`: `text-indigo-500`
   - `Shadowing` / `Bạn bè`: `text-sky-500`
-  - `Luyện nói AI`: `text-purple-500`
+  - `Ngữ pháp AI`: `text-purple-500`
   - `Thi thử đề` / `Đấu trường PvP`: `text-rose-500`
   - `Thống kê` / `Bảng tin`: `text-blue-500`
 

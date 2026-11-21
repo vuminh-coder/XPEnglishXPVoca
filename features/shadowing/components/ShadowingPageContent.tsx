@@ -766,7 +766,7 @@ export function ShadowingPageContent({
       );
     }
     if (shuffleSeedBasic === 0) return safeBasic;
-    const offset = (shuffleSeedBasic * 4) % Math.max(1, safeBasic.length);
+    const offset = (shuffleSeedBasic * 5) % Math.max(1, safeBasic.length);
     return [...safeBasic.slice(offset), ...safeBasic.slice(0, offset)];
   }, [lessonsList, listingSearch, BASIC_LEVELS, shuffleSeedBasic]);
 
@@ -791,18 +791,18 @@ export function ShadowingPageContent({
       );
     }
     if (shuffleSeedAdvanced === 0) return safeAdv;
-    const offset = (shuffleSeedAdvanced * 4) % Math.max(1, safeAdv.length);
+    const offset = (shuffleSeedAdvanced * 5) % Math.max(1, safeAdv.length);
     return [...safeAdv.slice(offset), ...safeAdv.slice(0, offset)];
   }, [lessonsList, listingSearch, ADVANCED_LEVELS, shuffleSeedAdvanced]);
 
   const handleShuffleBasic = useCallback(() => {
     setAudioShuffleBasic((prev) => prev + 1);
-    addToast({ type: "info", title: "Đã đổi 4 bài nói cơ bản mới!" });
+    addToast({ type: "info", title: "Đã đổi 5 bài nói cơ bản mới!" });
   }, [setAudioShuffleBasic, addToast]);
 
   const handleShuffleAdvanced = useCallback(() => {
     setAudioShuffleAdvanced((prev) => prev + 1);
-    addToast({ type: "info", title: "Đã đổi 4 bài nói nâng cao mới!" });
+    addToast({ type: "info", title: "Đã đổi 5 bài nói nâng cao mới!" });
   }, [setAudioShuffleAdvanced, addToast]);
 
   // Computed stats for Micro-Hero Bento Grid

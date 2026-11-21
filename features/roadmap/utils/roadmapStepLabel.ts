@@ -22,7 +22,7 @@ export function getConciseStepLabel(
     case "LISTENING":
       return "Nghe chính tả";
     case "SPEAKING":
-      return "Luyện nói AI";
+      return "Hội thoại AI";
     case "STORY":
       return "Đọc hiểu truyện";
     default: {

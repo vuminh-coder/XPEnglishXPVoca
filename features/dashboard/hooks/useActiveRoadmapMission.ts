@@ -80,13 +80,16 @@ export function useActiveRoadmapMission(
     if (t.includes("nghe") || t.includes("dictation") || t.includes("listening")) {
       return "/study/dictation";
     }
+    if (t.includes("shadowing") || t.includes("nhại âm")) {
+      return "/study/shadowing";
+    }
     if (
+      t.includes("hội thoại") ||
       t.includes("nói") ||
-      t.includes("shadowing") ||
       t.includes("speaking") ||
       t.includes("phát âm")
     ) {
-      return "/study/shadowing";
+      return "/ai/conversation";
     }
     if (
       t.includes("đề") ||

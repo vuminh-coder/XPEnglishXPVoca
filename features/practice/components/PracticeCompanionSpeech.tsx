@@ -5,6 +5,7 @@ import { Volume2, Snail } from "lucide-react";
 import { XP_CHARACTERS } from "@/features/games/data/characterRoster";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
 import { PracticeWord, SubMode } from "../types";
+import { formatPartOfSpeechVi } from "../utils/cleanText";
 
 interface PracticeCompanionSpeechProps {
   currentWord: PracticeWord;
@@ -38,8 +39,12 @@ export function PracticeCompanionSpeech({
     [currentWord.word, onPlayAudio]
   );
 
-  // Keyboard hotkeys: 'A' for normal, 'S' for slow turtle
+  const showAudioControls =
+    subMode !== "flashcard" && !(subMode === "writing" && !isAnswered);
+
+  // Keyboard hotkeys: 'A' for normal, 'S' for slow turtle (suppressed before answering in writing mode to avoid audio spoilers)
   useEffect(() => {
+    if (!showAudioControls) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       if (e.key === "a" || e.key === "A") {
@@ -52,7 +57,9 @@ export function PracticeCompanionSpeech({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [speak]);
+  }, [speak, showAudioControls]);
+
+  const posLabelVi = formatPartOfSpeechVi(currentWord.type);
 
   // Contextual speech text based on mode and answered state
   const speechData = useMemo(() => {
@@ -62,12 +69,14 @@ export function PracticeCompanionSpeech({
           prompt: "Xuất sắc! Bạn đã trả lời hoàn toàn chính xác.",
           targetWord: currentWord.word,
           ipa: currentWord.ipa,
+          posBadge: undefined as string | undefined,
         };
       }
       return {
         prompt: "Chưa đúng rồi! Cùng nghe lại để ghi nhớ nhé.",
         targetWord: currentWord.word,
         ipa: currentWord.ipa,
+        posBadge: undefined as string | undefined,
       };
     }
 
@@ -77,6 +86,7 @@ export function PracticeCompanionSpeech({
           prompt: "Chọn nghĩa đúng:",
           targetWord: currentWord.word,
           ipa: currentWord.ipa,
+          posBadge: undefined as string | undefined,
         };
       case "flashcard":
         return {
@@ -85,37 +95,39 @@ export function PracticeCompanionSpeech({
             : "Hãy thử nhớ nghĩa và phát âm trước khi lật thẻ nhé!",
           targetWord: undefined,
           ipa: undefined,
+          posBadge: undefined as string | undefined,
         };
       case "writing":
         return {
           prompt: "Gõ từ mang nghĩa:",
           targetWord: `"${currentWord.meaning}"`,
           ipa: undefined,
+          posBadge: posLabelVi || undefined,
         };
       case "speaking":
         return {
           prompt: "Phát âm chuẩn từ:",
           targetWord: currentWord.word,
           ipa: currentWord.ipa,
+          posBadge: undefined as string | undefined,
         };
       default:
         return {
           prompt: "Luyện từ vựng:",
           targetWord: currentWord.word,
           ipa: currentWord.ipa,
+          posBadge: undefined as string | undefined,
         };
     }
-  }, [subMode, currentWord, isAnswered, isCorrect, fIsFlipped]);
-
-  const promptWords = useMemo(() => speechData.prompt.split(/\s+/), [speechData.prompt]);
+  }, [subMode, currentWord, isAnswered, isCorrect, fIsFlipped, posLabelVi]);
 
   return (
     <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full select-none">
       {/* 1. 3D Character Avatar (Optimized proportions for all viewports) */}
       <div className="shrink-0 flex items-center justify-center">
-        <div className="relative w-16 h-22 sm:w-20 sm:h-28 lg:w-24 lg:h-32 flex items-end justify-center select-none pointer-events-none">
+        <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
           {/* Soft floor shadow */}
-          <div className="absolute bottom-0 w-12 sm:w-16 lg:w-18 h-2 sm:h-2.5 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
+          <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
           <img
             src={activeCharacter.avatarUrl}
             alt={activeCharacter.name}
@@ -130,8 +142,8 @@ export function PracticeCompanionSpeech({
         {/* Triangular tail pointing left to avatar */}
         <div className="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-slate-900 border-l-2 border-b-2 border-slate-200 dark:border-slate-700" />
 
-        {/* Direct Audio Controls: Normal Loa (phím A) & Slow Rùa (phím S) - Hide in flashcard mode to avoid duplicate controls with the card */}
-        {subMode !== "flashcard" && (
+        {/* Direct Audio Controls: Hidden in flashcard and in writing before answer to prevent spoilers */}
+        {showAudioControls && (
           <>
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
@@ -161,15 +173,22 @@ export function PracticeCompanionSpeech({
 
         {/* Speech text & target word */}
         <div className="min-w-0 flex-1">
-          <p
-            className={`font-semibold text-slate-700 dark:text-slate-200 leading-snug ${
-              speechData.targetWord
-                ? "text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate"
-                : "text-sm sm:text-base md:text-lg"
-            }`}
-          >
-            {speechData.prompt}
-          </p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <p
+              className={`font-semibold text-slate-700 dark:text-slate-200 leading-snug ${
+                speechData.targetWord
+                  ? "text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate"
+                  : "text-sm sm:text-base md:text-lg"
+              }`}
+            >
+              {speechData.prompt}
+            </p>
+            {speechData.posBadge && (
+              <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-300 text-[11px] font-bold shrink-0">
+                {speechData.posBadge}
+              </span>
+            )}
+          </div>
           {speechData.targetWord && (
             <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap pt-0.5">
               <span className="text-2xl sm:text-3xl lg:text-[32px] font-black font-display text-slate-900 dark:text-white tracking-tight leading-none">

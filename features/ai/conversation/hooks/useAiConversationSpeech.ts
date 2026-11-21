@@ -7,11 +7,17 @@ import { speakLessonText } from "@/shared/utils/ttsEngine";
 interface UseAiConversationSpeechProps {
   soundEnabled: boolean;
   selectedTopicId: string;
+  speechSpeed?: number;
+  personaAccent?: "en-US" | "en-GB" | "en-AU";
+  speakerIndex?: number;
 }
 
 export function useAiConversationSpeech({
   soundEnabled,
   selectedTopicId,
+  speechSpeed = 1.0,
+  personaAccent = "en-US",
+  speakerIndex = 1,
 }: UseAiConversationSpeechProps) {
   const { addToast } = useNotificationStore();
 
@@ -35,7 +41,7 @@ export function useAiConversationSpeech({
     if (speechRecognitionRef.current) {
       try {
         speechRecognitionRef.current.stop();
-      } catch (e) {}
+      } catch {}
       speechRecognitionRef.current = null;
     }
   }, []);
@@ -56,11 +62,11 @@ export function useAiConversationSpeech({
       if (speechRecognitionRef.current) {
         try {
           speechRecognitionRef.current.stop();
-        } catch (e) {}
+        } catch {}
       }
 
       const recognition = new SpeechRecognition();
-      recognition.lang = "en-US";
+      recognition.lang = personaAccent;
       recognition.continuous = true;
       recognition.interimResults = true;
 
@@ -104,7 +110,7 @@ export function useAiConversationSpeech({
         if (isRecordingRef.current) {
           try {
             recognition.start();
-          } catch (e) {
+          } catch {
             stopRecordingOnly();
           }
         } else {
@@ -122,7 +128,7 @@ export function useAiConversationSpeech({
         message: "Hãy cấp quyền Micro trong trình duyệt để nói trực tiếp.",
       });
     }
-  }, [addToast, spokenText, stopRecordingOnly]);
+  }, [addToast, spokenText, stopRecordingOnly, personaAccent]);
 
   const handleResetSpeech = useCallback(() => {
     accumulatedTextRef.current = "";
@@ -135,13 +141,14 @@ export function useAiConversationSpeech({
       setIsSpeaking(true);
       speakLessonText(text, {
         lessonId: `ai_chat_${selectedTopicId}`,
-        speakerIndex: 1,
-        accent: "en-US",
+        speakerIndex,
+        accent: personaAccent,
+        rate: speechSpeed,
         onEnd: () => setIsSpeaking(false),
         onError: () => setIsSpeaking(false),
       });
     },
-    [soundEnabled, selectedTopicId]
+    [soundEnabled, selectedTopicId, speakerIndex, personaAccent, speechSpeed]
   );
 
   // Cleanup on unmount

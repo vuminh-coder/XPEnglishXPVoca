@@ -856,7 +856,7 @@ export function DictationPageContent({
       );
     }
     if (shuffleSeedBasic === 0) return safeBasic;
-    const offset = (shuffleSeedBasic * 4) % Math.max(1, safeBasic.length);
+    const offset = (shuffleSeedBasic * 5) % Math.max(1, safeBasic.length);
     return [...safeBasic.slice(offset), ...safeBasic.slice(0, offset)];
   }, [lessonsList, listingSearch, shuffleSeedBasic]);
 
@@ -880,7 +880,7 @@ export function DictationPageContent({
       );
     }
     if (shuffleSeedAdvanced === 0) return safeAdv;
-    const offset = (shuffleSeedAdvanced * 4) % Math.max(1, safeAdv.length);
+    const offset = (shuffleSeedAdvanced * 5) % Math.max(1, safeAdv.length);
     return [...safeAdv.slice(offset), ...safeAdv.slice(0, offset)];
   }, [lessonsList, listingSearch, shuffleSeedAdvanced]);
 
@@ -889,7 +889,7 @@ export function DictationPageContent({
     setTimeout(() => {
       setShuffleSeedBasic((prev) => prev + 1);
       setIsShufflingBasic(false);
-      addToast({ type: "info", title: "Đã đổi 8 bài cơ bản ngẫu nhiên mới!" });
+      addToast({ type: "info", title: "Đã đổi 5 bài cơ bản ngẫu nhiên mới!" });
     }, 180);
   }, [addToast]);
 
@@ -898,7 +898,7 @@ export function DictationPageContent({
     setTimeout(() => {
       setShuffleSeedAdvanced((prev) => prev + 1);
       setIsShufflingAdvanced(false);
-      addToast({ type: "info", title: "Đã đổi 8 bài nâng cao ngẫu nhiên mới!" });
+      addToast({ type: "info", title: "Đã đổi 5 bài nâng cao ngẫu nhiên mới!" });
     }, 180);
   }, [addToast]);
 
