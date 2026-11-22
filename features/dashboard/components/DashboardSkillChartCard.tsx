@@ -8,6 +8,7 @@ import {
   Mic,
   BookOpen,
   Wand2,
+  Puzzle,
   TrendingUp,
   ArrowRight,
 } from "lucide-react";
@@ -27,29 +28,12 @@ const SKILL_DARK_COLORS: Record<SkillType, string> = {
   writing: "#fbbf24",
 };
 
-const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M14 15a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v2" />
-    <circle cx="9" cy="7" r="3" />
-    <path d="M17 9a3 3 0 0 1 0 6" />
-    <path d="M20 7a6 6 0 0 1 0 10" />
-  </svg>
-);
-
 const SKILL_TAB_CONFIGS = [
   { id: "dictation", label: "Dictation", shortLabel: "Dictation", Icon: Headphones },
   { id: "shadowing", label: "Shadowing", shortLabel: "Shadowing", Icon: Mic },
-  { id: "speaking", label: "Hội thoại AI", shortLabel: "Hội thoại", Icon: SpeakingIcon },
-  { id: "vocab", label: "Từ vựng", shortLabel: "Từ vựng", Icon: BookOpen },
-  { id: "writing", label: "Viết (AI)", shortLabel: "Viết AI", Icon: Wand2 },
+  { id: "speaking", label: "Hội thoại AI", shortLabel: "Hội thoại", Icon: Wand2, isAiSplit: true },
+  { id: "vocab", label: "Luyện từ vựng", shortLabel: "Từ vựng", Icon: BookOpen },
+  { id: "writing", label: "Ghép câu", shortLabel: "Ghép câu", Icon: Puzzle },
 ] as const;
 
 export type SkillTabId = (typeof SKILL_TAB_CONFIGS)[number]["id"];
@@ -77,11 +61,10 @@ const SKILL_SUB_ACTIONS: Record<
     ctaLabel: "Nghe ngay",
     href: "/study/dictation",
     Icon: Headphones,
-    containerClass:
-      "bg-blue-50/75 dark:bg-blue-950/35",
-    iconBoxClass: "bg-[#0059bb] text-white",
+    containerClass: "",
+    iconBoxClass: "bg-[#0059bb]/12 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-400",
     buttonClass:
-      "bg-blue-100/90 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 border border-blue-200/90 dark:border-blue-800/80 hover:bg-[#0059bb] hover:text-white dark:hover:bg-[#0059bb] dark:hover:text-white",
+      "bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/70 hover:bg-[#0059bb] hover:text-white",
   },
   shadowing: {
     title: "Chuẩn hóa ngữ điệu bản xứ cùng Shadowing!",
@@ -91,11 +74,10 @@ const SKILL_SUB_ACTIONS: Record<
     ctaLabel: "Tập nói ngay",
     href: "/study/shadowing",
     Icon: Mic,
-    containerClass:
-      "bg-cyan-50/75 dark:bg-cyan-950/35",
-    iconBoxClass: "bg-cyan-600 text-white",
+    containerClass: "",
+    iconBoxClass: "bg-cyan-500/12 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
     buttonClass:
-      "bg-cyan-100/90 dark:bg-cyan-950/70 text-cyan-800 dark:text-cyan-300 border border-cyan-200/90 dark:border-cyan-800/80 hover:bg-cyan-600 hover:text-white",
+      "bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-800/70 hover:bg-cyan-600 hover:text-white",
   },
   speaking: {
     title: "Luyện Phản Xạ Nói & Hội Thoại Cùng AI!",
@@ -104,40 +86,37 @@ const SKILL_SUB_ACTIONS: Record<
     mobileSubtitle: "Trò chuyện tự do & nhập vai",
     ctaLabel: "Vào Hội thoại AI",
     href: "/ai/conversation",
-    Icon: SpeakingIcon,
-    containerClass:
-      "bg-purple-50/75 dark:bg-purple-950/35",
-    iconBoxClass: "bg-purple-600 text-white",
+    Icon: Wand2,
+    containerClass: "",
+    iconBoxClass: "bg-purple-500/12 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400",
     buttonClass:
-      "bg-purple-100/90 dark:bg-purple-950/70 text-purple-800 dark:text-purple-300 border border-purple-200/90 dark:border-purple-800/80 hover:bg-purple-600 hover:text-white",
+      "bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/70 hover:bg-purple-600 hover:text-white",
   },
   vocab: {
-    title: "Mở rộng vốn từ vựng học thuật!",
-    mobileTitle: "Học Từ Cốt Lõi",
-    subtitle: "Học 10 từ mới mỗi ngày để hoàn thành mục tiêu 3,000 từ cốt lõi.",
-    mobileSubtitle: "10 từ mỗi ngày",
-    ctaLabel: "Học ngay",
-    href: "/vocabulary",
+    title: "Luyện từ vựng phản xạ đa chế độ!",
+    mobileTitle: "Luyện Từ Vựng",
+    subtitle: "Ghi nhớ từ cốt lõi với Quiz, Flashcard 3D, Luyện viết & Phát âm.",
+    mobileSubtitle: "Quiz, Flashcard & Phản xạ",
+    ctaLabel: "Luyện ngay",
+    href: "/study/practice",
     Icon: BookOpen,
-    containerClass:
-      "bg-emerald-50/75 dark:bg-emerald-950/35",
-    iconBoxClass: "bg-emerald-600 text-white",
+    containerClass: "",
+    iconBoxClass: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     buttonClass:
-      "bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600/90 dark:hover:bg-emerald-600 border-b-[3px] border-emerald-800 active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold",
+      "bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-600 hover:text-white",
   },
   writing: {
-    title: "Luyện Viết & Ghép Câu Chuẩn Ngữ Pháp!",
-    mobileTitle: "Viết & Ghép Câu",
-    subtitle: "Thực hành sắp xếp cấu trúc câu theo chủ đề từ vựng thực chiến.",
-    mobileSubtitle: "Ghép câu theo chủ đề",
+    title: "Luyện Ghép Câu Chuẩn Cấu Trúc Ngữ Pháp!",
+    mobileTitle: "Ghép Câu",
+    subtitle: "Thực hành sắp xếp trật tự từ thành câu hoàn chỉnh theo chủ đề thực chiến.",
+    mobileSubtitle: "Sắp xếp câu theo chủ đề",
     ctaLabel: "Ghép câu ngay",
     href: "/study/sentence-builder",
-    Icon: Wand2,
-    containerClass:
-      "bg-amber-50/75 dark:bg-amber-950/35",
-    iconBoxClass: "bg-amber-500 text-white",
+    Icon: Puzzle,
+    containerClass: "",
+    iconBoxClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
     buttonClass:
-      "bg-amber-100/90 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200/90 dark:border-amber-800/80 hover:bg-amber-500 hover:text-white",
+      "bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 hover:bg-amber-500 hover:text-white",
   },
 };
 
@@ -228,14 +207,15 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
   const maxSkillMinutes =
     propMaxMinutes ?? Math.max(60, Math.ceil(rawMax / 15) * 15);
   const bestDayMinutes = propBestDay ?? rawMax;
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
-  // Compute raw target Y coordinates with stable reference
+  // Compute raw target Y coordinates with stable reference (yTop=40, yBaseline=204)
   const targetYPoints = useMemo(
     () =>
       propTargetYPoints ||
       skillWeeklyChartData.map((d) => {
         const ratio = Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes);
-        return 200 - ratio * 176;
+        return 204 - ratio * 164;
       }),
     [propTargetYPoints, skillWeeklyChartData, maxSkillMinutes]
   );
@@ -247,6 +227,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
     (d: any) => d.isoDate === todayIso
   );
   const todayIdx = detectedTodayIdx >= 0 ? detectedTodayIdx : 4;
+  const activeTabMeta = SKILL_TAB_CONFIGS.find((t) => t.id === activeSkillTab);
   const subAction = SKILL_SUB_ACTIONS[activeSkillTab] || SKILL_SUB_ACTIONS.vocab;
   const SubActionIcon = subAction.Icon;
   const darkSkillColor =
@@ -261,12 +242,12 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           "--skill-accent-dark": darkSkillColor,
         } as React.CSSProperties
       }
-      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-4"
+      className="space-y-3.5"
     >
       {/* Upper Header: Title & Borderless Inline Stats */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-400 border border-blue-200/60 dark:border-blue-800/40 flex items-center justify-center shadow-2xs shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
             <TrendingUp className="w-4 h-4 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
@@ -300,7 +281,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
               className="hidden sm:inline-flex items-center gap-1.5 font-bold text-[var(--skill-accent)] dark:text-[var(--skill-accent-dark)]"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-current" />
-              {currentSkillConfig.label}: {totalSkillMinutes}m
+              {activeTabMeta?.label || currentSkillConfig.label}: {totalSkillMinutes}m
             </span>
             <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
             <span
@@ -316,11 +297,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         </AnimatePresence>
       </div>
 
-      {/* 5-Skill Segmented Tab Switcher — 5-Column Grid so all 5 tabs fit 100% on both Mobile and Desktop */}
+      {/* 5-Skill Sidebar-Synced Underline Tabs (Evenly Distributed on Desktop, Scrollable on Mobile) */}
       <div
         role="tablist"
         aria-label="Chọn kỹ năng luyện tập"
-        className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 grid grid-cols-5 gap-0.5 sm:gap-1 select-none"
+        className="flex items-center justify-between gap-4 sm:gap-2 border-b border-slate-200/70 dark:border-slate-800 overflow-x-auto no-scrollbar select-none"
       >
         {SKILL_TAB_CONFIGS.map((tab, tabIdx) => {
           const isActive = activeSkillTab === tab.id;
@@ -348,45 +329,48 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   nextBtn?.focus();
                 }
               }}
-              className={`relative py-1.5 px-0.5 sm:px-2.5 rounded-lg text-[10px] sm:text-xs tracking-tighter sm:tracking-normal font-bold transition-all duration-200 cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 z-10 select-none leading-tight min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              className={`relative pb-2.5 pt-1 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                 isActive
-                  ? "text-[#0059bb] dark:text-white shadow-2xs font-extrabold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
               }`}
             >
-              {isActive && (
-                <motion.div
-                  layoutId="activeSkillTabIndicator"
-                  transition={{
-                    type: "spring",
-                    stiffness: 500,
-                    damping: 35,
-                  }}
-                  className="absolute inset-0 bg-white dark:bg-slate-900 rounded-lg -z-10 shadow-xs border border-slate-200/60 dark:border-slate-700/60"
-                />
-              )}
               <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="sm:hidden whitespace-nowrap">{tab.shortLabel}</span>
-              <span className="hidden sm:inline whitespace-nowrap">{tab.label}</span>
+              {"isAiSplit" in tab && tab.isAiSplit ? (
+                <>
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden sm:inline">
+                    Hội thoại{" "}
+                    <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-black">
+                      AI
+                    </span>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </>
+              )}
             </button>
           );
         })}
       </div>
 
-      {/* Interactive SVG Chart Waveform Canvas / 1:1 Shimmer Skeleton */}
+      {/* Unboxed Interactive SVG Chart Waveform Canvas */}
       {isLoadingChart ? (
         <div
           id="skill-chart-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none"
+          className="relative pt-2 pb-0.5 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none"
         >
           <div className="w-full relative">
             <svg
-              viewBox="0 0 700 210"
+              viewBox="0 0 700 220"
               className="w-full h-auto overflow-visible select-none"
             >
-              {[24, 68, 112, 156, 200].map((y, sIdx) => {
+              {[40, 81, 122, 163, 204].map((y, sIdx) => {
                 const isBaseline = sIdx === 4;
                 const yLabels = ["60m", "45m", "30m", "15m", "0m"];
                 return (
@@ -397,19 +381,20 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                       x2="684"
                       y2={y}
                       stroke="currentColor"
+                      strokeOpacity={isBaseline ? 0.9 : 0.6}
                       className={
                         isBaseline
-                          ? "text-slate-200/90 dark:text-slate-800"
-                          : "text-slate-200/60 dark:text-slate-800"
+                          ? "text-slate-300/90 dark:text-slate-700"
+                          : "text-slate-200 dark:text-slate-800"
                       }
-                      strokeDasharray={isBaseline ? undefined : "3 3"}
+                      strokeDasharray={isBaseline ? undefined : "2 4"}
                     />
                     <text
                       x="52"
                       y={y}
                       textAnchor="end"
                       dominantBaseline="central"
-                      className="fill-slate-400/70 dark:fill-slate-500/70 font-mono text-[22px] sm:text-[17px] font-extrabold"
+                      className="fill-slate-400/70 dark:fill-slate-500/70 font-mono text-[22px] sm:text-[17px] font-bold tabular-nums"
                     >
                       {yLabels[sIdx]}
                     </text>
@@ -436,11 +421,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           id="skill-chart-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden"
+          className="relative pt-2 pb-0.5 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15 overflow-hidden"
         >
           <div className="w-full relative">
             <svg
-              viewBox="0 0 700 210"
+              viewBox="0 0 700 220"
               className="w-full h-auto overflow-visible select-none"
             >
               <defs>
@@ -454,11 +439,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   <stop
                     offset="0%"
                     stopColor={currentSkillConfig.color}
-                    stopOpacity="0.25"
+                    stopOpacity="0.28"
                     className="dark:[stop-color:var(--skill-accent-dark)]"
                   />
                   <stop
-                    offset="60%"
+                    offset="65%"
                     stopColor={currentSkillConfig.color}
                     stopOpacity="0.08"
                     className="dark:[stop-color:var(--skill-accent-dark)]"
@@ -472,13 +457,13 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                 </linearGradient>
               </defs>
 
-              {/* Grid Lines (5 Steps) */}
+              {/* Grid Lines (5 Steps, delicate dotted grid & solid baseline) */}
               {[
-                { y: 24, label: `${maxSkillMinutes}m` },
-                { y: 68, label: `${Math.round(maxSkillMinutes * 0.75)}m` },
-                { y: 112, label: `${Math.round(maxSkillMinutes * 0.5)}m` },
-                { y: 156, label: `${Math.round(maxSkillMinutes * 0.25)}m` },
-                { y: 200, label: "0m", isBaseline: true },
+                { y: 40, label: `${maxSkillMinutes}m` },
+                { y: 81, label: `${Math.round(maxSkillMinutes * 0.75)}m` },
+                { y: 122, label: `${Math.round(maxSkillMinutes * 0.5)}m` },
+                { y: 163, label: `${Math.round(maxSkillMinutes * 0.25)}m` },
+                { y: 204, label: "0m", isBaseline: true },
               ].map((step, sIdx) => (
                 <g key={sIdx}>
                   <line
@@ -487,19 +472,20 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                     x2="684"
                     y2={step.y}
                     stroke="currentColor"
+                    strokeOpacity={step.isBaseline ? 0.9 : 0.6}
                     className={
                       step.isBaseline
-                        ? "text-slate-200/90 dark:text-slate-800"
-                        : "text-slate-200/60 dark:text-slate-800"
+                        ? "text-slate-300/90 dark:text-slate-700"
+                        : "text-slate-200 dark:text-slate-800"
                     }
-                    strokeDasharray={step.isBaseline ? undefined : "3 3"}
+                    strokeDasharray={step.isBaseline ? undefined : "2 4"}
                   />
                   <text
                     x="52"
                     y={step.y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    className="fill-slate-500 dark:fill-slate-400 font-mono text-[22px] sm:text-[17px] font-extrabold"
+                    className="fill-slate-400 dark:fill-slate-500 font-mono text-[22px] sm:text-[17px] font-bold tabular-nums"
                   >
                     {step.label}
                   </text>
@@ -515,7 +501,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   const x = padLeft + (i + 0.5) * colWidth;
                   const y =
                     animatedYPoints[i] ??
-                    200 - (Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes) * 176);
+                    204 - (Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes) * 164);
                   return { x, y, day: d.day, minutes: d.minutes };
                 });
 
@@ -536,7 +522,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   pathD += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p1.x},${p1.y}`;
                 }
 
-                const areaD = `${pathD} L ${chartEndX},200 L ${padLeft},200 Z`;
+                const areaD = `${pathD} L ${chartEndX},204 L ${padLeft},204 Z`;
                 const activeIndex =
                   selectedDayIndex !== null ? selectedDayIndex : todayIdx;
                 const selPoint = animatedPoints[activeIndex];
@@ -548,9 +534,8 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                       padLeft,
                       padRight,
                       svgW: 700,
-                      padTop: 24,
                       charWidth: 9.6,
-                      badgeHeight: 26,
+                      badgeHeight: 24,
                       gap: 12,
                     })
                   : null;
@@ -564,65 +549,70 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                       className="transition-colors duration-300"
                     />
 
-                    {/* Smooth Bezier Line (1.8px) */}
+                    {/* Smooth 2.5px Bezier Spline */}
                     <path
                       d={pathD}
                       fill="none"
                       stroke={currentSkillConfig.color}
-                      strokeWidth="1.8"
+                      strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       className="stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)] transition-colors duration-300"
                     />
 
-                    {/* Active Vertical Guide Line & Floating Value Label */}
+                    {/* Subtle Solid Hover Node (Zero white dots) */}
+                    {hoveredIdx !== null && hoveredIdx !== activeIndex && animatedPoints[hoveredIdx] && (
+                      <circle
+                        cx={animatedPoints[hoveredIdx].x}
+                        cy={animatedPoints[hoveredIdx].y}
+                        r="4.2"
+                        className="pointer-events-none fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] opacity-75"
+                      />
+                    )}
+
+                    {/* Active Vertical Guide Line & Solid Halo Marker + Open Value Above Peak */}
                     {selPoint && tooltipLayout && (
                       <g className="pointer-events-none">
-                        <line
-                          x1={selPoint.x}
-                          y1={selPoint.y}
-                          x2={selPoint.x}
-                          y2={200}
-                          stroke={currentSkillConfig.color}
-                          strokeWidth="1.2"
-                          strokeDasharray="3 3"
-                          strokeOpacity="0.45"
-                          className="stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)]"
+                        {selPoint.y < 196 && (
+                          <line
+                            x1={selPoint.x}
+                            y1={selPoint.y + 6}
+                            x2={selPoint.x}
+                            y2={204}
+                            stroke={currentSkillConfig.color}
+                            strokeWidth="1.4"
+                            strokeDasharray="2 3"
+                            strokeOpacity="0.45"
+                            className="stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)]"
+                          />
+                        )}
+                        <circle
+                          cx={selPoint.x}
+                          cy={selPoint.y}
+                          r="10.5"
+                          fillOpacity="0.14"
+                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)]"
                         />
                         <circle
                           cx={selPoint.x}
                           cy={selPoint.y}
-                          r="4.5"
-                          strokeWidth="2.5"
-                          className="fill-white dark:fill-slate-900 stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)]"
+                          r="5"
+                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)]"
                         />
-                        <text
-                          aria-hidden="true"
-                          x={tooltipLayout.centerX}
-                          y={tooltipLayout.textY}
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          strokeWidth="6.5"
-                          strokeLinejoin="round"
-                          strokeLinecap="round"
-                          className="font-mono text-[17px] sm:text-[16px] font-black tracking-tight select-none fill-none stroke-[#fafbfd] dark:stroke-[#060b1d]"
-                        >
-                          {selPoint.minutes} phút
-                        </text>
                         <text
                           suppressHydrationWarning
                           x={tooltipLayout.centerX}
                           y={tooltipLayout.textY}
                           textAnchor="middle"
                           dominantBaseline="central"
-                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] font-mono text-[17px] sm:text-[16px] font-black tracking-tight select-none drop-shadow-[0_2px_4px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] font-mono text-[17px] sm:text-[16px] font-black tracking-tight select-none"
                         >
                           {selPoint.minutes} phút
                         </text>
                       </g>
                     )}
 
-                    {/* Column Hitboxes for touch / click / keyboard */}
+                    {/* Column Hitboxes for touch / click / hover / keyboard */}
                     {animatedPoints.map((p, idx) => (
                       <rect
                         key={`col-hitbox-${idx}`}
@@ -632,9 +622,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                         x={padLeft + idx * colWidth}
                         y="0"
                         width={colWidth}
-                        height="210"
+                        height="220"
                         fill="transparent"
                         className="cursor-pointer focus:outline-none focus-visible:fill-blue-500/15"
+                        onMouseEnter={() => setHoveredIdx(idx)}
+                        onMouseLeave={() => setHoveredIdx(null)}
                         onClick={() =>
                           setSelectedDayIndex(selectedDayIndex === idx ? null : idx)
                         }
@@ -667,6 +659,8 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   key={i}
                   type="button"
                   aria-pressed={isSelected}
+                  onMouseEnter={() => setHoveredIdx(i)}
+                  onMouseLeave={() => setHoveredIdx(null)}
                   onClick={() =>
                     setSelectedDayIndex(selectedDayIndex === i ? null : i)
                   }
@@ -688,13 +682,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         </div>
       )}
 
-      {/* Context-Aware Sub-Action Card Embedded (Rule 18 Secondary/Tonal CTA) */}
-      <div
-        className={`p-2.5 sm:p-3 rounded-xl flex items-center justify-between gap-2 sm:gap-3 transition-colors duration-200 ${subAction.containerClass}`}
-      >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+      {/* Context-Aware Recommendation Inline Strip (Unboxed — zero inner box card) */}
+      <div className="pt-2 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div
-            className={`w-8 h-8 rounded-lg flex items-center justify-center shadow-2xs shrink-0 transition-colors ${subAction.iconBoxClass}`}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${subAction.iconBoxClass}`}
           >
             <SubActionIcon className="w-4 h-4 stroke-[2]" />
           </div>
@@ -703,7 +695,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
               <span className="sm:hidden">{subAction.mobileTitle}</span>
               <span className="hidden sm:inline">{subAction.title}</span>
             </h4>
-            <p className="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 leading-tight truncate mt-0.5">
+            <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
               <span className="sm:hidden">{subAction.mobileSubtitle}</span>
               <span className="hidden sm:inline">{subAction.subtitle}</span>
             </p>
@@ -712,7 +704,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
         <Link
           href={subAction.href}
-          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-all shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${subAction.buttonClass}`}
+          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${subAction.buttonClass}`}
         >
           <span>{subAction.ctaLabel}</span>
           <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />

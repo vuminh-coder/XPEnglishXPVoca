@@ -171,11 +171,16 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
             {isVideoLesson && currentLesson?.id && (
               <Link
                 href={`/study/dictation/video/comprehension/${currentLesson.id}`}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/60 hover:bg-violet-100 dark:hover:bg-violet-900/60 border border-violet-200/90 dark:border-violet-800/60 shadow-2xs transition-all active:scale-95"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-700 dark:text-slate-200 hover:bg-purple-500/10 dark:hover:bg-purple-500/15 transition-colors active:scale-95 whitespace-nowrap"
                 title="Làm bài trắc nghiệm đọc hiểu AI • +40 XP"
               >
-                <Sparkles className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
-                <span>Đọc hiểu AI</span>
+                <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                <span>
+                  Đọc hiểu{" "}
+                  <span className="bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent font-black">
+                    AI
+                  </span>
+                </span>
               </Link>
             )}
             <StudioTimerBadge
@@ -199,12 +204,12 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
         totalSentencesCount={totalSentencesCount}
       />
 
-      {/* 2-Column Centered Responsive Workspace: Left Main Dictation & Right Transcript Card */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 py-2.5 lg:py-3 flex flex-col lg:flex-row items-stretch gap-4 lg:gap-5 min-h-0 overflow-hidden">
-        {/* CỘT TRÁI: SINGLE-SENTENCE FOCUS WORKSPACE */}
+      {/* 2-Column Editorial Studio Split matching /dashboard: Flush Hairline Grid (Left Warm Paper + Right Tinted Transcript Column) */}
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 items-stretch min-h-0 overflow-hidden">
+        {/* CỘT TRÁI (8/12): SINGLE-SENTENCE FOCUS WORKSPACE */}
         <div
           ref={leftColRef}
-          className={`flex-1 min-w-0 space-y-2 overflow-y-auto overscroll-contain pb-28 lg:pb-1 hide-scrollbar ${
+          className={`lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto overscroll-contain pb-28 lg:pb-5 hide-scrollbar bg-[#fffefb] dark:bg-slate-950/75 ${
             mobileStudioTab === "dictation" ? "block" : "hidden lg:block"
           }`}
         >
@@ -297,9 +302,9 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
           )}
         </div>
 
-        {/* CỘT PHẢI: INTERACTIVE TRANSCRIPT & PROGRESS CARD */}
+        {/* CỘT PHẢI (4/12): HAIRLINE-DIVIDED TRANSCRIPT & PROGRESS COLUMN */}
         <div
-          className={`w-full lg:w-[370px] xl:w-[390px] shrink-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs flex flex-col min-h-0 overflow-hidden mb-24 lg:mb-0 ${
+          className={`lg:col-span-4 shrink-0 lg:border-l border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f7f9fd]/70 to-[#f1f5fb]/85 dark:from-slate-900/75 dark:via-slate-900/55 dark:to-slate-950/80 flex flex-col min-h-0 overflow-hidden mb-24 lg:mb-0 ${
             mobileStudioTab === "transcript" ? "flex flex-1" : "hidden lg:flex"
           }`}
         >

@@ -127,14 +127,21 @@ import { ListeningListingView } from "@/features/listening/components/ListeningL
 import { VideoCatalogBrowseView } from "@/features/listening/components/VideoCatalogBrowseView";
 import { ShadowingListingView } from "@/features/shadowing/components/ShadowingListingView";
 import PracticePage from "@/app/(dashboard)/study/practice/page";
+import ExamPrepPage from "@/app/(dashboard)/study/exam-prep/page";
+import MyVideoPage from "@/app/(dashboard)/myvideo/page";
+import WordLinkClient from "@/app/(dashboard)/study/word-link/WordLinkClient";
+import SentenceBuilderClient from "@/app/(dashboard)/study/sentence-builder/SentenceBuilderClient";
 import {
   PracticeBottomBar,
   PracticeCompanionSpeech,
+  PracticeQuizArena,
   PracticeSpeakingArena,
   PracticeWritingArena,
 } from "@/features/practice";
 import { useReadingCatalogStore } from "@/stores/readingCatalogStore";
 import { useAudioCatalogStore } from "@/stores/audioCatalogStore";
+import { useExamCatalogStore } from "@/stores/examCatalogStore";
+import { useVideoStore } from "@/stores/videoStore";
 import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
 
@@ -266,6 +273,10 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(convLink.querySelector(".rounded-full")).toBeNull();
     expect(screen.queryByText("Luyện nói")).not.toBeInTheDocument();
     expect(screen.queryByText("Luyện viết")).not.toBeInTheDocument();
+    const brandContainer = screen.getAllByText(/XP Voca/i)[0].closest("div");
+    expect(brandContainer?.className).toContain("leading-snug");
+    expect(brandContainer?.className).not.toContain("truncate");
+    expect(brandContainer?.className).not.toContain("leading-none");
 
     const collapseBtn = screen.getByRole("button", { name: /Thu gọn thanh bên/i });
     expect(collapseBtn.className).toContain("bg-transparent");
@@ -720,15 +731,37 @@ describe("Core UI Components & Navigation (DOM)", () => {
       exampleVi: "Xin chào, rất vui được gặp bạn.",
     };
 
-    // Writing prompt suppresses audio before answering + shows POS hint, reveals audio once answered
-    const { rerender: rerenderSpeech, unmount: unmountSpeech } = render(
+    // Writing prompt suppresses audio before answering + shows POS hint, reveals audio once answered, and renders unboxed prompt without speech bubble border
+    const { container: speechContainer, rerender: rerenderSpeech, unmount: unmountSpeech } = render(
       <PracticeCompanionSpeech currentWord={sampleWord} subMode="writing" isAnswered={false} />
     );
     expect(screen.queryByLabelText("Nghe phát âm chuẩn")).not.toBeInTheDocument();
     expect(screen.getByText("Thán từ")).toBeInTheDocument();
+    expect(speechContainer.innerHTML).not.toContain("border-2");
     rerenderSpeech(<PracticeCompanionSpeech currentWord={sampleWord} subMode="writing" isAnswered={true} isCorrect={true} />);
     expect(screen.getByLabelText("Nghe phát âm chuẩn")).toBeInTheDocument();
     unmountSpeech();
+
+    // Quiz options and timer render flat & unboxed (zero 3D border-b-[5px] bricks or pill borders)
+    const { unmount: unmountQuiz } = render(
+      <PracticeQuizArena
+        currentWord={sampleWord}
+        quizOptions={[
+          { id: "o1", text: "buổi tối", isCorrect: false },
+          { id: "o2", text: "xin chào", isCorrect: true },
+        ]}
+        qSelectedOpt={null}
+        qIsAnswered={false}
+        questionTimeLeft={28}
+        onSelectOption={vi.fn()}
+      />
+    );
+    const quizOptionBtn = screen.getByRole("button", { name: /A\.\s*buổi tối/i });
+    expect(quizOptionBtn.className).toContain("border-slate-200");
+    expect(quizOptionBtn.className).not.toContain("border-b-[5px]");
+    expect(quizOptionBtn.className).not.toContain("border-2");
+    expect(screen.getByRole("timer").className).not.toContain("rounded-full");
+    unmountQuiz();
 
     // Writing input uses complete box border (Rule 15), not dashed underline
     const inputRef = { current: null };
@@ -801,7 +834,206 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(screen.getByRole("button", { name: /1\. Cần ôn lại/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /2\. Đã nhớ/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /3\. Thuộc lòng/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /1\. Cần ôn lại/i }).className).not.toContain("border-b-[4px]");
 
+    fetchSpy.mockRestore();
+  });
+
+  it("Word Link Studio auto-collapses sidebar, removes boxed speech & 3D ledges, applies flat 1px borders, and updates paired progress", () => {
+    useUiStore.setState({ sidebarCollapsed: false, hideBottomNav: false });
+    const { container, unmount } = render(<WordLinkClient />);
+
+    expect(useUiStore.getState().sidebarCollapsed).toBe(true);
+    expect(useUiStore.getState().hideBottomNav).toBe(true);
+    expect(screen.getByTestId("wordlink-topic-badge")).toBeInTheDocument();
+
+    const bottomBar = screen.getByTestId("wordlink-bottom-bar");
+    expect(bottomBar.className).toContain("w-full");
+
+    // Companion strip must not use speech-bubble borders or dashed word underlines
+    expect(container.innerHTML).not.toContain("border-dashed");
+    expect(container.innerHTML).not.toContain("border-b-4");
+    expect(container.innerHTML).not.toContain("border-2");
+
+    // Column headers & flat 1px-bordered pair tiles
+    expect(screen.getByText("Tiếng Anh")).toBeInTheDocument();
+    expect(screen.getByText("Tiếng Việt")).toBeInTheDocument();
+    const leftBtn = container.querySelector('button[data-pair-id="p0"][data-side="left"]');
+    const rightBtn = container.querySelector('button[data-pair-id="p0"][data-side="right"]');
+    expect(leftBtn).not.toBeNull();
+    expect(rightBtn).not.toBeNull();
+    expect(leftBtn!.className).toContain("border-slate-200");
+    expect(leftBtn!.className).toContain("min-h-[56px]");
+    expect(leftBtn!.innerHTML).toContain("items-baseline");
+    expect(rightBtn!.innerHTML).toContain("leading-snug");
+    expect(rightBtn!.innerHTML).not.toContain("leading-none");
+    expect(rightBtn!.innerHTML).not.toContain("truncate");
+
+    // Click left English tile -> companion shows Vietnamese prompt; click matching right tile -> matched count increments
+    fireEvent.click(leftBtn!);
+    expect(leftBtn!.className).toContain("border-[#0059bb]");
+    expect(screen.getByText("Chọn nghĩa tiếng Việt cho:")).toBeInTheDocument();
+
+    fireEvent.click(rightBtn!);
+    expect(screen.getByText("1 / 4 cặp")).toBeInTheDocument();
+
+    unmount();
+    expect(useUiStore.getState().sidebarCollapsed).toBe(false);
+    expect(useUiStore.getState().hideBottomNav).toBe(false);
+  });
+
+  it("Sentence Builder Studio auto-collapses sidebar, unboxes prompt without dashed word underlines, uses flat 1px chips, and anchors full-bleed bottom bar", () => {
+    useUiStore.setState({ sidebarCollapsed: false, hideBottomNav: false });
+    const { container, unmount } = render(<SentenceBuilderClient />);
+
+    expect(useUiStore.getState().sidebarCollapsed).toBe(true);
+    expect(useUiStore.getState().hideBottomNav).toBe(true);
+    expect(screen.getByTestId("sentencebuilder-topic-badge")).toBeInTheDocument();
+
+    const bottomBar = screen.getByTestId("sentencebuilder-bottom-bar");
+    expect(bottomBar.className).toContain("w-full");
+    expect(bottomBar.className).not.toContain("-mx-4");
+
+    // Zero 3D ledges, zero boxed speech bubble borders, and zero dashed underlines on the Vietnamese prompt
+    expect(container.innerHTML).not.toContain("border-b-4");
+    expect(container.innerHTML).not.toContain("border-2");
+    expect(container.innerHTML).not.toContain("border-dashed");
+
+    // Prompt displays clean Vietnamese sentence without clipping + Kiểm tra starts disabled
+    expect(screen.getByText(/Dịch câu này sang tiếng Anh:/i)).toBeInTheDocument();
+    const checkBtn = screen.getByRole("button", { name: /Kiểm tra/i });
+    expect(checkBtn).toBeDisabled();
+
+    // Selecting any word bank token places it on the ruled lines, enables Kiểm tra, and shows Xóa hết
+    const chipButtons = Array.from(container.querySelectorAll("button")).filter((btn) =>
+      btn.className.includes("border-slate-200/90")
+    );
+    expect(chipButtons.length).toBeGreaterThan(2);
+    fireEvent.click(chipButtons[0]);
+
+    expect(checkBtn).not.toBeDisabled();
+    expect(screen.getByRole("button", { name: /Xóa hết/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Xóa hết/i }));
+    expect(checkBtn).toBeDisabled();
+
+    // Re-select and submit -> reveals feedback & flat Tiếp tục button
+    const refreshedChips = Array.from(container.querySelectorAll("button")).filter((btn) =>
+      btn.className.includes("border-slate-200/90")
+    );
+    fireEvent.click(refreshedChips[0]);
+    fireEvent.click(screen.getByRole("button", { name: /Kiểm tra/i }));
+    expect(screen.getByRole("button", { name: /Tiếp tục|Xem kết quả/i })).toBeInTheDocument();
+
+    unmount();
+    expect(useUiStore.getState().sidebarCollapsed).toBe(false);
+    expect(useUiStore.getState().hideBottomNav).toBe(false);
+  });
+
+  it("Exam Prep Hub & Focus Workspace use flat 2D styling without 3D ledges, hide bottom nav in test mode, and disambiguate Submit CTA", async () => {
+    const fetchSpy = vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, papers: [] }),
+    } as Response);
+
+    useExamCatalogStore.getState().quitExamToHub();
+    useUiStore.setState({ sidebarCollapsed: false, hideBottomNav: false });
+    mockPathname.mockReturnValue("/study/exam-prep");
+
+    const { container, unmount } = render(<ExamPrepPage />);
+
+    // Outer Hub hides AppTopHeader on Desktop (lg:hidden), groups papers into 3 topic carousels (5 cards per row), zero 3D ledges
+    expect(await screen.findByText(/Tất cả bộ đề/i)).toBeInTheDocument();
+    const mobileOnlyCreateBtn = screen.getByRole("button", { name: /^Tạo AI$/i });
+    const hubTopHeader = mobileOnlyCreateBtn.closest('div[class*="sticky"]');
+    expect(hubTopHeader?.className).toContain("lg:hidden");
+    expect(screen.getByRole("heading", { name: /Thi thử đề chuẩn/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Tạo Đề Mới AI/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /ETS TOEIC Nghe & Đọc/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /IELTS Academic & General Full Test/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Luyện Nói & Viết AI Chuẩn Quốc Tế/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Lướt phải ETS TOEIC Nghe & Đọc/i })).toBeInTheDocument();
+    expect(container.innerHTML).toContain("lg:grid-cols-5");
+    expect(container.innerHTML).not.toContain("border-b-[3px]");
+    expect(container.innerHTML).not.toContain("border-b-[2px]");
+
+    // Enter first exam -> switches into Focus Workspace (collapses sidebar + hides mobile bottom nav)
+    const enterButtons = screen.getAllByRole("button", { name: /Vào thi/i });
+    expect(enterButtons.length).toBeGreaterThan(0);
+    fireEvent.click(enterButtons[0]);
+
+    expect(await screen.findByText(/Phiếu Trả Lời/i)).toBeInTheDocument();
+    expect(useUiStore.getState().sidebarCollapsed).toBe(true);
+    expect(useUiStore.getState().hideBottomNav).toBe(true);
+    expect(container.innerHTML).not.toContain("border-b-[3px]");
+    expect(container.innerHTML).not.toContain("leading-none");
+    expect(container.innerHTML).not.toContain("scale-[1.04]");
+    // Dedicated flush 1-column Answer Dock on desktop (matching /study/reading/[id])
+    const answerDock = screen.getByTestId("exam-answer-sheet-dock");
+    expect(answerDock.tagName.toLowerCase()).toBe("aside");
+    expect(answerDock.className).toContain("lg:border-l");
+    expect(
+      Array.from(answerDock.querySelectorAll("button")).some((b) =>
+        /^(Trước|Tiếp|Nộp bài)/i.test(b.textContent?.trim() ?? "")
+      )
+    ).toBe(false);
+
+    // Select an MCQ answer option -> renders crisp flat tonal border selection and increments answered count
+    const optionButtons = Array.from(container.querySelectorAll("button")).filter((btn) =>
+      btn.querySelector("span")?.textContent?.trim() === "A"
+    );
+    expect(optionButtons.length).toBeGreaterThan(0);
+    fireEvent.click(optionButtons[0]);
+    expect(optionButtons[0].className).toContain("bg-blue-50");
+    expect(optionButtons[0].className).toContain("border-[#0059bb]");
+    expect(screen.getByText(/Phiếu Trả Lời \(1\/\d+\)/i)).toBeInTheDocument();
+
+    // Workspace primary Submit CTA ("Nộp bài (X/Y)") sits directly beneath Flag & Next in Left panel, opening Confirm Modal
+    const workspaceSubmitBtn = screen.getByTestId("workspace-submit-btn");
+    expect(workspaceSubmitBtn).toHaveTextContent(/Nộp bài \(1\/\d+\)/i);
+    fireEvent.click(workspaceSubmitBtn);
+
+    expect(await screen.findByRole("button", { name: /Xác nhận nộp bài/i })).toBeInTheDocument();
+    const quitButtons = screen.getAllByRole("button", { name: /Thoát bài thi/i });
+    fireEvent.click(quitButtons[quitButtons.length - 1]);
+
+    await waitFor(() => {
+      expect(useUiStore.getState().sidebarCollapsed).toBe(false);
+      expect(useUiStore.getState().hideBottomNav).toBe(false);
+    });
+
+    unmount();
+    useExamCatalogStore.getState().quitExamToHub();
+    fetchSpy.mockRestore();
+  });
+
+  it("MyVideo Page renders inline H1, single-row unboxed YouTube import bar, underline dock tabs, and 5-column unboxed editorial tiles", async () => {
+    useVideoStore.getState().resetSession();
+    mockPathname.mockReturnValue("/myvideo");
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true, vocab: [] }),
+    } as Response);
+
+    const { container, unmount } = render(<MyVideoPage />);
+
+    // Desktop inline H1 heading + accessible external labels on URL & Search inputs (Rule 6)
+    expect(await screen.findByRole("heading", { name: /^Video của tôi$/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Đường dẫn video YouTube cần học/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Tìm kiếm video bài học/i)).toBeInTheDocument();
+
+    // Zero shadow-md card bloat, zero nested interactive buttons, 5-column unboxed editorial grid
+    expect(container.innerHTML).not.toContain("shadow-md");
+    expect(container.querySelectorAll("button button").length).toBe(0);
+    expect(container.innerHTML).toContain("lg:grid-cols-5");
+    expect(screen.getAllByTestId("editorial-card-thumb").length).toBeGreaterThan(0);
+
+    // Switch Study Dock to "Chép Chính Tả" -> opens unboxed Dictation prompt + input
+    const dictationTabBtn = screen.getByRole("button", { name: /Chép Chính Tả/i });
+    fireEvent.click(dictationTabBtn);
+    expect(await screen.findByLabelText(/Điền từ còn thiếu/i)).toBeInTheDocument();
+
+    unmount();
+    useVideoStore.getState().resetSession();
     fetchSpy.mockRestore();
   });
 });

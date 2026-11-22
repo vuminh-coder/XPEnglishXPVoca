@@ -39,6 +39,15 @@ export function getAppStartOfToday(now: Date = new Date()): Date {
   return new Date(`${dateStr}T00:00:00.000+07:00`);
 }
 
+/**
+ * Returns milliseconds remaining until the next 00:00:00.500 in Asia/Ho_Chi_Minh (+07:00).
+ * Always clamped to at least 1000ms to prevent tight timer loops right around midnight.
+ */
+export function getMsUntilNextAppMidnight(now: Date = new Date()): number {
+  const nextMidnight = new Date(getAppStartOfToday(now).getTime() + 86_400_000 + 500);
+  return Math.max(1000, nextMidnight.getTime() - now.getTime());
+}
+
 export function getShiftedAppDateString(offsetDays: number, now: Date = new Date()): string {
   const shifted = new Date(now.getTime() + offsetDays * 86_400_000);
   return getLocalDateString(shifted);

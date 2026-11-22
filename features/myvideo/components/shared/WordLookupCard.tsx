@@ -30,7 +30,7 @@ export function WordLookupCard({
           initial={{ opacity: 0, y: -8, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.98 }}
-          className="sticky top-0 z-10 p-3 rounded-xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-900 dark:text-white shadow-md space-y-1.5 border border-slate-200/90 dark:border-slate-700"
+          className="sticky top-0 z-10 p-3 rounded-xl bg-blue-50/90 dark:bg-slate-800/95 backdrop-blur-md text-slate-900 dark:text-white space-y-1.5 border border-blue-200/80 dark:border-slate-700"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">

@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import {
   CHART_BASELINE_Y,
   CHART_HEIGHT,
@@ -36,12 +36,15 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
   onSelectDayIndex,
 }) => {
   const { ref, width: svgW } = useChartWidth();
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+
   const padLeft = CHART_PAD_LEFT;
   const padRight = CHART_PAD_RIGHT;
   const baselineY = CHART_BASELINE_Y;
   const padTop = CHART_Y_COORDS[0];
 
   const maxDataVal = Math.max(...values, 0);
+  const totalDataVal = values.reduce((a, b) => a + b, 0);
   const defaultMax = chartType === "XP" ? 15 : 5;
   const dynamicMax = maxDataVal > defaultMax ? Math.ceil(maxDataVal / 5) * 5 : defaultMax;
 
@@ -98,33 +101,55 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
         padLeft,
         padRight,
         svgW,
-        charWidth: 7.8,
+        charWidth: 7.4,
+        badgeHeight: 22,
         gap: 11,
       })
     : null;
 
+  const isXpChart = chartType === "XP";
+  const canvasTintClass = isXpChart
+    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-slate-900/10"
+    : "bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15";
+
   return (
     <div className="flex-1 space-y-2.5 min-w-0" style={accentStyle}>
+      {/* Header Row: Clean Unboxed Typography + Highlighted Readout */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2 min-w-0">
-          <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--chart-accent)] dark:bg-[var(--chart-accent-dark)]" />
-          <span className="truncate">{title}</span>
+        <div className="min-w-0 space-y-0.5">
+          <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--chart-accent)] dark:bg-[var(--chart-accent-dark)]" />
+            <span className="truncate">{title}</span>
+          </div>
+          <div className="flex items-center gap-2.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 pl-4.5 tabular-nums">
+            <span>
+              Tổng:{" "}
+              <strong className="font-extrabold text-slate-800 dark:text-slate-200">
+                {totalDataVal.toLocaleString()} {unit}
+              </strong>
+            </span>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span>
+              Đỉnh:{" "}
+              <strong className="font-extrabold text-slate-800 dark:text-slate-200">
+                {maxDataVal.toLocaleString()} {unit}
+              </strong>
+            </span>
+          </div>
         </div>
 
-        <div className="text-xs tabular-nums whitespace-nowrap flex items-center gap-1 shrink-0">
+        <div className="text-xs font-mono tabular-nums whitespace-nowrap flex items-center gap-1.5 shrink-0">
           <span className="text-slate-500 dark:text-slate-400 font-semibold">
-            {activePoint ? `${activePoint.date}:` : "Tổng:"}
+            {activePoint ? `${activePoint.date}:` : "Hôm nay:"}
           </span>
           <span className="font-extrabold text-[var(--chart-accent)] dark:text-[var(--chart-accent-dark)]">
-            {activePoint
-              ? `${activePoint.val} ${unit}`
-              : `${values.reduce((a, b) => a + b, 0)} ${unit}`}
+            {activePoint ? `${activePoint.val} ${unit}` : `0 ${unit}`}
           </span>
         </div>
       </div>
 
-      {/* Khung biểu đồ: chiều cao cố định => 0 CLS giữa skeleton và dữ liệu thật */}
-      <div className="relative bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden">
+      {/* Plotted Area Canvas with Soft Editorial Tint (0px CLS, zero vertical bars) */}
+      <div className={`relative pt-2 pb-0.5 overflow-hidden ${canvasTintClass}`}>
         <div ref={ref} className="w-full relative" style={{ height: CHART_HEIGHT }}>
           <svg
             viewBox={`0 0 ${svgW} ${CHART_HEIGHT}`}
@@ -136,12 +161,13 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
           >
             <defs>
               <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor={themeColor} stopOpacity="0.25" />
-                <stop offset="60%" stopColor={themeColor} stopOpacity="0.08" />
+                <stop offset="0%" stopColor={themeColor} stopOpacity="0.28" />
+                <stop offset="65%" stopColor={themeColor} stopOpacity="0.08" />
                 <stop offset="100%" stopColor={themeColor} stopOpacity="0.00" />
               </linearGradient>
             </defs>
 
+            {/* Horizontal Grid Lines (Subtle dotted steps + crisp solid baseline) */}
             {ySteps.map((step, sIdx) => {
               const y = CHART_Y_COORDS[sIdx];
               const isBaseline = sIdx === 5;
@@ -153,20 +179,21 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                     x2={svgW - padRight}
                     y2={y}
                     stroke="currentColor"
+                    strokeOpacity={isBaseline ? 0.9 : 0.6}
                     className={
                       isBaseline
-                        ? "text-slate-200 dark:text-slate-800"
-                        : "text-slate-200/70 dark:text-slate-800"
+                        ? "text-slate-300/90 dark:text-slate-700"
+                        : "text-slate-200 dark:text-slate-800"
                     }
-                    strokeDasharray={isBaseline ? undefined : "3 3"}
+                    strokeDasharray={isBaseline ? undefined : "2 4"}
                   />
                   <text
                     x={padLeft - 10}
                     y={y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    fontSize={12}
-                    className="fill-slate-500 dark:fill-slate-400 font-sans font-bold tabular-nums"
+                    fontSize={11}
+                    className="fill-slate-400 dark:fill-slate-500 font-mono font-semibold tabular-nums"
                   >
                     {step}
                     {unit === "phút" ? "m" : ""}
@@ -175,56 +202,64 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
               );
             })}
 
+            {/* Rich Gradient Area Fill */}
             <path d={areaD} fill={`url(#${gradientId})`} className="transition-all duration-300" />
 
+            {/* Subtle Dotted Vertical Drop Line Only Below Active Elevated Node */}
             {activePoint && activePoint.y < baselineY - 8 && (
               <line
                 x1={activePoint.x}
-                y1={activePoint.y + 4}
+                y1={activePoint.y + 5}
                 x2={activePoint.x}
                 y2={baselineY}
                 stroke={themeColor}
-                strokeWidth="1.2"
-                strokeDasharray="3 3"
-                strokeOpacity="0.4"
+                strokeWidth="1.4"
+                strokeDasharray="2 3"
+                strokeOpacity="0.45"
                 className="pointer-events-none stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)]"
               />
             )}
 
+            {/* Smooth 2.5px Spline Curve */}
             <path
               d={pathD}
               fill="none"
               stroke={themeColor}
-              strokeWidth="2"
+              strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="transition-colors duration-300 stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)]"
             />
 
+            {/* Subtle Solid Hover Node (Only when hovering another column, zero white dots) */}
+            {hoveredIdx !== null && hoveredIdx !== activeIdx && points[hoveredIdx] && (
+              <circle
+                cx={points[hoveredIdx].x}
+                cy={points[hoveredIdx].y}
+                r={3.5}
+                fill={themeColor}
+                className="pointer-events-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)] opacity-75"
+              />
+            )}
+
+            {/* Active Node Soft Halo + Solid Marker & Open Value Typography (Zero white dots) */}
             {activePoint && tooltipLayout && (
               <g className="pointer-events-none">
                 <circle
                   cx={activePoint.x}
                   cy={activePoint.y}
-                  r={4.5}
-                  stroke={themeColor}
-                  strokeWidth={2.2}
-                  className="fill-white dark:fill-slate-900 stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)]"
+                  r={9}
+                  fill={themeColor}
+                  fillOpacity={0.14}
+                  className="fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
                 />
-                <text
-                  aria-hidden="true"
-                  x={tooltipLayout.centerX}
-                  y={tooltipLayout.textY}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fontSize={12.5}
-                  strokeWidth={6}
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  className="font-sans font-black tabular-nums select-none fill-none stroke-[#fafbfd] dark:stroke-[#060b1d]"
-                >
-                  {activeLabel}
-                </text>
+                <circle
+                  cx={activePoint.x}
+                  cy={activePoint.y}
+                  r={4.2}
+                  fill={themeColor}
+                  className="fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
+                />
                 <text
                   x={tooltipLayout.centerX}
                   y={tooltipLayout.textY}
@@ -232,13 +267,14 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                   dominantBaseline="central"
                   fill={themeColor}
                   fontSize={12.5}
-                  className="font-sans font-black tabular-nums select-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)] drop-shadow-[0_2px_4px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+                  className="font-mono font-black tabular-nums select-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
                 >
                   {activeLabel}
                 </text>
               </g>
             )}
 
+            {/* Invisible Interactive Hitboxes */}
             {points.map((_, idx) => (
               <rect
                 key={`col-hitbox-${idx}`}
@@ -248,13 +284,15 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                 height={CHART_HEIGHT}
                 fill="transparent"
                 className="cursor-pointer"
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
                 onClick={() => onSelectDayIndex(idx)}
               />
             ))}
           </svg>
         </div>
 
-        {/* Cột ngày: căn đúng theo pixel với từng cột dữ liệu, cho phép xuống dòng thay vì cắt chữ */}
+        {/* Cột ngày: giữ nguyên style gốc ở trục X */}
         <div
           style={{ paddingLeft: padLeft, paddingRight: padRight }}
           className="grid grid-cols-8 text-center gap-0"
@@ -268,6 +306,8 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                 key={i}
                 type="button"
                 onClick={() => onSelectDayIndex(i)}
+                onMouseEnter={() => setHoveredIdx(i)}
+                onMouseLeave={() => setHoveredIdx(null)}
                 aria-pressed={isSelected}
                 title={isToday ? "Hôm nay" : dateLabel}
                 aria-label={isToday ? "Hôm nay" : `Ngày ${dateLabel}`}

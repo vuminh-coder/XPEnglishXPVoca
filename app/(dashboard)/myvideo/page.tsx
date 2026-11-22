@@ -610,17 +610,34 @@ export default function MyVideoPage() {
         }}
       />
 
-      {/* MAIN DASHBOARD CANVAS */}
-      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-2.5 sm:py-3.5 pb-24 sm:pb-8 space-y-3 sm:space-y-4">
+      {/* MAIN STUDIO & EDITORIAL LIBRARY CANVAS */}
+      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-4 sm:py-6 pb-24 sm:pb-10 space-y-5 sm:space-y-6">
+        {/* DESKTOP INLINE EDITORIAL HEADER (Unified with /study/reading, /study/dictation, /study/exam-prep) */}
+        <header className="hidden lg:flex items-baseline justify-between gap-4">
+          <div className="flex items-baseline gap-3 min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white font-display">
+              Video của tôi
+            </h1>
+            <span className="text-xs font-medium text-slate-400 dark:text-slate-500 tabular-nums">
+              {savedVideos.length} video cá nhân
+            </span>
+          </div>
+          {activeVideo && (
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate max-w-md">
+              Đang phát: <strong className="font-semibold text-slate-700 dark:text-slate-200">{activeVideo.title}</strong>
+            </span>
+          )}
+        </header>
+
         {/* MOBILE VIEW MODE SEGMENTED CONTROL (lg:hidden - Rule 14 & 20) */}
         {activeVideo && (
-          <div className="lg:hidden p-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 grid grid-cols-2 gap-1 select-none shadow-2xs">
+          <div className="lg:hidden p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-1 select-none">
             <button
               type="button"
               onClick={() => setMobileViewMode("player")}
-              className={`py-2 px-3 rounded-lg text-xs font-bold font-display transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2 px-3 rounded-lg text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 mobileViewMode === "player"
-                  ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs"
+                  ? "bg-white dark:bg-slate-800 text-[#0059bb] dark:text-sky-400"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
@@ -630,9 +647,9 @@ export default function MyVideoPage() {
             <button
               type="button"
               onClick={() => setMobileViewMode("library")}
-              className={`py-2 px-3 rounded-lg text-xs font-bold font-display transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2 px-3 rounded-lg text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 mobileViewMode === "library"
-                  ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs"
+                  ? "bg-white dark:bg-slate-800 text-[#0059bb] dark:text-sky-400"
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
@@ -642,7 +659,7 @@ export default function MyVideoPage() {
           </div>
         )}
 
-        {/* 1. YOUTUBE IMPORT STUDIO DECK */}
+        {/* 1. COMPACT INLINE YOUTUBE IMPORT STRIP */}
         <div className={activeVideo && mobileViewMode === "player" ? "hidden lg:block" : ""}>
           <YouTubeImportDeck
             youtubeInput={youtubeInput}
@@ -666,7 +683,7 @@ export default function MyVideoPage() {
             ref={playerWorkspaceRef}
             className={`${
               mobileViewMode === "library" ? "hidden lg:grid " : "grid "
-            }grid-cols-1 lg:grid-cols-[1.62fr_1fr] gap-4 sm:gap-5 items-stretch scroll-mt-4`}
+            }grid-cols-1 lg:grid-cols-[1.58fr_1fr] gap-5 xl:gap-6 items-stretch scroll-mt-4`}
           >
             {/* CỘT TRÁI (1.62fr): VIDEO PLAYER STUDIO */}
             <VideoPlayerStudio

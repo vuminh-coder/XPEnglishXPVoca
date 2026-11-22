@@ -76,27 +76,27 @@ export function ExamSubmitConfirmModal({
           </div>
         </div>
 
-        <div className="pt-2.5 flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800">
+        <div className="pt-3 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer shadow-2xs transition-all font-sans"
+            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors font-sans"
           >
             Làm tiếp
           </button>
           <button
             type="button"
             onClick={onQuit}
-            className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-bold hover:bg-rose-100 cursor-pointer shadow-2xs transition-all font-sans"
+            className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-[#e11d48] dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-950 cursor-pointer transition-colors font-sans"
           >
             Thoát bài thi
           </button>
           <button
             type="button"
             onClick={onSubmit}
-            className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004799] text-white text-xs font-bold shadow-sm cursor-pointer font-display transition-all active:scale-95"
+            className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold cursor-pointer font-display transition-all active:scale-95"
           >
-            Nộp bài ngay
+            Xác nhận nộp bài
           </button>
         </div>
       </div>

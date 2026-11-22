@@ -8,10 +8,10 @@ import {
 
 export default function DashboardLoading() {
   const svgW = 700;
-  const svgH = 210;
+  const svgH = 220;
   const padLeft = 64;
   const padRight = 16;
-  const yCoords = [24, 68, 112, 156, 200];
+  const yCoords = [40, 81, 122, 163, 204];
   const yLabels = ["60m", "45m", "30m", "15m", "0m"];
 
   return (
@@ -50,7 +50,7 @@ export default function DashboardLoading() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <ShimmerBox className="h-5.5 w-44 sm:w-60 rounded-md" />
-                  <ShimmerBox className="h-4.5 w-16 rounded-md bg-blue-600/20" />
+                  <ShimmerBox className="h-3.5 w-28 rounded bg-blue-500/15 dark:bg-sky-500/20" />
                 </div>
                 <ShimmerBox className="h-3.5 w-36 sm:w-56 rounded-md opacity-60" />
               </div>
@@ -85,85 +85,70 @@ export default function DashboardLoading() {
           </div>
         </div>
 
-        {/* 3. BENTO GRID 12 COLUMNS (7/12 & 5/12 - 0px CLS Geometric Twin) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-          {/* ─── LEFT COLUMN (7/12) ─── */}
-          <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6">
-            {/* 3.1. TODAY'S MISSION HERO DECK SKELETON */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0059bb]/25 via-blue-600/20 to-sky-600/15 dark:from-[#0059bb]/35 dark:via-blue-950/60 dark:to-slate-900 shadow-md space-y-3.5">
-              {/* Header Badge & Sub-Chip */}
+        {/* 2. READING-STYLE 2-COLUMN UNBOXED STUDIO SPLIT SKELETON (Fixed 7/12 & 5/12, semantic tinted bands + hairline dividers) */}
+        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          {/* ─── LEFT COLUMN (7/12): OPEN FLOW SECTIONS ─── */}
+          <div className="lg:col-span-7 flex flex-col divide-y divide-slate-200/80 dark:divide-slate-800/80">
+            {/* 2.1. TODAY'S MISSION UNBOXED SKELETON */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-3.5 bg-gradient-to-br from-[#eaf2ff] via-[#f4f8ff] to-[#ecf3ff] dark:from-[#0c1e3e]/80 dark:via-[#0e1930]/75 dark:to-[#102247]/70">
               <div className="flex items-center justify-between">
-                <ShimmerBox className="h-6 w-36 rounded-md bg-blue-600/30 dark:bg-blue-400/20" />
-                <ShimmerBox className="h-5 w-24 rounded-full bg-white/20 dark:bg-white/10" />
+                <ShimmerBox className="h-4 w-36 rounded bg-blue-500/20" />
+                <ShimmerBox className="h-4 w-20 rounded" />
               </div>
 
-              {/* Lesson Title Lines */}
               <div className="space-y-1.5 py-0.5">
-                <ShimmerBox className="h-5.5 w-4/5 rounded-md bg-white/30 dark:bg-white/20" />
-                <ShimmerBox className="h-4 w-1/2 rounded-md bg-white/20 dark:bg-white/10" />
+                <ShimmerBox className="h-6 w-4/5 rounded-md" />
+                <ShimmerBox className="h-4 w-1/2 rounded-md opacity-70" />
               </div>
 
-              {/* 3 Mission Pods */}
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-                {[1, 2, 3].map((pod) => (
-                  <div
-                    key={pod}
-                    className="py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl bg-white/15 dark:bg-white/10 border border-white/25 text-center space-y-1.5"
-                  >
-                    <ShimmerBox className="h-2.5 w-12 mx-auto rounded bg-white/30 dark:bg-white/20" />
-                    <ShimmerBox className="h-4 w-14 mx-auto rounded bg-white/50 dark:bg-white/30" />
-                  </div>
-                ))}
+              <div className="flex items-center gap-4">
+                <ShimmerBox className="h-3.5 w-24 rounded" />
+                <ShimmerBox className="h-3.5 w-24 rounded" />
+                <ShimmerBox className="h-3.5 w-24 rounded" />
               </div>
 
-              {/* Progress Bar & Clean White Button CTA */}
-              <div className="flex items-center justify-between gap-3 sm:gap-4 pt-3 sm:pt-3.5 border-t border-white/25 relative z-10">
+              <div className="flex items-center justify-between gap-3 sm:gap-5 pt-1">
                 <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <ShimmerBox className="h-3 w-28 rounded bg-white/30" />
-                    <ShimmerBox className="h-3 w-8 rounded bg-amber-300/50" />
+                    <ShimmerBox className="h-3 w-28 rounded" />
+                    <ShimmerBox className="h-3 w-8 rounded bg-blue-500/20" />
                   </div>
-                  <div className="h-2 sm:h-2.5 rounded-full bg-white/20 dark:bg-white/10 border border-white/20 overflow-hidden">
-                    <ShimmerBox className="h-full w-1/2 rounded-full bg-amber-400/60" />
+                  <div className="h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                    <ShimmerBox className="h-full w-1/2 rounded-full bg-blue-500/30" />
                   </div>
                 </div>
 
                 <div className="shrink-0">
-                  <ShimmerBox className="h-9 sm:h-10 w-36 sm:w-44 rounded-xl bg-white/90 dark:bg-white/20 shadow-md" />
+                  <ShimmerBox className="h-9 sm:h-10 w-32 sm:w-40 rounded-xl bg-[#0059bb]/30" />
                 </div>
               </div>
             </div>
 
-            {/* 3.2. PER-SKILL ANALYTICS DOCK SKELETON */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-4">
-              {/* Header Title & Weekly Total Chip */}
+            {/* 2.2. PER-SKILL ANALYTICS UNBOXED SKELETON */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-3.5 bg-[#fffefb] dark:bg-slate-950/75">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <ShimmerBox className="h-8 w-8 rounded-lg bg-blue-500/20" />
+                  <ShimmerBox className="h-8 w-8 rounded-lg bg-blue-500/15" />
                   <div className="space-y-1">
                     <ShimmerBox className="h-4 w-44 sm:w-56 rounded-md" />
                     <ShimmerBox className="h-3 w-28 rounded-md opacity-70" />
                   </div>
                 </div>
-                <ShimmerBox className="h-6 w-20 rounded-lg bg-blue-500/15" />
+                <ShimmerBox className="h-5 w-20 rounded-md" />
               </div>
 
-              {/* 5 Tab Skill Selector Dock */}
-              <div className="grid grid-cols-5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/50 gap-1">
+              {/* Evenly Spaced Underline Tab Selector Dock */}
+              <div className="flex items-center justify-between gap-4 sm:gap-2 border-b border-slate-200/70 dark:border-slate-800 pb-2.5 overflow-x-auto no-scrollbar">
                 {[1, 2, 3, 4, 5].map((tab) => (
-                  <div
+                  <ShimmerBox
                     key={tab}
-                    className={`h-8 rounded-lg ${
-                      tab === 1
-                        ? "bg-white dark:bg-slate-700 shadow-xs"
-                        : "bg-transparent"
-                    }`}
+                    className={`h-4 w-16 rounded ${tab === 1 ? "bg-[#0059bb]/25" : ""}`}
                   />
                 ))}
               </div>
 
-              {/* Coordinate Canvas with Shimmer Sweep */}
-              <div className="relative pt-1.5 pb-0 bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
+              {/* Unboxed Coordinate Canvas with Shimmer Sweep & /analytics-matching Tint */}
+              <div className="relative pt-2 pb-0.5 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
                 <div className="w-full relative">
                   <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto overflow-visible select-none">
                     {yCoords.map((y, sIdx) => {
@@ -176,12 +161,13 @@ export default function DashboardLoading() {
                             x2={svgW - padRight}
                             y2={y}
                             stroke="currentColor"
+                            strokeOpacity={isBaseline ? 0.9 : 0.6}
                             className={
                               isBaseline
-                                ? "text-slate-200/90 dark:text-slate-800"
-                                : "text-slate-200/60 dark:text-slate-800"
+                                ? "text-slate-300/90 dark:text-slate-700"
+                                : "text-slate-200 dark:text-slate-800"
                             }
-                            strokeDasharray={isBaseline ? undefined : "3 3"}
+                            strokeDasharray={isBaseline ? undefined : "2 4"}
                           />
                           <text
                             x="52"
@@ -211,23 +197,23 @@ export default function DashboardLoading() {
                 </div>
               </div>
 
-              {/* Embedded Sub-Action Card Skeleton */}
-              <div className="p-3 rounded-xl bg-blue-50/75 dark:bg-blue-950/35 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-[#0059bb]/20 shrink-0" />
+              {/* Embedded Sub-Action Inline Strip */}
+              <div className="pt-2 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#0059bb]/12 shrink-0" />
                   <div className="space-y-1">
-                    <ShimmerBox className="h-3.5 w-44 rounded bg-blue-600/25 dark:bg-blue-400/20" />
-                    <ShimmerBox className="h-3 w-32 rounded bg-blue-600/15 dark:bg-blue-400/10" />
+                    <ShimmerBox className="h-3.5 w-44 rounded bg-blue-600/20 dark:bg-blue-400/20" />
+                    <ShimmerBox className="h-3 w-32 rounded bg-blue-600/10 dark:bg-blue-400/10" />
                   </div>
                 </div>
-                <ShimmerBox className="h-8 w-24 rounded-lg bg-white dark:bg-slate-800 shrink-0" />
+                <ShimmerBox className="h-8 w-24 rounded-xl bg-blue-50 dark:bg-slate-800 shrink-0" />
               </div>
             </div>
 
-            {/* 3.3. AI TUTOR WORKSPACE SKELETON */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-3">
-              <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                <div className="w-7 h-7 rounded-lg bg-purple-600/85" />
+            {/* 2.3. AI TUTOR WORKSPACE UNBOXED SKELETON */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-3 bg-gradient-to-br from-[#f4effe] via-[#f8f5ff] to-[#f6f1ff] dark:from-violet-950/35 dark:via-purple-950/20 dark:to-slate-950/65">
+              <div className="flex items-center gap-2">
+                <div className="w-4.5 h-4.5 rounded bg-purple-500/40" />
                 <ShimmerBox className="h-4 w-44 rounded-md" />
               </div>
               <div className="space-y-2.5">
@@ -247,13 +233,13 @@ export default function DashboardLoading() {
               </div>
             </div>
 
-            {/* 3.3b. QUICK ACTIONS INLINE (Desktop 2×2 Borderless Tonal Tiles) SKELETON */}
-            <div className="hidden lg:flex flex-col flex-1 py-1 gap-3">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+            {/* 2.4. QUICK ACTIONS INLINE (Desktop 2×2 Borderless Tonal Tiles) SKELETON */}
+            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1 space-y-3 bg-[#fffefb] dark:bg-slate-950/75">
+              <div className="flex items-center justify-between gap-2">
                 <ShimmerBox className="h-4 w-40 rounded-md" />
                 <ShimmerBox className="h-4 w-24 rounded" />
               </div>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3 flex-1 auto-rows-fr">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {[1, 2, 3, 4].map((tile) => (
                   <div
                     key={tile}
@@ -270,24 +256,18 @@ export default function DashboardLoading() {
             </div>
           </div>
 
-          {/* ─── RIGHT COLUMN (5/12) ─── */}
-          <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-5">
-            {/* 3.4. STREAK ATTENDANCE SKELETON */}
-            <div className="p-4 sm:p-4.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-2.5 relative overflow-hidden">
-              {/* Speech Bubble Skeleton */}
-              <div className="relative mx-auto max-w-[290px] sm:max-w-[320px] text-center px-3.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700 shadow-2xs space-y-1">
-                <ShimmerBox className="h-3.5 w-36 mx-auto rounded" />
-                <ShimmerBox className="h-3 w-48 mx-auto rounded opacity-60" />
-              </div>
+          {/* ─── RIGHT COLUMN (5/12): VERTICAL HAIRLINE DIVIDER + HORIZONTAL HAIRLINES ─── */}
+          <div className="lg:col-span-5 flex flex-col lg:border-l border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80">
+            {/* 2.5. STREAK ATTENDANCE UNBOXED SKELETON */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-3 relative overflow-hidden bg-gradient-to-br from-[#fff5e6] via-[#fffaf0] to-[#fff3df] dark:from-amber-950/30 dark:via-orange-950/15 dark:to-slate-950/65">
+              <ShimmerBox className="h-3.5 w-56 mx-auto rounded" />
 
-              {/* Flame & Counter Skeleton */}
-              <div className="flex flex-col items-center justify-center pt-0.5 text-center">
+              <div className="flex flex-col items-center justify-center text-center">
                 <ShimmerBox className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl mx-auto" />
                 <ShimmerBox className="h-9 w-12 rounded-lg mt-1 mx-auto" />
                 <ShimmerBox className="h-3 w-20 rounded mt-1 mx-auto opacity-60" />
               </div>
 
-              {/* 7 Circle Stepper Nodes */}
               <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center pt-1">
                 {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((label, i) => (
                   <div key={i} className="flex flex-col items-center gap-1.5">
@@ -299,35 +279,35 @@ export default function DashboardLoading() {
                 ))}
               </div>
 
-              {/* Checkin Action Button Skeleton */}
-              <div className="pt-1 sm:pt-1.5">
-                <ShimmerBox className="h-9.5 sm:h-10.5 rounded-xl bg-emerald-600/20 dark:bg-emerald-500/20 w-full" />
+              <div className="pt-1 flex items-center gap-2">
+                <ShimmerBox className="h-9.5 sm:h-10.5 rounded-xl bg-emerald-600/20 dark:bg-emerald-500/20 flex-1" />
+                <ShimmerBox className="h-9.5 sm:h-10.5 w-28 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70" />
               </div>
             </div>
 
-            {/* 3.5. LEADERBOARD PODS SKELETON */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-3.5">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            {/* 2.6. LEADERBOARD UNBOXED SKELETON */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-3.5 bg-gradient-to-b from-[#f3f6fc] via-[#f7f9fd] to-[#f1f5fb] dark:from-slate-900/75 dark:via-slate-900/55 dark:to-indigo-950/25">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShimmerBox className="w-4 h-4 rounded" />
                   <ShimmerBox className="h-4 w-28 rounded" />
                 </div>
-                <div className="flex items-center gap-1">
-                  <ShimmerBox className="h-6 w-16 rounded-md" />
-                  <ShimmerBox className="h-4 w-16 rounded" />
+                <ShimmerBox className="h-4 w-16 rounded" />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800 pb-2">
+                <div className="flex items-center gap-3.5">
+                  <ShimmerBox className="h-3.5 w-8 rounded" />
+                  <ShimmerBox className="h-3.5 w-10 rounded" />
+                </div>
+                <div className="flex items-center gap-4">
+                  <ShimmerBox className="h-3.5 w-20 rounded" />
+                  <ShimmerBox className="h-3.5 w-14 rounded" />
                 </div>
               </div>
 
-              {/* Criterion Switcher Pill */}
-              <div className="p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/50 dark:border-slate-700/50 grid grid-cols-2 gap-1">
-                <ShimmerBox className="h-7 rounded-lg" />
-                <ShimmerBox className="h-7 rounded-lg" />
-              </div>
-
-              {/* Top 3 & User Row Shimmer */}
-              <div className="space-y-2 pt-1">
-                {/* User Row Highlight Shimmer */}
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800/40 shadow-2xs">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/75 dark:bg-blue-950/35">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <ShimmerBox className="w-4 h-4 rounded" />
                     <ShimmerCircle size="w-6 h-6" />
@@ -336,37 +316,37 @@ export default function DashboardLoading() {
                   <ShimmerBox className="h-4 w-12 rounded" />
                 </div>
 
-                {/* Top 3 Podium Rows Shimmer */}
-                {[
-                  "bg-amber-400/20 border-amber-400/30",
-                  "bg-slate-200/60 dark:bg-slate-700/50 border-slate-300/40",
-                  "bg-amber-600/15 border-amber-600/30",
-                ].map((badgeStyle, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800 shadow-2xs"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md border ${badgeStyle}`}>
-                        <span className="font-mono text-[11px] font-black text-slate-400/60">{idx + 1}</span>
-                      </span>
-                      <ShimmerCircle size="w-6 h-6" />
-                      <ShimmerBox className="h-3.5 w-28 rounded" />
+                <div className="divide-y divide-slate-200/60 dark:divide-slate-800/80">
+                  {[
+                    "bg-amber-400/20",
+                    "bg-slate-200/60 dark:bg-slate-700/50",
+                    "bg-amber-600/15",
+                  ].map((badgeStyle, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between py-2.5 px-1"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md ${badgeStyle}`}>
+                          <span className="font-mono text-[11px] font-black text-slate-400/60">{idx + 1}</span>
+                        </span>
+                        <ShimmerCircle size="w-6 h-6" />
+                        <ShimmerBox className="h-3.5 w-28 rounded" />
+                      </div>
+                      <ShimmerBox className="h-4 w-12 rounded" />
                     </div>
-                    <ShimmerBox className="h-4 w-12 rounded" />
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* 3.6. DAILY QUESTS SKELETON */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex-1 flex flex-col justify-between gap-3.5">
-              <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+            {/* 2.7. DAILY QUESTS UNBOXED SKELETON */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 flex-1 flex flex-col justify-between gap-3.5 bg-gradient-to-br from-[#edfcf4] via-[#f4fdf8] to-[#ebfbf2] dark:from-emerald-950/25 dark:via-teal-950/15 dark:to-slate-950/65">
+              <div className="flex items-center gap-2">
                 <ShimmerBox className="w-4.5 h-4.5 rounded" />
                 <ShimmerBox className="h-4 w-32 rounded" />
               </div>
 
-              {/* 5 Challenges List Skeleton */}
               <div className="divide-y divide-slate-100 dark:divide-slate-800/80 flex-1 flex flex-col justify-between">
                 {[1, 2, 3, 4, 5].map((quest) => (
                   <div
@@ -385,9 +365,8 @@ export default function DashboardLoading() {
                 ))}
               </div>
 
-              {/* Progress Label + 5-Segment Progress Bar Skeleton */}
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2">
-                <div className="flex items-center justify-between">
+              <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800/80 space-y-2">
+                <div className="flex items-center gap-2">
                   <ShimmerBox className="h-3.5 w-32 rounded" />
                   <ShimmerBox className="h-3.5 w-24 rounded" />
                 </div>
@@ -401,9 +380,9 @@ export default function DashboardLoading() {
           </div>
         </div>
 
-        {/* 4. FULL-WIDTH QUICK ACTION TILES — Mobile/Tablet only (Borderless tonal tiles directly on canvas) */}
-        <div className="lg:hidden py-1 space-y-3">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+        {/* 3. FULL-WIDTH QUICK ACTION TILES — Mobile/Tablet only (Borderless tonal tiles directly on canvas) */}
+        <div className="!mt-0 lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-5 border-t border-b border-slate-200/80 dark:border-slate-800/80 bg-[#fffefb] dark:bg-slate-950/75 space-y-3">
+          <div className="flex items-center justify-between gap-2">
             <ShimmerBox className="h-4 w-36 rounded-md" />
             <ShimmerBox className="h-4 w-20 rounded" />
           </div>

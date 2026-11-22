@@ -12,7 +12,9 @@ import {
 import {
   useDashboardStore,
   getInitialDashboardFiltersProbe,
+  isOverviewFreshForDate,
 } from "@/stores/dashboardStore";
+import { getMsUntilNextAppMidnight } from "@/shared/utils/dateUtils";
 import type { ChallengeItem } from "@/features/dashboard/components/DashboardDailyQuestsCard";
 
 export function useDashboardOverview() {
@@ -35,6 +37,9 @@ export function useDashboardOverview() {
   const [chartDataVersion, setChartDataVersion] = useState(0);
   const [isLoadingChart, setIsLoadingChart] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [currentDateKey, setCurrentDateKey] = useState<string>(() =>
+    getLocalDateString(new Date())
+  );
 
   /* eslint-disable react-hooks/set-state-in-effect -- Client mount detection and safe filter hydration */
   useEffect(() => {
@@ -55,26 +60,36 @@ export function useDashboardOverview() {
 
     initChallenges();
 
+    const todayStr = getLocalDateString(new Date());
     const overviewCacheKey = `xp_voca_dashboard_overview_${user?.id || "guest"}`;
     if (typeof window !== "undefined") {
       try {
         const rawCached = localStorage.getItem(overviewCacheKey);
         if (rawCached) {
           const cached = JSON.parse(rawCached);
-          if (cached.checkin) {
-            setIsCheckedInToday(Boolean(cached.checkin.isCheckedInToday));
-            setActiveDaysInWeek(cached.checkin.activeDaysInWeek || []);
-            setIsLoadingCheckin(false);
+          if (!isOverviewFreshForDate(cached, todayStr)) {
+            // Stale from a previous day: clear yesterday's progress immediately so today starts fresh at 0
+            localStorage.removeItem(overviewCacheKey);
+            useDashboardStore.setState({ overview: null });
+            setClaimedList([]);
+            setIsCheckedInToday(false);
+            setServerChallenges([]);
+          } else {
+            if (cached.checkin) {
+              setIsCheckedInToday(Boolean(cached.checkin.isCheckedInToday));
+              setActiveDaysInWeek(cached.checkin.activeDaysInWeek || []);
+              setIsLoadingCheckin(false);
+            }
+            if (cached.challenges && cached.challenges.length > 0) {
+              setServerChallenges(cached.challenges);
+              setIsLoadingChallenges(false);
+            }
+            if (cached.studyPlan?.todayTask) {
+              setCurrentTask(cached.studyPlan.todayTask);
+              setIsLoadingPlan(false);
+            }
+            setIsLoadingChart(false);
           }
-          if (cached.challenges && cached.challenges.length > 0) {
-            setServerChallenges(cached.challenges);
-            setIsLoadingChallenges(false);
-          }
-          if (cached.studyPlan?.todayTask) {
-            setCurrentTask(cached.studyPlan.todayTask);
-            setIsLoadingPlan(false);
-          }
-          setIsLoadingChart(false);
         }
       } catch (err) {
         console.warn("Failed to load cached dashboard overview:", err);
@@ -136,8 +151,12 @@ export function useDashboardOverview() {
           }
 
           try {
-            useDashboardStore.getState().setOverview(data);
-            localStorage.setItem(overviewCacheKey, JSON.stringify(data));
+            const stamped = {
+              ...data,
+              todayStr: data.todayStr || data.checkin?.todayStr || todayStr,
+            };
+            useDashboardStore.getState().setOverview(stamped);
+            localStorage.setItem(overviewCacheKey, JSON.stringify(stamped));
           } catch {
             // ignore storage quota error
           }
@@ -159,8 +178,47 @@ export function useDashboardOverview() {
     return () => {
       mounted = false;
     };
-  }, [initChallenges, user?.id]);
+  }, [initChallenges, user?.id, currentDateKey]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  // Automatic midnight rollover & tab resume reset so daily quests never retain yesterday's progress
+  useEffect(() => {
+    const performRolloverCheck = () => {
+      const liveDateKey = getLocalDateString(new Date());
+      if (liveDateKey === currentDateKey) return;
+
+      const overviewCacheKey = `xp_voca_dashboard_overview_${user?.id || "guest"}`;
+      try {
+        localStorage.removeItem(overviewCacheKey);
+      } catch {}
+      useDashboardStore.setState({ overview: null });
+
+      setClaimedList([]);
+      setIsCheckedInToday(false);
+      setServerChallenges((prev) =>
+        prev.map((c) => ({ ...c, progress: 0, isCompleted: false, isClaimed: false }))
+      );
+      initChallenges();
+      setCurrentDateKey(liveDateKey);
+    };
+
+    const msUntilMidnight = getMsUntilNextAppMidnight();
+    const midnightTimer = window.setTimeout(performRolloverCheck, msUntilMidnight);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        performRolloverCheck();
+      }
+    };
+
+    window.addEventListener("focus", performRolloverCheck);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      window.clearTimeout(midnightTimer);
+      window.removeEventListener("focus", performRolloverCheck);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [currentDateKey, user?.id, initChallenges]);
 
   const displayChallenges = useMemo<ChallengeItem[]>(() => {
     if (serverChallenges.length > 0) {
@@ -460,6 +518,7 @@ export function useDashboardOverview() {
   return {
     user,
     isMounted,
+    currentDateKey,
     currentTask,
     isLoadingPlan,
     isCheckedInToday,

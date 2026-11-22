@@ -26,7 +26,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: longestStreak,
       suffix: "ngày",
       Icon: Flame,
-      tile: "bg-amber-500 dark:bg-amber-600/90 text-white",
+      tile: "bg-amber-500/12 dark:bg-amber-500/18 text-amber-600 dark:text-amber-400",
       skeleton: "w-14",
     },
     {
@@ -34,7 +34,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: savedWords,
       suffix: "từ",
       Icon: BookmarkCheck,
-      tile: "bg-emerald-500 dark:bg-emerald-600/90 text-white",
+      tile: "bg-emerald-500/12 dark:bg-emerald-500/18 text-emerald-600 dark:text-emerald-400",
       skeleton: "w-16",
     },
     {
@@ -42,7 +42,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: minutesStudied,
       suffix: "",
       Icon: Clock,
-      tile: "bg-[#0059bb] dark:bg-blue-600/90 text-white",
+      tile: "bg-[#0059bb]/12 dark:bg-sky-500/18 text-[#0059bb] dark:text-sky-400",
       skeleton: "w-12",
     },
     {
@@ -50,7 +50,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: totalXp,
       suffix: "",
       Icon: Target,
-      tile: "bg-purple-600 dark:bg-purple-600/85 text-white",
+      tile: "bg-purple-500/12 dark:bg-purple-500/18 text-purple-600 dark:text-purple-400",
       skeleton: "w-20",
     },
     {
@@ -58,7 +58,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: weeklyRank,
       suffix: "Tuần",
       Icon: Trophy,
-      tile: "bg-amber-500 dark:bg-amber-600/90 text-white",
+      tile: "bg-rose-500/12 dark:bg-rose-500/18 text-rose-600 dark:text-rose-400",
       skeleton: "w-16",
     },
   ];
@@ -80,7 +80,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
           key={card.label}
           className={`py-0.5 flex items-center gap-3 ${spanFor(idx)}`}
         >
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${card.tile}`}>
+          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.tile}`}>
             <card.Icon className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">

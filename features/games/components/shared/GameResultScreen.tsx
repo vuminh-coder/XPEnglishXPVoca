@@ -119,14 +119,10 @@ export function GameResultScreen({
           {/* Victory Radial Glow Behind Mascot */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-gradient-to-tr from-amber-300/30 via-sky-300/20 to-blue-400/20 blur-3xl pointer-events-none" />
 
-          {/* Character Speech Bubble closely positioned */}
-          <div className="relative z-10 mb-2 sm:mb-2.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl bg-white dark:bg-slate-800 border-2 border-slate-200/90 dark:border-slate-700 shadow-md max-w-xs sm:max-w-sm">
-            <p className="text-xs sm:text-sm font-black text-slate-800 dark:text-slate-100 leading-snug">
-              {praiseText}
-            </p>
-            {/* Bubble triangle pointer */}
-            <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white dark:bg-slate-800 border-b-2 border-r-2 border-slate-200/90 dark:border-slate-700 rotate-45" />
-          </div>
+          {/* Unboxed Companion Praise Line */}
+          <p className="relative z-10 mb-2 sm:mb-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 max-w-xs sm:max-w-sm leading-snug">
+            {praiseText}
+          </p>
 
           {/* Enlarged 3D Mascot Avatar */}
           <div className="relative z-10">
@@ -243,24 +239,24 @@ export function GameResultScreen({
         )}
       </div>
 
-      {/* 4. Action Buttons (Compact, Sleek Dual Row - Thumb Zone) */}
+      {/* 4. Action Buttons (Flat 2D Crisp Controls - Thumb Zone) */}
       <div className="w-full max-w-xs sm:max-w-[340px] mx-auto shrink-0 flex items-center gap-2 pt-1.5">
-        {/* Replay Button (Refined 44px square) */}
+        {/* Replay Button */}
         <button
           type="button"
           onClick={onRestart}
           title="Chơi lại ván mới (Phím R)"
           aria-label="Chơi lại ván mới"
-          className="w-11 h-11 shrink-0 rounded-xl border border-b-[3px] border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-700 dark:text-slate-300 transition-all cursor-pointer flex items-center justify-center active:scale-95 shadow-2xs border-b-slate-300 dark:border-b-slate-900 active:border-b active:translate-y-[2px]"
+          className="w-11 h-11 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-700 dark:text-slate-300 transition-all cursor-pointer flex items-center justify-center active:scale-95"
         >
           <RotateCcw className="w-4 h-4 stroke-[2.2]" />
         </button>
 
-        {/* Primary CTA (Sleek 44px height) */}
+        {/* Primary CTA */}
         <button
           type="button"
           onClick={onBack}
-          className="flex-1 h-11 px-4 sm:px-5 rounded-xl bg-[#0059bb] hover:bg-[#004799] text-white font-black text-xs sm:text-sm tracking-wide shadow-md shadow-blue-500/20 border-b-[3px] border-[#004085] active:border-b-0 active:translate-y-1 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+          className="flex-1 h-11 px-4 sm:px-5 rounded-xl bg-[#0059bb] hover:bg-[#004ea4] text-white font-black text-xs sm:text-sm tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
         >
           <span>{backLabel ? backLabel.toUpperCase() : "TIẾP TỤC LỘ TRÌNH"}</span>
           <ArrowRight className="w-4 h-4 stroke-[2.5]" />

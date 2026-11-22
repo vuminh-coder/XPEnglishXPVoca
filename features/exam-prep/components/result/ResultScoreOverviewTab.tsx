@@ -153,17 +153,15 @@ export function ResultScoreOverviewTab({
         </div>
       </motion.div>
 
-      {/* 4 Double-Bezel Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-4.5 h-4.5" strokeWidth={1.8} />
-          </div>
+      {/* 4 Clean Unboxed Metrics Row */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-3 border-y border-slate-200/80 dark:border-white/10">
+        <div className="flex items-center gap-3">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={2} />
           <div>
             <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
               Câu Làm Đúng
             </span>
-            <div className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 font-mono">
+            <div className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
               {examResult.correctCount}{" "}
               <span className="text-xs text-slate-400 font-normal font-sans">
                 / {examResult.totalQuestions}
@@ -172,15 +170,13 @@ export function ResultScoreOverviewTab({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/40 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-            <XCircle className="w-4.5 h-4.5" strokeWidth={1.8} />
-          </div>
+        <div className="flex items-center gap-3">
+          <XCircle className="w-5 h-5 text-[#e11d48] dark:text-rose-400 shrink-0" strokeWidth={2} />
           <div>
             <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
               Câu Làm Sai
             </span>
-            <div className="text-sm sm:text-base font-black text-rose-600 dark:text-rose-400 font-mono">
+            <div className="text-sm sm:text-base font-black text-[#e11d48] dark:text-rose-400 font-mono tabular-nums">
               {examResult.incorrectCount}{" "}
               <span className="text-xs text-slate-400 font-normal font-sans">
                 câu
@@ -189,15 +185,13 @@ export function ResultScoreOverviewTab({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
-            <AlertCircle className="w-4.5 h-4.5" strokeWidth={1.8} />
-          </div>
+        <div className="flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" strokeWidth={2} />
           <div>
             <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
               Câu Bỏ Qua
             </span>
-            <div className="text-sm sm:text-base font-black text-slate-700 dark:text-slate-300 font-mono">
+            <div className="text-sm sm:text-base font-black text-slate-700 dark:text-slate-300 font-mono tabular-nums">
               {examResult.skippedCount}{" "}
               <span className="text-xs text-slate-400 font-normal font-sans">
                 câu
@@ -206,15 +200,13 @@ export function ResultScoreOverviewTab({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-2xs flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800/40 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
-            <Clock className="w-4.5 h-4.5" strokeWidth={1.8} />
-          </div>
+        <div className="flex items-center gap-3">
+          <Clock className="w-5 h-5 text-[#0059bb] dark:text-sky-400 shrink-0" strokeWidth={2} />
           <div>
             <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
               Tốc Độ Trung Bình
             </span>
-            <div className="text-sm sm:text-base font-black text-[#0059bb] dark:text-sky-400 font-mono">
+            <div className="text-sm sm:text-base font-black text-[#0059bb] dark:text-sky-400 font-mono tabular-nums">
               {examResult.avgTimePerQuestion}s{" "}
               <span className="text-xs text-slate-400 font-normal font-sans">
                 / câu
@@ -224,32 +216,32 @@ export function ResultScoreOverviewTab({
         </div>
       </div>
 
-      {/* Part Analysis Breakdown Cards */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-2xs space-y-3">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+      {/* Unboxed Part Analysis Breakdown (hairline list without nested boxes) */}
+      <div className="pt-1 space-y-2">
+        <div className="flex items-center justify-between pb-2">
           <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-900 dark:text-white font-display flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
+            <TrendingUp className="w-4 h-4 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
             <span>Phân Tích Độ Chính Xác Theo Từng Part</span>
           </h3>
         </div>
 
-        <div className="space-y-2 pt-1">
+        <div className="divide-y divide-slate-200/70 dark:divide-white/10 border-t border-slate-200/70 dark:border-white/10">
           {examResult.partAnalysis.map((part) => (
             <div
               key={part.partNumber}
-              className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-white/5 grid grid-cols-1 md:grid-cols-12 items-center gap-3 hover:border-slate-300 dark:hover:border-white/15 transition-all font-sans"
+              className="py-3 grid grid-cols-1 md:grid-cols-12 items-center gap-3 font-sans"
             >
-              {/* Column 1: Grade & Title (md:col-span-4) */}
+              {/* Column 1: Grade & Title */}
               <div className="md:col-span-4 flex items-center gap-2.5 min-w-0">
                 <span
-                  className={`w-16 py-0.5 rounded-md text-[10px] font-black font-sans uppercase text-center shrink-0 ${
+                  className={`w-16 text-[11px] font-bold font-mono uppercase shrink-0 ${
                     part.grade === "A+" || part.grade === "A"
-                      ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                      ? "text-emerald-600 dark:text-emerald-400"
                       : part.grade === "B"
-                        ? "bg-blue-500/20 text-[#0059bb] dark:text-sky-400 border border-blue-500/30"
+                        ? "text-[#0059bb] dark:text-sky-400"
                         : part.grade === "C"
-                          ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30"
-                          : "bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+                          ? "text-amber-600 dark:text-amber-400"
+                          : "text-[#e11d48] dark:text-rose-400"
                   }`}
                 >
                   Grade {part.grade}
@@ -259,9 +251,9 @@ export function ResultScoreOverviewTab({
                 </span>
               </div>
 
-              {/* Column 2: Progress Bar (md:col-span-5) */}
+              {/* Column 2: Progress Bar */}
               <div className="md:col-span-5 w-full">
-                <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
                   <div
                     className={`h-full transition-all duration-700 ${
                       part.accuracyPercent >= 75
@@ -277,17 +269,17 @@ export function ResultScoreOverviewTab({
                 </div>
               </div>
 
-              {/* Column 3: Stats & Button (md:col-span-3) */}
-              <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-3 min-w-0">
-                <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0">
+              {/* Column 3: Stats & Unboxed Link */}
+              <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-4 min-w-0">
+                <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0 tabular-nums">
                   {part.correctCount}/{part.totalQuestions}
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateToReview(part.partNumber)}
-                  className="px-3 py-1 rounded-md bg-white dark:bg-slate-900 hover:bg-[#0059bb] hover:text-white text-[#0059bb] dark:text-sky-400 text-[11px] font-bold border border-slate-200 dark:border-white/10 shadow-2xs transition-all cursor-pointer flex items-center gap-1 shrink-0"
+                  className="text-[#0059bb] dark:text-sky-400 hover:underline text-xs font-semibold transition-colors cursor-pointer flex items-center gap-0.5 shrink-0"
                 >
-                  Xem Part này <ChevronRight className="w-3 h-3" />
+                  Xem Part này <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -300,7 +292,7 @@ export function ResultScoreOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateToReview()}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004799] text-white text-xs font-bold shadow-md flex items-center justify-center gap-2 cursor-pointer font-display transition-all active:scale-95 group"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer font-display transition-all active:scale-95 group"
         >
           <span>Chuyển Sang Xem Lời Giải Từng Câu Chi Tiết</span>
           <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

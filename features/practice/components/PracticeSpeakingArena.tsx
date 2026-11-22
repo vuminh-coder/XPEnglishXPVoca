@@ -60,13 +60,13 @@ export function PracticeSpeakingArena({
             <div
               role="timer"
               aria-label={`Thời gian còn lại: ${questionTimeLeft} giây`}
-              className={`flex items-center gap-1.5 px-3 py-0.5 sm:py-1 rounded-full border text-xs sm:text-sm font-extrabold font-display tabular-nums transition-colors ${
+              className={`flex items-center gap-1.5 text-xs sm:text-sm font-display tabular-nums transition-colors ${
                 isUrgent
-                  ? "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300"
-                  : "bg-slate-100 border-slate-200 text-slate-700 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-200"
+                  ? "font-extrabold text-rose-600 dark:text-rose-400"
+                  : "font-bold text-slate-600 dark:text-slate-300"
               }`}
             >
-              <Timer className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+              <Timer className="w-3.5 h-3.5 stroke-[2.3]" aria-hidden="true" />
               <span>{questionTimeLeft}s</span>
               {isListening && (
                 <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">· tạm dừng</span>
@@ -113,12 +113,12 @@ export function PracticeSpeakingArena({
           type="button"
           onClick={onStartSpeaking}
           disabled={isListening || isPassed}
-          className={`relative z-10 w-20 h-20 sm:w-22 sm:h-22 rounded-full flex flex-col items-center justify-center gap-0.5 sm:gap-1 shadow-lg transition-all active:scale-95 disabled:cursor-default ${
+          className={`relative z-10 w-20 h-20 sm:w-22 sm:h-22 rounded-full flex flex-col items-center justify-center gap-0.5 sm:gap-1 transition-all active:scale-95 disabled:cursor-default ${
             isListening
               ? "bg-[#003d82] text-white ring-4 ring-sky-400/40"
               : isPassed
               ? "bg-emerald-600 text-white ring-4 ring-emerald-500/30"
-              : "bg-[#0059bb] hover:bg-[#0a66cc] text-white border-b-[4px] border-[#003d82] active:border-b-2 active:translate-y-[2px] cursor-pointer"
+              : "bg-[#0059bb] hover:bg-[#0a66cc] text-white shadow-md shadow-blue-900/15 cursor-pointer"
           }`}
           title={isListening ? "Đang lắng nghe bạn..." : isFailed ? "Nhấn để nói lại" : "Nhấn để phát âm"}
           aria-label={micLabel}

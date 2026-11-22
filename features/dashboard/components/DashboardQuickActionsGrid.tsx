@@ -30,8 +30,8 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     mobileBadge: "Audio & Sóng âm",
     href: "/study/dictation",
     icon: Headphones,
-    gradient: "from-emerald-500 to-teal-600",
-    shadow: "shadow-emerald-500/25",
+    gradient: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    shadow: "",
   },
   {
     title: "Shadowing",
@@ -40,8 +40,8 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     mobileBadge: "Nhại giọng AI",
     href: "/study/shadowing",
     icon: Mic,
-    gradient: "from-[#0059bb] to-indigo-600",
-    shadow: "shadow-blue-500/25",
+    gradient: "bg-[#0059bb]/12 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-400",
+    shadow: "",
   },
   {
     title: "Thi Thử Đề Chuẩn",
@@ -50,8 +50,8 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     mobileBadge: "37 Đề thi chuẩn",
     href: "/study/exam-prep",
     icon: FileText,
-    gradient: "from-rose-500 to-red-600",
-    shadow: "shadow-rose-500/25",
+    gradient: "bg-rose-500/12 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    shadow: "",
   },
   {
     title: "Đấu Trường 1v1",
@@ -59,8 +59,8 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     mobileBadge: "Thách đấu PvP",
     href: "/study/pvp",
     icon: Swords,
-    gradient: "from-amber-500 to-orange-500",
-    shadow: "shadow-amber-500/25",
+    gradient: "bg-amber-500/15 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    shadow: "",
   },
 ];
 
@@ -82,8 +82,8 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
       data-quick-actions-variant={variant}
       className="py-1 flex flex-col gap-3 h-full"
     >
-      {/* 1. Clean Text Header directly on warm paper canvas (borderless block matching /analytics) */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+      {/* 1. Clean Text Header directly on warm paper canvas */}
+      <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
           <span className="sm:hidden">Không Gian Luyện Tập</span>
           <span className="hidden sm:inline">
@@ -91,7 +91,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
           </span>
         </h3>
         <Link
-          href="/study"
+          href="/study/practice"
           className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
         >
           <span className="hidden sm:inline">
@@ -125,7 +125,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
               >
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                   <div
-                    className={`w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br ${action.gradient} text-white flex items-center justify-center shrink-0 shadow-sm ${action.shadow} group-hover:scale-105 transition-transform`}
+                    className={`w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl ${action.gradient} flex items-center justify-center shrink-0`}
                   >
                     <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.2]" />
                   </div>

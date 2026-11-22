@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
 
 interface Challenge {
   id: string;
@@ -28,11 +29,7 @@ const CHALLENGE_POOL: Omit<Challenge, "progress" | "isCompleted">[] = [
 ];
 
 function getTodayString(): string {
-  const d = new Date();
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+  return getLocalDateString();
 }
 
 function pickRandom<T>(arr: T[], count: number): T[] {
@@ -51,16 +48,16 @@ export const useDailyChallengeStore = create<DailyChallengeState>((set, get) => 
     if (stored) {
       try {
         const parsed = JSON.parse(stored);
-        if (parsed.date === today) {
+        if (parsed.date === today && Array.isArray(parsed.challenges) && parsed.challenges.length > 0) {
           set({ challenges: parsed.challenges, lastResetDate: today });
           return;
         }
-      } catch (e) {
-        // Corrupted, regenerate
+      } catch {
+        // Corrupted or previous day cache, regenerate cleanly below
       }
     }
 
-    // Generate 4 new challenges for today
+    // Generate fresh challenges with reset 0 progress for the new day
     const selected = pickRandom(CHALLENGE_POOL, 4).map((c) => ({
       ...c,
       progress: 0,
@@ -70,11 +67,18 @@ export const useDailyChallengeStore = create<DailyChallengeState>((set, get) => 
     set({ challenges: selected, lastResetDate: today });
 
     if (typeof window !== "undefined") {
-      localStorage.setItem("xp_daily_challenges", JSON.stringify({ date: today, challenges: selected }));
+      try {
+        localStorage.setItem("xp_daily_challenges", JSON.stringify({ date: today, challenges: selected }));
+      } catch {}
     }
   },
 
   incrementProgress: (challengeId, amount = 1) => {
+    const today = getTodayString();
+    if (get().lastResetDate !== today || get().challenges.length === 0) {
+      get().initChallenges();
+    }
+
     const state = get();
     const challenge = state.challenges.find((c) => c.id === challengeId);
 
@@ -91,13 +95,15 @@ export const useDailyChallengeStore = create<DailyChallengeState>((set, get) => 
         : c
     );
 
-    set({ challenges: updatedChallenges });
+    set({ challenges: updatedChallenges, lastResetDate: today });
 
     if (typeof window !== "undefined") {
-      localStorage.setItem(
-        "xp_daily_challenges",
-        JSON.stringify({ date: state.lastResetDate, challenges: updatedChallenges })
-      );
+      try {
+        localStorage.setItem(
+          "xp_daily_challenges",
+          JSON.stringify({ date: today, challenges: updatedChallenges })
+        );
+      } catch {}
     }
 
     return {

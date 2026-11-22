@@ -48,40 +48,40 @@ const QUEST_CONFIG: Record<string, QuestMeta> = {
     href: "/vocabulary",
     actionLabel: "Học từ mới",
     barGradient: "bg-emerald-500",
-    iconBg: "bg-emerald-500 dark:bg-emerald-600/90 shadow-xs",
-    iconColor: "text-white",
+    iconBg: "bg-emerald-500/12 dark:bg-emerald-500/15",
+    iconColor: "text-emerald-600 dark:text-emerald-400",
     icon: <BookOpen className="w-4 h-4 stroke-[2.2]" />,
   },
   review_cards: {
     href: "/review",
     actionLabel: "Ôn tập ngay",
     barGradient: "bg-[#0059bb]",
-    iconBg: "bg-[#0059bb] dark:bg-blue-600/90 shadow-xs",
-    iconColor: "text-white",
+    iconBg: "bg-[#0059bb]/12 dark:bg-sky-500/15",
+    iconColor: "text-[#0059bb] dark:text-sky-400",
     icon: <RotateCcw className="w-4 h-4 stroke-[2.2]" />,
   },
   win_pvp: {
     href: "/study/pvp",
     actionLabel: "Vào đấu trường",
     barGradient: "bg-rose-500",
-    iconBg: "bg-rose-500 dark:bg-rose-600/90 shadow-xs",
-    iconColor: "text-white",
+    iconBg: "bg-rose-500/12 dark:bg-rose-500/15",
+    iconColor: "text-rose-600 dark:text-rose-400",
     icon: <Swords className="w-4 h-4 stroke-[2.2]" />,
   },
   write_essay: {
     href: "/study/dictation",
     actionLabel: "Luyện chính tả",
     barGradient: "bg-amber-500",
-    iconBg: "bg-amber-500 dark:bg-amber-600/90 shadow-xs",
-    iconColor: "text-white",
+    iconBg: "bg-amber-500/12 dark:bg-amber-500/15",
+    iconColor: "text-amber-600 dark:text-amber-400",
     icon: <PenLine className="w-4 h-4 stroke-[2.2]" />,
   },
   speak_practice: {
     href: "/study/shadowing",
     actionLabel: "Luyện phát âm",
     barGradient: "bg-purple-600",
-    iconBg: "bg-purple-600 dark:bg-purple-600/85 shadow-xs",
-    iconColor: "text-white",
+    iconBg: "bg-purple-500/12 dark:bg-purple-500/15",
+    iconColor: "text-purple-600 dark:text-purple-400",
     icon: <Mic className="w-4 h-4 stroke-[2.2]" />,
   },
 };
@@ -90,8 +90,8 @@ const DEFAULT_QUEST_META: QuestMeta = {
   href: "/study/practice",
   actionLabel: "Luyện tập ngay",
   barGradient: "bg-[#0059bb]",
-  iconBg: "bg-[#0059bb] dark:bg-blue-600/90 shadow-xs",
-  iconColor: "text-white",
+  iconBg: "bg-[#0059bb]/12 dark:bg-sky-500/15",
+  iconColor: "text-[#0059bb] dark:text-sky-400",
   icon: <Sparkles className="w-4 h-4 stroke-[2.2]" />,
 };
 
@@ -141,10 +141,10 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
   return (
     <div
       id="dashboard-daily-quests-card"
-      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 flex flex-col justify-between gap-3.5 h-full"
+      className="flex flex-col justify-between gap-3.5"
     >
       {/* 1. Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
+      <div className="flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
           <Target className="w-4.5 h-4.5 stroke-[2.2] text-[#0059bb] dark:text-sky-400 shrink-0" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
@@ -319,13 +319,13 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
         )}
       </div>
 
-      {/* 3. Progress Label + 5-Segment Semantic Progress Bar (lights up completed quest colors from left to right) */}
-      <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-2 shrink-0">
-        <div className="flex items-center justify-between text-xs">
+      {/* 3. Progress Label (left-grouped so floating chatbot FAB never overlaps count) + 5-Segment Bar */}
+      <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800/80 space-y-2 shrink-0">
+        <div className="flex items-center justify-start gap-2 text-xs">
           <span className="font-semibold text-slate-600 dark:text-slate-400">
-            Tiến độ nhiệm vụ ngày
+            Tiến độ nhiệm vụ ngày:
           </span>
-          <span className="font-mono font-bold text-slate-700 dark:text-slate-200 tabular-nums">
+          <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 tabular-nums">
             {achievedCount}/{segmentCount} hoàn thành
           </span>
         </div>

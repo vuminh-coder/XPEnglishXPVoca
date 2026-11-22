@@ -43,118 +43,96 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
   return (
     <div
       suppressHydrationWarning
-      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-3.5"
+      className="space-y-3.5"
     >
-      {/* 1. Header with Trophy and Period Switcher */}
-      <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div className="flex items-center gap-1.5 sm:gap-2 text-amber-500 min-w-0">
+      {/* 1. Header with Trophy and View All */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-amber-500 min-w-0">
           <Trophy className="w-4 h-4 stroke-[2.2] shrink-0" />
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display truncate">
             Bảng Xếp Hạng
           </h3>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {/* Spring Sliding Pill: Tuần vs Tháng */}
-          <div
-            role="group"
-            aria-label="Chọn chu kỳ bảng xếp hạng"
-            className="p-0.5 bg-slate-100 dark:bg-slate-800/90 rounded-lg flex items-center relative border border-slate-200/50 dark:border-slate-700/50"
-          >
-            {(["week", "month"] as const).map((tab) => {
-              const isActive = leaderboardTab === tab;
-              const label = tab === "week" ? "Tuần" : "Tháng";
+        <Link
+          href="/community/leaderboard"
+          className="text-[11px] sm:text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline shrink-0 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+        >
+          <span className="sm:hidden">Tất cả →</span>
+          <span className="hidden sm:inline">Xem tất cả →</span>
+        </Link>
+      </div>
 
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setLeaderboardTab(tab)}
-                  className={`relative px-2 sm:px-3 py-1 min-w-[36px] sm:min-w-[46px] text-center rounded-md text-[11px] font-mono transition-colors z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
-                    isActive
-                      ? "font-black text-slate-900 dark:text-white"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="dashboardLbPeriodIndicator"
-                      className="absolute inset-0 rounded-md bg-white dark:bg-slate-900 shadow-xs"
-                      transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative z-10">{label}</span>
-                </button>
-              );
-            })}
-          </div>
+      {/* 2. Dual Unboxed Underline Tabs: Period (Left) & Criterion (Right Corner) */}
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200/70 dark:border-slate-800">
+        <div
+          role="group"
+          aria-label="Chọn chu kỳ bảng xếp hạng"
+          className="flex items-center gap-3.5 shrink-0"
+        >
+          {(["week", "month"] as const).map((tab) => {
+            const isActive = leaderboardTab === tab;
+            const label = tab === "week" ? "Tuần" : "Tháng";
 
-          <Link
-            href="/community/leaderboard"
-            className="text-[11px] sm:text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline shrink-0 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+            return (
+              <button
+                key={tab}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setLeaderboardTab(tab)}
+                className={`relative pb-2 text-xs transition-colors cursor-pointer border-b-2 -mb-px whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+                  isActive
+                    ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
+                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Chọn tiêu chí xếp hạng"
+          className="flex items-center gap-3.5 sm:gap-5 shrink-0"
+        >
+          <button
+            type="button"
+            aria-pressed={leaderboardCriterion === "time"}
+            onClick={() => setLeaderboardCriterion("time")}
+            className={`relative pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              leaderboardCriterion === "time"
+                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
+            }`}
           >
-            <span className="sm:hidden">Tất cả →</span>
-            <span className="hidden sm:inline">Xem tất cả ➔</span>
-          </Link>
+            <Clock className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span>Thời gian học</span>
+          </button>
+
+          <button
+            type="button"
+            aria-pressed={leaderboardCriterion === "xp"}
+            onClick={() => setLeaderboardCriterion("xp")}
+            className={`relative pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              leaderboardCriterion === "xp"
+                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
+            }`}
+          >
+            <Award className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span>Điểm XP</span>
+          </button>
         </div>
       </div>
 
-      {/* 2. Criterion Switcher with Spring Sliding Pill (Thời gian học vs Điểm XP) */}
-      <div
-        role="group"
-        aria-label="Chọn tiêu chí xếp hạng"
-        className="p-1 bg-slate-100 dark:bg-slate-800/90 rounded-xl border border-slate-200/50 dark:border-slate-700/50 grid grid-cols-2 gap-1 relative"
-      >
-        <button
-          type="button"
-          aria-pressed={leaderboardCriterion === "time"}
-          onClick={() => setLeaderboardCriterion("time")}
-          className={`relative py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
-            leaderboardCriterion === "time"
-              ? "text-[#0059bb] dark:text-blue-400 font-black"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
-          }`}
-        >
-          {leaderboardCriterion === "time" && (
-            <motion.div
-              layoutId="dashboardLbCriterionIndicator"
-              className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-xs"
-              transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            />
-          )}
-          <Clock className="w-3.5 h-3.5 stroke-[2.2] relative z-10" />
-          <span className="relative z-10">Thời gian học</span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={leaderboardCriterion === "xp"}
-          onClick={() => setLeaderboardCriterion("xp")}
-          className={`relative py-1.5 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
-            leaderboardCriterion === "xp"
-              ? "text-[#0059bb] dark:text-blue-400 font-black"
-              : "text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
-          }`}
-        >
-          {leaderboardCriterion === "xp" && (
-            <motion.div
-              layoutId="dashboardLbCriterionIndicator"
-              className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-xs"
-              transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            />
-          )}
-          <Award className="w-3.5 h-3.5 stroke-[2.2] relative z-10" />
-          <span className="relative z-10">Điểm XP</span>
-        </button>
-      </div>
-
-      {/* 3. Leaderboard Rows with AnimatePresence */}
+      {/* 3. Leaderboard Rows (Unboxed Hairline List) */}
       <div suppressHydrationWarning className="min-h-[150px]">
         {isLoadingLeaderboard ? (
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {/* User Row Shimmer */}
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-800/40 shadow-2xs">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 dark:bg-blue-950/30">
               <div className="flex items-center gap-2.5 min-w-0">
                 <ShimmerBox className="w-4 h-4 rounded" />
                 <ShimmerCircle size="w-6 h-6" />
@@ -163,26 +141,28 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
               <ShimmerBox className="h-4 w-12 rounded" />
             </div>
 
-            {/* Top 3 Podium Shimmer Rows */}
-            {[
-              "bg-amber-400/20 border-amber-400/30",
-              "bg-slate-200/60 dark:bg-slate-700/50 border-slate-300/40",
-              "bg-amber-600/15 border-amber-600/30",
-            ].map((badgeStyle, idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800 shadow-2xs"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <span className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md border ${badgeStyle}`}>
-                    <span className="font-mono text-[11px] font-black text-slate-400/60">{idx + 1}</span>
-                  </span>
-                  <ShimmerCircle size="w-6 h-6" />
-                  <ShimmerBox className="h-3.5 w-28 rounded" />
+            {/* Top 3 Podium Hairline Shimmer Rows */}
+            <div className="divide-y divide-slate-200/60 dark:divide-slate-800/80">
+              {[
+                "bg-amber-400/20",
+                "bg-slate-200/60 dark:bg-slate-700/50",
+                "bg-amber-600/15",
+              ].map((badgeStyle, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between py-2.5 px-1"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md ${badgeStyle}`}>
+                      <span className="font-mono text-[11px] font-black text-slate-400/60">{idx + 1}</span>
+                    </span>
+                    <ShimmerCircle size="w-6 h-6" />
+                    <ShimmerBox className="h-3.5 w-28 rounded" />
+                  </div>
+                  <ShimmerBox className="h-4 w-12 rounded" />
                 </div>
-                <ShimmerBox className="h-4 w-12 rounded" />
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
         ) : (
           <AnimatePresence mode="wait">
@@ -192,17 +172,17 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18, ease: "easeInOut" }}
-              className="space-y-2 pt-1"
+              className="space-y-1.5"
             >
               {/* User Row (Live Synced) */}
               <div
                 suppressHydrationWarning
-                className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/90 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 shadow-2xs"
+                className="flex items-center justify-between p-2.5 rounded-xl bg-blue-100/70 dark:bg-blue-950/50"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
                     suppressHydrationWarning
-                    className="text-xs font-black text-blue-600 dark:text-sky-400 font-mono shrink-0"
+                    className="text-xs font-black text-[#0059bb] dark:text-sky-400 font-mono shrink-0"
                   >
                     #{userRankInLeaderboard}
                   </span>
@@ -217,7 +197,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                     Bạn (Hiện tại)
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-[#0059bb] text-white shadow-2xs shrink-0">
+                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-[#0059bb] text-white shrink-0 tabular-nums">
                   {leaderboardCriterion === "xp"
                     ? `${user?.totalXp || 0} XP`
                     : `${user?.minutesStudied || 0}m`}
@@ -225,48 +205,49 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
               </div>
 
               {/* Top 3 Leaders */}
-              {topLeaders.map((leader: LeaderboardLeader, idx: number) => {
-                const displayScore =
-                  leaderboardCriterion === "xp"
-                    ? `${leader.xp} XP`
-                    : `${leader.minutesStudied ?? Math.max(5, Math.round(leader.xp / 10))}m`;
+              <div className="divide-y divide-slate-200/60 dark:divide-slate-800/80">
+                {topLeaders.map((leader: LeaderboardLeader, idx: number) => {
+                  const displayScore =
+                    leaderboardCriterion === "xp"
+                      ? `${leader.xp} XP`
+                      : `${leader.minutesStudied ?? Math.max(5, Math.round(leader.xp / 10))}m`;
 
-                return (
-                  <div
-                    key={leader.id || idx}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md text-xs font-mono font-black shadow-2xs ${
-                          idx === 0
-                            ? "bg-amber-400/20 text-amber-700 dark:text-amber-400 border border-amber-400/30"
-                            : idx === 1
-                            ? "bg-slate-200/60 dark:bg-slate-700/50 text-slate-700 dark:text-slate-300 border border-slate-300/40"
-                            : "bg-amber-600/15 text-amber-700 dark:text-amber-500 border border-amber-600/30"
-                        }`}
-                      >
-                        {idx + 1}
-                      </span>
-                      <UserAvatar
-                        avatar={leader.avatarUrl || leader.imageUrl || leader.avatar}
-                        imageUrl={leader.imageUrl}
-                        emoji={leader.avatarEmoji}
-                        name={leader.fullName || leader.username || "Học viên"}
-                        size="w-6 h-6"
-                      />
-                      <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
-                        {leader.fullName}
+                  return (
+                    <div
+                      key={leader.id || idx}
+                      className="flex items-center justify-between py-2.5 px-1.5 hover:bg-white/75 dark:hover:bg-slate-800/45 rounded-lg transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md text-xs font-mono font-black ${
+                            idx === 0
+                              ? "bg-amber-400/20 text-amber-700 dark:text-amber-400"
+                              : idx === 1
+                              ? "bg-slate-200/70 dark:bg-slate-700/60 text-slate-700 dark:text-slate-300"
+                              : "bg-amber-600/15 text-amber-700 dark:text-amber-500"
+                          }`}
+                        >
+                          {idx + 1}
+                        </span>
+                        <UserAvatar
+                          avatar={leader.avatarUrl || leader.imageUrl || leader.avatar}
+                          imageUrl={leader.imageUrl}
+                          emoji={leader.avatarEmoji}
+                          name={leader.fullName || leader.username || "Học viên"}
+                          size="w-6 h-6"
+                        />
+                        <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
+                          {leader.fullName}
+                        </span>
+                      </div>
+                      <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-300 shrink-0 tabular-nums">
+                        {displayScore}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">
-                      {displayScore}
-                    </span>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
 
-              {/* Empty-slot invite: fills the unused height when fewer than 3 learners are ranked */}
               {topLeaders.length < 3 && (
                 <Link
                   href="/community"

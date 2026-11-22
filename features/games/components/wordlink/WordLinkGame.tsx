@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { Volume2, VolumeX, RotateCcw, X, Snail } from "lucide-react";
+import { Volume2, VolumeX, RotateCcw, X, Snail, Check } from "lucide-react";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { GameReviewItem } from "../../types";
@@ -22,6 +22,8 @@ export interface WordLinkGameProps {
   onBack: () => void;
   backLabel?: string;
   themeId?: string;
+  topicLabel?: string;
+  levelLabel?: string;
   unitNumber?: number;
   currentPart?: number;
   totalParts?: number;
@@ -90,6 +92,8 @@ export function WordLinkGame({
   onBack,
   backLabel,
   themeId,
+  topicLabel,
+  levelLabel,
   unitNumber,
   currentPart,
   totalParts,
@@ -430,26 +434,44 @@ export function WordLinkGame({
 
   const activeCharacter = XP_CHARACTERS[characterIdx] || XP_CHARACTERS[0];
 
-  const speechText = useMemo(() => {
+  const promptState = useMemo(() => {
     if (wrongPair) {
-      return "Chưa đúng rồi, thử lại nhé!";
+      return {
+        tone: "wrong" as const,
+        subtitle: "Chưa khớp nhau, thử chọn lại nhé!",
+        focusText: undefined as string | undefined,
+        phonetic: undefined as string | undefined,
+      };
     }
     if (selectedLeft) {
       const it = items.find((i) => i.pairId === selectedLeft);
       if (it?.word) {
-        return `Chọn nghĩa tiếng Việt của "${it.word}"`;
+        return {
+          tone: "active" as const,
+          subtitle: "Chọn nghĩa tiếng Việt cho:",
+          focusText: it.word,
+          phonetic: it.phonetic,
+        };
       }
     }
     if (selectedRight) {
       const it = items.find((i) => i.pairId === selectedRight);
       if (it?.meaning) {
-        return `Chọn từ tiếng Anh cho "${it.meaning}"`;
+        return {
+          tone: "active" as const,
+          subtitle: "Chọn từ tiếng Anh mang nghĩa:",
+          focusText: `"${it.meaning}"`,
+          phonetic: undefined as string | undefined,
+        };
       }
     }
-    return "Nối nhanh các cặp từ nhé!";
+    return {
+      tone: "idle" as const,
+      subtitle: "Nối nhanh các cặp từ Anh – Việt",
+      focusText: undefined as string | undefined,
+      phonetic: undefined as string | undefined,
+    };
   }, [wrongPair, selectedLeft, selectedRight, items]);
-
-  const speechWords = useMemo(() => speechText.split(/\s+/), [speechText]);
 
   const speakCurrent = useCallback(
     (rate: number = 0.9) => {
@@ -492,33 +514,33 @@ export function WordLinkGame({
 
   const tileClass = (state: "idle" | "selected" | "matched" | "linked" | "wrong") => {
     const base =
-      "group relative w-full h-14 sm:h-[60px] px-3.5 sm:px-5 rounded-2xl border-2 text-center flex items-center justify-center transition-all duration-150 select-none ";
+      "group relative w-full min-w-0 min-h-[56px] sm:min-h-[60px] px-3 sm:px-9 py-1.5 rounded-2xl border text-center flex items-center justify-center transition-all duration-150 select-none ";
 
     switch (state) {
       case "matched":
         return (
           base +
-          "border-b-4 border-emerald-500 dark:border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 scale-[1.02] shadow-sm cursor-default"
+          "border-emerald-500 dark:border-emerald-500/80 bg-emerald-50/90 dark:bg-emerald-950/45 text-emerald-700 dark:text-emerald-200 scale-[1.015] cursor-default"
         );
       case "linked":
         return (
           base +
-          "border-b-2 border-slate-200/70 dark:border-slate-800/80 bg-slate-100/70 dark:bg-slate-900/40 text-slate-300 dark:text-slate-600 cursor-default pointer-events-none"
+          "border-slate-200/55 dark:border-slate-800/65 bg-slate-50/45 dark:bg-slate-900/30 text-slate-300 dark:text-slate-600 opacity-55 cursor-default pointer-events-none"
         );
       case "selected":
         return (
           base +
-          "border-b-4 border-[#0059bb] dark:border-sky-400 bg-blue-50/90 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-300 -translate-y-0.5 shadow-sm ring-2 ring-[#0059bb]/15 cursor-pointer"
+          "border-[#0059bb] dark:border-sky-500 ring-1 ring-[#0059bb]/30 dark:ring-sky-500/30 bg-blue-50/75 dark:bg-blue-950/45 text-[#0059bb] dark:text-sky-300 active:scale-[0.985] cursor-pointer"
         );
       case "wrong":
         return (
           base +
-          "border-b-4 border-rose-500 dark:border-rose-600 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300 animate-shake cursor-default"
+          "border-rose-500 dark:border-rose-500/80 bg-rose-50/90 dark:bg-rose-950/45 text-rose-700 dark:text-rose-200 animate-shake cursor-default"
         );
       default:
         return (
           base +
-          "border-b-4 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-600 active:translate-y-[2px] active:border-b-2 cursor-pointer"
+          "border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 active:scale-[0.985] cursor-pointer"
         );
     }
   };
@@ -568,223 +590,313 @@ export function WordLinkGame({
   }
 
   return (
-    <div className="select-none w-full flex-1 flex flex-col justify-between gap-2.5 sm:gap-3.5 h-full">
-      {/* 1. Top bar */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-        <button
-          type="button"
-          onClick={onBack}
-          title="Thoát bài"
-          aria-label="Thoát bài"
-          className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
-        >
-          <X className="w-6 h-6 stroke-[2.6]" />
-        </button>
-
-        <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden shadow-inner">
-          <div
-            className="h-full rounded-full bg-emerald-500 transition-all duration-300 relative shadow-xs"
-            style={{ width: `${Math.max(progressPct, 4)}%` }}
-          >
-            <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/40" />
-          </div>
-        </div>
-
-        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
-          {/* Audio toggle button */}
+    <div className="select-none w-full flex-1 flex flex-col min-h-0">
+      {/* 1. Minimalist Focus Top Studio Header */}
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-1 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <button
             type="button"
-            onClick={toggleAudio}
-            title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            aria-label={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+            onClick={onBack}
+            title="Thoát bài"
+            aria-label="Thoát bài"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
           >
-            {isMuted ? (
-              <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-slate-400" />
-            ) : (
-              <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-slate-600 dark:text-slate-300" />
-            )}
+            <X className="w-6 h-6 stroke-[2.6]" />
           </button>
 
-          {/* Part Badge if totalParts > 1 */}
-          {currentPart && totalParts && totalParts > 1 && (
-            <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-400 font-extrabold text-xs shadow-2xs shrink-0">
-              <span>Phần {currentPart}/{totalParts}</span>
+          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all duration-300 relative"
+              style={{ width: `${Math.max(progressPct, 4)}%` }}
+            >
+              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/40" />
             </div>
-          )}
-
-          {/* Progress Counter */}
-          <div className="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-extrabold font-display text-xs sm:text-sm tabular-nums shadow-2xs">
-            <span className="text-[#0059bb] dark:text-sky-400">{linked.length}</span>
-            <span className="text-slate-300 dark:text-slate-600 font-light">/</span>
-            <span>{items.length}</span>
           </div>
 
-          {/* Reset button */}
-          <button
-            type="button"
-            onClick={initGame}
-            title="Chơi lại ván mới"
-            aria-label="Chơi lại ván mới"
-            className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
-          >
-            <RotateCcw className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-slate-500 dark:text-slate-300 stroke-[2.2]" />
-          </button>
-        </div>
-      </div>
-
-      {/* 2. 3D Companion Mascot (Matching SentenceBuilder scale) & Speech Bubble */}
-      <div className="flex items-center gap-3 sm:gap-4 shrink-0 w-full">
-        {/* 3D Character Avatar (Free-standing) */}
-        <div className="shrink-0 flex flex-col items-center">
-          <div className="relative w-20 h-26 sm:w-28 sm:h-36 lg:w-30 lg:h-38 flex items-end justify-center select-none pointer-events-none">
-            {/* Soft floor shadow */}
-            <div className="absolute bottom-0 w-16 sm:w-22 lg:w-24 h-2.5 sm:h-3 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
-            <img
-              src={activeCharacter.avatarUrl}
-              alt={activeCharacter.name}
-              className="relative max-h-full w-auto object-contain filter drop-shadow-[0_6px_12px_rgba(0,0,0,0.14)] transition-transform hover:scale-105 duration-200"
-              loading="eager"
-            />
-          </div>
-          <span className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">
-            {activeCharacter.name}
-          </span>
-        </div>
-
-        {/* Speech Bubble (SentenceBuilder Style: Volume2 + Turtle + Divider + Underlined Text) */}
-        <div className="relative flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3.5 px-3.5 py-3 sm:px-5 sm:py-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xs">
-          <div className="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-slate-900 border-l-2 border-b-2 border-slate-200 dark:border-slate-700" />
-          {/* Audio buttons (No box/container, direct icons, equal size) */}
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => speakCurrent(0.9)}
-              title="Nghe phát âm chuẩn (Phím A)"
-              aria-label="Nghe phát âm chuẩn"
-              className="p-1 text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 transition-all hover:scale-110 active:scale-90 cursor-pointer focus:outline-none"
-            >
-              <Volume2 className="w-6.5 h-6.5 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" />
-            </button>
-            <button
-              type="button"
-              onClick={() => speakCurrent(0.65)}
-              title="Nghe phát âm chậm rãi (Phím S)"
-              aria-label="Nghe phát âm chậm rãi"
-              className="p-1 text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 transition-all hover:scale-110 active:scale-90 cursor-pointer focus:outline-none"
-            >
-              <Snail className="w-6.5 h-6.5 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" />
-            </button>
-          </div>
-          <div className="h-6 w-[1.5px] bg-slate-200 dark:bg-slate-700 shrink-0" />
-          <p className="text-base sm:text-xl font-medium text-slate-700 dark:text-slate-100 leading-snug">
-            {speechWords.map((w, i) => (
-              <span
-                key={`${w}-${i}`}
-                className="border-b-2 border-dashed border-slate-300 dark:border-slate-600 mr-1.5 inline-block leading-snug"
+          <div className="shrink-0 flex items-center gap-2 sm:gap-2.5">
+            {topicLabel && (
+              <div
+                data-testid="wordlink-topic-badge"
+                title={`${levelLabel ? `${levelLabel} · ` : ""}${topicLabel}`}
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 max-w-[210px] shrink-0"
               >
-                {w}
+                {levelLabel && (
+                  <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                    {levelLabel}
+                  </span>
+                )}
+                {levelLabel && <span className="text-slate-300 dark:text-slate-700">·</span>}
+                <span className="truncate">{topicLabel}</span>
+              </div>
+            )}
+
+            {/* Audio toggle button */}
+            <button
+              type="button"
+              onClick={toggleAudio}
+              title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
+              aria-label={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+            >
+              {isMuted ? (
+                <VolumeX className="w-5 h-5 text-slate-400" />
+              ) : (
+                <Volume2 className="w-5 h-5 text-slate-600 dark:text-slate-300" />
+              )}
+            </button>
+
+            {/* Unboxed Part Indicator */}
+            {currentPart && totalParts && totalParts > 1 && (
+              <span className="text-[#0059bb] dark:text-sky-400 font-bold text-xs tabular-nums shrink-0">
+                Phần {currentPart}/{totalParts}
               </span>
-            ))}
-          </p>
+            )}
+
+            {/* Unboxed Progress Counter */}
+            <div className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+              <span className="text-[#0059bb] dark:text-sky-400">{linked.length}</span>
+              <span className="text-slate-300 dark:text-slate-600 font-medium">/</span>
+              <span>{items.length}</span>
+            </div>
+
+            {/* Reset button */}
+            <button
+              type="button"
+              onClick={initGame}
+              title="Chơi lại ván mới"
+              aria-label="Chơi lại ván mới"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+            >
+              <RotateCcw className="w-5 h-5 text-slate-500 dark:text-slate-300 stroke-[2.2]" />
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* 3. Symmetric Two-Column Tactile Match Grid (4 Pairs = 8 Pure Word Tiles) */}
-      <div className="flex-1 min-h-0 flex flex-col justify-center py-1">
-        <div className="w-full max-w-2xl mx-auto grid grid-cols-2 gap-x-3.5 sm:gap-x-5 gap-y-3 sm:gap-y-3.5 items-stretch">
-          {leftOrder.map((leftId, rowIdx) => {
-            const rightId = rightOrder[rowIdx];
-            const leftItem = byId(leftId);
-            const rightItem = rightId ? byId(rightId) : undefined;
+      {/* 2. BALANCED CENTER ARENA VIEWPORT */}
+      <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4 overflow-y-auto">
+        <div className="w-full flex flex-col justify-center gap-4 sm:gap-6 my-auto">
+          {/* Unboxed Companion Prompt Strip (No boxed bubble, no tail, no dashed underlines) */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full">
+            <div className="shrink-0 flex items-center justify-center">
+              <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
+                <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
+                <img
+                  src={activeCharacter.avatarUrl}
+                  alt={activeCharacter.name}
+                  className="relative max-h-full w-auto object-contain filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 duration-200"
+                  loading="eager"
+                />
+              </div>
+            </div>
 
-            const leftIsMatched = justMatchedId === leftId;
-            const leftIsLinked = linked.includes(leftId);
-            const leftIsWrong = wrongPair?.left === leftId;
-            const leftIsSelected = selectedLeft === leftId;
-            const leftState = leftIsMatched
-              ? "matched"
-              : leftIsLinked
-              ? "linked"
-              : leftIsWrong
-              ? "wrong"
-              : leftIsSelected
-              ? "selected"
-              : "idle";
+            <div className="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3.5 px-0.5 py-1">
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => speakCurrent(0.9)}
+                  title="Nghe phát âm chuẩn (Phím A)"
+                  aria-label="Nghe phát âm chuẩn"
+                  className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                >
+                  <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => speakCurrent(0.65)}
+                  title="Nghe phát âm chậm rãi (Phím S)"
+                  aria-label="Nghe phát âm chậm rãi"
+                  className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                >
+                  <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                </button>
+              </div>
 
-            const rightIsMatched = rightId ? justMatchedId === rightId : false;
-            const rightIsLinked = rightId ? linked.includes(rightId) : false;
-            const rightIsWrong = rightId ? wrongPair?.right === rightId : false;
-            const rightIsSelected = rightId ? selectedRight === rightId : false;
-            const rightState = rightIsMatched
-              ? "matched"
-              : rightIsLinked
-              ? "linked"
-              : rightIsWrong
-              ? "wrong"
-              : rightIsSelected
-              ? "selected"
-              : "idle";
+              <div className="h-7 sm:h-8 w-px bg-slate-200/80 dark:bg-slate-800 shrink-0" />
 
-            return (
-              <React.Fragment key={`${leftId}-${rightId || rowIdx}`}>
-                {/* Left Tile: English Single Word */}
-                {leftItem ? (
-                  <button
-                    type="button"
-                    data-pair-id={leftId}
-                    disabled={leftIsLinked && !leftIsMatched}
-                    onClick={() => pickLeft(leftId)}
-                    className={tileClass(leftState)}
-                  >
-                    <span className="text-base sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug line-clamp-2">
-                      {leftItem.word}
+              <div className="min-w-0 flex-1">
+                <p
+                  className={`font-semibold leading-snug ${
+                    promptState.tone === "wrong"
+                      ? "text-sm sm:text-base text-rose-600 dark:text-rose-400"
+                      : promptState.focusText
+                      ? "text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate"
+                      : "text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100"
+                  }`}
+                >
+                  {promptState.subtitle}
+                </p>
+
+                {promptState.focusText ? (
+                  <div className="flex items-baseline gap-2 flex-wrap pt-0.5">
+                    <span className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white tracking-tight leading-none">
+                      {promptState.focusText}
                     </span>
-                  </button>
+                    {promptState.phonetic && (
+                      <span className="text-sm sm:text-base font-sans font-semibold text-slate-500 dark:text-slate-400">
+                        {promptState.phonetic}
+                      </span>
+                    )}
+                  </div>
                 ) : (
-                  <div />
+                  promptState.tone === "idle" && (
+                    <p className="text-xs text-slate-400 dark:text-slate-500 pt-0.5 hidden sm:block">
+                      Chạm 1 từ cột trái và 1 nghĩa cột phải (hoặc dùng phím 1–4, 5–8)
+                    </p>
+                  )
                 )}
+              </div>
+            </div>
+          </div>
 
-                {/* Right Tile: Concise Vietnamese Word */}
-                {rightItem && rightId ? (
-                  <button
-                    type="button"
-                    data-pair-id={rightId}
-                    disabled={rightIsLinked && !rightIsMatched}
-                    onClick={() => pickRight(rightId)}
-                    className={tileClass(rightState)}
-                  >
-                    <span className="text-base sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug line-clamp-2">
-                      {rightItem.meaning}
-                    </span>
-                  </button>
-                ) : (
-                  <div />
-                )}
-              </React.Fragment>
-            );
-          })}
+          {/* 3. Symmetric Two-Column Match Grid (4 Pairs = 8 Flat 1px-Border Cards) */}
+          <div className="w-full max-w-2xl mx-auto space-y-2">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <span>Tiếng Anh</span>
+              <span>Tiếng Việt</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 items-stretch">
+              {leftOrder.map((leftId, rowIdx) => {
+                const rightId = rightOrder[rowIdx];
+                const leftItem = byId(leftId);
+                const rightItem = rightId ? byId(rightId) : undefined;
+
+                const leftIsMatched = justMatchedId === leftId;
+                const leftIsLinked = linked.includes(leftId);
+                const leftIsWrong = wrongPair?.left === leftId;
+                const leftIsSelected = selectedLeft === leftId;
+                const leftState = leftIsMatched
+                  ? "matched"
+                  : leftIsLinked
+                  ? "linked"
+                  : leftIsWrong
+                  ? "wrong"
+                  : leftIsSelected
+                  ? "selected"
+                  : "idle";
+
+                const rightIsMatched = rightId ? justMatchedId === rightId : false;
+                const rightIsLinked = rightId ? linked.includes(rightId) : false;
+                const rightIsWrong = rightId ? wrongPair?.right === rightId : false;
+                const rightIsSelected = rightId ? selectedRight === rightId : false;
+                const rightState = rightIsMatched
+                  ? "matched"
+                  : rightIsLinked
+                  ? "linked"
+                  : rightIsWrong
+                  ? "wrong"
+                  : rightIsSelected
+                  ? "selected"
+                  : "idle";
+
+                return (
+                  <React.Fragment key={`${leftId}-${rightId || rowIdx}`}>
+                    {/* Left Tile: English Single Word + IPA */}
+                    {leftItem ? (
+                      <button
+                        type="button"
+                        data-pair-id={leftId}
+                        data-side="left"
+                        disabled={leftIsLinked && !leftIsMatched}
+                        onClick={() => pickLeft(leftId)}
+                        className={tileClass(leftState)}
+                      >
+                        <span
+                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-semibold tabular-nums ${
+                            leftIsSelected
+                              ? "text-[#0059bb] dark:text-sky-400"
+                              : "text-slate-300 dark:text-slate-600"
+                          }`}
+                        >
+                          {rowIdx + 1}
+                        </span>
+                        <span className="flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
+                          <span className="text-[15px] sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug whitespace-nowrap shrink-0">
+                            {leftItem.word}
+                          </span>
+                          {leftItem.phonetic && (
+                            <span
+                              className={`text-[11px] sm:text-[13px] font-sans font-medium leading-snug py-0.5 truncate min-w-0 ${
+                                leftIsSelected
+                                  ? "text-[#0059bb]/80 dark:text-sky-300/80"
+                                  : leftIsLinked
+                                  ? "text-slate-300 dark:text-slate-700"
+                                  : "text-slate-400 dark:text-slate-500"
+                              }`}
+                            >
+                              {leftItem.phonetic}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+
+                    {/* Right Tile: Concise Vietnamese Meaning (Generous leading-snug + natural 2-line wrap on long meanings so Vietnamese diacritics/words never clip) */}
+                    {rightItem && rightId ? (
+                      <button
+                        type="button"
+                        data-pair-id={rightId}
+                        data-side="right"
+                        disabled={rightIsLinked && !rightIsMatched}
+                        onClick={() => pickRight(rightId)}
+                        className={tileClass(rightState)}
+                      >
+                        <span
+                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-semibold tabular-nums ${
+                            rightIsSelected
+                              ? "text-[#0059bb] dark:text-sky-400"
+                              : "text-slate-300 dark:text-slate-600"
+                          }`}
+                        >
+                          {rowIdx + 5}
+                        </span>
+                        <span className="w-full text-[15px] sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug text-center break-words">
+                          {rightItem.meaning}
+                        </span>
+                        {rightIsLinked && !rightIsMatched && (
+                          <Check className="hidden sm:block absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-500/70" aria-hidden="true" />
+                        )}
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* 4. Bottom Status Footer (Aligned with max-w-2xl Match Grid) */}
-      <div className="shrink-0 w-full border-t border-slate-200/80 dark:border-slate-800 pt-2.5 pb-1">
-        <div className="w-full max-w-2xl mx-auto flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
+      {/* 4. FULL-BLEED STICKY BOTTOM STATUS BAR */}
+      <div
+        data-testid="wordlink-bottom-bar"
+        className="sticky bottom-0 z-20 w-full border-t border-slate-200/60 dark:border-slate-800/70 bg-transparent shrink-0"
+      >
+        <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-2xs" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span>Đã ghép đúng:</span>
             <span className="font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {linked.length} / {items.length} cặp
             </span>
+            {combo >= 2 && (
+              <span className="text-amber-600 dark:text-amber-400 font-bold tabular-nums">
+                · Chuỗi x{combo}
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-1.5 pr-12 sm:pr-0">
+          <div className="flex items-center gap-1.5">
             <span>Nối sai:</span>
             <span
-              className={`font-extrabold tabular-nums px-2.5 py-0.5 rounded-full border transition-colors ${
+              className={`font-extrabold tabular-nums transition-colors ${
                 mistakes > 0
-                  ? "bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800/60"
-                  : "bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border-slate-200/60 dark:border-slate-700/60"
+                  ? "text-rose-600 dark:text-rose-400"
+                  : "text-slate-600 dark:text-slate-300"
               }`}
             >
               {mistakes}
@@ -793,7 +905,7 @@ export function WordLinkGame({
         </div>
       </div>
 
-      {/* 5. Floating Combo Text (Pops up from small to large, then gradually vanishes - NO card container) */}
+      {/* 5. Floating Combo Text */}
       {comboAlert && (
         <div
           key={comboAlert}

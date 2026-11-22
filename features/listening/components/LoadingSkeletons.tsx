@@ -248,51 +248,51 @@ export function VideoListingSkeleton() {
  */
 export function ListeningStudioSkeleton() {
   return (
-    <div className="w-full h-screen max-h-screen flex flex-col overflow-hidden select-none font-sans bg-[#f8fafc] dark:bg-[#050505]">
+    <div className="w-full h-screen max-h-screen flex flex-col overflow-hidden select-none font-sans bg-[#fffefb] dark:bg-slate-950">
       {/* 1. STUDIO TOP HEADER SKELETON (56px h-14) */}
-      <div className="w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-2xs">
-        {/* Left: Back Button + Level Badge + Title + Star + Mode Switcher + Accent Switcher */}
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
-          {/* Back Button (responsive: icon-only on mobile, icon + text on desktop) */}
-          <ShimmerBox className="w-8.5 sm:w-[86px] h-8 sm:h-8.5 rounded-xl shrink-0" />
+      <div className="w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-[#fffefb]/95 dark:bg-slate-950/95 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        {/* Left: Back Button + Level Badge + Title + Star + Mode Underline Tabs + Accent Underline Tabs */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full overflow-hidden">
+          <ShimmerBox className="w-8 sm:w-[76px] h-7 rounded-xl shrink-0" />
 
-          {/* Level Badge (Bổ sung tránh lệch ngang) */}
-          <ShimmerBox className="h-5 w-8 rounded-md bg-blue-500/20 dark:bg-blue-500/10 shrink-0" />
-
-          {/* Title */}
-          <ShimmerBox className="h-5 w-36 xs:w-48 sm:w-60 rounded-md" />
-
-          {/* Star Bookmark */}
-          <ShimmerBox className="w-7 h-7 rounded-lg hidden xs:block shrink-0" />
-
-          {/* Micro Divider */}
-          <div className="hidden xl:block w-[1px] h-4 bg-slate-200 dark:bg-slate-700 shrink-0 mx-0.5" />
-
-          {/* Mode Switcher */}
-          <div className="p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 inline-flex items-center gap-0.5 shrink-0 ml-0.5">
-            <ShimmerBox className="h-6 sm:h-7 w-8 sm:w-14 rounded-lg" />
-            <ShimmerBox className="h-6 sm:h-7 w-8 sm:w-16 rounded-lg bg-white dark:bg-slate-900 shadow-2xs" />
+          <div className="pl-2 sm:pl-2.5 border-l border-slate-200/80 dark:border-slate-800 shrink-0">
+            <ShimmerBox className="h-4 w-7 rounded bg-[#0059bb]/25 dark:bg-sky-500/25" />
           </div>
 
-          {/* Micro Divider between Mode & Accent */}
-          <div className="hidden md:block w-[1px] h-4 bg-slate-200 dark:bg-slate-700 shrink-0 mx-0.5" />
+          <ShimmerBox className="h-5 w-36 xs:w-48 sm:w-60 rounded-md" />
+          <ShimmerBox className="w-7 h-7 rounded-xl hidden xs:block shrink-0" />
 
-          {/* Accent Switcher [US / UK / AU] */}
-          <div className="hidden md:inline-flex p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 items-center gap-0.5 shrink-0">
-            <ShimmerBox className="h-5 w-8 rounded-lg bg-[#0059bb]/30 dark:bg-sky-500/30" />
-            <ShimmerBox className="h-5 w-8 rounded-lg" />
-            <ShimmerBox className="h-5 w-8 rounded-lg" />
+          {/* Mode Underline Tabs */}
+          <div className="hidden sm:inline-flex items-center gap-4 border-l border-slate-200/80 dark:border-slate-800 pl-3 ml-0.5 self-stretch shrink-0">
+            <div className="h-full inline-flex items-center border-b-2 -mb-px border-[#0059bb]">
+              <ShimmerBox className="h-4 w-16 rounded" />
+            </div>
+            <div className="h-full inline-flex items-center border-b-2 -mb-px border-transparent">
+              <ShimmerBox className="h-4 w-16 rounded opacity-60" />
+            </div>
+          </div>
+
+          {/* Accent Underline Tabs */}
+          <div className="hidden md:inline-flex items-center gap-1.5 lg:gap-2 border-l border-slate-200/80 dark:border-slate-800 pl-3.5 self-stretch shrink-0">
+            <div className="h-full inline-flex items-center px-2 border-b-2 -mb-px border-[#0059bb]">
+              <ShimmerBox className="h-4 w-5 rounded" />
+            </div>
+            <div className="h-full inline-flex items-center px-2 border-b-2 -mb-px border-transparent">
+              <ShimmerBox className="h-4 w-5 rounded opacity-60" />
+            </div>
+            <div className="h-full inline-flex items-center px-2 border-b-2 -mb-px border-transparent">
+              <ShimmerBox className="h-4 w-5 rounded opacity-60" />
+            </div>
           </div>
         </div>
 
-        {/* Right: Clock Timer Pill & Studio Toolbar */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <ShimmerBox className="h-7 w-20 rounded-full bg-amber-500/15 dark:bg-amber-500/20" />
-          <div className="hidden md:flex items-center gap-0.5 text-slate-400 dark:text-slate-500 border-l border-slate-200 dark:border-slate-800 pl-2">
-            {[1, 2, 3].map((i) => (
-              <ShimmerBox key={i} className="w-7 h-7 rounded-md" />
-            ))}
+        {/* Right: Studio Toolbar Icons & Avatar */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden md:flex items-center gap-1.5 border-l border-slate-200/80 dark:border-slate-800 pl-2.5">
+            <ShimmerBox className="w-8 h-8 rounded-xl" />
+            <ShimmerBox className="w-8 h-8 rounded-xl" />
           </div>
+          <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
         </div>
       </div>
 
@@ -307,28 +307,28 @@ export function ListeningStudioSkeleton() {
         </div>
       </div>
 
-      {/* 3. 2-COLUMN STUDIO WORKSPACE SKELETON */}
-      <div className="flex-1 flex flex-col lg:flex-row items-stretch min-h-0 overflow-y-auto lg:overflow-hidden">
-        {/* CỘT TRÁI: SINGLE-SENTENCE FOCUS WORKSPACE */}
-        <div className="flex-1 min-w-0 p-3 sm:p-3.5 space-y-2.5 sm:space-y-3 overflow-y-auto hide-scrollbar">
-          {/* 3.1. KHỐI AUDIO WAVEFORM STUDIO CARD */}
-          <div className="p-3 sm:p-3.5 lg:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-black/40 space-y-2 sm:space-y-2.5">
+      {/* 3. 2-COLUMN STUDIO WORKSPACE SKELETON (Matches 8/12 + 4/12 Unboxed Hairline Split) */}
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 items-stretch min-h-0 overflow-y-auto lg:overflow-hidden">
+        {/* CỘT TRÁI (8/12): SINGLE-SENTENCE FOCUS WORKSPACE */}
+        <div className="lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-[#fffefb] dark:bg-slate-950/75">
+          {/* 3.1. KHỐI AUDIO WAVEFORM UNBOXED STAGE */}
+          <div className="pt-1.5 pb-3 border-b border-slate-200/75 dark:border-slate-800/80 space-y-2">
             {/* Top Status LED + Volume Slider + Digital Timer */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               {/* Left: Sound Indicator & Volume Slider Skeleton */}
-              <div className="flex items-center gap-2 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/40 animate-pulse" />
+              <div className="flex items-center gap-2 py-0.5">
+                <div className="w-2 h-2 rounded-full bg-emerald-500/40 animate-pulse" />
                 <ShimmerBox className="w-4 h-4 rounded" />
-                <div className="hidden xs:flex items-center gap-1.5 pl-1 border-l border-slate-200 dark:border-slate-700">
+                <div className="hidden xs:flex items-center gap-1.5 pl-1.5 border-l border-slate-200/80 dark:border-slate-800">
                   <ShimmerBox className="w-14 sm:w-16 h-1.5 rounded-lg" />
-                  <ShimmerBox className="w-6 h-3 rounded" />
+                  <ShimmerBox className="w-7 h-3 rounded" />
                 </div>
               </div>
 
               {/* Right: Digital Timer */}
-              <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
+              <div className="flex items-center gap-1">
                 <ShimmerBox className="h-4 w-10 rounded font-mono" />
-                <span className="text-slate-400 text-xs font-bold">/</span>
+                <span className="text-slate-300 dark:text-slate-600 text-xs font-bold">/</span>
                 <ShimmerBox className="h-4 w-10 rounded font-mono opacity-60" />
               </div>
             </div>
@@ -357,22 +357,22 @@ export function ListeningStudioSkeleton() {
               </div>
             </div>
 
-            {/* Bottom Audio Controls & Speed Dock */}
+            {/* Bottom Audio Controls & Speed Underline Tabs */}
             <div className="w-full flex flex-col items-center gap-1.5 sm:gap-2 pt-0.5">
               {/* 5 Playback Transport Buttons */}
               <div className="flex items-center justify-center gap-2 sm:gap-3 lg:gap-3.5 select-none">
-                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-full" />
-                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-full" />
-                <ShimmerBox className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-slate-900/80 dark:bg-white/80 shadow-md ring-4 ring-slate-900/10 dark:ring-white/15" />
-                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-full" />
-                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-full" />
+                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl" />
+                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl" />
+                <ShimmerBox className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0059bb]/30 dark:bg-sky-500/30" />
+                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl" />
+                <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl" />
               </div>
 
-              {/* Speed Dock 5 Pills */}
-              <div className="flex justify-center">
-                <div className="inline-flex items-center justify-center p-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/60 gap-0.5 shadow-2xs">
+              {/* Speed Underline Strip */}
+              <div className="flex justify-center pt-0.5">
+                <div className="inline-flex items-center justify-center border-b border-slate-200/70 dark:border-slate-800 gap-3.5 sm:gap-5 pb-1.5">
                   {[1, 2, 3, 4, 5].map((s) => (
-                    <ShimmerBox key={s} className="h-5 sm:h-6 w-9 sm:w-11 rounded-full" />
+                    <ShimmerBox key={s} className="h-3.5 w-7 rounded" />
                   ))}
                 </div>
               </div>
@@ -380,27 +380,27 @@ export function ListeningStudioSkeleton() {
           </div>
 
           {/* 3.2. META STATUS ROW */}
-          <div className="flex items-center justify-between px-1 text-xs font-semibold text-slate-600 dark:text-slate-400 flex-wrap gap-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400 flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <ShimmerBox className="h-5.5 w-9 rounded-md bg-slate-200 dark:bg-slate-800" />
+              <ShimmerBox className="h-4 w-14 rounded bg-[#0059bb]/20 dark:bg-sky-500/20" />
+              <span className="text-slate-300 dark:text-slate-700">·</span>
               <ShimmerBox className="h-4 w-16 rounded" />
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <ShimmerBox className="h-4 w-18 rounded" />
             </div>
             <div className="hidden sm:flex items-center gap-2 text-xs">
-              <ShimmerBox className="h-6 w-36 rounded-lg" />
-              <ShimmerBox className="h-6 w-28 rounded-lg" />
+              <ShimmerBox className="h-3.5 w-28 rounded" />
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <ShimmerBox className="h-3.5 w-20 rounded" />
             </div>
           </div>
 
           {/* 3.3. SENTENCE UTILITY TOOLBAR */}
-          <div className="w-full px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs font-medium">
-            <div className="flex items-center gap-1.5 sm:gap-3">
-              <ShimmerBox className="h-7 w-20 rounded-lg" />
-              <ShimmerBox className="h-7 w-20 rounded-lg" />
+          <div className="w-full py-2 border-y border-slate-200/75 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+            <div className="flex items-center gap-1.5">
+              <ShimmerBox className="h-7 w-20 rounded-xl" />
+              <ShimmerBox className="h-7 w-20 rounded-xl" />
             </div>
             <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-              <ShimmerBox className="h-7 w-16 rounded-lg" />
+              <ShimmerBox className="h-7 w-14 rounded-lg" />
               <div className="flex items-center gap-2">
                 <div className="w-8 h-4 rounded-full bg-slate-200 dark:bg-slate-700 relative p-0.5">
                   <div className="w-3 h-3 rounded-full bg-white dark:bg-slate-300" />
@@ -424,7 +424,7 @@ export function ListeningStudioSkeleton() {
                 <ShimmerBox className="h-3.5 w-28 rounded" />
                 <ShimmerBox className="h-3.5 w-20 rounded" />
               </div>
-              <div className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
+              <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70">
                 <div className="flex flex-wrap gap-1.5 sm:gap-2 py-1.5 sm:py-2 px-1">
                   {[65, 45, 80, 50, 70, 40, 95, 60, 55, 75, 45].map((w, idx) => (
                     <ShimmerBox
@@ -465,13 +465,12 @@ export function ListeningStudioSkeleton() {
           </div>
         </div>
 
-        {/* CỘT PHẢI: INTERACTIVE TRANSCRIPT SIDEBAR SKELETON */}
-        <div className="hidden lg:flex flex-col w-[380px] xl:w-[400px] 2xl:w-[420px] shrink-0 border-l border-slate-200/90 dark:border-slate-800 bg-[#f8fafc] dark:bg-slate-900/90 min-h-0">
+        {/* CỘT PHẢI (4/12): HAIRLINE-DIVIDED TRANSCRIPT SIDEBAR SKELETON */}
+        <div className="hidden lg:flex flex-col lg:col-span-4 shrink-0 border-l border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f7f9fd]/70 to-[#f1f5fb]/85 dark:from-slate-900/75 dark:via-slate-900/55 dark:to-slate-950/80 min-h-0">
           {/* Top Tabs */}
-          <div className="flex items-center border-b border-slate-100 dark:border-slate-800/80 px-5 pt-3 gap-7 sm:gap-8 shrink-0">
-            <div className="pb-2.5 relative">
+          <div className="flex items-center border-b border-slate-200/80 dark:border-slate-800/80 px-5 pt-2.5 gap-6 sm:gap-7 shrink-0">
+            <div className="pb-2.5 relative border-b-2 border-[#0059bb] dark:border-sky-400 -mb-px">
               <ShimmerBox className="h-4 w-20 rounded-md bg-slate-900/20 dark:bg-white/20" />
-              <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0059bb] dark:bg-sky-400 rounded-full" />
             </div>
             <div className="pb-2.5">
               <ShimmerBox className="h-4 w-24 rounded-md opacity-60" />
@@ -479,7 +478,7 @@ export function ListeningStudioSkeleton() {
           </div>
 
           {/* Progress Row */}
-          <div className="space-y-1 px-5 pt-3.5 pb-2 shrink-0">
+          <div className="space-y-2 px-5 pt-3.5 pb-3 border-b border-slate-200/75 dark:border-slate-800/80 shrink-0">
             <div className="flex items-start justify-between">
               <div>
                 <ShimmerBox className="h-6 w-14 rounded-md mb-1" />
@@ -489,34 +488,34 @@ export function ListeningStudioSkeleton() {
                 <ShimmerBox className="h-3.5 w-24 rounded" />
                 <div className="flex items-center gap-2">
                   <ShimmerBox className="h-3.5 w-8 rounded" />
-                  <div className="w-9 h-5 rounded-full p-0.5 bg-slate-200 dark:bg-slate-700 flex items-center">
-                    <div className="w-4 h-4 rounded-full bg-white shadow-xs" />
+                  <div className="w-8.5 h-4.5 rounded-full p-0.5 bg-slate-200 dark:bg-slate-700 flex items-center">
+                    <div className="w-3.5 h-3.5 rounded-full bg-white" />
                   </div>
                 </div>
               </div>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2">
-              <ShimmerBox className="h-full w-1/4 rounded-full bg-slate-900 dark:bg-emerald-400" />
+            <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden mt-2">
+              <ShimmerBox className="h-full w-1/4 rounded-full bg-[#0059bb]/40 dark:bg-sky-400/40" />
             </div>
           </div>
 
-          {/* 6 Transcript Sentence Cards (exact px-5 pb-5 space-y-3) */}
-          <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 px-5 pb-5 pt-1">
+          {/* 6 Flush Transcript Rows */}
+          <div className="flex-1 overflow-y-auto hide-scrollbar divide-y divide-slate-200/75 dark:divide-slate-800/80">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className={`p-4 sm:p-4.5 rounded-2xl border-2 space-y-2 select-none shadow-xs ${
+                className={`px-5 py-3.5 border-l-[3px] space-y-2 select-none ${
                   i === 1
-                    ? "bg-white dark:bg-slate-900 border-blue-500/80 dark:border-sky-500/70"
-                    : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800"
+                    ? "bg-[#0059bb]/6 dark:bg-sky-500/10 border-l-[#0059bb] dark:border-l-sky-400"
+                    : "border-l-transparent"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <ShimmerBox className="w-6 h-6 rounded-full" />
+                    <ShimmerBox className="w-5.5 h-5.5 rounded-full" />
                     <ShimmerBox className="h-4 w-10 rounded font-mono" />
                   </div>
-                  <ShimmerBox className="w-8 h-8 rounded-full" />
+                  <ShimmerBox className="w-7 h-7 rounded-xl" />
                 </div>
                 <div className="space-y-1.5 pt-0.5">
                   <ShimmerBox className="h-3.5 w-full rounded" />
@@ -536,31 +535,31 @@ export function ListeningStudioSkeleton() {
  */
 export function RecommendationCardsSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-slate-200/75 dark:divide-slate-800/80">
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
-          className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex gap-3.5 items-center select-none min-h-[96px]"
+          className="px-4 py-3.5 flex gap-3.5 items-center select-none min-h-[92px]"
         >
           {/* Thumbnail Skeleton */}
-          <div className="w-[102px] sm:w-[108px] h-[74px] sm:h-[78px] shrink-0 rounded-xl overflow-hidden relative bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 shadow-2xs">
+          <div className="w-[96px] sm:w-[104px] h-[70px] sm:h-[74px] shrink-0 rounded-xl overflow-hidden relative bg-slate-100 dark:bg-slate-800 border border-slate-200/75 dark:border-slate-700/60">
             <ShimmerBox className="w-full h-full rounded-xl" />
-            <div className="absolute bottom-1.5 left-1.5 w-9 h-4 rounded-md bg-slate-900/40 backdrop-blur-xs" />
+            <div className="absolute bottom-1 left-1 w-8 h-4 rounded-md bg-slate-900/40" />
           </div>
 
           {/* Right Info */}
-          <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5 space-y-1.5">
+          <div className="flex-1 min-w-0 flex flex-col justify-between space-y-1.5">
             <div className="flex items-center justify-between gap-1.5">
               <ShimmerBox className="h-3.5 w-20 rounded" />
-              <ShimmerBox className="h-4 w-12 rounded-full" />
+              <ShimmerBox className="h-3.5 w-10 rounded" />
             </div>
             <div className="space-y-1">
               <ShimmerBox className="h-3.5 w-full rounded" />
               <ShimmerBox className="h-3.5 w-4/5 rounded" />
             </div>
-            <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/80">
+            <div className="flex items-center justify-between pt-0.5">
               <ShimmerBox className="h-3.5 w-24 rounded" />
-              <ShimmerBox className="h-6 w-14 rounded-lg" />
+              <ShimmerBox className="h-6 w-14 rounded-xl" />
             </div>
           </div>
         </div>
@@ -574,30 +573,29 @@ export function RecommendationCardsSkeleton({ count = 3 }: { count?: number }) {
  */
 export function TranscriptSentencesSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="space-y-2.5 p-3">
+    <div className="divide-y divide-slate-200/75 dark:divide-slate-800/80">
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
-          className={`p-3.5 sm:p-4 rounded-2xl border-2 space-y-2 select-none ${
+          className={`px-5 py-3.5 border-l-[3px] space-y-2 select-none ${
             i === 0
-              ? "bg-white dark:bg-slate-900 border-blue-500/60 dark:border-sky-500/50 shadow-xs"
-              : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800"
+              ? "bg-[#0059bb]/6 dark:bg-sky-500/10 border-l-[#0059bb] dark:border-l-sky-400"
+              : "border-l-transparent"
           }`}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <ShimmerBox className="w-6 h-6 rounded-full" />
+              <ShimmerBox className="w-5.5 h-5.5 rounded-full" />
               <ShimmerBox className="h-4 w-8 rounded font-mono" />
               {i === 0 && (
-                <ShimmerBox className="h-5 w-20 rounded-md bg-blue-500/20 dark:bg-blue-500/10" />
+                <ShimmerBox className="h-4 w-16 rounded bg-blue-500/20 dark:bg-blue-500/10" />
               )}
             </div>
             <div className="flex items-center gap-1.5">
-              <ShimmerBox className="w-6 h-6 rounded-lg" />
-              <ShimmerBox className="w-6 h-6 rounded-lg" />
+              <ShimmerBox className="w-6 h-6 rounded-xl" />
             </div>
           </div>
-          <div className="space-y-1.5 pt-1">
+          <div className="space-y-1.5 pt-0.5">
             <ShimmerBox className="h-3.5 w-full rounded" />
             <ShimmerBox className="h-3.5 w-3/4 rounded" />
           </div>
@@ -614,118 +612,122 @@ export function TranscriptSentencesSkeleton({ count = 6 }: { count?: number }) {
  */
 export function VideoStudioSkeleton() {
   return (
-    <div className="w-full h-screen max-h-screen flex flex-col overflow-hidden select-none font-sans bg-[#f8fafc] dark:bg-[#050505]">
+    <div className="w-full h-screen max-h-screen flex flex-col overflow-hidden select-none font-sans bg-[#fffefb] dark:bg-slate-950">
       {/* 1. STUDIO TOP HEADER SKELETON (56px h-14 - StudioTopHeader Twin) */}
-      <div className="w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-2xs">
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
-          <ShimmerBox className="w-8.5 sm:w-[86px] h-8 sm:h-8.5 rounded-xl shrink-0" />
-          <ShimmerBox className="h-5 w-8 rounded-md bg-blue-500/20 dark:bg-blue-500/10 shrink-0" />
+      <div className="w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-[#fffefb]/95 dark:bg-slate-950/95 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full overflow-hidden">
+          <ShimmerBox className="w-8 sm:w-[76px] h-7 rounded-xl shrink-0" />
+          <div className="pl-2 sm:pl-2.5 border-l border-slate-200/80 dark:border-slate-800 shrink-0">
+            <ShimmerBox className="h-4 w-7 rounded bg-[#0059bb]/25 dark:bg-sky-500/25" />
+          </div>
           <ShimmerBox className="h-5 w-36 xs:w-48 sm:w-60 rounded-md" />
-          <ShimmerBox className="w-7 h-7 rounded-lg hidden xs:block shrink-0" />
-          <div className="hidden xl:block w-[1px] h-4 bg-slate-200 dark:bg-slate-700 shrink-0 mx-0.5" />
-          <div className="p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 inline-flex items-center gap-0.5 shrink-0 ml-0.5">
-            <ShimmerBox className="h-6 sm:h-7 w-8 sm:w-16 rounded-lg bg-white dark:bg-slate-900 shadow-2xs" />
-            <ShimmerBox className="h-6 sm:h-7 w-8 sm:w-14 rounded-lg" />
+          <ShimmerBox className="w-7 h-7 rounded-xl hidden xs:block shrink-0" />
+          <div className="hidden sm:inline-flex items-center gap-4 border-l border-slate-200/80 dark:border-slate-800 pl-3 ml-0.5 self-stretch shrink-0">
+            <div className="h-full inline-flex items-center border-b-2 -mb-px border-[#0059bb]">
+              <ShimmerBox className="h-4 w-16 rounded" />
+            </div>
+            <div className="h-full inline-flex items-center border-b-2 -mb-px border-transparent">
+              <ShimmerBox className="h-4 w-16 rounded opacity-60" />
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
-          <ShimmerBox className="h-7 w-20 rounded-full bg-amber-500/15" />
-          <div className="hidden md:flex items-center gap-0.5 border-l border-slate-200 dark:border-slate-800 pl-2">
-            {[1, 2, 3].map((i) => (
-              <ShimmerBox key={i} className="w-7 h-7 rounded-md" />
-            ))}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5">
+            <ShimmerBox className="w-3.5 h-3.5 rounded-full bg-purple-500/20" />
+            <ShimmerBox className="h-4 w-20 rounded" />
           </div>
+          <div className="hidden md:flex items-center gap-1.5 border-l border-slate-200/80 dark:border-slate-800 pl-2.5">
+            <ShimmerBox className="w-8 h-8 rounded-xl" />
+            <ShimmerBox className="w-8 h-8 rounded-xl" />
+          </div>
+          <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
         </div>
       </div>
 
       {/* 2. MOBILE TAB SWITCHER SKELETON (< lg) */}
-      <div className="flex lg:hidden items-center border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 px-4 pt-2.5 gap-6 shrink-0 sticky top-0 z-20 backdrop-blur-md">
-        <div className="pb-2.5 relative">
-          <ShimmerBox className="h-4 w-32 rounded-md bg-slate-900/20 dark:bg-white/20" />
-          <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0059bb] dark:bg-sky-400 rounded-t-full" />
+      <div className="flex lg:hidden items-center border-b border-slate-200/80 dark:border-slate-800/80 bg-[#fffefb]/95 dark:bg-slate-950/95 px-4 gap-6 shrink-0 sticky top-0 z-20 backdrop-blur-md">
+        <div className="flex-1 py-2.5 border-b-2 -mb-px border-[#0059bb] dark:border-sky-400 flex justify-center">
+          <ShimmerBox className="h-4 w-24 rounded-md bg-[#0059bb]/25 dark:bg-sky-400/25" />
         </div>
-        <div className="pb-2.5">
-          <ShimmerBox className="h-4 w-36 rounded-md opacity-60" />
+        <div className="flex-1 py-2.5 border-b-2 -mb-px border-transparent flex justify-center">
+          <ShimmerBox className="h-4 w-28 rounded-md opacity-60" />
         </div>
       </div>
 
-      {/* 3. 2-COLUMN STUDIO WORKSPACE */}
-      <div className="flex-1 flex flex-col lg:flex-row items-stretch min-h-0 overflow-y-auto lg:overflow-hidden">
-        {/* CỘT TRÁI: VIDEO CINEMA + DICTATION */}
-        <div className="flex-1 min-w-0 p-3 sm:p-3.5 space-y-2.5 sm:space-y-3 overflow-y-auto hide-scrollbar">
-          {/* 2.1. VIDEO CINEMA FRAME SKELETON (1:1 Exact Twin with VideoCinemaFrame) */}
-          <div className="relative w-full rounded-[20px] overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm select-none flex flex-col justify-between">
-            {/* 1. Full-Width Dark Cinema Stage + True 16:9 Viewport */}
-            <div className="relative w-full bg-slate-950 p-1.5 sm:p-2 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-center overflow-hidden">
+      {/* 3. 2-COLUMN STUDIO WORKSPACE (8/12 + 4/12 Hairline Split) */}
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 items-stretch min-h-0 overflow-y-auto lg:overflow-hidden">
+        {/* CỘT TRÁI (8/12): VIDEO CINEMA + DICTATION */}
+        <div className="lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-[#fffefb] dark:bg-slate-950/75">
+          {/* 2.1. VIDEO CINEMA FRAME SKELETON (Unboxed Stage + Open Control Dock) */}
+          <div className="relative w-full pb-3 border-b border-slate-200/75 dark:border-slate-800/80 select-none flex flex-col justify-between gap-2.5">
+            {/* 1. Dark Cinema Stage + True 16:9 Viewport */}
+            <div className="relative w-full rounded-2xl bg-slate-950 p-1.5 sm:p-2 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center overflow-hidden">
               <div
                 style={{ width: "min(100%, calc(clamp(215px, 34vh, 340px) * 16 / 9))" }}
-                className="relative aspect-video mx-auto rounded-xl overflow-hidden shadow-lg ring-1 ring-white/10 bg-black flex items-center justify-center group shrink-0"
+                className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-black flex items-center justify-center group shrink-0"
               >
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0059bb]/40 border border-white/20 flex items-center justify-center shadow-xl ring-4 ring-white/10">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0059bb]/60 ring-2 ring-white/20 flex items-center justify-center">
                   <div className="w-0 h-0 border-y-[9px] border-y-transparent border-l-[15px] border-l-white/80 ml-1" />
                 </div>
               </div>
             </div>
 
-            {/* 2. Control Dock (Below Video, Clean & Symmetrical) */}
-            <div className="w-full shrink-0 px-3 sm:px-4 pt-2.5 pb-2 space-y-2 bg-white dark:bg-slate-900 select-none">
+            {/* 2. Open Control Dock */}
+            <div className="w-full shrink-0 pt-0.5 space-y-2 select-none">
               {/* Scrubber Progress Bar */}
               <div className="flex items-center gap-2.5">
                 <ShimmerBox className="h-3 w-8 rounded font-mono" />
-                <div className="relative flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <ShimmerBox className="h-full w-1/3 rounded-full bg-gradient-to-r from-[#0059bb] to-sky-500" />
+                <div className="relative flex-1 h-1.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <ShimmerBox className="h-full w-1/3 rounded-full bg-[#0059bb]/40 dark:bg-sky-400/40" />
                 </div>
                 <ShimmerBox className="h-3 w-8 rounded font-mono" />
               </div>
 
               {/* Transport & Setting Buttons Row */}
-              <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 pt-0.5 select-none">
-                {/* Left Zone: Segment counter badge */}
-                <div className="flex items-center gap-1.5 justify-start min-w-0">
-                  <ShimmerBox className="h-7 w-14 rounded-lg font-mono font-bold" />
+              <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 select-none">
+                <div className="flex items-center gap-2 justify-start min-w-0">
+                  <ShimmerBox className="h-4 w-10 rounded font-mono bg-[#0059bb]/20 dark:bg-sky-400/20" />
                 </div>
 
-                {/* Center Zone: Symmetrical Primary Transport Cluster */}
                 <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
-                  <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-full" />
-                  <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-full" />
-                  <ShimmerBox className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0059bb]/40 shadow-md ring-4 ring-blue-500/10" />
-                  <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-full" />
-                  <ShimmerBox className="w-9 h-9 sm:w-10 sm:h-10 rounded-full" />
+                  <ShimmerBox className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl" />
+                  <ShimmerBox className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl" />
+                  <ShimmerBox className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0059bb]/30 dark:bg-sky-500/30" />
+                  <ShimmerBox className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl" />
+                  <ShimmerBox className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl" />
                 </div>
 
-                {/* Right Zone: Secondary Actions (Loop, Speed, Volume) */}
                 <div className="flex items-center gap-1 sm:gap-1.5 justify-end">
-                  <ShimmerBox className="w-9 h-9 rounded-full" />
-                  <ShimmerBox className="h-8 sm:h-8.5 w-14 rounded-full" />
-                  <ShimmerBox className="w-9 h-9 rounded-full" />
+                  <ShimmerBox className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl" />
+                  <ShimmerBox className="h-8 sm:h-9 w-14 rounded-xl" />
+                  <ShimmerBox className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl hidden sm:block" />
                 </div>
               </div>
             </div>
           </div>
 
           {/* 2.2. META STATUS ROW */}
-          <div className="flex items-center justify-between px-1 text-xs font-semibold text-slate-600 dark:text-slate-400 flex-wrap gap-2">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400 flex-wrap gap-2">
             <div className="flex items-center gap-2">
-              <ShimmerBox className="h-5.5 w-9 rounded-md bg-slate-200 dark:bg-slate-800" />
+              <ShimmerBox className="h-4 w-14 rounded bg-[#0059bb]/20 dark:bg-sky-500/20" />
+              <span className="text-slate-300 dark:text-slate-700">·</span>
               <ShimmerBox className="h-4 w-16 rounded" />
-              <span className="text-slate-300 dark:text-slate-700">•</span>
-              <ShimmerBox className="h-4 w-18 rounded" />
             </div>
             <div className="hidden sm:flex items-center gap-2 text-xs">
-              <ShimmerBox className="h-6 w-36 rounded-lg" />
-              <ShimmerBox className="h-6 w-28 rounded-lg" />
+              <ShimmerBox className="h-3.5 w-28 rounded" />
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <ShimmerBox className="h-3.5 w-20 rounded" />
             </div>
           </div>
 
           {/* 2.3. SENTENCE UTILITY TOOLBAR */}
-          <div className="w-full px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs font-medium">
-            <div className="flex items-center gap-1.5 sm:gap-3">
-              <ShimmerBox className="h-7 w-20 rounded-lg" />
-              <ShimmerBox className="h-7 w-20 rounded-lg" />
+          <div className="w-full py-2 border-y border-slate-200/75 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+            <div className="flex items-center gap-1.5">
+              <ShimmerBox className="h-7 w-20 rounded-xl" />
+              <ShimmerBox className="h-7 w-20 rounded-xl" />
             </div>
             <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-              <ShimmerBox className="h-7 w-16 rounded-lg" />
+              <ShimmerBox className="h-7 w-14 rounded-lg" />
               <div className="flex items-center gap-2">
                 <div className="w-8 h-4 rounded-full bg-slate-200 dark:bg-slate-700 relative p-0.5">
                   <div className="w-3 h-3 rounded-full bg-white dark:bg-slate-300" />
@@ -741,19 +743,19 @@ export function VideoStudioSkeleton() {
             </div>
           </div>
 
-          {/* 2.4. DICTATION WORKSPACE (WORD TOKENS + EXTERNAL LABEL + INPUT + SHORTCUT BUTTONS) */}
+          {/* 2.4. DICTATION WORKSPACE */}
           <div className="space-y-2 font-sans">
             <div className="space-y-1.5 pt-0">
               <div className="flex items-center justify-between text-xs px-1">
                 <ShimmerBox className="h-3.5 w-28 rounded" />
                 <ShimmerBox className="h-3.5 w-20 rounded" />
               </div>
-              <div className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
-                <div className="flex flex-wrap gap-1.5 sm:gap-2 py-1.5 sm:py-2 px-1">
+              <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 py-1 px-1">
                   {[65, 45, 80, 50, 70, 40, 95, 60, 55, 75, 45].map((w, idx) => (
                     <ShimmerBox
                       key={idx}
-                      className="h-8 sm:h-9 rounded-lg border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/60"
+                      className="h-8 sm:h-9 rounded-lg border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800/90"
                       style={{ width: w }}
                     />
                   ))}
@@ -769,35 +771,34 @@ export function VideoStudioSkeleton() {
                 </div>
                 <ShimmerBox className="h-3 w-44 rounded hidden sm:inline-block opacity-60" />
               </div>
-              <ShimmerBox className="h-11 sm:h-12 w-full rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs" />
+              <ShimmerBox className="h-11 sm:h-12 w-full rounded-xl border border-slate-200/90 dark:border-slate-800" />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5">
-              <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial">
-                <ShimmerBox className="h-8.5 sm:h-9 w-28 sm:w-32 rounded-xl" />
-                <ShimmerBox className="h-8.5 sm:h-9 w-24 sm:w-28 rounded-xl" />
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+                <ShimmerBox className="h-9 w-28 sm:w-32 rounded-xl" />
+                <ShimmerBox className="h-9 w-24 sm:w-28 rounded-xl" />
               </div>
-              <div className="flex items-center gap-1.5">
-                <ShimmerBox className="h-8.5 sm:h-9 w-20 sm:w-24 rounded-xl" />
-                <ShimmerBox className="h-8.5 sm:h-9 w-8.5 sm:w-9 rounded-xl" />
+              <div className="flex items-center gap-2">
+                <ShimmerBox className="h-9 w-24 rounded-xl" />
+                <ShimmerBox className="h-9 w-9 rounded-xl" />
               </div>
             </div>
           </div>
         </div>
 
-        {/* CỘT PHẢI: INTERACTIVE TRANSCRIPT SIDEBAR SKELETON */}
-        <div className="hidden lg:flex flex-col w-[380px] xl:w-[400px] 2xl:w-[420px] shrink-0 border-l border-slate-200/90 dark:border-slate-800 bg-[#f8fafc] dark:bg-slate-900/90 min-h-0">
-          <div className="flex items-center border-b border-slate-100 dark:border-slate-800/80 px-5 pt-3 gap-7 sm:gap-8 shrink-0">
-            <div className="pb-2.5 relative">
+        {/* CỘT PHẢI (4/12): HAIRLINE-DIVIDED TRANSCRIPT SIDEBAR SKELETON */}
+        <div className="hidden lg:flex flex-col lg:col-span-4 shrink-0 border-l border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f7f9fd]/70 to-[#f1f5fb]/85 dark:from-slate-900/75 dark:via-slate-900/55 dark:to-slate-950/80 min-h-0">
+          <div className="flex items-center border-b border-slate-200/80 dark:border-slate-800/80 px-5 pt-2.5 gap-6 sm:gap-7 shrink-0">
+            <div className="pb-2.5 relative border-b-2 border-[#0059bb] dark:border-sky-400 -mb-px">
               <ShimmerBox className="h-4 w-20 rounded-md bg-slate-900/20 dark:bg-white/20" />
-              <div className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0059bb] dark:bg-sky-400 rounded-full" />
             </div>
             <div className="pb-2.5">
               <ShimmerBox className="h-4 w-24 rounded-md opacity-60" />
             </div>
           </div>
 
-          <div className="space-y-1 px-5 pt-3.5 pb-2 shrink-0">
+          <div className="space-y-2 px-5 pt-3.5 pb-3 border-b border-slate-200/75 dark:border-slate-800/80 shrink-0">
             <div className="flex items-start justify-between">
               <div>
                 <ShimmerBox className="h-6 w-14 rounded-md mb-1" />
@@ -807,33 +808,33 @@ export function VideoStudioSkeleton() {
                 <ShimmerBox className="h-3.5 w-24 rounded" />
                 <div className="flex items-center gap-2">
                   <ShimmerBox className="h-3.5 w-8 rounded" />
-                  <div className="w-9 h-5 rounded-full p-0.5 bg-slate-200 dark:bg-slate-700 flex items-center">
-                    <div className="w-4 h-4 rounded-full bg-white shadow-xs" />
+                  <div className="w-8.5 h-4.5 rounded-full p-0.5 bg-slate-200 dark:bg-slate-700 flex items-center">
+                    <div className="w-3.5 h-3.5 rounded-full bg-white" />
                   </div>
                 </div>
               </div>
             </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mt-2">
-              <ShimmerBox className="h-full w-1/4 rounded-full bg-slate-900 dark:bg-emerald-400" />
+            <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden mt-2">
+              <ShimmerBox className="h-full w-1/4 rounded-full bg-[#0059bb]/40 dark:bg-sky-400/40" />
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 px-5 pb-5 pt-1">
+          <div className="flex-1 overflow-y-auto hide-scrollbar divide-y divide-slate-200/75 dark:divide-slate-800/80">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className={`p-4 sm:p-4.5 rounded-2xl border-2 space-y-2 select-none shadow-xs ${
+                className={`px-5 py-3.5 border-l-[3px] space-y-2 select-none ${
                   i === 1
-                    ? "bg-white dark:bg-slate-900 border-blue-500/80 dark:border-sky-500/70"
-                    : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800"
+                    ? "bg-[#0059bb]/6 dark:bg-sky-500/10 border-l-[#0059bb] dark:border-l-sky-400"
+                    : "border-l-transparent"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
-                    <ShimmerBox className="w-6 h-6 rounded-full" />
+                    <ShimmerBox className="w-5.5 h-5.5 rounded-full" />
                     <ShimmerBox className="h-4 w-10 rounded font-mono" />
                   </div>
-                  <ShimmerBox className="w-8 h-8 rounded-full" />
+                  <ShimmerBox className="w-7 h-7 rounded-xl" />
                 </div>
                 <div className="space-y-1.5 pt-0.5">
                   <ShimmerBox className="h-3.5 w-full rounded" />
@@ -864,12 +865,12 @@ export function DictationWorkspaceLoadingSkeleton() {
           <ShimmerBox className="h-3.5 w-28 rounded" />
           <ShimmerBox className="h-3.5 w-20 rounded" />
         </div>
-        <div className="px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm">
-          <div className="flex flex-wrap gap-1.5 sm:gap-2 py-1.5 sm:py-2 px-1">
+        <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70">
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 py-1 px-1">
             {[65, 45, 80, 50, 70, 40, 95, 60, 55, 75, 45].map((w, idx) => (
               <ShimmerBox
                 key={idx}
-                className="h-8 sm:h-9 rounded-lg border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/60"
+                className="h-8 sm:h-9 rounded-lg border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-800/90"
                 style={{ width: w }}
               />
             ))}
@@ -888,18 +889,18 @@ export function DictationWorkspaceLoadingSkeleton() {
         </div>
 
         {/* Dictation Input Box */}
-        <ShimmerBox className="h-11 sm:h-12 w-full rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs" />
+        <ShimmerBox className="h-11 sm:h-12 w-full rounded-xl border border-slate-200/90 dark:border-slate-800" />
       </div>
 
       {/* Bottom 4 Utility Action Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5">
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial">
-          <ShimmerBox className="h-8.5 sm:h-9 w-28 sm:w-32 rounded-xl" />
-          <ShimmerBox className="h-8.5 sm:h-9 w-24 sm:w-28 rounded-xl" />
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div className="flex items-center gap-2 flex-1 sm:flex-initial">
+          <ShimmerBox className="h-9 w-28 sm:w-32 rounded-xl" />
+          <ShimmerBox className="h-9 w-24 sm:w-28 rounded-xl" />
         </div>
-        <div className="flex items-center gap-1.5">
-          <ShimmerBox className="h-8.5 sm:h-9 w-20 sm:w-24 rounded-xl" />
-          <ShimmerBox className="h-8.5 sm:h-9 w-8.5 sm:w-9 rounded-xl" />
+        <div className="flex items-center gap-2">
+          <ShimmerBox className="h-9 w-24 rounded-xl" />
+          <ShimmerBox className="h-9 w-9 rounded-xl" />
         </div>
       </div>
     </div>
@@ -1010,130 +1011,115 @@ export function VideoComprehensionStudioSkeleton() {
   return (
     <div className="w-full h-screen min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans select-none overflow-hidden">
       {/* 1. STUDIO TOP HEADER SKELETON (56px h-14) Sát 100% StudioTopHeader */}
-      <div className="w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-2 sm:gap-4 shrink-0 shadow-2xs">
-        {/* Left: Back button + Level badge + Title + Dictation / Shadowing buttons */}
-        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
-          <div className="px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs flex items-center gap-1.5 font-bold text-xs text-slate-400">
-            <ArrowLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
+      <div className="w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-[#fffefb]/95 dark:bg-slate-950/95 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        {/* Left: Back button + Level badge + Title + Dictation / Shadowing underline tabs */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full overflow-hidden">
+          <div className="h-8 px-2 -ml-1 rounded-xl flex items-center gap-1.5 font-bold text-xs text-slate-400 shrink-0">
+            <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
             <span className="hidden sm:inline">Quay lại</span>
           </div>
 
-          <span className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-blue-50 dark:bg-blue-950/60 text-[#0059bb]/60 dark:text-sky-400/60 border border-blue-200/70 dark:border-blue-800/60 shadow-2xs shrink-0">
+          <span className="text-xs font-mono font-bold text-[#0059bb]/60 dark:text-sky-400/60 pl-2 sm:pl-2.5 border-l border-slate-200/80 dark:border-slate-800 shrink-0 leading-none">
             B2
           </span>
 
           <ShimmerBox className="h-5 w-44 sm:w-64 rounded-md" />
 
-          <div className="hidden xl:block w-[1px] h-4 bg-slate-200 dark:bg-slate-700 shrink-0 mx-1" />
-
-          <div className="hidden sm:inline-flex p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 items-center gap-1 shrink-0">
-            <div className="px-3 py-1 rounded-lg text-xs font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 shadow-2xs flex items-center gap-1.5">
-              <Headphones className="w-3.5 h-3.5 text-[#0059bb]" />
+          <div className="hidden sm:inline-flex items-center gap-4 border-l border-slate-200/80 dark:border-slate-800 pl-3 ml-0.5 self-stretch shrink-0">
+            <div className="h-full inline-flex items-center gap-1.5 text-xs font-extrabold border-b-2 -mb-px border-[#0059bb] text-[#0059bb]">
+              <Headphones className="w-3.5 h-3.5" />
               <span>Dictation</span>
             </div>
-            <div className="px-3 py-1 rounded-lg text-xs font-bold text-slate-400 flex items-center gap-1.5">
+            <div className="h-full inline-flex items-center gap-1.5 text-xs font-semibold border-b-2 -mb-px border-transparent text-slate-400">
               <span>Shadowing</span>
             </div>
           </div>
         </div>
 
-        {/* Right: Fullscreen & Keyboard tools */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="w-8.5 h-8.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs hidden sm:flex items-center justify-center text-slate-400">
+        {/* Right: Unboxed Fullscreen & Keyboard tools */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="w-8 h-8 rounded-xl hidden sm:flex items-center justify-center text-slate-400">
             <Maximize2 className="w-4 h-4" />
           </div>
-          <div className="w-8.5 h-8.5 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-2xs hidden sm:flex items-center justify-center text-slate-400">
+          <div className="w-8 h-8 rounded-xl hidden sm:flex items-center justify-center text-slate-400">
             <Keyboard className="w-4 h-4" />
           </div>
         </div>
       </div>
 
-      {/* MOBILE TAB SWITCHER (< lg) — Giữ Layout Cố Định Không Nhảy */}
-      <div className="flex lg:hidden items-center border-b border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 px-3 py-2 shrink-0 z-20">
-        <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 inline-flex items-center gap-1 w-full">
-          <div className="flex-1 py-1.5 px-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs">
-            <BookOpen className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-            <ShimmerBox className="w-24 h-3.5 rounded" />
-          </div>
-          <div className="flex-1 py-1.5 px-2 text-xs font-bold rounded-lg flex items-center justify-center gap-1.5 text-slate-400">
-            <ListOrdered className="w-3.5 h-3.5 text-slate-400" />
-            <ShimmerBox className="w-20 h-3.5 rounded" />
-          </div>
+      {/* MOBILE TAB SWITCHER (< lg — Dashboard Underline Style) */}
+      <div className="flex lg:hidden items-center border-b border-slate-200/80 dark:border-slate-800/80 bg-[#fffefb]/95 dark:bg-slate-950/95 px-4 gap-6 shrink-0 z-20 backdrop-blur-md">
+        <div className="flex-1 py-2.5 text-xs font-extrabold border-b-2 -mb-px border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 flex items-center justify-center gap-1.5">
+          <BookOpen className="w-3.5 h-3.5" />
+          <ShimmerBox className="w-24 h-3.5 rounded" />
+        </div>
+        <div className="flex-1 py-2.5 text-xs font-semibold border-b-2 -mb-px border-transparent text-slate-400 flex items-center justify-center gap-1.5">
+          <ListOrdered className="w-3.5 h-3.5 text-slate-400" />
+          <ShimmerBox className="w-20 h-3.5 rounded" />
         </div>
       </div>
 
-      {/* 2. MAIN 2-COLUMN STUDIO WORKSPACE */}
-      <div className="flex-1 flex flex-col lg:flex-row items-stretch min-h-0 overflow-hidden">
-        {/* CỘT TRÁI / CHÍNH: KHỐI VIDEO + CÂU HỎI ĐỌC HIỂU */}
-        <div className="flex-1 min-w-0 p-3 sm:p-3.5 space-y-2.5 sm:space-y-3 overflow-y-auto hide-scrollbar">
-          {/* 2.1. KHỐI VIDEO CINEMA FRAME SKELETON (1:1 SÁT 100% DICTATION VIDEO BLOCK) */}
-          <div className="relative w-full rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm p-1.5 sm:p-2 select-none flex flex-col justify-between space-y-2">
+      {/* 2. MAIN 2-COLUMN STUDIO WORKSPACE (8/12 + 4/12 Hairline Split) */}
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 items-stretch min-h-0 overflow-hidden">
+        {/* CỘT TRÁI (8/12): KHỐI VIDEO + CÂU HỎI ĐỌC HIỂU */}
+        <div className="lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-[#fffefb] dark:bg-slate-950/75">
+          {/* 2.1. UNBOXED VIDEO CINEMA FRAME SKELETON */}
+          <div className="relative w-full pb-3 border-b border-slate-200/75 dark:border-slate-800/80 select-none flex flex-col justify-between gap-2.5">
             {/* 16:9 Cinema Viewport */}
-            <div className="relative w-full max-w-2xl mx-auto aspect-video max-h-[210px] sm:max-h-[240px] md:max-h-[260px] rounded-xl overflow-hidden shadow-inner border border-slate-200/80 dark:border-slate-800 bg-slate-950 flex flex-col items-center justify-between p-3 shrink-0">
-              <div className="w-full flex justify-end">
-                <div className="w-7 h-7 rounded-lg bg-white/10 backdrop-blur-xs" />
-              </div>
-
-              {/* Nút Play trung tâm có vòng hào quang */}
-              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-xl ring-8 ring-white/5 my-auto">
-                <Play className="w-6 h-6 text-white/80 fill-white/80 ml-1" />
-              </div>
-
-              {/* Thanh phụ đề mô phỏng dưới đáy khung hình */}
-              <div className="px-3.5 py-1 rounded bg-black/75 backdrop-blur-xs border border-white/10 shadow-md max-w-[85%] text-center">
-                <ShimmerBox className="h-3 w-48 sm:w-64 rounded bg-white/30" />
+            <div className="relative w-full rounded-2xl bg-slate-950 p-1.5 sm:p-2 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center overflow-hidden">
+              <div
+                style={{ width: "min(100%, calc(clamp(220px, 38vh, 380px) * 16 / 9))" }}
+                className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-black flex items-center justify-center shrink-0"
+              >
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0059bb]/60 ring-2 ring-white/20 flex items-center justify-center">
+                  <Play className="w-6 h-6 text-white/80 fill-white/80 ml-1" />
+                </div>
               </div>
             </div>
 
-            {/* Video Control Bar */}
-            <div className="w-full shrink-0 px-2 sm:px-3 pt-1.5 pb-1 space-y-2 bg-transparent select-none">
-              {/* Scrubber Progress Bar */}
+            {/* Open Video Control Dock */}
+            <div className="w-full shrink-0 pt-0.5 space-y-2 bg-transparent select-none">
               <div className="flex items-center gap-2.5">
-                <span className="text-[11px] font-mono text-slate-400 font-bold tabular-nums">00:00</span>
-                <div className="relative flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <ShimmerBox className="h-full w-1/3 rounded-full bg-gradient-to-r from-[#0059bb] to-sky-500" />
+                <span className="text-[11px] font-mono text-slate-500 font-bold tabular-nums">00:00</span>
+                <div className="relative flex-1 h-1.5 bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <ShimmerBox className="h-full w-1/3 rounded-full bg-[#0059bb]/40 dark:bg-sky-400/40" />
                 </div>
-                <span className="text-[11px] font-mono text-slate-400 font-bold tabular-nums">00:03</span>
+                <span className="text-[11px] font-mono text-slate-400 font-semibold tabular-nums">00:03</span>
               </div>
 
-              {/* Transport & Setting Buttons Row */}
-              <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 pt-0.5 select-none">
-                {/* Left: Segment badge */}
+              <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-2 select-none">
                 <div className="flex items-center gap-1.5 justify-start min-w-0">
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 tabular-nums shrink-0 shadow-2xs">
+                  <span className="font-mono text-xs font-bold text-[#0059bb] dark:text-sky-400 tabular-nums shrink-0">
                     #1/10
                   </span>
                 </div>
 
-                {/* Center: Play controls chuẩn xác */}
                 <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 text-slate-400">
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center">
+                  <div className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center">
                     <SkipBack className="w-4.5 h-4.5" />
                   </div>
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center">
+                  <div className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center">
                     <RotateCcw className="w-4.5 h-4.5" />
                   </div>
-                  {/* Dominant Primary Play Button */}
-                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#0059bb] text-white flex items-center justify-center shadow-md shadow-[#0059bb]/30 ring-4 ring-[#0059bb]/15">
-                    <Play className="w-5 h-5 ml-0.5 fill-white" />
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0059bb] text-white flex items-center justify-center">
+                    <Play className="w-4.5 h-4.5 ml-0.5 fill-white" />
                   </div>
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center">
+                  <div className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center">
                     <RotateCcw className="w-4.5 h-4.5 scale-x-[-1]" />
                   </div>
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center">
+                  <div className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center">
                     <SkipForward className="w-4.5 h-4.5" />
                   </div>
                 </div>
 
-                {/* Right: Repeat, Speed & Volume */}
                 <div className="flex items-center gap-1 sm:gap-1.5 justify-end text-slate-400">
-                  <div className="w-9 h-9 rounded-full bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center">
                     <Repeat className="w-4 h-4" />
                   </div>
-                  <div className="h-8 sm:h-8.5 px-3 rounded-full bg-slate-100/80 dark:bg-slate-800/80 text-xs font-bold font-mono text-slate-600 dark:text-slate-400 flex items-center justify-center border border-slate-200/60 dark:border-slate-700/60">
+                  <div className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-900 text-xs font-bold font-mono text-slate-600 dark:text-slate-400 flex items-center justify-center border border-slate-200/90 dark:border-slate-800">
                     1x
                   </div>
-                  <div className="w-9 h-9 rounded-full bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center">
+                  <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl hidden sm:flex items-center justify-center">
                     <Volume2 className="w-4 h-4" />
                   </div>
                 </div>
@@ -1141,104 +1127,97 @@ export function VideoComprehensionStudioSkeleton() {
             </div>
           </div>
 
-          {/* 2.2. KHỐI CÂU HỎI ĐỌC HIỂU BENTO CARD SKELETON */}
+          {/* 2.2. KHỐI CÂU HỎI ĐỌC HIỂU */}
           <div className="w-full pb-8">
             <QuestionBentoCardSkeleton />
           </div>
         </div>
 
-        {/* CỘT PHẢI: INTERACTIVE TRANSCRIPT SIDEBAR SKELETON (380px - 440px) */}
-        <div className="hidden lg:flex flex-col w-[380px] xl:w-[410px] 2xl:w-[440px] shrink-0 border-l border-slate-200/90 dark:border-slate-800 bg-[#f8fafc] dark:bg-slate-900/90 min-h-0">
-          {/* Tab bar header */}
-          <div className="flex items-center border-b border-slate-200/80 dark:border-slate-800 px-5 pt-3 gap-7 sm:gap-8 shrink-0 bg-transparent">
-            <div className="flex items-center gap-1.5 pb-2.5 text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white border-b-2 border-[#0059bb] dark:border-sky-400">
-              <ListOrdered className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+        {/* CỘT PHẢI (4/12): INTERACTIVE TRANSCRIPT SIDEBAR SKELETON */}
+        <div className="hidden lg:flex flex-col lg:col-span-4 shrink-0 border-l border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f7f9fd]/70 to-[#f1f5fb]/85 dark:from-slate-900/75 dark:via-slate-900/55 dark:to-slate-950/80 min-h-0">
+          <div className="flex items-center border-b border-slate-200/80 dark:border-slate-800/80 px-5 pt-2.5 gap-6 sm:gap-7 shrink-0">
+            <div className="flex items-center gap-1.5 pb-2.5 text-sm font-extrabold text-[#0059bb] dark:text-sky-400 border-b-2 -mb-px border-[#0059bb] dark:border-sky-400">
+              <ListOrdered className="w-4 h-4" />
               <span>Phụ đề</span>
             </div>
-            <div className="flex items-center gap-1.5 pb-2.5 text-xs sm:text-[13px] font-bold text-slate-400 dark:text-slate-500">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1.5 pb-2.5 text-sm font-semibold text-slate-400 dark:text-slate-500 border-b-2 -mb-px border-transparent">
+              <Sparkles className="w-4 h-4" />
               <span>Gợi ý bài học</span>
             </div>
           </div>
 
-          {/* Progress Header & Hiện câu toggle */}
-          <div className="px-5 pt-3.5 pb-2.5 shrink-0 bg-white/70 dark:bg-slate-900/70 border-b border-slate-200/60 dark:border-slate-800/60 space-y-1">
+          <div className="px-5 pt-3.5 pb-3 shrink-0 border-b border-slate-200/75 dark:border-slate-800/80 space-y-2">
             <div className="flex items-start justify-between">
               <div>
-                <div className="font-mono text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                <div className="font-mono text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                   0/10
                 </div>
-                <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Tiến độ
                 </div>
               </div>
 
-              <div className="flex items-center gap-4 text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 pt-0.5">
-                <div className="flex items-center gap-1.5 text-slate-400">
+              <div className="flex items-center gap-3.5 text-xs text-slate-600 dark:text-slate-400 pt-0.5">
+                <div className="flex items-center gap-1.5 text-slate-400 font-semibold">
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span className="font-normal">Đặt lại tiến độ</span>
+                  <span>Đặt lại tiến độ</span>
                 </div>
 
                 <div className="flex items-center gap-2 select-none">
-                  <span className="font-normal text-slate-600 dark:text-slate-400">Hiện câu</span>
-                  <div className="w-9 h-5 rounded-full p-0.5 bg-slate-200 dark:bg-slate-700 flex items-center justify-start">
-                    <div className="w-4 h-4 rounded-full bg-white shadow-xs" />
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">Hiện câu</span>
+                  <div className="w-8.5 h-4.5 rounded-full p-0.5 bg-slate-200 dark:bg-slate-700 flex items-center justify-start">
+                    <div className="w-3.5 h-3.5 rounded-full bg-white" />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mt-2">
-              <ShimmerBox className="h-full w-1/4 rounded-full bg-[#0059bb] dark:bg-emerald-400" />
+            <div className="h-1.5 w-full bg-slate-200/80 dark:bg-slate-800 rounded-full overflow-hidden">
+              <ShimmerBox className="h-full w-1/4 rounded-full bg-[#0059bb] dark:bg-sky-400" />
             </div>
           </div>
 
-          {/* Transcript Sentences List Shimmer */}
-          <div className="flex-1 overflow-y-auto hide-scrollbar space-y-3 px-5 pb-5 pt-2">
+          <div className="flex-1 overflow-y-auto hide-scrollbar divide-y divide-slate-200/75 dark:divide-slate-800/80">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className={`p-3.5 sm:p-4 rounded-xl border space-y-2 select-none shadow-2xs ${
+                className={`px-5 py-3.5 border-l-[3px] space-y-2 select-none ${
                   i === 1
-                    ? "bg-white dark:bg-slate-900 border-2 border-[#0059bb]/70 dark:border-sky-500/70 shadow-xs"
-                    : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800"
+                    ? "bg-[#0059bb]/6 dark:bg-sky-500/10 border-l-[#0059bb] dark:border-l-sky-400"
+                    : "border-l-transparent"
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2">
                     <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                      className={`w-5.5 h-5.5 rounded-full flex items-center justify-center ${
                         i === 1
-                          ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb]"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-400"
+                          ? "bg-blue-50/70 dark:bg-blue-950/60 text-[#0059bb] border-2 border-[#0059bb]"
+                          : "border-2 border-slate-300 dark:border-slate-600 text-slate-400"
                       }`}
                     >
                       {i === 1 ? (
-                        <Headphones className="w-3.5 h-3.5" />
+                        <Headphones className="w-3 h-3" />
                       ) : (
-                        <span className="font-mono text-[11px] font-bold">#{i}</span>
+                        <span className="font-mono text-[10px] font-bold">#{i}</span>
                       )}
                     </div>
 
                     {i === 1 && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-[#0059bb] dark:bg-blue-950/80 dark:text-sky-300">
-                        Đang học
+                      <span className="text-[11px] font-bold text-[#0059bb] dark:text-sky-300">
+                        · Đang học
                       </span>
                     )}
                   </div>
 
-                  <div className="w-6 h-6 rounded-full bg-slate-100/80 dark:bg-slate-800/80 flex items-center justify-center text-slate-400">
+                  <div className="w-6 h-6 rounded-xl flex items-center justify-center text-slate-400">
                     <Play className="w-3 h-3 ml-0.5" />
                   </div>
                 </div>
 
                 <div className="space-y-1.5 pt-0.5">
-                  <ShimmerBox className="h-4 w-full rounded" />
-                  <ShimmerBox className="h-4 w-4/5 rounded opacity-70" />
-                </div>
-
-                <div className="pl-3 py-1.5 border-l-2 border-[#0059bb]/50 dark:border-sky-400/50 bg-blue-50/40 dark:bg-blue-950/20 rounded-r-lg mt-1.5">
-                  <ShimmerBox className="h-3.5 w-3/4 rounded bg-blue-200/50 dark:bg-blue-800/30" />
+                  <ShimmerBox className="h-3.5 w-full rounded" />
+                  <ShimmerBox className="h-3.5 w-4/5 rounded opacity-70" />
                 </div>
               </div>
             ))}

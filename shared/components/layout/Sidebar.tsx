@@ -231,9 +231,9 @@ function SidebarNavInner({
               <>
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-2 group min-w-0"
+                  className="flex items-center gap-2 group shrink-0"
                 >
-                  <div className="text-[18px] sm:text-[19.5px] font-black text-slate-900 dark:text-white flex items-center gap-1 truncate font-display leading-none tracking-tight select-none">
+                  <div className="text-[18px] sm:text-[19px] font-black text-slate-900 dark:text-white flex items-center gap-1 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none">
                     <span className="text-[#0059bb]">XP</span> English
                     <span className="text-amber-500 font-normal">|</span>
                     <span className="text-amber-500">XP Voca</span>
@@ -258,9 +258,9 @@ function SidebarNavInner({
             <Link
               href="/dashboard"
               onClick={() => sidebarOpen && toggleSidebar()}
-              className="flex items-center gap-1.5 group min-w-0"
+              className="flex items-center gap-1.5 group shrink-0"
             >
-              <div className="text-[18px] sm:text-[19.5px] font-black text-slate-900 dark:text-white flex items-center gap-1 truncate font-display leading-none tracking-tight select-none">
+              <div className="text-[18px] sm:text-[19px] font-black text-slate-900 dark:text-white flex items-center gap-1 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none">
                 <span className="text-[#0059bb]">XP</span> English
                 <span className="text-amber-500 font-normal">|</span>
                 <span className="text-amber-500">XP Voca</span>

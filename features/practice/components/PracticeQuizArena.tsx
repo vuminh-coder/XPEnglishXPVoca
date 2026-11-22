@@ -30,20 +30,20 @@ export function PracticeQuizArena({
 
   return (
     <div className="flex-1 flex flex-col justify-center min-h-0 select-none py-1 gap-2 sm:gap-2.5">
-      {/* Subtle Top Meta Row: Countdown Timer & Bookmark Toggle */}
+      {/* Subtle Top Meta Row: Unboxed Countdown Timer & Bookmark Toggle */}
       {(hasTimer || onToggleBookmark) && (
-        <div className="flex items-center justify-between gap-2 px-0.5 min-h-[28px]">
+        <div className="flex items-center justify-between gap-2 px-0.5 min-h-[26px]">
           {hasTimer && !qIsAnswered ? (
             <div
               role="timer"
               aria-label={`Thời gian còn lại: ${questionTimeLeft} giây`}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-extrabold font-display tabular-nums transition-colors ${
+              className={`inline-flex items-center gap-1.5 text-xs font-display tabular-nums transition-colors ${
                 isUrgent
-                  ? "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300"
-                  : "bg-slate-100 border-slate-200 text-slate-600 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-300"
+                  ? "font-extrabold text-rose-600 dark:text-rose-400"
+                  : "font-bold text-slate-500 dark:text-slate-400"
               }`}
             >
-              <Timer className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+              <Timer className="w-3.5 h-3.5 stroke-[2.3]" aria-hidden="true" />
               <span>{questionTimeLeft}s</span>
             </div>
           ) : (
@@ -56,10 +56,10 @@ export function PracticeQuizArena({
               onClick={onToggleBookmark}
               title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay"}
               aria-label="Lưu vào sổ tay"
-              className={`h-7 px-2.5 rounded-xl flex items-center gap-1 text-xs font-bold transition-all cursor-pointer ${
+              className={`h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer ${
                 isCurrentBookmarked
-                  ? "bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
-                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "text-amber-600 dark:text-amber-400 bg-amber-50/90 dark:bg-amber-950/40"
+                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
               }`}
             >
               <Star
@@ -73,37 +73,36 @@ export function PracticeQuizArena({
         </div>
       )}
 
-      {/* 4 Quiz Option Cards (Grid 1 column on xs, 2 columns on sm+ with generous column gap) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 sm:gap-y-3 gap-x-4 sm:gap-x-6 md:gap-x-8">
+      {/* 4 Quiz Option Cards (Flat 2D Apple-style cards with crisp 1px hairline border — zero 3D bottom ledge or shadow) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5">
         {quizOptions.map((opt, idx) => {
           const isSelected = qSelectedOpt === opt.id;
           const letter = String.fromCharCode(65 + idx);
 
-          // Authentic 3D tactile button classes matching Duolingo & SentenceBuilder style
           let btnStyle =
-            "border-2 border-slate-200 dark:border-slate-700 border-b-[5px] border-b-slate-300 dark:border-b-slate-600 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 shadow-xs hover:border-slate-300 dark:hover:border-slate-600 hover:border-b-slate-400 dark:hover:border-b-slate-500 hover:bg-slate-50/90 active:translate-y-[3px] active:border-b-2";
+            "border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 active:scale-[0.985]";
 
           let letterStyle =
-            "text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 font-black";
+            "text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300 font-extrabold";
 
           if (isSelected && !qIsAnswered) {
             btnStyle =
-              "border-2 border-[#0059bb] dark:border-sky-500 border-b-[5px] border-b-[#003d82] dark:border-b-sky-700 bg-blue-50/90 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-300 shadow-sm shadow-blue-500/15 -translate-y-0.5 active:translate-y-[2px] active:border-b-2";
+              "border border-[#0059bb] dark:border-sky-500 ring-1 ring-[#0059bb]/30 dark:ring-sky-500/30 bg-blue-50/75 dark:bg-blue-950/45 text-[#0059bb] dark:text-sky-300 active:scale-[0.985]";
             letterStyle = "text-[#0059bb] dark:text-sky-400 font-black";
           }
 
           if (qIsAnswered) {
             if (opt.isCorrect) {
               btnStyle =
-                "border-2 border-emerald-500 dark:border-emerald-500 border-b-[5px] border-b-emerald-700 dark:border-b-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 shadow-sm shadow-emerald-500/15";
+                "border border-emerald-500 dark:border-emerald-500/80 bg-emerald-50/85 dark:bg-emerald-950/45 text-emerald-800 dark:text-emerald-200";
               letterStyle = "text-emerald-600 dark:text-emerald-400 font-black";
             } else if (isSelected && !opt.isCorrect) {
               btnStyle =
-                "border-2 border-rose-500 dark:border-rose-600 border-b-[5px] border-b-rose-700 dark:border-b-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 shadow-xs shadow-rose-500/15";
+                "border border-rose-500 dark:border-rose-500/80 bg-rose-50/85 dark:bg-rose-950/45 text-rose-800 dark:text-rose-200";
               letterStyle = "text-rose-600 dark:text-rose-400 font-black";
             } else {
               btnStyle =
-                "border-2 border-b-2 border-slate-200/50 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 text-slate-400 dark:text-slate-600 opacity-40 cursor-default";
+                "border border-slate-200/60 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 text-slate-400 dark:text-slate-600 opacity-50 cursor-default";
               letterStyle = "text-slate-400 dark:text-slate-600 font-medium";
             }
           }
@@ -114,12 +113,12 @@ export function PracticeQuizArena({
               type="button"
               disabled={qIsAnswered}
               onClick={() => onSelectOption(opt)}
-              className={`group w-full min-h-[52px] sm:min-h-[58px] lg:min-h-[62px] px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-2xl text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${btnStyle}`}
+              className={`group w-full min-h-[52px] sm:min-h-[56px] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${btnStyle}`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                {/* Letter indicator: A. B. C. D. without box block */}
+                {/* Letter indicator: A. B. C. D. */}
                 <span
-                  className={`text-base sm:text-lg font-black font-display shrink-0 transition-colors ${letterStyle}`}
+                  className={`text-base sm:text-lg font-display shrink-0 transition-colors ${letterStyle}`}
                 >
                   {letter}.
                 </span>
@@ -132,10 +131,10 @@ export function PracticeQuizArena({
 
               {/* Status Icons */}
               {qIsAnswered && opt.isCorrect && (
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.6]" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
               )}
               {qIsAnswered && isSelected && !opt.isCorrect && (
-                <X className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 stroke-[2.6]" />
+                <X className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 stroke-[2.5]" />
               )}
             </button>
           );

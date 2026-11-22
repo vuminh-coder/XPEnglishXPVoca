@@ -1,5 +1,5 @@
 import React from "react";
-import { Headphones, Mic, BookOpen, Wand2 } from "lucide-react";
+import { Headphones, Mic, BookOpen, Wand2, Puzzle } from "lucide-react";
 import { SkillMode, SkillThemeConfig } from "../types";
 
 export const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
@@ -39,20 +39,20 @@ export const SKILL_THEMES: Record<SkillMode, SkillThemeConfig> = {
     color: "#10b981",
     darkColor: "#34d399",
     gradientId: "speakingAnalyticsGradient",
-    Icon: SpeakingIcon,
+    Icon: Wand2,
   },
   "Từ vựng": {
-    label: "Từ vựng",
+    label: "Luyện từ vựng",
     color: "#f59e0b",
     darkColor: "#fbbf24",
     gradientId: "vocabAnalyticsGradient",
     Icon: BookOpen,
   },
   "Viết": {
-    label: "Viết (AI)",
+    label: "Ghép câu",
     color: "#ec4899",
     darkColor: "#f472b6",
     gradientId: "writingAnalyticsGradient",
-    Icon: Wand2,
+    Icon: Puzzle,
   },
 };

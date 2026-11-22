@@ -2,6 +2,7 @@
 import React from "react";
 import { Search, Star, Play, Trash2, Video } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
+import { EDITORIAL_GRID_5_CLASS } from "@/features/listening/components/EditorialMediaCatalog";
 
 interface VideoLibraryGridProps {
   videos: YouTubeVideoItem[];
@@ -61,75 +62,76 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
   const [fallbackThumbs, setFallbackThumbs] = React.useState<Record<string, boolean>>({});
 
   return (
-    <div className="space-y-4">
-      {/* Search & Category Filter Bar */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-3">
-        <div className="flex flex-col md:flex-row items-stretch md:items-end justify-between gap-3">
-          {/* Search Box with UI/UX Rule 6 External Label (Hidden on mobile < sm, unified via AppTopHeader) */}
-          <div className="hidden sm:block flex-1 min-w-0 space-y-1.5">
-            <label
-              htmlFor="video-search-input"
-              className="text-xs font-bold text-slate-700 dark:text-slate-300 font-display"
-            >
-              Tìm kiếm video bài học:
+    <div className="space-y-4 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
+      {/* Unboxed Library Header + Status Filter Pills + Search Input */}
+      <div className="space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-display shrink-0">
+              Thư viện bài học
+            </h2>
+
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              {[
+                { id: "all" as const, label: "Tất cả" },
+                { id: "learning" as const, label: "Đang học" },
+                { id: "done" as const, label: "Đã xong" },
+                { id: "favorite" as const, label: "Yêu thích", isFav: true },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSelectedFilter(f.id)}
+                  className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border ${
+                    selectedFilter === f.id
+                      ? "bg-[#0059bb] text-white border-[#0059bb]"
+                      : "bg-slate-100/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200/70 dark:border-slate-800 hover:border-[#0059bb]/40"
+                  }`}
+                >
+                  <span>{f.label}</span>
+                  {f.isFav && (
+                    <Star
+                      className={`w-3 h-3 ${
+                        selectedFilter === "favorite"
+                          ? "fill-amber-300 text-amber-300"
+                          : "fill-amber-400 text-amber-400"
+                      }`}
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="hidden sm:block w-full lg:w-72 shrink-0">
+            <label htmlFor="video-search-input" className="sr-only">
+              Tìm kiếm video bài học
             </label>
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 id="video-search-input"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Nhập tiêu đề video hoặc tên kênh (VD: Steve Jobs, BBC, TED)..."
-                className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-900 dark:text-white focus:border-[#0059bb] focus:ring-1 focus:ring-[#0059bb] focus:outline-hidden transition-all placeholder:text-slate-400"
+                placeholder="Tìm video hoặc tên kênh..."
+                className="w-full h-9 pl-9 pr-3.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white focus:border-[#0059bb] focus:ring-1 focus:ring-[#0059bb] focus:outline-hidden transition-colors placeholder:text-slate-400"
               />
             </div>
           </div>
-
-          {/* Progress Filter Pills (Elevated Segmented Control per Rule 14 & Rule 18) */}
-          <div className="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 gap-1 overflow-x-auto shrink-0">
-            {[
-              { id: "all" as const, label: "Tất cả" },
-              { id: "learning" as const, label: "Đang học" },
-              { id: "done" as const, label: "Đã xong" },
-              { id: "favorite" as const, label: "Yêu thích", isFav: true },
-            ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setSelectedFilter(f.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  selectedFilter === f.id
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                }`}
-              >
-                <span>{f.label}</span>
-                {f.isFav && (
-                  <Star
-                    className={`w-3.5 h-3.5 ${
-                      selectedFilter === "favorite"
-                        ? "fill-amber-400 text-amber-400"
-                        : "fill-amber-400/70 text-amber-400"
-                    }`}
-                  />
-                )}
-              </button>
-            ))}
-          </div>
         </div>
 
-        {/* Category Segmented Scroll Dock */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-2 border-t border-slate-100 dark:border-slate-800 scrollbar-none no-scrollbar">
+        {/* Unboxed Category Filter Strip */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 selectedCategory === cat
-                  ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200 dark:border-blue-800 shadow-2xs"
-                  : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                  ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/80 dark:border-blue-800/60"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60 border border-transparent"
               }`}
             >
               {CATEGORY_LABELS[cat] || cat}
@@ -138,167 +140,152 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
         </div>
       </div>
 
-      {/* Video Bento Grid Cards */}
+      {/* Unboxed 5-Column Editorial Video Tiles */}
       {videos.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md text-center space-y-3 max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
-            <Video className="w-6 h-6" />
+        <div className="py-12 text-center space-y-2.5 max-w-md mx-auto">
+          <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+            <Video className="w-5 h-5" />
           </div>
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
               Không tìm thấy video nào
             </h3>
-            <p className="text-xs text-slate-500">
-              Hãy thử tìm kiếm với từ khóa khác hoặc dán link YouTube mới ở trên!
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Hãy thử đổi bộ lọc hoặc dán link YouTube mới ở thanh trên.
             </p>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {videos.map((video) => (
-            <div
-              key={video.id}
-              className={`relative rounded-2xl bg-white dark:bg-slate-900 transition-all overflow-hidden flex flex-col justify-between group hover:-translate-y-1 hover:shadow-xl duration-300 ${
-                activeVideoId === video.id
-                  ? "ring-2 ring-[#0059bb]/25 shadow-md"
-                  : "shadow-md shadow-slate-200/40 dark:shadow-black/30"
-              }`}
-            >
-              {/* Crisp 4-Corner Border Overlay */}
-              <div
-                className={`pointer-events-none absolute inset-0 rounded-2xl border z-20 transition-colors ${
-                  activeVideoId === video.id
-                    ? "border-[#0059bb]"
-                    : "border-slate-200/90 dark:border-slate-800 group-hover:border-[#0059bb]/60"
-                }`}
-              />
-              <div>
-                {/* Thumbnail HD */}
-                <div className="relative aspect-video bg-slate-900 overflow-hidden">
-                  {fallbackThumbs[video.id] ? (
-                    <div className="w-full h-full bg-gradient-to-br from-[#003b80] via-[#0059bb] to-slate-900 flex flex-col items-start justify-end p-3.5 text-left select-none">
-                      <span className="px-2 py-0.5 rounded-md bg-white/15 text-sky-200 text-xs font-bold mb-1 backdrop-blur-xs border border-white/15">
-                        {video.authorName}
-                      </span>
-                      <p className="text-white text-xs font-bold font-display line-clamp-1 max-w-[78%] opacity-95">
-                        {video.title}
-                      </p>
-                    </div>
-                  ) : (
-                    <img
-                      src={video.thumbnailUrl}
-                      alt={video.title}
-                      loading="lazy"
-                      decoding="async"
-                      onLoad={(e) => {
-                        if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+        <div className={EDITORIAL_GRID_5_CLASS}>
+          {videos.map((video) => {
+            const isActive = activeVideoId === video.id;
+
+            return (
+              <article key={video.id} className="group flex flex-col min-w-0">
+                <button
+                  type="button"
+                  onClick={() => onSelectVideo(video)}
+                  className="text-left flex flex-col flex-1 w-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0059bb] rounded-xl"
+                >
+                  {/* Clean Unboxed Thumbnail (Zero permanent middle-face circles or top star overlays) */}
+                  <div
+                    data-testid="editorial-card-thumb"
+                    className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-900 shrink-0 transition-all duration-300 ${
+                      isActive
+                        ? "ring-2 ring-[#0059bb] dark:ring-sky-400"
+                        : "ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08] lg:group-hover:ring-[#0059bb]/40 dark:lg:group-hover:ring-sky-400/40"
+                    }`}
+                  >
+                    {fallbackThumbs[video.id] ? (
+                      <div className="w-full h-full bg-gradient-to-br from-[#003b80] via-[#0059bb] to-slate-900 flex flex-col items-start justify-end p-3 text-left select-none">
+                        <span className="text-sky-200 text-[11px] font-semibold truncate max-w-full">
+                          {video.authorName}
+                        </span>
+                        <p className="text-white text-xs font-bold font-display line-clamp-1">
+                          {video.title}
+                        </p>
+                      </div>
+                    ) : (
+                      <img
+                        src={video.thumbnailUrl}
+                        alt={video.title}
+                        decoding="async"
+                        onLoad={(e) => {
+                          if (e.currentTarget.naturalWidth > 0 && e.currentTarget.naturalWidth <= 120) {
+                            setFallbackThumbs((prev) => ({ ...prev, [video.id]: true }));
+                          }
+                        }}
+                        onError={() => {
                           setFallbackThumbs((prev) => ({ ...prev, [video.id]: true }));
-                        }
-                      }}
-                      onError={() => {
-                        setFallbackThumbs((prev) => ({ ...prev, [video.id]: true }));
-                      }}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90 group-hover:opacity-100"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/10 transition-colors" />
-
-                  {/* Play Overlay Button */}
-                  <button
-                    type="button"
-                    onClick={() => onSelectVideo(video)}
-                    className="absolute inset-0 flex items-center justify-center cursor-pointer"
-                  >
-                    <div className="w-12 h-12 rounded-full bg-[#0059bb]/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                      <Play className="w-5 h-5 fill-current ml-0.5" />
-                    </div>
-                  </button>
-
-                  {/* Duration Badge */}
-                  <span className="absolute right-2.5 bottom-2.5 px-2 py-0.5 rounded-md bg-slate-950/80 text-white text-xs font-mono font-bold backdrop-blur-xs">
-                    {video.duration}
-                  </span>
-
-                  {/* Favorite Star */}
-                  <button
-                    type="button"
-                    onClick={() => onToggleFavorite(video.id)}
-                    className="absolute left-2.5 top-2.5 p-1.5 rounded-lg bg-slate-950/60 hover:bg-slate-950/90 text-amber-400 transition-all cursor-pointer backdrop-blur-xs"
-                    title={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
-                  >
-                    <Star className={`w-4 h-4 ${video.isFavorite ? "fill-current" : ""}`} />
-                  </button>
-
-                  {/* Sleek YouTube-style Thumbnail Bottom Progress Strip */}
-                  {video.progressPercent > 0 && (
-                    <div className="absolute inset-x-0 bottom-0 h-1 bg-slate-900/60 overflow-hidden">
-                      <div
-                        className="h-full bg-[#0059bb] transition-all duration-300"
-                        style={{ width: `${video.progressPercent}%` }}
+                        }}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                       />
-                    </div>
-                  )}
-                </div>
+                    )}
 
-                {/* Info Card */}
-                <div className="p-3.5 sm:p-4 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200 dark:border-blue-800">
-                        {CATEGORY_LABELS[video.category] || video.category}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60">
-                        {LEVEL_LABELS_VI[video.level] || video.level}
-                      </span>
+                    {/* Subtle Hover Play Pill */}
+                    <div
+                      className={`absolute inset-0 bg-slate-950/15 transition-opacity flex items-center justify-center ${
+                        isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                      }`}
+                    >
+                      <div className="w-10 h-10 rounded-full bg-[#0059bb]/90 text-white flex items-center justify-center backdrop-blur-xs">
+                        <Play className="w-4 h-4 fill-current ml-0.5" />
+                      </div>
                     </div>
+
+                    <span className="absolute right-2 bottom-2 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[11px] font-mono font-bold tabular-nums">
+                      {video.duration}
+                    </span>
+
                     {video.progressPercent > 0 && (
-                      <span className="text-xs font-mono font-bold text-[#0059bb] dark:text-sky-400">
-                        {video.progressPercent}%
-                      </span>
+                      <div className="absolute inset-x-0 bottom-0 h-1 bg-slate-950/40 overflow-hidden">
+                        <div
+                          className="h-full bg-[#0059bb]"
+                          style={{ width: `${video.progressPercent}%` }}
+                        />
+                      </div>
                     )}
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display line-clamp-2 leading-snug">
-                    {video.title}
-                  </h3>
+                  {/* Open Editorial Metadata & Title */}
+                  <div className="pt-2.5 space-y-1 w-full min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 min-w-0">
+                      <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                        {LEVEL_LABELS_VI[video.level] || video.level}
+                      </span>
+                      <span className="text-slate-300 dark:text-slate-700">·</span>
+                      <span className="truncate">{CATEGORY_LABELS[video.category] || video.category}</span>
+                      {video.progressPercent > 0 && (
+                        <span className="ml-auto font-mono font-bold tabular-nums text-[#0059bb] dark:text-sky-400 shrink-0">
+                          {video.progressPercent}%
+                        </span>
+                      )}
+                    </div>
 
-                  <p className="text-xs text-slate-500 font-medium truncate">
-                    {video.authorName}
-                  </p>
-                </div>
-              </div>
-
-              {/* Actions Footer */}
-              <div className="p-3 sm:p-3.5 bg-slate-50 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => onRemoveVideo(video.id)}
-                  className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-all cursor-pointer"
-                  title="Xóa khỏi danh sách"
-                >
-                  <Trash2 className="w-4 h-4" />
+                    <h3 className="text-xs sm:text-[13.5px] font-bold text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-400 font-display line-clamp-2 leading-snug transition-colors">
+                      {video.title}
+                    </h3>
+                  </div>
                 </button>
 
-                {activeVideoId === video.id ? (
-                  <button
-                    type="button"
-                    onClick={() => onSelectVideo(video)}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer font-sans active:scale-95"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" /> Đang phát bài học
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSelectVideo(video)}
-                    className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-[#0059bb] text-[#0059bb] hover:text-white dark:bg-slate-800 dark:hover:bg-[#0059bb] dark:text-sky-400 dark:hover:text-white border border-blue-200/80 dark:border-slate-700 hover:border-[#0059bb] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer font-sans active:scale-95"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" /> Luyện tập ngay
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
+                {/* Subtle Sibling Footer Row (Channel + Quick Favorite/Delete) */}
+                <div className="pt-1 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span className="truncate">
+                    {isActive ? (
+                      <span className="font-semibold text-[#0059bb] dark:text-sky-400">Đang phát</span>
+                    ) : (
+                      video.authorName
+                    )}
+                  </span>
+
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavorite(video.id)}
+                      aria-label={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
+                      title={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
+                      className={`p-1 rounded-md transition-colors cursor-pointer ${
+                        video.isFavorite
+                          ? "text-amber-500"
+                          : "text-slate-400 hover:text-amber-500"
+                      }`}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${video.isFavorite ? "fill-current" : ""}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRemoveVideo(video.id)}
+                      aria-label="Xóa khỏi danh sách"
+                      title="Xóa khỏi danh sách"
+                      className="p-1 rounded-md text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

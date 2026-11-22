@@ -711,11 +711,11 @@ export function DictationWorkspace({
               ({solvedCount}/{tokens.length} - {progressPercent}%)
             </span>
 
-            {/* Smart Proper Nouns Inline Pill (Thiết kế thanh mảnh, không chiếm dòng riêng, có thể nhấp để điền nhanh) */}
+            {/* Smart Proper Nouns Unboxed Inline Shortcut */}
             {properNouns.length > 0 && (
-              <div className="inline-flex items-center gap-1.5 ml-1 sm:ml-2.5 px-2.5 py-0.5 rounded-lg bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-slate-700 dark:text-slate-200 transition-all">
+              <div className="inline-flex items-center gap-1.5 ml-1 sm:ml-2 pl-2 border-l border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300">
                 <Sparkles className="w-3 h-3 text-[#0059bb] dark:text-sky-400 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Tên riêng:</span>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Tên riêng:</span>
                 <div className="inline-flex items-center gap-1 flex-wrap">
                   {properNouns.map((noun, idx) => (
                     <button
@@ -723,7 +723,7 @@ export function DictationWorkspace({
                       type="button"
                       onClick={() => handleInsertProperNoun(noun)}
                       title={`Nhấp để điền "${noun}" vào ô chính tả`}
-                      className="inline-flex items-center px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 font-bold text-xs border border-blue-200/90 dark:border-blue-700/80 hover:bg-blue-50 dark:hover:bg-slate-800 hover:border-[#0059bb] shadow-2xs transition-all cursor-pointer select-none active:scale-95"
+                      className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#0059bb]/8 hover:bg-[#0059bb] text-[#0059bb] hover:text-white dark:bg-sky-500/12 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-white font-bold text-xs transition-colors cursor-pointer select-none active:scale-95"
                     >
                       {noun}
                     </button>
@@ -744,8 +744,8 @@ export function DictationWorkspace({
           </button>
         </div>
 
-        {/* Masked / Revealed Token Row (Single-Row Horizontal Track, Tự động trượt ngang theo từ mục tiêu) */}
-        <div className="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs overflow-hidden">
+        {/* Masked / Revealed Token Row (Clean unboxed surface matching Dashboard paper canvas) */}
+        <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70 overflow-hidden">
           <div
             ref={tokenContainerRef}
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
@@ -804,20 +804,20 @@ export function DictationWorkspace({
                       }
                       className={`${tokenSizeClass} relative ${
                         isSolved ? "font-sans tracking-normal" : "font-mono tracking-wide"
-                      } rounded-lg transition-all cursor-pointer select-none flex items-center justify-center ${
+                      } rounded-lg transition-colors cursor-pointer select-none flex items-center justify-center ${
                         isMatched
-                          ? "bg-emerald-500 text-white font-bold border-2 border-emerald-600 shadow-xs"
+                          ? "bg-emerald-600 text-white font-bold border border-emerald-600"
                           : isRevealed
                           ? token.isProperNoun
-                            ? "bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-200 font-bold border-2 border-blue-300 dark:border-blue-700 shadow-2xs"
-                            : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-bold border border-slate-300 dark:border-slate-600 shadow-2xs"
+                            ? "bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-200 font-bold border border-blue-300/80 dark:border-blue-700"
+                            : "bg-slate-200/80 dark:bg-slate-800 text-slate-900 dark:text-white font-bold border border-slate-300/80 dark:border-slate-600"
                           : isFirstLetter
-                          ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold border-2 border-amber-500 shadow-xs ring-2 ring-amber-400/30"
+                          ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold border-2 border-amber-500"
                           : isActiveToken
-                          ? "bg-blue-50/90 dark:bg-blue-950/80 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400 ring-2 ring-blue-500/30 dark:ring-sky-400/30 shadow-xs"
+                          ? "bg-[#0059bb]/8 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400"
                           : token.isProperNoun
-                          ? "bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/90 dark:border-blue-800/80 text-[#0059bb] dark:text-sky-300 font-semibold hover:border-[#0059bb] dark:hover:border-sky-400 shadow-2xs"
-                          : "bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:border-slate-400 hover:text-slate-900 dark:hover:border-slate-500 dark:hover:text-white shadow-2xs"
+                          ? "bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/80 text-[#0059bb] dark:text-sky-300 font-semibold hover:border-[#0059bb] dark:hover:border-sky-400"
+                          : "bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:border-slate-400 hover:text-slate-900 dark:hover:border-slate-500 dark:hover:text-white"
                       }`}
                     >
                       {displayContent}
@@ -889,10 +889,10 @@ export function DictationWorkspace({
               placeholder="Điền câu đã nghe..."
               className={`w-full ${inputSizeClass} px-4 py-2.5 sm:py-3 rounded-xl font-medium transition-all outline-none bg-white dark:bg-slate-900 border ${
                 inputStatus === "correct"
-                  ? "border-2 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 ring-4 ring-emerald-500/10"
+                  ? "border-2 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/15"
                   : inputStatus === "shake"
-                  ? "border-2 border-rose-500 bg-rose-50/40 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 ring-4 ring-rose-500/10"
-                  : "border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#0059bb] dark:focus:border-sky-500 focus:ring-4 focus:ring-[#0059bb]/15 dark:focus:ring-sky-500/15 shadow-2xs"
+                  ? "border-2 border-rose-500 bg-rose-50/40 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 ring-2 ring-rose-500/15"
+                  : "border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#0059bb] dark:focus:border-sky-500 focus:ring-2 focus:ring-[#0059bb]/15 dark:focus:ring-sky-500/15"
               }`}
             />
             {inputValue && (
@@ -941,43 +941,44 @@ export function DictationWorkspace({
           </AnimatePresence>
         </div>
 
-        {/* 4. ACTION SHORTCUT BUTTONS BAR */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5">
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial">
+        {/* 4. ACTION SHORTCUT BUTTONS BAR (Dashboard Flat Button Grammar) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial">
             {/* First letter hint */}
             <button
               type="button"
               onClick={handleHintFirstLetter}
-              className="inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-all cursor-pointer shadow-2xs active:scale-98 min-h-[34px] sm:min-h-[36px]"
+              className="inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
               title="Gợi ý chữ cái đầu tiên (hoặc chữ cái kế tiếp) của từ đang làm (Alt+H)"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>Xem chữ đầu</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md border border-slate-200 dark:border-slate-700">
+              <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">
                 Alt+H
-              </kbd>
+              </span>
             </button>
 
             {/* Reveal next word */}
             <button
               type="button"
               onClick={handleRevealNextWord}
-              className="inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-all cursor-pointer shadow-2xs active:scale-98 min-h-[34px] sm:min-h-[36px]"
+              className="inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
               title="Xem toàn bộ từ đang làm và chuyển sang từ tiếp theo (Alt+R)"
             >
-              <Eye className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
               <span>Xem từ</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md border border-slate-200 dark:border-slate-700">
+              <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">
                 Alt+R
-              </kbd>
+              </span>
             </button>
           </div>
 
           {/* Right side utilities: Toggle translation / IPA & Reset */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {(translation || ipa) && (
               <button
                 type="button"
+                aria-pressed={showTranslation}
                 onClick={() => {
                   if (onToggleTranslation) {
                     onToggleTranslation();
@@ -985,10 +986,10 @@ export function DictationWorkspace({
                     setShowTranslation((prev) => !prev);
                   }
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all cursor-pointer shadow-2xs min-h-[34px] sm:min-h-[36px] active:scale-95 ${
+                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                   showTranslation
-                    ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/80 dark:border-blue-800/60 font-bold"
-                    : "text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800"
+                    ? "bg-[#0059bb]/10 text-[#0059bb] dark:bg-sky-500/15 dark:text-sky-300 border border-[#0059bb]/25 dark:border-sky-400/30"
+                    : "text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800"
                 }`}
               >
                 {showTranslation ? (
@@ -998,7 +999,7 @@ export function DictationWorkspace({
                   </>
                 ) : (
                   <>
-                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                    <Eye className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                     <span>Dịch / IPA</span>
                   </>
                 )}
@@ -1009,49 +1010,50 @@ export function DictationWorkspace({
               type="button"
               onClick={handleResetSentence}
               title="Làm lại câu này"
-              className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors cursor-pointer min-h-[34px] sm:min-h-[36px] min-w-[34px] sm:min-w-[36px] flex items-center justify-center"
+              aria-label="Làm lại câu này"
+              className="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* 5. IPA & VIETNAMESE TRANSLATION ACCORDION HELPER CARD WITH DUAL TAB */}
+        {/* 5. IPA & VIETNAMESE TRANSLATION UNBOXED HAIRLINE ACCORDION WITH UNDERLINE TABS */}
         <AnimatePresence>
           {showTranslation && (translation || ipa) && (
             <motion.div
               initial={{ opacity: 0, height: 0, y: -4 }}
               animate={{ opacity: 1, height: "auto", y: 0 }}
               exit={{ opacity: 0, height: 0, y: -4 }}
-              className="p-2 sm:p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-1.5 overflow-hidden"
+              className="pt-2.5 mt-1 border-t border-slate-200/75 dark:border-slate-800/80 space-y-2.5 overflow-hidden"
             >
-              {/* TAB CHUYỂN BÊN DỊCH VÀ BÊN IPA (KHI CÓ CẢ 2) */}
+              {/* TAB CHUYỂN BÊN DỊCH VÀ BÊN IPA — Dashboard Leaderboard Underline Tab Style */}
               {translation && ipa && (
-                <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
-                  <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs">
+                <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800">
+                  <div className="flex items-center gap-4">
                     <button
                       type="button"
                       onClick={() => handleSelectHelperTab("translation")}
-                      className={`px-3 py-1.5 rounded-md text-xs sm:text-[12.5px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                      className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                         activeHelperTab === "translation"
-                          ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs font-extrabold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                          ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
+                          : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
                       }`}
                     >
-                      <Languages className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                      <Languages className="w-3.5 h-3.5 shrink-0" />
                       <span>Bản dịch</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSelectHelperTab("ipa")}
-                      className={`px-3 py-1.5 rounded-md text-xs sm:text-[12.5px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                      className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                         activeHelperTab === "ipa"
-                          ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs font-extrabold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                          ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
+                          : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
                       }`}
                     >
-                      <Speech className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                      <Speech className="w-3.5 h-3.5 shrink-0" />
                       <span>Phiên âm IPA</span>
                     </button>
                   </div>
@@ -1066,15 +1068,15 @@ export function DictationWorkspace({
                           : translation.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim();
                       handleCopyHelperText(textToCopy);
                     }}
-                    className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md transition-colors text-xs flex items-center gap-1 cursor-pointer"
+                    className="pb-2 text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors text-xs flex items-center gap-1 cursor-pointer"
                     title="Sao chép nội dung"
                   >
                     {copiedHelperText ? (
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold flex items-center gap-1">
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1">
                         <Check className="w-3 h-3 stroke-[2.5]" /> Đã chép
                       </span>
                     ) : (
-                      <span className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-[11px] font-medium flex items-center gap-1">
+                      <span className="text-[11px] font-semibold flex items-center gap-1">
                         <Copy className="w-3 h-3" /> Sao chép
                       </span>
                     )}
@@ -1083,14 +1085,14 @@ export function DictationWorkspace({
               )}
 
               {/* NỘI DUNG TAB HIỂN THỊ */}
-              {/* Tab 1: Bản dịch tiếng Việt (Phong cách song ngữ Reading, loại bỏ nhãn Dịch) */}
+              {/* Tab 1: Bản dịch tiếng Việt */}
               {((activeHelperTab === "translation" && translation) || (!ipa && translation)) && (
-                <div className="pl-3.5 pr-3 py-1.5 border-l-[3px] border-[#0059bb]/70 dark:border-sky-400/70 bg-blue-50/40 dark:bg-blue-950/20 rounded-r-xl text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed break-words">
+                <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-[#0059bb]/70 dark:border-sky-400/70 bg-[#0059bb]/5 dark:bg-sky-500/10 rounded-r-xl text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 font-medium leading-relaxed break-words">
                   {translation.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim()}
                 </div>
               )}
 
-              {/* Tab 2: Phiên âm IPA (ĐẬM HƠN, RÕ NÉT HƠN THEO YÊU CẦU NGƯỜI DÙNG) */}
+              {/* Tab 2: Phiên âm IPA */}
               {((activeHelperTab === "ipa" && ipa) || (!translation && ipa)) && (
                 <div className="flex items-start gap-2.5 text-xs sm:text-sm py-0.5">
                   <div className="flex items-center gap-1 font-bold text-[#0059bb] dark:text-sky-400 shrink-0 mt-0.5">
@@ -1113,7 +1115,7 @@ export function DictationWorkspace({
             initial={{ opacity: 0, scale: 0.98, y: 3 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.98 }}
-            className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/40 flex items-center justify-between gap-3 text-emerald-900 dark:text-emerald-200 shadow-xs"
+            className="p-3.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-between gap-3 text-emerald-900 dark:text-emerald-200"
           >
             <div className="flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />

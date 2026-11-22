@@ -1265,8 +1265,9 @@ export function ShadowingPageContent({
             Mã bài học không tồn tại trong hệ thống hoặc đang được cập nhật. Vui lòng chọn bài học khác từ danh mục.
           </p>
           <button
+            type="button"
             onClick={handleBackToListing}
-            className="px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white font-medium text-sm transition-all shadow-md shadow-blue-500/20"
+            className="px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-sm transition-colors cursor-pointer"
           >
             Quay lại danh mục Shadowing
           </button>

@@ -319,50 +319,30 @@ Yêu cầu phân tích chi tiết:
 
   return (
     <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-24 md:pb-12">
-      {/* 0. BRAND TOP HEADER (56px h-14 Baseline) WITH 3 REPORT TABS & ACTION BUTTONS */}
+      {/* 0. MOBILE-ONLY TOP HEADER (Hidden on Desktop >= 1024px) */}
       <AppTopHeader
+        className="lg:hidden"
         onBack={handleReturnToHub}
-        rightDesktopContent={
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleReturnToHub}
-              className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-[#f5f7fa] dark:hover:bg-slate-800 cursor-pointer transition-all shadow-2xs flex items-center justify-center font-sans active:scale-95 shrink-0"
-            >
-              ← Danh Sách Đề
-            </button>
-            {selectedExam && (
-              <button
-                type="button"
-                onClick={() => handleStartExam(selectedExam)}
-                className="px-3.5 py-1.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer font-display transition-all shrink-0"
-              >
-                <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-                <span>Thi Lại</span>
-              </button>
-            )}
-          </div>
-        }
       >
         <HeaderPillContainer>
           <HeaderPillItem
             active={reportTab === "OVERVIEW"}
             onClick={() => setReportTab("OVERVIEW")}
-            layoutId="examResultActiveTab"
+            layoutId="examResultActiveTabMobile"
             icon={<BarChart3 className="w-3.5 h-3.5 text-blue-500" />}
             label="1. Điểm Số"
           />
           <HeaderPillItem
             active={reportTab === "REVIEW"}
             onClick={() => setReportTab("REVIEW")}
-            layoutId="examResultActiveTab"
+            layoutId="examResultActiveTabMobile"
             icon={<BookOpen className="w-3.5 h-3.5 text-emerald-500" />}
             label="2. Lời Giải"
           />
           <HeaderPillItem
             active={reportTab === "DIAGNOSTIC"}
             onClick={() => setReportTab("DIAGNOSTIC")}
-            layoutId="examResultActiveTab"
+            layoutId="examResultActiveTabMobile"
             icon={<Brain className="w-3.5 h-3.5 text-purple-500" />}
             label="3. Lộ Trình AI"
           />
@@ -370,13 +350,15 @@ Yêu cầu phân tích chi tiết:
       </AppTopHeader>
 
       {/* MAIN DASHBOARD CANVAS WITH FLUID DASHBOARD WIDTH */}
-      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 sm:py-6 pb-24 sm:pb-8 space-y-4 sm:space-y-6 flex-1">
-        {/* 1. AGENCY MICRO-HERO BAR */}
+      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-4 sm:py-6 pb-24 sm:pb-8 space-y-4 sm:space-y-5 flex-1">
+        {/* 1. UNIFIED INLINE STUDIO HERO HEADER (Replaces Desktop AppTopHeader) */}
         <ResultMicroHeroBar
           examTitle={examResult.examTitle}
           onReturnToHub={handleReturnToHub}
           selectedExam={selectedExam}
           onRetakeExam={handleStartExam}
+          reportTab={reportTab}
+          setReportTab={setReportTab}
         />
 
         {/* TAB 1: BENTO SCORE & PERFORMANCE DASHBOARD */}

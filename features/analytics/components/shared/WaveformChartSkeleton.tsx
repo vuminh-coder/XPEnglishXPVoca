@@ -14,6 +14,7 @@ interface WaveformChartSkeletonProps {
   themeColor: string;
   unit: string;
   dates?: string[];
+  chartType?: "MINUTES" | "XP";
 }
 
 const DEFAULT_DATES = ["26/7", "31/7", "5/8", "10/8", "Hôm nay", "17/8", "20/8", "24/8"];
@@ -23,21 +24,32 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
   themeColor,
   unit,
   dates = DEFAULT_DATES,
+  chartType,
 }) => {
   const { ref, width: svgW } = useChartWidth();
   const ySteps = unit === "phút" ? [25, 20, 15, 10, 5, 0] : [250, 200, 150, 100, 50, 0];
+  const isXpChart = chartType === "XP" || unit === "XP";
+  const canvasTintClass = isXpChart
+    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-slate-900/10"
+    : "bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15";
 
   return (
     <div className="flex-1 space-y-2.5 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2 min-w-0">
-          <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: themeColor }} />
-          <span className="truncate">{title}</span>
+        <div className="space-y-1 min-w-0">
+          <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: themeColor }} />
+            <span className="truncate">{title}</span>
+          </div>
+          <div className="flex items-center gap-2 pl-4.5">
+            <ShimmerBox className="h-3 w-20 rounded" />
+            <ShimmerBox className="h-3 w-16 rounded" />
+          </div>
         </div>
         <ShimmerBox className="h-4 w-24 rounded" />
       </div>
 
-      <div className="relative bg-slate-50/70 dark:bg-slate-950/70 rounded-xl overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
+      <div className={`relative pt-2 pb-0.5 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none ${canvasTintClass}`}>
         <div ref={ref} className="w-full relative" style={{ height: CHART_HEIGHT }}>
           <svg
             viewBox={`0 0 ${svgW} ${CHART_HEIGHT}`}
@@ -57,20 +69,21 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
                     x2={svgW - CHART_PAD_RIGHT}
                     y2={y}
                     stroke="currentColor"
+                    strokeOpacity={isBaseline ? 0.9 : 0.6}
                     className={
                       isBaseline
-                        ? "text-slate-200 dark:text-slate-800"
-                        : "text-slate-200/70 dark:text-slate-800"
+                        ? "text-slate-300/90 dark:text-slate-700"
+                        : "text-slate-200 dark:text-slate-800"
                     }
-                    strokeDasharray={isBaseline ? undefined : "3 3"}
+                    strokeDasharray={isBaseline ? undefined : "2 4"}
                   />
                   <text
                     x={CHART_PAD_LEFT - 10}
                     y={y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    fontSize={12}
-                    className="fill-slate-400/70 dark:fill-slate-500/70 font-sans font-bold tabular-nums"
+                    fontSize={11}
+                    className="fill-slate-400/70 dark:fill-slate-500/70 font-mono font-semibold tabular-nums"
                   >
                     {step}
                     {unit === "phút" ? "m" : ""}

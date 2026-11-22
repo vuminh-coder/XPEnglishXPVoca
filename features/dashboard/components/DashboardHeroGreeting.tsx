@@ -58,7 +58,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                   <span>{displayName}!</span>
                 )}
               </h1>
-              <span className="px-2 py-0.5 rounded-md bg-blue-50/80 dark:bg-slate-800 text-[#0059bb] dark:text-sky-300 text-[11px] font-bold font-mono border border-blue-200/70 dark:border-slate-700/60 shadow-2xs shrink-0 self-start sm:self-center">
+              <span className="text-xs font-bold font-mono text-[#0059bb] dark:text-sky-400 shrink-0 self-start sm:self-center sm:pl-2.5 sm:border-l sm:border-slate-200/80 dark:sm:border-slate-800 leading-none">
                 Lv.{user?.level || 1} • {userTitle}
               </span>
             </div>

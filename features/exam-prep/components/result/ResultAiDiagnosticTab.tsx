@@ -180,15 +180,15 @@ export function ResultAiDiagnosticTab({
       {/* TẦNG 1: ASYMMETRICAL BENTO: GRAND RADAR (8 CỘT) VS DỰ PHÓNG (4 CỘT) */}
       {/* ========================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-        {/* 1.1 GRAND RADAR HERO STUDIO (8 CỘT - KHỐI NỔI BẬT LỚN, SẮC NÉT, TINH TẾ) */}
-        <div className="lg:col-span-8 p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border-2 border-[#0059bb]/30 dark:border-[#0059bb]/40 shadow-md shadow-[#0059bb]/5 flex flex-col justify-between space-y-4 relative overflow-hidden">
+        {/* 1.1 GRAND RADAR HERO STUDIO (8 CỘT) */}
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-[#0059bb]/5 dark:bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
 
           {/* Header Khối Radar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5 relative z-10">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shadow-md shadow-[#0059bb]/20 shrink-0">
-                <BarChart3 className="w-6 h-6" strokeWidth={2.2} />
+              <div className="w-10 h-10 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shrink-0">
+                <BarChart3 className="w-5 h-5" strokeWidth={2} />
               </div>
               <div>
                 <div className="text-xs font-black text-[#0059bb] dark:text-sky-400 uppercase tracking-widest font-sans">
@@ -485,7 +485,7 @@ export function ResultAiDiagnosticTab({
               <button
                 type="button"
                 onClick={onGetOverallAiAdvice}
-                className="w-full py-2.5 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 border border-sky-400/30 flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-98 font-sans"
+                className="w-full py-2.5 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98] font-sans"
               >
                 <Sparkles className="w-4 h-4 fill-amber-300 text-amber-300 shrink-0" />
                 <span>Nhận Lời Khuyên Chiến Lược Từ Gemini AI</span>

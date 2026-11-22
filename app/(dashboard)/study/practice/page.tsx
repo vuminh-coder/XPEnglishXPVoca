@@ -237,18 +237,21 @@ function PracticeContent() {
             </motion.div>
           </div>
 
-          {/* Right Context Chips & Counters */}
-          <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+          {/* Right Context Chips & Counters (Unboxed minimalist inline metadata) */}
+          <div className="shrink-0 flex items-center gap-2 sm:gap-2.5">
             {session.currentWord?.topic && !session.isCompleted && (
               <div
                 data-testid="practice-topic-badge"
                 title={`${session.currentWord.level ? `${session.currentWord.level} · ` : ""}${session.currentWord.topic}`}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 max-w-[200px] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 max-w-[210px] shrink-0"
               >
                 {session.currentWord.level && (
                   <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
                     {session.currentWord.level}
                   </span>
+                )}
+                {session.currentWord.level && (
+                  <span className="text-slate-300 dark:text-slate-700">·</span>
                 )}
                 <span className="truncate">{session.currentWord.topic}</span>
               </div>
@@ -258,7 +261,7 @@ function PracticeContent() {
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="hidden xs:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 font-black text-xs shadow-2xs"
+                className="hidden xs:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
               >
                 <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>+{session.totalEarnedXp} XP</span>
@@ -280,27 +283,27 @@ function PracticeContent() {
               )}
             </button>
 
-            {/* Part Badge if totalParts > 1 */}
+            {/* Part Indicator if totalParts > 1 */}
             {session.totalParts > 1 && (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-400 font-extrabold text-xs shadow-2xs shrink-0">
-                <span>Phần {session.currentPart}/{session.totalParts}</span>
-              </div>
+              <span className="text-[#0059bb] dark:text-sky-400 font-bold text-xs tabular-nums shrink-0">
+                Phần {session.currentPart}/{session.totalParts}
+              </span>
             )}
 
             {/* Checkpoint Badge if isCheckpoint */}
             {session.isCheckpoint && (
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-extrabold text-xs shadow-2xs shrink-0">
+              <div className="flex items-center gap-1 text-amber-600 dark:text-amber-300 font-extrabold text-xs shrink-0">
                 <Trophy className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                 <span>Cột Mốc {session.unitParam ? `Unit ${session.unitParam}` : "Đánh Giá"}</span>
               </div>
             )}
 
-            {/* Question Counter Badge */}
-            <div className="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-extrabold font-display text-xs sm:text-sm tabular-nums shadow-2xs">
+            {/* Unboxed Question Counter */}
+            <div className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
               <span className="text-[#0059bb] dark:text-sky-400">
                 {Math.min(session.vocabs.length, session.currentIndex + 1)}
               </span>
-              <span className="text-slate-400 dark:text-slate-500 font-medium">/</span>
+              <span className="text-slate-300 dark:text-slate-600 font-medium">/</span>
               <span>{session.vocabs.length}</span>
             </div>
 

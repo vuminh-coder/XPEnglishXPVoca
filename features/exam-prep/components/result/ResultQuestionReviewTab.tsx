@@ -97,10 +97,10 @@ export function ResultQuestionReviewTab({
             <button
               type="button"
               onClick={() => setReviewFilter("ALL")}
-              className={`w-full px-3 py-2 rounded-lg text-xs transition-all cursor-pointer flex items-center justify-between font-sans ${
+              className={`w-full px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between font-sans ${
                 reviewFilter === "ALL"
-                  ? "bg-[#0059bb] border-b-[3px] border-[#003d82] font-extrabold text-white"
-                  : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold"
+                  ? "bg-[#0059bb] font-bold text-white"
+                  : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold"
               }`}
             >
               <div className="flex items-center gap-2">
@@ -127,10 +127,10 @@ export function ResultQuestionReviewTab({
               <button
                 type="button"
                 onClick={() => setReviewFilter("CORRECT")}
-                className={`px-2.5 py-2 rounded-lg text-xs transition-all cursor-pointer flex items-center justify-between font-sans ${
+                className={`px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between font-sans ${
                   reviewFilter === "CORRECT"
-                    ? "bg-emerald-600 border-b-[3px] border-emerald-800 font-extrabold text-white"
-                    : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold"
+                    ? "bg-emerald-600 font-bold text-white"
+                    : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold"
                 }`}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -155,10 +155,10 @@ export function ResultQuestionReviewTab({
               <button
                 type="button"
                 onClick={() => setReviewFilter("INCORRECT")}
-                className={`px-2.5 py-2 rounded-lg text-xs transition-all cursor-pointer flex items-center justify-between font-sans ${
+                className={`px-2.5 py-2 rounded-lg text-xs transition-colors cursor-pointer flex items-center justify-between font-sans ${
                   reviewFilter === "INCORRECT"
-                    ? "bg-rose-600 border-b-[3px] border-rose-800 font-extrabold text-white"
-                    : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold"
+                    ? "bg-[#e11d48] font-bold text-white"
+                    : "bg-[#f5f7fa] dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-slate-700 font-semibold"
                 }`}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
@@ -310,35 +310,22 @@ export function ResultQuestionReviewTab({
                     const isAnswered = !qRes.isSkipped;
                     const isFlagged = qRes.isFlagged;
 
-                    let btnStyle = "";
+                    let btnStyle =
+                      "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800";
+                    if (isFlagged) {
+                      btnStyle =
+                        "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300/80 dark:ring-amber-700/60";
+                    } else if (qRes.isCorrect) {
+                      btnStyle =
+                        "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300";
+                    } else if (!qRes.isCorrect && isAnswered) {
+                      btnStyle =
+                        "bg-rose-50 dark:bg-rose-950/60 text-[#e11d48] dark:text-rose-300";
+                    }
+
                     if (isSelected) {
-                      if (isFlagged) {
-                        btnStyle =
-                          "bg-amber-400 text-slate-950 font-bold border-2 border-amber-600 shadow-md shadow-amber-500/20 scale-[1.04] z-10";
-                      } else if (qRes.isCorrect) {
-                        btnStyle =
-                          "bg-emerald-600 text-white font-bold border-2 border-emerald-400 dark:border-emerald-300 shadow-md shadow-emerald-500/25 scale-[1.04] z-10";
-                      } else if (!qRes.isCorrect && isAnswered) {
-                        btnStyle =
-                          "bg-rose-600 text-white font-bold border-2 border-rose-400 dark:border-rose-300 shadow-md shadow-rose-500/25 scale-[1.04] z-10";
-                      } else {
-                        btnStyle =
-                          "bg-[#0059bb] text-white font-bold border-2 border-blue-400 dark:border-sky-300 shadow-md shadow-blue-500/25 scale-[1.04] z-10";
-                      }
-                    } else {
-                      if (isFlagged) {
-                        btnStyle =
-                          "bg-amber-400 text-slate-950 font-bold border-amber-500 shadow-2xs hover:scale-105";
-                      } else if (qRes.isCorrect) {
-                        btnStyle =
-                          "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 font-bold hover:scale-105";
-                      } else if (!qRes.isCorrect && isAnswered) {
-                        btnStyle =
-                          "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 font-bold hover:scale-105";
-                      } else {
-                        btnStyle =
-                          "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium hover:scale-105";
-                      }
+                      btnStyle +=
+                        " ring-2 ring-[#0059bb] dark:ring-sky-400 z-10";
                     }
 
                     return (
@@ -350,31 +337,17 @@ export function ResultQuestionReviewTab({
                             qRes.questionNumber - 1,
                           )
                         }
-                        className={`h-10 sm:h-10.5 rounded-xl font-mono transition-all cursor-pointer flex flex-col items-center justify-center relative ${btnStyle}`}
+                        className={`h-8 rounded-md text-xs font-bold font-mono transition-colors cursor-pointer flex items-center justify-center gap-0.5 relative tabular-nums ${btnStyle}`}
                         title={`Câu ${qRes.questionNumber}: ${qRes.isCorrect ? "Đúng" : qRes.isSkipped ? "Bỏ qua" : "Sai"}`}
                       >
-                        <span className={`text-xs font-bold leading-none ${isSelected ? "text-white" : ""}`}>
-                          {qRes.questionNumber}
-                        </span>
-                        {userChoice ? (
-                          <span className={`text-[10px] font-black uppercase leading-none mt-0.5 font-mono ${
-                            isSelected
-                              ? isFlagged
-                                ? "text-slate-950"
-                                : "text-white"
-                              : qRes.isCorrect
-                                ? "text-emerald-700 dark:text-emerald-300"
-                                : "text-rose-700 dark:text-rose-300"
-                          }`}>
+                        <span>{qRes.questionNumber}</span>
+                        {userChoice && (
+                          <span className="text-[10px] font-extrabold opacity-80">
                             {userChoice}
                           </span>
-                        ) : (
-                          <span className="text-[10px] font-bold leading-none mt-0.5 opacity-40">
-                            -
-                          </span>
                         )}
-                        {isFlagged && !isSelected && (
-                          <Star className="w-2 h-2 text-amber-500 fill-amber-400 absolute top-1 right-1" />
+                        {isFlagged && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 absolute top-1 right-1" />
                         )}
                       </button>
                     );

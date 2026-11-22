@@ -37,12 +37,12 @@ export default function PracticeLoading() {
       {/* 2. Centered Studio Arena Skeleton */}
       <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4">
         <div className="w-full flex flex-col justify-center gap-3 sm:gap-5 my-auto">
-          <div className="flex items-center gap-3 sm:gap-3.5 shrink-0">
-            <div className="w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 rounded-2xl bg-slate-200/70 dark:bg-slate-800 shrink-0" />
-            <div className="flex-1 h-20 sm:h-24 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 shrink-0" />
-              <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-800 shrink-0" />
-              <div className="h-6 w-[1.5px] bg-slate-200 dark:bg-slate-800 shrink-0" />
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+            <div className="w-14 h-20 sm:w-20 sm:h-24 rounded-2xl bg-slate-200/70 dark:bg-slate-800 shrink-0" />
+            <div className="flex-1 py-2 px-1 flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-slate-800 shrink-0" />
+              <div className="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-slate-800 shrink-0" />
+              <div className="h-7 w-px bg-slate-200 dark:bg-slate-800 shrink-0" />
               <div className="flex-1 space-y-2">
                 <div className="h-3.5 w-28 rounded-md bg-slate-200/80 dark:bg-slate-800" />
                 <div className="h-7 w-44 rounded-lg bg-slate-200 dark:bg-slate-700" />
@@ -50,14 +50,14 @@ export default function PracticeLoading() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2.5 sm:gap-y-3 gap-x-4 sm:gap-x-6 md:gap-x-8 pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3.5 pt-2">
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="min-h-[52px] sm:min-h-[58px] lg:min-h-[62px] rounded-2xl border-2 border-b-[5px] border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-5 flex items-center gap-3"
+                className="min-h-[52px] sm:min-h-[56px] rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-5 flex items-center gap-3"
               >
-                <div className="w-5 h-5 rounded-md bg-slate-200 dark:bg-slate-800 shrink-0" />
-                <div className="h-4 w-2/3 rounded-md bg-slate-200/90 dark:bg-slate-800" />
+                <div className="w-5 h-5 rounded-md bg-slate-200/90 dark:bg-slate-700 shrink-0" />
+                <div className="h-4 w-2/3 rounded-md bg-slate-200/80 dark:bg-slate-700/80" />
               </div>
             ))}
           </div>

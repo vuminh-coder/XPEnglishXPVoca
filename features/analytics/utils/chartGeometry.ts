@@ -6,10 +6,10 @@ import { useEffect, useRef, useState } from "react";
  * Nhờ vậy chữ trục & nhãn nổi luôn đúng 12px+ trên cả Desktop lẫn Mobile,
  * không bị co nhỏ theo tỉ lệ viewBox như trước.
  */
-export const CHART_HEIGHT = 220;
+export const CHART_HEIGHT = 232;
 export const CHART_PAD_LEFT = 56;
 export const CHART_PAD_RIGHT = 18;
-export const CHART_PAD_TOP = 28;
+export const CHART_PAD_TOP = 40;
 export const CHART_PAD_BOTTOM = 10;
 export const CHART_BASELINE_Y = CHART_HEIGHT - CHART_PAD_BOTTOM;
 export const CHART_DEFAULT_WIDTH = 480;
@@ -27,7 +27,7 @@ export interface ChartTooltipLayoutInput {
   gap?: number;
 }
 
-/** Tính toán vị trí pill hiển thị giá trị không bị cắt viền hay đè đường biểu đồ. */
+/** Tính toán vị trí nhãn hiển thị giá trị luôn nằm phía trên đỉnh điểm dữ liệu và không tràn biên ngang. */
 export function computeChartTooltipLayout({
   x,
   y,
@@ -35,17 +35,15 @@ export function computeChartTooltipLayout({
   padLeft,
   padRight,
   svgW,
-  padTop = CHART_PAD_TOP,
   charWidth = 7.2,
   badgeHeight = 22,
-  gap = 10,
+  gap = 11,
 }: ChartTooltipLayoutInput) {
   const badgeW = Math.max(48, Math.round(label.length * charWidth + 16));
   const minCenter = padLeft + badgeW / 2 + 2;
   const maxCenter = Math.max(minCenter, svgW - padRight - badgeW / 2 - 2);
   const centerX = Math.min(Math.max(x, minCenter), maxCenter);
-  const flipBelow = y < padTop + badgeHeight + 4;
-  const badgeY = flipBelow ? y + gap : Math.max(4, y - badgeHeight - gap);
+  const badgeY = Math.max(2, y - badgeHeight - gap);
 
   return {
     badgeW,

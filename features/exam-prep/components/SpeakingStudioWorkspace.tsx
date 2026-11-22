@@ -159,50 +159,44 @@ export function SpeakingStudioWorkspace({
   };
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
-      {/* Studio Header Bar */}
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-amber-500/15 flex items-center justify-center shrink-0">
-            <Mic className="w-4 h-4 text-amber-600 dark:text-amber-400" strokeWidth={2} />
-          </div>
+    <div className="space-y-4">
+      {/* Unboxed Studio Header Bar */}
+      <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+        <div className="flex items-center gap-2 min-w-0">
+          <Mic className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" strokeWidth={2} />
           <h3 className="text-xs sm:text-sm font-bold uppercase font-display text-slate-900 dark:text-white truncate">
             Speaking AI Studio — {question.partTitle}
           </h3>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <span
-            className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase font-mono tracking-wide ${
-              phase === "PREP"
-                ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700"
-                : phase === "RECORDING"
-                ? "bg-rose-500 text-white animate-pulse"
-                : "bg-emerald-500 text-white"
-            }`}
-          >
-            {phase === "PREP" ? "⏳ Chuẩn bị" : phase === "RECORDING" ? "🔴 Đang thu âm" : "✓ Hoàn thành"}
-          </span>
-        </div>
+        <span
+          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold font-sans shrink-0 ${
+            phase === "PREP"
+              ? "bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50"
+              : phase === "RECORDING"
+              ? "bg-[#e11d48] text-white animate-pulse"
+              : "bg-emerald-600 text-white"
+          }`}
+        >
+          {phase === "PREP" ? "Chuẩn bị" : phase === "RECORDING" ? "Đang thu âm" : "Hoàn thành"}
+        </span>
       </div>
 
-      {/* Prompt Card with Image & Text */}
-      <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-3">
-        {/* Speaking Task Prompt */}
+      {/* Unboxed Task Prompt + Native Guide */}
+      <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-bold leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-900 dark:text-white font-bold leading-relaxed">
             {question.speakingPrompt || question.questionText}
           </p>
 
-          {/* Native Audio Guide Button */}
           <button
             type="button"
             onClick={handlePlayNativeGuide}
             title={isPlayingGuide ? "Dừng đọc" : "Nghe phát âm mẫu bản xứ"}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all shrink-0 flex items-center gap-1.5 border shadow-2xs ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors shrink-0 flex items-center gap-1.5 border ${
               isPlayingGuide
                 ? "bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-950/50"
-                : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-[#0059bb] hover:border-[#0059bb]"
+                : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-700 text-[#0059bb] hover:border-[#0059bb]"
             }`}
           >
             {isPlayingGuide ? (
@@ -213,33 +207,27 @@ export function SpeakingStudioWorkspace({
             ) : (
               <>
                 <Volume2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Nghe Mẫu</span>
+                <span className="hidden sm:inline">Nghe mẫu</span>
               </>
             )}
           </button>
         </div>
 
-        {/* Question Image (for Part 2: Describe a Picture) */}
         {question.imageUrl && (
-          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[240px] sm:max-h-[280px] rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-sm bg-slate-100 dark:bg-slate-900/90 p-1.5 flex items-center justify-center relative">
+          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[240px] sm:max-h-[280px] rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center">
             <Image
               src={question.imageUrl}
-              alt="Speaking Task Picture"
+              alt={`Speaking Task Picture ${currentQuestionIndex + 1}`}
               fill
               sizes="(max-width: 768px) 100vw, 450px"
               unoptimized
-              className="object-contain object-center rounded-xl select-none transition-all duration-200"
+              className="object-contain object-center select-none"
             />
-            <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 shadow-sm pointer-events-none font-sans">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#f59e0b] shrink-0" />
-              <span>Hình ảnh bài nói câu {currentQuestionIndex + 1}</span>
-            </div>
           </div>
         )}
 
-        {/* Passage Text (for Part 1 Reading Aloud & Part 4 Schedule) */}
         {question.passageText && (
-          <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-normal leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line select-text font-sans">
+          <div className="p-3.5 rounded-xl bg-slate-50/75 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-normal leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line select-text font-sans">
             {question.passageText}
           </div>
         )}
@@ -267,8 +255,8 @@ export function SpeakingStudioWorkspace({
 
           {/* Centerpiece Countdown Dial */}
           <div className="flex flex-col items-center justify-center py-2 space-y-1.5">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white dark:bg-slate-900 border-2 border-amber-400/80 dark:border-amber-400/60 shadow-md flex flex-col items-center justify-center relative">
-              <span className="text-2xl sm:text-3xl font-black font-mono text-amber-600 dark:text-amber-400 leading-none">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white dark:bg-slate-900 border border-amber-400/80 dark:border-amber-400/60 flex flex-col items-center justify-center relative">
+              <span className="text-2xl sm:text-3xl font-black font-mono text-amber-600 dark:text-amber-400 leading-tight">
                 {prepSecondsRemaining}s
               </span>
               <span className="text-[9.5px] font-bold text-slate-400 uppercase tracking-tight mt-0.5">
@@ -333,8 +321,8 @@ export function SpeakingStudioWorkspace({
 
           {/* Centerpiece Countdown Dial & Equalizer */}
           <div className="flex flex-col items-center justify-center py-1 space-y-2">
-            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white dark:bg-slate-900 border-2 border-rose-500/80 dark:border-rose-400/60 shadow-md flex flex-col items-center justify-center relative">
-              <span className="text-2xl sm:text-3xl font-black font-mono text-rose-600 dark:text-rose-400 leading-none">
+            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white dark:bg-slate-900 border border-rose-500/80 dark:border-rose-400/60 flex flex-col items-center justify-center relative">
+              <span className="text-2xl sm:text-3xl font-black font-mono text-rose-600 dark:text-rose-400 leading-tight">
                 {speechSecondsRemaining}s
               </span>
               <span className="text-[9.5px] font-bold text-slate-400 uppercase tracking-tight mt-0.5">

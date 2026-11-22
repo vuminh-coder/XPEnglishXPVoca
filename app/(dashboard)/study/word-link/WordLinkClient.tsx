@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { WordLinkGame } from "@/features/games";
 import {
@@ -8,14 +8,30 @@ import {
   getPureThemeVocabularyPool,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
+import { UNIT_CURRICULUM_CONFIGS } from "@/features/roadmap/data/curatedRoadmapPathway";
 import {
   partitionVocabularyPool,
   buildPartitionUrl,
 } from "@/features/vocabulary/utils/vocabularyPartition";
+import { useUiStore } from "@/stores/uiStore";
 
 export default function WordLinkClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  // Auto-collapse global navigation sidebar while inside Focus Word-Link Studio and restore on exit
+  useEffect(() => {
+    const ui = useUiStore.getState();
+    const prevCollapsed = ui.sidebarCollapsed;
+    const prevHideBottomNav = ui.hideBottomNav;
+    ui.setSidebarCollapsed(true);
+    ui.setHideBottomNav(true);
+    return () => {
+      const latest = useUiStore.getState();
+      latest.setSidebarCollapsed(prevCollapsed);
+      latest.setHideBottomNav(prevHideBottomNav);
+    };
+  }, []);
 
   const themeParam = searchParams.get("theme") || searchParams.get("themeId");
   const unitParam = searchParams.get("unit");
@@ -40,6 +56,14 @@ export default function WordLinkClient() {
     return getPureThemeVocabularyPool(resolvedContext.themeId);
   }, [resolvedContext.themeId]);
 
+  const unitConfig = useMemo(
+    () =>
+      UNIT_CURRICULUM_CONFIGS.find(
+        (u) => u.themeId === resolvedContext.themeId || u.unitNumber === resolvedContext.unitNumber
+      ),
+    [resolvedContext.themeId, resolvedContext.unitNumber]
+  );
+
   // Partition vocabulary pool according to resolved part and totalParts
   const partitionResult = useMemo(() => {
     return partitionVocabularyPool(rawThemeVocabs, {
@@ -61,25 +85,34 @@ export default function WordLinkClient() {
     router.push(nextUrl);
   };
 
+  const levelLabel = useMemo(() => {
+    const unit = unitConfig?.unitNumber ?? resolvedContext.unitNumber;
+    if (unit <= 6) return "A1";
+    if (unit <= 12) return "A1+";
+    if (unit <= 18) return "A2";
+    return "A2+";
+  }, [unitConfig, resolvedContext.unitNumber]);
+
+  const topicLabel = unitConfig?.title || rawThemeVocabs[0]?.themeNameVn;
+
   return (
-    <div className="w-full min-h-dvh h-dvh flex flex-col justify-between bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden">
-      {/* GAME ARENA WORKSPACE (Full single viewport fold, matching container max-width & margins) */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between py-3 sm:py-5">
-        <WordLinkGame
-          pool={partitionResult.items}
-          themeId={resolvedContext.themeId}
-          unitNumber={resolvedContext.unitNumber}
-          currentPart={partitionResult.currentPart}
-          totalParts={partitionResult.totalParts}
-          onNextPart={
-            partitionResult.hasNextPart
-              ? () => handleSelectPart(partitionResult.nextPartNumber!)
-              : undefined
-          }
-          onBack={() => router.push(buildRoadmapReturnUrl(resolvedContext.unitNumber))}
-          backLabel="Tiếp tục Lộ trình"
-        />
-      </div>
+    <div className="w-full min-h-dvh h-dvh flex flex-col bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden">
+      <WordLinkGame
+        pool={partitionResult.items}
+        themeId={resolvedContext.themeId}
+        topicLabel={topicLabel}
+        levelLabel={levelLabel}
+        unitNumber={resolvedContext.unitNumber}
+        currentPart={partitionResult.currentPart}
+        totalParts={partitionResult.totalParts}
+        onNextPart={
+          partitionResult.hasNextPart
+            ? () => handleSelectPart(partitionResult.nextPartNumber!)
+            : undefined
+        }
+        onBack={() => router.push(buildRoadmapReturnUrl(resolvedContext.unitNumber))}
+        backLabel="Tiếp tục Lộ trình"
+      />
     </div>
   );
 }

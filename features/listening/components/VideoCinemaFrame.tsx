@@ -520,14 +520,14 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
   return (
     <div
-      className={`relative w-full rounded-[20px] overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm select-none flex flex-col justify-between transition-all ${className}`}
+      className={`relative w-full pb-3 border-b border-slate-200/75 dark:border-slate-800/80 select-none flex flex-col justify-between gap-2.5 transition-all ${className}`}
     >
-      {/* 1. Full-Width Double-Bezel Cinema Hardware Stage */}
-      <div className="relative w-full bg-slate-950 bg-[radial-gradient(ellipse_at_center,rgba(0,89,187,0.16)_0%,rgba(2,6,23,0.98)_75%)] p-1.5 sm:p-2 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-center overflow-hidden">
+      {/* 1. Sleek Unboxed 16:9 Cinema Viewport (Flat Border Frame, Zero Card-In-Card Wrapper) */}
+      <div className="relative w-full rounded-2xl bg-slate-950 bg-[radial-gradient(ellipse_at_center,rgba(0,89,187,0.16)_0%,rgba(2,6,23,0.98)_75%)] p-1.5 sm:p-2 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center overflow-hidden">
         {/* True 16:9 Cinema Viewport (Never breaks aspect ratio) */}
         <div
           style={{ width: cinemaMaxWidth }}
-          className="relative aspect-video mx-auto rounded-xl overflow-hidden shadow-lg ring-1 ring-white/10 bg-black flex items-center justify-center group shrink-0"
+          className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-black flex items-center justify-center group shrink-0"
         >
           {youtubeId ? (
             <div className="w-full h-full relative">
@@ -558,7 +558,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                       setStartedYoutubeId(youtubeId);
                       onTogglePlay?.();
                     }}
-                    className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-slate-950/70 hover:bg-[#0059bb] backdrop-blur-md text-white flex items-center justify-center shadow-xl shadow-black/50 ring-1 ring-white/25 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-95 cursor-pointer"
+                    className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0059bb]/90 hover:bg-[#0059bb] text-white flex items-center justify-center ring-2 ring-white/25 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-95 cursor-pointer"
                     title="Phát video (Space)"
                   >
                     {!isPlayerReady ? (
@@ -614,7 +614,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 <button
                   type="button"
                   onClick={onFallbackToAudio}
-                  className="mt-1 px-3 py-1.5 rounded-lg bg-[#0059bb] hover:bg-blue-600 text-white text-xs font-semibold shadow transition-all cursor-pointer"
+                  className="mt-1 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Chuyển sang chế độ Audio
                 </button>
@@ -624,57 +624,57 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
         </div>
       </div>
 
-      {/* 2. Control Dock (Below Video, Clean & Symmetrical) */}
-      <div className="w-full shrink-0 px-3 sm:px-4 pt-2.5 pb-2 space-y-1.5 bg-white dark:bg-slate-900 select-none">
+      {/* 2. Control Dock (Unboxed Open Studio Strip below Video matching Dashboard & Waveform) */}
+      <div className="w-full shrink-0 pt-0.5 space-y-2 bg-transparent select-none">
         {/* Scrubber Progress Bar */}
         <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0 font-bold">
+          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 tabular-nums shrink-0 font-bold">
             {formatTime(playbackTime)}
           </span>
           <div
             onClick={handleProgressBarClick}
-            className="relative flex-1 h-2 hover:h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full cursor-pointer group transition-all"
+            className="relative flex-1 h-1.5 hover:h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full cursor-pointer group transition-all"
             title="Nhấp để tua thời gian trong câu"
           >
             <div
-              className="h-full bg-gradient-to-r from-[#0059bb] to-sky-500 rounded-full transition-all duration-75 relative"
+              className="h-full bg-[#0059bb] dark:bg-sky-400 rounded-full transition-all duration-75 relative"
               style={{ width: `${progressPercent}%` }}
             >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-md ring-2 ring-[#0059bb] opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white ring-2 ring-[#0059bb] dark:ring-sky-400 opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0 font-bold">
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0 font-semibold">
             {formatTime(effectiveDuration)}
           </span>
         </div>
 
         {/* Transport & Setting Buttons Row */}
-        <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-2 pt-0.5 select-none">
-          {/* Left Zone: Segment counter badge */}
-          <div className="flex items-center gap-1 sm:gap-1.5 justify-start min-w-0">
-            <span className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px] sm:text-xs font-bold border border-slate-200/80 dark:border-slate-700/60 tabular-nums shrink-0 shadow-2xs">
+        <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-2 select-none">
+          {/* Left Zone: Unboxed Segment Counter */}
+          <div className="flex items-center gap-2 justify-start min-w-0">
+            <span className="font-mono text-xs font-bold text-[#0059bb] dark:text-sky-400 tabular-nums shrink-0">
               #{segmentIndex + 1}/{totalSegments}
             </span>
 
             {isRecording && (
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-500 dark:text-rose-400 text-[10px] font-bold animate-pulse shrink-0">
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-[10.5px] font-bold animate-pulse shrink-0">
                 <Radio className="w-3 h-3 text-rose-500" />
                 <span className="hidden md:inline">Thu âm</span>
               </div>
             )}
           </div>
 
-          {/* Center Zone: Symmetrical Primary Transport Cluster */}
-          <div className="flex items-center justify-center gap-1 sm:gap-2.5">
+          {/* Center Zone: Symmetrical Primary Transport Cluster (Dashboard Flat Style) */}
+          <div className="flex items-center justify-center gap-1.5 sm:gap-2.5">
             {onPrev && (
               <button
                 type="button"
                 onClick={onPrev}
                 disabled={isPrevDisabled}
-                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer active:scale-90"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
                 title="Câu trước đó (Ctrl + Left)"
               >
-                <SkipBack className="w-4 h-4 sm:w-5 sm:h-5" />
+                <SkipBack className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               </button>
             )}
 
@@ -682,24 +682,24 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={handleRewind5s}
-                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-90"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer active:scale-95"
                 title="Tua lùi 5s (←)"
               >
-                <Rewind5sIcon className="w-4.5 h-4.5 sm:w-5.5 sm:h-5.5" />
+                <Rewind5sIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </button>
             )}
 
-            {/* Dominant Primary Play Button (Royal Blue #0059bb) */}
+            {/* Dominant Primary Play Button (Flat Royal Blue #0059bb matching Dashboard CTA) */}
             <button
               type="button"
               onClick={onTogglePlay}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0059bb] hover:bg-[#004ba0] text-white flex items-center justify-center shadow-md shadow-blue-900/25 active:scale-95 transition-all cursor-pointer shrink-0 select-none group"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0059bb] hover:bg-[#004696] text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2"
               title={isPlaying ? "Tạm dừng video (Space)" : "Phát video (Space)"}
             >
               {isPlaying ? (
-                <Pause className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-white stroke-white" />
+                <Pause className="w-4.5 h-4.5 fill-white stroke-white" />
               ) : (
-                <Play className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-white stroke-white ml-0.5" />
+                <Play className="w-4.5 h-4.5 fill-white stroke-white ml-0.5" />
               )}
             </button>
 
@@ -707,10 +707,10 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={handleForward5s}
-                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer active:scale-90"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer active:scale-95"
                 title="Tua nhanh 5s (→)"
               >
-                <Forward5sIcon className="w-4.5 h-4.5 sm:w-5.5 sm:h-5.5" />
+                <Forward5sIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </button>
             )}
 
@@ -719,24 +719,24 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 type="button"
                 onClick={onNext}
                 disabled={isNextDisabled}
-                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-all cursor-pointer active:scale-90"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
                 title="Câu tiếp theo (Enter / Ctrl + Right)"
               >
-                <SkipForward className="w-4 h-4 sm:w-5 sm:h-5" />
+                <SkipForward className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               </button>
             )}
           </div>
 
-          {/* Right Zone: Secondary Actions (Loop, Speed, Volume) */}
+          {/* Right Zone: Secondary Flat Dashboard Controls (Loop, Speed, Volume, Theater) */}
           <div className="flex items-center gap-1 sm:gap-1.5 justify-end">
             {/* Loop Sentence Button */}
             <button
               type="button"
               onClick={() => setIsLoopSentence((prev) => !prev)}
-              className={`w-8 h-8 sm:w-9.5 sm:h-9.5 rounded-full flex items-center justify-center border transition-all cursor-pointer ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center border transition-colors cursor-pointer ${
                 isLoopSentence
-                  ? "bg-blue-500/10 border-blue-400/40 text-[#0059bb] dark:text-sky-400"
-                  : "border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400"
+                  ? "bg-[#0059bb]/10 border-[#0059bb]/25 text-[#0059bb] dark:bg-sky-500/15 dark:border-sky-400/30 dark:text-sky-400"
+                  : "border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-slate-500 dark:text-slate-400"
               }`}
               title={isLoopSentence ? "Đang bật lặp lại câu này (A-B Loop)" : "Bật lặp lại câu này tự động"}
             >
@@ -747,10 +747,10 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={cycleSpeed}
-                className="h-7.5 sm:h-8.5 px-2 sm:px-2.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700/80 text-[10.5px] sm:text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 transition-all flex items-center gap-1 cursor-pointer shrink-0"
+                className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 title="Thay đổi tốc độ phát (0.75x, 1x, 1.25x, 1.5x)"
               >
-                <Gauge className="w-3 sm:w-3.5 h-3 sm:h-3.5 text-[#0059bb] dark:text-sky-400" />
+                <Gauge className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
                 <span>{playbackSpeed}x</span>
               </button>
             )}
@@ -759,7 +759,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={toggleMute}
-                className="hidden sm:flex w-9 h-9 sm:w-9.5 sm:h-9.5 rounded-full items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all cursor-pointer"
+                className="hidden sm:flex w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl items-center justify-center hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
                 title={volume === 0 ? "Bật âm thanh" : "Tắt tiếng"}
               >
                 {volume === 0 ? (
@@ -775,10 +775,10 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
             <button
               type="button"
               onClick={() => setIsTheaterExpanded((prev) => !prev)}
-              className={`hidden sm:flex w-9 h-9 sm:w-9.5 sm:h-9.5 rounded-full items-center justify-center border transition-all cursor-pointer ${
+              className={`hidden sm:flex w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl items-center justify-center border transition-colors cursor-pointer ${
                 isTheaterExpanded
-                  ? "bg-blue-500/10 border-blue-400/40 text-[#0059bb] dark:text-sky-400"
-                  : "border-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400"
+                  ? "bg-[#0059bb]/10 border-[#0059bb]/25 text-[#0059bb] dark:bg-sky-500/15 dark:border-sky-400/30 dark:text-sky-400"
+                  : "border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-slate-500 dark:text-slate-400"
               }`}
               title={isTheaterExpanded ? "Thu gọn khung video" : "Phóng to khung video"}
             >

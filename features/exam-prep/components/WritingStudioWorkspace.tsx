@@ -68,57 +68,47 @@ export function WritingStudioWorkspace({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-      {/* LEFT COLUMN (6/12): PROMPT, VISUAL & INCOMING PASSAGE */}
-      <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-3.5">
-        <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-2.5">
-          <div className="w-7 h-7 rounded-lg bg-purple-500/15 flex items-center justify-center shrink-0">
-            <Wand2 className="w-4 h-4 text-purple-600 dark:text-purple-400" strokeWidth={2} />
-          </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* LEFT COLUMN (6/12): UNBOXED PROMPT & SAMPLE */}
+      <div className="lg:col-span-6 space-y-3.5">
+        <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+          <Wand2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" strokeWidth={2} />
           <h3 className="text-xs sm:text-sm font-bold uppercase font-display text-slate-900 dark:text-white truncate">
             Writing AI Studio — {question.partTitle}
           </h3>
         </div>
 
-        {/* Prompt Instruction */}
         <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-bold leading-relaxed">
           {question.writingPrompt || question.questionText}
         </p>
 
-        {/* Task Image (Writing Part 1) */}
         {question.imageUrl && (
-          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[240px] sm:max-h-[280px] rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-sm bg-slate-100 dark:bg-slate-900/90 p-1.5 flex items-center justify-center relative">
+          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[240px] sm:max-h-[280px] rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center">
             <img
               src={question.imageUrl}
-              alt="Writing Task Image"
-              className="w-full h-full object-contain object-center rounded-xl select-none transition-all duration-200"
+              alt={`Writing Task Image ${currentQuestionIndex + 1} / ${totalQuestions}`}
+              className="w-full h-full object-contain object-center select-none"
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src =
                   "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80";
               }}
             />
-            <div className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200/80 dark:border-slate-700/80 text-[11px] font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 shadow-sm pointer-events-none font-sans">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#8b5cf6] shrink-0" />
-              <span>Hình ảnh bài viết câu {currentQuestionIndex + 1}</span>
-            </div>
           </div>
         )}
 
-        {/* Incoming Email / Text Passage (Writing Part 2) */}
         {question.passageText && (
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-mono leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line select-text">
+          <div className="p-4 rounded-xl bg-slate-50/75 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-mono leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line select-text">
             {question.passageText}
           </div>
         )}
 
-        {/* Sample Essay / Model Answer Accordion */}
         {question.sampleEssay && (
-          <div className="rounded-xl border border-purple-200 dark:border-purple-900/40 bg-purple-50/50 dark:bg-purple-950/20 overflow-hidden">
+          <div className="border-t border-slate-200/75 dark:border-slate-800 pt-2.5 space-y-2">
             <button
               type="button"
               onClick={() => setShowSample(!showSample)}
-              className="w-full p-3 px-3.5 flex items-center justify-between text-xs font-bold text-purple-700 dark:text-purple-300 cursor-pointer hover:bg-purple-100/50 dark:hover:bg-purple-900/30 transition-all"
+              className="w-full flex items-center justify-between text-xs font-semibold text-purple-700 dark:text-purple-300 cursor-pointer hover:underline"
             >
               <span className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4" />
@@ -128,7 +118,7 @@ export function WritingStudioWorkspace({
             </button>
 
             {showSample && (
-              <div className="p-4 border-t border-purple-200 dark:border-purple-900/30 bg-white dark:bg-slate-950 text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-sans">
+              <div className="border-l-2 border-purple-400 pl-3.5 py-1 text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-sans">
                 {question.sampleEssay}
               </div>
             )}
@@ -136,8 +126,8 @@ export function WritingStudioWorkspace({
         )}
       </div>
 
-      {/* RIGHT COLUMN (6/12): ESSAY EDITOR & LIVE METRICS */}
-      <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-3.5">
+      {/* RIGHT COLUMN (6/12): ESSAY EDITOR & LIVE METRICS (Only input box has crisp 1px border) */}
+      <div className="lg:col-span-6 space-y-3.5">
         {/* Word Count Progress Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-bold font-sans">

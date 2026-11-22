@@ -35,10 +35,10 @@ export function PracticeFlashcardArena({
         className="w-full flex items-center justify-center min-h-0 [perspective:1000px] cursor-pointer group"
       >
         <div
-          className={`w-full h-[270px] sm:h-[310px] rounded-3xl border-2 border-b-[5px] transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_12px_32px_rgba(0,0,0,0.05)] dark:shadow-[0_16px_36px_rgba(0,0,0,0.35)] ${
+          className={`w-full h-[270px] sm:h-[310px] rounded-3xl border transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.3)] ${
             fIsFlipped
-              ? "[transform:rotateY(180deg)] bg-white dark:bg-slate-900 border-[#0059bb]/40 dark:border-blue-700/50"
-              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-blue-400/60 dark:hover:border-blue-600/60"
+              ? "[transform:rotateY(180deg)] bg-white dark:bg-slate-900 border-[#0059bb]/45 dark:border-blue-700/50"
+              : "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 hover:border-blue-400/60 dark:hover:border-blue-600/60"
           }`}
         >
           {/* FRONT SIDE (Word + IPA + Audio + Metadata) */}

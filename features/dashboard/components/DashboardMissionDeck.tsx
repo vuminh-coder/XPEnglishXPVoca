@@ -68,20 +68,16 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
     : activeRoadmapMission?.practiceUrl || studyPlanTargetUrl;
 
   return (
-    <div id="dashboard-mission-deck" className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#0059bb] via-[#004fba] to-[#00388a] text-white shadow-lg shadow-blue-900/25 space-y-3.5 relative overflow-hidden">
-      {/* Subtle ambient decorative gradient orbs */}
-      <div className="absolute -top-10 -right-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-      <div className="absolute -bottom-10 -left-10 w-44 h-44 bg-indigo-400/10 rounded-full blur-2xl pointer-events-none" />
-
+    <div id="dashboard-mission-deck" className="space-y-3.5 relative">
       {/* Header Badge & Progress */}
-      <div className="flex items-center justify-between gap-1.5 sm:gap-2 relative z-10">
-        <span className="px-2 sm:px-2.5 py-1 rounded-md bg-white/15 backdrop-blur-md text-white font-mono font-black text-[11px] sm:text-xs flex items-center gap-1.5 border border-white/25 shadow-2xs whitespace-nowrap shrink-0">
-          <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300 shrink-0" />
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-[#0059bb] dark:text-sky-400 font-mono font-bold text-xs tracking-wide whitespace-nowrap shrink-0">
+          <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0" />
           <span>{badgeText}</span>
         </span>
-        <span className="px-2 sm:px-2.5 py-1 rounded-md bg-white/10 backdrop-blur-sm border border-white/15 text-blue-100 font-mono text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0">
-          <span className="hidden min-[380px]:inline">Hôm nay: </span>
-          <span className="text-white font-black text-xs sm:text-sm tabular-nums">
+        <span className="text-slate-500 dark:text-slate-400 font-mono text-xs font-semibold whitespace-nowrap shrink-0 tabular-nums">
+          Hôm nay:{" "}
+          <span className="text-slate-900 dark:text-white font-bold">
             {10 - remainingWords}
           </span>
           /10 từ
@@ -89,21 +85,21 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
       </div>
 
       {/* Title & Description */}
-      <div className="relative z-10 space-y-1">
+      <div className="space-y-1">
         {isLoadingPlan ? (
           <div className="space-y-1.5 py-0.5">
-            <ShimmerBox className="h-5.5 w-4/5 rounded-md bg-white/30 dark:bg-white/20" />
-            <ShimmerBox className="h-4 w-1/2 rounded-md bg-white/20 dark:bg-white/10" />
+            <ShimmerBox className="h-6 w-4/5 rounded-md" />
+            <ShimmerBox className="h-4 w-1/2 rounded-md" />
           </div>
         ) : (
           <>
-            <h2 className="text-base sm:text-lg font-extrabold text-white font-display leading-snug tracking-tight">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-display leading-snug tracking-tight">
               {displayTitle}
             </h2>
             {displaySubtitle && (
               <div>
                 <p
-                  className={`text-xs font-medium text-blue-100/90 leading-relaxed ${
+                  className={`text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-400 leading-relaxed ${
                     isDescExpanded ? "" : "line-clamp-2"
                   }`}
                 >
@@ -114,7 +110,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
                     type="button"
                     aria-expanded={isDescExpanded}
                     onClick={() => setIsDescExpanded((prev) => !prev)}
-                    className="mt-1 text-xs font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white rounded-md"
+                    className="mt-1 text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] rounded-md"
                   >
                     {isDescExpanded ? "Thu gọn" : "Xem thêm"}
                   </button>
@@ -125,43 +121,39 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
         )}
       </div>
 
-      {/* 3 Frosted Glass Metadata Pods */}
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 relative z-10">
-        <div className="py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl bg-white/12 backdrop-blur-md border border-white/25 text-center shadow-xs hover:bg-white/18 transition-all">
-          <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-100 leading-tight">
-            Mục tiêu
-          </div>
-          <div className="text-xs sm:text-sm font-black font-display text-white font-mono mt-0.5 leading-tight">
+      {/* Inline Editorial Mission Specs (Unboxed, zero nested boxes) */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-slate-500 dark:text-slate-400">
+        <span>
+          Mục tiêu:{" "}
+          <strong className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
             {remainingWords > 0 ? `${remainingWords} từ mới` : "Hoàn tất 10/10"}
-          </div>
-        </div>
-        <div className="py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl bg-white/12 backdrop-blur-md border border-white/25 text-center shadow-xs hover:bg-white/18 transition-all">
-          <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-blue-100 leading-tight">
-            Thời gian
-          </div>
-          <div className="text-xs sm:text-sm font-black font-display text-white font-mono mt-0.5 leading-tight">
+          </strong>
+        </span>
+        <span className="text-slate-300 dark:text-slate-700">·</span>
+        <span>
+          Thời gian:{" "}
+          <strong className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
             {durationText}
-          </div>
-        </div>
-        <div className="py-1.5 sm:py-2 px-2 sm:px-3 rounded-xl bg-white/12 backdrop-blur-md border border-white/25 text-center shadow-xs hover:bg-white/18 transition-all">
-          <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-200 leading-tight">
-            Phần thưởng
-          </div>
-          <div className="text-xs sm:text-sm font-black font-display text-amber-300 font-mono mt-0.5 leading-tight">
+          </strong>
+        </span>
+        <span className="text-slate-300 dark:text-slate-700">·</span>
+        <span>
+          Phần thưởng:{" "}
+          <strong className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
             {xpRewardText}
-          </div>
-        </div>
+          </strong>
+        </span>
       </div>
 
-      {/* Progress Bar & Clean White Button CTA */}
-      <div className="flex items-center justify-between gap-2.5 sm:gap-4 pt-3 sm:pt-3.5 border-t border-white/25 relative z-10">
+      {/* Progress Bar & Solid Royal Blue Primary CTA */}
+      <div className="flex items-center justify-between gap-3 sm:gap-5 pt-1">
         <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-mono font-bold text-blue-100/95 leading-none whitespace-nowrap">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap">
             <span>
               <span className="sm:hidden">Mục tiêu ngày</span>
               <span className="hidden sm:inline">Tiến độ mục tiêu ngày</span>
             </span>
-            <span className="text-amber-300 tabular-nums">{progressPercent}%</span>
+            <span className="text-[#0059bb] dark:text-sky-400 font-bold tabular-nums">{progressPercent}%</span>
           </div>
           <div
             role="progressbar"
@@ -169,10 +161,10 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Tiến độ mục tiêu ngày"
-            className="h-2 sm:h-2.5 rounded-full bg-white/20 backdrop-blur-sm border border-white/25 overflow-hidden"
+            className="h-2 rounded-full bg-blue-200/70 dark:bg-slate-800 overflow-hidden"
           >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-300 transition-all duration-500 shadow-sm"
+              className="h-full rounded-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-500"
               style={{
                 width: `${progressPercent}%`,
               }}
@@ -182,10 +174,10 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
 
         <Link
           href={targetHref}
-          className="shrink-0 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#0059bb] font-extrabold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0059bb]"
+          className="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2 font-display"
         >
-          <span>BẮT ĐẦU NGAY</span>
-          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0059bb] group-hover:translate-x-0.5 transition-transform stroke-[2.5]" />
+          <span>Bắt đầu ngay</span>
+          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:translate-x-0.5 transition-transform stroke-[2.5]" />
         </Link>
       </div>
     </div>

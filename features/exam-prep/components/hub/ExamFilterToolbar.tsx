@@ -70,148 +70,115 @@ export function ExamFilterToolbar({
   };
 
   return (
-    <div className="space-y-3 pt-1">
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 1. TẦNG 1: DẢI TABS DANH MỤC BỘ ĐỀ TOÀN DẢI (KHÔNG BỊ CHÈN ÉP, KHÔNG CẮT CHỮ) */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      <div className="relative group/tabs">
-        {/* Left Scroll Indicator / Gradient Fade Mask */}
-        {canScrollLeft && (
-          <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-slate-50 dark:from-slate-950 via-slate-50/90 dark:via-slate-950/90 to-transparent z-10 flex items-center justify-start pointer-events-none">
-            <button
-              type="button"
-              onClick={() => handleScroll("left")}
-              className="pointer-events-auto w-6.5 h-6.5 rounded-full bg-white dark:bg-slate-800 shadow-md border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-transform"
-              aria-label="Cuộn sang trái"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Right Scroll Indicator / Gradient Fade Mask */}
-        {canScrollRight && (
-          <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-slate-50 dark:from-slate-950 via-slate-50/90 dark:via-slate-950/90 to-transparent z-10 flex items-center justify-end pointer-events-none">
-            <button
-              type="button"
-              onClick={() => handleScroll("right")}
-              className="pointer-events-auto w-6.5 h-6.5 rounded-full bg-white dark:bg-slate-800 shadow-md border border-slate-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-transform"
-              aria-label="Cuộn sang phải"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Tabs Scroll Container */}
-        <div
-          ref={tabsScrollRef}
-          onScroll={checkScroll}
-          className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5 px-0.5 select-none"
-        >
-          {CATEGORY_TABS.map((tab) => {
-            const isActive = filterType === tab.id;
-
-            return (
+    <div className="space-y-2.5 pt-0.5">
+      {/* SINGLE-ROW UNIFIED FILTER PILLS + SEARCH (Matching Reading/Dictation Desktop Layout) */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        {/* Left: Category Scroll Pills */}
+        <div className="relative group/tabs min-w-0 flex-1">
+          {canScrollLeft && (
+            <div className="absolute left-0 top-0 bottom-0 w-9 bg-gradient-to-r from-[#fffefb] dark:from-slate-950 via-[#fffefb]/90 dark:via-slate-950/90 to-transparent z-10 flex items-center justify-start pointer-events-none">
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setFilterType(tab.id)}
-                className={`relative px-4 py-2 rounded-xl text-xs sm:text-[13px] font-bold transition-all cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
-                  isActive
-                    ? "bg-[#0059bb] text-white shadow-xs"
-                    : "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-                }`}
+                onClick={() => handleScroll("left")}
+                className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-transform"
+                aria-label="Cuộn sang trái"
               >
-                <span>{tab.label}</span>
+                <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 2. TẦNG 2: THANH TÌM KIẾM & BỘ CÔNG CỤ (SEARCH & ACTIONS DOCK) */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-200/80 dark:border-slate-800">
-        {/* Quick Search Input (Chuẩn Agency h-9.5) */}
-        <div className="relative flex-1 sm:max-w-md lg:max-w-lg">
-          <Search
-            className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            strokeWidth={2}
-          />
-          <input
-            type="text"
-            placeholder="Tìm đề thi: TOEIC, IELTS, ETS..."
-            aria-label="Tìm kiếm tên đề thi"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9.5 pl-10 pr-9 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 shadow-2xs transition-all"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
+            </div>
           )}
+
+          {canScrollRight && (
+            <div className="absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[#fffefb] dark:from-slate-950 via-[#fffefb]/90 dark:via-slate-950/90 to-transparent z-10 flex items-center justify-end pointer-events-none">
+              <button
+                type="button"
+                onClick={() => handleScroll("right")}
+                className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-transform"
+                aria-label="Cuộn sang phải"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          <div
+            ref={tabsScrollRef}
+            onScroll={checkScroll}
+            className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5 px-0.5 select-none"
+          >
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = filterType === tab.id;
+
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilterType(tab.id)}
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
+                    isActive
+                      ? "bg-[#0059bb] text-white"
+                      : "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50 hover:text-[#0059bb] dark:hover:text-sky-400"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Status Metric Counter & Refresh Action */}
-        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-          {/* Result Metric Counter */}
-          <div className="text-xs sm:text-[13.5px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1.5 px-1 whitespace-nowrap">
-            {searchQuery.trim() !== "" ? (
-              <span>
-                Khớp{" "}
-                <span className="font-bold font-mono text-sm sm:text-[15px] text-[#0059bb] dark:text-sky-400 tabular-nums">
-                  {filteredCount ?? 0}
-                </span>
-                /{totalCount ?? 0} đề
-              </span>
-            ) : (
-              <span>
-                <span className="font-bold font-mono text-sm sm:text-[15px] text-slate-900 dark:text-white tabular-nums">
-                  {filteredCount ?? 0}
-                </span>{" "}
-                đề thi khả dụng
-              </span>
+        {/* Right: Search Input + Compact Refresh */}
+        <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto">
+          <div className="relative flex-1 lg:w-64 xl:w-72">
+            <Search
+              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              strokeWidth={2}
+            />
+            <input
+              type="text"
+              placeholder="Tìm đề thi: TOEIC, IELTS, ETS..."
+              aria-label="Tìm kiếm tên đề thi"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-full bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Xóa từ khóa tìm kiếm"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             )}
           </div>
 
-          {/* Refresh Button */}
           <button
             type="button"
             onClick={handleRefreshClick}
             disabled={isRefreshing}
-            className="h-9.5 px-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 active:scale-95 disabled:opacity-60"
-            title="Làm mới danh sách bộ đề"
+            className="w-9 h-9 rounded-full border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50 hover:text-[#0059bb] dark:hover:text-sky-400 flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95 disabled:opacity-60"
+            title={`Làm mới (${totalCount ?? 0} đề thi)`}
+            aria-label="Làm mới danh sách bộ đề"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 ${
-                isRefreshing ? "animate-spin" : ""
-              }`}
+              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-[#0059bb]" : ""}`}
             />
-            <span className="hidden xs:inline">Làm mới</span>
           </button>
         </div>
       </div>
 
-      {/* ────────────────────────────────────────────────────────────────────────── */}
-      {/* 3. DÒNG THÔNG BÁO TÌM KIẾM (KHI CÓ TỪ KHÓA) */}
-      {/* ────────────────────────────────────────────────────────────────────────── */}
+      {/* Active Search Hint Row */}
       {searchQuery.trim() !== "" && (
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 px-0.5">
+        <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 px-0.5">
           <span>
-            Kết quả tìm kiếm cho: &ldquo;<span className="text-slate-800 dark:text-slate-200 font-bold">{searchQuery}</span>&rdquo;
+            Tìm thấy <strong className="text-[#0059bb] dark:text-sky-400 tabular-nums">{filteredCount ?? 0}</strong>/{totalCount ?? 0} đề cho &ldquo;<span className="text-slate-800 dark:text-slate-200 font-semibold">{searchQuery}</span>&rdquo;
           </span>
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="text-[#0059bb] hover:underline cursor-pointer"
+            className="text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer font-semibold"
           >
             Xóa tìm kiếm
           </button>

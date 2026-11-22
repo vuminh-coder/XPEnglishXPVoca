@@ -29,40 +29,34 @@ export function ReadingWorkspace({
 [C] Furthermore, governmental regulatory frameworks play a pivotal role in accelerating clean energy transitions through carbon taxation, subsidies for electric vehicle adoption, and strict industrial emissions caps.`;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-      
-      {/* LEFT COLUMN (6/12 ON DESKTOP): READING PASSAGE PANEL */}
-      <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-3">
-        
-        {/* Header Title with Mobile Collapse Toggle */}
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* LEFT COLUMN (6/12): UNBOXED PASSAGE HEADER + CLEAN SCROLLABLE READING SURFACE */}
+      <div className="lg:col-span-6 space-y-3">
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
           <div className="flex items-center gap-2 text-xs font-bold uppercase font-display text-slate-900 dark:text-white">
-            <div className="w-6 h-6 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <BookOpen className="w-3.5 h-3.5" strokeWidth={2} />
-            </div>
+            <BookOpen className="w-4 h-4 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
             <span>Bài Đọc ({question.partTitle})</span>
           </div>
 
-          {/* Mobile-only toggle button */}
           <button
             type="button"
             onClick={() => setIsPassageExpandedMobile(!isPassageExpandedMobile)}
-            className="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 cursor-pointer"
+            className="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 cursor-pointer"
           >
             {isPassageExpandedMobile ? "Thu gọn ▲" : "Xem bài đọc ▼"}
           </button>
         </div>
 
-        {/* TOEIC Part 7 Multi-Passage Tabs */}
+        {/* TOEIC Part 7 Multi-Passage Underline Tabs */}
         {question.partNumber === 7 && (
-          <div className="flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
+          <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2">
             <button
               type="button"
               onClick={() => setActivePassageTab(1)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 activePassageTab === 1
-                  ? "bg-emerald-600 text-white shadow-2xs font-extrabold"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                  ? "bg-[#0059bb] text-white"
+                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               Email 1
@@ -70,10 +64,10 @@ export function ReadingWorkspace({
             <button
               type="button"
               onClick={() => setActivePassageTab(2)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 activePassageTab === 2
-                  ? "bg-emerald-600 text-white shadow-2xs font-extrabold"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                  ? "bg-[#0059bb] text-white"
+                  : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
               Invoice 2
@@ -81,19 +75,18 @@ export function ReadingWorkspace({
           </div>
         )}
 
-        {/* Passage Text Box (Collapsible on mobile, always visible on desktop) */}
-        <div className={`p-4 rounded-xl bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 text-sm sm:text-[15px] font-normal leading-relaxed whitespace-pre-line max-h-[35vh] sm:max-h-[45vh] lg:max-h-[60vh] overflow-y-auto border border-slate-200/80 dark:border-slate-800 tracking-normal antialiased select-text font-sans ${
+        {/* Single Clean Passage Surface (no double nested box) */}
+        <div className={`p-4 rounded-xl bg-slate-50/75 dark:bg-slate-900/70 text-slate-900 dark:text-slate-100 text-sm sm:text-[15px] font-normal leading-relaxed whitespace-pre-line max-h-[35vh] sm:max-h-[45vh] lg:max-h-[60vh] overflow-y-auto border border-slate-200/80 dark:border-slate-800 tracking-normal antialiased select-text font-sans ${
           !isPassageExpandedMobile ? "hidden lg:block" : "block"
         }`}>
           {samplePassageText}
         </div>
       </div>
 
-      {/* RIGHT COLUMN (6/12): QUESTION & OPTIONS STREAM */}
-      <div className="lg:col-span-6 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-3.5">
-        
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-          <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono">
+      {/* RIGHT COLUMN (6/12): UNBOXED QUESTION PROMPT & BORDERED OPTION TILES */}
+      <div className="lg:col-span-6 space-y-3.5">
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400 font-mono tabular-nums">
             Câu {currentQuestionIndex + 1}/{totalQuestions}
           </span>
         </div>
@@ -102,8 +95,7 @@ export function ReadingWorkspace({
           {question.questionText}
         </h3>
 
-        {/* Options Stream */}
-        <div className="space-y-2 pt-1">
+        <div className="space-y-2.5 pt-1">
           {question.options.map((opt) => {
             const isSelected = userChoice === opt.key;
             return (
@@ -111,29 +103,28 @@ export function ReadingWorkspace({
                 key={opt.key}
                 type="button"
                 onClick={() => onSelectAnswer(opt.key)}
-                className={`w-full p-3 rounded-xl border text-left text-xs sm:text-[13px] font-medium transition-all cursor-pointer flex items-center justify-between shadow-2xs ${
+                className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-colors cursor-pointer flex items-center justify-between group ${
                   isSelected
-                    ? "bg-[#0059bb] text-white border-[#0059bb] shadow-xs font-bold"
-                    : "bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb] hover:bg-blue-50/20"
+                    ? "bg-blue-50/85 dark:bg-blue-950/55 text-[#0059bb] dark:text-sky-200 border-[#0059bb] ring-1 ring-[#0059bb]/25 font-semibold"
+                    : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb]/60 hover:bg-blue-50/30 dark:hover:bg-blue-950/30 font-medium"
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black border shrink-0 ${
+                  <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
                     isSelected
-                      ? "bg-white text-[#0059bb] border-white"
-                      : "bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                      ? "bg-[#0059bb] text-white border-[#0059bb]"
+                      : "bg-slate-100 dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 group-hover:border-[#0059bb]/60 group-hover:text-[#0059bb]"
                   }`}>
                     {opt.key}
                   </span>
                   <span className="leading-snug">{opt.text}</span>
                 </div>
-                {isSelected && <Check className="w-4 h-4 stroke-[3] shrink-0 text-white" />}
+                {isSelected && <Check className="w-4 h-4 stroke-[2.5] shrink-0 text-[#0059bb] dark:text-sky-400" />}
               </button>
             );
           })}
         </div>
       </div>
-
     </div>
   );
 }

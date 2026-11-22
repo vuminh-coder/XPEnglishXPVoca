@@ -20,6 +20,10 @@ import { useUiStore } from "@/stores/uiStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { StudySuiteNavTabs } from "@/shared/components/layout/nav-tabs/StudySuiteNavTabs";
+import {
+  EditorialCarouselRow,
+  EDITORIAL_GRID_5_CLASS,
+} from "@/features/listening/components/EditorialMediaCatalog";
 
 // Extracted Sub-Components
 import { ExamConfiguratorBanner } from "@/features/exam-prep/components/hub/ExamConfiguratorBanner";
@@ -38,7 +42,7 @@ import { useExamCatalogStore } from "@/stores/examCatalogStore";
 function ExamPrepContent() {
   const { user, awardXp, awardCoins, addPracticeTime } = useUserStore();
   const { addToast } = useNotificationStore();
-  const { setSidebarCollapsed } = useUiStore();
+  const { setSidebarCollapsed, setHideBottomNav } = useUiStore();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -172,8 +176,8 @@ function ExamPrepContent() {
 
     addToast({
       type: "success",
-      title: `🎉 Hoàn thành bài thi! +${result.xpAwarded} XP (+${result.coinsAwarded} Vàng)`,
-      message: `Điểm số: ${result.scaledScore}/${result.maxScore}. Đang chuyển đến bảng phân tích chuyên sâu...`,
+      title: `Nộp bài thành công! +${result.xpAwarded} XP (+${result.coinsAwarded} Vàng)`,
+      message: `Điểm số: ${result.scaledScore}/${result.maxScore}. Đang chuyển đến bảng phân tích...`,
     });
 
     // Navigate to dedicated result dashboard
@@ -219,14 +223,16 @@ function ExamPrepContent() {
     return () => clearInterval(timer);
   }, [activeMode, secondsRemaining]);
 
-  // Automatically manage sidebar collapse when in exam test workspace
+  // Automatically manage sidebar collapse and hide mobile bottom nav in Focus Exam Workspace
   useEffect(() => {
-    if (activeMode === "WORKSPACE") {
-      setSidebarCollapsed(true);
-    } else {
+    const isWorkspace = activeMode === "WORKSPACE";
+    setSidebarCollapsed(isWorkspace);
+    setHideBottomNav(isWorkspace);
+    return () => {
       setSidebarCollapsed(false);
-    }
-  }, [activeMode, setSidebarCollapsed]);
+      setHideBottomNav(false);
+    };
+  }, [activeMode, setSidebarCollapsed, setHideBottomNav]);
 
   // Active Questions filtered by selected skills (Fallback to all questions if matching)
   const filteredQuestions = selectedExam
@@ -281,11 +287,6 @@ function ExamPrepContent() {
     setSecondsRemaining(paper.timeLimitMinutes * 60);
     setTimeSpentSeconds(0);
     setExamResult(null);
-    addToast({
-      type: "info",
-      title: "Bắt đầu bài thi!",
-      message: `Đề: ${paper.title} • ${paper.timeLimitMinutes} phút`,
-    });
   };
 
   useEffect(() => {
@@ -384,6 +385,45 @@ function ExamPrepContent() {
     return matchesType && matchesSearch;
   });
 
+  // Categorized topic carousels when viewing ALL without active search query
+  const isDefaultCarouselMode = filterType === "ALL" && searchQuery.trim() === "";
+  const topicSections = [
+    {
+      id: "toeic-lr",
+      badge: "TOEIC L&R",
+      badgeClass: "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border-blue-200/70 dark:border-blue-800/40",
+      title: "ETS TOEIC Nghe & Đọc",
+      papers: examPapers.filter(
+        (e) =>
+          e.type === "TOEIC_FULL" ||
+          e.type === "TOEIC_LR" ||
+          e.type === "TOEIC_MINI" ||
+          (!e.type.startsWith("IELTS") && e.type !== "TOEIC_SPEAKING_WRITING")
+      ),
+    },
+    {
+      id: "ielts-academic",
+      badge: "IELTS",
+      badgeClass: "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/40",
+      title: "IELTS Academic & General Full Test",
+      papers: examPapers.filter(
+        (e) => e.type.startsWith("IELTS") && e.type !== "IELTS_SPEAKING" && e.type !== "IELTS_WRITING"
+      ),
+    },
+    {
+      id: "speaking-writing",
+      badge: "SPEAKING & WRITING",
+      badgeClass: "bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/70 dark:border-purple-800/40",
+      title: "Luyện Nói & Viết AI Chuẩn Quốc Tế",
+      papers: examPapers.filter(
+        (e) =>
+          e.type === "TOEIC_SPEAKING_WRITING" ||
+          e.type === "IELTS_SPEAKING" ||
+          e.type === "IELTS_WRITING"
+      ),
+    },
+  ];
+
   // Time formatter
   const formatTime = (totalSec: number) => {
     const hrs = Math.floor(totalSec / 3600);
@@ -398,48 +438,29 @@ function ExamPrepContent() {
   const currentQ = filteredQuestions[currentQuestionIndex];
 
   return (
-    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-slate-950 space-y-3.5 pb-16 md:pb-6 px-0 relative select-none font-sans">
+    <PageEntranceWrapper
+      className={`min-h-screen bg-[#fffefb] dark:bg-slate-950 px-0 relative select-none font-sans ${
+        activeMode === "WORKSPACE" ? "pb-0" : "space-y-3.5 pb-16 md:pb-6"
+      }`}
+    >
       {/* ========================================================================= */}
       {/* MODE 1: EXAM HUB / TEST PICKER LIST */}
       {/* ========================================================================= */}
       {activeMode === "HUB" && (
-        <div className="space-y-4">
-          {/* 0. BRAND TOP HEADER (56px h-14 Baseline) */}
+        <div>
+          {/* 0. MOBILE-ONLY TOP HEADER (Hidden on Desktop >= 1024px per Catalog/Studio Rule) */}
           <AppTopHeader
+            className="lg:hidden"
             showGamificationStats={false}
             hideMobileSearch={true}
-            rightDesktopContent={
-              <button
-                type="button"
-                onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`h-9 px-3.5 sm:px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-all shrink-0 ${
-                  configMode === "AI_GEN"
-                    ? "bg-[#f5f7fa] hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold active:scale-95"
-                    : "bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] font-extrabold text-white"
-                }`}
-                title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
-              >
-                {configMode === "AI_GEN" ? (
-                  <>
-                    <X className="w-3.5 h-3.5" />
-                    <span>Đóng Tạo Đề</span>
-                  </>
-                ) : (
-                  <>
-                    <Wand2 className="w-3.5 h-3.5" />
-                    <span>Tạo Đề Mới AI</span>
-                  </>
-                )}
-              </button>
-            }
             rightMobileContent={
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
                 className={`h-8 px-2.5 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
                   configMode === "AI_GEN"
-                    ? "bg-[#f5f7fa] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold"
-                    : "bg-[#0059bb] border-b-[2px] border-[#003d82] font-extrabold text-white"
+                    ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold"
+                    : "bg-[#0059bb] hover:bg-[#004696] font-semibold text-white"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -461,7 +482,41 @@ function ExamPrepContent() {
           </AppTopHeader>
 
           {/* MAIN CONTAINER */}
-          <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-1">
+          <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-3 sm:pt-4 lg:pt-6">
+            {/* INLINE STUDIO HEADER (Replaces Desktop AppTopHeader for spacious distraction-free canvas) */}
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+                  Thi thử đề chuẩn
+                </h1>
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  {examPapers.length} bộ đề TOEIC & IELTS
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
+                className={`hidden lg:flex h-9 px-4 rounded-xl text-xs sm:text-[13px] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
+                  configMode === "AI_GEN"
+                    ? "bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+                    : "bg-[#0059bb] hover:bg-[#004696] text-white"
+                }`}
+                title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
+              >
+                {configMode === "AI_GEN" ? (
+                  <>
+                    <X className="w-3.5 h-3.5" />
+                    <span>Đóng Tạo Đề</span>
+                  </>
+                ) : (
+                  <>
+                    <Wand2 className="w-3.5 h-3.5" />
+                    <span>Tạo Đề Mới AI</span>
+                  </>
+                )}
+              </button>
+            </div>
             {/* 1. HERO BENTO BANNER & CONFIGURATOR STUDIO */}
             <ExamConfiguratorBanner
               configMode={configMode}
@@ -489,9 +544,9 @@ function ExamPrepContent() {
               onRefresh={fetchExamPapers}
             />
 
-            {/* 3. EXAM CARDS GRID (Standardized Exams) */}
+            {/* 3. TOPIC CAROUSELS (Default 5-per-row swipeable) vs FILTERED GRID */}
             {filteredExams.length === 0 ? (
-              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 p-8 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
+              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-8">
                 <BookOpen className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
                 <p className="font-bold text-sm sm:text-base text-slate-700 dark:text-slate-300">
                   Không tìm thấy bộ đề thi nào phù hợp
@@ -505,13 +560,38 @@ function ExamPrepContent() {
                     setFilterType("ALL");
                     setSearchQuery("");
                   }}
-                  className="mt-4 px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold cursor-pointer transition-all"
+                  className="mt-4 px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] active:scale-95 text-white text-xs font-semibold cursor-pointer transition-all"
                 >
                   Xem tất cả đề thi
                 </button>
               </div>
+            ) : isDefaultCarouselMode ? (
+              <div className="space-y-6 sm:space-y-7 pt-1">
+                {topicSections.map((section) => (
+                  <EditorialCarouselRow
+                    key={section.id}
+                    ariaLabelPrefix={section.title}
+                    items={section.papers}
+                    headerLeft={
+                      <>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold font-mono uppercase tracking-wider border shrink-0 ${section.badgeClass}`}
+                        >
+                          {section.badge}
+                        </span>
+                        <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-display truncate">
+                          {section.title}
+                        </h2>
+                      </>
+                    }
+                    renderItem={(exam) => (
+                      <ExamPaperCard exam={exam} onStartExam={handleStartExam} />
+                    )}
+                  />
+                ))}
+              </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-4.5 pt-1">
+              <div className={`${EDITORIAL_GRID_5_CLASS} pt-1`}>
                 {filteredExams.map((exam) => (
                   <ExamPaperCard
                     key={exam.id}
@@ -526,43 +606,46 @@ function ExamPrepContent() {
       )}
 
       {/* ========================================================================= */}
-      {/* MODE 2: LIVE TEST WORKSPACE (DUAL PANEL SPLIT VIEW 60% / 40%) */}
+      {/* MODE 2: LIVE TEST WORKSPACE (BORDERLESS STUDIO + SLIM RIGHT DOCK LIKE /study/reading/[id]) */}
       {/* ========================================================================= */}
       {activeMode === "WORKSPACE" && selectedExam && (
-        <div className="space-y-0">
-          {/* 0. BRAND TOP HEADER FOR LIVE EXAM (56px h-14 Baseline Sticky Header) */}
-          <ExamWorkspaceTopBar
-            selectedExam={selectedExam}
-            secondsRemaining={secondsRemaining}
-            formatTime={formatTime}
-            showAnswerSheet={showAnswerSheet}
-            setShowAnswerSheet={setShowAnswerSheet}
-            onRequestSubmitConfirm={() => setShowSubmitConfirmModal(true)}
-          />
-
-          {/* MAIN WORKSPACE CANVAS WITH FLUID CONTAINER WIDTH */}
-          <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
-            {/* LEFT PANEL: QUESTION WORKSPACE (8/12 OR 12/12) */}
-            {currentQ && (
-              <ExamQuestionWorkspace
-                question={currentQ}
-                currentQuestionIndex={currentQuestionIndex}
-                totalQuestions={filteredQuestions.length}
-                userChoice={userAnswers[currentQ.id]}
-                onSelectAnswer={(choice) => handleSelectAnswer(currentQ.id, choice)}
-                isFlagged={!!flaggedQuestions[currentQ.id]}
-                onToggleFlag={() => handleToggleFlag(currentQ.id)}
-                onPrevQuestion={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
-                onNextQuestion={() =>
-                  setCurrentQuestionIndex((prev) =>
-                    Math.min(filteredQuestions.length - 1, prev + 1),
-                  )
-                }
+        <div className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:overflow-hidden bg-[#fffefb] dark:bg-slate-950">
+          <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 lg:overflow-hidden">
+            {/* LEFT PANEL: STICKY 52PX TOPBAR + SCROLLABLE QUESTION STUDIO */}
+            <section className="flex flex-col flex-1 min-w-0 h-full min-h-0 bg-[#fffefb] dark:bg-slate-950 relative lg:overflow-hidden">
+              <ExamWorkspaceTopBar
+                selectedExam={selectedExam}
+                secondsRemaining={secondsRemaining}
+                formatTime={formatTime}
                 showAnswerSheet={showAnswerSheet}
+                setShowAnswerSheet={setShowAnswerSheet}
+                onRequestSubmitConfirm={() => setShowSubmitConfirmModal(true)}
               />
-            )}
 
-            {/* RIGHT PANEL (4/12): DESKTOP ONLY SIDE-BY-SIDE ANSWER SHEET */}
+              <div className="flex-1 min-h-0 lg:overflow-y-auto px-3 sm:px-6 lg:px-10 py-4 sm:py-6 pb-24 lg:pb-8">
+                {currentQ && (
+                  <ExamQuestionWorkspace
+                    question={currentQ}
+                    currentQuestionIndex={currentQuestionIndex}
+                    totalQuestions={filteredQuestions.length}
+                    answeredCount={Object.keys(userAnswers).length}
+                    userChoice={userAnswers[currentQ.id]}
+                    onSelectAnswer={(choice) => handleSelectAnswer(currentQ.id, choice)}
+                    isFlagged={!!flaggedQuestions[currentQ.id]}
+                    onToggleFlag={() => handleToggleFlag(currentQ.id)}
+                    onPrevQuestion={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
+                    onNextQuestion={() =>
+                      setCurrentQuestionIndex((prev) =>
+                        Math.min(filteredQuestions.length - 1, prev + 1),
+                      )
+                    }
+                    onRequestSubmit={() => setShowSubmitConfirmModal(true)}
+                  />
+                )}
+              </div>
+            </section>
+
+            {/* RIGHT PANEL: FULL-HEIGHT FLUSH SLIM ANSWER DOCK (1 COLUMN LIKE /study/reading/[id]) */}
             {showAnswerSheet && (
               <ExamDesktopAnswerSheet
                 questions={filteredQuestions}

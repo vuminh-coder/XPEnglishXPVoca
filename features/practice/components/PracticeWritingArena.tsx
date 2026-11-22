@@ -66,13 +66,13 @@ export function PracticeWritingArena({
             <div
               role="timer"
               aria-label={`Thời gian còn lại: ${questionTimeLeft} giây`}
-              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold font-display tabular-nums transition-colors ${
+              className={`inline-flex items-center gap-1 text-[11px] font-display tabular-nums transition-colors ${
                 isUrgent
-                  ? "bg-rose-50 border-rose-200 text-rose-700 dark:bg-rose-950/40 dark:border-rose-800 dark:text-rose-300"
-                  : "bg-slate-100 border-slate-200 text-slate-600 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-300"
+                  ? "font-extrabold text-rose-600 dark:text-rose-400"
+                  : "font-bold text-slate-500 dark:text-slate-400"
               }`}
             >
-              <Timer className="w-3 h-3 stroke-[2.4]" aria-hidden="true" />
+              <Timer className="w-3 h-3 stroke-[2.3]" aria-hidden="true" />
               <span>{questionTimeLeft}s</span>
             </div>
           )}
@@ -96,10 +96,10 @@ export function PracticeWritingArena({
               onClick={onToggleBookmark}
               title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay"}
               aria-label="Lưu vào sổ tay"
-              className={`h-7 px-2 rounded-xl flex items-center gap-1 text-xs font-bold transition-all cursor-pointer ${
+              className={`h-7 px-2 rounded-lg flex items-center gap-1 text-xs font-semibold transition-colors cursor-pointer ${
                 isCurrentBookmarked
-                  ? "bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
-                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "bg-amber-50/90 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                  : "text-slate-400 hover:text-amber-500 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
               }`}
             >
               <Star
@@ -113,7 +113,7 @@ export function PracticeWritingArena({
         </div>
       </div>
 
-      {/* Boxed Input Container (AGENTS.md Rule 15 - complete box border, no underline-only box nesting) */}
+      {/* Boxed Input Container (AGENTS.md Rule 15 - complete box border, flat without shadow) */}
       <input
         id="writing-vocab-input"
         ref={writingInputRef}
@@ -127,7 +127,7 @@ export function PracticeWritingArena({
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className={`w-full px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl border-2 text-xl sm:text-2xl font-mono font-bold tracking-wider outline-none transition-all shadow-2xs placeholder:text-slate-300 dark:placeholder:text-slate-600 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
+        className={`w-full px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl border-2 text-xl sm:text-2xl font-mono font-bold tracking-wider outline-none transition-colors placeholder:text-slate-300 dark:placeholder:text-slate-600 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
           wIsAnswered
             ? wIsCorrect
               ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"

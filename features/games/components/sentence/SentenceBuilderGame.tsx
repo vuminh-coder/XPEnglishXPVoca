@@ -31,6 +31,8 @@ export interface SentenceBuilderGameProps {
   backLabel?: string;
   fullWidth?: boolean;
   themeId?: string;
+  topicLabel?: string;
+  levelLabel?: string;
   unitNumber?: number;
   currentPart?: number;
   totalParts?: number;
@@ -49,7 +51,10 @@ export function SentenceBuilderGame({
   pool,
   onBack,
   backLabel,
+  fullWidth = false,
   themeId,
+  topicLabel,
+  levelLabel,
   unitNumber,
   currentPart,
   totalParts,
@@ -200,6 +205,15 @@ export function SentenceBuilderGame({
     setAvailableTokens((prev) =>
       prev.map((t) => (t.id === token.id ? { ...t, isUsed: false } : t))
     );
+  };
+
+  // Clear all placed tokens back to word bank
+  const handleClearPlaced = () => {
+    if (feedback !== null || placedTokens.length === 0) return;
+    triggerHaptic("tap");
+    gameAudio.playTap();
+    setPlacedTokens([]);
+    setAvailableTokens((prev) => prev.map((t) => ({ ...t, isUsed: false })));
   };
 
   // Check Answer
@@ -403,294 +417,345 @@ export function SentenceBuilderGame({
     });
   }
 
-  // ── Duolingo-mobile style tokens (Calibrated for 100% viewport fitting) ──
+  // ── Flat 2D Apple-style tokens (Crisp 1px border, zero 3D bottom ledge) ──
   const chipBase =
-    "h-11 sm:h-12 px-3 sm:px-4 rounded-xl sm:rounded-2xl border-2 border-b-4 text-sm sm:text-base font-semibold transition-all duration-100 select-none flex items-center justify-center";
+    "h-10 sm:h-11 px-3.5 sm:px-4 rounded-xl border text-sm sm:text-base font-bold font-display leading-snug transition-all duration-150 select-none flex items-center justify-center";
   const chipIdle =
-    "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-100 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 active:translate-y-[2px] active:border-b-2";
+    "border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 active:scale-[0.98]";
   const chipPlacedTone =
     feedback === "correct"
-      ? "border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-700"
+      ? "border-emerald-500/80 bg-emerald-50/90 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-600"
       : feedback === "wrong"
-      ? "border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-700"
+      ? "border-rose-400 bg-rose-50/90 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-600"
       : chipIdle;
 
-  const ROW_PITCH = 52; // Compact, fits screen gracefully
+  const ROW_PITCH = 52;
   const ruledStyle: React.CSSProperties = {
     minHeight: ROW_PITCH * 2,
-    backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${ROW_PITCH - 2}px, rgba(148,163,184,0.35) ${ROW_PITCH - 2}px, rgba(148,163,184,0.35) ${ROW_PITCH}px)`,
+    backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${ROW_PITCH - 1}px, rgba(148,163,184,0.28) ${ROW_PITCH - 1}px, rgba(148,163,184,0.28) ${ROW_PITCH}px)`,
   };
 
   const footerTone =
     feedback === "correct"
-      ? "bg-emerald-100 dark:bg-emerald-950/70 border-emerald-200 dark:border-emerald-900"
+      ? "bg-emerald-50/95 dark:bg-[#133818] border-emerald-200/80 dark:border-[#1e5a27]"
       : feedback === "wrong"
-      ? "bg-rose-100 dark:bg-rose-950/70 border-rose-200 dark:border-rose-900"
-      : "bg-[#fffefb] dark:bg-slate-950 border-slate-200 dark:border-slate-800";
-
-  const cueWords = currentPkg ? currentPkg.translationVn.split(/\s+/) : [];
+      ? "bg-rose-50/95 dark:bg-[#3d1417] border-rose-200/80 dark:border-[#631e24]"
+      : "bg-transparent border-slate-200/60 dark:border-slate-800/70";
 
   return (
-    <div className="select-none w-full mx-auto flex flex-col justify-between flex-1 gap-3 sm:gap-4">
-      {/* 1. Top bar: X + chunky progress + score */}
-      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
-        <button
-          type="button"
-          onClick={onBack}
-          title="Thoát bài"
-          aria-label="Thoát bài"
-          className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
-        >
-          <X className="w-6 h-6 stroke-[2.6]" />
-        </button>
-
-        <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <motion.div
-            className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
-            initial={{ width: 0 }}
-            animate={{ width: `${Math.max(progressPct, 6)}%` }}
-            transition={{ type: "spring", stiffness: 80, damping: 15 }}
+    <div className="select-none w-full flex-1 flex flex-col min-h-0">
+      {/* 1. Minimalist Focus Top Studio Header */}
+      <div
+        className={
+          fullWidth
+            ? "w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-1 shrink-0"
+            : "w-full pb-2 shrink-0"
+        }
+      >
+        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          <button
+            type="button"
+            onClick={onBack}
+            title="Thoát bài"
+            aria-label="Thoát bài"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
           >
-            <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/40" />
-          </motion.div>
-        </div>
+            <X className="w-6 h-6 stroke-[2.6]" />
+          </button>
 
-        {/* Exercise Progress Counter & Reward XP Badge */}
-        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
-          {score > 0 && (
+          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="hidden xs:flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 font-black text-xs shadow-2xs"
+              className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.max(progressPct, 6)}%` }}
+              transition={{ type: "spring", stiffness: 80, damping: 15 }}
             >
-              <Sparkles className="w-3.5 h-3.5 fill-current" />
-              <span>+{score} XP</span>
+              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/40" />
             </motion.div>
-          )}
+          </div>
 
-          {/* Part Badge if totalParts > 1 */}
-          {currentPart && totalParts && totalParts > 1 && (
-            <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-400 font-extrabold text-xs shadow-2xs shrink-0">
-              <span>Phần {currentPart}/{totalParts}</span>
+          {/* Unboxed Context Metadata & Progress Counter */}
+          <div className="shrink-0 flex items-center gap-2 sm:gap-2.5">
+            {topicLabel && (
+              <div
+                data-testid="sentencebuilder-topic-badge"
+                title={`${levelLabel ? `${levelLabel} · ` : ""}${topicLabel}`}
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 max-w-[210px] shrink-0"
+              >
+                {levelLabel && (
+                  <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                    {levelLabel}
+                  </span>
+                )}
+                {levelLabel && <span className="text-slate-300 dark:text-slate-700">·</span>}
+                <span className="truncate">{topicLabel}</span>
+              </div>
+            )}
+
+            {score > 0 && (
+              <motion.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="hidden xs:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
+              >
+                <Sparkles className="w-3.5 h-3.5 fill-current" />
+                <span>+{score} XP</span>
+              </motion.div>
+            )}
+
+            {currentPart && totalParts && totalParts > 1 && (
+              <span className="text-[#0059bb] dark:text-sky-400 font-bold text-xs tabular-nums shrink-0">
+                Phần {currentPart}/{totalParts}
+              </span>
+            )}
+
+            <div className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+              <span className="text-[#0059bb] dark:text-sky-400">{currentIdx + 1}</span>
+              <span className="text-slate-300 dark:text-slate-600 font-medium">/</span>
+              <span>{packages.length || TOTAL_ROUNDS}</span>
             </div>
-          )}
-
-          <div className="flex items-center gap-1 px-2.5 py-1 sm:px-3 sm:py-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-extrabold font-display text-xs sm:text-sm tabular-nums shadow-2xs">
-            <span className="text-[#0059bb] dark:text-sky-400">{currentIdx + 1}</span>
-            <span className="text-slate-400 dark:text-slate-500 font-medium">/</span>
-            <span>{packages.length || TOTAL_ROUNDS}</span>
           </div>
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        {currentPkg && (
-          <motion.div
-            key={`sentence-${currentIdx}`}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16 }}
-            className="flex flex-col justify-between flex-1 gap-3 sm:gap-4"
-          >
-            {/* 2. Title */}
-            <h2 className="text-xl sm:text-2xl font-black font-display text-slate-800 dark:text-slate-100 tracking-tight shrink-0">
-              Dịch câu này sang tiếng Anh
-            </h2>
-
-            {/* 3. 3D Character Companion (Free-standing, transparent, no block/frame) + Speech Bubble */}
-            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-              <div className="shrink-0 flex flex-col items-center">
-                <div className="relative w-20 h-26 sm:w-28 sm:h-36 lg:w-32 lg:h-40 flex items-end justify-center select-none pointer-events-none">
-                  {/* Soft floor shadow */}
-                  <div className="absolute bottom-0 w-16 sm:w-22 lg:w-24 h-2.5 sm:h-3 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
-                  <img
-                    src={activeCharacter.avatarUrl}
-                    alt={activeCharacter.name}
-                    className="relative max-h-full w-auto object-contain filter drop-shadow-[0_6px_12px_rgba(0,0,0,0.14)] transition-transform hover:scale-105 duration-200"
-                    loading="eager"
-                  />
-                </div>
-                <span className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 mt-1">
-                  {activeCharacter.name}
-                </span>
-              </div>
-              <div className="relative flex-1 min-w-0 flex items-center gap-3 sm:gap-3.5 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xs">
-                <div className="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-slate-900 border-l-2 border-b-2 border-slate-200 dark:border-slate-700" />
-                {/* Audio buttons (No box/container, direct icons, larger & equal size) */}
-                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => speakSentence(currentPkg.originalSentence)}
-                    title={`Nghe giọng ${activeCharacter.name} - Tốc độ chuẩn (Phím A)`}
-                    aria-label={`Nghe giọng ${activeCharacter.name} tốc độ chuẩn`}
-                    className="p-1 text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 transition-all hover:scale-110 active:scale-90 cursor-pointer focus:outline-none"
-                  >
-                    <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => speakSentenceSlow(currentPkg.originalSentence)}
-                    title="Nghe phát âm chậm rãi (Phím S)"
-                    aria-label="Nghe phát âm chậm rãi"
-                    className="p-1 text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 transition-all hover:scale-110 active:scale-90 cursor-pointer focus:outline-none"
-                  >
-                    <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" />
-                  </button>
-                </div>
-                <div className="h-6 w-[1.5px] bg-slate-200 dark:bg-slate-700 shrink-0" />
-                <p className="text-base sm:text-xl font-medium text-slate-700 dark:text-slate-100 leading-snug">
-                  {cueWords.map((w, i) => (
-                    <span
-                      key={`${w}-${i}`}
-                      className="border-b-2 border-dashed border-slate-300 dark:border-slate-600 mr-1.5 inline-block leading-snug"
-                    >
-                      {w}
-                    </span>
-                  ))}
-                </p>
-              </div>
-            </div>
-
-            {/* 4. Ruled answer lines */}
+      {/* 2. BALANCED CENTER ARENA VIEWPORT */}
+      <div
+        className={
+          fullWidth
+            ? "flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4 overflow-y-auto"
+            : "w-full flex flex-col justify-center min-h-0 py-2"
+        }
+      >
+        <AnimatePresence mode="wait">
+          {currentPkg && (
             <motion.div
-              animate={feedback === "wrong" ? { x: [0, -7, 7, -5, 5, 0] } : { x: 0 }}
-              transition={{ duration: 0.35 }}
-              style={ruledStyle}
-              className="flex flex-wrap content-start gap-x-2 gap-y-3 pt-1.5 pb-2 shrink-0"
+              key={`sentence-${currentIdx}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16 }}
+              className="w-full flex flex-col justify-center gap-5 sm:gap-6 my-auto"
             >
-              {placedTokens.map((token, i) => (
-                <motion.button
-                  key={`placed-${token.id}-${i}`}
-                  type="button"
-                  initial={{ scale: 0.9, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  onClick={() => handleRemovePlacedToken(token, i)}
-                  className={`${chipBase} ${
-                    wrongPositions.has(i)
-                      ? "border-rose-500 bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700 underline decoration-wavy decoration-rose-400 underline-offset-4"
-                      : chipPlacedTone
-                  }`}
-                  style={{ height: 42 }}
-                >
-                  {token.word}
-                </motion.button>
-              ))}
+              {/* Unboxed Companion Prompt Row (No speech bubble box, no tail, no dashed underlines) */}
+              <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full">
+                <div className="shrink-0 flex items-center justify-center">
+                  <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
+                    <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
+                    <img
+                      src={activeCharacter.avatarUrl}
+                      alt={activeCharacter.name}
+                      className="relative max-h-full w-auto object-contain filter drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 duration-200"
+                      loading="eager"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3.5 px-0.5 py-1">
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => speakSentence(currentPkg.originalSentence)}
+                      title={`Nghe giọng ${activeCharacter.name} - Tốc độ chuẩn (Phím A)`}
+                      aria-label={`Nghe giọng ${activeCharacter.name} tốc độ chuẩn`}
+                      className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                    >
+                      <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => speakSentenceSlow(currentPkg.originalSentence)}
+                      title="Nghe phát âm chậm rãi (Phím S)"
+                      aria-label="Nghe phát âm chậm rãi"
+                      className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
+                    >
+                      <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="h-7 sm:h-8 w-px bg-slate-200/80 dark:bg-slate-800 shrink-0" />
+
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <h2 className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 leading-snug">
+                      Dịch câu này sang tiếng Anh:
+                    </h2>
+                    <p className="text-lg sm:text-xl lg:text-[22px] font-bold font-display text-slate-900 dark:text-white leading-snug break-words">
+                      {currentPkg.translationVn}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Ruled Answer Lines Zone */}
+              <motion.div
+                animate={feedback === "wrong" ? { x: [0, -7, 7, -5, 5, 0] } : { x: 0 }}
+                transition={{ duration: 0.35 }}
+                style={ruledStyle}
+                className="flex flex-wrap content-start gap-x-2 gap-y-2.5 pt-1.5 pb-2 shrink-0"
+              >
+                {placedTokens.map((token, i) => (
+                  <motion.button
+                    key={`placed-${token.id}-${i}`}
+                    type="button"
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    onClick={() => handleRemovePlacedToken(token, i)}
+                    className={`${chipBase} ${
+                      wrongPositions.has(i)
+                        ? "border-rose-500 bg-rose-50/90 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700 underline decoration-wavy decoration-rose-400 underline-offset-4"
+                        : chipPlacedTone
+                    }`}
+                  >
+                    {token.word}
+                  </motion.button>
+                ))}
+              </motion.div>
+
+              {/* Word Bank (Flat 2D 1px-border word chips) */}
+              <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5 px-1 py-1 shrink-0">
+                {availableTokens.map((token) => (
+                  <motion.button
+                    key={`avail-${token.id}`}
+                    type="button"
+                    whileTap={{ scale: token.isUsed ? 1 : 0.97 }}
+                    onClick={() => handleSelectToken(token)}
+                    disabled={token.isUsed || feedback !== null}
+                    className={`${chipBase} ${
+                      token.isUsed
+                        ? "border-dashed border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/40 text-transparent cursor-default"
+                        : `${chipIdle} disabled:cursor-default`
+                    }`}
+                  >
+                    {token.word}
+                  </motion.button>
+                ))}
+              </div>
             </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
-            {/* 5. Word bank */}
-            <div className="flex flex-wrap justify-center gap-x-2 gap-y-2.5 px-1 py-1 shrink-0">
-              {availableTokens.map((token) => (
-                <motion.button
-                  key={`avail-${token.id}`}
-                  type="button"
-                  whileTap={{ scale: token.isUsed ? 1 : 0.96 }}
-                  onClick={() => handleSelectToken(token)}
-                  disabled={token.isUsed || feedback !== null}
-                  className={`${chipBase} ${
-                    token.isUsed
-                      ? "border-slate-200/60 dark:border-slate-800 bg-slate-200/60 dark:bg-slate-800/60 text-transparent cursor-default border-b-2"
-                      : `${chipIdle} disabled:cursor-default`
-                  }`}
-                  style={{ height: 42 }}
-                >
-                  {token.word}
-                </motion.button>
-              ))}
-            </div>
+      {/* 3. FULL-BLEED STICKY BOTTOM ACTION & FEEDBACK BAR */}
+      {currentPkg && (
+        <div
+          data-testid="sentencebuilder-bottom-bar"
+          className={`sticky bottom-0 z-20 w-full border-t transition-colors shrink-0 ${footerTone}`}
+        >
+          <div
+            className={
+              fullWidth
+                ? "w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 pb-2.5 sm:pt-3.5 sm:pb-3.5"
+                : "w-full pt-3 pb-1"
+            }
+          >
+            {feedback === null ? (
+              <div className="flex items-center justify-between gap-3">
+                {placedTokens.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleClearPlaced}
+                    className="h-9 px-2.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer active:scale-95 transition-all shrink-0"
+                  >
+                    <span>Xóa hết</span>
+                  </button>
+                ) : (
+                  <span className="hidden sm:inline text-xs font-medium text-slate-400 dark:text-slate-500">
+                    Chạm từ hoặc nhấn phím 1–9
+                  </span>
+                )}
 
-            {/* 7. Footer: KIỂM TRA / feedback sheet + TIẾP TỤC */}
-            <div
-              className={`sticky bottom-0 z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-3 pb-3 sm:pt-3.5 sm:pb-3.5 border-t-2 transition-colors shrink-0 ${footerTone}`}
-            >
-              {feedback === null ? (
                 <button
                   type="button"
                   onClick={handleSubmit}
                   disabled={!canSubmit}
-                  className={`w-full h-12 sm:h-13 rounded-2xl text-sm sm:text-base font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ${
+                  className={`flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ml-auto ${
                     canSubmit
-                      ? "bg-[#0059bb] hover:bg-blue-600 text-white border-b-4 border-[#003d82] dark:bg-blue-700 dark:hover:bg-blue-600 dark:border-blue-900 cursor-pointer active:translate-y-[3px] active:border-b-[1px]"
-                      : "bg-slate-200 dark:bg-slate-800 text-white dark:text-slate-500 cursor-not-allowed"
+                      ? "bg-[#0059bb] hover:bg-[#004ea4] text-white dark:bg-blue-700 dark:hover:bg-blue-600 cursor-pointer active:scale-[0.98]"
+                      : "bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700/80 text-slate-400 dark:text-slate-500 cursor-not-allowed"
                   }`}
                 >
                   <span>Kiểm tra</span>
                 </button>
-              ) : (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4"
-                >
-                  <div className="flex-1 min-w-0 flex items-center gap-3">
-                    <div
-                      className={`w-12 h-12 shrink-0 rounded-full flex items-center justify-center text-white ${
-                        feedback === "correct" ? "bg-emerald-500" : "bg-rose-500"
-                      }`}
-                    >
-                      {feedback === "correct" ? (
-                        <Check className="w-7 h-7 stroke-[3.2]" />
-                      ) : (
-                        <X className="w-7 h-7 stroke-[3.2]" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div
-                        className={`flex items-center gap-2 text-lg font-black font-display ${
-                          feedback === "correct"
-                            ? "text-emerald-700 dark:text-emerald-300"
-                            : "text-rose-700 dark:text-rose-300"
-                        }`}
-                      >
-                        <span>{feedback === "correct" ? "Chính xác!" : "Đáp án đúng:"}</span>
-                        {feedback === "correct" && (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black">
-                            +20
-                          </span>
-                        )}
-                      </div>
-                      <p
-                        className={`text-sm sm:text-base font-medium leading-snug ${
-                          feedback === "correct"
-                            ? "text-emerald-700 dark:text-emerald-300"
-                            : "text-rose-700 dark:text-rose-300"
-                        }`}
-                      >
-                        {currentPkg.originalSentence}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => speakSentence(currentPkg.originalSentence)}
-                      title="Nghe cả câu"
-                      aria-label="Nghe cả câu"
-                      className={`w-11 h-11 shrink-0 rounded-xl flex items-center justify-center cursor-pointer active:scale-90 transition-transform ${
-                        feedback === "correct"
-                          ? "text-emerald-600 hover:bg-emerald-200/60"
-                          : "text-rose-600 hover:bg-rose-200/60"
-                      }`}
-                    >
-                      <Volume2 className="w-6 h-6 fill-current" />
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleContinue}
-                    autoFocus
-                    className={`w-full sm:w-56 h-14 rounded-2xl border-b-4 text-white text-base font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:translate-y-[3px] active:border-b-[1px] ${
+              </div>
+            ) : (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.15 }}
+                className="flex items-center justify-between gap-3 sm:gap-4"
+              >
+                <div className="flex-1 min-w-0 flex items-center gap-3">
+                  <div
+                    className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center text-white ${
                       feedback === "correct"
-                        ? "bg-emerald-500 hover:bg-emerald-600 border-emerald-700 dark:bg-emerald-600 dark:border-emerald-800"
-                        : "bg-rose-500 hover:bg-rose-600 border-rose-700 dark:bg-rose-600 dark:border-rose-800"
+                        ? "bg-[#00b533] dark:bg-[#22c55e]"
+                        : "bg-[#ff4b4b] dark:bg-[#f43f5e]"
                     }`}
                   >
-                    <span>{currentIdx + 1 < packages.length ? "Tiếp tục" : "Xem kết quả"}</span>
+                    {feedback === "correct" ? (
+                      <Check className="w-5.5 h-5.5 sm:w-6 sm:h-6 stroke-[3.5]" />
+                    ) : (
+                      <X className="w-5.5 h-5.5 sm:w-6 sm:h-6 stroke-[3.5]" />
+                    )}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div
+                      className={`flex items-center gap-2 leading-tight text-base sm:text-lg font-black font-display ${
+                        feedback === "correct"
+                          ? "text-[#15803d] dark:text-[#86efac]"
+                          : "text-[#be123c] dark:text-[#fda4af]"
+                      }`}
+                    >
+                      <span>{feedback === "correct" ? "Chính xác!" : "Đáp án đúng:"}</span>
+                      {feedback === "correct" && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#fcd34d] text-[#78350f] text-[11px] font-black">
+                          +20 XP
+                        </span>
+                      )}
+                    </div>
+                    <p
+                      className={`text-xs sm:text-sm font-semibold leading-snug pt-0.5 line-clamp-2 ${
+                        feedback === "correct"
+                          ? "text-[#166534] dark:text-[#bbf7d0]"
+                          : "text-[#be123c] dark:text-[#fecdd3]"
+                      }`}
+                    >
+                      {currentPkg.originalSentence}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => speakSentence(currentPkg.originalSentence)}
+                    title="Nghe cả câu"
+                    aria-label="Nghe cả câu"
+                    className={`p-2 transition-transform cursor-pointer hover:scale-110 active:scale-95 shrink-0 ${
+                      feedback === "correct"
+                        ? "text-[#15803d] dark:text-[#86efac]"
+                        : "text-[#be123c] dark:text-[#fda4af]"
+                    }`}
+                  >
+                    <Volume2 className="w-6 h-6 stroke-[2.3]" />
                   </button>
-                </motion.div>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleContinue}
+                  autoFocus
+                  className={`h-10 sm:h-11 min-w-[120px] sm:min-w-[140px] px-5 sm:px-7 rounded-xl text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
+                    feedback === "correct"
+                      ? "bg-[#00b533] hover:bg-[#009e2c]"
+                      : "bg-rose-600 hover:bg-rose-700"
+                  }`}
+                >
+                  <span>{currentIdx + 1 < packages.length ? "Tiếp tục" : "Xem kết quả"}</span>
+                </button>
+              </motion.div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

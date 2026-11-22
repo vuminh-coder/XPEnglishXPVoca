@@ -225,27 +225,27 @@ function StudioWaveformCardComponent({
     <div
       className={`${
         compact
-          ? "p-2.5 sm:p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-1.5 font-sans"
-          : "p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-2 font-sans"
+          ? "pt-1 pb-2 border-b border-slate-200/75 dark:border-slate-800/80 space-y-1.5 font-sans"
+          : "pt-1.5 pb-3 border-b border-slate-200/75 dark:border-slate-800/80 space-y-2 font-sans"
       } ${className}`}
     >
-      {/* 1. TOP HEADER: Status Indicator + Volume Slider & Digital Timer */}
-      <div className="flex items-center justify-between">
-        {/* Khối biểu tượng âm thanh cao cấp & Thanh trượt âm lượng */}
-        <div className="flex items-center gap-2 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
+      {/* 1. TOP HEADER: Unboxed Status Indicator + Volume Slider & Digital Timer */}
+      <div className="flex items-center justify-between gap-3">
+        {/* Status LED & Direct Volume Control */}
+        <div className="flex items-center gap-2 py-0.5">
           <div
-            className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+            className={`w-2 h-2 rounded-full transition-colors duration-300 ${
               isPlaying
-                ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse"
+                ? "bg-emerald-500 animate-pulse"
                 : isRecording
-                ? "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)] animate-pulse"
+                ? "bg-rose-500 animate-pulse"
                 : "bg-slate-300 dark:bg-slate-600"
             }`}
           />
           <button
             type="button"
             onClick={toggleMute}
-            className="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer flex items-center"
+            className="text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors cursor-pointer flex items-center"
             title={effectiveVolume === 0 ? "Bật âm thanh" : "Tắt tiếng"}
           >
             {effectiveVolume === 0 ? (
@@ -258,7 +258,7 @@ function StudioWaveformCardComponent({
           </button>
 
           {/* Inline Smooth Volume Slider */}
-          <div className="hidden xs:flex items-center gap-1.5 pl-1 border-l border-slate-200 dark:border-slate-700">
+          <div className="hidden xs:flex items-center gap-1.5 pl-1.5 border-l border-slate-200/80 dark:border-slate-800">
             <input
               type="range"
               min="0"
@@ -269,19 +269,19 @@ function StudioWaveformCardComponent({
               className="w-14 sm:w-16 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#0059bb] dark:accent-sky-400"
               title={`Âm lượng: ${Math.round(effectiveVolume * 100)}%`}
             />
-            <span className="font-mono text-[10px] font-bold text-slate-500 dark:text-slate-400 w-6 text-right tabular-nums">
+            <span className="font-mono text-[10.5px] font-bold text-slate-500 dark:text-slate-400 w-7 text-right tabular-nums">
               {Math.round(effectiveVolume * 100)}%
             </span>
           </div>
         </div>
 
-        {/* Integrated Digital Timer & Total Duration in Top-Right Corner */}
-        <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs">
-          <span className="font-mono text-xs sm:text-sm font-extrabold text-slate-950 dark:text-white tabular-nums">
+        {/* Unboxed Digital Timer & Total Duration */}
+        <div className="flex items-center gap-1 font-mono text-xs sm:text-[13px] tabular-nums">
+          <span className="font-extrabold text-slate-900 dark:text-white">
             {formatTime(playbackTime)}
           </span>
-          <span className="text-slate-400 dark:text-slate-500 text-xs font-bold">/</span>
-          <span className="font-mono text-xs sm:text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums">
+          <span className="text-slate-300 dark:text-slate-600 font-bold">/</span>
+          <span className="font-semibold text-slate-500 dark:text-slate-400">
             {formatTime(effectiveDuration)}
           </span>
         </div>
@@ -406,7 +406,7 @@ function StudioWaveformCardComponent({
             onClick={onPrev}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-full flex items-center justify-center text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-all active:scale-90`}
+            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
             title="Câu trước (Shift + Left)"
           >
             <SkipBack className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
@@ -418,19 +418,19 @@ function StudioWaveformCardComponent({
             onClick={handleRewind}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-full flex items-center justify-center text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-all active:scale-90`}
+            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 cursor-pointer transition-colors active:scale-95`}
             title="Tua lùi 5s (←)"
           >
             <Rewind5sIcon className={compact ? "w-4.5 h-4.5" : "w-5 h-5 sm:w-5.5 sm:h-5.5"} />
           </button>
 
-          {/* Center Master Play Button (Matches VideoCinemaFrame Style in Monochrome Black & White) */}
+          {/* Center Master Play Button (Dashboard Royal Blue Flat Primary CTA) */}
           <button
             type="button"
             onClick={onTogglePlay}
             className={`${
               compact ? "w-10 h-10 sm:w-11 sm:h-11" : "w-11 h-11 sm:w-12 sm:h-12"
-            } rounded-full bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-950 flex items-center justify-center shadow-md shadow-slate-900/25 dark:shadow-white/10 active:scale-95 transition-all cursor-pointer shrink-0 select-none group`}
+            } rounded-full bg-[#0059bb] hover:bg-[#004696] text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2`}
             title={isPlaying ? "Tạm dừng phát câu (Space)" : "Phát âm thanh câu (Space)"}
           >
             {isPlaying ? (
@@ -446,7 +446,7 @@ function StudioWaveformCardComponent({
             onClick={handleForward}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-full flex items-center justify-center text-slate-700 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-all active:scale-90`}
+            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 cursor-pointer transition-colors active:scale-95`}
             title="Tua nhanh 5s (→)"
           >
             <Forward5sIcon className={compact ? "w-4.5 h-4.5" : "w-5 h-5 sm:w-5.5 sm:h-5.5"} />
@@ -459,44 +459,36 @@ function StudioWaveformCardComponent({
             onClick={onNext}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-full flex items-center justify-center text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-all active:scale-90`}
+            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
             title="Câu tiếp theo (Shift + Right)"
           >
             <SkipForward className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
           </button>
         </div>
 
-        {/* Speed Selector Pill Dock with Spring Sliding Indicator */}
-        <div className="flex justify-center">
-          <div className="inline-flex items-center justify-center p-0.5 rounded-full bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/60 gap-0.5 text-xs shadow-2xs relative">
+        {/* Speed Selector — Unboxed Dashboard Underline Filter Grammar */}
+        <div className="flex justify-center pt-0.5">
+          <div
+            role="group"
+            aria-label="Chọn tốc độ phát"
+            className="inline-flex items-center justify-center border-b border-slate-200/70 dark:border-slate-800 gap-3.5 sm:gap-5 text-xs"
+          >
             {[0.5, 0.75, 1.0, 1.25, 1.5].map((spd) => {
               const isActive = playbackSpeed === spd;
               return (
                 <button
                   key={spd}
                   type="button"
+                  aria-pressed={isActive}
                   onClick={() => onSpeedChange(spd)}
-                  className={`relative ${
-                    compact
-                      ? "px-2 py-0.2 text-[10px]"
-                      : "px-2.5 sm:px-3 py-0.5 text-[11px] sm:text-xs"
-                  } rounded-full font-extrabold font-mono transition-colors cursor-pointer select-none z-10 ${
+                  className={`${
+                    compact ? "pb-1 text-[11px]" : "pb-1.5 text-xs"
+                  } px-1 font-mono border-b-2 -mb-px transition-colors cursor-pointer select-none ${
                     isActive
-                      ? "text-white dark:text-slate-950"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                      ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
+                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
                   }`}
                 >
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeSpeedPillIndicator"
-                      transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 35,
-                      }}
-                      className="absolute inset-0 bg-slate-950 dark:bg-white rounded-full shadow-xs -z-10"
-                    />
-                  )}
                   <span>{spd === 1.0 ? "1x" : `${spd}x`}</span>
                 </button>
               );

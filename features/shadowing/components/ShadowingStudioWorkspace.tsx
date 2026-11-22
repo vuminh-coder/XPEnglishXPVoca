@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic,
@@ -318,6 +319,21 @@ function ShadowingStudioWorkspaceComponent({
         onBack={handleBackToListing}
         rightExtraActions={
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {isVideoLesson && currentLesson?.id && (
+              <Link
+                href={`/study/dictation/video/comprehension/${currentLesson.id}`}
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-700 dark:text-slate-200 hover:bg-purple-500/10 dark:hover:bg-purple-500/15 transition-colors active:scale-95 whitespace-nowrap"
+                title="Làm bài trắc nghiệm đọc hiểu AI • +40 XP"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                <span>
+                  Đọc hiểu{" "}
+                  <span className="bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent font-black">
+                    AI
+                  </span>
+                </span>
+              </Link>
+            )}
             {isVideoLesson && onMediaDisplayModeChange && (
               <MediaDisplayModeToggle
                 mode={mediaDisplayMode}
@@ -343,12 +359,12 @@ function ShadowingStudioWorkspaceComponent({
         totalSentencesCount={totalSentencesCount}
       />
 
-      {/* 3. 2-Column Responsive Workspace: Left Main Shadowing & Right Transcript Panel */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 py-2.5 lg:py-3 flex flex-col lg:flex-row items-stretch gap-4 lg:gap-5 min-h-0 overflow-hidden">
-        {/* CỘT TRÁI: SINGLE-SENTENCE FOCUS SHADOWING WORKSPACE (MATCHING DICTATION 100%) */}
+      {/* 3. 2-Column Editorial Studio Split matching /dashboard & Dictation */}
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 items-stretch min-h-0 overflow-hidden">
+        {/* CỘT TRÁI (8/12): SINGLE-SENTENCE FOCUS SHADOWING WORKSPACE */}
         <div
           ref={leftColRef}
-          className={`flex-1 min-w-0 p-0 space-y-2 overflow-y-auto overscroll-contain pb-28 lg:pb-1 hide-scrollbar ${
+          className={`lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto overscroll-contain pb-28 lg:pb-5 hide-scrollbar bg-[#fffefb] dark:bg-slate-950/75 ${
             mobileStudioTab === "practice" ? "block" : "hidden lg:block"
           }`}
         >
@@ -442,8 +458,8 @@ function ShadowingStudioWorkspaceComponent({
                     </div>
                   </div>
 
-                  {/* Words Container Card (Single-Row Horizontal Track) */}
-                  <div className="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+                  {/* Words Container Card */}
+                  <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70 overflow-hidden">
                     <div
                       ref={wordTrackContainerRef}
                       style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
@@ -501,18 +517,18 @@ function ShadowingStudioWorkspaceComponent({
                               whileHover={{ scale: 1.02 }}
                               whileTap={{ scale: 0.97 }}
                               onClick={() => handleWordClick(word)}
-                              className={`${tokenSizeClass} rounded-lg font-sans transition-all cursor-pointer select-none font-bold tracking-tight shrink-0 flex items-center justify-center ${
+                              className={`${tokenSizeClass} rounded-lg font-sans transition-colors cursor-pointer select-none font-bold tracking-tight shrink-0 flex items-center justify-center ${
                                 wordState === "perfect"
-                                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-2 border-emerald-500 shadow-xs ring-1 ring-emerald-500/20"
+                                  ? "bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500"
                                   : wordState === "good"
-                                  ? "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-2 border-amber-400 shadow-2xs ring-1 ring-amber-400/20"
+                                  ? "bg-amber-500/10 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-400"
                                   : wordState === "needs_work"
-                                  ? "bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-2 border-rose-400 shadow-2xs ring-1 ring-rose-400/20"
+                                  ? "bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-400"
                                   : wordState === "active"
-                                  ? "bg-blue-100/90 dark:bg-blue-950/80 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400 ring-4 ring-blue-500/25 dark:ring-sky-400/30 shadow-xs scale-105 animate-pulse"
+                                  ? "bg-[#0059bb]/10 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400 scale-105 animate-pulse"
                                   : wordState === "playback"
-                                  ? "bg-blue-100/90 dark:bg-blue-950/80 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400 ring-3 ring-blue-500/25 dark:ring-sky-400/30 shadow-xs scale-105"
-                                  : "bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-blue-400/80 dark:hover:border-sky-400/70 hover:text-[#0059bb] dark:hover:text-sky-300 hover:bg-blue-50/40 dark:hover:bg-slate-800 shadow-2xs"
+                                  ? "bg-[#0059bb]/10 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400 scale-105"
+                                  : "bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#0059bb] dark:hover:border-sky-400 hover:text-[#0059bb] dark:hover:text-sky-300"
                               }`}
                             >
                               {word}
@@ -531,19 +547,19 @@ function ShadowingStudioWorkspaceComponent({
                         <button
                           type="button"
                           onClick={startRecording}
-                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-all cursor-pointer shadow-2xs active:scale-98 min-h-[34px] sm:min-h-[36px] whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#0059bb] hover:bg-[#004696] transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
                         >
-                          <Mic className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                          <Mic className="w-3.5 h-3.5 shrink-0" />
                           <span>Thu âm & Chấm điểm</span>
-                          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md border border-slate-200 dark:border-slate-700">
+                          <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-blue-100/90">
                             Alt+S
-                          </kbd>
+                          </span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={stopRecording}
-                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-bold text-white bg-rose-600 hover:bg-rose-700 transition-all cursor-pointer shadow-md active:scale-98 min-h-[34px] sm:min-h-[36px] animate-pulse whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer active:scale-[0.98] animate-pulse whitespace-nowrap"
                         >
                           <Square className="w-3.5 h-3.5 fill-white text-white shrink-0" />
                           <span>Dừng thu ({recordingTime}s)</span>
@@ -554,13 +570,13 @@ function ShadowingStudioWorkspaceComponent({
                       <button
                         type="button"
                         onClick={handlePlaySampleAudio}
-                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-all cursor-pointer shadow-2xs active:scale-98 min-h-[34px] sm:min-h-[36px] whitespace-nowrap"
+                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         <span>Nghe câu mẫu</span>
-                        <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-md border border-slate-200 dark:border-slate-700">
+                        <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">
                           Space
-                        </kbd>
+                        </span>
                       </button>
 
                       {/* Nút Nghe Lại Giọng Bạn (khi đã thu âm) */}
@@ -574,7 +590,7 @@ function ShadowingStudioWorkspaceComponent({
                               setIsPlayingUserAudio(true);
                             }
                           }}
-                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/80 dark:border-emerald-800/60 transition-all cursor-pointer shadow-2xs active:scale-98 min-h-[34px] sm:min-h-[36px] whitespace-nowrap"
+                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/18 border border-emerald-500/25 transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap"
                         >
                           <Headphones className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <span>Nghe lại giọng bạn</span>
@@ -583,15 +599,15 @@ function ShadowingStudioWorkspaceComponent({
                     </div>
 
                     {/* Nhóm nút bên phải: Dịch / IPA & Làm lại câu */}
-                    <div className="flex items-center justify-end gap-1.5 w-full sm:w-auto">
+                    <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
                       {(currentSentence.translation || currentSentence.vietnamese || currentSentence.ipa) && (
                         <button
                           type="button"
                           onClick={() => setHideTranslation((prev) => !prev)}
-                          className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all cursor-pointer shadow-2xs min-h-[34px] sm:min-h-[36px] active:scale-95 whitespace-nowrap ${
+                          className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
                             !hideTranslation
-                              ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/80 dark:border-blue-800/60 font-bold"
-                              : "text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800"
+                              ? "bg-[#0059bb]/10 text-[#0059bb] dark:bg-sky-500/15 dark:text-sky-300 border border-[#0059bb]/25 dark:border-sky-400/30"
+                              : "text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800"
                           }`}
                         >
                           {!hideTranslation ? (
@@ -601,7 +617,7 @@ function ShadowingStudioWorkspaceComponent({
                             </>
                           ) : (
                             <>
-                              <Eye className="w-3.5 h-3.5 shrink-0" />
+                              <Eye className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
                               <span>Dịch / IPA</span>
                             </>
                           )}
@@ -612,49 +628,50 @@ function ShadowingStudioWorkspaceComponent({
                         type="button"
                         onClick={handleResetCurrentSentence}
                         title="Làm lại câu này"
-                        className="p-1.5 sm:p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 shadow-2xs transition-colors cursor-pointer min-h-[34px] sm:min-h-[36px] min-w-[34px] sm:min-w-[36px] flex items-center justify-center"
+                        aria-label="Làm lại câu này"
+                        className="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer flex items-center justify-center active:scale-95"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  {/* 3.5 DUAL-TAB ACCORDION HELPER CARD (BẢN DỊCH & PHIÊN ÂM IPA - 100% PARITY VỚI DICTATION) */}
+                  {/* 3.5 DUAL-TAB UNBOXED HELPER ACCORDION */}
                   <AnimatePresence>
                     {!hideTranslation && (currentSentence.translation || currentSentence.vietnamese || currentSentence.ipa) && (
                       <motion.div
                         initial={{ opacity: 0, height: 0, y: -4 }}
                         animate={{ opacity: 1, height: "auto", y: 0 }}
                         exit={{ opacity: 0, height: 0, y: -4 }}
-                        className="p-2 sm:p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-blue-100/90 dark:border-slate-800 shadow-2xs space-y-1.5 overflow-hidden"
+                        className="pt-2.5 mt-1 border-t border-slate-200/75 dark:border-slate-800/80 space-y-2.5 overflow-hidden"
                       >
-                        {/* TAB CHUYỂN BÊN DỊCH VÀ BÊN IPA (KHI CÓ CẢ 2) */}
+                        {/* TAB CHUYỂN BÊN DỊCH VÀ BÊN IPA — Dashboard Underline Style */}
                         {(currentSentence.translation || currentSentence.vietnamese) && currentSentence.ipa && (
-                          <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800/80">
-                            <div className="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs">
+                          <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 dark:border-slate-800">
+                            <div className="flex items-center gap-4">
                               <button
                                 type="button"
                                 onClick={() => handleSelectHelperTab("translation")}
-                                className={`px-2.5 py-1 rounded-md text-xs sm:text-[12.5px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                                className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                                   activeHelperTab === "translation"
-                                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs font-extrabold"
-                                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                    ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
+                                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
                                 }`}
                               >
-                                <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                                <Languages className="w-3.5 h-3.5 shrink-0" />
                                 <span>Bản dịch</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => handleSelectHelperTab("ipa")}
-                                className={`px-2.5 py-1 rounded-md text-xs sm:text-[12.5px] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                                className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                                   activeHelperTab === "ipa"
-                                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs font-extrabold"
-                                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                                    ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
+                                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
                                 }`}
                               >
-                                <Speech className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                                <Speech className="w-3.5 h-3.5 shrink-0" />
                                 <span>Phiên âm IPA</span>
                               </button>
                             </div>
@@ -669,15 +686,15 @@ function ShadowingStudioWorkspaceComponent({
                                     : (currentSentence.translation || currentSentence.vietnamese || "").replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim();
                                 handleCopyHelperText(textToCopy);
                               }}
-                              className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-md transition-colors text-xs flex items-center gap-1 cursor-pointer"
+                              className="pb-2 text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors text-xs flex items-center gap-1 cursor-pointer"
                               title="Sao chép nội dung"
                             >
                               {copiedHelperText ? (
-                                <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold flex items-center gap-1">
+                                <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1">
                                   <Check className="w-3 h-3 stroke-[2.5]" /> Đã chép
                                 </span>
                               ) : (
-                                <span className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 text-[11px] font-medium flex items-center gap-1">
+                                <span className="text-[11px] font-semibold flex items-center gap-1">
                                   <Copy className="w-3 h-3" /> Sao chép
                                 </span>
                               )}
@@ -687,7 +704,7 @@ function ShadowingStudioWorkspaceComponent({
 
                         {/* Tab 1: Bản dịch tiếng Việt */}
                         {((activeHelperTab === "translation" && (currentSentence.translation || currentSentence.vietnamese)) || (!currentSentence.ipa && (currentSentence.translation || currentSentence.vietnamese))) && (
-                          <div className="pl-3 pr-2.5 py-1.5 border-l-[3px] border-[#0059bb]/70 dark:border-sky-400/70 bg-blue-50/40 dark:bg-blue-950/20 rounded-r-xl text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 font-medium leading-snug my-0.5 break-words">
+                          <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-[#0059bb]/70 dark:border-sky-400/70 bg-[#0059bb]/5 dark:bg-sky-500/10 rounded-r-xl text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 font-medium leading-relaxed break-words">
                             {(currentSentence.translation || currentSentence.vietnamese || "").replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim()}
                           </div>
                         )}
@@ -710,7 +727,7 @@ function ShadowingStudioWorkspaceComponent({
 
                   {/* AI Analysis Loading Status */}
                   {isAnalyzing && (
-                    <div className="py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center gap-2.5">
+                    <div className="py-2.5 px-3.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center gap-2.5">
                       <div className="w-3.5 h-3.5 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
                       <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                         AI đang phân tích và chấm điểm giọng nói...
@@ -718,22 +735,22 @@ function ShadowingStudioWorkspaceComponent({
                     </div>
                   )}
 
-                  {/* Celebratory Completion & Evaluation Result Banner (Matching Dictation Style) */}
+                  {/* Celebratory Completion & Evaluation Result Banner */}
                   <AnimatePresence>
                     {sentenceScores?.[currentSentenceIndex] !== undefined && !isRecording && !isAnalyzing && (
                       <motion.div
                         initial={{ opacity: 0, scale: 0.98, y: 3 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.98 }}
-                        className={`p-4 rounded-xl border flex items-center justify-between gap-3 shadow-xs ${
+                        className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 ${
                           sentenceScores[currentSentenceIndex] >= 80
-                            ? "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-500/40 text-emerald-900 dark:text-emerald-200"
-                            : "bg-rose-50 dark:bg-rose-950/30 border-rose-500/40 text-rose-900 dark:text-rose-200"
+                            ? "bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/25 text-emerald-900 dark:text-emerald-200"
+                            : "bg-rose-500/10 dark:bg-rose-500/15 border-rose-500/25 text-rose-900 dark:text-rose-200"
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                               sentenceScores[currentSentenceIndex] >= 80
                                 ? "bg-emerald-600 text-white"
                                 : "bg-rose-600 text-white"
@@ -753,8 +770,8 @@ function ShadowingStudioWorkspaceComponent({
                                   : `Chưa đạt (${sentenceScores[currentSentenceIndex]} điểm)`}
                               </p>
                               {sentenceScores[currentSentenceIndex] >= 80 && (
-                                <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-bold text-[11px] border border-amber-300/80 dark:border-amber-700/60 font-sans shadow-2xs">
-                                  +15 XP
+                                <span className="text-amber-600 dark:text-amber-400 font-mono font-bold text-xs">
+                                  · +15 XP
                                 </span>
                               )}
                             </div>
@@ -772,7 +789,7 @@ function ShadowingStudioWorkspaceComponent({
                             <button
                               type="button"
                               onClick={startRecording}
-                              className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                              className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors active:scale-95 cursor-pointer"
                             >
                               Thử lại
                             </button>
@@ -800,9 +817,9 @@ function ShadowingStudioWorkspaceComponent({
           )}
         </div>
 
-        {/* CỘT PHẢI: INTERACTIVE TRANSCRIPT SIDEBAR */}
+        {/* CỘT PHẢI (4/12): HAIRLINE-DIVIDED TRANSCRIPT & PROGRESS COLUMN */}
         <div
-          className={`w-full lg:w-[370px] xl:w-[390px] shrink-0 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs flex flex-col min-h-0 overflow-hidden mb-24 lg:mb-0 ${
+          className={`lg:col-span-4 shrink-0 lg:border-l border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f7f9fd]/70 to-[#f1f5fb]/85 dark:from-slate-900/75 dark:via-slate-900/55 dark:to-slate-950/80 flex flex-col min-h-0 overflow-hidden mb-24 lg:mb-0 ${
             mobileStudioTab === "transcript" ? "flex flex-1" : "hidden lg:flex"
           }`}
         >

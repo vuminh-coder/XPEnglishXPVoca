@@ -1,7 +1,12 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { getLocalDateString, getWeekDateRange, calculateStreakFromActiveDates } from "@/shared/utils/dateUtils";
+import {
+  getLocalDateString,
+  getAppStartOfToday,
+  getWeekDateRange,
+  calculateStreakFromActiveDates,
+} from "@/shared/utils/dateUtils";
 import { NextResponse } from "next/server";
 
 interface ChallengeDef {
@@ -114,6 +119,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         success: true,
         data: {
+          todayStr,
           checkin: {
             isCheckedInToday: false,
             activeDaysInWeek: [],
@@ -146,13 +152,12 @@ export async function GET(request: Request) {
 
     const fetchOverviewData = async () => {
       return await safeDbExecute(async () => {
-        const startOfWeekDate = new Date(`${startOfWeekStr}T00:00:00.000Z`);
-        const endOfWeekDate = new Date(`${endOfWeekStr}T23:59:59.999Z`);
-        const startOfToday = new Date();
-        startOfToday.setHours(0, 0, 0, 0);
+        const startOfWeekDate = new Date(`${startOfWeekStr}T00:00:00.000+07:00`);
+        const endOfWeekDate = new Date(`${endOfWeekStr}T23:59:59.999+07:00`);
+        const startOfToday = getAppStartOfToday(today);
 
-        const startRollingDate = new Date(`${rollingDates[0]}T00:00:00.000Z`);
-        const endRollingDate = new Date(`${rollingDates[rollingDates.length - 1]}T23:59:59.999Z`);
+        const startRollingDate = new Date(`${rollingDates[0]}T00:00:00.000+07:00`);
+        const endRollingDate = new Date(`${rollingDates[rollingDates.length - 1]}T23:59:59.999+07:00`);
 
         const minListeningDate = startOfWeekDate < startRollingDate ? startOfWeekDate : startRollingDate;
         const maxListeningDate = endOfWeekDate > endRollingDate ? endOfWeekDate : endRollingDate;
@@ -190,10 +195,10 @@ export async function GET(request: Request) {
               where: { lastPracticedAt: { gte: minListeningDate, lte: maxListeningDate } },
               select: { lastPracticedAt: true, timeSpent: true },
             },
-            // 4. UserVocabulary this week
+            // 4. UserVocabulary this week (select proficiency so today's review progress resets at midnight)
             vocabularies: {
               where: { lastPracticed: { gte: startOfWeekDate, lte: endOfWeekDate } },
-              select: { lastPracticed: true },
+              select: { lastPracticed: true, proficiency: true },
             },
             // 5. StudyPlan with selective, bounded dailyTasks (Leverages @@index([planId, date]))
             studyPlan: {
@@ -246,6 +251,9 @@ export async function GET(request: Request) {
 
       const wordsTodayCount = vocabThisWeek.filter(
         (v) => v.lastPracticed && v.lastPracticed >= startOfToday
+      ).length;
+      const wordsReviewedTodayCount = vocabThisWeek.filter(
+        (v) => v.lastPracticed && v.lastPracticed >= startOfToday && (v.proficiency ?? 0) > 0
       ).length;
 
       // --- 1. Compute Checkin Data ---
@@ -314,7 +322,7 @@ export async function GET(request: Request) {
             actualProgress = wordsTodayCount;
             break;
           case "review_cards":
-            actualProgress = Math.max(wordsTodayCount, Math.min(def.target, wordsLearnedCount));
+            actualProgress = Math.max(wordsTodayCount, Math.min(def.target, wordsReviewedTodayCount));
             break;
           case "win_pvp":
             actualProgress = pvpWinsTodayCount;
@@ -381,6 +389,7 @@ export async function GET(request: Request) {
         };
 
         return {
+          todayStr,
           checkin,
           challenges,
           studyPlan: { todayTask },

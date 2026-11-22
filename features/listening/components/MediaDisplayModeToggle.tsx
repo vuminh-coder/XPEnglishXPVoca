@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import { Headphones, Video } from "lucide-react";
 
 export type MediaDisplayMode = "audio" | "video";
@@ -23,54 +22,42 @@ export const MediaDisplayModeToggle: React.FC<MediaDisplayModeToggleProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs relative select-none ${className} ${
+      className={`inline-flex items-center gap-3.5 border-l border-slate-200/80 dark:border-slate-800 pl-3 self-stretch select-none ${className} ${
         disabled ? "opacity-50 pointer-events-none" : ""
       }`}
       role="group"
       aria-label="Chuyển chế độ hiển thị Audio hoặc Video"
     >
-      {/* Audio Mode Pill */}
+      {/* Audio Underline Tab */}
       <button
         type="button"
+        aria-pressed={isAudio}
         onClick={() => onModeChange("audio")}
-        className={`relative flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer z-10 ${
+        className={`h-full py-2 inline-flex items-center gap-1.5 text-xs border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
           isAudio
-            ? "text-[#0059bb] dark:text-sky-300"
-            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
+            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
         }`}
         title="Chế độ Audio: Tập trung 100% thính giác vào thanh sóng âm"
       >
-        {isAudio && (
-          <motion.div
-            layoutId="mediaModeToggleIndicator"
-            className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-2xs"
-            transition={{ type: "spring", stiffness: 450, damping: 32 }}
-          />
-        )}
-        <Headphones className="w-3.5 h-3.5 relative z-10" />
-        <span className="hidden sm:inline relative z-10">Audio</span>
+        <Headphones className="w-3.5 h-3.5 shrink-0" />
+        <span className="hidden sm:inline">Audio</span>
       </button>
 
-      {/* Video Mode Pill */}
+      {/* Video Underline Tab */}
       <button
         type="button"
+        aria-pressed={!isAudio}
         onClick={() => onModeChange("video")}
-        className={`relative flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer z-10 ${
+        className={`h-full py-2 inline-flex items-center gap-1.5 text-xs border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
           !isAudio
-            ? "text-[#0059bb] dark:text-sky-300"
-            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
+            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
         }`}
         title="Chế độ Video: Xem video YouTube kèm theo"
       >
-        {!isAudio && (
-          <motion.div
-            layoutId="mediaModeToggleIndicator"
-            className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-2xs"
-            transition={{ type: "spring", stiffness: 450, damping: 32 }}
-          />
-        )}
-        <Video className="w-3.5 h-3.5 relative z-10" />
-        <span className="hidden sm:inline relative z-10">Video</span>
+        <Video className="w-3.5 h-3.5 shrink-0" />
+        <span className="hidden sm:inline">Video</span>
       </button>
     </div>
   );

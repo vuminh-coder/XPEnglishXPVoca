@@ -236,7 +236,7 @@ export function YouTubeImportDeck({
           <button
             type="button"
             onClick={() => setIsMobileExpanded(true)}
-            className="w-full py-2.5 px-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-[#0059bb]/50 transition-all cursor-pointer"
+            className="w-full py-2.5 px-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300 hover:border-[#0059bb]/50 transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2 text-[#0059bb] dark:text-sky-400">
               <LinkIcon className="w-3.5 h-3.5" />
@@ -253,296 +253,272 @@ export function YouTubeImportDeck({
       <div
         className={`${
           hasActiveVideo && !isMobileExpanded ? "hidden md:block " : ""
-        }p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md shadow-slate-200/50 dark:shadow-black/40 space-y-2.5`}
+        }pb-3.5 border-b border-slate-200/80 dark:border-slate-800/80 space-y-2.5`}
       >
-      <form onSubmit={onImport} className="space-y-2.5">
-        {/* External Label (UI/UX Rule 6) */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="youtube-url-input"
-              className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 font-display"
-            >
+        <form onSubmit={onImport} className="space-y-2">
+          <div className="flex items-center justify-between gap-2 md:hidden">
+            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 font-display">
               <LinkIcon className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-              <span>Đường dẫn video YouTube cần học:</span>
-            </label>
+              <span>Nhập video YouTube mới</span>
+            </span>
             {hasActiveVideo && (
               <button
                 type="button"
                 onClick={() => setIsMobileExpanded(false)}
-                className="md:hidden text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 font-semibold py-0.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 font-semibold py-0.5 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 Thu gọn
               </button>
             )}
           </div>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <input
-                id="youtube-url-input"
-                type="url"
-                value={youtubeInput}
-                onChange={(e) => {
-                  setYoutubeInput(e.target.value);
-                  setImportError(null);
-                }}
-                placeholder="Dán link YouTube (VD: https://www.youtube.com/watch?v=gN78u1P3j9Y)..."
-                className="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-semibold focus:border-[#0059bb] focus:ring-1 focus:ring-[#0059bb] focus:outline-hidden transition-all pr-8"
-              />
-              {youtubeInput && (
-                <button
-                  type="button"
-                  onClick={() => setYoutubeInput("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
 
-            <button
-              type="submit"
-              disabled={isImporting || !youtubeInput.trim()}
-              className={`py-2 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer font-sans shrink-0 active:scale-95 border ${
-                youtubeInput.trim()
-                  ? "bg-[#0059bb] hover:bg-[#004899] text-white border-transparent shadow-md shadow-[#0059bb]/20"
-                  : "bg-blue-50/90 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border-blue-200/80 dark:border-blue-800/70 disabled:opacity-75 disabled:cursor-not-allowed"
-              }`}
-            >
-              {isImporting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Đang tải phụ đề...</span>
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4 stroke-[2.5]" />
-                  <span>Nhập Video YouTube</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Category & Level Selectors - Balanced 2-Column Dock (UI/UX Rule 14, Rule 6 & Rule 2) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-          {/* Cụm 1: Chủ đề - Ô input gợi ý thông minh (Smart Suggestion Combobox - UI/UX Rule 2) */}
-          <div ref={categoryComboboxRef} className="flex items-center gap-2 relative">
-            <label
-              htmlFor="import-category-input"
-              className="text-xs font-bold text-slate-600 dark:text-slate-400 shrink-0 font-display cursor-pointer"
-              onClick={handleOpenCombobox}
-            >
-              Chủ đề:
-            </label>
-            <div className="relative w-full sm:w-64">
-              <div
-                className={`flex items-center gap-2 py-1 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border transition-all cursor-pointer ${
-                  isCategoryOpen
-                    ? "border-[#0059bb] ring-2 ring-[#0059bb]/20 bg-white dark:bg-slate-900 shadow-xs"
-                    : "border-slate-200 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-700/70 shadow-2xs"
-                }`}
-                onClick={() => {
-                  if (!isCategoryOpen) {
-                    handleOpenCombobox();
-                  }
-                }}
-              >
-                {/* Active Category Icon */}
-                <div
-                  className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${selectedOption.bgLight} ${selectedOption.color}`}
-                >
-                  <selectedOption.icon className="w-3.5 h-3.5" />
-                </div>
-
-                {/* Input with live search or selected title */}
+          {/* Unboxed Single-Row Inline Bar on Desktop */}
+          <div className="flex flex-col xl:flex-row xl:items-center gap-2">
+            {/* URL Input + Submit */}
+            <div className="flex flex-col sm:flex-row gap-2 flex-1 min-w-0">
+              <label htmlFor="youtube-url-input" className="sr-only">
+                Đường dẫn video YouTube cần học
+              </label>
+              <div className="relative flex-1 min-w-0">
+                <LinkIcon className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  ref={categoryInputRef}
-                  id="import-category-input"
-                  type="text"
-                  value={isSearching ? categorySearch : selectedOption.labelVn}
+                  id="youtube-url-input"
+                  type="url"
+                  value={youtubeInput}
                   onChange={(e) => {
-                    setIsSearching(true);
-                    setCategorySearch(e.target.value);
-                    if (!isCategoryOpen) setIsCategoryOpen(true);
-                    setHighlightedCategoryIdx(0);
+                    setYoutubeInput(e.target.value);
+                    setImportError(null);
                   }}
-                  onFocus={handleOpenCombobox}
-                  onKeyDown={handleCategoryKeyDown}
-                  placeholder="Tìm hoặc chọn chủ đề..."
-                  className="w-full bg-transparent text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-text placeholder:text-slate-400 placeholder:font-normal"
+                  placeholder="Dán link YouTube để tạo bài học phụ đề song ngữ (VD: youtube.com/watch?v=...)"
+                  className="w-full h-9 pl-9 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:border-[#0059bb] focus:ring-1 focus:ring-[#0059bb] focus:outline-hidden transition-colors placeholder:text-slate-400"
                 />
-
-                {/* Clear or Toggle Chevron */}
-                {isSearching && categorySearch ? (
+                {youtubeInput && (
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setCategorySearch("");
-                      setIsSearching(false);
-                      categoryInputRef.current?.focus();
-                    }}
-                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded cursor-pointer shrink-0"
-                    title="Xóa tìm kiếm"
+                    onClick={() => setYoutubeInput("")}
+                    aria-label="Xóa đường dẫn"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
                   >
-                    <X className="w-3 h-3" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (isCategoryOpen) {
-                        handleCloseCombobox();
-                      } else {
-                        handleOpenCombobox();
-                      }
-                    }}
-                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded cursor-pointer shrink-0"
-                  >
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                        isCategoryOpen ? "rotate-180 text-[#0059bb]" : ""
-                      }`}
-                    />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
+            </div>
 
-              {/* INVISIBLE FIXED BACKDROP TO PREVENT ACCIDENTAL VIDEO CLICKS */}
-              {isCategoryOpen && (
-                <div
-                  className="fixed inset-0 z-30"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCloseCombobox();
-                  }}
-                />
-              )}
+            {/* Category Combobox + Difficulty Segmented Control + Import Button */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between xl:justify-end gap-2 shrink-0">
+              {/* Smart Category Combobox (UI/UX Rule 2) */}
+              <div ref={categoryComboboxRef} className="flex items-center gap-1.5 relative">
+                <label
+                  htmlFor="import-category-input"
+                  className="text-xs font-semibold text-slate-500 dark:text-slate-400 shrink-0 cursor-pointer"
+                  onClick={handleOpenCombobox}
+                >
+                  Chủ đề:
+                </label>
+                <div className="relative w-40 sm:w-44">
+                  <div
+                    className={`h-9 flex items-center gap-1.5 px-2.5 rounded-xl bg-white dark:bg-slate-900 border transition-colors cursor-pointer ${
+                      isCategoryOpen
+                        ? "border-[#0059bb] ring-1 ring-[#0059bb]/30"
+                        : "border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                    }`}
+                    onClick={() => {
+                      if (!isCategoryOpen) {
+                        handleOpenCombobox();
+                      }
+                    }}
+                  >
+                    <selectedOption.icon className={`w-3.5 h-3.5 shrink-0 ${selectedOption.color}`} />
 
-              {/* FLOATING SMART SUGGESTION DROPDOWN */}
-              {isCategoryOpen && (
-                <div className="absolute left-0 top-full mt-1.5 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/90 rounded-xl shadow-2xl shadow-slate-900/15 dark:shadow-black/70 p-1.5 z-40 max-h-[360px] overflow-y-auto space-y-0.5 animate-in fade-in-0 zoom-in-95 duration-150">
-                  <div className="px-2 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 mb-1">
-                    <span>Gợi ý chủ đề</span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
-                      {filteredCategories.length} mục
-                    </span>
+                    <input
+                      ref={categoryInputRef}
+                      id="import-category-input"
+                      type="text"
+                      value={isSearching ? categorySearch : selectedOption.labelVn}
+                      onChange={(e) => {
+                        setIsSearching(true);
+                        setCategorySearch(e.target.value);
+                        if (!isCategoryOpen) setIsCategoryOpen(true);
+                        setHighlightedCategoryIdx(0);
+                      }}
+                      onFocus={handleOpenCombobox}
+                      onKeyDown={handleCategoryKeyDown}
+                      placeholder="Chọn chủ đề..."
+                      className="w-full bg-transparent text-xs font-semibold text-slate-800 dark:text-slate-200 focus:outline-hidden cursor-text placeholder:text-slate-400 placeholder:font-normal min-w-0"
+                    />
+
+                    {isSearching && categorySearch ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCategorySearch("");
+                          setIsSearching(false);
+                          categoryInputRef.current?.focus();
+                        }}
+                        className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded cursor-pointer shrink-0"
+                        title="Xóa tìm kiếm"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (isCategoryOpen) {
+                            handleCloseCombobox();
+                          } else {
+                            handleOpenCombobox();
+                          }
+                        }}
+                        aria-label="Mở danh sách chủ đề"
+                        className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded cursor-pointer shrink-0"
+                      >
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            isCategoryOpen ? "rotate-180 text-[#0059bb]" : ""
+                          }`}
+                        />
+                      </button>
+                    )}
                   </div>
 
-                  {filteredCategories.length > 0 ? (
-                    filteredCategories.map((opt, idx) => {
-                      const isSelected = opt.value === importCategory;
-                      const isHighlighted = idx === highlightedCategoryIdx;
-                      const IconComp = opt.icon;
+                  {isCategoryOpen && (
+                    <div
+                      className="fixed inset-0 z-30"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleCloseCombobox();
+                      }}
+                    />
+                  )}
 
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onMouseEnter={() => setHighlightedCategoryIdx(idx)}
-                          onClick={() => handleSelectCategory(opt.value)}
-                          className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
-                            isHighlighted
-                              ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"
-                              : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60"
-                          } ${isSelected ? "font-bold text-[#0059bb] dark:text-sky-400 bg-blue-50/50 dark:bg-blue-950/30" : ""}`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div
-                              className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${opt.bgLight} ${opt.color}`}
+                  {isCategoryOpen && (
+                    <div className="absolute left-0 top-full mt-1.5 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/90 rounded-xl shadow-lg p-1.5 z-40 max-h-[340px] overflow-y-auto space-y-0.5">
+                      <div className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between border-b border-slate-100 dark:border-slate-800 mb-1">
+                        <span>Gợi ý chủ đề</span>
+                        <span className="font-mono">{filteredCategories.length}</span>
+                      </div>
+
+                      {filteredCategories.length > 0 ? (
+                        filteredCategories.map((opt, idx) => {
+                          const isSelected = opt.value === importCategory;
+                          const isHighlighted = idx === highlightedCategoryIdx;
+                          const IconComp = opt.icon;
+
+                          return (
+                            <button
+                              key={opt.value}
+                              type="button"
+                              onMouseEnter={() => setHighlightedCategoryIdx(idx)}
+                              onClick={() => handleSelectCategory(opt.value)}
+                              className={`w-full text-left px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 text-xs transition-colors cursor-pointer ${
+                                isHighlighted
+                                  ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white"
+                                  : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60"
+                              } ${isSelected ? "font-bold text-[#0059bb] dark:text-sky-400 bg-blue-50/50 dark:bg-blue-950/30" : ""}`}
                             >
-                              <IconComp className="w-3.5 h-3.5" />
-                            </div>
-                            <span className="truncate font-bold leading-tight">
-                              {opt.labelVn}
-                            </span>
-                          </div>
+                              <div className="flex items-center gap-2 min-w-0">
+                                <IconComp className={`w-3.5 h-3.5 shrink-0 ${opt.color}`} />
+                                <span className="truncate font-semibold">{opt.labelVn}</span>
+                              </div>
 
-                          {isSelected && (
-                            <Check className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0 stroke-[2.5]" />
-                          )}
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <div className="py-4 text-center text-xs text-slate-400">
-                      Không tìm thấy chủ đề phù hợp
+                              {isSelected && (
+                                <Check className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0 stroke-[2.5]" />
+                              )}
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <div className="py-4 text-center text-xs text-slate-400">
+                          Không tìm thấy chủ đề phù hợp
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-              )}
+              </div>
+
+              {/* Difficulty Segmented Control (Rule 14) */}
+              <div className="h-9 p-0.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 inline-flex items-center gap-0.5">
+                {[
+                  { id: "Easy" as const, label: "Dễ", color: "text-emerald-700 dark:text-emerald-400" },
+                  { id: "Medium" as const, label: "TB", fullLabel: "Trung bình", color: "text-[#0059bb] dark:text-sky-400" },
+                  { id: "Hard" as const, label: "Khó", color: "text-amber-700 dark:text-amber-400" },
+                ].map((lvl) => (
+                  <button
+                    key={lvl.id}
+                    type="button"
+                    title={lvl.fullLabel || lvl.label}
+                    onClick={() => setImportLevel(lvl.id)}
+                    className={`h-full px-2.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      importLevel === lvl.id
+                        ? `bg-white dark:bg-slate-800 ${lvl.color}`
+                        : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                    }`}
+                  >
+                    {lvl.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isImporting || !youtubeInput.trim()}
+                className={`h-9 px-3.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer font-sans shrink-0 active:scale-[0.98] border ${
+                  youtubeInput.trim()
+                    ? "bg-[#0059bb] hover:bg-[#004696] text-white border-transparent"
+                    : "bg-blue-50/80 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-400 border-blue-200/70 dark:border-blue-800/60 disabled:opacity-75 disabled:cursor-not-allowed"
+                }`}
+              >
+                {isImporting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Đang tải...</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>Nhập Video</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
+        </form>
 
-          {/* Cụm 2: Độ khó (Segmented Control 3 nút bấm trực diện chuẩn Rule 14) */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-400 shrink-0 font-display">
-              Độ khó:
-            </span>
-            <div className="p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 inline-flex items-center gap-0.5">
-              {[
-                { id: "Easy" as const, label: "Dễ", color: "text-emerald-700 dark:text-emerald-400" },
-                { id: "Medium" as const, label: "Trung bình", color: "text-sky-700 dark:text-sky-400" },
-                { id: "Hard" as const, label: "Khó", color: "text-amber-700 dark:text-amber-400" },
-              ].map((lvl) => (
-                <button
-                  key={lvl.id}
-                  type="button"
-                  onClick={() => setImportLevel(lvl.id)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    importLevel === lvl.id
-                      ? `bg-white dark:bg-slate-900 shadow-2xs ${lvl.color}`
-                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  {lvl.label}
-                </button>
-              ))}
+        {/* Skeleton Loading Preview during YouTube caption extraction (Rule 1) */}
+        {isImporting && (
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-blue-200/80 dark:border-blue-900/50 space-y-2.5 animate-pulse">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 flex items-center gap-1.5">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Đang kết nối YouTube Server & Trích xuất phụ đề song ngữ chuẩn mili-giây...
+              </span>
+              <span className="text-xs font-mono text-slate-400">Vui lòng chờ giây lát</span>
             </div>
           </div>
-        </div>
-      </form>
+        )}
 
-      {/* Skeleton Loading Card Preview (UI/UX Rule 1) */}
-      {isImporting && (
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-blue-200 dark:border-blue-900/50 space-y-3 animate-pulse">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 flex items-center gap-1.5">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Đang kết nối YouTube Server & Trích xuất phụ đề song ngữ chuẩn mili-giây...
-            </span>
-            <span className="text-xs font-mono text-slate-400">Vui lòng chờ giây lát</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div className="h-16 bg-slate-200 dark:bg-slate-800 rounded-lg sm:col-span-1" />
-            <div className="space-y-2 sm:col-span-3">
-              <div className="h-4 bg-slate-200 dark:bg-slate-800 rounded w-3/4" />
-              <div className="h-3 bg-slate-100 dark:bg-slate-800/60 rounded w-1/2" />
-              <div className="h-2 bg-slate-100 dark:bg-slate-800/60 rounded w-1/4" />
+        {importError && (
+          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-start gap-1.5">
+              <HelpCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+              <span>{importError}</span>
             </div>
+            {onRescueShellImport && (
+              <button
+                type="button"
+                onClick={onRescueShellImport}
+                className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-slate-800 dark:text-slate-100 hover:border-[#0059bb] text-xs font-bold shrink-0 cursor-pointer transition-colors"
+              >
+                Vẫn thêm video để tự nạp .SRT →
+              </button>
+            )}
           </div>
-        </div>
-      )}
-
-      {importError && (
-        <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-medium flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-start gap-1.5">
-            <HelpCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
-            <span>{importError}</span>
-          </div>
-          {onRescueShellImport && (
-            <button
-              type="button"
-              onClick={onRescueShellImport}
-              className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-slate-800 dark:text-slate-100 hover:border-[#0059bb] text-xs font-bold shrink-0 cursor-pointer transition-colors"
-            >
-              Vẫn thêm video để tự nạp .SRT →
-            </button>
-          )}
-        </div>
-      )}
+        )}
       </div>
     </div>
   );

@@ -137,11 +137,8 @@ export function PracticeCompanionSpeech({
         </div>
       </div>
 
-      {/* 2. Speech Bubble (Clean Duolingo layout & tight padding) */}
-      <div className="relative flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xs">
-        {/* Triangular tail pointing left to avatar */}
-        <div className="absolute -left-[9px] top-1/2 -translate-y-1/2 w-4 h-4 rotate-45 bg-white dark:bg-slate-900 border-l-2 border-b-2 border-slate-200 dark:border-slate-700" />
-
+      {/* 2. Unboxed Prompt & Audio Strip (Clean flat typography directly on Warm Paper canvas) */}
+      <div className="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-3.5 px-0.5 py-1">
         {/* Direct Audio Controls: Hidden in flashcard and in writing before answer to prevent spoilers */}
         {showAudioControls && (
           <>
@@ -151,23 +148,23 @@ export function PracticeCompanionSpeech({
                 onClick={() => speak(0.9)}
                 title={`Nghe giọng ${activeCharacter.name} - Tốc độ chuẩn (Phím A)`}
                 aria-label="Nghe phát âm chuẩn"
-                className="p-1 text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 transition-all hover:scale-110 active:scale-90 cursor-pointer focus:outline-none"
+                className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
               >
-                <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" aria-hidden="true" />
+                <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => speak(0.65)}
                 title="Nghe phát âm chậm rãi (Phím S)"
                 aria-label="Nghe phát âm chậm rãi"
-                className="p-1 text-sky-500 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300 transition-all hover:scale-110 active:scale-90 cursor-pointer focus:outline-none"
+                className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
               >
-                <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/20 stroke-[2.2]" aria-hidden="true" />
+                <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Vertical divider */}
-            <div className="h-6 sm:h-7 w-[1.5px] bg-slate-200 dark:bg-slate-700 shrink-0" />
+            {/* Subtle vertical divider */}
+            <div className="h-7 sm:h-8 w-px bg-slate-200/80 dark:bg-slate-800 shrink-0" />
           </>
         )}
 
@@ -175,27 +172,31 @@ export function PracticeCompanionSpeech({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <p
-              className={`font-semibold text-slate-700 dark:text-slate-200 leading-snug ${
-                speechData.targetWord
+              className={`font-semibold leading-snug ${
+                isAnswered
+                  ? isCorrect
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-rose-700 dark:text-rose-400"
+                  : speechData.targetWord
                   ? "text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate"
-                  : "text-sm sm:text-base md:text-lg"
+                  : "text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-200"
               }`}
             >
               {speechData.prompt}
             </p>
             {speechData.posBadge && (
-              <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-300 text-[11px] font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-blue-50/80 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-300 text-[11px] font-bold shrink-0">
                 {speechData.posBadge}
               </span>
             )}
           </div>
           {speechData.targetWord && (
             <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap pt-0.5">
-              <span className="text-2xl sm:text-3xl lg:text-[32px] font-black font-display text-slate-900 dark:text-white tracking-tight leading-none">
+              <span className="text-2xl sm:text-3xl lg:text-[34px] font-black font-display text-slate-900 dark:text-white tracking-tight leading-none">
                 {speechData.targetWord}
               </span>
               {speechData.ipa && (
-                <span className="text-base sm:text-lg lg:text-xl font-sans font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                <span className="text-base sm:text-lg lg:text-xl font-sans font-semibold tracking-wide text-slate-500 dark:text-slate-400">
                   {speechData.ipa}
                 </span>
               )}

@@ -29,30 +29,31 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
   }) {
     return (
       <div
-        className={`flex items-center justify-between px-1 text-xs font-medium text-slate-600 dark:text-slate-400 flex-wrap gap-2 select-none ${className}`}
+        className={`flex items-center justify-between gap-2 flex-wrap text-xs font-medium text-slate-500 dark:text-slate-400 select-none ${className}`}
       >
-        {/* Left: Sentence Counter & Word Count & Score */}
+        {/* Left: Unboxed Sentence Counter, Word Count & Accuracy Score (Dashboard Spec Strip Style) */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono font-bold border border-slate-200/90 dark:border-slate-700/80 shadow-2xs">
+          <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 tabular-nums">
             Câu {currentSentenceIndex + 1}/{totalSentencesCount}
           </span>
-          <span className="text-slate-500 dark:text-slate-400 font-medium font-sans">
+          <span className="text-slate-300 dark:text-slate-700">·</span>
+          <span className="text-slate-600 dark:text-slate-300 font-semibold font-sans tabular-nums">
             {wordCount} từ vựng
           </span>
 
           {scoreText && (
             <>
-              <span className="text-slate-300 dark:text-slate-700">•</span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
               {scoreText.startsWith("Đã đạt") ? (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-bold font-sans bg-emerald-600 text-white shadow-xs">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold font-sans bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                   <span>{scoreText}</span>
                 </span>
               ) : scoreText.startsWith("Chưa đạt") ? (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-bold font-sans bg-rose-600 text-white shadow-xs">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold font-sans bg-rose-500/12 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25">
                   <span>{scoreText}</span>
                 </span>
               ) : (
-                <span className="text-slate-600 dark:text-slate-300 font-semibold font-sans">
+                <span className="text-slate-700 dark:text-slate-200 font-bold font-sans">
                   {scoreText}
                 </span>
               )}
@@ -60,22 +61,25 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
           )}
         </div>
 
-        {/* Right: Keyboard Shortcuts & Custom Extra Actions */}
-        <div className="flex items-center gap-2 text-xs font-sans">
-          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 shadow-2xs">
+        {/* Right: Clean Inline Keyboard Shortcut Hints & Extra Actions */}
+        <div className="flex items-center gap-2.5 text-[11.5px] font-sans">
+          <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
             <kbd className="font-mono font-bold text-slate-700 dark:text-slate-200">
               Enter
-            </kbd>{" "}
-            để sang câu tiếp theo
+            </kbd>
+            <span>sang câu tiếp theo</span>
           </span>
 
           {repeatKey && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 shadow-2xs">
-              <kbd className="font-mono font-bold text-slate-700 dark:text-slate-200">
-                {repeatKey}
-              </kbd>{" "}
-              để nghe lại
-            </span>
+            <>
+              <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
+              <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                <kbd className="font-mono font-bold text-slate-700 dark:text-slate-200">
+                  {repeatKey}
+                </kbd>
+                <span>nghe lại</span>
+              </span>
+            </>
           )}
 
           {rightExtra}

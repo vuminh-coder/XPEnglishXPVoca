@@ -1,7 +1,9 @@
 import { create } from "zustand";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { SkillType } from "./skillChartStore";
 
 export interface DashboardOverviewCache {
+  todayStr?: string;
   checkin?: {
     isCheckedInToday: boolean;
     activeDaysInWeek: string[];
@@ -11,6 +13,7 @@ export interface DashboardOverviewCache {
     coins: number;
     wordsLearned: number;
     minutesStudied: number;
+    todayStr?: string;
   };
   challenges?: any[];
   studyPlan?: {
@@ -18,6 +21,15 @@ export interface DashboardOverviewCache {
   };
   skillPractice?: any;
   updatedAt?: number;
+}
+
+export function isOverviewFreshForDate(
+  overview: DashboardOverviewCache | null | undefined,
+  todayStr: string = getLocalDateString()
+): boolean {
+  if (!overview) return false;
+  const cachedDay = overview.todayStr || overview.checkin?.todayStr || overview.skillPractice?.todayDate;
+  return cachedDay === todayStr;
 }
 
 export interface DashboardFiltersState {
@@ -55,19 +67,31 @@ export function getInitialDashboardOverviewProbe(userId?: string): {
   overview: DashboardOverviewCache | null;
   hasData: boolean;
 } {
-  // 1. RAM Store probe
+  const todayStr = getLocalDateString();
+
+  // 1. RAM Store probe (evict immediately if stale from a previous calendar day)
   const ramOverview = useDashboardStore.getState().overview;
-  if (ramOverview && (ramOverview.checkin || ramOverview.challenges?.length || ramOverview.studyPlan)) {
+  if (
+    ramOverview &&
+    isOverviewFreshForDate(ramOverview, todayStr) &&
+    (ramOverview.checkin || ramOverview.challenges?.length || ramOverview.studyPlan)
+  ) {
     return { overview: ramOverview, hasData: true };
+  } else if (ramOverview && !isOverviewFreshForDate(ramOverview, todayStr)) {
+    useDashboardStore.setState({ overview: null });
   }
 
-  // 2. Synchronous client localStorage probe (Frame-0 fallback)
+  // 2. Synchronous client localStorage probe (Frame-0 fallback, strictly same-day only)
   if (typeof window !== "undefined") {
     try {
       const cacheKey = `xp_voca_dashboard_overview_${userId || "guest"}`;
       const localStr = localStorage.getItem(cacheKey);
       if (localStr) {
         const parsed = JSON.parse(localStr);
+        if (!isOverviewFreshForDate(parsed, todayStr)) {
+          localStorage.removeItem(cacheKey);
+          return { overview: null, hasData: false };
+        }
         if (parsed && (parsed.checkin || parsed.challenges?.length || parsed.studyPlan)) {
           useDashboardStore.getState().setOverview(parsed);
           return { overview: parsed, hasData: true };
@@ -138,6 +162,11 @@ export const useDashboardStore = create<DashboardStoreState>((set) => ({
     set({
       overview: {
         ...overview,
+        todayStr:
+          overview.todayStr ||
+          overview.checkin?.todayStr ||
+          overview.skillPractice?.todayDate ||
+          getLocalDateString(),
         updatedAt: Date.now(),
       },
     }),
