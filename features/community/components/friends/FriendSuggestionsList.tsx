@@ -1,96 +1,91 @@
 "use client";
 
 import React from "react";
-import { Sparkles, UserPlus } from "lucide-react";
+import { UserPlus, Sparkles } from "lucide-react";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
-import {
-  ShimmerBox,
-  ShimmerCircle,
-} from "@/shared/components/feedback/ShimmerSkeleton";
 import { FriendSuggestion } from "../../types";
 
 interface FriendSuggestionsListProps {
-  loading: boolean;
   suggestions: FriendSuggestion[];
-  onAddFriend: (id: string, name: string) => void;
-  isSidebar?: boolean;
+  loading: boolean;
+  onAddFriend: (receiverId: string, name: string) => void;
 }
 
 export const FriendSuggestionsList: React.FC<FriendSuggestionsListProps> = ({
-  loading,
   suggestions,
+  loading,
   onAddFriend,
-  isSidebar = false,
 }) => {
-  const displayList = isSidebar ? suggestions.slice(0, 5) : suggestions;
-
   if (loading) {
     return (
-      <div className="space-y-2.5">
-        {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-2.5"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
-              <ShimmerCircle size="w-8 h-8" />
-              <div className="space-y-1">
-                <ShimmerBox className="w-24 h-3.5 rounded" />
-                <ShimmerBox className="w-16 h-2.5 rounded" />
+      <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="py-3.5 flex items-center justify-between gap-3 animate-pulse">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800" />
+              <div className="space-y-1.5">
+                <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-2.5 w-20 rounded bg-slate-100 dark:bg-slate-800/70" />
               </div>
             </div>
-            <ShimmerBox className="w-16 h-7 rounded-lg shrink-0" />
+            <div className="h-8 w-24 rounded-xl bg-slate-200 dark:bg-slate-800" />
           </div>
         ))}
       </div>
     );
   }
 
-  if (displayList.length === 0) {
+  if (suggestions.length === 0) {
     return (
-      <p className="text-xs text-slate-400 dark:text-slate-500 text-center py-3 font-medium">
-        Không có gợi ý bạn học mới lúc này.
-      </p>
+      <div className="py-12 text-center space-y-2">
+        <Sparkles className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+        <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+          Chưa có gợi ý bạn học mới
+        </p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Dùng thanh tìm kiếm ở trên để tìm trực tiếp theo tên hoặc username.
+        </p>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-2.5">
-      {displayList.map((s) => {
-        const cleanSuggName = formatCleanName(s.fullName || s.username);
+    <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+      {suggestions.map((sug) => {
+        const cleanName = formatCleanName(sug.fullName || sug.username || "Học viên XP");
         return (
-          <div
-            key={s.id}
-            className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-2.5"
-          >
-            <div className="flex items-center gap-2.5 min-w-0">
+          <li key={sug.id} className="py-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <UserAvatar
-                avatar={s.avatar}
-                avatarUrl={s.avatarUrl}
-                imageUrl={s.imageUrl}
-                emoji={s.avatarEmoji}
-                name={cleanSuggName}
-                size="w-8 h-8"
+                avatar={sug.avatar}
+                avatarUrl={sug.avatarUrl}
+                imageUrl={sug.imageUrl}
+                emoji={sug.avatarEmoji}
+                name={cleanName}
+                size="w-10 h-10"
+                className="shrink-0 ring-1 ring-slate-200/80 dark:ring-slate-700"
               />
               <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-900 dark:text-white truncate font-display">
-                  {cleanSuggName}
-                </div>
-                <div className="text-[10px] text-slate-400 truncate">
-                  Cấp {s.level || 1} · {s.title || "Học viên"}
-                </div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  {cleanName}
+                </p>
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+                  Cấp {sug.level || 1} · {sug.title || "Thành viên XP"}
+                </p>
               </div>
             </div>
 
             <button
-              onClick={() => onAddFriend(s.id, cleanSuggName)}
-              className="px-2.5 py-1.5 rounded-lg bg-[#0059bb] hover:bg-[#004ba0] text-white text-[11px] font-bold transition-all shadow-2xs shrink-0 cursor-pointer flex items-center gap-1"
+              type="button"
+              onClick={() => onAddFriend(sug.id, cleanName)}
+              className="h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
             >
-              <UserPlus className="w-3.5 h-3.5" /> Kết bạn
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Kết bạn</span>
             </button>
-          </div>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 };

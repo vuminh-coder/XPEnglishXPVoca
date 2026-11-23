@@ -1,46 +1,57 @@
 "use client";
 
 import React from "react";
-import { Users } from "lucide-react";
+import { Users, ArrowRight } from "lucide-react";
 import { StudyGroup } from "../../types";
 
 interface MyJoinedGroupsWidgetProps {
-  joinedGroups: StudyGroup[];
+  myJoinedGroups: StudyGroup[];
+  onSelectGroup?: (group: StudyGroup) => void;
 }
 
-export const MyJoinedGroupsWidget: React.FC<MyJoinedGroupsWidgetProps> = ({ joinedGroups }) => {
+export const MyJoinedGroupsWidget: React.FC<MyJoinedGroupsWidgetProps> = ({
+  myJoinedGroups,
+  onSelectGroup,
+}) => {
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3.5">
-      <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 flex items-center justify-center shrink-0">
-          <Users className="w-4 h-4" />
+    <section aria-label="Nhóm bạn đang tham gia" className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <Users className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
+          <span>Nhóm Của Bạn</span>
         </div>
-        <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white uppercase tracking-wider font-display">
-          Nhóm Đã Tham Gia ({joinedGroups.length})
-        </h3>
+        <span className="text-xs font-extrabold tabular-nums text-[#0059bb] dark:text-sky-400">
+          {myJoinedGroups.length}
+        </span>
       </div>
 
-      {joinedGroups.length === 0 ? (
-        <p className="text-xs text-slate-400 py-2 font-medium text-center">
-          Bạn chưa tham gia nhóm nào. Hãy bấm "Tham gia" ở danh sách bên trái!
+      {myJoinedGroups.length === 0 ? (
+        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Bạn chưa tham gia câu lạc bộ nào. Chọn một nhóm phù hợp bên trái để đồng hành!
         </p>
       ) : (
-        <div className="space-y-2">
-          {joinedGroups.map((g) => (
-            <div
-              key={g.id}
-              className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-2"
-            >
-              <span className="text-xs font-bold text-slate-900 dark:text-white truncate font-display">
-                {g.name}
-              </span>
-              <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-md font-mono shrink-0">
-                {g.memberCount} tv
-              </span>
-            </div>
+        <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+          {myJoinedGroups.map((group) => (
+            <li key={group.id} className="py-2">
+              <button
+                type="button"
+                onClick={() => onSelectGroup?.(group)}
+                className="w-full text-left flex items-center justify-between gap-2 group cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#0059bb] dark:group-hover:text-sky-400">
+                    {group.name}
+                  </p>
+                  <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                    {group.memberCount} thành viên
+                  </p>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0059bb] shrink-0" />
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 };

@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useCallback, useMemo, useEffect, useRef } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { GrammarChatMessage, GrammarTopic } from "../types/grammarTypes";
-import { useUserStore } from "@/stores/userStore";
 import { useGrammarProgressStore } from "@/stores/grammarProgressStore";
 
 interface UseGrammarAiChatProps {
@@ -17,7 +16,6 @@ export const GRAMMAR_AI_PROMPTS = [
 ];
 
 export function useGrammarAiChat({ topic }: UseGrammarAiChatProps) {
-  const { awardXp } = useUserStore();
   const topicId = topic?.id || "";
 
   // Frame 0 Synchronous Cache Probe from Zustand RAM Store
@@ -29,22 +27,6 @@ export function useGrammarAiChat({ topic }: UseGrammarAiChatProps) {
   const [chatMessages, setChatMessages] = useState<GrammarChatMessage[]>(() => initialSavedChat?.messages || []);
   const [chatInput, setChatInput] = useState<string>(() => initialSavedChat?.draftInput || "");
   const [chatLoading, setChatLoading] = useState(false);
-
-  // Switch session if topicId changes dynamically
-  const activeTopicIdRef = useRef(topicId);
-  useEffect(() => {
-    if (activeTopicIdRef.current !== topicId) {
-      activeTopicIdRef.current = topicId;
-      const s = useGrammarProgressStore.getState().getAiChatSession(topicId);
-      if (s) {
-        setChatMessages(s.messages || []);
-        setChatInput(s.draftInput || "");
-      } else {
-        setChatMessages([]);
-        setChatInput("");
-      }
-    }
-  }, [topicId]);
 
   // Synchronize chat state updates to Zustand RAM store
   useEffect(() => {
@@ -84,7 +66,6 @@ export function useGrammarAiChat({ topic }: UseGrammarAiChatProps) {
         const data = await res.json();
         if (data.success && data.reply) {
           setChatMessages((prev) => [...prev, { role: "ai", text: data.reply }]);
-          awardXp(10, "writing");
         } else {
           setChatMessages((prev) => [
             ...prev,
@@ -106,7 +87,7 @@ export function useGrammarAiChat({ topic }: UseGrammarAiChatProps) {
         setChatLoading(false);
       }
     },
-    [chatLoading, topic, chatMessages, awardXp]
+    [chatLoading, topic, chatMessages]
   );
 
   const handleClearChat = useCallback(() => {

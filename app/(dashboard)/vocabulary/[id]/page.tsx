@@ -1,9 +1,10 @@
 "use client";
 
 import React, { use, useState, useMemo, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, Layers, List, Zap, Bot } from "lucide-react";
+import { CheckCircle2, ArrowLeft, ArrowRight } from "lucide-react";
 
 import { BASIC_VOCABULARY_THEMES, BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
 import { ADVANCED_VOCABULARY_THEMES, ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabularies";
@@ -14,14 +15,10 @@ import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
-import {
-  AppTopHeader,
-  HeaderPillContainer,
-  HeaderPillItem,
-} from "@/shared/components/layout/AppTopHeader";
+import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 
-// Modular Feature Components & Hooks
 import {
+  ThemeDetailHeaderBanner,
   FlashcardStudioPane,
   VocabularyListPane,
   QuizArenaPane,
@@ -67,12 +64,26 @@ export default function ThemeDetailPage({
 
   const [vocabs, setVocabs] = useState<any[]>(localInitialVocabs);
   const [toast, setToast] = useState<{ title: string; body: string } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const userId = useUserStore((s) => s.user?.id);
   const { toggleFavorite, learned, practiceWord } = useVocabularyStore();
   const { awardXp } = useAuthStore();
   const { setSidebarCollapsed } = useUiStore();
 
-  // Theme metadata from store, basic or advanced data files
+  // Hydrate persisted vocabulary mastery & favorites on direct route visits
+  useEffect(() => {
+    useVocabularyStore.getState().loadLearnedWords(userId || "local_user");
+  }, [userId]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
   const theme = useMemo(() => {
     const storeTheme = fetchThemeDetail(id);
     if (storeTheme) return storeTheme;
@@ -91,6 +102,18 @@ export default function ThemeDetailPage({
     };
   }, [id, vocabs.length, fetchThemeDetail]);
 
+  const nextTheme = useMemo(() => {
+    const basicIdx = BASIC_VOCABULARY_THEMES.findIndex((t) => t.id === id);
+    if (basicIdx !== -1) {
+      return BASIC_VOCABULARY_THEMES[basicIdx + 1] || null;
+    }
+    const advIdx = ADVANCED_VOCABULARY_THEMES.findIndex((t) => t.id === id);
+    if (advIdx !== -1) {
+      return ADVANCED_VOCABULARY_THEMES[advIdx + 1] || null;
+    }
+    return null;
+  }, [id]);
+
   // SWR fetch with in-memory caching and background revalidation
   useEffect(() => {
     let isMounted = true;
@@ -104,7 +127,7 @@ export default function ThemeDetailPage({
     };
   }, [id, fetchThemeVocabs]);
 
-  // Automatically manage sidebar collapse when in interactive vocabulary study/quiz mode
+  // Collapse desktop sidebar in interactive studio modes so Flashcard / Quiz / AI Coach breathes
   useEffect(() => {
     if (viewMode === "flashcard" || viewMode === "quiz" || viewMode === "ai") {
       setSidebarCollapsed(true);
@@ -118,14 +141,17 @@ export default function ThemeDetailPage({
 
   const showToastMsg = useCallback((title: string, body: string) => {
     setToast({ title, body });
-    setTimeout(() => setToast(null), 3000);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => setToast(null), 2800);
   }, []);
 
   const speak = useCallback((word: string, rate = 0.9, lang = "en-US") => {
     safeSpeakText(word, { rate, lang });
   }, []);
 
-  // Hook 1: 3D Flashcard State & Logic
+  // Hook 1: Flashcard Stage State & Logic
   const {
     currentIndex,
     setCurrentIndex,
@@ -153,6 +179,7 @@ export default function ThemeDetailPage({
     selectedAnswer,
     isQuizSubmitted,
     quizFinished,
+    answeredByIndex,
     currentQuizItem,
     quizOptions,
     handleAnswerQuiz,
@@ -182,26 +209,10 @@ export default function ThemeDetailPage({
     showToastMsg,
   });
 
-  // Real-time backend practice time tracker for Vocabulary
+  // Track active study minutes accurately through unified hook
   useStudyTimeTracker("vocab", {
     activeCondition: !!activeVocab,
   });
-
-  const activeTimeRef = useRef(0);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      activeTimeRef.current += 1;
-    }, 1000);
-
-    return () => {
-      clearInterval(timer);
-      if (activeTimeRef.current > 10) {
-        const mins = Math.max(1, Math.ceil(activeTimeRef.current / 60));
-        useUserStore.getState().addPracticeTime(mins, "vocab");
-        activeTimeRef.current = 0;
-      }
-    };
-  }, []);
 
   // Computed Theme Metrics
   const learnedCount = useMemo(() => {
@@ -225,7 +236,12 @@ export default function ThemeDetailPage({
   const progressPercent = useMemo(() => {
     if (!vocabs.length) return 0;
     return Math.round((learnedCount / vocabs.length) * 100);
-  }, [vocabs, learnedCount]);
+  }, [vocabs.length, learnedCount]);
+
+  const learnedVocabIds = useMemo(
+    () => new Set(learned.filter((l) => l.isLearned).map((l) => l.vocabId)),
+    [learned]
+  );
 
   const activeState = useMemo(
     () => (activeVocab ? learned.find((l) => l.vocabId === activeVocab.id) : null),
@@ -258,14 +274,42 @@ export default function ThemeDetailPage({
     });
   }, [vocabs, searchQuery, filterStatus, learned]);
 
-  // Keyboard navigation for Flashcard 3D & Quiz modes
+  // Guard XP reward so each word grants first-time mastery XP once
+  const handleMarkWordLearned = useCallback(
+    (vocabId: string) => {
+      const existing = useVocabularyStore.getState().learned.find((l) => l.vocabId === vocabId);
+      const alreadyLearned = !!existing?.isLearned;
+      const wordLabel = vocabs.find((x) => x.id === vocabId)?.word || "";
+      practiceWord(vocabId, true);
+      if (!alreadyLearned) {
+        awardXp(15);
+        showToastMsg("Đã thuộc từ!", `+15 XP cho từ "${wordLabel}".`);
+      } else {
+        showToastMsg("Đã ôn lại từ", wordLabel ? `Củng cố ghi nhớ từ "${wordLabel}".` : "Đã cập nhật.");
+      }
+    },
+    [vocabs, practiceWord, awardXp, showToastMsg]
+  );
+
+  const handleToggleWordFavorite = useCallback(
+    (vocabId: string) => {
+      const wasFav = !!useVocabularyStore.getState().learned.find((l) => l.vocabId === vocabId)?.isFavorite;
+      toggleFavorite(vocabId);
+      showToastMsg(
+        "Yêu thích",
+        !wasFav ? "Đã thêm từ vào mục yêu thích" : "Đã bỏ từ khỏi mục yêu thích"
+      );
+    },
+    [toggleFavorite, showToastMsg]
+  );
+
+  // Keyboard navigation for Flashcard & Quiz modes
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) {
         return;
       }
 
-      // Flashcard Mode Shortcuts
       if (viewMode === "flashcard" && vocabs.length > 0 && activeVocab) {
         if (e.code === "Space") {
           e.preventDefault();
@@ -286,20 +330,13 @@ export default function ThemeDetailPage({
           setIsWordMasked((prev) => !prev);
         } else if (e.code === "KeyF") {
           e.preventDefault();
-          toggleFavorite(activeVocab.id);
-          showToastMsg(
-            "Yêu thích",
-            !isCurrentFav
-              ? "Đã thêm từ vào mục yêu thích"
-              : "Đã bỏ từ khỏi mục yêu thích"
-          );
+          handleToggleWordFavorite(activeVocab.id);
         } else if (e.code === "KeyS") {
           e.preventDefault();
           handleShuffleCards();
         }
       }
 
-      // Quiz Mode Shortcuts (1, 2, 3, 4, A, B, C, D, Space, Enter, Arrows, P)
       if (viewMode === "quiz" && !quizFinished) {
         if (e.code === "ArrowLeft") {
           e.preventDefault();
@@ -338,14 +375,12 @@ export default function ThemeDetailPage({
       viewMode,
       vocabs,
       activeVocab,
-      isCurrentFav,
-      toggleFavorite,
+      handleToggleWordFavorite,
       setIsFlipped,
       setCurrentIndex,
       setIsWordMasked,
       handleShuffleCards,
       speak,
-      showToastMsg,
       quizFinished,
       isQuizSubmitted,
       quizOptions,
@@ -362,130 +397,124 @@ export default function ThemeDetailPage({
   }, [handleKeyDown]);
 
   return (
-    <div className="min-h-screen bg-[#fffefb] dark:bg-slate-950 space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans" suppressHydrationWarning>
-      {/* Toast Notification Container */}
+    <div
+      className="min-h-full bg-[#fffefb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans select-none"
+      suppressHydrationWarning
+    >
+      {/* Compact Toast Notice */}
       <AnimatePresence>
         {toast && (
           <motion.div
-            initial={{ opacity: 0, y: 15, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 15, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 120, damping: 15 }}
-            className="fixed bottom-16 sm:bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 z-[600] flex justify-center sm:justify-end pointer-events-none"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.18 }}
+            className="fixed bottom-16 sm:bottom-6 right-4 sm:right-6 z-[600] pointer-events-none"
           >
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-[1.5px] border-slate-200/90 dark:border-slate-800 p-3.5 sm:p-4 rounded-2xl shadow-xl flex items-center gap-3 w-full max-w-[340px] sm:max-w-md pointer-events-auto">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={2} />
-              <div>
-                <div className="text-xs font-bold font-display text-slate-900 dark:text-white">{toast.title}</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">{toast.body}</div>
+            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-2.5 max-w-xs pointer-events-auto">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-bold leading-tight">{toast.title}</div>
+                <div className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                  {toast.body}
+                </div>
               </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* 0. BRAND TOP HEADER (Unified 56px Baseline with Theme Title + Mode Switcher Pills) */}
+      {/* Mobile-only Compact Header */}
       <AppTopHeader
+        className="lg:hidden"
         showGamificationStats={false}
         hideMobileSearch={true}
         onBack={() => router.push("/vocabulary")}
-        rightDesktopContent={
-          <button
-            type="button"
-            onClick={() => {
-              if (activeVocab) {
-                practiceWord(activeVocab.id, true);
-                awardXp(15);
-                showToastMsg("Bắt đầu ôn tập", "Đã khởi động bài luyện tập! +15 XP");
-              }
-            }}
-            className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer font-display shrink-0"
-          >
-            <Zap className="w-3.5 h-3.5 fill-current" />
-            <span>Luyện Ngay +15 XP</span>
-          </button>
-        }
-      >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          {/* Theme Title */}
-          <h1 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display truncate max-w-[110px] xs:max-w-[160px] sm:max-w-[240px] md:max-w-[320px]">
+        leftContent={
+          <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[180px]">
             {theme.name}
-          </h1>
+          </span>
+        }
+        rightMobileContent={
+          nextTheme ? (
+            <Link
+              href={`/vocabulary/${nextTheme.id}`}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors whitespace-nowrap"
+            >
+              <span>Bài tiếp</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </Link>
+          ) : undefined
+        }
+      />
 
-          {/* Clean Unified Mode Switcher */}
-          <HeaderPillContainer>
-            <HeaderPillItem
-              active={viewMode === "flashcard"}
-              onClick={() => handleSwitchViewMode("flashcard")}
-              icon={<Layers className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />}
-              label="Flashcard"
-              layoutId="vocabDetailViewModePill"
-            />
-            <HeaderPillItem
-              active={viewMode === "list"}
-              onClick={() => handleSwitchViewMode("list")}
-              icon={<List className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />}
-              label="Danh Sách"
-              layoutId="vocabDetailViewModePill"
-            />
-            <HeaderPillItem
-              active={viewMode === "quiz"}
-              onClick={() => handleSwitchViewMode("quiz")}
-              icon={<Zap className="w-3.5 h-3.5 text-amber-500" />}
-              label="Kiểm Tra"
-              layoutId="vocabDetailViewModePill"
-            />
-            <HeaderPillItem
-              active={viewMode === "ai"}
-              onClick={() => handleSwitchViewMode("ai")}
-              icon={<Bot className="w-3.5 h-3.5 text-purple-500" />}
-              label="AI Coach"
-              layoutId="vocabDetailViewModePill"
-            />
-          </HeaderPillContainer>
-        </div>
-      </AppTopHeader>
+      {/* Centered Unboxed Editorial Workspace */}
+      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-10 space-y-5">
+        <ThemeDetailHeaderBanner
+          theme={theme}
+          totalVocabs={vocabs.length}
+          learnedCount={learnedCount}
+          favoriteCount={favoriteCount}
+          progressPercent={progressPercent}
+          viewMode={viewMode}
+          onSwitchViewMode={handleSwitchViewMode}
+          rightSlot={
+            nextTheme ? (
+              <Link
+                href={`/vocabulary/${nextTheme.id}`}
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
+              >
+                <span className="truncate max-w-[260px] xl:max-w-[340px]">
+                  Bài tiếp: {nextTheme.name}
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </Link>
+            ) : undefined
+          }
+        />
 
-      {/* MAIN CONTAINER */}
-      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-4">
-        {/* MODE CONTENT PANELS */}
-        {/* MODE 1: FLASHCARD 3D */}
-        {viewMode === "flashcard" && activeVocab && (
-          <FlashcardStudioPane
-            activeVocab={activeVocab}
-            currentIndex={currentIndex}
-            totalVocabs={vocabs.length}
-            isFlipped={isFlipped}
-            setIsFlipped={setIsFlipped}
-            isWordMasked={isWordMasked}
-            setIsWordMasked={setIsWordMasked}
-            isFavorite={isCurrentFav}
-            theme={theme}
-            vocabs={vocabs}
-            onSelectWord={setCurrentIndex}
-            learnedVocabIds={new Set(learned.filter((l) => l.isLearned).map((l) => l.vocabId))}
-            onToggleFavorite={(vocabId) => {
-              toggleFavorite(vocabId);
-              showToastMsg(
-                "Yêu thích",
-                !isCurrentFav
-                  ? "Đã thêm từ vào mục yêu thích"
-                  : "Đã bỏ từ khỏi mục yêu thích"
-              );
-            }}
-            onSpeak={speak}
-            onMarkLearned={(vocabId) => {
-              practiceWord(vocabId, true);
-              awardXp(15);
-              showToastMsg("Đã thuộc từ!", "+15 XP đã được cộng.");
-            }}
-            onPrev={handlePrevCard}
-            onNext={handleNextCard}
-            onShuffle={handleShuffleCards}
-          />
-        )}
+        {/* MODE 1: FLASHCARD STUDIO */}
+        {viewMode === "flashcard" &&
+          (activeVocab ? (
+            <FlashcardStudioPane
+              activeVocab={activeVocab}
+              currentIndex={currentIndex}
+              totalVocabs={vocabs.length}
+              isFlipped={isFlipped}
+              setIsFlipped={setIsFlipped}
+              isWordMasked={isWordMasked}
+              setIsWordMasked={setIsWordMasked}
+              isFavorite={isCurrentFav}
+              theme={theme}
+              vocabs={vocabs}
+              onSelectWord={setCurrentIndex}
+              learnedVocabIds={learnedVocabIds}
+              onToggleFavorite={handleToggleWordFavorite}
+              onSpeak={speak}
+              onMarkLearned={handleMarkWordLearned}
+              onPrev={handlePrevCard}
+              onNext={handleNextCard}
+              onShuffle={handleShuffleCards}
+            />
+          ) : (
+            <div className="py-16 text-center max-w-md mx-auto space-y-3">
+              <p className="text-[15px] font-bold text-slate-800 dark:text-slate-100">
+                Chủ đề chưa có dữ liệu từ vựng
+              </p>
+              <p className="text-[13px] text-slate-500 dark:text-slate-400">
+                Không tìm thấy danh sách từ vựng cho chủ đề này.
+              </p>
+              <Link
+                href="/vocabulary"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Về kho từ vựng</span>
+              </Link>
+            </div>
+          ))}
 
-        {/* MODE 2: RICH LIST VIEW WITH SEARCH & FILTER */}
+        {/* MODE 2: EDITORIAL DICTIONARY LIST */}
         {viewMode === "list" && (
           <VocabularyListPane
             vocabs={vocabs}
@@ -499,25 +528,12 @@ export default function ThemeDetailPage({
             favoriteCount={favoriteCount}
             learnedState={learned}
             onSpeak={speak}
-            onToggleFavorite={(vocabId) => {
-              const state = learned.find((l) => l.vocabId === vocabId);
-              const isFav = state?.isFavorite || false;
-              toggleFavorite(vocabId);
-              showToastMsg(
-                "Yêu thích",
-                !isFav ? "Đã thêm vào yêu thích" : "Đã xóa khỏi yêu thích"
-              );
-            }}
-            onPractice={(vocabId) => {
-              practiceWord(vocabId, true);
-              awardXp(15);
-              const v = vocabs.find((x) => x.id === vocabId);
-              showToastMsg("Ôn tập thành công!", "+15 XP cho từ " + (v?.word || ""));
-            }}
+            onToggleFavorite={handleToggleWordFavorite}
+            onPractice={handleMarkWordLearned}
           />
         )}
 
-        {/* MODE 3: QUICK QUIZ MODE */}
+        {/* MODE 3: QUIZ ARENA */}
         {viewMode === "quiz" && (
           <QuizArenaPane
             quizFinished={quizFinished}
@@ -528,6 +544,8 @@ export default function ThemeDetailPage({
             quizOptions={quizOptions}
             selectedAnswer={selectedAnswer}
             isQuizSubmitted={isQuizSubmitted}
+            vocabs={vocabs}
+            answeredByIndex={answeredByIndex}
             onAnswerQuiz={handleAnswerQuiz}
             onPrevQuestion={handlePrevQuizQuestion}
             onNextQuestion={handleNextQuizQuestion}
@@ -536,7 +554,7 @@ export default function ThemeDetailPage({
           />
         )}
 
-        {/* MODE 4: AI COACH MODE */}
+        {/* MODE 4: AI COACH */}
         {viewMode === "ai" && (
           <AiCoachPane
             themeName={theme.name}
@@ -545,9 +563,10 @@ export default function ThemeDetailPage({
             aiResponse={aiResponse}
             isAiLoading={isAiLoading}
             onAiAsk={handleAiAsk}
+            vocabs={vocabs}
           />
         )}
-      </div>
+      </main>
     </div>
   );
 }

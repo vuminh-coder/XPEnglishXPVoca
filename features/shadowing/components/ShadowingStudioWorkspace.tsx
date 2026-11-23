@@ -35,10 +35,12 @@ import { StudioMobileTabBar } from "@/features/listening/components/StudioMobile
 import { StudioMediaPlayerContainer } from "@/features/listening/components/StudioMediaPlayerContainer";
 import { StudioSentenceMetaBar } from "@/features/listening/components/StudioSentenceMetaBar";
 import { StudioSentenceToolbar } from "@/features/listening/components/StudioSentenceToolbar";
+import { StudioWordDictionarySection } from "@/features/listening/components/StudioWordDictionarySection";
 import {
   MediaDisplayModeToggle,
   type MediaDisplayMode,
 } from "@/features/listening/components/MediaDisplayModeToggle";
+import type { DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
 import {
   resolveLessonMedia,
   buildEffectiveSentence,
@@ -116,6 +118,10 @@ interface ShadowingStudioWorkspaceProps {
   isMergedWithNext?: boolean;
   onToggleMergeNext?: () => void;
   onToast?: (toast: { type: "info" | "success" | "warning" | "error"; title: string; message?: string }) => void;
+  selectedWord?: DeepWordDefinition | null;
+  isWordLookupLoading?: boolean;
+  onCloseWordLookup?: () => void;
+  onSpeakWord?: (word: string) => void;
 }
 
 function ShadowingStudioWorkspaceComponent({
@@ -184,6 +190,10 @@ function ShadowingStudioWorkspaceComponent({
   isMergedWithNext: controlledMerged,
   onToggleMergeNext,
   onToast,
+  selectedWord = null,
+  isWordLookupLoading = false,
+  onCloseWordLookup,
+  onSpeakWord,
 }: ShadowingStudioWorkspaceProps) {
   const mediaInfo = resolveLessonMedia(currentLesson);
   const isVideoLesson = mediaInfo.isVideoLesson;
@@ -798,6 +808,16 @@ function ShadowingStudioWorkspaceComponent({
                       </motion.div>
                     )}
                   </AnimatePresence>
+
+                  {/* Unboxed Inline Word Dictionary Section */}
+                  {onCloseWordLookup && onSpeakWord && (
+                    <StudioWordDictionarySection
+                      selectedWord={selectedWord}
+                      isLoading={isWordLookupLoading}
+                      onClose={onCloseWordLookup}
+                      onSpeak={onSpeakWord}
+                    />
+                  )}
                 </div>
               )}
 

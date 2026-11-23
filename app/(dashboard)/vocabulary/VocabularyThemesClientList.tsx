@@ -1,30 +1,26 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useMemo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { PageEntranceWrapper, MotionItem } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { VocabSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import {
   Search,
-  BookOpen,
-  Compass,
-  GraduationCap,
-  Sparkles,
+  SearchX,
   CheckCircle2,
   X,
   ArrowRight,
+  Sparkles,
 } from "lucide-react";
-import { BASIC_VOCABULARY_THEMES } from "@/features/vocabulary/data/themes";
-import { ADVANCED_VOCABULARY_THEMES } from "@/features/vocabulary/data/advancedVocabularies";
 import {
   ThemeCardItem,
   getSemanticThemeIcon,
-  getThemeCoverImage,
+  countLearnedByTheme,
   matchThemeSearch,
 } from "@/features/vocabulary";
 import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
+import { useVocabularyStore } from "@/stores/vocabularyStore";
+import { useUserStore } from "@/stores/userStore";
 
 export { getSemanticThemeIcon };
 
@@ -37,6 +33,9 @@ export interface ClientTheme {
   difficulty: number;
 }
 
+const EDITORIAL_GRID_5 =
+  "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-5 gap-y-6";
+
 export default function VocabularyThemesClientList({
   initialBasicThemes,
   initialAdvancedThemes,
@@ -45,7 +44,10 @@ export default function VocabularyThemesClientList({
   initialAdvancedThemes?: ClientTheme[];
   initialThemes?: ClientTheme[];
 }) {
-  // SWR Store & Persistent Filter State
+  const userId = useUserStore((s) => s.user?.id || "local_user");
+  const learnedList = useVocabularyStore((s) => s.learned);
+  const loadLearnedWords = useVocabularyStore((s) => s.loadLearnedWords);
+
   const {
     basicThemes,
     advancedThemes,
@@ -56,34 +58,50 @@ export default function VocabularyThemesClientList({
   } = useVocabularyCatalogStore();
 
   const { levelMode, searchQuery: search, displayedCount } = filters;
-  const setSearch = setSearchQuery;
+  const [showStartedOnly, setShowStartedOnly] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Source 1: Basic themes (A1-A2)
+  // Hydrate learned words accurately when opening /vocabulary directly
+  useEffect(() => {
+    loadLearnedWords(userId);
+  }, [loadLearnedWords, userId]);
+
   const basicThemesList: ClientTheme[] = useMemo(() => {
-    if (initialBasicThemes && initialBasicThemes.length > 0) return initialBasicThemes;
+    if (initialBasicThemes && initialBasicThemes.length > 0) {
+      return initialBasicThemes;
+    }
     return basicThemes;
   }, [initialBasicThemes, basicThemes]);
 
-  // Source 2: Advanced themes (B1-C2)
   const advancedThemesList: ClientTheme[] = useMemo(() => {
-    if (initialAdvancedThemes && initialAdvancedThemes.length > 0) return initialAdvancedThemes;
+    if (initialAdvancedThemes && initialAdvancedThemes.length > 0) {
+      return initialAdvancedThemes;
+    }
     return advancedThemes;
   }, [initialAdvancedThemes, advancedThemes]);
 
-  // Active themes pool based on selected level
-  const currentThemesPool = useMemo(() => {
-    return levelMode === "basic" ? basicThemesList : advancedThemesList;
-  }, [levelMode, basicThemesList, advancedThemesList]);
+  // O(learnedList.length) exact theme progress map
+  const learnedCountByTheme = useMemo(
+    () => countLearnedByTheme(learnedList),
+    [learnedList]
+  );
 
-  const handleLevelChange = (mode: "basic" | "advanced") => {
-    setLevelMode(mode);
-  };
+  const totalLearnedWords = useMemo(
+    () =>
+      Object.values(learnedCountByTheme).reduce((sum, n) => sum + n, 0),
+    [learnedCountByTheme]
+  );
 
-  const loadMoreThemes = () => {
-    setDisplayedCount((prev: number) => prev + 12);
-  };
+  const startedThemesPool = useMemo(() => {
+    const combined = [...basicThemesList, ...advancedThemesList];
+    return combined.filter((t) => (learnedCountByTheme[t.id] || 0) > 0);
+  }, [basicThemesList, advancedThemesList, learnedCountByTheme]);
 
-  // 1. Cross-Level Real-Time Match Counters
+  const startedMatchesCount = useMemo(() => {
+    if (!search.trim()) return startedThemesPool.length;
+    return startedThemesPool.filter((t) => matchThemeSearch(t, search)).length;
+  }, [startedThemesPool, search]);
+
   const basicMatchesCount = useMemo(() => {
     if (!search.trim()) return basicThemesList.length;
     return basicThemesList.filter((t) => matchThemeSearch(t, search)).length;
@@ -94,263 +112,322 @@ export default function VocabularyThemesClientList({
     return advancedThemesList.filter((t) => matchThemeSearch(t, search)).length;
   }, [search, advancedThemesList]);
 
-  // 2. Main Filtered Themes for Current Pool
+  const currentThemesPool = useMemo(() => {
+    if (showStartedOnly) return startedThemesPool;
+    return levelMode === "basic" ? basicThemesList : advancedThemesList;
+  }, [showStartedOnly, startedThemesPool, levelMode, basicThemesList, advancedThemesList]);
+
+  // Align grid display to multiples of 5 without changing store defaults (16 -> 20, step +15)
+  const effectiveVisibleCount = displayedCount === 16 ? 20 : displayedCount;
+
   const filteredThemes = useMemo(() => {
-    let list = currentThemesPool;
     const q = search.trim();
     if (q) {
-      return list.filter((t) => matchThemeSearch(t, q));
+      return currentThemesPool.filter((t) => matchThemeSearch(t, q));
     }
-    return list.slice(0, displayedCount);
-  }, [search, displayedCount, currentThemesPool]);
+    if (showStartedOnly) {
+      return currentThemesPool;
+    }
+    return currentThemesPool.slice(0, effectiveVisibleCount);
+  }, [search, showStartedOnly, effectiveVisibleCount, currentThemesPool]);
 
-  // Opposite pool matches for Smart Discovery
-  const oppositeMatchesCount = levelMode === "basic" ? advancedMatchesCount : basicMatchesCount;
+  const oppositeMatchesCount = showStartedOnly
+    ? basicMatchesCount + advancedMatchesCount
+    : levelMode === "basic"
+    ? advancedMatchesCount
+    : basicMatchesCount;
 
-  // 3. Global Hotkey Listener: Cmd+K / Ctrl+K / '/' to trigger search in AppTopHeader, Esc to clear
+  const handleSelectTab = (tab: "basic" | "advanced" | "started") => {
+    if (tab === "started") {
+      setShowStartedOnly(true);
+      return;
+    }
+    setShowStartedOnly(false);
+    setLevelMode(tab);
+  };
+
+  const handleLoadMore = () => {
+    setDisplayedCount((prev: number) => (prev === 16 ? 35 : prev + 15));
+  };
+
+  // Global Hotkey: Ctrl+K / '/' focuses inline bordered search input; Esc clears
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        const searchBtn = document.querySelector<HTMLButtonElement>('button[title="Mở tìm kiếm"]');
-        searchBtn?.click();
+        searchInputRef.current?.focus();
         return;
       }
-      if (e.key === "/" && !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)) {
+      if (
+        e.key === "/" &&
+        !["INPUT", "TEXTAREA"].includes((e.target as HTMLElement)?.tagName)
+      ) {
         e.preventDefault();
-        const searchBtn = document.querySelector<HTMLButtonElement>('button[title="Mở tìm kiếm"]');
-        searchBtn?.click();
+        searchInputRef.current?.focus();
         return;
       }
-      if (e.key === "Escape") {
-        if (search) setSearch("");
+      if (e.key === "Escape" && search) {
+        setSearchQuery("");
       }
     };
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [search, setSearch]);
+  }, [search, setSearchQuery]);
+
+  const totalThemesCount = basicThemesList.length + advancedThemesList.length;
+  const activeTabKey = showStartedOnly ? "started" : levelMode;
 
   return (
-    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-slate-950 space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans">
-      {/* 0. BRAND TOP HEADER (Unified 56px Baseline with Pill Actions) */}
+    <div className="min-h-full bg-[#fffefb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+      {/* Mobile-only Global Navigation & Search Header */}
       <AppTopHeader
-        showGamificationStats={false}
-        hideMobileSearch={false}
+        className="lg:hidden"
+        leftContent={
+          <span className="sm:hidden text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+            Kho từ vựng
+          </span>
+        }
         searchProps={{
           value: search,
-          onChange: setSearch,
-          placeholder:
-            levelMode === "basic"
-              ? "Tìm 60 chủ đề cơ bản • IT, gia đình, đồ ăn..."
-              : "Tìm 155 chủ đề nâng cao • AI, tài chính, y tế...",
-          onClear: () => setSearch(""),
-          hideDesktopInput: true,
+          onChange: setSearchQuery,
+          placeholder: "Tìm chủ đề từ vựng...",
+          onClear: () => setSearchQuery(""),
         }}
-        rightDesktopContent={
-          <Link
-            href="/study/practice"
-            className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer font-display shrink-0"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-sky-200 fill-sky-200/40" />
-            <span>Luyện Trí Nhớ Flashcards</span>
-          </Link>
-        }
       >
         <VocabSuiteNavTabs />
       </AppTopHeader>
 
-      {/* MAIN CONTAINER */}
-      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-1">
-        {/* 1. SINGLE-TIER SLEEK CONTROL DOCK (Header + Level Switcher + Search) */}
-        <MotionItem>
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5 min-w-0">
-              {/* Brand Title Block */}
-              <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white font-display tracking-tight leading-snug flex items-center gap-2.5 sm:gap-3">
-                  {levelMode === "basic" ? (
-                    <BookOpen className="w-7 h-7 sm:w-8 sm:h-8 text-[#0059bb] dark:text-sky-400 stroke-[2.2] shrink-0" />
-                  ) : (
-                    <GraduationCap className="w-7 h-7 sm:w-8 sm:h-8 text-[#0059bb] dark:text-sky-400 stroke-[2.2] shrink-0" />
-                  )}
-                  <span>Kho Từ Vựng Tiếng Anh</span>
-                </h1>
-                <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 font-medium leading-snug mt-0.5">
-                  {levelMode === "basic"
-                    ? "60 Chủ đề giao tiếp nền tảng A1–A2 • Phiên âm IPA chuẩn & ví dụ song ngữ thực chiến"
-                    : "155 Chủ đề học thuật & chuyên ngành B1–C2 • Kèm phương pháp Spaced Repetition"}
-                </p>
-              </div>
+      {/* Main Centered Unboxed Editorial Catalog Workspace */}
+      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-16 space-y-5">
+        {/* Editorial Title Header + Live Counter + Single Primary CTA */}
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
+          <div className="min-w-0">
+            <div className="flex items-baseline gap-2.5 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+                Kho Từ Vựng Theo Chủ Đề
+              </h1>
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                {totalThemesCount} chủ đề
+                {totalLearnedWords > 0
+                  ? ` · ${totalLearnedWords} từ đã thuộc`
+                  : ""}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              {activeTabKey === "basic"
+                ? "60 chủ đề giao tiếp nền tảng (A1–A2) kèm phiên âm IPA chuẩn và ví dụ song ngữ."
+                : activeTabKey === "advanced"
+                ? "155 chủ đề học thuật & chuyên ngành (B1–C2) cho TOEIC, IELTS và công việc."
+                : "Tổng hợp các chủ đề từ vựng bạn đã bắt đầu luyện tập và ôn lại qua SRS."}
+            </p>
+          </div>
 
-              {/* Action Controls: Level Mode Switcher & Active Filter Indicator */}
-              <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto shrink-0">
-                {/* Fluid Spring-Sliding Level Segmented Control with Real-Time Counters */}
-                <div className="p-1 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 flex sm:inline-flex items-center gap-1 w-full sm:w-auto shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleLevelChange("basic")}
-                    className="relative flex-1 sm:flex-initial px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors select-none active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1.5"
+          <Link
+            href="/study/practice"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>Ôn tập SRS</span>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </Link>
+        </header>
+
+        {/* Underline Filter Tabs + Always-Visible Bordered Inline Search */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800">
+          <div
+            role="tablist"
+            aria-label="Phân loại kho từ vựng"
+            className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar min-w-0"
+          >
+            {[
+              {
+                id: "basic" as const,
+                label: "Cơ bản (A1–A2)",
+                count: basicMatchesCount,
+              },
+              {
+                id: "advanced" as const,
+                label: "Nâng cao (B1–C2)",
+                count: advancedMatchesCount,
+              },
+              {
+                id: "started" as const,
+                label: "Đang học",
+                count: startedMatchesCount,
+              },
+            ].map((tab) => {
+              const isActive = activeTabKey === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleSelectTab(tab.id)}
+                  className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
+                    isActive
+                      ? "border-[#0059bb] dark:border-sky-400 text-slate-900 dark:text-white font-bold"
+                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[11px] tabular-nums ${
+                      isActive
+                        ? "text-[#0059bb] dark:text-sky-400 font-bold"
+                        : "text-slate-400 dark:text-slate-500 font-medium"
+                    }`}
                   >
-                    {levelMode === "basic" && (
-                      <motion.div
-                        layoutId="vocabThemesLevelPill"
-                        transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
-                        className="absolute inset-0 bg-white dark:bg-slate-900 rounded-lg shadow-2xs z-0"
-                      />
-                    )}
-                    <span
-                      className={`relative z-10 flex items-center justify-center gap-1.5 ${
-                        levelMode === "basic"
-                          ? "text-[#0059bb] dark:text-sky-400 font-extrabold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                      }`}
-                    >
-                      <Compass className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">60 Cơ Bản</span>
-                      {search.trim() !== "" && (
-                        <span className="px-1.5 py-0.2 rounded-md bg-blue-100 dark:bg-blue-900/60 text-[#0059bb] dark:text-sky-300 text-xs font-mono font-bold tabular-nums shrink-0">
-                          {basicMatchesCount}
-                        </span>
-                      )}
-                    </span>
-                  </button>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleLevelChange("advanced")}
-                    className="relative flex-1 sm:flex-initial px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors select-none active:scale-[0.98] cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    {levelMode === "advanced" && (
-                      <motion.div
-                        layoutId="vocabThemesLevelPill"
-                        transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
-                        className="absolute inset-0 bg-white dark:bg-slate-900 rounded-lg shadow-2xs z-0"
-                      />
-                    )}
-                    <span
-                      className={`relative z-10 flex items-center justify-center gap-1.5 ${
-                        levelMode === "advanced"
-                          ? "text-[#0059bb] dark:text-sky-400 font-extrabold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
-                      }`}
-                    >
-                      <GraduationCap className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">155 Nâng Cao</span>
-                      {search.trim() !== "" && (
-                        <span className="px-1.5 py-0.2 rounded-md bg-blue-100 dark:bg-blue-900/60 text-[#0059bb] dark:text-sky-300 text-xs font-mono font-bold tabular-nums shrink-0">
-                          {advancedMatchesCount}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                </div>
-
-                {/* Active Search Filter Badge (chỉ hiện khi người dùng tìm kiếm từ AppTopHeader) */}
-                {search.trim() !== "" && (
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-300 text-xs font-semibold shrink-0 animate-in fade-in duration-200">
-                    <Search className="w-3.5 h-3.5 shrink-0" />
-                    <span className="max-w-[140px] sm:max-w-[200px] truncate">&ldquo;{search}&rdquo;</span>
-                    <button
-                      type="button"
-                      onClick={() => setSearch("")}
-                      className="p-0.5 rounded-md text-[#0059bb]/70 hover:text-[#0059bb] hover:bg-blue-100 dark:hover:bg-blue-900/80 cursor-pointer transition-colors"
-                      title="Xóa bộ lọc tìm kiếm"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
-              </div>
+          <div className="pb-2 shrink-0 w-full lg:w-72">
+            <div className="relative">
+              <label htmlFor="vocabulary-search-input" className="sr-only">
+                Tìm chủ đề từ vựng
+              </label>
+              <Search
+                aria-hidden="true"
+                className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              />
+              <input
+                ref={searchInputRef}
+                id="vocabulary-search-input"
+                type="search"
+                value={search}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  activeTabKey === "basic"
+                    ? "Tìm gia đình, du lịch, ăn uống..."
+                    : activeTabKey === "advanced"
+                    ? "Tìm tài chính, công nghệ, y tế..."
+                    : "Tìm trong các chủ đề đang học..."
+                }
+                className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 transition-colors"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Xóa tìm kiếm"
+                  title="Xóa tìm kiếm"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
-        </MotionItem>
+        </div>
 
-        {/* 2. SMART CROSS-LEVEL DISCOVERY BANNER (Cầu nối thông minh khi tìm không có ở cấp độ hiện tại nhưng có ở cấp độ kia) */}
-        {search.trim() !== "" && filteredThemes.length === 0 && oppositeMatchesCount > 0 && (
-          <MotionItem>
-            <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                  <Sparkles className="w-5 h-5 text-sky-200" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white font-display">
-                    Tìm thấy {oppositeMatchesCount} chủ đề phù hợp trong kho {levelMode === "basic" ? "155 Nâng Cao" : "60 Cơ Bản"}!
-                  </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-medium mt-0.5">
-                    Từ khóa &ldquo;{search}&rdquo; không có trong {levelMode === "basic" ? "60 Cơ Bản" : "155 Nâng Cao"}, nhưng có sẵn ở cấp độ {levelMode === "basic" ? "học thuật & chuyên ngành" : "giao tiếp nền tảng"}.
-                  </p>
-                </div>
+        {/* Cross-Level Smart Discovery Notice (flat editorial bar) */}
+        {search.trim() !== "" &&
+          filteredThemes.length === 0 &&
+          oppositeMatchesCount > 0 && (
+            <div className="border-l-2 border-[#0059bb] dark:border-sky-400 pl-4 py-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                  Tìm thấy {oppositeMatchesCount} chủ đề phù hợp ở cấp độ{" "}
+                  {levelMode === "basic" ? "Nâng cao (B1–C2)" : "Cơ bản (A1–A2)"}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Từ khóa &ldquo;{search.trim()}&rdquo; không có trong tab hiện tại.
+                </p>
               </div>
               <button
                 type="button"
-                onClick={() => handleLevelChange(levelMode === "basic" ? "advanced" : "basic")}
-                className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
+                onClick={() =>
+                  handleSelectTab(levelMode === "basic" ? "advanced" : "basic")
+                }
+                className="h-8 px-3.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:border-[#0059bb]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               >
-                <span>Xem {oppositeMatchesCount} chủ đề trong {levelMode === "basic" ? "155 Nâng Cao" : "60 Cơ Bản"}</span>
+                <span>
+                  Chuyển sang{" "}
+                  {levelMode === "basic" ? "155 Nâng cao" : "60 Cơ bản"}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
-          </MotionItem>
-        )}
+          )}
 
-        {/* 3. MAIN BENTO THEMES GRID */}
+        {/* Unboxed 5-Column Editorial Themes Grid */}
         {filteredThemes.length === 0 ? (
-          <MotionItem className="p-8 sm:p-12 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#f5f7fa] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center mx-auto text-slate-400">
-              <Search className="w-6 h-6" />
+          <div className="py-14 text-center max-w-md mx-auto space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400">
+              {showStartedOnly && !search.trim() ? (
+                <Sparkles className="w-5 h-5 text-[#0059bb] dark:text-sky-400" />
+              ) : (
+                <SearchX className="w-5 h-5" />
+              )}
             </div>
-            <p className="text-base font-bold text-slate-900 dark:text-white font-display">
-              Không tìm thấy chủ đề nào phù hợp với từ khóa &ldquo;{search}&rdquo;
+            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              {showStartedOnly && !search.trim()
+                ? "Bạn chưa học từ vựng nào trong các chủ đề"
+                : `Không tìm thấy chủ đề phù hợp cho “${search.trim()}”`}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              {showStartedOnly && !search.trim()
+                ? "Chọn một chủ đề bất kỳ và luyện Flashcard hoặc Kiểm tra để lưu tiến độ học tại đây."
+                : "Thử tìm từ khóa ngắn hơn (ví dụ: Gia đình, Travel, Tài chính) hoặc xóa bộ lọc tìm kiếm."}
             </p>
-            <p className="text-sm font-medium text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-              {levelMode === "basic"
-                ? "Hãy thử tìm các chủ đề quen thuộc: Chào hỏi, Gia đình, Số đếm, Động vật, Mua sắm, Ăn uống..."
-                : "Hãy thử tìm các chủ đề nâng cao: CNTT & AI, Y tế, Tài chính, Pháp luật, Marketing, Khoa học..."}
-            </p>
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              className="h-10 px-5 rounded-xl bg-[#f5f7fa] hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer active:scale-95 inline-flex items-center gap-1.5 mt-2"
-            >
-              <X className="w-4 h-4" />
-              <span>Xóa Từ Khóa Tìm Kiếm</span>
-            </button>
-          </MotionItem>
+            <div className="pt-1">
+              {showStartedOnly && !search.trim() ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab("basic")}
+                  className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                >
+                  Khám phá Cơ bản (A1–A2)
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="h-9 px-4 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 cursor-pointer transition-colors"
+                >
+                  Xóa bộ lọc tìm kiếm
+                </button>
+              )}
+            </div>
+          </div>
         ) : (
-          <MotionItem className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          <div className={EDITORIAL_GRID_5}>
             {filteredThemes.map((t) => (
-              <ThemeCardItem key={t.id} theme={t} />
+              <ThemeCardItem
+                key={t.id}
+                theme={t}
+                learnedCount={learnedCountByTheme[t.id] || 0}
+              />
             ))}
-          </MotionItem>
+          </div>
         )}
 
-        {/* Load More Button Aligned to Right Corner */}
-        {search === "" && (
-          <MotionItem className="pt-4 pb-4 flex justify-center sm:justify-end">
-            {displayedCount < currentThemesPool.length ? (
+        {/* Load More / End Indicator */}
+        {!search.trim() && !showStartedOnly && filteredThemes.length > 0 && (
+          <div className="pt-3 flex justify-center sm:justify-end">
+            {effectiveVisibleCount < currentThemesPool.length ? (
               <button
                 type="button"
-                onClick={loadMoreThemes}
-                className="w-full sm:w-auto h-11 sm:h-12 px-6 sm:px-8 rounded-2xl bg-white dark:bg-slate-900 hover:bg-[#f5f7fa] dark:hover:bg-slate-800 border-[1.5px] border-slate-200/90 dark:border-slate-800 border-b-[3px] hover:border-[#0059bb]/60 text-slate-900 dark:text-white hover:text-[#0059bb] dark:hover:text-sky-400 font-display text-sm font-bold shadow-2xs transition-all duration-200 inline-flex items-center justify-center gap-2.5 sm:gap-3 group active:translate-y-[1px] active:border-b-[2px] cursor-pointer"
+                onClick={handleLoadMore}
+                className="h-9 px-4 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 hover:border-[#0059bb]/40 dark:hover:border-sky-500/40 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <div className="w-7 h-7 rounded-xl bg-blue-500/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <span>Xem Thêm Chủ Đề</span>
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-mono font-bold group-hover:bg-blue-50 dark:group-hover:bg-blue-950/60 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
-                  +{currentThemesPool.length - displayedCount}
+                <span>Xem thêm chủ đề</span>
+                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  +{currentThemesPool.length - effectiveVisibleCount}
                 </span>
               </button>
             ) : (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#f5f7fa] dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs font-bold font-display">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Đã hiển thị trọn bộ {currentThemesPool.length} chủ đề</span>
               </div>
             )}
-          </MotionItem>
+          </div>
         )}
-      </div>
-    </PageEntranceWrapper>
+      </main>
+    </div>
   );
 }

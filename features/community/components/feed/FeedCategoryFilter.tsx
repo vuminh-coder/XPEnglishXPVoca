@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import { Hash } from "lucide-react";
 
 interface FeedCategoryFilterProps {
@@ -9,7 +8,7 @@ interface FeedCategoryFilterProps {
   onSelectCategory: (catId: string) => void;
 }
 
-const FEED_CATEGORIES = [
+const CATEGORIES = [
   { id: "all", label: "Tất cả bài viết" },
   { id: "#hoidap", label: "Hỏi đáp" },
   { id: "#chiase", label: "Chia sẻ kinh nghiệm" },
@@ -22,31 +21,28 @@ export const FeedCategoryFilter: React.FC<FeedCategoryFilterProps> = ({
   onSelectCategory,
 }) => {
   return (
-    <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 overflow-x-auto no-scrollbar select-none">
-      {FEED_CATEGORIES.map((cat) => {
+    <div
+      role="tablist"
+      aria-label="Lọc bài viết theo chủ đề"
+      className="flex items-center gap-5 border-b border-slate-200/80 dark:border-slate-800/80 overflow-x-auto no-scrollbar"
+    >
+      {CATEGORIES.map((cat) => {
         const isActive = selectedCategory === cat.id;
         return (
           <button
             key={cat.id}
             type="button"
+            role="tab"
+            aria-selected={isActive}
             onClick={() => onSelectCategory(cat.id)}
-            className={`relative px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5 font-display ${
+            className={`relative pb-2.5 pt-1 -mb-px text-xs sm:text-[13px] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
               isActive
-                ? "text-slate-900 dark:text-white"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/40 dark:hover:bg-slate-800"
+                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
             }`}
           >
-            {isActive && (
-              <motion.span
-                layoutId="activeFeedFilterIndicator"
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                className="absolute inset-0 bg-white dark:bg-slate-900 rounded-lg shadow-2xs z-0"
-              />
-            )}
-            <span className="relative z-10 flex items-center gap-1">
-              {cat.id !== "all" && <Hash className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />}
-              {cat.label}
-            </span>
+            {cat.id !== "all" && <Hash className="w-3 h-3 shrink-0" />}
+            <span>{cat.label}</span>
           </button>
         );
       })}

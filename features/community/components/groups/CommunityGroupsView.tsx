@@ -1,23 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
-import { Users, Sparkles } from "lucide-react";
-import { CommunityHeroBanner } from "../shared/CommunityHeroBanner";
+import React, { useState, useEffect } from "react";
+import { Plus, X } from "lucide-react";
+import { useGroupsData } from "../../hooks/useGroupsData";
+import { StudyGroup } from "../../types";
 import { GroupFilterNav } from "./GroupFilterNav";
 import { GroupListGrid } from "./GroupListGrid";
 import { MyJoinedGroupsWidget } from "./MyJoinedGroupsWidget";
 import { GroupCreatorPerkWidget } from "./GroupCreatorPerkWidget";
 import { GroupDetailModal } from "./GroupDetailModal";
-import { useGroupsData } from "../../hooks/useGroupsData";
 
 interface CommunityGroupsViewProps {
   user: any;
   awardXp?: (amt: number) => void;
 }
 
-export function CommunityGroupsView({ user, awardXp }: CommunityGroupsViewProps) {
-  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, awardXp }) => {
   const {
+    groups,
     loading,
     filter,
     setFilter,
@@ -27,67 +27,167 @@ export function CommunityGroupsView({ user, awardXp }: CommunityGroupsViewProps)
     myJoinedGroups,
   } = useGroupsData(user, awardXp);
 
+  const [createOpen, setCreateOpen] = useState(false);
+  const [groupName, setGroupName] = useState("");
+  const [groupDesc, setGroupDesc] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+
+  const isAuthenticatedUser = Boolean(user?.id && user.id !== "local_user");
+  const userLevel = Number(user?.level || 1);
+
+  useEffect(() => {
+    const onOpenCreate = () => {
+      setCreateOpen(true);
+      setTimeout(() => {
+        const input = document.getElementById("group-name-input") as HTMLInputElement | null;
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 40);
+    };
+    window.addEventListener("xp-community-open-group-create", onOpenCreate);
+    return () => window.removeEventListener("xp-community-open-group-create", onOpenCreate);
+  }, []);
+
+  const selectedGroup = groups.find((g) => g.id === selectedGroupId) || null;
+
+  const handleSubmitCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!groupName.trim() || submitting) return;
+    setSubmitting(true);
+    try {
+      const ok = await handleCreateGroup(groupName, groupDesc);
+      if (ok) {
+        setGroupName("");
+        setGroupDesc("");
+        setCreateOpen(false);
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <div className="space-y-4">
-      {/* 1. HERO SPOTLIGHT BANNER */}
-      <CommunityHeroBanner
-        gradientClass="from-[#0059bb] via-[#004fba] to-[#312e81]"
-        badgeLeft={
-          <span className="px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider bg-white/15 text-white border border-white/20 flex items-center gap-1.5 font-display shrink-0 shadow-2xs">
-            <Users className="w-3.5 h-3.5 text-indigo-300" /> Nhóm Học Tập XP
-          </span>
-        }
-        badgeRight={
-          <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 shrink-0">
-            Cấp 15+ Để Tạo Nhóm Mới
-          </span>
-        }
-        title={
-          <>
-            <span>Câu Lạc Bộ & Nhóm Học Thuật</span>
-            <Sparkles className="w-4 h-4 text-amber-300 fill-amber-300" />
-          </>
-        }
-        description="Tham gia các nhóm theo mục tiêu thi TOEIC, IELTS hoặc từ vựng chuyên ngành để cùng nhau thảo luận bài tập và nhận thưởng XP!"
-      />
+    <>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0">
+        {/* Left 8/12: Editorial Unboxed Study Groups Stage */}
+        <div className="lg:col-span-8 lg:pr-8 space-y-5 min-w-0">
+          <GroupFilterNav
+            filter={filter}
+            setFilter={setFilter}
+            isCreateOpen={createOpen}
+            onToggleCreate={() => setCreateOpen((prev) => !prev)}
+          />
 
-      {/* 2. BENTO GRID: GROUPS 8/12 + SIDEBAR 4/12 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-        {/* Left Column (lg:col-span-8) */}
-        <div className="lg:col-span-8 space-y-4">
-          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
-            <GroupFilterNav
-              filter={filter}
-              onFilterChange={setFilter}
-              onCreateGroup={handleCreateGroup}
-            />
+          {createOpen && (
+            <form
+              id="group-create-panel"
+              onSubmit={handleSubmitCreate}
+              className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/50 p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">
+                  Khởi tạo Câu lạc bộ học tập mới
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  aria-label="Đóng biểu mẫu tạo nhóm"
+                  className="w-7 h-7 rounded-full hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-            <GroupListGrid
-              loading={loading}
-              groups={filteredGroups}
-              filter={filter}
-              onJoinToggle={handleJoinGroup}
-              onSelectGroup={(id) => setSelectedGroupId(id)}
-            />
-          </div>
+              {(!isAuthenticatedUser || userLevel < 15) && (
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-xl px-3 py-2">
+                  {!isAuthenticatedUser
+                    ? "Bạn cần đăng nhập và đạt Cấp 15 trở lên để khởi tạo nhóm học mới."
+                    : `Yêu cầu Cấp 15 trở lên để tạo câu lạc bộ mới (bạn đang ở Cấp ${userLevel}).`}
+                </p>
+              )}
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="group-name-input"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
+                >
+                  Tên nhóm học tập
+                </label>
+                <input
+                  id="group-name-input"
+                  type="text"
+                  required
+                  value={groupName}
+                  onChange={(e) => setGroupName(e.target.value)}
+                  placeholder="Ví dụ: CLB Luyện Nghe TOEIC 750+"
+                  className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="group-desc-input"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
+                >
+                  Mô tả mục tiêu &amp; lịch sinh hoạt (tùy chọn)
+                </label>
+                <textarea
+                  id="group-desc-input"
+                  rows={2}
+                  value={groupDesc}
+                  onChange={(e) => setGroupDesc(e.target.value)}
+                  placeholder="Mô tả ngắn gọn mục tiêu luyện tập cùng nhau..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 resize-y min-h-[60px]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  className="h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting || !groupName.trim()}
+                  className="h-8 px-3.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{submitting ? "Đang tạo..." : "Khởi tạo nhóm"}</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          <GroupListGrid
+            groups={filteredGroups}
+            loading={loading}
+            onJoinGroup={handleJoinGroup}
+            onOpenDetail={(group: StudyGroup) => setSelectedGroupId(group.id)}
+          />
         </div>
 
-        {/* Right Column (lg:col-span-4): My Groups & Requirements */}
-        <div className="lg:col-span-4 space-y-4 sticky top-4">
-          <MyJoinedGroupsWidget joinedGroups={myJoinedGroups} />
-          <GroupCreatorPerkWidget />
-        </div>
+        {/* Right 4/12: Hairline-Split Joined Groups & Creator Rules */}
+        <aside className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
+          <MyJoinedGroupsWidget
+            myJoinedGroups={myJoinedGroups}
+            onSelectGroup={(group) => setSelectedGroupId(group.id)}
+          />
+          <GroupCreatorPerkWidget userLevel={userLevel} />
+        </aside>
       </div>
 
-      {/* 3. GROUP DETAIL & MINUTES CHART MODAL */}
-      {selectedGroupId && (
-        <GroupDetailModal
-          groupId={selectedGroupId}
-          onClose={() => setSelectedGroupId(null)}
-          onJoinToggle={handleJoinGroup}
-          isJoined={Boolean(filteredGroups.find((g) => g.id === selectedGroupId)?.joined)}
-        />
-      )}
-    </div>
+      <GroupDetailModal
+        groupId={selectedGroupId}
+        isJoined={Boolean(selectedGroup?.joined)}
+        onClose={() => setSelectedGroupId(null)}
+        onJoinToggle={handleJoinGroup}
+      />
+    </>
   );
-}
+};

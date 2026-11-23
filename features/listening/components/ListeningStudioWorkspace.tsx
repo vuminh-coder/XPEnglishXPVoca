@@ -16,10 +16,12 @@ import { DictationWorkspace } from "./DictationWorkspace";
 import { InteractiveTranscriptSidebar } from "./InteractiveTranscriptSidebar";
 import { StudioTimerBadge } from "./StudioTimerBadge";
 import { StudioMobileTabBar } from "./StudioMobileTabBar";
+import { StudioWordDictionarySection } from "./StudioWordDictionarySection";
 import { DictationVideoBlock } from "./DictationVideoBlock";
 import { DictationWorkspaceLoadingSkeleton } from "./LoadingSkeletons";
 import { resolveLessonMedia } from "../utils/lessonMedia";
 import { resolveCanonicalLessonId } from "../utils/lessonIdHelper";
+import type { DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
 import type {
   ListeningLesson,
   TranscriptSentence,
@@ -75,6 +77,10 @@ export interface ListeningStudioWorkspaceProps {
   onNextSentenceInStudio: () => void;
   onResetProgress: () => void;
   onToast: (toast: { type: "info" | "success" | "warning" | "error"; title: string; message?: string }) => void;
+  selectedWord?: DeepWordDefinition | null;
+  isWordLookupLoading?: boolean;
+  onCloseWordLookup?: () => void;
+  onSpeakWord?: (word: string) => void;
 }
 
 export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> = React.memo(({
@@ -125,6 +131,10 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
   onNextSentenceInStudio,
   onResetProgress,
   onToast,
+  selectedWord = null,
+  isWordLookupLoading = false,
+  onCloseWordLookup,
+  onSpeakWord,
 }) => {
   // Mobile Studio Switcher Tab State: 'dictation' or 'transcript'
   const [mobileStudioTab, setMobileStudioTab] = useState<"dictation" | "transcript">("dictation");
@@ -298,6 +308,15 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
                   customProperNouns={(currentSentence as any)?.properNouns || EMPTY_PROPER_NOUNS}
                 />
               )}
+
+              {onCloseWordLookup && onSpeakWord && (
+                <StudioWordDictionarySection
+                  selectedWord={selectedWord}
+                  isLoading={isWordLookupLoading}
+                  onClose={onCloseWordLookup}
+                  onSpeak={onSpeakWord}
+                />
+              )}
             </div>
           )}
         </div>
@@ -365,6 +384,7 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
             completedLessonIds={completedLessonIds}
             onSelectLesson={(lessonId) => onSelectLesson(String(lessonId))}
             onShuffleRecommendations={onShuffleRecommendations}
+            onWordClick={onWordClick}
           />
         </div>
       </div>

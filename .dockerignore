@@ -1,0 +1,41 @@
+# Dependencies & build artifacts
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+tsconfig.tsbuildinfo
+
+# Git, IDE & deploy metadata
+.git
+.gitignore
+.github
+.vscode
+.idea
+.antigravity
+.agents
+.vercel
+
+# Environment secrets (NEVER bake into Docker image; pass at runtime via --env-file or compose.yaml)
+.env
+.env.*
+!.env.example
+
+# Heavy offline scripts, media scratch, docs & tests (not needed for production Next.js build/runtime)
+scripts
+scratch
+docs
+__tests__
+tests
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Docker files themselves
+Dockerfile
+.dockerignore
+compose.yaml
+docker-compose*.yml

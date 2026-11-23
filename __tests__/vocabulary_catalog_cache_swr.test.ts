@@ -204,4 +204,39 @@ describe("Vocabulary & Flashcard 3D - SWR In-Memory Caching & Zustand Store Arch
       global.fetch = originalFetch;
     });
   });
+
+  describe("5. Theme Learned Progress Accuracy", () => {
+    it("countLearnedByTheme resolves basic bv_* IDs and exact advanced theme IDs without substring collisions", async () => {
+      const { countLearnedByTheme, getThemeLearnedCount } = await import(
+        "@/features/vocabulary/utils/themeProgressUtils"
+      );
+      const { BASIC_VOCABULARIES } = await import(
+        "@/features/vocabulary/data/basicVocabularies"
+      );
+      const { ADVANCED_VOCABULARIES } = await import(
+        "@/features/vocabulary/data/advancedVocabularies"
+      );
+
+      const familyWord = BASIC_VOCABULARIES.find(
+        (v) => v.themeId === "t_basic_family"
+      );
+      const advT10Word = ADVANCED_VOCABULARIES.find((v) => v.themeId === "t10");
+      expect(familyWord?.id).toBeTruthy();
+
+      const learnedMock = [
+        { vocabId: familyWord!.id, isLearned: true, proficiency: 2 },
+        ...(advT10Word
+          ? [{ vocabId: advT10Word.id, isLearned: true, proficiency: 1 }]
+          : []),
+      ];
+
+      const counts = countLearnedByTheme(learnedMock);
+      expect(counts["t_basic_family"]).toBe(1);
+      expect(getThemeLearnedCount("t_basic_family", learnedMock)).toBe(1);
+      if (advT10Word) {
+        expect(counts["t10"]).toBe(1);
+        expect(counts["t1"] || 0).toBe(0);
+      }
+    });
+  });
 });

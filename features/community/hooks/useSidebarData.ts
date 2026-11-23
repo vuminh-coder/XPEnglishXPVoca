@@ -16,18 +16,18 @@ export function useSidebarData(userParam?: any) {
   const fetchSidebarData = useCallback(async () => {
     try {
       const [resLeaderboard, resGroups] = await Promise.allSettled([
-        fetch(`/api/leaderboard?period=week&t=${Date.now()}`),
-        fetch(`/api/groups?t=${Date.now()}`),
+        fetch("/api/leaderboard?period=week&criterion=xp&limit=10"),
+        fetch("/api/groups"),
       ]);
 
-      if (resLeaderboard.status === "fulfilled") {
+      if (resLeaderboard.status === "fulfilled" && resLeaderboard.value.ok) {
         const lbData = await resLeaderboard.value.json();
         if (lbData.success && Array.isArray(lbData.data)) {
           setRawLeaders(lbData.data);
         }
       }
 
-      if (resGroups.status === "fulfilled") {
+      if (resGroups.status === "fulfilled" && resGroups.value.ok) {
         const grData = await resGroups.value.json();
         if (grData.success && Array.isArray(grData.data)) {
           const list = grData.data.slice(0, 3).map((g: any) => ({
@@ -52,8 +52,11 @@ export function useSidebarData(userParam?: any) {
     setLoading(true);
     fetchSidebarData();
 
-    // Sync with leaderboard tab in background & on window focus (zero layout flicker)
-    const interval = setInterval(fetchSidebarData, 10000);
+    const interval = setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        fetchSidebarData();
+      }
+    }, 30000);
     const onFocus = () => fetchSidebarData();
     window.addEventListener("focus", onFocus);
 
@@ -63,9 +66,9 @@ export function useSidebarData(userParam?: any) {
     };
   }, [fetchSidebarData]);
 
-  // Dynamic ranking reconciliation matching useLeaderboardData 100%
+  // Dynamic ranking reconciliation matching Weekly Leaderboard 100%
   const topLearners = useMemo<LeaderboardUser[]>(() => {
-    const processed = processLeaderboardWithUser(rawLeaders, user);
+    const processed = processLeaderboardWithUser(rawLeaders, user, "xp", "week");
     return processed.slice(0, 3);
   }, [rawLeaders, user]);
 
@@ -76,4 +79,3 @@ export function useSidebarData(userParam?: any) {
     refetch: fetchSidebarData,
   };
 }
-

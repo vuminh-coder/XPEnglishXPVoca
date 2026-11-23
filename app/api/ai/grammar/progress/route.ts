@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
@@ -60,15 +60,18 @@ export async function POST(req: Request) {
       });
 
       let progressRecord;
+      const alreadyCompleted = Boolean(existing && existing.score >= 60);
+      const awardedXp = alreadyCompleted ? Math.min(10, cappedXp) : cappedXp;
+
       if (existing) {
-        // Keep best score or update with latest
+        // Keep best score
         const bestScore = Math.max(existing.score, parsedScore);
         progressRecord = await tx.grammarProgress.update({
           where: { id: existing.id },
           data: {
             score: bestScore,
             level: level || "basic",
-            xpEarned: Math.max(existing.xpEarned, cappedXp),
+            xpEarned: Math.max(existing.xpEarned, awardedXp),
           },
           select: {
             id: true,
@@ -88,7 +91,7 @@ export async function POST(req: Request) {
             topicId: sanitizedTopicId,
             level: level || "basic",
             score: parsedScore,
-            xpEarned: cappedXp,
+            xpEarned: awardedXp,
           },
           select: {
             id: true,
@@ -106,13 +109,15 @@ export async function POST(req: Request) {
       const profile = await tx.profile.update({
         where: { id: userId },
         data: {
-          totalXp: { increment: cappedXp },
+          totalXp: { increment: awardedXp },
           minutesStudied: { increment: 3 },
         },
         select: {
           id: true,
           totalXp: true,
           minutesStudied: true,
+          level: true,
+          currentStreak: true,
         },
       });
 
@@ -128,18 +133,18 @@ export async function POST(req: Request) {
         },
         update: {
           minutes: { increment: 3 },
-          xpEarned: { increment: cappedXp },
+          xpEarned: { increment: awardedXp },
         },
         create: {
           userId,
           skill: "writing",
           date: todayDate,
           minutes: 3,
-          xpEarned: cappedXp,
+          xpEarned: awardedXp,
         },
       });
 
-      return { progressRecord, profile };
+      return { progressRecord, profile, awardedXp };
     });
 
     // Invalidate dashboard & analytics cache atomically
@@ -148,6 +153,8 @@ export async function POST(req: Request) {
     return NextResponse.json({
       success: true,
       guest: false,
+      xpEarned: result.awardedXp,
+      profile: result.profile,
       progress: result.progressRecord,
     });
   } catch (error: unknown) {

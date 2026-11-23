@@ -3,7 +3,8 @@
 import React, { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
-import { Sparkles, X, ArrowRight } from "lucide-react";
+import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
+import { X, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function ProactiveNudgeBubble() {
@@ -69,14 +70,12 @@ export default function ProactiveNudgeBubble() {
           isTopHalf ? "top-14" : "bottom-14"
         } ${
           effectiveSide === "left" ? "left-0" : "right-0"
-        } w-[calc(100vw-40px)] max-w-[275px] p-3 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-900/10 space-y-2 z-50 pointer-events-auto select-none`}
+        } w-[calc(100vw-40px)] max-w-[275px] p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg space-y-2.5 z-50 pointer-events-auto select-none`}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#0059bb] dark:text-sky-400">
-            <div className="w-5 h-5 rounded-md bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center">
-              <Sparkles className="w-3 h-3 text-[#0059bb] dark:text-sky-400 stroke-[2]" />
-            </div>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+            <AiSparkleAvatar label="XP Mentor" size="sm" className="w-5 h-5" />
             <span>XP Mentor gợi ý</span>
           </div>
 
@@ -95,19 +94,19 @@ export default function ProactiveNudgeBubble() {
         </div>
 
         {/* Text */}
-        <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
+        <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
           {nudge.text}
         </p>
 
-        {/* Action Button (Touch-Friendly >= 32px height) */}
+        {/* Action Button */}
         {nudge.actionText && (
           <button
             type="button"
             onClick={handleClick}
-            className="w-full h-8 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-sm shadow-[#0059bb]/20"
+            className="w-full h-8 px-3.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>{nudge.actionText}</span>
-            <ArrowRight className="w-3 h-3 stroke-[2.2]" />
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
           </button>
         )}
       </motion.div>

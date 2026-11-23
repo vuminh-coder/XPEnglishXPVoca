@@ -1,11 +1,36 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
 import {
   GrammarTopicStatus,
   GrammarExercise,
   GrammarChatMessage,
   GrammarLevel,
 } from "@/features/grammar/types/grammarTypes";
+
+const safeGrammarStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      if (typeof window !== "undefined" && typeof window.localStorage?.getItem === "function") {
+        return window.localStorage.getItem(name);
+      }
+    } catch {}
+    return null;
+  },
+  setItem: (name, value) => {
+    try {
+      if (typeof window !== "undefined" && typeof window.localStorage?.setItem === "function") {
+        window.localStorage.setItem(name, value);
+      }
+    } catch {}
+  },
+  removeItem: (name) => {
+    try {
+      if (typeof window !== "undefined" && typeof window.localStorage?.removeItem === "function") {
+        window.localStorage.removeItem(name);
+      }
+    } catch {}
+  },
+};
 
 export type GrammarFilterLevel = "all" | GrammarLevel | "completed";
 
@@ -38,6 +63,7 @@ export interface GrammarQuizResultRecord {
 }
 
 interface GrammarProgressState {
+  syncedUserId: string | null;
   completedTopicIds: string[];
   inProgressTopicIds: string[];
   quizScores: Record<string, GrammarQuizResultRecord>;
@@ -73,13 +99,14 @@ interface GrammarProgressState {
   getCompletedCount: () => number;
   getAverageAccuracy: () => number;
   resetProgress: () => void;
-  hydrateFromServer: (records: Array<{ topicId: string; score: number }>) => void;
-  fetchServerProgress: () => Promise<void>;
+  hydrateFromServer: (records: Array<{ topicId: string; score: number }>, userId?: string | null) => void;
+  fetchServerProgress: (currentUserId?: string | null) => Promise<void>;
 }
 
 export const useGrammarProgressStore = create<GrammarProgressState>()(
   persist(
     (set, get) => ({
+      syncedUserId: null,
       completedTopicIds: [],
       inProgressTopicIds: [],
       quizScores: {},
@@ -193,11 +220,12 @@ export const useGrammarProgressStore = create<GrammarProgressState>()(
         });
       },
 
-      hydrateFromServer: (records) => {
+      hydrateFromServer: (records, userId = null) => {
         if (!Array.isArray(records)) return;
-        const { completedTopicIds, inProgressTopicIds, quizScores } = get();
-        const nextCompleted = new Set(completedTopicIds);
-        const nextScores = { ...quizScores };
+        const { syncedUserId, completedTopicIds, inProgressTopicIds, quizScores } = get();
+        const isSameUser = Boolean(userId && syncedUserId === userId);
+        const nextCompleted = new Set(isSameUser ? completedTopicIds : []);
+        const nextScores: Record<string, GrammarQuizResultRecord> = isSameUser ? { ...quizScores } : {};
 
         records.forEach((r) => {
           if (r.score >= 60) {
@@ -214,21 +242,49 @@ export const useGrammarProgressStore = create<GrammarProgressState>()(
         });
 
         const completedArr = Array.from(nextCompleted);
-        const inProgressArr = inProgressTopicIds.filter((id) => !nextCompleted.has(id));
+        const baseInProgress = isSameUser ? inProgressTopicIds : [];
+        const inProgressArr = baseInProgress.filter((id) => !nextCompleted.has(id));
 
         set({
+          syncedUserId: userId ?? null,
           completedTopicIds: completedArr,
           inProgressTopicIds: inProgressArr,
           quizScores: nextScores,
         });
       },
 
-      fetchServerProgress: async () => {
+      fetchServerProgress: async (currentUserId) => {
         try {
+          // If caller explicitly passes guest/unauthenticated id, keep local guest progress isolated from any previous authenticated user
+          if (currentUserId === "local_user" || currentUserId === null) {
+            const { syncedUserId } = get();
+            if (syncedUserId && syncedUserId !== "local_user") {
+              set({
+                syncedUserId: "local_user",
+                completedTopicIds: [],
+                inProgressTopicIds: [],
+                quizScores: {},
+              });
+            }
+            return;
+          }
+
           const res = await fetch("/api/ai/grammar/progress", { cache: "no-store" });
           const json = await res.json();
           if (json.success && json.data && Array.isArray(json.data.progressList)) {
-            get().hydrateFromServer(json.data.progressList);
+            if (json.guest) {
+              const { syncedUserId } = get();
+              if (syncedUserId && syncedUserId !== "local_user") {
+                set({
+                  syncedUserId: "local_user",
+                  completedTopicIds: [],
+                  inProgressTopicIds: [],
+                  quizScores: {},
+                });
+              }
+              return;
+            }
+            get().hydrateFromServer(json.data.progressList, currentUserId || "authenticated");
           }
         } catch (e) {
           console.warn("Failed to fetch server grammar progress:", e);
@@ -331,6 +387,7 @@ export const useGrammarProgressStore = create<GrammarProgressState>()(
     }),
     {
       name: "xp_grammar_progress",
+      storage: createJSONStorage(() => safeGrammarStorage),
     }
   )
 );

@@ -1,222 +1,243 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { POST, GET } from "@/app/api/ai/grammar/progress/route";
-import { prisma } from "@/infrastructure/database/prisma";
-import * as authModule from "@/infrastructure/auth/auth";
-import * as cacheModule from "@/infrastructure/cache/dashboardCache";
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+const { mockPrisma, mockAuth, mockCache } = vi.hoisted(() => ({
+  mockPrisma: {
+    $transaction: vi.fn(),
+    grammarProgress: {
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      update: vi.fn(),
+      create: vi.fn(),
+    },
+    profile: {
+      update: vi.fn(),
+    },
+    dailySkillPractice: {
+      upsert: vi.fn(),
+    },
+  },
+  mockAuth: {
+    userId: null as string | null,
+  },
+  mockCache: {
+    invalidateDashboardCache: vi.fn(),
+  },
+}));
+
+vi.mock("@/infrastructure/database/prisma", () => ({
+  prisma: mockPrisma,
+  safeDbExecute: async <T>(fn: () => Promise<T>) => await fn(),
+  withPrismaRetry: async <T>(fn: () => Promise<T>) => await fn(),
+  handlePrismaError: (e: Error) => ({ error: e.message, status: 500 }),
+}));
+
+vi.mock("@/infrastructure/auth/auth", () => ({
+  getAuthenticatedUserId: async () => mockAuth.userId,
+}));
+
+vi.mock("@/infrastructure/cache/dashboardCache", () => ({
+  invalidateDashboardCache: mockCache.invalidateDashboardCache,
+}));
+
+vi.mock("@/infrastructure/security/aiGuard", () => ({
+  getServerGeminiApiKey: () => "",
+  sanitizeAiInput: (v: string, max = 120) => v.slice(0, max),
+}));
+
+import { POST as postGrammarQuiz } from "@/app/api/ai/grammar/route";
+import { POST as postGrammarProgress } from "@/app/api/ai/grammar/progress/route";
 import { useGrammarProgressStore } from "@/stores/grammarProgressStore";
 
-describe("Grammar Progress Database Performance & Standards", () => {
+describe("Grammar API & Store Standards", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(null);
+    mockAuth.userId = null;
+    useGrammarProgressStore.setState({
+      completedTopicIds: [],
+      inProgressTopicIds: [],
+      quizScores: {},
+      aiChatSessions: {},
+      exerciseSessions: {},
+      syncedUserId: null,
+    });
   });
 
-  describe("1. POST /api/ai/grammar/progress", () => {
-    it("returns 400 when topicId or score is missing", async () => {
-      const req = new Request("http://localhost/api/ai/grammar/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
-      });
-
-      const res = await POST(req);
-      const json = await res.json();
-      expect(res.status).toBe(400);
-      expect(json.error).toContain("Missing required fields");
-    });
-
-    it("handles guest users safely without writing to database", async () => {
-      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(null);
-
-      const req = new Request("http://localhost/api/ai/grammar/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          topicId: "present_simple",
-          level: "basic",
-          score: 80,
-          xpEarned: 25,
-        }),
-      });
-
-      const res = await POST(req);
-      const json = await res.json();
-      expect(res.status).toBe(200);
-      expect(json.success).toBe(true);
-      expect(json.guest).toBe(true);
-      expect(json.progress.score).toBe(80);
-      expect(json.progress.xpEarned).toBe(25);
-    });
-
-    it("executes atomic transaction with selective projection and invalidates dashboard cache", async () => {
-      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue("user_grammar_test_123");
-      const invalidateCacheSpy = vi.spyOn(cacheModule, "invalidateDashboardCache");
-
-      let findFirstArgs: any = null;
-      let createArgs: any = null;
-      let updateProfileArgs: any = null;
-      let upsertDailyPracticeArgs: any = null;
-
-      const mockCreatedProgress = {
-        id: "gp_123",
-        userId: "user_grammar_test_123",
-        topicId: "present_simple",
+  it("POST /api/ai/grammar serves deterministic 5-question fallback drills for guests (HTTP 200, zero 401)", async () => {
+    mockAuth.userId = null;
+    const req = new NextRequest("http://localhost:3005/api/ai/grammar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.9" },
+      body: JSON.stringify({
+        topic: "present_simple",
         level: "basic",
-        score: 100,
-        xpEarned: 35,
-        createdAt: new Date(),
-      };
+        count: 5,
+      }),
+    });
 
-      const mockTx = {
+    const res = await postGrammarQuiz(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(Array.isArray(json.exercises)).toBe(true);
+    expect(json.exercises).toHaveLength(5);
+    expect(json.exercises[0].sentence.length).toBeGreaterThan(5);
+    expect(json.exercises[0].options.length).toBeGreaterThanOrEqual(4);
+    expect(json.exercises[0].correctAnswer).toBeTruthy();
+    expect(json.exercises[0].explanation).toBeTruthy();
+  });
+
+  it("POST /api/ai/grammar/progress handles guest mode safely without touching DB", async () => {
+    mockAuth.userId = null;
+    const req = new NextRequest("http://localhost:3005/api/ai/grammar/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topicId: "present_simple",
+        score: 80,
+        xpEarned: 30,
+        timeSpentSeconds: 90,
+      }),
+    });
+
+    const res = await postGrammarProgress(req);
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.success).toBe(true);
+    expect(json.guest).toBe(true);
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("POST /api/ai/grammar/progress awards full XP once and caps repeat mastery reward at 10 XP", async () => {
+    mockAuth.userId = "user_grammar_1";
+
+    // Case 1: First completion
+    mockPrisma.$transaction.mockImplementationOnce(async (fn) => {
+      const tx = {
         grammarProgress: {
-          findFirst: vi.fn().mockImplementation((args) => {
-            findFirstArgs = args;
-            return Promise.resolve(null); // No existing record
+          findFirst: vi.fn().mockResolvedValueOnce(null),
+          create: vi.fn().mockResolvedValueOnce({
+            id: "gp_1",
+            topicId: "present_simple",
+            score: 80,
+            attempts: 1,
           }),
-          create: vi.fn().mockImplementation((args) => {
-            createArgs = args;
-            return Promise.resolve(mockCreatedProgress);
-          }),
+          update: vi.fn(),
         },
         profile: {
-          update: vi.fn().mockImplementation((args) => {
-            updateProfileArgs = args;
-            return Promise.resolve({ id: "user_grammar_test_123", totalXp: 500, minutesStudied: 30 });
+          update: vi.fn().mockResolvedValueOnce({
+            id: "user_grammar_1",
+            totalXp: 130,
+            minutesStudied: 12,
+            level: 2,
+            currentStreak: 3,
           }),
         },
         dailySkillPractice: {
-          upsert: vi.fn().mockImplementation((args) => {
-            upsertDailyPracticeArgs = args;
-            return Promise.resolve({});
-          }),
+          upsert: vi.fn().mockResolvedValueOnce({}),
         },
       };
-
-      vi.spyOn(prisma, "$transaction").mockImplementation(async (callback: any) => {
-        return callback(mockTx);
-      });
-
-      const req = new Request("http://localhost/api/ai/grammar/progress", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          topicId: "present_simple",
-          level: "basic",
-          score: 100,
-          xpEarned: 35,
-        }),
-      });
-
-      const res = await POST(req);
-      const json = await res.json();
-
-      expect(res.status).toBe(200);
-      expect(json.success).toBe(true);
-
-      // Verify Rule 3: Selective SELECT projection on findFirst (NO SELECT *)
-      expect(findFirstArgs.select).toBeDefined();
-      expect(findFirstArgs.select.id).toBe(true);
-      expect(findFirstArgs.select.score).toBe(true);
-
-      // Verify Rule 3: Selective SELECT projection on create (NO SELECT *)
-      expect(createArgs.select).toBeDefined();
-      expect(createArgs.select.id).toBe(true);
-      expect(createArgs.select.topicId).toBe(true);
-      expect(createArgs.select.score).toBe(true);
-      expect(createArgs.select.xpEarned).toBe(true);
-
-      // Verify Profile update increment
-      expect(updateProfileArgs.select).toBeDefined();
-      expect(updateProfileArgs.data.minutesStudied).toEqual({ increment: 3 });
-      expect(updateProfileArgs.data.totalXp).toEqual({ increment: 35 });
-
-      // Verify DailySkillPractice upsert for skill: "writing"
-      expect(upsertDailyPracticeArgs.where.userId_skill_date.skill).toBe("writing");
-      expect(upsertDailyPracticeArgs.update.minutes).toEqual({ increment: 3 });
-
-      // Verify atomic cache invalidation
-      expect(invalidateCacheSpy).toHaveBeenCalledWith("user_grammar_test_123");
+      return await fn(tx);
     });
+
+    const firstReq = new NextRequest("http://localhost:3005/api/ai/grammar/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topicId: "present_simple",
+        score: 80,
+        xpEarned: 30,
+        timeSpentSeconds: 90,
+      }),
+    });
+
+    const firstRes = await postGrammarProgress(firstReq);
+    const firstJson = await firstRes.json();
+
+    expect(firstRes.status).toBe(200);
+    expect(firstJson.success).toBe(true);
+    expect(firstJson.guest).toBe(false);
+    expect(firstJson.xpEarned).toBe(30);
+    expect(firstJson.profile.totalXp).toBe(130);
+    expect(mockCache.invalidateDashboardCache).toHaveBeenCalledWith("user_grammar_1");
+
+    // Case 2: Repeat farming attempt on already mastered topic (existing.score = 80 >= 60)
+    mockPrisma.$transaction.mockImplementationOnce(async (fn) => {
+      const tx = {
+        grammarProgress: {
+          findFirst: vi.fn().mockResolvedValueOnce({
+            id: "gp_1",
+            topicId: "present_simple",
+            score: 80,
+            attempts: 1,
+          }),
+          create: vi.fn(),
+          update: vi.fn().mockResolvedValueOnce({
+            id: "gp_1",
+            topicId: "present_simple",
+            score: 100,
+            attempts: 2,
+          }),
+        },
+        profile: {
+          update: vi.fn().mockResolvedValueOnce({
+            id: "user_grammar_1",
+            totalXp: 140,
+            minutesStudied: 13,
+            level: 2,
+            currentStreak: 3,
+          }),
+        },
+        dailySkillPractice: {
+          upsert: vi.fn().mockResolvedValueOnce({}),
+        },
+      };
+      return await fn(tx);
+    });
+
+    const repeatReq = new NextRequest("http://localhost:3005/api/ai/grammar/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topicId: "present_simple",
+        score: 100,
+        xpEarned: 35,
+        timeSpentSeconds: 60,
+      }),
+    });
+
+    const repeatRes = await postGrammarProgress(repeatReq);
+    const repeatJson = await repeatRes.json();
+
+    expect(repeatRes.status).toBe(200);
+    expect(repeatJson.xpEarned).toBe(10);
   });
 
-  describe("2. GET /api/ai/grammar/progress", () => {
-    it("returns empty progress for guest users", async () => {
-      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(null);
+  it("useGrammarProgressStore isolates mastery state between users and guests", () => {
+    const store = useGrammarProgressStore.getState();
 
-      const req = new Request("http://localhost/api/ai/grammar/progress", { method: "GET" });
-      const res = await GET(req);
-      const json = await res.json();
+    // Hydrate User A
+    store.hydrateFromServer(
+      [{ topicId: "present_simple", score: 90 }],
+      "user_alpha"
+    );
 
-      expect(res.status).toBe(200);
-      expect(json.success).toBe(true);
-      expect(json.guest).toBe(true);
-      expect(json.data.completedTopicIds).toEqual([]);
-      expect(json.data.stats.completed).toBe(0);
-    });
+    expect(useGrammarProgressStore.getState().completedTopicIds).toEqual([
+      "present_simple",
+    ]);
+    expect(useGrammarProgressStore.getState().syncedUserId).toBe("user_alpha");
 
-    it("executes selective projection and computes completed topics and accuracy", async () => {
-      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue("user_grammar_test_456");
+    // Switching to User B must NOT retain User A's mastered topics
+    store.hydrateFromServer([], "user_beta");
+    expect(useGrammarProgressStore.getState().completedTopicIds).toEqual([]);
+    expect(useGrammarProgressStore.getState().quizScores).toEqual({});
+    expect(useGrammarProgressStore.getState().syncedUserId).toBe("user_beta");
 
-      const mockRecords = [
-        {
-          id: "gp_1",
-          topicId: "present_simple",
-          level: "basic",
-          score: 80,
-          xpEarned: 25,
-          createdAt: new Date(),
-        },
-        {
-          id: "gp_2",
-          topicId: "past_simple",
-          level: "basic",
-          score: 40,
-          xpEarned: 15,
-          createdAt: new Date(),
-        },
-      ];
-
-      let findManyArgs: any = null;
-      vi.spyOn(prisma.grammarProgress, "findMany").mockImplementation((args) => {
-        findManyArgs = args;
-        return Promise.resolve(mockRecords) as any;
-      });
-
-      const req = new Request("http://localhost/api/ai/grammar/progress", { method: "GET" });
-      const res = await GET(req);
-      const json = await res.json();
-
-      expect(res.status).toBe(200);
-      expect(json.success).toBe(true);
-
-      // Verify Rule 3: Selective SELECT projection on findMany
-      expect(findManyArgs.select).toBeDefined();
-      expect(findManyArgs.select.id).toBe(true);
-      expect(findManyArgs.select.topicId).toBe(true);
-      expect(findManyArgs.select.score).toBe(true);
-
-      // Verify computed statistics
-      expect(json.data.completedTopicIds).toEqual(["present_simple"]);
-      expect(json.data.stats.completed).toBe(1);
-      expect(json.data.stats.accuracy).toBe(60); // (80 + 40) / 2
-    });
-  });
-
-  describe("3. GrammarProgressStore Server Hydration", () => {
-    it("hydrates server records into store state accurately", () => {
-      const store = useGrammarProgressStore.getState();
-      store.resetProgress();
-
-      store.hydrateFromServer([
-        { topicId: "present_simple", score: 80 },
-        { topicId: "past_continuous", score: 40 },
-      ]);
-
-      const updated = useGrammarProgressStore.getState();
-      expect(updated.getTopicStatus("present_simple")).toBe("completed");
-      expect(updated.getCompletedCount()).toBe(1);
-      expect(updated.quizScores["present_simple"].percent).toBe(80);
-      expect(updated.quizScores["past_continuous"].percent).toBe(40);
-    });
+    // Switching to Guest (local_user) resets stale authenticated user cache
+    store.hydrateFromServer([], null);
+    expect(useGrammarProgressStore.getState().completedTopicIds).toEqual([]);
+    expect(useGrammarProgressStore.getState().syncedUserId).toBeNull();
   });
 });

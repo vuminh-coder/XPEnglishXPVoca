@@ -54,37 +54,42 @@ export function getShiftedAppDateString(offsetDays: number, now: Date = new Date
 }
 
 /**
- * Returns the ISO-week (Monday-start) date range for the current week.
+ * Returns the ISO-week (Monday-start, Asia/Ho_Chi_Minh) date range for the current week.
  */
-export function getWeekDateRange(): {
+export function getWeekDateRange(now: Date = new Date()): {
   startOfWeekStr: string;
   endOfWeekStr: string;
   weekDates: string[];
 } {
-  const today = new Date();
-  const currentDayOfWeek = today.getDay();
-  const dayDiff = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek; // Monday start
+  const todayStr = getLocalDateString(now);
+  const appMidnight = new Date(`${todayStr}T00:00:00.000+07:00`);
+  const dayOfWeek = new Date(appMidnight.getTime() + 7 * 60 * 60 * 1000).getUTCDay();
+  const dayDiff = dayOfWeek === 0 ? -6 : 1 - dayOfWeek; // Monday start
 
-  const startOfWeek = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate() + dayDiff
-  );
   const weekDates: string[] = [];
-
   for (let i = 0; i < 7; i++) {
-    const d = new Date(
-      startOfWeek.getFullYear(),
-      startOfWeek.getMonth(),
-      startOfWeek.getDate() + i
-    );
-    weekDates.push(getLocalDateString(d));
+    const shifted = new Date(appMidnight.getTime() + (dayDiff + i) * 86_400_000);
+    weekDates.push(getLocalDateString(shifted));
   }
 
   return {
     startOfWeekStr: weekDates[0],
     endOfWeekStr: weekDates[6],
     weekDates,
+  };
+}
+
+/**
+ * Returns the calendar month date range (YYYY-MM-01 .. today) in Asia/Ho_Chi_Minh (+07:00).
+ */
+export function getMonthDateRange(now: Date = new Date()): {
+  startOfMonthStr: string;
+  todayStr: string;
+} {
+  const todayStr = getLocalDateString(now);
+  return {
+    startOfMonthStr: `${todayStr.slice(0, 8)}01`,
+    todayStr,
   };
 }
 

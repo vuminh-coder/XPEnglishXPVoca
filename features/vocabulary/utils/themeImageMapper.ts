@@ -5,16 +5,41 @@ export interface ThemeCoverDef {
   imageUrl: string;
 }
 
-// 1. Curated Semantic Theme Photography (100% Text-Free, High Aesthetic Standards)
+// Specific semantic mappings ordered from most specific phrases to broader themes
 const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
-  // Ẩm thực, Ăn uống, Nấu nướng, Đồ ngọt, Trà sữa
+  // Chào hỏi, Giao tiếp, Giới thiệu, Đại từ
   {
-    keywords: ["ẩm thực", "ăn uống", "thực phẩm", "món ăn", "food", "dining", "nấu ăn", "bánh", "dessert", "đồ uống", "trà sữa", "beverage", "nha bep", "kitchen"],
+    keywords: ["chào hỏi", "giao tiếp", "greeting", "polite", "giới thiệu", "introduction", "self-intro", "pronoun", "thư tín", "gặp gỡ"],
+    imageUrl: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80",
+  },
+  // Ẩm thực, Ăn uống, Nấu nướng, Đồ ngọt, Trà sữa, Bếp
+  {
+    keywords: ["ẩm thực", "ăn uống", "thực phẩm", "món ăn", "food", "dining", "nấu ăn", "bánh", "dessert", "đồ uống", "trà sữa", "beverage", "nhà bếp", "kitchen", "gia vị"],
     imageUrl: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80",
   },
-  // Công nghệ, CNTT, AI, Máy tính, Văn phòng
+  // Màu sắc, Hình khối, Mỹ thuật, Hội họa
   {
-    keywords: ["cntt", "ai", "công nghệ", "it", "tech", "máy tính", "computer", "lập trình", "software", "thiết bị", "văn phòng", "office"],
+    keywords: ["màu sắc", "hình khối", "color", "shape", "hình học", "họa tiết", "nghệ thuật", "hội họa", "painting"],
+    imageUrl: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&q=80",
+  },
+  // Nhà cửa, Nội thất, Phòng ngủ, Phòng tắm, Gia dụng, Dọn dẹp
+  {
+    keywords: ["nhà cửa", "đồ dùng", "phòng ngủ", "giấc ngủ", "phòng tắm", "nội thất", "home", "house", "dọn dẹp", "gia dụng", "cleaning", "thiết bị gia dụng", "furniture"],
+    imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80",
+  },
+  // Động từ hàng ngày, Hoạt động, Sinh hoạt, Vận động
+  {
+    keywords: ["động từ hàng ngày", "common verbs", "thói quen", "sinh hoạt", "daily routine"],
+    imageUrl: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=700&q=80",
+  },
+  // Thời trang, Trang phục, Phụ kiện, Quần áo
+  {
+    keywords: ["thời trang", "trang phục", "phụ kiện", "fashion", "clothes", "clothing", "quần áo", "giày", "dép", "outfit", "outfits", "vải", "chất liệu"],
+    imageUrl: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=80",
+  },
+  // Công nghệ, CNTT, AI, Máy tính, Văn phòng (whole-word guarded for short ASCII tokens)
+  {
+    keywords: ["cntt", "công nghệ", "máy tính", "computer", "lập trình", "software", "văn phòng", "office", "technology", "digital", "robotics", "it", "ai"],
     imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80",
   },
   // Y tế, Sức khỏe, Bác sĩ, Dược phẩm, Cơ thể
@@ -34,13 +59,8 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
   },
   // Hàng không, Phương tiện giao thông, Xe cộ, Đường sá
   {
-    keywords: ["phương tiện", "giao thông", "xe", "transport", "traffic", "chỉ đường", "đường", "road", "ô tô", "máy bay", "tàu"],
+    keywords: ["phương tiện", "giao thông", "transport", "traffic", "chỉ đường", "directions", "road", "ô tô", "máy bay", "tàu"],
     imageUrl: "https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=700&q=80",
-  },
-  // Thời trang, Trang phục, Phụ kiện, Quần áo
-  {
-    keywords: ["thời trang", "trang phục", "phụ kiện", "fashion", "clothes", "quần áo", "giày", "dép", "outfit", "vải", "chất liệu"],
-    imageUrl: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=700&q=80",
   },
   // Thiên nhiên, Thời tiết, Cảnh quan, Địa hình, Cây cối
   {
@@ -49,12 +69,12 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
   },
   // Động vật, Côn trùng, Sinh vật biển
   {
-    keywords: ["động vật", "con vật", "animal", "chó", "mèo", "pet", "côn trùng", "sinh vật", "biển", "đại dương", "marine"],
+    keywords: ["động vật", "con vật", "animal", "animals", "chó", "mèo", "pet", "côn trùng", "sinh vật", "biển", "đại dương", "marine"],
     imageUrl: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=700&q=80",
   },
   // Thể thao, Vận động, Sở thích, Rèn luyện
   {
-    keywords: ["thể thao", "vận động", "sports", "fitness", "gym", "bóng", "sở thích", "hobby", "chạy", "running", "bơi"],
+    keywords: ["thể thao", "vận động", "sports", "fitness", "gym", "bóng", "sở thích", "hobby", "hobbies", "running", "bơi"],
     imageUrl: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=700&q=80",
   },
   // Trường học, Giáo dục, Dụng cụ học tập, Sách vở
@@ -62,20 +82,15 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
     keywords: ["trường học", "giáo dục", "học tập", "school", "education", "sách", "book", "học sinh", "sinh viên", "đại học", "dụng cụ"],
     imageUrl: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=700&q=80",
   },
-  // Âm nhạc, Nhạc cụ, Âm thanh, Giải trí, Nghệ thuật
+  // Âm nhạc, Nhạc cụ, Âm thanh, Giải trí
   {
-    keywords: ["âm nhạc", "nhạc cụ", "music", "guitar", "piano", "nghệ thuật", "art", "âm thanh", "sound", "giải trí", "hát"],
+    keywords: ["âm nhạc", "nhạc cụ", "music", "guitar", "piano", "âm thanh", "sound", "giải trí", "hát"],
     imageUrl: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=700&q=80",
   },
-  // Gia đình, Người thân, Mối quan hệ, Giao tiếp, Chào hỏi
+  // Gia đình, Người thân, Mối quan hệ
   {
-    keywords: ["gia đình", "người thân", "family", "mối quan hệ", "bạn bè", "chào hỏi", "giao tiếp", "communication", "tình cảm", "cuộc đời"],
+    keywords: ["gia đình", "người thân", "family", "mối quan hệ", "bạn bè", "tình cảm", "cuộc đời"],
     imageUrl: "https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80",
-  },
-  // Nhà cửa, Phòng ngủ, Phòng tắm, Thiết bị gia dụng, Dọn dẹp
-  {
-    keywords: ["nhà cửa", "đồ dùng", "phòng ngủ", "giấc ngủ", "phòng tắm", "nội thất", "home", "house", "dọn dẹp", "gia dụng", "cleaning"],
-    imageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=700&q=80",
   },
   // Nghề nghiệp, Việc làm, Nơi làm việc, Phỏng vấn
   {
@@ -84,17 +99,17 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
   },
   // Thành phố, Đô thị, Công trình, Kiến trúc
   {
-    keywords: ["thành phố", "công trình", "city", "building", "đô thị", "kiến trúc", "tòa nhà", "địa điểm", "location"],
+    keywords: ["thành phố", "công trình", "city", "building", "đô thị", "kiến trúc", "tòa nhà", "địa điểm", "location", "places"],
     imageUrl: "https://images.unsplash.com/photo-1477959858617-67f30bc75b82?auto=format&fit=crop&w=700&q=80",
   },
   // Cảm xúc, Thái độ, Tính cách, Phẩm chất
   {
-    keywords: ["cảm xúc", "thái độ", "tính cách", "phẩm chất", "emotion", "feeling", "personality", "tâm trạng"],
+    keywords: ["cảm xúc", "thái độ", "tính cách", "phẩm chất", "emotion", "emotions", "feeling", "personality", "tâm trạng"],
     imageUrl: "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=700&q=80",
   },
   // Thời gian, Lịch, Lễ hội, Phong tục
   {
-    keywords: ["thời gian", "lịch", "time", "calendar", "lễ hội", "phong tục", "festival", "holiday", "năm mới", "ngày"],
+    keywords: ["thời gian", "lịch", "time", "calendar", "lễ hội", "phong tục", "festival", "holiday", "năm mới"],
     imageUrl: "https://images.unsplash.com/photo-1506784365847-bbad939e9335?auto=format&fit=crop&w=700&q=80",
   },
   // Luật pháp, An toàn, Quy định
@@ -102,14 +117,13 @@ const SEMANTIC_THEME_COVERS: ThemeCoverDef[] = [
     keywords: ["luật", "an toàn", "law", "safety", "luật lệ", "quy định", "tư pháp", "bảo vệ"],
     imageUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=700&q=80",
   },
-  // Đo lường, Số đếm, Kích cỡ, Hình khối
+  // Đo lường, Số đếm, Kích cỡ
   {
-    keywords: ["đo lường", "số đếm", "kích cỡ", "hình khối", "màu sắc", "number", "size", "shape", "color"],
+    keywords: ["đo lường", "số đếm", "kích cỡ", "number", "numbers", "counting", "size", "measurement"],
     imageUrl: "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=700&q=80",
   },
 ];
 
-// 2. Curated Base Photo Array for Deterministic Universal Distribution
 export const UNIVERSAL_VOCAB_COVERS = [
   "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80",
   "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=700&q=80",
@@ -129,35 +143,21 @@ export const UNIVERSAL_VOCAB_COVERS = [
   "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=700&q=80",
   "https://images.unsplash.com/photo-1506784365847-bbad939e9335?auto=format&fit=crop&w=700&q=80",
   "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1457369804613-52c61a465e7d?auto=format&fit=crop&w=700&q=80",
-  "https://images.unsplash.com/photo-1542744836-56360c704944?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&q=80",
+  "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=700&q=80",
 ];
 
-/**
- * Deterministically resolves a high-aesthetic cover image for ANY vocabulary theme.
- * Step 1: Semantic keyword matching against the theme name & English name.
- * Step 2: Fallback to deterministic hash algorithm across curated universal covers.
- */
+function matchKeywordBoundary(haystack: string, keyword: string): boolean {
+  if (!keyword) return false;
+  // Use strict word boundaries on pure ASCII words/codes so "it"/"ai" never match "polite"/"daily"/"outfits"
+  if (/^[a-z0-9\s-]+$/i.test(keyword)) {
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
+    return regex.test(haystack);
+  }
+  return haystack.includes(keyword);
+}
+
 export function getThemeCoverImage(theme: {
   id?: string;
   name?: string;
@@ -165,17 +165,14 @@ export function getThemeCoverImage(theme: {
 }): string {
   const nameLower = (theme.name || "").toLowerCase();
   const nameEnLower = (theme.nameEn || "").toLowerCase();
-  const idLower = (theme.id || "").toLowerCase();
-  const fullText = `${nameLower} ${nameEnLower} ${idLower}`;
+  const fullText = `${nameLower} ${nameEnLower}`.trim();
 
-  // 1. Semantic Match
   for (const item of SEMANTIC_THEME_COVERS) {
-    if (item.keywords.some((kw) => fullText.includes(kw))) {
+    if (item.keywords.some((kw) => matchKeywordBoundary(fullText, kw))) {
       return item.imageUrl;
     }
   }
 
-  // 2. Deterministic Hash Fallback
   const key = theme.id || theme.name || "xp_english_theme_default";
   let hash = 5381;
   for (let i = 0; i < key.length; i++) {

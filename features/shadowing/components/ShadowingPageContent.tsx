@@ -22,11 +22,6 @@ import { ShadowingListingView } from "./ShadowingListingView";
 import { ShadowingStudioWorkspace } from "./ShadowingStudioWorkspace";
 import { ShadowingCompletionScreen } from "./ShadowingCompletionScreen";
 
-const DeepDictionaryModal = dynamic(
-  () => import("./ShadowingModals").then((m) => m.DeepDictionaryModal),
-  { ssr: false }
-);
-
 const SentenceReportModal = dynamic(
   () => import("./ShadowingModals").then((m) => m.SentenceReportModal),
   { ssr: false }
@@ -38,8 +33,8 @@ const LessonExplorerModal = dynamic(
 );
 
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
+import { useDeepWordLookup } from "@/shared/hooks/useDeepWordLookup";
 import { pick10RandomLessons } from "@/features/listening/utils/randomLessonPicker";
-import { lookupWordDeep, DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { useShadowingAudioRecorder } from "@/features/shadowing/hooks/useShadowingAudioRecorder";
@@ -605,8 +600,17 @@ export function ShadowingPageContent({
   // Sentence Report Modal State
   const [showReportModal, setShowReportModal] = useState(false);
 
-  // Deep Word Dictionary Modal State
-  const [selectedWord, setSelectedWord] = useState<DeepWordDefinition | null>(null);
+  // Unboxed Inline Word Dictionary Lookup Hook
+  const {
+    selectedWord,
+    isWordLookupLoading,
+    lookupWord,
+    clearWordLookup,
+  } = useDeepWordLookup();
+
+  useEffect(() => {
+    clearWordLookup();
+  }, [currentSentenceIndex, selectedLessonId, clearWordLookup]);
 
   const rawSentence =
     currentLesson?.transcript?.[currentSentenceIndex] ||
@@ -669,13 +673,15 @@ export function ShadowingPageContent({
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     if (isMobile) {
-      speakLessonText(clean, { lessonId: currentLesson?.id, rate: 1.0 });
-      return;
+      speakLessonText(clean, {
+        lessonId: currentLesson?.id,
+        accent: currentAccent || currentLesson?.accent,
+        rate: 1.0,
+      });
     }
 
-    const deepDef = lookupWordDeep(clean);
-    setSelectedWord(deepDef);
-  }, [currentLesson?.id]);
+    lookupWord(clean, currentSentence?.text);
+  }, [currentLesson?.id, currentLesson?.accent, currentAccent, currentSentence?.text, lookupWord]);
 
   // Auto-scroll is cleanly managed inside ShadowingStudioWorkspace via activeSpeechWordIndex & activePlaybackWordIndex
 
@@ -1428,6 +1434,16 @@ export function ShadowingPageContent({
                 isMergedWithNext={isMergedWithNext}
                 onToggleMergeNext={() => setIsMergedWithNext((prev) => !prev)}
                 onToast={addToast}
+                selectedWord={selectedWord}
+                isWordLookupLoading={isWordLookupLoading}
+                onCloseWordLookup={clearWordLookup}
+                onSpeakWord={(word) =>
+                  speakLessonText(word, {
+                    lessonId: currentLesson?.id,
+                    accent: currentAccent || currentLesson?.accent,
+                    rate: 1.0,
+                  })
+                }
               />
             </motion.div>
           )}
@@ -1435,12 +1451,6 @@ export function ShadowingPageContent({
       )}
 
       {/* 3. MODALS */}
-      <DeepDictionaryModal
-        selectedWord={selectedWord}
-        onClose={() => setSelectedWord(null)}
-        lessonId={currentLesson?.id}
-      />
-
       <SentenceReportModal
         isOpen={showReportModal}
         onClose={() => setShowReportModal(false)}

@@ -8,7 +8,7 @@ export * from "./hooks/useFeedData";
 export * from "./hooks/useSidebarData";
 
 // Shared
-export * from "./components/shared/CommunityHeroBanner";
+export * from "./components/shared/CommunityWorkspaceHeader";
 
 // Leaderboard Sub-components
 export * from "./components/leaderboard/CommunityLeaderboardView";
@@ -39,9 +39,9 @@ export * from "./components/groups/GroupCreatorPerkWidget";
 // Feed Sub-components
 export * from "./components/feed/CommunityFeedView";
 export * from "./components/feed/FeedCategoryFilter";
-export * from "./components/CreatePostBox";
-export * from "./components/PostCard";
-export * from "./components/CommunitySidebar";
+export * from "./components/feed/CreatePostBox";
+export * from "./components/feed/PostCard";
+export * from "./components/feed/CommunitySidebar";
 
 // Master Hub
 export * from "./components/CommunityHub";

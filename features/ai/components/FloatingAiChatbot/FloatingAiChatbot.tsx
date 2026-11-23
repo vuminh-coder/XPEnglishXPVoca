@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "framer-motion";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
@@ -8,7 +8,8 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import ChatbotHeader from "./ChatbotHeader";
 import SmartChatConversation from "./SmartChatConversation";
 import ProactiveNudgeBubble from "./ProactiveNudgeBubble";
-import { Bot, X } from "lucide-react";
+import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
+import { X } from "lucide-react";
 
 const BUBBLE_SIZE = 48; // 48px standard floating bubble
 const PADDING = 16;
@@ -36,7 +37,11 @@ export default function FloatingAiChatbot() {
     dbData,
   } = useAiChatbotStore();
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const [isOverDismiss, setIsOverDismiss] = useState(false);
   const [isDraggingLocal, setIsDraggingLocal] = useState(false);
 
@@ -51,7 +56,6 @@ export default function FloatingAiChatbot() {
   const springY = useSpring(motionY, { stiffness: 400, damping: 28 });
 
   useEffect(() => {
-    setMounted(true);
     initPositionFromStorage();
   }, [initPositionFromStorage]);
 
@@ -152,7 +156,9 @@ export default function FloatingAiChatbot() {
     pathname?.startsWith("/study/word-link") ||
     pathname?.startsWith("/study/sentence-builder") ||
     pathname?.startsWith("/myvideo") ||
-    Boolean(pathname && pathname.startsWith("/study/reading/") && pathname !== "/study/reading");
+    Boolean(pathname && pathname.startsWith("/study/reading/") && pathname !== "/study/reading") ||
+    Boolean(pathname && pathname.startsWith("/study/grammar/") && pathname !== "/study/grammar") ||
+    Boolean(pathname && pathname.startsWith("/vocabulary/") && pathname !== "/vocabulary");
 
   const isStudioPractice =
     isDedicatedStudioRoute ||
@@ -245,10 +251,11 @@ export default function FloatingAiChatbot() {
         {/* Proactive Nudge Tooltip */}
         {!isOpen && !isDraggingLocal && <ProactiveNudgeBubble />}
 
-        {/* The Chat Head Bubble with Accessibility */}
+        {/* The Chat Head Bubble with 4-point Diamond Avatar — hides cleanly while drawer is open */}
         <motion.div
           role="button"
-          tabIndex={0}
+          tabIndex={isOpen ? -1 : 0}
+          aria-hidden={isOpen}
           aria-label="Mở trợ lý học tập XP Mentor (Phím tắt: Ctrl + /)"
           aria-expanded={isOpen}
           onKeyDown={(e) => {
@@ -264,22 +271,16 @@ export default function FloatingAiChatbot() {
               toggleOpen();
             }
           }}
-          className={`relative w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-blue-500 ${
-            isOpen
-              ? "bg-[#0059bb] text-white ring-3 ring-blue-400/40 shadow-blue-500/25"
-              : "bg-gradient-to-tr from-[#0059bb] to-[#004ba0] text-white ring-1 ring-white/30 dark:ring-slate-700 shadow-blue-600/20"
+          className={`relative w-12 h-12 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] hover:border-[#0059bb]/50 dark:hover:border-sky-400/50 ${
+            isOpen ? "opacity-0 scale-75 pointer-events-none" : "opacity-100 scale-100"
           }`}
           title="XP Mentor (Ctrl + /)"
         >
-          {/* Bot Icon */}
-          <Bot className="w-5 h-5 stroke-[1.8]" />
+          <AiSparkleAvatar label="XP Mentor" size="sm" />
 
-          {/* Online Indicator Dot */}
-          <span className="absolute bottom-0.5 right-0.5 w-2.5 h-2.5 bg-emerald-500 border-2 border-white dark:border-slate-900 rounded-full" />
-
-          {/* Subtle Quest Counter Dot */}
+          {/* Single Clean Quest Counter Dot */}
           {questCount > 0 && !isOpen && (
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-amber-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-xs">
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-amber-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 tabular-nums">
               {questCount}
             </span>
           )}
@@ -336,13 +337,13 @@ export default function FloatingAiChatbot() {
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
             style={{
               position: "fixed",
-              bottom: "max(72px, calc(env(safe-area-inset-bottom, 0px) + 72px))",
+              bottom: "max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px))",
               right: bubblePosition.side === "right" ? PADDING : "auto",
               left: bubblePosition.side === "left" ? PADDING : "auto",
               zIndex: 100,
-              height: "min(520px, calc(100dvh - 120px))",
+              height: "min(560px, calc(100dvh - 48px))",
             }}
-            className="w-[94vw] sm:w-[380px] max-w-[calc(100vw-24px)] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/15 border border-slate-200/90 dark:border-slate-800 flex flex-col overflow-hidden backdrop-blur-xl"
+            className="w-[94vw] sm:w-[392px] max-w-[calc(100vw-24px)] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/15 border border-slate-200/90 dark:border-slate-800 flex flex-col overflow-hidden"
           >
             {/* Minimalist Agency Header */}
             <ChatbotHeader />

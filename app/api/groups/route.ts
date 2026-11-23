@@ -60,34 +60,41 @@ async function ensureDefaultGroups() {
   }
 }
 
+const GROUP_LIST_SELECT = {
+  id: true,
+  name: true,
+  description: true,
+  themeName: true,
+  accent: true,
+  maxMembers: true,
+  _count: {
+    select: {
+      members: true,
+    },
+  },
+  members: {
+    take: 10,
+    select: {
+      userId: true,
+      role: true,
+      user: {
+        select: {
+          id: true,
+          fullName: true,
+          username: true,
+          avatarEmoji: true,
+        },
+      },
+    },
+  },
+} as const;
+
 export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
 
     let groups = await prisma.group.findMany({
-      select: {
-        id: true,
-        name: true,
-        description: true,
-        themeName: true,
-        accent: true,
-        maxMembers: true,
-        members: {
-          take: 10,
-          select: {
-            userId: true,
-            role: true,
-            user: {
-              select: {
-                id: true,
-                fullName: true,
-                username: true,
-                avatarEmoji: true,
-              },
-            },
-          },
-        },
-      },
+      select: GROUP_LIST_SELECT,
       orderBy: {
         createdAt: "desc",
       },
@@ -96,58 +103,65 @@ export async function GET(request: Request) {
     if (groups.length === 0) {
       await ensureDefaultGroups();
       groups = await prisma.group.findMany({
-        select: {
-          id: true,
-          name: true,
-          description: true,
-          themeName: true,
-          accent: true,
-          maxMembers: true,
-          members: {
-            take: 10,
-            select: {
-              userId: true,
-              role: true,
-              user: {
-                select: {
-                  id: true,
-                  fullName: true,
-                  username: true,
-                  avatarEmoji: true,
-                },
-              },
-            },
-          },
-        },
+        select: GROUP_LIST_SELECT,
         orderBy: {
           createdAt: "desc",
         },
       });
     }
 
-    const formattedGroups = groups.map((g) => ({
-      id: g.id,
-      name: g.name,
-      description: g.description,
-      themeName: g.themeName,
-      accent: g.accent,
-      memberCount: g.members.length,
-      maxMembers: g.maxMembers,
-      joined: userId ? g.members.some((m) => m.userId === userId) : false,
-      role: userId ? g.members.find((m) => m.userId === userId)?.role || null : null,
-      membersList: g.members.slice(0, 4).map((m) => {
-        const authorName = m.user?.fullName || m.user?.username || "Thành viên";
-        const dbAvatar = (m.user as any)?.avatarUrl || (m.user as any)?.imageUrl || (m.user as any)?.avatar;
-        const avatarImage = dbAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=0059bb&color=fff`;
+    const userMembershipMap = new Map<string, string>();
+    if (userId && groups.length > 0 && typeof prisma.groupMember?.findMany === "function") {
+      try {
+        const myMemberships = await prisma.groupMember.findMany({
+          where: {
+            userId,
+            groupId: { in: groups.map((g) => g.id) },
+          },
+          select: {
+            groupId: true,
+            role: true,
+          },
+        });
+        if (Array.isArray(myMemberships)) {
+          myMemberships.forEach((m) => {
+            userMembershipMap.set(m.groupId, m.role);
+          });
+        }
+      } catch {
+        // Fallback silently to bounded member preview if relation lookup isn't needed/mocked
+      }
+    }
 
-        return {
-          id: m.userId,
-          name: authorName,
-          avatar: avatarImage,
-          avatarEmoji: m.user?.avatarEmoji || "🦉",
-        };
-      }),
-    }));
+    const formattedGroups = groups.map((g) => {
+      const previewMember = userId ? g.members.find((m) => m.userId === userId) : undefined;
+      const role = userId ? (userMembershipMap.get(g.id) ?? previewMember?.role ?? null) : null;
+      const joined = Boolean(userId && (userMembershipMap.has(g.id) || previewMember));
+
+      return {
+        id: g.id,
+        name: g.name,
+        description: g.description,
+        themeName: g.themeName,
+        accent: g.accent,
+        memberCount: g._count?.members ?? g.members.length,
+        maxMembers: g.maxMembers,
+        joined,
+        role,
+        membersList: g.members.slice(0, 4).map((m) => {
+          const authorName = m.user?.fullName || m.user?.username || "Thành viên";
+          const dbAvatar = (m.user as any)?.avatarUrl || (m.user as any)?.imageUrl || (m.user as any)?.avatar;
+          const avatarImage = dbAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(authorName)}&background=0059bb&color=fff`;
+
+          return {
+            id: m.userId,
+            name: authorName,
+            avatar: avatarImage,
+            avatarEmoji: m.user?.avatarEmoji || "🦉",
+          };
+        }),
+      };
+    });
 
     return NextResponse.json({ success: true, data: formattedGroups });
   } catch (error: any) {

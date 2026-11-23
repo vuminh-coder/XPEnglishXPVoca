@@ -2,17 +2,14 @@
 
 import React from "react";
 import {
-  Trophy,
-  RotateCcw,
-  CheckCircle,
-  CheckCircle2,
-  XCircle,
-  Lightbulb,
   BookOpen,
+  CheckCircle2,
+  RefreshCw,
+  XCircle,
 } from "lucide-react";
 import { GrammarExercise } from "../../types/grammarTypes";
 
-interface GrammarResultReviewProps {
+export interface GrammarResultReviewProps {
   exercises: GrammarExercise[];
   answers: Record<number, string>;
   topicName: string;
@@ -29,146 +26,135 @@ export function GrammarResultReview({
   onReviewTheory,
   loading,
 }: GrammarResultReviewProps) {
+  const total = exercises.length || 1;
   const correctCount = exercises.filter(
     (ex) => answers[ex.id] === ex.correctAnswer
   ).length;
-  const totalCount = exercises.length;
-  const percent = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
-  const isPassed = percent >= 60;
-  const xpEarned = correctCount * 5 + 10;
+  const score = Math.round((correctCount / total) * 100);
+  const isMastered = score >= 60;
+  const estimatedXp = correctCount * 5 + 10;
 
   return (
-    <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-6">
-      {/* 1. Score Summary Banner */}
-      <div className="p-5 rounded-2xl bg-gradient-to-br from-blue-50/90 to-indigo-50/40 dark:from-slate-850 dark:to-slate-900 border border-blue-200/80 dark:border-blue-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
-        <div className="flex items-center gap-3.5">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-500 border border-amber-500/20 flex items-center justify-center shrink-0 shadow-2xs">
-            <Trophy className="w-7 h-7" />
+    <div className="space-y-6">
+      {/* Unboxed Editorial Score Summary */}
+      <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+            <span
+              className={
+                isMastered
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-amber-700 dark:text-amber-300"
+              }
+            >
+              {isMastered ? "Đạt ngưỡng làm chủ chuyên đề" : "Cần ôn lại công thức"}
+            </span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              ·
+            </span>
+            <span className="text-slate-500 dark:text-slate-400 tabular-nums">
+              +{estimatedXp} XP (tối đa +35 XP)
+            </span>
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display">
-                Kết Quả Bài Thi Thử AI: {topicName}
-              </h3>
-              <span
-                className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                  isPassed
-                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
-                    : "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20"
-                }`}
-              >
-                {isPassed ? "Đạt Chuẩn" : "Cần Ôn Lại"}
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">
-              Bạn làm đúng{" "}
-              <strong className="font-mono text-emerald-600 dark:text-emerald-400">
-                {correctCount}/{totalCount}
-              </strong>{" "}
-              câu ({percent}%) • Đã nhận +{xpEarned} XP thưởng!
-            </p>
+
+          <div className="flex items-baseline gap-3 flex-wrap">
+            <span className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white tabular-nums">
+              {score}%
+            </span>
+            <span className="text-sm text-slate-600 dark:text-slate-400 tabular-nums">
+              ({correctCount}/{exercises.length} câu đúng · {topicName})
+            </span>
           </div>
+
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            {isMastered
+              ? "Chủ điểm này đã được ghi nhận hoàn thành. Bạn có thể tạo bộ câu hỏi mới để luyện phản xạ sâu hơn."
+              : "Đạt từ 60% trở lên để đánh dấu hoàn thành chủ điểm. Xem giải thích bên dưới trước khi làm lại nhé."}
+          </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onReviewTheory}
-            className="h-11 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer font-display active:scale-95 shadow-2xs"
+            className="h-9 px-3.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            <BookOpen className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
-            <span>Xem Lý Thuyết</span>
+            <BookOpen className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+            <span>Xem lại lý thuyết</span>
           </button>
 
           <button
             type="button"
             onClick={onRetry}
             disabled={loading}
-            className="h-11 px-5 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs sm:text-sm font-bold transition-all shadow-md shadow-[#0059bb]/20 flex items-center gap-2 cursor-pointer font-display active:scale-95"
+            className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
           >
-            <RotateCcw className="w-4 h-4" />
-            <span>Làm Đề Mới</span>
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Làm bộ đề mới</span>
           </button>
         </div>
       </div>
 
-      {/* 2. Detailed Review List */}
+      {/* Item-by-Item Answer Review */}
       <div className="space-y-3">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <CheckCircle className="w-4 h-4 text-emerald-500" /> Review Chi Tiết Đáp Án & Giải Thích AI:
-        </h4>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+          Chi tiết từng câu hỏi
+        </h3>
 
-        <div className="space-y-3">
+        <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/75 dark:divide-slate-800/80">
           {exercises.map((ex, idx) => {
-            const userAns = answers[ex.id];
-            const isCorrect = userAns === ex.correctAnswer;
+            const picked = answers[ex.id] || "";
+            const isCorrect = picked === ex.correctAnswer;
 
             return (
-              <div
-                key={ex.id}
-                className={`p-4 rounded-2xl border space-y-3 shadow-2xs ${
-                  isCorrect
-                    ? "bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200/60 dark:border-emerald-900/30"
-                    : "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200/60 dark:border-rose-900/30"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">
-                    Câu {idx + 1}: {ex.sentence}
-                  </span>
-                  <span
-                    className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase shrink-0 flex items-center gap-1 ${
-                      isCorrect
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20"
-                        : "bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20"
-                    }`}
-                  >
-                    {isCorrect ? (
-                      <>
-                        <CheckCircle2
-                          className="w-3 h-3 text-emerald-600 dark:text-emerald-400"
-                          strokeWidth={2.5}
-                        />
-                        <span>Đúng</span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle
-                          className="w-3 h-3 text-rose-600 dark:text-rose-400"
-                          strokeWidth={2.5}
-                        />
-                        <span>Sai</span>
-                      </>
-                    )}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div
-                    className={`p-2.5 rounded-xl border ${
-                      isCorrect
-                        ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 text-emerald-800 dark:text-emerald-300"
-                        : "bg-rose-50 dark:bg-rose-950/40 border-rose-200 text-rose-800 dark:text-rose-300"
-                    }`}
-                  >
-                    <span className="font-bold">Bạn chọn:</span>{" "}
-                    {userAns || "(Chưa chọn)"}
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 text-emerald-800 dark:text-emerald-300">
-                    <span className="font-bold">Đáp án chuẩn:</span>{" "}
-                    {ex.correctAnswer}
-                  </div>
-                </div>
-
-                <div className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed pt-2 border-t border-slate-200/60 dark:border-slate-800 flex items-start gap-1.5">
-                  <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-amber-600 dark:text-amber-400 mr-1">
-                      AI Giải thích:
+              <div key={`${ex.id}-${idx}`} className="py-4 space-y-2">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
+                    <span className="text-slate-400 dark:text-slate-500 font-mono mr-2">
+                      {idx + 1}.
                     </span>
-                    <span>{ex.explanation}</span>
-                  </div>
+                    {ex.sentence}
+                  </p>
+
+                  {isCorrect ? (
+                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Đúng</span>
+                    </span>
+                  ) : (
+                    <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-300">
+                      <XCircle className="w-3.5 h-3.5" />
+                      <span>Sai</span>
+                    </span>
+                  )}
                 </div>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs pl-5">
+                  <span>
+                    Bạn chọn:{" "}
+                    <strong
+                      className={
+                        isCorrect
+                          ? "text-emerald-700 dark:text-emerald-300"
+                          : "text-rose-700 dark:text-rose-300"
+                      }
+                    >
+                      {picked || "Chưa chọn"}
+                    </strong>
+                  </span>
+                  {!isCorrect && (
+                    <span>
+                      Đáp án chuẩn:{" "}
+                      <strong className="text-emerald-700 dark:text-emerald-300">
+                        {ex.correctAnswer}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed pl-5">
+                  {ex.explanation}
+                </p>
               </div>
             );
           })}

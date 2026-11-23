@@ -6,46 +6,63 @@ import { FriendUser, FriendRequest, FriendSuggestion } from "../types";
 
 export function useFriendsData(user: any, awardXp?: (amt: number) => void) {
   const { addToast } = useNotificationStore();
+  const isAuthenticatedUser = Boolean(user?.id && user.id !== "local_user");
+
   const [friendName, setFriendName] = useState("");
   const [friends, setFriends] = useState<FriendUser[]>([]);
   const [suggestions, setSuggestions] = useState<FriendSuggestion[]>([]);
   const [pendingRequests, setPendingRequests] = useState<FriendRequest[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isAuthenticatedUser);
   const [activeSubTab, setActiveSubTab] = useState<"friends" | "requests" | "suggestions">("friends");
 
   const loadData = useCallback(async () => {
+    if (!isAuthenticatedUser) {
+      setFriends([]);
+      setPendingRequests([]);
+      setSuggestions([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
-      const resFriends = await fetch("/api/friends");
-      const dataFriends = await resFriends.json();
-      if (dataFriends.success) setFriends(dataFriends.data);
+      const [resFriends, resReqs, resSuggs] = await Promise.all([
+        fetch("/api/friends"),
+        fetch("/api/friends/requests"),
+        fetch("/api/friends/suggestions"),
+      ]);
 
-      const resReqs = await fetch("/api/friends/requests");
-      const dataReqs = await resReqs.json();
-      if (dataReqs.success) setPendingRequests(dataReqs.data.incoming || []);
+      if (resFriends.ok) {
+        const dataFriends = await resFriends.json();
+        if (dataFriends.success) setFriends(dataFriends.data || []);
+      }
 
-      const resSuggs = await fetch("/api/friends/suggestions");
-      const dataSuggs = await resSuggs.json();
-      if (dataSuggs.success) setSuggestions(dataSuggs.data);
+      if (resReqs.ok) {
+        const dataReqs = await resReqs.json();
+        if (dataReqs.success) setPendingRequests(dataReqs.data?.incoming || []);
+      }
 
-      setLoading(false);
+      if (resSuggs.ok) {
+        const dataSuggs = await resSuggs.json();
+        if (dataSuggs.success) setSuggestions(dataSuggs.data || []);
+      }
     } catch (err) {
       console.error("Error loading friends view data:", err);
+    } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticatedUser]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
   const handleAddFriend = async (receiverId: string, name: string) => {
-    if (awardXp) awardXp(10);
-    addToast({
-      type: "success",
-      title: "Thành công",
-      message: `Đã gửi lời mời đến ${name}. Nhận +10 XP 🎉`,
-    });
+    if (!isAuthenticatedUser) {
+      addToast({ type: "warning", title: "Cần đăng nhập", message: "Vui lòng đăng nhập để kết bạn." });
+      return;
+    }
+
     setSuggestions((prev) => prev.filter((s) => s.id !== receiverId));
 
     try {
@@ -55,24 +72,37 @@ export function useFriendsData(user: any, awardXp?: (amt: number) => void) {
         body: JSON.stringify({ receiverId }),
       });
       const data = await res.json();
-      if (!data.success) {
-        addToast({ type: "error", title: "Lỗi", message: data.error || "Không thể gửi lời mời" });
+      if (res.ok && data.success) {
+        if (awardXp) awardXp(10);
+        addToast({
+          type: "success",
+          title: "Thành công",
+          message: `Đã gửi lời mời kết bạn tới ${name}. +10 XP`,
+        });
+        loadData();
       } else {
+        addToast({ type: "error", title: "Lỗi", message: data.error || "Không thể gửi lời mời" });
         loadData();
       }
     } catch (err) {
       console.error("Error adding friend:", err);
+      loadData();
     }
   };
 
   const handleSearchAndAddFriend = async () => {
     if (!friendName.trim()) return;
+    if (!isAuthenticatedUser) {
+      addToast({ type: "warning", title: "Cần đăng nhập", message: "Vui lòng đăng nhập để tìm bạn học." });
+      return;
+    }
+
     try {
       const res = await fetch(`/api/friends/search?q=${encodeURIComponent(friendName.trim())}`);
       const data = await res.json();
-      if (data.success && data.data && data.data.length > 0) {
+      if (res.ok && data.success && data.data && data.data.length > 0) {
         const firstMatch = data.data[0];
-        handleAddFriend(firstMatch.id, firstMatch.fullName);
+        await handleAddFriend(firstMatch.id, firstMatch.fullName || firstMatch.username);
         setFriendName("");
       } else {
         addToast({
@@ -94,13 +124,13 @@ export function useFriendsData(user: any, awardXp?: (amt: number) => void) {
         body: JSON.stringify({ requestId, action }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
         addToast({
           type: "success",
           title: action === "ACCEPT" ? "Đã chấp nhận" : "Đã từ chối",
           message:
             action === "ACCEPT"
-              ? "Kết bạn thành công! Nhận +10 XP 🎉"
+              ? "Kết bạn thành công! +10 XP"
               : "Đã từ chối lời mời kết bạn.",
         });
         if (action === "ACCEPT" && awardXp) awardXp(10);
@@ -112,13 +142,13 @@ export function useFriendsData(user: any, awardXp?: (amt: number) => void) {
   };
 
   const handleRemoveFriend = async (friendId: string) => {
-    if (!confirm("Bạn có chắc chắn muốn hủy kết bạn?")) return;
     try {
-      const res = await fetch(`/api/friends?friendId=${friendId}`, {
+      const res = await fetch(`/api/friends?friendId=${encodeURIComponent(friendId)}`, {
         method: "DELETE",
       });
       const data = await res.json();
-      if (data.success) {
+      if (res.ok && data.success) {
+        setFriends((prev) => prev.filter((f) => f.id !== friendId));
         addToast({ type: "success", title: "Đã hủy kết bạn", message: "Hủy kết bạn thành công." });
         loadData();
       } else {
@@ -130,6 +160,7 @@ export function useFriendsData(user: any, awardXp?: (amt: number) => void) {
   };
 
   return {
+    isAuthenticatedUser,
     friendName,
     setFriendName,
     friends,

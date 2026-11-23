@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Clock, Gift, Trophy, CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import {
@@ -30,52 +30,12 @@ interface SeasonPayload {
   };
 }
 
-// 60-30-10 & Rule 17: Semantic accents desaturated for dark mode
-const TIER_STYLE: Record<
-  RankTier["id"],
-  {
-    text: string;
-    bar: string;
-    chip: string;
-    activeRing: string;
-    badgeBg: string;
-  }
-> = {
-  bronze: {
-    text: "text-amber-800 dark:text-amber-400",
-    bar: "bg-gradient-to-r from-amber-700 to-amber-600",
-    chip: "bg-amber-50/80 dark:bg-amber-950/20 border-amber-200/80 dark:border-amber-900/40",
-    activeRing: "border-amber-700/80 ring-2 ring-amber-600/30",
-    badgeBg: "bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200",
-  },
-  silver: {
-    text: "text-slate-700 dark:text-slate-200",
-    bar: "bg-gradient-to-r from-slate-400 to-slate-500",
-    chip: "bg-slate-50/80 dark:bg-slate-800/40 border-slate-200/90 dark:border-slate-700/80",
-    activeRing: "border-slate-400 ring-2 ring-slate-400/30",
-    badgeBg: "bg-slate-200 text-slate-800 dark:bg-slate-700 dark:text-slate-200",
-  },
-  gold: {
-    text: "text-amber-600 dark:text-amber-400",
-    bar: "bg-gradient-to-r from-amber-400 to-amber-500",
-    chip: "bg-amber-50/90 dark:bg-amber-950/30 border-amber-300/80 dark:border-amber-800/60",
-    activeRing: "border-amber-500 ring-2 ring-amber-400/40",
-    badgeBg: "bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200",
-  },
-  platinum: {
-    text: "text-sky-700 dark:text-sky-300",
-    bar: "bg-gradient-to-r from-sky-400 to-sky-600",
-    chip: "bg-sky-50/90 dark:bg-sky-950/30 border-sky-300/80 dark:border-sky-800/60",
-    activeRing: "border-sky-500 ring-2 ring-sky-400/40",
-    badgeBg: "bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200",
-  },
-  diamond: {
-    text: "text-[#0059bb] dark:text-sky-300",
-    bar: "bg-gradient-to-r from-[#0059bb] to-indigo-600",
-    chip: "bg-blue-50/90 dark:bg-blue-950/30 border-blue-300/80 dark:border-blue-800/60",
-    activeRing: "border-[#0059bb] ring-2 ring-[#0059bb]/30",
-    badgeBg: "bg-blue-100 text-[#0059bb] dark:bg-blue-900/60 dark:text-blue-200",
-  },
+const TIER_TEXT_ACCENT: Record<RankTier["id"], string> = {
+  bronze: "text-amber-800 dark:text-amber-400",
+  silver: "text-slate-700 dark:text-slate-200",
+  gold: "text-amber-600 dark:text-amber-400",
+  platinum: "text-sky-700 dark:text-sky-300",
+  diamond: "text-[#0059bb] dark:text-sky-300",
 };
 
 export const SeasonRankCard: React.FC = () => {
@@ -103,7 +63,7 @@ export const SeasonRankCard: React.FC = () => {
         const json = await res.json();
         if (active && json?.success) setData(json.data);
       } catch {
-        /* keep skeleton → empty state */
+        /* keep empty on network error */
       } finally {
         if (active) setLoading(false);
       }
@@ -137,236 +97,191 @@ export const SeasonRankCard: React.FC = () => {
 
   if (loading) {
     return (
-      <div
-        className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 space-y-3"
-        aria-busy="true"
-      >
+      <div className="space-y-3" aria-busy="true">
         <div className="flex items-center justify-between">
-          <ShimmerBox className="h-4 w-32 rounded-lg" />
-          <ShimmerBox className="h-4 w-20 rounded-full" />
+          <ShimmerBox className="h-4 w-28 rounded" />
+          <ShimmerBox className="h-3.5 w-20 rounded" />
         </div>
-        <ShimmerBox className="h-16 w-full rounded-xl" />
-        <ShimmerBox className="h-2 w-full rounded-full" />
-        <div className="grid grid-cols-5 gap-1.5 pt-1">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <ShimmerBox key={i} className="h-16 rounded-xl" />
+        <ShimmerBox className="h-10 w-full rounded" />
+        <div className="space-y-2 pt-1">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <ShimmerBox key={i} className="h-6 w-full rounded" />
           ))}
         </div>
       </div>
     );
   }
 
-  if (!data) return null;
+  if (!data || !data.season || !Array.isArray(data.tiers) || data.tiers.length === 0) {
+    return null;
+  }
 
   const { season, tiers, me } = data;
   const progress = me?.progress;
   const currentTier = progress?.tier ?? tiers[0];
-  const style = TIER_STYLE[currentTier.id];
+  const activeAccent = TIER_TEXT_ACCENT[currentTier.id] || TIER_TEXT_ACCENT.bronze;
   const prev = me?.previousSeason;
 
   return (
-    <section
-      aria-label="Mùa giải và hạng"
-      className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4"
-    >
-      {/* 1. HEADER: Season Name & Countdown badge */}
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="flex items-center gap-1.5 font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-display">
-          <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-          <span>{season.name}</span>
+    <section aria-label="Mùa giải và hạng" className="space-y-4">
+      {/* Header: Editorial Title + Plain Countdown Text */}
+      <div className="flex items-baseline justify-between gap-2">
+        <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {season.name}
         </h4>
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f5f7fa] dark:bg-slate-800 text-xs font-mono font-bold text-slate-600 dark:text-slate-400">
-          <Clock className="w-3 h-3 text-slate-400" />
-          <span>Còn {season.daysLeft} ngày</span>
+        <span className="text-xs font-mono text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+          Còn {season.daysLeft} ngày
         </span>
       </div>
 
+      {/* Unboxed Season Progress & Rank */}
       {me ? (
-        <>
-          {/* 2. CURRENT RANK SPOTLIGHT: Shield Badge + Season XP */}
-          <div className={`p-3.5 rounded-xl border transition-all ${style.chip}`}>
-            <div className="flex items-center gap-3">
-              <div className="shrink-0 p-1 rounded-xl bg-white dark:bg-slate-900/60 shadow-2xs border border-slate-200/60 dark:border-slate-800">
-                <TierShieldIcon tierId={currentTier.id} className="w-8 h-8 sm:w-9 sm:h-9" />
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <span className="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 block leading-tight">
-                  Hạng Hiện Tại
-                </span>
-                <span className={`text-base sm:text-lg font-black font-display tracking-tight leading-snug ${style.text}`}>
-                  {currentTier.name}
-                </span>
-              </div>
-
-              <div className="text-right shrink-0">
-                <span className="text-xs uppercase font-bold text-slate-500 dark:text-slate-400 block leading-tight">
-                  XP Mùa Này
-                </span>
-                <span className="text-base sm:text-lg font-black font-mono text-slate-900 dark:text-white leading-snug">
-                  {me.xp.toLocaleString()}
-                </span>
-              </div>
-            </div>
-
-            {/* Progress Bar towards Next Tier */}
-            <div className="mt-3 space-y-1.5">
-              <div
-                className="h-2 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden"
-                role="progressbar"
-                aria-valuenow={progress?.percent ?? 0}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${style.bar}`}
-                  style={{ width: `${progress?.percent ?? 0}%` }}
-                />
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>
-                  {progress?.nextTier ? (
-                    <>
-                      Còn{" "}
-                      <strong className="text-slate-700 dark:text-slate-200 font-bold">
-                        {progress.xpToNext.toLocaleString()} XP
-                      </strong>{" "}
-                      để lên {progress.nextTier.name}
-                    </>
-                  ) : (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Chinh phục hạng Kim Cương cao nhất!
-                    </span>
-                  )}
-                </span>
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <TierShieldIcon tierId={currentTier.id} className="w-7 h-7 shrink-0" />
+              <div className="min-w-0">
+                <div className={`text-sm font-black font-display leading-tight ${activeAccent}`}>
+                  Hạng {currentTier.name}
+                </div>
                 {me.rank > 0 && (
-                  <span className="font-bold text-slate-700 dark:text-slate-200 font-mono shrink-0">
-                    Xếp #{me.rank}
-                  </span>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                    Xếp #{me.rank} mùa này
+                  </div>
                 )}
               </div>
             </div>
+
+            <div className="text-right shrink-0">
+              <div className="text-lg font-black tabular-nums text-slate-900 dark:text-white leading-none">
+                {me.xp.toLocaleString("vi-VN")}{" "}
+                <span className="text-[11px] font-bold text-slate-400">XP</span>
+              </div>
+            </div>
           </div>
-        </>
+
+          <div
+            className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden"
+            role="progressbar"
+            aria-valuenow={progress?.percent ?? 0}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full rounded-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-500"
+              style={{ width: `${progress?.percent ?? 0}%` }}
+            />
+          </div>
+
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {progress?.nextTier ? (
+              <>
+                Còn{" "}
+                <strong className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
+                  {progress.xpToNext.toLocaleString("vi-VN")} XP
+                </strong>{" "}
+                để lên {progress.nextTier.name}
+              </>
+            ) : (
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                Đã đạt hạng cao nhất mùa giải
+              </span>
+            )}
+          </p>
+        </div>
       ) : (
-        <p className="text-xs text-slate-500 dark:text-slate-400 p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/40">
-          Đăng nhập để tính XP mùa giải, leo hạng và nhận thưởng khi mùa kết thúc.
+        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          Đăng nhập để ghi nhận XP mùa giải và thăng hạng theo từng mốc.
         </p>
       )}
 
-      {/* 3. TIER ROADMAP (5 Columns, Clean labels, No text truncation/wrapping issues) */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-0.5">
-          <span>Lộ trình thăng hạng</span>
-          <span className="font-mono text-xs text-slate-400 font-normal">5 Cấp độ</span>
+      {/* Unboxed Typographic Tier Ladder (Single-line rows, zero cramped 5-col mini boxes) */}
+      <div className="space-y-1.5 pt-1">
+        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <span>Mốc thăng hạng</span>
+          <span>Ngưỡng XP</span>
         </div>
 
-        <ul className="grid grid-cols-5 gap-1 sm:gap-1.5" aria-label="Các hạng và mốc XP">
+        <ul
+          className="divide-y divide-slate-200/60 dark:divide-slate-800/60 border-t border-slate-200/70 dark:border-slate-800/70"
+          aria-label="Các hạng và mốc XP"
+        >
           {tiers.map((t) => {
-            const isCurrent = me && t.id === currentTier.id;
-            const tStyle = TIER_STYLE[t.id];
+            const isCurrent = Boolean(me && t.id === currentTier.id);
+            const tAccent = TIER_TEXT_ACCENT[t.id] || "text-slate-700 dark:text-slate-300";
 
             return (
               <li
                 key={t.id}
-                className={`relative rounded-xl border p-1 sm:p-1.5 flex flex-col items-center justify-between text-center transition-all ${
+                className={`py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
                   isCurrent
-                    ? `${tStyle.activeRing} bg-[#f5f7fa] dark:bg-slate-800/60 shadow-2xs`
-                    : "border-slate-200/80 dark:border-slate-800/90 bg-white/50 dark:bg-slate-900/40 opacity-80 hover:opacity-100"
+                    ? "border-l-2 border-l-[#0059bb] dark:border-l-sky-400 pl-2.5 bg-sky-50/40 dark:bg-sky-950/20 -mx-1 pr-1"
+                    : "px-0.5 text-slate-500 dark:text-slate-400"
                 }`}
               >
-                {/* Visual Active Pin indicator */}
-                {isCurrent && (
+                <div className="flex items-center gap-2 min-w-0">
+                  <TierShieldIcon tierId={t.id} className="w-4 h-4 shrink-0" />
                   <span
-                    className="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded-full bg-[#0059bb] text-white text-xs font-black uppercase tracking-wider shadow-2xs leading-none whitespace-nowrap z-10"
-                    title="Vị trí hiện tại của bạn"
-                  >
-                    Bạn
-                  </span>
-                )}
-
-                <div className="py-0.5">
-                  <TierShieldIcon tierId={t.id} className="w-5 h-5 sm:w-6 sm:h-6 mx-auto" />
-                </div>
-
-                <div className="w-full mt-1">
-                  <span
-                    className={`block font-bold text-xs leading-tight truncate tracking-tight ${
-                      isCurrent ? tStyle.text : "text-slate-700 dark:text-slate-300"
+                    className={`truncate ${
+                      isCurrent ? `font-extrabold ${tAccent}` : "font-semibold text-slate-700 dark:text-slate-300"
                     }`}
-                    title={t.name}
                   >
                     {t.name}
                   </span>
-                  <span className="block text-xs font-mono text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
-                    {formatRankXp(t.minXp)}
-                  </span>
+                  {isCurrent && (
+                    <span className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                      · Hiện tại
+                    </span>
+                  )}
                 </div>
+
+                <span
+                  className={`font-mono text-xs tabular-nums shrink-0 ${
+                    isCurrent
+                      ? "font-extrabold text-slate-900 dark:text-white"
+                      : "text-slate-400 dark:text-slate-500"
+                  }`}
+                >
+                  {formatRankXp(t.minXp)}
+                </span>
               </li>
             );
           })}
         </ul>
       </div>
 
-      {/* 4. PREVIOUS SEASON ACHIEVEMENTS & REWARDS (Distinct Banner, Proper Affordances) */}
+      {/* Unboxed Previous Season Settlement */}
       {prev && prev.rewardCoins > 0 && (
-        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-          {prev.claimed ? (
-            /* Claimed state: Elegant Status Badge (Rule 18: No fake disabled primary button) */
-            <div className="p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-850 flex items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <TierShieldIcon tierId={prev.tier.id} className="w-5 h-5 shrink-0" />
-                <div className="min-w-0">
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
-                    {prev.season.name}
-                  </span>
-                  <p className="text-slate-700 dark:text-slate-300 text-xs truncate font-medium">
-                    Đạt hạng <strong className="font-bold text-slate-900 dark:text-white">{prev.tier.name}</strong>
-                  </p>
-                </div>
-              </div>
+        <div className="pt-3 border-t border-slate-200/70 dark:border-slate-800/70 space-y-2">
+          <div className="flex items-baseline justify-between gap-2 text-xs">
+            <span className="text-slate-600 dark:text-slate-300 font-medium">
+              {prev.season.name} · Hạng{" "}
+              <strong className="font-bold text-slate-900 dark:text-white">{prev.tier.name}</strong>
+            </span>
+            <span className="font-mono font-bold text-amber-600 dark:text-amber-400 tabular-nums shrink-0">
+              +{prev.rewardCoins} Coins
+            </span>
+          </div>
 
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 font-semibold text-xs shrink-0">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Đã nhận thưởng</span>
-              </div>
+          {prev.claimed ? (
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <Check className="w-3.5 h-3.5" />
+              <span>Đã nhận thưởng mùa trước</span>
             </div>
           ) : prev.claimable ? (
-            /* Claimable state: Clear single CTA (Rule 18) */
-            <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/20 border border-amber-300/80 dark:border-amber-800/60 space-y-2">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
-                  <TierShieldIcon tierId={prev.tier.id} className="w-5 h-5 shrink-0" />
-                  <div>
-                    <span className="text-xs text-amber-700 dark:text-amber-400 block font-bold">
-                      {prev.season.name} đã kết thúc
-                    </span>
-                    <span className="text-slate-800 dark:text-slate-200 text-xs">
-                      Bạn đạt hạng <strong className="font-bold">{prev.tier.name}</strong>
-                    </span>
-                  </div>
-                </div>
-                <span className="text-xs font-mono font-extrabold text-amber-600 dark:text-amber-400 shrink-0">
-                  +{prev.rewardCoins} Coins
-                </span>
-              </div>
-
-              <button
-                type="button"
-                id="season-claim-reward"
-                onClick={handleClaim}
-                disabled={claiming}
-                className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 border-b-[3px] border-amber-700 active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-xs transition-all cursor-pointer disabled:opacity-50"
-              >
-                <Gift className="w-3.5 h-3.5" />
-                <span>{claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins Thưởng`}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              id="season-claim-reward"
+              onClick={handleClaim}
+              disabled={claiming}
+              className="w-full h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/60 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins thưởng`}
+            </button>
           ) : null}
 
           {message && (
-            <p role="status" className="text-xs font-bold text-slate-600 dark:text-slate-300 px-1">
+            <p role="status" className="text-xs font-semibold text-slate-600 dark:text-slate-300">
               {message}
             </p>
           )}

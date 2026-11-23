@@ -119,6 +119,51 @@ describe("Community Leaderboard & Sidebar 100% Data Synchronization Tests", () =
     expect(processed[1].xp).toBe(1200);
   });
 
+  it("should NEVER inject guest default user (id=local_user) into the leaderboard", () => {
+    const leaders = [
+      { id: "u1", fullName: "Alpha", xp: 500, minutesStudied: 40, streak: 5 },
+      { id: "u2", fullName: "Beta", xp: 80, minutesStudied: 10, streak: 2 },
+    ];
+    const guestUser = {
+      id: "local_user",
+      fullName: "Học viên XP",
+      totalXp: 150,
+      minutesStudied: 15,
+    };
+
+    const processed = processLeaderboardWithUser(leaders, guestUser, "xp", "week");
+    expect(processed).toHaveLength(2);
+    expect(processed.some((item) => item.id === "local_user" || item.isCurrentUser)).toBe(false);
+    expect(processed[0].id).toBe("u1");
+    expect(processed[1].id).toBe("u2");
+  });
+
+  it("should NOT inflate weekly or monthly period XP with lifetime totalXp", () => {
+    const leaders = [
+      { id: "u1", fullName: "Weekly Champion", xp: 300, minutesStudied: 45, streak: 6 },
+      { id: "u2", fullName: "Current User", xp: 40, minutesStudied: 5, streak: 2 },
+    ];
+    const authedUser = {
+      id: "u2",
+      fullName: "Current User",
+      totalXp: 12000,
+      minutesStudied: 900,
+      currentStreak: 14,
+    };
+
+    const weekly = processLeaderboardWithUser(leaders, authedUser, "xp", "week");
+    const selfWeekly = weekly.find((l) => l.id === "u2")!;
+    expect(selfWeekly.xp).toBe(40);
+    expect(selfWeekly.minutesStudied).toBe(5);
+    expect(selfWeekly.streak).toBe(14);
+    expect(weekly[0].id).toBe("u1");
+
+    const allTime = processLeaderboardWithUser(leaders, authedUser, "xp", "all");
+    const selfAll = allTime.find((l) => l.id === "u2")!;
+    expect(selfAll.xp).toBe(12000);
+    expect(allTime[0].id).toBe("u2");
+  });
+
   it("should clean up email usernames properly via formatCleanName", () => {
     expect(formatCleanName("nguyenvana@gmail.com")).toBe("Nguyenvana");
     expect(formatCleanName("nguyen.van.a@gmail.com")).toBe("Nguyen Van A");

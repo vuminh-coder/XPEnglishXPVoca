@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import RoadmapActionCard from "./cards/RoadmapActionCard";
@@ -13,12 +13,12 @@ import {
   Copy,
   Check,
   Compass,
-  Sparkles,
   BookmarkCheck,
   BookOpen,
-  Bot,
   Languages,
+  ArrowRight,
 } from "lucide-react";
+import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
 
 // ─── High-End Markdown Renderer with List, Blockquote, Link Support ───
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
@@ -171,7 +171,7 @@ export default function SmartChatConversation() {
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
   }, [messages, isLoading]);
 
   useEffect(() => {
@@ -296,144 +296,142 @@ export default function SmartChatConversation() {
     }
   };
 
-  // Quick Action Commands — Lucide icons only, no raw emojis
+  // Quick Action Commands — flat inline editorial actions
   const QUICK_COMMANDS = [
     {
       id: "roadmap",
       label: "Lộ trình hôm nay",
-      icon: <Compass className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />,
+      icon: <Compass className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />,
     },
     {
       id: "recommendation",
       label: "Gợi ý bài học",
-      icon: <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />,
+      icon: <AiSparkleAvatar label="Gợi ý bài học" size="sm" className="w-3.5 h-3.5" />,
     },
     {
       id: "srs",
       label: "Ôn từ vựng SRS",
-      icon: <BookmarkCheck className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />,
+      icon: <BookmarkCheck className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />,
     },
     {
       id: "grammar",
       label: "Hỏi ngữ pháp",
-      icon: <BookOpen className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />,
+      icon: <BookOpen className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />,
     },
   ];
 
   return (
-    <div className="flex flex-col h-full bg-slate-50/40 dark:bg-slate-950/40">
-      {/* 1. Conversational Stream */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5 hide-scrollbar">
+    <div className="flex flex-col h-full bg-[#fffefb] dark:bg-slate-950">
+      {/* 1. Flat Unboxed Conversational Stream (full drawer width, zero concentric card boxes) */}
+      <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4 hide-scrollbar">
         {messages.map((msg) => {
           const isAi = msg.role === "ai";
+          const isCardMessage =
+            msg.cardType === "welcome" ||
+            msg.cardType === "roadmap" ||
+            msg.cardType === "recommendation";
+          const showBubbleFollowUps =
+            msg.cardType !== "welcome" &&
+            msg.suggestedActions &&
+            msg.suggestedActions.length > 0;
+
+          if (!isAi) {
+            return (
+              <div key={msg.id} className="flex justify-end">
+                <div className="max-w-[85%] bg-[#0059bb] text-white px-3.5 py-2 rounded-xl text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
+                  {msg.text}
+                </div>
+              </div>
+            );
+          }
 
           return (
-            <div
-              key={msg.id}
-              className={`flex gap-2 ${isAi ? "items-start" : "items-end justify-end"}`}
-            >
-              {isAi && (
-                <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
-                  <Bot className="w-4 h-4 stroke-[1.8]" />
+            <div key={msg.id} className="space-y-1.5 text-slate-800 dark:text-slate-200">
+              {/* Rich text rendered directly on warm canvas */}
+              <div className="text-[13px] leading-relaxed font-medium">
+                {renderMarkdown(msg.text)}
+              </div>
+
+              {/* Embedded Unboxed Action Sections */}
+              {msg.cardType === "welcome" && <RoadmapActionCard data={dbData} />}
+              {msg.cardType === "roadmap" && (
+                <RoadmapActionCard data={msg.cardData || dbData} />
+              )}
+              {msg.cardType === "recommendation" && (
+                <RecommendationActionCard data={msg.cardData || dbData?.recommendations} />
+              )}
+
+              {/* Clean Follow-Up Text Links */}
+              {showBubbleFollowUps && (
+                <div className="pt-1.5 flex flex-wrap gap-x-3.5 gap-y-1">
+                  {msg.suggestedActions!.map((act, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        if (act.prompt) {
+                          sendMessage(act.prompt, pathname);
+                        } else if (act.path) {
+                          setIsOpen(false);
+                          router.push(act.path);
+                        }
+                      }}
+                      className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <span>
+                        {act.label
+                          .replace(
+                            /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu,
+                            ""
+                          )
+                          .trim()}
+                      </span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  ))}
                 </div>
               )}
 
-              <div
-                className={`max-w-[88%] space-y-1 ${
-                  isAi
-                    ? "text-slate-800 dark:text-slate-200"
-                    : "bg-[#0059bb] text-white px-3.5 py-2.5 rounded-2xl rounded-br-xs shadow-xs"
-                }`}
-              >
-                {/* AI Bubble Card */}
-                {isAi ? (
-                  <div className="p-3 rounded-2xl rounded-tl-xs bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-2">
-                    {/* Rich text with markdown rendering */}
-                    <div className="text-[13px] leading-relaxed font-medium">
-                      {renderMarkdown(msg.text)}
-                    </div>
-
-                    {/* Embedded Action Cards */}
-                    {msg.cardType === "welcome" && (
-                      <div className="pt-0.5">
-                        <RoadmapActionCard data={dbData} />
-                      </div>
+              {/* Subtle Audio & Copy utility strictly on text replies */}
+              {!isCardMessage && (
+                <div className="pt-0.5 flex items-center gap-1 text-slate-400">
+                  <button
+                    type="button"
+                    onClick={() => handleSpeak(msg.id, msg.text)}
+                    aria-label="Nghe phát âm"
+                    title="Nghe phát âm"
+                    className={`p-1 rounded-md hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer ${
+                      speakingId === msg.id ? "text-[#0059bb] animate-pulse" : ""
+                    }`}
+                  >
+                    <Volume2 className="w-3.5 h-3.5 stroke-[1.8]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(msg.id, msg.text)}
+                    aria-label="Sao chép nội dung"
+                    title="Sao chép"
+                    className="p-1 rounded-md hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                  >
+                    {copiedId === msg.id ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-500 stroke-[2]" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 stroke-[1.8]" />
                     )}
-                    {msg.cardType === "roadmap" && (
-                      <RoadmapActionCard data={msg.cardData || dbData} />
-                    )}
-                    {msg.cardType === "recommendation" && (
-                      <RecommendationActionCard data={msg.cardData || dbData?.recommendations} />
-                    )}
-
-                    {/* Suggested action buttons — with router.push SPA navigation */}
-                    {msg.suggestedActions && msg.suggestedActions.length > 0 && (
-                      <div className="pt-2 flex flex-wrap gap-1.5 border-t border-slate-100 dark:border-slate-800">
-                        {msg.suggestedActions.map((act, i) => (
-                          <button
-                            key={i}
-                            onClick={() => {
-                              if (act.prompt) {
-                                sendMessage(act.prompt, pathname);
-                              } else if (act.path) {
-                                setIsOpen(false);
-                                router.push(act.path);
-                              }
-                            }}
-                            className="h-7 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-[#0059bb] dark:text-sky-300 text-xs font-semibold transition-colors cursor-pointer flex items-center"
-                          >
-                            {act.label.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, "").trim()}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* AI Message Footer Utility (TTS Audio & Copy) */}
-                    <div className="pt-1 flex items-center justify-end gap-1 text-slate-400 border-t border-slate-100/80 dark:border-slate-800/60">
-                      <button
-                        onClick={() => handleSpeak(msg.id, msg.text)}
-                        aria-label="Nghe phát âm"
-                        title="Nghe phát âm"
-                        className={`p-1.5 rounded-md hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer ${
-                          speakingId === msg.id ? "text-[#0059bb] animate-pulse" : ""
-                        }`}
-                      >
-                        <Volume2 className="w-3.5 h-3.5 stroke-[1.8]" />
-                      </button>
-                      <button
-                        onClick={() => handleCopy(msg.id, msg.text)}
-                        aria-label="Sao chép nội dung"
-                        title="Sao chép"
-                        className="p-1.5 rounded-md hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-                      >
-                        {copiedId === msg.id ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-500 stroke-[2]" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5 stroke-[1.8]" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
-                    {msg.text}
-                  </div>
-                )}
-              </div>
+                  </button>
+                </div>
+              )}
             </div>
           );
         })}
 
-        {/* Skeleton Shimmer Typing Indicator */}
+        {/* Skeleton Typing Indicator */}
         {isLoading && (
-          <div className="flex gap-2 items-start">
-            <div className="w-7 h-7 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0 shadow-2xs">
-              <Bot className="w-4 h-4 stroke-[1.8]" />
-            </div>
-            <div className="px-3.5 py-3 rounded-2xl rounded-tl-xs bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 shadow-xs space-y-2 w-52">
-              <div className="h-3 rounded-full bg-slate-200 dark:bg-slate-700 animate-pulse" />
-              <div className="h-3 rounded-full bg-slate-200 dark:bg-slate-700 animate-pulse w-3/4" />
-              <div className="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 animate-pulse w-1/2" />
+          <div className="flex items-start gap-2.5 py-1">
+            <AiSparkleAvatar label="XP Mentor" isActive size="sm" className="w-5 h-5 mt-0.5" />
+            <div className="space-y-1.5 flex-1">
+              <div className="h-3 rounded-full bg-slate-200/80 dark:bg-slate-800 animate-pulse w-3/4" />
+              <div className="h-3 rounded-full bg-slate-200/70 dark:bg-slate-800 animate-pulse w-1/2" />
             </div>
           </div>
         )}
@@ -441,96 +439,93 @@ export default function SmartChatConversation() {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* 2. Quick Action Chips Dock with fade mask */}
-      <div className="relative border-t border-slate-100 dark:border-slate-800/80">
-        <div className="px-3 py-2 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xs flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+      {/* 2. Unboxed Inline Quick Command Links + Single-Frame Unified Composer */}
+      <div className="px-3.5 pt-2 pb-3 bg-[#fffefb] dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
           {QUICK_COMMANDS.map((cmd, idx) => (
             <button
               key={idx}
+              type="button"
               onClick={() => handleQuickCommand(cmd.id)}
               disabled={isLoading}
-              className="shrink-0 h-7.5 px-3 rounded-full bg-slate-50 dark:bg-slate-800/70 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:border-[#0059bb]/40 hover:text-[#0059bb] dark:hover:text-sky-300 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all active:scale-95 border border-slate-200/70 dark:border-slate-700/60 flex items-center gap-1.5 cursor-pointer shadow-2xs whitespace-nowrap"
+              className="text-[11.5px] font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
             >
               {cmd.icon}
               <span>{cmd.label}</span>
             </button>
           ))}
         </div>
-        {/* Fade mask on right edge */}
-        <div className="absolute top-0 right-0 bottom-0 w-6 bg-gradient-to-l from-white dark:from-slate-900 to-transparent pointer-events-none" />
-      </div>
 
-      {/* 3. Input & Voice Control Bar */}
-      <div className="p-2.5 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800">
-        <form onSubmit={handleSend} className="flex items-center gap-1.5">
-          {/* Dual-Mode Language Selector + Mic Button */}
-          <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={toggleVoiceLang}
-              title={`Ngôn ngữ nhận diện giọng nói: ${voiceLang === "en-US" ? "Tiếng Anh (en-US)" : "Tiếng Việt (vi-VN)"}`}
-              className="h-[38px] px-2 rounded-xl text-[10.5px] font-bold border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-750 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-            >
-              <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-              <span>{voiceLang === "en-US" ? "EN" : "VI"}</span>
-            </button>
+        {/* Single Unified Composer Frame (1 box border total instead of 4 separate boxes) */}
+        <form
+          onSubmit={handleSend}
+          className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 focus-within:border-[#0059bb] dark:focus-within:border-sky-400 px-2.5 py-1.5 transition-colors space-y-1"
+        >
+          <label htmlFor="ai-chat-input" className="sr-only">
+            Nhập câu hỏi hoặc yêu cầu học tập cho trợ lý AI
+          </label>
+          <textarea
+            id="ai-chat-input"
+            ref={textareaRef}
+            rows={1}
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+              e.target.style.height = "auto";
+              const newHeight = Math.min(Math.max(e.target.scrollHeight, 28), 84);
+              e.target.style.height = `${newHeight}px`;
+              e.target.style.overflowY = e.target.scrollHeight > 84 ? "auto" : "hidden";
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={
+              isRecording
+                ? `Đang lắng nghe tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}...`
+                : "Hỏi ngữ pháp, từ vựng hoặc lộ trình..."
+            }
+            className="w-full min-h-[28px] max-h-[84px] px-1 py-0.5 text-[13px] leading-snug bg-transparent border-0 focus:outline-none resize-none text-slate-800 dark:text-slate-100 placeholder:text-slate-400 overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          />
+
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleVoiceLang}
+                title={`Ngôn ngữ giọng nói: ${voiceLang === "en-US" ? "Tiếng Anh (en-US)" : "Tiếng Việt (vi-VN)"}`}
+                className="h-7 px-2 rounded-md text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                <span>{voiceLang === "en-US" ? "EN" : "VI"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleRecording}
+                aria-label={isRecording ? "Dừng ghi âm" : "Nói chuyện bằng Micro"}
+                title={isRecording ? "Dừng ghi âm" : `Nói tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}`}
+                className={`h-7 px-2 rounded-md inline-flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  isRecording
+                    ? "bg-rose-600 text-white animate-pulse"
+                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+              >
+                {isRecording ? (
+                  <MicOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Mic className="w-3.5 h-3.5" />
+                )}
+              </button>
+            </div>
 
             <button
-              type="button"
-              onClick={toggleRecording}
-              aria-label={isRecording ? "Dừng ghi âm" : "Nói chuyện bằng Micro"}
-              title={isRecording ? "Dừng ghi âm" : `Nói tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}`}
-              className={`w-[38px] h-[38px] rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                isRecording
-                  ? "bg-rose-500 text-white animate-pulse shadow-md shadow-rose-500/20"
-                  : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 bg-slate-50/80 dark:bg-slate-800/80"
-              }`}
+              type="submit"
+              disabled={!input.trim() || isLoading}
+              aria-label="Gửi tin nhắn"
+              title="Gửi"
+              className="h-7 px-2.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
-              {isRecording ? (
-                <MicOff className="w-4 h-4 stroke-[2]" />
-              ) : (
-                <Mic className="w-4 h-4 stroke-[2]" />
-              )}
+              <Send className="w-3.5 h-3.5 stroke-[2]" />
             </button>
           </div>
-
-          {/* Textarea Input with Fixed Baseline, No-Scrollbar 1-Line & Truncated Placeholder */}
-          <div className="flex-1 relative min-w-0">
-            <label htmlFor="ai-chat-input" className="sr-only">
-              Nhập câu hỏi hoặc yêu cầu học tập cho trợ lý AI
-            </label>
-            <textarea
-              id="ai-chat-input"
-              ref={textareaRef}
-              rows={1}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                e.target.style.height = "auto";
-                const newHeight = Math.min(Math.max(e.target.scrollHeight, 38), 90);
-                e.target.style.height = `${newHeight}px`;
-                e.target.style.overflowY = e.target.scrollHeight > 90 ? "auto" : "hidden";
-              }}
-              onKeyDown={handleKeyDown}
-              placeholder={
-                isRecording
-                  ? `Đang lắng nghe tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}...`
-                  : "Hỏi ngữ pháp, từ vựng..."
-              }
-              className="w-full h-[38px] min-h-[38px] max-h-[90px] px-3 py-[8px] text-[13px] leading-[20px] bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/80 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-[#0059bb]/25 focus:border-[#0059bb] resize-none text-slate-800 dark:text-slate-100 placeholder:truncate placeholder-slate-400 overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            />
-          </div>
-
-          {/* Send Button (Touch-Friendly 38px, Aligned Baseline) */}
-          <button
-            type="submit"
-            disabled={!input.trim() || isLoading}
-            aria-label="Gửi tin nhắn"
-            title="Gửi"
-            className="w-[38px] h-[38px] rounded-xl bg-[#0059bb] hover:bg-[#004ba0] disabled:opacity-40 text-white flex items-center justify-center transition-all active:scale-95 shrink-0 cursor-pointer shadow-xs shadow-[#0059bb]/20"
-          >
-            <Send className="w-4 h-4 stroke-[2]" />
-          </button>
         </form>
       </div>
     </div>

@@ -1,9 +1,12 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { BookOpen, CheckCircle2, Heart, Target, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, Layers, List, Zap, Sparkles } from "lucide-react";
 import { getSemanticThemeIcon } from "../../utils/themeSemanticIcons";
+
+export type VocabularyDetailViewMode = "flashcard" | "list" | "quiz" | "ai";
 
 export interface ThemeDetailHeaderBannerProps {
   theme: {
@@ -16,103 +19,162 @@ export interface ThemeDetailHeaderBannerProps {
   learnedCount: number;
   favoriteCount: number;
   progressPercent: number;
+  viewMode?: VocabularyDetailViewMode;
+  onSwitchViewMode?: (mode: VocabularyDetailViewMode) => void;
+  rightSlot?: React.ReactNode;
 }
 
+const VIEW_MODES: Array<{
+  id: VocabularyDetailViewMode;
+  label: string;
+  renderIcon: (active: boolean) => React.ReactNode;
+}> = [
+  {
+    id: "flashcard",
+    label: "Flashcard",
+    renderIcon: (active) => (
+      <Layers
+        className={`w-3.5 h-3.5 ${
+          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+        }`}
+      />
+    ),
+  },
+  {
+    id: "list",
+    label: "Danh sách",
+    renderIcon: (active) => (
+      <List
+        className={`w-3.5 h-3.5 ${
+          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+        }`}
+      />
+    ),
+  },
+  {
+    id: "quiz",
+    label: "Kiểm tra",
+    renderIcon: (active) => (
+      <Zap
+        className={`w-3.5 h-3.5 ${
+          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+        }`}
+      />
+    ),
+  },
+  {
+    id: "ai",
+    label: "AI Coach",
+    renderIcon: (active) => (
+      <Sparkles
+        className={`w-3.5 h-3.5 ${
+          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+        }`}
+      />
+    ),
+  },
+];
+
+/**
+ * Compact horizontal editorial header with inline mode tabs aligned beside the theme title.
+ */
 export function ThemeDetailHeaderBanner({
   theme,
   totalVocabs,
   learnedCount,
   favoriteCount,
   progressPercent,
+  viewMode,
+  onSwitchViewMode,
+  rightSlot,
 }: ThemeDetailHeaderBannerProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: "spring", stiffness: 120, damping: 20 }}
-      className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm relative overflow-hidden space-y-4"
-    >
-      {/* Top ambient brand highlight */}
-      <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#0059bb] via-indigo-500 to-[#10b981]" />
+    <header className="space-y-2 border-b border-slate-200/80 dark:border-slate-800">
+      <div className="hidden lg:flex items-center justify-between gap-4">
+        <Link
+          href="/vocabulary"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Kho từ vựng</span>
+        </Link>
+        {rightSlot && <div className="shrink-0">{rightSlot}</div>}
+      </div>
 
-      {/* Main Row: Theme Identity on Left + 4 Key Micro Metric Cards on Right */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        {/* Left: Topic Title & Details */}
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-[#0059bb] dark:text-sky-400 border border-blue-500/20 flex items-center justify-center shrink-0 shadow-xs text-xl">
-            {getSemanticThemeIcon(theme)}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 lg:gap-6">
+        <div className="flex items-start gap-3 sm:gap-3.5 min-w-0 lg:pb-3">
+          <div
+            data-testid="vocab-hero-icon"
+            className="shrink-0 mt-0.5 flex items-center justify-center"
+            aria-hidden="true"
+          >
+            {getSemanticThemeIcon(theme, "w-9 h-9")}
           </div>
 
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-xl font-black tracking-tight text-slate-900 dark:text-white font-display truncate">
-                {theme.name}
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-bold uppercase bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border border-blue-200/60 dark:border-blue-800/40 shrink-0">
-                Chủ Đề Chuẩn
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+              <span>{totalVocabs} từ vựng</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-emerald-700 dark:text-emerald-300">
+                {learnedCount}/{totalVocabs} từ đã thuộc ({progressPercent}%)
               </span>
+              {favoriteCount > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{favoriteCount} đã lưu</span>
+                </>
+              )}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-1">
-              {theme.nameEn} • {theme.description || "Bộ từ vựng giao tiếp thực tế chuẩn IPA & ví dụ song ngữ"}
+
+            <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-slate-900 dark:text-white font-display tracking-tight leading-tight">
+              {theme.name}
+            </h1>
+
+            <p className="text-[12.5px] sm:text-[13px] text-slate-500 dark:text-slate-400 leading-snug line-clamp-1">
+              {theme.nameEn}
+              {theme.description ? ` — ${theme.description}` : ""}
             </p>
           </div>
         </div>
 
-        {/* Right: 4 Sleek Micro Metric Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
-          {/* Total */}
-          <div className="px-3.5 py-2 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 flex items-center gap-2.5 shadow-2xs">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
-              <BookOpen className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-slate-400 font-bold block leading-none">Tổng Từ</span>
-              <span className="text-sm font-black font-display text-[#0059bb] dark:text-sky-400 leading-tight">
-                {totalVocabs}
-              </span>
-            </div>
+        {viewMode && onSwitchViewMode && (
+          <div
+            role="tablist"
+            aria-label="Chế độ học từ vựng"
+            className="flex items-center gap-0.5 sm:gap-1 overflow-x-auto no-scrollbar shrink-0 -mb-px"
+          >
+            {VIEW_MODES.map((tab) => {
+              const active = viewMode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onSwitchViewMode(tab.id)}
+                  className={`relative px-2.5 sm:px-3 py-2.5 text-[13px] sm:text-[13.5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    active
+                      ? "font-bold text-[#0059bb] dark:text-sky-400"
+                      : "font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  <span className="hidden sm:inline-flex shrink-0">
+                    {tab.renderIcon(active)}
+                  </span>
+                  <span>{tab.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="vocabDetailViewModeTab"
+                      transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
+                      className="absolute left-1.5 right-1.5 bottom-0 h-0.5 rounded-full bg-[#0059bb] dark:bg-sky-400"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
-
-          {/* Learned */}
-          <div className="px-3.5 py-2 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 flex items-center gap-2.5 shadow-2xs">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-slate-400 font-bold block leading-none">Đã Thuộc</span>
-              <span className="text-sm font-black font-display text-emerald-600 dark:text-emerald-400 leading-tight">
-                {learnedCount}
-              </span>
-            </div>
-          </div>
-
-          {/* Favorite */}
-          <div className="px-3.5 py-2 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 flex items-center gap-2.5 shadow-2xs">
-            <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center shrink-0">
-              <Heart className="w-4 h-4 fill-rose-500/20" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-slate-400 font-bold block leading-none">Yêu Thích</span>
-              <span className="text-sm font-black font-display text-rose-500 dark:text-rose-400 leading-tight">
-                {favoriteCount}
-              </span>
-            </div>
-          </div>
-
-          {/* Progress */}
-          <div className="px-3.5 py-2 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 flex items-center gap-2.5 shadow-2xs">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Trophy className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-slate-400 font-bold block leading-none">Tiến Độ</span>
-              <span className="text-sm font-black font-display text-amber-600 dark:text-amber-400 leading-tight">
-                {progressPercent}%
-              </span>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
-    </motion.div>
+    </header>
   );
 }

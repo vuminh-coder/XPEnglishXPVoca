@@ -2,12 +2,15 @@
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { GRAMMAR_TOPICS } from "../data/grammarTopics";
-import { GrammarLevel, GrammarTopic } from "../types/grammarTypes";
+import { useUserStore } from "@/stores/userStore";
 import { useGrammarProgressStore, GrammarFilterLevel } from "@/stores/grammarProgressStore";
 
 export type { GrammarFilterLevel };
 
+const EDITORIAL_ROW_SIZE = 5;
+
 export function useGrammarCatalog() {
+  const userId = useUserStore((s) => s.user?.id || null);
   const activeLevel = useGrammarProgressStore((s) => s.catalogFilters.activeLevel);
   const setActiveLevel = useGrammarProgressStore((s) => s.setActiveLevel);
   const searchQuery = useGrammarProgressStore((s) => s.catalogFilters.searchQuery);
@@ -23,8 +26,8 @@ export function useGrammarCatalog() {
   } = useGrammarProgressStore();
 
   useEffect(() => {
-    fetchServerProgress();
-  }, [fetchServerProgress]);
+    fetchServerProgress(userId);
+  }, [fetchServerProgress, userId]);
 
   // Fast 180ms Shimmer Sweep state between level tabs (0px CLS)
   const [isSwitchingCategory, setIsSwitchingCategory] = useState(false);
@@ -89,39 +92,31 @@ export function useGrammarCatalog() {
     [completedTopicIds]
   );
 
-  // 8 Curated Cards per row with seed rotation (identical to Dictation)
-  const displayedBasicTopics = useMemo(() => {
-    const pool = allBasicTopics;
+  // 5 Curated Cards per row (matching 5-column Unboxed Editorial grid of Reading & Dictation)
+  const sliceEditorialRow = (pool: typeof GRAMMAR_TOPICS, seed: number) => {
     if (pool.length === 0) return [];
-    const offset = (basicSeed * 8) % Math.max(1, pool.length);
-    const sliced = pool.slice(offset, offset + 8);
-    if (sliced.length < 8 && pool.length >= 8) {
-      return [...sliced, ...pool.slice(0, 8 - sliced.length)];
+    const offset = (seed * EDITORIAL_ROW_SIZE) % Math.max(1, pool.length);
+    const sliced = pool.slice(offset, offset + EDITORIAL_ROW_SIZE);
+    if (sliced.length < EDITORIAL_ROW_SIZE && pool.length >= EDITORIAL_ROW_SIZE) {
+      return [...sliced, ...pool.slice(0, EDITORIAL_ROW_SIZE - sliced.length)];
     }
     return sliced;
-  }, [allBasicTopics, basicSeed]);
+  };
 
-  const displayedIntermediateTopics = useMemo(() => {
-    const pool = allIntermediateTopics;
-    if (pool.length === 0) return [];
-    const offset = (intermediateSeed * 8) % Math.max(1, pool.length);
-    const sliced = pool.slice(offset, offset + 8);
-    if (sliced.length < 8 && pool.length >= 8) {
-      return [...sliced, ...pool.slice(0, 8 - sliced.length)];
-    }
-    return sliced;
-  }, [allIntermediateTopics, intermediateSeed]);
+  const displayedBasicTopics = useMemo(
+    () => sliceEditorialRow(allBasicTopics, basicSeed),
+    [allBasicTopics, basicSeed]
+  );
 
-  const displayedAdvancedTopics = useMemo(() => {
-    const pool = allAdvancedTopics;
-    if (pool.length === 0) return [];
-    const offset = (advancedSeed * 8) % Math.max(1, pool.length);
-    const sliced = pool.slice(offset, offset + 8);
-    if (sliced.length < 8 && pool.length >= 8) {
-      return [...sliced, ...pool.slice(0, 8 - sliced.length)];
-    }
-    return sliced;
-  }, [allAdvancedTopics, advancedSeed]);
+  const displayedIntermediateTopics = useMemo(
+    () => sliceEditorialRow(allIntermediateTopics, intermediateSeed),
+    [allIntermediateTopics, intermediateSeed]
+  );
+
+  const displayedAdvancedTopics = useMemo(
+    () => sliceEditorialRow(allAdvancedTopics, advancedSeed),
+    [allAdvancedTopics, advancedSeed]
+  );
 
   const counts = useMemo(() => {
     return {

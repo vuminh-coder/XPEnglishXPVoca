@@ -1,135 +1,121 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { Search, X, BookOpen, CheckCircle, Layers, Award, RefreshCw } from "lucide-react";
-import { GrammarFilterLevel } from "../../hooks/useGrammarCatalog";
+import { RefreshCw, Search, X } from "lucide-react";
+import type { GrammarFilterLevel } from "../../hooks/useGrammarCatalog";
 
-interface GrammarStudioToolbarProps {
+export interface GrammarStudioToolbarProps {
   activeLevel: GrammarFilterLevel;
-  onLevelChange: (level: GrammarFilterLevel) => void;
-  searchQuery: string;
-  onSearchChange: (q: string) => void;
+  onSelectLevel: (tab: GrammarFilterLevel) => void;
   counts: {
     all: number;
     basic: number;
     intermediate: number;
     advanced: number;
-    completed?: number;
+    completed: number;
   };
+  searchQuery: string;
+  onSearchChange: (query: string) => void;
   onRefresh?: () => void;
 }
 
+const FILTER_TABS: Array<{
+  id: GrammarFilterLevel;
+  label: string;
+  countKey: keyof GrammarStudioToolbarProps["counts"];
+}> = [
+  { id: "all", label: "Tất cả", countKey: "all" },
+  { id: "basic", label: "Nền tảng 500+", countKey: "basic" },
+  { id: "intermediate", label: "Bứt phá 750+", countKey: "intermediate" },
+  { id: "advanced", label: "Chinh phục 900+", countKey: "advanced" },
+  { id: "completed", label: "Đã thuộc", countKey: "completed" },
+];
+
 export function GrammarStudioToolbar({
   activeLevel,
-  onLevelChange,
+  onSelectLevel,
+  counts,
   searchQuery,
   onSearchChange,
-  counts,
   onRefresh,
 }: GrammarStudioToolbarProps) {
-  const levelItems: Array<{
-    id: GrammarFilterLevel;
-    label: string;
-    count: number;
-    icon: React.ReactNode;
-  }> = [
-    {
-      id: "all",
-      label: "Tất Cả",
-      count: counts.all,
-      icon: <BookOpen className="w-3.5 h-3.5" />,
-    },
-    {
-      id: "basic",
-      label: "Nền Tảng 500+",
-      count: counts.basic,
-      icon: <CheckCircle className="w-3.5 h-3.5" />,
-    },
-    {
-      id: "intermediate",
-      label: "Bứt Phá 750+",
-      count: counts.intermediate,
-      icon: <Layers className="w-3.5 h-3.5" />,
-    },
-    {
-      id: "advanced",
-      label: "Chinh Phục 900+",
-      count: counts.advanced,
-      icon: <Award className="w-3.5 h-3.5" />,
-    },
-    {
-      id: "completed",
-      label: "Đã Thuộc",
-      count: counts.completed || 0,
-      icon: <CheckCircle className="w-3.5 h-3.5" />,
-    },
-  ];
-
   return (
-    <div className="p-3 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-      {/* 4 Level Filter Pills */}
-      <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-slate-100/90 dark:bg-slate-950/80 rounded-xl border border-slate-200/80 dark:border-slate-800/80 scrollbar-none shrink-0">
-        {levelItems.map((item) => {
-          const isActive = activeLevel === item.id;
+    <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800">
+      {/* Level Filter Underline Tabs — visible across Mobile & Desktop */}
+      <div
+        role="tablist"
+        aria-label="Phân loại trình độ ngữ pháp"
+        className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar min-w-0"
+      >
+        {FILTER_TABS.map((tab) => {
+          const isActive = activeLevel === tab.id;
+          const count = counts[tab.countKey];
           return (
             <button
-              key={item.id}
-              onClick={() => onLevelChange(item.id)}
-              className={`relative px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => onSelectLevel(tab.id)}
+              className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
                 isActive
-                  ? "text-[#0059bb] dark:text-sky-300 font-display shadow-2xs"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-[#0059bb] dark:border-sky-400 text-slate-900 dark:text-white font-bold"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
               }`}
             >
-              {isActive && (
-                <motion.div
-                  layoutId="grammarLevelToolbarPill"
-                  className="absolute inset-0 bg-white dark:bg-slate-800 rounded-lg shadow-2xs border border-slate-200/80 dark:border-slate-700/80"
-                  transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                />
-              )}
-              <span className="relative z-10 flex items-center gap-1.5">
-                {item.icon}
-                <span>{item.label}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-md font-bold ${
-                    isActive
-                      ? "bg-[#0059bb]/10 dark:bg-sky-400/20 text-[#0059bb] dark:text-sky-300"
-                      : "bg-slate-200/70 dark:bg-slate-800 text-slate-500"
-                  }`}
-                >
-                  {item.count}
-                </span>
+              <span>{tab.label}</span>
+              <span
+                className={`text-[11px] tabular-nums ${
+                  isActive
+                    ? "text-[#0059bb] dark:text-sky-400 font-bold"
+                    : "text-slate-400 dark:text-slate-500 font-medium"
+                }`}
+              >
+                {count}
               </span>
             </button>
           );
         })}
       </div>
 
-      {/* Right Action: Active Search Filter Pill + Force Refresh Button */}
-      <div className="flex items-center gap-2 shrink-0">
-        {searchQuery && searchQuery.trim() !== "" && onSearchChange && (
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-300 text-xs font-semibold shrink-0 animate-in fade-in duration-200">
-            <Search className="w-3.5 h-3.5 shrink-0" />
-            <span className="max-w-[140px] sm:max-w-[200px] truncate">&ldquo;{searchQuery}&rdquo;</span>
+      {/* Bordered Search Input + Optional Refresh */}
+      <div className="flex items-center gap-2 pb-2 shrink-0 w-full lg:w-auto">
+        <div className="relative flex-1 lg:flex-initial lg:w-72">
+          <label htmlFor="grammar-search-input" className="sr-only">
+            Tìm chủ điểm ngữ pháp
+          </label>
+          <Search
+            aria-hidden="true"
+            className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          />
+          <input
+            id="grammar-search-input"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Tìm thì, câu bị động, từ nối..."
+            className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 transition-colors"
+          />
+          {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange("")}
-              className="p-0.5 rounded-md text-[#0059bb]/70 hover:text-[#0059bb] hover:bg-blue-100 dark:hover:bg-blue-900/80 cursor-pointer transition-colors"
+              aria-label="Xóa tìm kiếm"
               title="Xóa bộ lọc tìm kiếm"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         {onRefresh && (
           <button
             type="button"
             onClick={onRefresh}
-            className="h-9 px-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
+            aria-label="Làm mới tiến độ"
             title="Làm mới tiến độ từ máy chủ"
+            className="h-9 px-3 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 dark:hover:border-sky-500/40 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 select-none"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
             <span className="hidden sm:inline">Làm mới</span>

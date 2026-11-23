@@ -32,3 +32,4 @@ export * from "./components/StudioSentenceMetaBar";
 export * from "./components/StudioSentenceToolbar";
 export * from "./components/StudioMediaPlayerContainer";
 export * from "./components/DictationVideoBlock";
+export * from "./components/StudioWordDictionarySection";

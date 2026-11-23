@@ -7,18 +7,15 @@ export interface UseVocabularyAiCoachProps {
   themeId?: string;
   themeName: string;
   themeNameEn?: string;
-  awardXp: (amount: number) => void;
-  showToastMsg: (title: string, body: string) => void;
+  awardXp?: (amount: number) => void;
+  showToastMsg?: (title: string, body: string) => void;
 }
 
 export function useVocabularyAiCoach({
   themeId,
   themeName,
   themeNameEn,
-  awardXp,
-  showToastMsg,
 }: UseVocabularyAiCoachProps) {
-  // Synchronous Frame 0 probe from in-memory session store
   const session = themeId
     ? useVocabularyCatalogStore.getState().themeAiCoachSessions[themeId]
     : undefined;
@@ -71,8 +68,6 @@ export function useVocabularyAiCoach({
         const data = await res.json();
         if (data.success && data.reply) {
           setAiResponse(data.reply);
-          awardXp(10);
-          showToastMsg("AI Tutor trả lời! 🤖", "+10 XP chủ động học hỏi.");
         } else {
           setAiResponse("Hệ thống AI đang bận. Vui lòng thử lại sau giây lát!");
         }
@@ -83,7 +78,7 @@ export function useVocabularyAiCoach({
         setIsAiLoading(false);
       }
     },
-    [aiQuestion, isAiLoading, themeName, themeNameEn, awardXp, showToastMsg, setAiResponse]
+    [aiQuestion, isAiLoading, themeName, themeNameEn, setAiResponse]
   );
 
   return {

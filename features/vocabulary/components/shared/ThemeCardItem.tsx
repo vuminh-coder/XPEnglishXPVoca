@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { getSemanticThemeIcon } from "../../utils/themeSemanticIcons";
 import { getThemeCoverImage } from "../../utils/themeImageMapper";
+import { getThemeLearnedCount } from "../../utils/themeProgressUtils";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 
 export interface ThemeCardItemData {
@@ -18,134 +19,131 @@ export interface ThemeCardItemData {
 
 export interface ThemeCardItemProps {
   theme: ThemeCardItemData;
+  learnedCount?: number;
 }
 
-export function ThemeCardItem({ theme }: ThemeCardItemProps) {
-  // SWR Learned Vocabulary Progress Calculation
+const DIFFICULTY_COVER_CONFIG: Record<
+  number,
+  { cefr: string; gradient: string }
+> = {
+  1: {
+    cefr: "A1 – A2",
+    gradient:
+      "from-sky-50 via-blue-50/75 to-indigo-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/45",
+  },
+  2: {
+    cefr: "B1 – B2",
+    gradient:
+      "from-amber-50/85 via-orange-50/45 to-stone-100/80 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/35",
+  },
+  3: {
+    cefr: "C1 – C2",
+    gradient:
+      "from-violet-50/85 via-purple-50/45 to-slate-100/85 dark:from-slate-900 dark:via-slate-900 dark:to-violet-950/40",
+  },
+};
+
+export function ThemeCardItem({
+  theme,
+  learnedCount: propLearnedCount,
+}: ThemeCardItemProps) {
   const learnedList = useVocabularyStore((s) => s.learned);
+  const [imgError, setImgError] = useState(false);
 
-  const { learnedCount, percentage } = useMemo(() => {
-    if (!learnedList || learnedList.length === 0) {
-      return { learnedCount: 0, percentage: 0 };
-    }
-    // Count user words associated with this theme
-    const themePrefix = theme.id.toLowerCase();
-    const count = learnedList.filter(
-      (l) =>
-        (l.isLearned || (l.proficiency && l.proficiency > 0)) &&
-        l.vocabId &&
-        l.vocabId.toLowerCase().includes(themePrefix)
-    ).length;
-    const pct = Math.min(100, Math.round((count / (theme.totalVocabs || 20)) * 100));
-    return { learnedCount: count, percentage: pct };
-  }, [learnedList, theme.id, theme.totalVocabs]);
+  const resolvedLearnedCount = useMemo(() => {
+    if (typeof propLearnedCount === "number") return propLearnedCount;
+    return getThemeLearnedCount(theme.id, learnedList);
+  }, [propLearnedCount, theme.id, learnedList]);
 
+  const total = Math.max(1, theme.totalVocabs || 20);
+  const percentage = Math.min(
+    100,
+    Math.round((resolvedLearnedCount / total) * 100)
+  );
+  const isCompleted = resolvedLearnedCount > 0 && percentage >= 100;
   const coverUrl = getThemeCoverImage(theme);
-
-  const levelBadge =
-    theme.difficulty === 1 ? "A1 • A2 Cơ Bản" : theme.difficulty === 2 ? "B1 • B2 Trung Cấp" : "C1 • C2 Nâng Cao";
+  const diffMeta =
+    DIFFICULTY_COVER_CONFIG[theme.difficulty] || DIFFICULTY_COVER_CONFIG[2];
 
   return (
-    <Link href={`/vocabulary/${theme.id}`} className="group block min-w-0 select-none">
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-xl hover:border-[#0059bb]/50 dark:hover:border-sky-500/40 hover:-translate-y-1 transition-all duration-300 flex flex-col h-full cursor-pointer overflow-hidden">
-        
-        {/* 1. VISUAL COVER BANNER (Aspect 16/10 with Soft Scrim & Ethereal Glass Badges) */}
-        <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0 bg-slate-950 border-b border-slate-100 dark:border-slate-800/80">
+    <Link
+      href={`/vocabulary/${theme.id}`}
+      className="group block min-w-0 select-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffefb] dark:focus-visible:ring-offset-slate-950"
+    >
+      {/* Editorial 16:10 Cover */}
+      <div
+        className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br ${diffMeta.gradient} border transition-colors ${
+          isCompleted
+            ? "border-emerald-300/85 dark:border-emerald-800/70 group-hover:border-emerald-500/60"
+            : "border-slate-200/85 dark:border-slate-800 group-hover:border-[#0059bb]/45 dark:group-hover:border-sky-500/45"
+        }`}
+      >
+        {/* Clean fallback semantic icon visible before/if cover image fails */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-white/95 dark:bg-slate-950/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center shadow-2xs">
+            {getSemanticThemeIcon(theme)}
+          </div>
+        </div>
+
+        {!imgError && coverUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={coverUrl}
             alt={theme.name}
             loading="lazy"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src =
-                "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=700&q=80";
-            }}
-            className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-105"
+            onError={() => setImgError(true)}
+            className="relative z-10 w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
+        )}
 
-          {/* Soft Directional Scrim (Leaves top & center bright, protects typography at bottom) */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent pointer-events-none" />
+        {/* Minimal corner CEFR tag */}
+        <span className="absolute bottom-2 left-2 z-20 px-2 py-0.5 rounded-md bg-white/92 dark:bg-slate-950/88 border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold tracking-wide text-slate-700 dark:text-slate-200 tabular-nums">
+          {diffMeta.cefr}
+        </span>
 
-          {/* Ambient Light Tone on Hover */}
-          <div className="absolute inset-0 bg-white/0 group-hover:bg-white/[0.04] transition-colors pointer-events-none" />
-
-          {/* Top Badges (Ethereal Glassmorphism) */}
-          <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between gap-1.5 z-20">
-            {/* Level Badge */}
-            <span className="px-2.5 py-0.5 rounded-lg text-[9.5px] font-mono font-bold uppercase tracking-wider bg-white/15 hover:bg-white/20 text-white backdrop-blur-md border border-white/25 shadow-2xs whitespace-nowrap">
-              {levelBadge}
+        {/* Progress pill shown ONLY when user has learned words in this theme */}
+        {resolvedLearnedCount > 0 && (
+          <span
+            className={`absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold tabular-nums ${
+              isCompleted
+                ? "bg-emerald-50/95 dark:bg-emerald-950/90 border-emerald-200 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300"
+                : "bg-white/92 dark:bg-slate-950/88 border-slate-200/80 dark:border-slate-800 text-[#0059bb] dark:text-sky-300"
+            }`}
+          >
+            {isCompleted && <CheckCircle2 className="w-3 h-3" />}
+            <span>
+              {resolvedLearnedCount}/{theme.totalVocabs} từ
             </span>
+          </span>
+        )}
+      </div>
 
-            {/* Word Count Pill (Ethereal Glassmorphism matching Level Badge) */}
-            <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-white/15 hover:bg-white/20 text-white backdrop-blur-md border border-white/25 shadow-2xs tabular-nums flex items-center gap-1 shrink-0">
-              <BookOpen className="w-2.5 h-2.5 text-white/95 stroke-[2.2]" />
-              <span>{theme.totalVocabs} từ</span>
-            </span>
-          </div>
-
-          {/* Bottom Cover Title & Subtitle Typography */}
-          <div className="absolute bottom-2.5 inset-x-3 z-20">
-            <h3 className="text-[15px] sm:text-base font-bold font-display text-white line-clamp-1 drop-shadow-md tracking-tight leading-snug">
-              {theme.name}
-            </h3>
-            <p className="text-[11px] font-mono font-medium text-sky-200/90 line-clamp-1 drop-shadow-xs mt-0.5">
-              {theme.nameEn || "Vocabulary Topic"}
-            </p>
-          </div>
-        </div>
-
-        {/* 2. CARD FOOTER: 2-TIER BALANCED BAR */}
-        <div className="p-3 sm:p-3.5 flex flex-col justify-between gap-3 flex-1 bg-white dark:bg-slate-900">
-          {/* Tier 1: Real Learning Progress Bar */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {learnedCount > 0 ? (
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                    Đã học {learnedCount}/{theme.totalVocabs} từ
-                  </span>
-                ) : (
-                  <span>Chưa bắt đầu • {theme.totalVocabs} từ</span>
-                )}
-              </span>
-              <span className="font-mono font-black text-xs text-slate-700 dark:text-slate-300">
-                {percentage}%
-              </span>
-            </div>
-
-            <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  percentage > 0
-                    ? "bg-gradient-to-r from-[#0059bb] to-emerald-500"
-                    : "bg-transparent"
-                }`}
-                style={{ width: `${Math.max(percentage, 0)}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Tier 2: Category Semantic Icon & Button-in-Button CTA */}
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
-            {/* Semantic Category Icon */}
-            <div
-              className="w-8.5 h-8.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform duration-300"
-              title={theme.name}
-            >
-              {getSemanticThemeIcon(theme)}
-            </div>
-
-            {/* Action CTA: Button-in-Button Architecture */}
-            <div className="h-8.5 pl-3.5 pr-2.5 rounded-xl bg-[#0059bb] group-hover:bg-[#004ba0] text-white text-xs font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all shrink-0 select-none group/btn">
-              <span>Khám phá</span>
-              <div className="w-5 h-5 rounded-lg bg-white/20 flex items-center justify-center shrink-0 group-hover/btn:translate-x-0.5 transition-transform">
-                <ArrowRight className="w-3 h-3 stroke-[2.5]" />
-              </div>
-            </div>
-          </div>
-        </div>
-
+      {/* Unboxed Typography directly on warm canvas */}
+      <div className="pt-2.5 space-y-0.5">
+        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate tabular-nums">
+          {theme.totalVocabs} từ vựng
+          {resolvedLearnedCount > 0 ? ` · Đã thuộc ${percentage}%` : ""}
+        </p>
+        <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors line-clamp-1 leading-snug">
+          {theme.name}
+        </h3>
+        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+          {theme.nameEn || "Vocabulary Topic"}
+        </p>
       </div>
     </Link>
   );
 }
 
+export function ThemeCardItemShimmer() {
+  return (
+    <div className="select-none animate-pulse">
+      <div className="aspect-[16/10] w-full rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-800" />
+      <div className="pt-2.5 space-y-1.5">
+        <div className="h-3 w-24 rounded bg-slate-200/80 dark:bg-slate-800" />
+        <div className="h-4 w-4/5 rounded bg-slate-200/85 dark:bg-slate-800" />
+        <div className="h-3 w-2/3 rounded bg-slate-200/65 dark:bg-slate-800/70" />
+      </div>
+    </div>
+  );
+}

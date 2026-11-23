@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import { GrammarExercise, GrammarLevel } from "../types/grammarTypes";
 import { useUserStore, recordSkillPractice } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -36,30 +36,6 @@ export function useGrammarExercise({
   const [loading, setLoading] = useState(false);
   const [showResults, setShowResults] = useState<boolean>(() => Boolean(initialSession?.showResults));
   const [submitted, setSubmitted] = useState<boolean>(() => Boolean(initialSession?.submitted));
-
-  // Switch session if topicId changes dynamically
-  const activeTopicIdRef = useRef(topicId);
-  useEffect(() => {
-    if (activeTopicIdRef.current !== topicId) {
-      activeTopicIdRef.current = topicId;
-      const s = useGrammarProgressStore.getState().getExerciseSession(topicId);
-      if (s) {
-        setExercises(s.exercises || []);
-        setCurrentIndex(s.currentIndex || 0);
-        setAnswers(s.answers || {});
-        setCheckedQuestions(s.checkedQuestions || {});
-        setShowResults(Boolean(s.showResults));
-        setSubmitted(Boolean(s.submitted));
-      } else {
-        setExercises([]);
-        setCurrentIndex(0);
-        setAnswers({});
-        setCheckedQuestions({});
-        setShowResults(false);
-        setSubmitted(false);
-      }
-    }
-  }, [topicId]);
 
   // Synchronize exercise state updates to Zustand RAM store
   useEffect(() => {
@@ -133,7 +109,7 @@ export function useGrammarExercise({
     [submitted, answers]
   );
 
-  const handleSubmitQuiz = useCallback(() => {
+  const handleSubmitQuiz = useCallback(async () => {
     if (submitted || exercises.length === 0) return;
     setSubmitted(true);
     setShowResults(true);
@@ -143,36 +119,66 @@ export function useGrammarExercise({
       if (answers[ex.id] === ex.correctAnswer) correctCount++;
     });
 
-    const xpEarned = correctCount * 5 + 10;
+    const computedXp = correctCount * 5 + 10;
     const finalScore = exercises.length > 0 ? Math.round((correctCount / exercises.length) * 100) : 0;
-    awardXp(xpEarned, "writing");
     const currentUser = useUserStore.getState().user;
-    useUserStore.getState().addPracticeTime(3, "writing");
-    useUserStore.getState().syncStreak(true);
-    recordSkillPractice(currentUser?.id, "Viết", 3, xpEarned);
+    const isAuthenticatedUser = Boolean(currentUser?.id && currentUser.id !== "local_user");
 
     // Save to local grammar progress store
     recordQuizResult(topicId, correctCount, exercises.length);
 
-    // Persist to server-authoritative database via /api/ai/grammar/progress
-    fetch("/api/ai/grammar/progress", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        topicId,
-        level: topicLevel,
-        score: finalScore,
-        xpEarned,
-      }),
-    }).catch((err) => {
-      console.warn("Failed to sync grammar progress to server:", err);
-    });
+    if (!isAuthenticatedUser) {
+      // Guest: update local state only without firing redundant server APIs
+      awardXp(computedXp, "writing");
+      useUserStore.getState().addPracticeTime(3, "writing");
+      recordSkillPractice(currentUser?.id, "Viết", 3, computedXp);
+      addToast({
+        type: "xp",
+        title: `+${computedXp} XP!`,
+        message: `Hoàn thành bài luyện! Đúng ${correctCount}/${exercises.length} câu.`,
+      });
+      return;
+    }
 
-    addToast({
-      type: "xp",
-      title: `+${xpEarned} XP!`,
-      message: `Hoàn thành bài thi! Đúng ${correctCount}/${exercises.length} câu.`,
-    });
+    // Authenticated: Single Source of Truth on /api/ai/grammar/progress (avoids double XP with awardXp)
+    try {
+      const res = await fetch("/api/ai/grammar/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topicId,
+          level: topicLevel,
+          score: finalScore,
+          xpEarned: computedXp,
+        }),
+      });
+      const json = await res.json();
+      const serverXp = typeof json?.xpEarned === "number" ? json.xpEarned : computedXp;
+
+      if (res.ok && json?.success && json?.profile) {
+        useUserStore.getState().updateUserStats({
+          totalXp: json.profile.totalXp,
+          minutesStudied: json.profile.minutesStudied,
+          level: json.profile.level,
+          currentStreak: json.profile.currentStreak,
+        });
+      }
+      useUserStore.getState().syncStreak(true);
+      recordSkillPractice(currentUser?.id, "Viết", 3, serverXp);
+
+      addToast({
+        type: "xp",
+        title: `+${serverXp} XP!`,
+        message: `Hoàn thành bài luyện! Đúng ${correctCount}/${exercises.length} câu.`,
+      });
+    } catch (err) {
+      console.warn("Failed to sync grammar progress to server:", err);
+      addToast({
+        type: "success",
+        title: "Đã chấm điểm bài luyện",
+        message: `Đúng ${correctCount}/${exercises.length} câu (${finalScore}%).`,
+      });
+    }
   }, [submitted, exercises, answers, awardXp, topicId, topicLevel, recordQuizResult, addToast]);
 
   const handleNext = useCallback(() => {

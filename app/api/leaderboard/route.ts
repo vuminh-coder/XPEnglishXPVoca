@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { formatCleanName } from "@/shared/utils/formatName";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { getLocalDateString } from "@/shared/utils/dateUtils";
+import {
+  getLocalDateString,
+  getWeekDateRange,
+  getMonthDateRange,
+} from "@/shared/utils/dateUtils";
 
 export const dynamic = "force-dynamic";
 
@@ -31,11 +35,11 @@ export async function GET(req: NextRequest) {
     }
 
     const today = new Date();
-    const daysOffset = period === "month" ? 30 : 7;
-    const startDate = new Date(today);
-    startDate.setDate(startDate.getDate() - daysOffset);
-    const startDateStr = getLocalDateString(startDate);
     const todayStr = getLocalDateString(today);
+    const startDateStr =
+      period === "month"
+        ? getMonthDateRange(today).startOfMonthStr
+        : getWeekDateRange(today).startOfWeekStr;
 
     const formattedLeaders = await safeDbExecute(async () => {
       if (period === "week" || period === "month") {
@@ -87,6 +91,7 @@ export async function GET(req: NextRequest) {
                 level: true,
                 title: true,
                 totalXp: true,
+                currentStreak: true,
                 avatarEmoji: true,
                 avatarUrl: true,
                 minutesStudied: true,
@@ -112,6 +117,7 @@ export async function GET(req: NextRequest) {
             xp: r.periodic_xp,
             totalXp: p?.totalXp || 0,
             minutesStudied: r.periodic_minutes,
+            streak: p?.currentStreak ?? 0,
             avatarEmoji: p?.avatarEmoji || undefined,
             avatar: dbAvatar,
             imageUrl: dbAvatar,
@@ -129,6 +135,7 @@ export async function GET(req: NextRequest) {
               level: true,
               title: true,
               totalXp: true,
+              currentStreak: true,
               avatarEmoji: true,
               avatarUrl: true,
               minutesStudied: true,
@@ -154,6 +161,7 @@ export async function GET(req: NextRequest) {
               xp: l.totalXp || 0,
               totalXp: l.totalXp || 0,
               minutesStudied: l.minutesStudied || 0,
+              streak: (l as any).currentStreak ?? 0,
               avatarEmoji: l.avatarEmoji || undefined,
               avatar: dbAvatar,
               imageUrl: dbAvatar,
@@ -174,6 +182,7 @@ export async function GET(req: NextRequest) {
           level: true,
           title: true,
           totalXp: true,
+          currentStreak: true,
           avatarEmoji: true,
           avatarUrl: true,
           minutesStudied: true,
@@ -200,6 +209,7 @@ export async function GET(req: NextRequest) {
           xp: l.totalXp || 0,
           totalXp: l.totalXp || 0,
           minutesStudied: l.minutesStudied || 0,
+          streak: (l as any).currentStreak ?? 0,
           avatarEmoji: l.avatarEmoji || undefined,
           avatar: dbAvatar,
           imageUrl: dbAvatar,

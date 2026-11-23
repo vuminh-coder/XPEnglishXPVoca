@@ -1,415 +1,293 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, RefreshCw, CheckCircle2, X } from "lucide-react";
-import { GrammarTopic, GrammarTopicStatus } from "../../types/grammarTypes";
+import { RefreshCw, SearchX, Sparkles } from "lucide-react";
 import { GrammarTopicCard, GrammarTopicCardShimmer } from "./GrammarTopicCard";
-import { useGrammarProgressStore, GrammarFilterLevel } from "@/stores/grammarProgressStore";
+import type { GrammarTopic } from "../../types/grammarTypes";
+import type { GrammarFilterLevel } from "../../hooks/useGrammarCatalog";
 
-interface GrammarTopicGridProps {
-  topics: GrammarTopic[];
-  getTopicStatus: (id: string) => GrammarTopicStatus;
-  activeLevel?: GrammarFilterLevel;
-  searchQuery?: string;
-  onClearSearch?: () => void;
-  isSwitchingCategory?: boolean;
-  allBasicTopics?: GrammarTopic[];
-  allIntermediateTopics?: GrammarTopic[];
-  allAdvancedTopics?: GrammarTopic[];
-  completedTopics?: GrammarTopic[];
-  displayedBasicTopics?: GrammarTopic[];
-  displayedIntermediateTopics?: GrammarTopic[];
-  displayedAdvancedTopics?: GrammarTopic[];
-  onShuffleBasic?: () => void;
-  onShuffleIntermediate?: () => void;
-  onShuffleAdvanced?: () => void;
-  isShufflingBasic?: boolean;
-  isShufflingIntermediate?: boolean;
-  isShufflingAdvanced?: boolean;
+export interface GrammarTopicGridProps {
+  activeLevel: GrammarFilterLevel;
+  searchQuery: string;
+  onClearSearch: () => void;
+  onSelectBasicTab: () => void;
+  onSelectLevel?: (level: GrammarFilterLevel) => void;
+  filteredTopics: GrammarTopic[];
+  displayedBasicTopics: GrammarTopic[];
+  displayedIntermediateTopics: GrammarTopic[];
+  displayedAdvancedTopics: GrammarTopic[];
+  allBasicCount: number;
+  allIntermediateCount: number;
+  allAdvancedCount: number;
+  isShufflingBasic: boolean;
+  isShufflingIntermediate: boolean;
+  isShufflingAdvanced: boolean;
+  onShuffleBasic: () => void;
+  onShuffleIntermediate: () => void;
+  onShuffleAdvanced: () => void;
+  getTopicStatus: (id: string) => {
+    completed: boolean;
+    inProgress: boolean;
+    score?: number;
+  };
+  isSwitchingCategory: boolean;
 }
 
-export function GrammarTopicGrid({
+const EDITORIAL_GRID_5 =
+  "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-5 gap-y-6";
+
+const LEVEL_SECTION_TITLES: Record<GrammarFilterLevel, string> = {
+  all: "Tất cả chủ điểm ngữ pháp",
+  basic: "Nền tảng cốt lõi (A1 – A2 · Mục tiêu 500+)",
+  intermediate: "Tăng tốc & Bứt phá (B1 – B2 · Mục tiêu 750+)",
+  advanced: "Chinh phục 900+ & Học thuật (C1)",
+  completed: "Chủ điểm đã thuộc",
+};
+
+interface CuratedRowProps {
+  title: string;
+  subtitle: string;
+  totalCount: number;
+  topics: GrammarTopic[];
+  isShuffling: boolean;
+  onShuffle: () => void;
+  onViewAll?: () => void;
+  getTopicStatus: GrammarTopicGridProps["getTopicStatus"];
+  hasTopDivider?: boolean;
+}
+
+function CuratedLevelRow({
+  title,
+  subtitle,
+  totalCount,
   topics,
+  isShuffling,
+  onShuffle,
+  onViewAll,
   getTopicStatus,
-  activeLevel = "all",
-  searchQuery = "",
-  onClearSearch,
-  isSwitchingCategory = false,
-  allBasicTopics = [],
-  allIntermediateTopics = [],
-  allAdvancedTopics = [],
-  completedTopics = [],
-  displayedBasicTopics = [],
-  displayedIntermediateTopics = [],
-  displayedAdvancedTopics = [],
-  onShuffleBasic,
-  onShuffleIntermediate,
-  onShuffleAdvanced,
-  isShufflingBasic = false,
-  isShufflingIntermediate = false,
-  isShufflingAdvanced = false,
-}: GrammarTopicGridProps) {
-  const { quizScores } = useGrammarProgressStore();
-
-  const isSearching = Boolean(searchQuery && searchQuery.trim().length > 0);
-
-  // Fast 180ms Shimmer Sweep between Level Tabs (0px CLS, identical to Dictation)
-  if (isSwitchingCategory) {
-    return (
-      <motion.div
-        key="grammar-shimmer-sweep"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.15 }}
-        className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5"
-      >
-        {Array.from({ length: 8 }, (_, i) => (
-          <GrammarTopicCardShimmer key={i} />
-        ))}
-      </motion.div>
-    );
-  }
-
-  // Search Results View
-  if (isSearching) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-            Kết quả tìm kiếm cho: &ldquo;{searchQuery}&rdquo;
-          </h3>
-          <span className="text-xs font-mono font-bold text-slate-400">
-            {topics.length} chuyên đề
-          </span>
-        </div>
-
-        {topics.length === 0 ? (
-          <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto shadow-2xs">
-              <Search className="w-6 h-6" />
-            </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
-              Không tìm thấy chuyên đề ngữ pháp phù hợp
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
-              Thử thay đổi từ khóa tìm kiếm hoặc bấm &quot;Tất Cả&quot; để xem toàn bộ 60 chuyên đề ngữ pháp.
-            </p>
-            {onClearSearch && (
-              <button
-                type="button"
-                onClick={onClearSearch}
-                className="h-10 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer active:scale-95 inline-flex items-center gap-1.5 mt-2"
-              >
-                <X className="w-4 h-4" />
-                <span>Xóa Từ Khóa Tìm Kiếm</span>
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-            {topics.map((topic) => (
-              <GrammarTopicCard
-                key={topic.id}
-                topic={topic}
-                status={getTopicStatus(topic.id)}
-                scoreRecord={quizScores[topic.id]}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // Filter Tab: "completed"
-  if (activeLevel === "completed") {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs border border-emerald-200/60 dark:border-emerald-800/40 shadow-2xs">
-              ĐÃ HỌC
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
-              Chuyên đề bạn đã hoàn thành
-            </h2>
-          </div>
-          <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-            {completedTopics.length} bài
-          </span>
-        </div>
-
-        {completedTopics.length === 0 ? (
-          <div className="py-12 text-center text-slate-400 dark:text-slate-500 text-xs bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-8 shadow-2xs">
-            <CheckCircle2 className="w-10 h-10 mx-auto mb-2 text-emerald-500 opacity-40" />
-            <p className="font-semibold text-sm text-slate-800 dark:text-slate-200">
-              Bạn chưa hoàn thành chuyên đề nào
-            </p>
-            <p className="mt-1 text-slate-500">
-              Hãy chọn một bài học ở mục Nền Tảng hoặc Bứt Phá để bắt đầu luyện thi nhé!
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-            {completedTopics.map((topic) => (
-              <GrammarTopicCard
-                key={topic.id}
-                topic={topic}
-                status={getTopicStatus(topic.id)}
-                scoreRecord={quizScores[topic.id]}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // Filter Tab: "basic"
-  if (activeLevel === "basic") {
-    const list = allBasicTopics.length > 0 ? allBasicTopics : topics;
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 font-mono font-bold text-xs border border-blue-200/60 dark:border-blue-800/40 shadow-2xs">
-              A1 - A2
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
-              Tất cả chuyên đề nền tảng (500+)
-            </h2>
-          </div>
-          <span className="text-xs font-mono font-bold text-slate-400">
-            {list.length} bài
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {list.map((topic) => (
-            <GrammarTopicCard
-              key={topic.id}
-              topic={topic}
-              status={getTopicStatus(topic.id)}
-              scoreRecord={quizScores[topic.id]}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // Filter Tab: "intermediate"
-  if (activeLevel === "intermediate") {
-    const list = allIntermediateTopics.length > 0 ? allIntermediateTopics : topics;
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs border border-amber-200/60 dark:border-amber-800/40 shadow-2xs">
-              B1 - B2
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
-              Tất cả chuyên đề bứt phá (750+)
-            </h2>
-          </div>
-          <span className="text-xs font-mono font-bold text-slate-400">
-            {list.length} bài
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {list.map((topic) => (
-            <GrammarTopicCard
-              key={topic.id}
-              topic={topic}
-              status={getTopicStatus(topic.id)}
-              scoreRecord={quizScores[topic.id]}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // Filter Tab: "advanced"
-  if (activeLevel === "advanced") {
-    const list = allAdvancedTopics.length > 0 ? allAdvancedTopics : topics;
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono font-bold text-xs border border-purple-200/60 dark:border-purple-800/40 shadow-2xs">
-              C1 - C2
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
-              Tất cả chuyên đề chinh phục (900+)
-            </h2>
-          </div>
-          <span className="text-xs font-mono font-bold text-slate-400">
-            {list.length} bài
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {list.map((topic) => (
-            <GrammarTopicCard
-              key={topic.id}
-              topic={topic}
-              status={getTopicStatus(topic.id)}
-              scoreRecord={quizScores[topic.id]}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // DEFAULT VIEW: activeLevel === "all" -> 3 Curated Level Rows (Exact Dictation Architecture)
-  const basicList = displayedBasicTopics.length > 0 ? displayedBasicTopics : topics.slice(0, 8);
-  const intermediateList =
-    displayedIntermediateTopics.length > 0 ? displayedIntermediateTopics : topics.slice(20, 28);
-  const advancedList =
-    displayedAdvancedTopics.length > 0 ? displayedAdvancedTopics : topics.slice(40, 48);
-
+  hasTopDivider = false,
+}: CuratedRowProps) {
   return (
-    <div className="space-y-8">
-      {/* ── ROW 1: BÀI HỌC CƠ BẢN (A1 - A2 / 500+) ── */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-sky-300 font-mono font-bold text-xs border border-blue-200/60 dark:border-blue-800/40 shadow-2xs">
-              A1 - A2
-            </span>
+    <section
+      className={
+        hasTopDivider
+          ? "pt-5 border-t border-slate-200/70 dark:border-slate-800/80 space-y-4"
+          : "space-y-4"
+      }
+    >
+      <div className="flex items-end justify-between gap-3 flex-wrap">
+        <div>
+          <div className="flex items-baseline gap-2 flex-wrap">
             <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
-              Ngữ pháp nền tảng{" "}
-              <span className="text-slate-400 font-normal text-xs ml-1 hidden sm:inline">
-                (Thì cơ bản, Danh từ, Giới từ & Trọng tâm TOEIC 500+)
-              </span>
+              {title}
             </h2>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              {totalCount} chủ điểm
+            </span>
           </div>
-
-          {onShuffleBasic && (
-            <button
-              type="button"
-              onClick={onShuffleBasic}
-              className="px-3 py-1.5 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-blue-600 dark:text-sky-400 ${
-                  isShufflingBasic ? "animate-spin" : ""
-                }`}
-              />
-              <span>Đổi bài ngẫu nhiên</span>
-            </button>
-          )}
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {subtitle}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {isShufflingBasic
-            ? Array.from({ length: 8 }, (_, i) => <GrammarTopicCardShimmer key={i} />)
-            : basicList.map((topic) => (
-                <GrammarTopicCard
-                  key={topic.id}
-                  topic={topic}
-                  status={getTopicStatus(topic.id)}
-                  scoreRecord={quizScores[topic.id]}
-                />
-              ))}
+        <div className="flex items-center gap-2 shrink-0">
+          {onViewAll && (
+            <button
+              type="button"
+              onClick={onViewAll}
+              className="h-8 px-2.5 rounded-lg text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:bg-blue-50/70 dark:hover:bg-sky-950/40 cursor-pointer transition-colors"
+            >
+              Xem tất cả
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onShuffle}
+            disabled={isShuffling}
+            className="h-8 px-3 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 dark:hover:border-sky-500/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 ${
+                isShuffling ? "animate-spin" : ""
+              }`}
+            />
+            <span>Đổi bài</span>
+          </button>
         </div>
       </div>
 
-      {/* ── ROW 2: BÀI HỌC TRUNG CẤP (B1 - B2 / 750+) ── */}
-      <div className="space-y-4 pt-2">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs border border-amber-200/60 dark:border-amber-800/40 shadow-2xs">
-              B1 - B2
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
-              Ngữ pháp bứt phá{" "}
-              <span className="text-slate-400 font-normal text-xs ml-1 hidden sm:inline">
-                (Thì hoàn thành, Câu bị động & Điều kiện 0-1-2)
-              </span>
-            </h2>
-          </div>
-
-          {onShuffleIntermediate && (
-            <button
-              type="button"
-              onClick={onShuffleIntermediate}
-              className="px-3 py-1.5 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-amber-600 dark:text-amber-400 ${
-                  isShufflingIntermediate ? "animate-spin" : ""
-                }`}
+      <div className={EDITORIAL_GRID_5}>
+        {isShuffling
+          ? Array.from({ length: 5 }).map((_, i) => (
+              <GrammarTopicCardShimmer key={`shimmer-${i}`} />
+            ))
+          : topics.map((topic, idx) => (
+              <GrammarTopicCard
+                key={topic.id}
+                topic={topic}
+                index={idx}
+                status={getTopicStatus(topic.id)}
               />
-              <span>Đổi bài ngẫu nhiên</span>
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {isShufflingIntermediate
-            ? Array.from({ length: 8 }, (_, i) => <GrammarTopicCardShimmer key={i} />)
-            : intermediateList.map((topic) => (
-                <GrammarTopicCard
-                  key={topic.id}
-                  topic={topic}
-                  status={getTopicStatus(topic.id)}
-                  scoreRecord={quizScores[topic.id]}
-                />
-              ))}
-        </div>
+            ))}
       </div>
-
-      {/* ── ROW 3: BÀI HỌC NÂNG CAO (C1 - C2 / 900+) ── */}
-      <div className="space-y-4 pt-2">
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200/80 dark:border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono font-bold text-xs border border-purple-200/60 dark:border-purple-800/40 shadow-2xs">
-              C1 - C2
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
-              Ngữ pháp chinh phục{" "}
-              <span className="text-slate-400 font-normal text-xs ml-1 hidden sm:inline">
-                (Đảo ngữ, Thể giả định, Mệnh đề phân từ & Cấu trúc song hành)
-              </span>
-            </h2>
-          </div>
-
-          {onShuffleAdvanced && (
-            <button
-              type="button"
-              onClick={onShuffleAdvanced}
-              className="px-3 py-1.5 rounded-lg border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
-            >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-purple-600 dark:text-purple-400 ${
-                  isShufflingAdvanced ? "animate-spin" : ""
-                }`}
-              />
-              <span>Đổi bài ngẫu nhiên</span>
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {isShufflingAdvanced
-            ? Array.from({ length: 8 }, (_, i) => <GrammarTopicCardShimmer key={i} />)
-            : advancedList.map((topic) => (
-                <GrammarTopicCard
-                  key={topic.id}
-                  topic={topic}
-                  status={getTopicStatus(topic.id)}
-                  scoreRecord={quizScores[topic.id]}
-                />
-              ))}
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
 
+export function GrammarTopicGrid({
+  activeLevel,
+  searchQuery,
+  onClearSearch,
+  onSelectBasicTab,
+  onSelectLevel,
+  filteredTopics,
+  displayedBasicTopics,
+  displayedIntermediateTopics,
+  displayedAdvancedTopics,
+  allBasicCount,
+  allIntermediateCount,
+  allAdvancedCount,
+  isShufflingBasic,
+  isShufflingIntermediate,
+  isShufflingAdvanced,
+  onShuffleBasic,
+  onShuffleIntermediate,
+  onShuffleAdvanced,
+  getTopicStatus,
+  isSwitchingCategory,
+}: GrammarTopicGridProps) {
+  if (isSwitchingCategory) {
+    return (
+      <div className={EDITORIAL_GRID_5}>
+        {Array.from({ length: 10 }).map((_, idx) => (
+          <GrammarTopicCardShimmer key={`cat-shimmer-${idx}`} />
+        ))}
+      </div>
+    );
+  }
+
+  const trimmedQuery = searchQuery.trim();
+  const isFilteredView = Boolean(trimmedQuery) || activeLevel !== "all";
+
+  if (isFilteredView) {
+    return (
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
+          <div className="flex items-baseline gap-2.5 flex-wrap">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
+              {trimmedQuery
+                ? `Kết quả cho “${trimmedQuery}”`
+                : LEVEL_SECTION_TITLES[activeLevel]}
+            </h2>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              {filteredTopics.length} chủ điểm
+            </span>
+          </div>
+
+          {trimmedQuery && (
+            <button
+              type="button"
+              onClick={onClearSearch}
+              className="h-8 px-3 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 cursor-pointer transition-colors"
+            >
+              Xóa bộ lọc
+            </button>
+          )}
+        </div>
+
+        {filteredTopics.length === 0 ? (
+          <div className="py-14 text-center max-w-md mx-auto space-y-3">
+            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400">
+              {activeLevel === "completed" && !trimmedQuery ? (
+                <Sparkles className="w-5 h-5 text-[#0059bb] dark:text-sky-400" />
+              ) : (
+                <SearchX className="w-5 h-5" />
+              )}
+            </div>
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+              {activeLevel === "completed" && !trimmedQuery
+                ? "Chưa có chủ điểm nào được đánh dấu đã thuộc"
+                : "Không tìm thấy chủ điểm phù hợp"}
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              {activeLevel === "completed" && !trimmedQuery
+                ? "Hoàn thành bài luyện tập 5 câu với điểm từ 60% trở lên để lưu tiến độ làm chủ tại đây."
+                : "Thử tìm với từ khóa ngắn hơn (ví dụ: Present, Bị động, Đảo ngữ) hoặc xóa bộ lọc hiện tại."}
+            </p>
+            <div className="pt-1">
+              {activeLevel === "completed" && !trimmedQuery ? (
+                <button
+                  type="button"
+                  onClick={onSelectBasicTab}
+                  className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                >
+                  Khám phá Nền tảng 500+
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClearSearch}
+                  className="h-9 px-4 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 cursor-pointer transition-colors"
+                >
+                  Xem lại tất cả chủ điểm
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className={EDITORIAL_GRID_5}>
+            {filteredTopics.map((topic, idx) => (
+              <GrammarTopicCard
+                key={topic.id}
+                topic={topic}
+                index={idx}
+                status={getTopicStatus(topic.id)}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <div className="space-y-7">
+      <CuratedLevelRow
+        title="Nền tảng cốt lõi (A1 – A2)"
+        subtitle="12 thì động từ, từ loại, giới từ và các mẫu câu nền tảng mục tiêu TOEIC 500+."
+        totalCount={allBasicCount}
+        topics={displayedBasicTopics}
+        isShuffling={isShufflingBasic}
+        onShuffle={onShuffleBasic}
+        onViewAll={onSelectLevel ? () => onSelectLevel("basic") : undefined}
+        getTopicStatus={getTopicStatus}
+      />
+
+      <CuratedLevelRow
+        title="Tăng tốc & Bứt phá (B1 – B2)"
+        subtitle="Câu bị động, mệnh đề quan hệ, câu điều kiện và liên từ bứt phá 750+."
+        totalCount={allIntermediateCount}
+        topics={displayedIntermediateTopics}
+        isShuffling={isShufflingIntermediate}
+        onShuffle={onShuffleIntermediate}
+        onViewAll={
+          onSelectLevel ? () => onSelectLevel("intermediate") : undefined
+        }
+        getTopicStatus={getTopicStatus}
+        hasTopDivider
+      />
+
+      <CuratedLevelRow
+        title="Chinh phục 900+ & Học thuật (C1)"
+        subtitle="Đảo ngữ, giả định thức, rút gọn mệnh đề và cấu trúc bẫy Part 5–6."
+        totalCount={allAdvancedCount}
+        topics={displayedAdvancedTopics}
+        isShuffling={isShufflingAdvanced}
+        onShuffle={onShuffleAdvanced}
+        onViewAll={onSelectLevel ? () => onSelectLevel("advanced") : undefined}
+        getTopicStatus={getTopicStatus}
+        hasTopDivider
+      />
+    </div>
+  );
+}

@@ -27,6 +27,7 @@ vi.mock("@/infrastructure/database/prisma", () => ({
 // Route Handlers
 import { GET as getLeaderboard } from "@/app/api/leaderboard/route";
 import { GET as getGroupStats } from "@/app/api/groups/[id]/stats/route";
+import { getWeekDateRange, getMonthDateRange } from "@/shared/utils/dateUtils";
 
 describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () => {
   beforeEach(() => {
@@ -312,6 +313,46 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
       expect(json.data.leaderboard[1].id).toBe("user_slow");
       expect(json.data.leaderboard[1].rank).toBe(2);
       expect(json.data.leaderboard[1].weeklyXp).toBe(100);
+    });
+  });
+
+  describe("Asia/Ho_Chi_Minh Date Ranges & Real Leaderboard Streak", () => {
+    it("should compute Monday-based ISO week and YYYY-MM-01 month bounds in Asia/Ho_Chi_Minh", () => {
+      // 2026-11-22T20:00:00Z -> Monday 2026-11-23 03:00 AM in Asia/Ho_Chi_Minh
+      const vnMondayEarlyUtc = new Date("2026-11-22T20:00:00Z");
+      const weekRange = getWeekDateRange(vnMondayEarlyUtc);
+      expect(weekRange.startOfWeekStr).toBe("2026-11-23");
+      expect(weekRange.endOfWeekStr).toBe("2026-11-29");
+      expect(weekRange.weekDates).toHaveLength(7);
+
+      const monthRange = getMonthDateRange(vnMondayEarlyUtc);
+      expect(monthRange.startOfMonthStr).toBe("2026-11-01");
+      expect(monthRange.todayStr).toBe("2026-11-23");
+    });
+
+    it("should return actual profile currentStreak instead of hardcoded streak=1", async () => {
+      mockPrisma.$queryRaw.mockResolvedValueOnce([
+        { userId: "streak_king", totalXp: BigInt(420), totalMin: BigInt(50) },
+      ]);
+      mockPrisma.profile.findMany.mockResolvedValueOnce([
+        {
+          userId: "streak_king",
+          fullName: "Streak King",
+          username: "king",
+          avatarEmoji: "🔥",
+          avatarUrl: null,
+          level: 8,
+          currentStreak: 19,
+        },
+      ]);
+
+      const req = new NextRequest("http://localhost:3000/api/leaderboard?period=week&criterion=xp");
+      const res = await getLeaderboard(req);
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.success).toBe(true);
+      expect(json.data[0].streak).toBe(19);
     });
   });
 });

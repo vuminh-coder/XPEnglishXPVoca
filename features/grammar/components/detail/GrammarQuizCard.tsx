@@ -2,25 +2,28 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  RotateCcw,
-  Check,
-  X,
-  Sparkles,
-  ChevronLeft,
-  ChevronRight,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Loader2,
+  RefreshCw,
   Volume2,
+  XCircle,
 } from "lucide-react";
 import { GrammarExercise } from "../../types/grammarTypes";
 import { safeSpeakText, stopTTS } from "@/shared/utils/mobileAudio";
 import { playSyntheticAudioFeedback } from "@/features/listening/utils/dictationEngine";
 
-interface GrammarQuizCardProps {
+export interface GrammarQuizCardProps {
   exercise: GrammarExercise;
+  exercises?: GrammarExercise[];
   currentIndex: number;
   totalCount: number;
   topicName: string;
   userAnswer?: string;
-  onSelectOption: (option: string) => void;
+  answers?: Record<number, string>;
+  onJumpTo?: (index: number) => void;
+  onSelectOption: (exerciseId: number, option: string) => void;
   onNext: () => void;
   onPrev: () => void;
   onSubmit: () => void;
@@ -30,12 +33,23 @@ interface GrammarQuizCardProps {
   allAnswered: boolean;
 }
 
+const OPTION_LETTERS = ["A", "B", "C", "D"];
+
+const DIFFICULTY_LABELS: Record<string, string> = {
+  easy: "Cơ bản",
+  medium: "Trung bình",
+  hard: "Vận dụng cao",
+};
+
 export function GrammarQuizCard({
   exercise,
+  exercises,
   currentIndex,
   totalCount,
   topicName,
   userAnswer,
+  answers = {},
+  onJumpTo,
   onSelectOption,
   onNext,
   onPrev,
@@ -45,262 +59,292 @@ export function GrammarQuizCard({
   isLastQuestion,
   allAnswered,
 }: GrammarQuizCardProps) {
-  const isAnswered = Boolean(userAnswer);
-  const isCorrect = userAnswer === exercise.correctAnswer;
-  const optionLetters = ["A", "B", "C", "D"];
-
-  const [isPlayingSentence, setIsPlayingSentence] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
   useEffect(() => {
     return () => {
       stopTTS();
     };
-  }, [currentIndex]);
+  }, [exercise.sentence]);
 
-  const handleSpeakSentence = () => {
-    if (isPlayingSentence) {
+  const handleToggleAudio = () => {
+    if (isPlayingAudio) {
       stopTTS();
-      setIsPlayingSentence(false);
+      setIsPlayingAudio(false);
       return;
     }
-    stopTTS();
-    setIsPlayingSentence(true);
-    safeSpeakText(exercise.sentence, {
-      lang: "en-US",
-      onEnd: () => setIsPlayingSentence(false),
-      onError: () => setIsPlayingSentence(false),
+    const cleanText = exercise.sentence.replace(/_{2,}/g, " blank ");
+    setIsPlayingAudio(true);
+    safeSpeakText(cleanText, {
+      rate: 0.92,
+      onEnd: () => setIsPlayingAudio(false),
+      onError: () => setIsPlayingAudio(false),
     });
   };
 
-  const handleOptionSelect = (opt: string) => {
-    if (isAnswered) return;
-    if (opt === exercise.correctAnswer) {
-      playSyntheticAudioFeedback("correct");
-    } else {
-      playSyntheticAudioFeedback("incorrect");
+  const handleOptionClick = (opt: string) => {
+    if (userAnswer) return;
+    const isCorrectOpt = opt === exercise.correctAnswer;
+    try {
+      playSyntheticAudioFeedback(isCorrectOpt ? "correct" : "incorrect");
+    } catch {
+      // AudioContext optional in headless environments
     }
-    onSelectOption(opt);
+    onSelectOption(exercise.id, opt);
   };
 
+  const answeredCount = exercises
+    ? exercises.filter((ex) => Boolean(answers[ex.id])).length
+    : Math.max(Object.keys(answers).length, userAnswer ? 1 : 0);
+  const progressPercent = Math.round(((currentIndex + 1) / totalCount) * 100);
+  const isCorrectSelected =
+    Boolean(userAnswer) && userAnswer === exercise.correctAnswer;
+  const difficultyLabel = exercise.difficulty
+    ? DIFFICULTY_LABELS[exercise.difficulty.toLowerCase()] || exercise.difficulty
+    : null;
+
   return (
-    <div className="space-y-4">
-      {/* 1. KHỐI CÂU HỎI STUDIO ĐỘC LẬP */}
-      <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
-        {/* Header Bar */}
-        <div className="space-y-2.5 border-b border-slate-100 dark:border-slate-800 pb-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="px-3 py-1 rounded-lg text-xs font-mono font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40 shrink-0">
-                Câu {currentIndex + 1} / {totalCount}
-              </span>
-              <span className="text-xs font-bold text-slate-500 hidden sm:inline font-display truncate">
-                Phòng thi trắc nghiệm AI • {topicName}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={onRegenerate}
-              disabled={loading}
-              className="px-3 py-1 rounded-xl bg-blue-50 dark:bg-blue-950/60 hover:bg-[#0059bb] hover:text-white text-[#0059bb] dark:text-sky-300 border border-blue-200/60 dark:border-blue-800/40 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 active:scale-95"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Đổi 5 câu khác</span>
-            </button>
+    <div className="space-y-6">
+      {/* Top Question Progress & 1..N Jump Dots */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">
+              Câu {currentIndex + 1}/{totalCount}
+            </span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              ·
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              {topicName}
+            </span>
+            {difficultyLabel && (
+              <>
+                <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                  ·
+                </span>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {difficultyLabel}
+                </span>
+              </>
+            )}
           </div>
 
-          {/* Progress Line */}
-          <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-            <div
-              className="bg-[#0059bb] dark:bg-sky-400 h-full transition-all duration-300 rounded-full"
-              style={{ width: `${((currentIndex + 1) / totalCount) * 100}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Question Sentence with Audio Speaker */}
-        <div className="space-y-4">
-          <div className="py-2 flex items-start justify-between gap-3">
-            <div className="space-y-1.5 flex-1 min-w-0">
-              <div className="text-xs uppercase font-bold text-slate-400 tracking-wider">
-                Chọn phương án đúng để điền vào chỗ trống:
-              </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display leading-relaxed">
-                {exercise.sentence}
-              </h3>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSpeakSentence}
-              className={`p-2 sm:p-2.5 rounded-xl border transition-all cursor-pointer shrink-0 mt-1 shadow-2xs ${
-                isPlayingSentence
-                  ? "bg-[#0059bb] text-white border-[#0059bb] shadow-xs ring-2 ring-[#0059bb]/20"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-[#0059bb] hover:bg-slate-200 dark:hover:bg-slate-700 border-slate-200/80 dark:border-slate-700/60"
-              }`}
-              title="Nghe phát âm chuẩn câu hỏi (Audio TTS)"
-              aria-label={`Nghe câu hỏi: ${exercise.sentence}`}
-            >
-              <Volume2
-                className={`w-4 h-4 ${
-                  isPlayingSentence ? "animate-pulse" : ""
-                }`}
-              />
-            </button>
-          </div>
-
-          {/* 2. LƯỚI 4 ĐÁP ÁN 2 CỘT */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-            {exercise.options.map((opt, oIdx) => {
-              const isThisCorrect = opt === exercise.correctAnswer;
-              const isThisSelected = userAnswer === opt;
-
-              let cardStyle =
-                "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-[#0059bb] hover:bg-blue-50/40 dark:hover:bg-slate-850 shadow-2xs";
-              let badgeStyle =
-                "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300";
-
-              if (isAnswered) {
-                if (isThisCorrect) {
-                  cardStyle =
-                    "bg-emerald-500 text-white border-emerald-600 font-bold shadow-md shadow-emerald-500/20";
-                  badgeStyle = "bg-white/20 text-white";
-                } else if (isThisSelected && !isThisCorrect) {
-                  cardStyle =
-                    "bg-rose-500 text-white border-rose-600 font-bold shadow-md shadow-rose-500/20";
-                  badgeStyle = "bg-white/20 text-white";
-                } else {
-                  cardStyle =
-                    "opacity-50 bg-slate-50 dark:bg-slate-950 border-slate-200/60 dark:border-slate-800 text-slate-400";
-                  badgeStyle = "bg-slate-100 dark:bg-slate-800 text-slate-400";
-                }
-              }
-
+          <div
+            role="group"
+            aria-label="Chọn câu hỏi"
+            className="flex items-center gap-1.5"
+          >
+            {Array.from({ length: totalCount }).map((_, idx) => {
+              const isCurrent = idx === currentIndex;
+              const targetEx = exercises?.[idx];
+              const hasAnswer = targetEx
+                ? Boolean(answers[targetEx.id])
+                : Boolean(answers[idx + 1] ?? answers[idx]);
               return (
                 <button
-                  key={oIdx}
+                  key={idx}
                   type="button"
-                  onClick={() => handleOptionSelect(opt)}
-                  disabled={isAnswered}
-                  className={`p-4 rounded-2xl border text-left text-sm font-medium transition-all flex items-center justify-between gap-3 min-h-[64px] active:scale-[0.98] ${
-                    isAnswered ? "cursor-default" : "cursor-pointer"
-                  } ${cardStyle}`}
+                  onClick={() => onJumpTo?.(idx)}
+                  disabled={!onJumpTo}
+                  aria-label={`Đi tới câu ${idx + 1}`}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={`w-7 h-7 rounded-lg text-xs font-bold tabular-nums border transition-colors ${
+                    isCurrent
+                      ? "bg-[#0059bb] border-[#0059bb] text-white"
+                      : hasAnswer
+                      ? "bg-emerald-50/85 dark:bg-emerald-950/45 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                      : "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50"
+                  } ${onJumpTo ? "cursor-pointer" : ""}`}
                 >
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 shadow-2xs ${badgeStyle}`}
-                    >
-                      {optionLetters[oIdx]}
-                    </span>
-                    <span className="text-sm font-semibold">{opt}</span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <kbd
-                      className={`hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
-                        isAnswered && (isThisCorrect || isThisSelected)
-                          ? "bg-white/20 text-white"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500"
-                      }`}
-                    >
-                      {oIdx + 1}
-                    </kbd>
-                    {isAnswered && isThisCorrect && (
-                      <Check className="w-5 h-5 text-white shrink-0" />
-                    )}
-                    {isAnswered && isThisSelected && !isThisCorrect && (
-                      <X className="w-5 h-5 text-white shrink-0" />
-                    )}
-                  </div>
+                  {idx + 1}
                 </button>
               );
             })}
           </div>
+        </div>
 
-          {/* 3. INSTANT AI EXPLANATION BOX */}
-          {isAnswered && (
-            <div
-              className={`p-4 rounded-2xl border text-xs sm:text-sm space-y-2 transition-all shadow-2xs ${
-                isCorrect
-                  ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-200/80 dark:border-emerald-900/40 text-emerald-950 dark:text-emerald-200"
-                  : "bg-rose-50/90 dark:bg-rose-950/30 border-rose-200/80 dark:border-rose-900/40 text-rose-950 dark:text-rose-200"
-              }`}
-            >
-              <div className="font-bold flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs sm:text-sm font-black">
-                  {isCorrect ? (
-                    <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
-                      <Check className="w-4 h-4" /> Chính xác! (+5 XP)
-                    </span>
-                  ) : (
-                    <span className="text-rose-700 dark:text-rose-400 flex items-center gap-1">
-                      <X className="w-4 h-4" /> Tiếc quá, chưa chính xác!
-                    </span>
-                  )}
-                </span>
-
-                {!isCorrect && (
-                  <span className="text-xs bg-white/70 dark:bg-slate-900/70 px-2.5 py-0.5 rounded-lg border border-rose-200 dark:border-rose-900/40 font-bold text-rose-800 dark:text-rose-300">
-                    Đáp án đúng: <strong>{exercise.correctAnswer}</strong>
-                  </span>
-                )}
-              </div>
-
-              <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800/80 text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-200 font-medium flex items-start gap-2">
-                <Sparkles className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-[#0059bb] dark:text-sky-400 mr-1">
-                    AI Giải thích chi tiết:
-                  </span>
-                  {exercise.explanation}
-                </div>
-              </div>
-            </div>
-          )}
+        <div className="h-1 w-full bg-slate-100 dark:bg-slate-900 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-300"
+            style={{ width: `${progressPercent}%` }}
+          />
         </div>
       </div>
 
-      {/* 3. THANH ĐIỀU HƯỚNG CHUYỂN CÂU DƯỚI CÙNG */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        {/* Previous Button */}
+      {/* Question Prompt */}
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+          {exercise.sentence}
+        </p>
         <button
           type="button"
-          onClick={onPrev}
-          disabled={currentIndex === 0}
-          className="h-11 px-4 sm:px-5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shrink-0 active:scale-95 disabled:opacity-40 shadow-2xs"
+          onClick={handleToggleAudio}
+          aria-label={isPlayingAudio ? "Dừng đọc câu" : "Nghe câu hỏi"}
+          title="Nghe câu hỏi"
+          className={`shrink-0 h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+            isPlayingAudio
+              ? "bg-[#0059bb] border-[#0059bb] text-white"
+              : "bg-[#f5f7fa] dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/40"
+          }`}
         >
-          <ChevronLeft className="w-4.5 h-4.5 stroke-[2.5]" />
-          <span>Câu Trước</span>
-        </button>
-
-        {/* Center Counter */}
-        <div className="h-11 px-4 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-center">
-          <span className="text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
-            {currentIndex + 1} <span className="text-slate-400">/</span> {totalCount}
+          <Volume2 className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">
+            {isPlayingAudio ? "Dừng" : "Nghe"}
           </span>
+        </button>
+      </div>
+
+      {/* Answer Options — Legible Tinted Borders */}
+      <div className="grid grid-cols-1 gap-2.5">
+        {exercise.options.map((opt, idx) => {
+          const letter = OPTION_LETTERS[idx] || String(idx + 1);
+          const isSelected = userAnswer === opt;
+          const isCorrectOption = opt === exercise.correctAnswer;
+
+          let containerStyle =
+            "bg-white dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb] dark:hover:border-sky-400 text-slate-800 dark:text-slate-100 cursor-pointer";
+          let letterBadgeStyle =
+            "bg-[#f5f7fa] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700";
+
+          if (userAnswer) {
+            if (isCorrectOption) {
+              containerStyle =
+                "bg-emerald-50/85 dark:bg-emerald-950/45 border-2 border-emerald-500 dark:border-emerald-400 text-emerald-950 dark:text-emerald-100 cursor-default";
+              letterBadgeStyle =
+                "bg-emerald-600 border-emerald-600 text-white";
+            } else if (isSelected) {
+              containerStyle =
+                "bg-rose-50/85 dark:bg-rose-950/45 border-2 border-rose-500 dark:border-rose-400 text-rose-950 dark:text-rose-100 cursor-default";
+              letterBadgeStyle = "bg-rose-600 border-rose-600 text-white";
+            } else {
+              containerStyle =
+                "bg-slate-50/50 dark:bg-slate-900/40 border border-slate-200/60 dark:border-slate-800/70 text-slate-400 dark:text-slate-500 cursor-default";
+              letterBadgeStyle =
+                "bg-slate-100 dark:bg-slate-800/70 text-slate-400 dark:text-slate-500 border border-slate-200/60 dark:border-slate-800";
+            }
+          }
+
+          return (
+            <button
+              key={`${opt}-${idx}`}
+              type="button"
+              disabled={Boolean(userAnswer)}
+              onClick={() => handleOptionClick(opt)}
+              className={`w-full text-left px-3.5 py-3 rounded-xl flex items-center justify-between gap-3 transition-colors ${containerStyle}`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition-colors ${letterBadgeStyle}`}
+                >
+                  {letter}
+                </span>
+                <span className="text-sm sm:text-[15px] font-semibold break-words">
+                  {opt}
+                </span>
+              </div>
+
+              {userAnswer && isCorrectOption && (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0" />
+              )}
+              {userAnswer && isSelected && !isCorrectOption && (
+                <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-300 shrink-0" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Inline Explanation after answering */}
+      {userAnswer && (
+        <div
+          className={`border-l-2 pl-4 py-1 space-y-1.5 ${
+            isCorrectSelected
+              ? "border-emerald-500 dark:border-emerald-400"
+              : "border-rose-500 dark:border-rose-400"
+          }`}
+        >
+          <p
+            className={`text-xs font-bold uppercase tracking-wider ${
+              isCorrectSelected
+                ? "text-emerald-700 dark:text-emerald-300"
+                : "text-rose-700 dark:text-rose-300"
+            }`}
+          >
+            {isCorrectSelected
+              ? "Chính xác"
+              : `Đáp án đúng: ${exercise.correctAnswer}`}
+          </p>
+          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            {exercise.explanation}
+          </p>
+        </div>
+      )}
+
+      {/* Navigation & Submit Footer */}
+      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onPrev}
+            disabled={currentIndex === 0}
+            className="h-9 px-3 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 disabled:opacity-45 inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Câu trước</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onRegenerate}
+            disabled={loading}
+            title="Tạo bộ 5 câu mới"
+            className="h-9 px-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Đổi bộ đề</span>
+          </button>
         </div>
 
-        {/* Next / Submit Button */}
-        {!isLastQuestion ? (
-          <button
-            type="button"
-            onClick={onNext}
-            className="h-11 px-5 sm:px-6 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white transition-all cursor-pointer text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-[#0059bb]/20 shrink-0 font-display active:scale-95"
-          >
-            <span>Câu Tiếp Theo</span>
-            <ChevronRight className="w-4.5 h-4.5 stroke-[2.5]" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onSubmit}
-            disabled={!allAnswered}
-            className="h-11 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-all cursor-pointer text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 shrink-0 font-display active:scale-95 disabled:opacity-50"
-          >
-            <Check className="w-4.5 h-4.5" />
-            <span>Nộp Bài (+15 XP)</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2.5 ml-auto">
+          {!isLastQuestion && !allAnswered && (
+            <button
+              type="button"
+              onClick={onNext}
+              className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span>Câu tiếp theo</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+
+          {(isLastQuestion || allAnswered) && (
+            <>
+              {!isLastQuestion && (
+                <button
+                  type="button"
+                  onClick={onNext}
+                  className="h-9 px-3 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
+                >
+                  Câu tiếp
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onSubmit}
+                disabled={!allAnswered || loading}
+                className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              >
+                {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>
+                  {allAnswered
+                    ? "Nộp bài & chấm điểm"
+                    : `Hoàn thành (${answeredCount}/${totalCount})`}
+                </span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

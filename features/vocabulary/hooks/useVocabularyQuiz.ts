@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
-import { useUserStore, recordSkillPractice } from "@/stores/userStore";
+import { useUserStore } from "@/stores/userStore";
 import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
-import { useAuthStore } from "@/stores/authStore";
 import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
 
 export interface UseVocabularyQuizProps {
@@ -37,8 +36,8 @@ export function useVocabularyQuiz({
   const [quizFinished, setQuizFinishedState] = useState(
     () => session?.quizFinished ?? false
   );
+  const [answeredByIndex, setAnsweredByIndex] = useState<Record<number, number>>({});
 
-  // Generate Quiz Options for Current Question
   const currentQuizItem = vocabs[quizIndex] || null;
   const quizOptions = useMemo(() => {
     if (!currentQuizItem || vocabs.length < 2) return [];
@@ -48,26 +47,28 @@ export function useVocabularyQuiz({
     const distractors = vocabs
       .filter((v) => v.id !== currentQuizItem.id)
       .map((v) => v.definitionVn)
-      .sort((a, b) => {
+      .sort(() => {
         const valA = Math.sin(seed++) * 10000;
         const valB = Math.sin(seed++) * 10000;
         return (valA - Math.floor(valA)) - (valB - Math.floor(valB));
       })
       .slice(0, 3);
 
-    const all = [correctDef, ...distractors].sort((a, b) => {
+    return [correctDef, ...distractors].sort(() => {
       const valA = Math.sin(seed++) * 10000;
       const valB = Math.sin(seed++) * 10000;
       return (valA - Math.floor(valA)) - (valB - Math.floor(valB));
     });
-    return all;
   }, [currentQuizItem, vocabs, quizIndex]);
 
   const handleAnswerQuiz = useCallback(
     (optIndex: number) => {
-      if (isQuizSubmitted || !currentQuizItem) return;
+      if (isQuizSubmitted || !currentQuizItem || answeredByIndex[quizIndex] !== undefined) {
+        return;
+      }
       setSelectedAnswerState(optIndex);
       setIsQuizSubmittedState(true);
+      setAnsweredByIndex((prev) => ({ ...prev, [quizIndex]: optIndex }));
 
       const isCorrect = quizOptions[optIndex] === currentQuizItem.definitionVn;
       const nextScore = isCorrect ? quizScore + 1 : quizScore;
@@ -86,53 +87,58 @@ export function useVocabularyQuiz({
         });
       }
     },
-    [isQuizSubmitted, currentQuizItem, quizOptions, quizScore, practiceWord, themeId]
+    [isQuizSubmitted, currentQuizItem, answeredByIndex, quizIndex, quizOptions, quizScore, practiceWord, themeId]
   );
 
   const handlePrevQuizQuestion = useCallback(() => {
     const nextIdx = quizIndex > 0 ? quizIndex - 1 : vocabs.length - 1;
+    const prevPicked = answeredByIndex[nextIdx];
+    const alreadySubmitted = prevPicked !== undefined;
     setQuizIndexState(nextIdx);
-    setSelectedAnswerState(null);
-    setIsQuizSubmittedState(false);
+    setSelectedAnswerState(alreadySubmitted ? prevPicked : null);
+    setIsQuizSubmittedState(alreadySubmitted);
     if (themeId) {
       useVocabularyCatalogStore.getState().setThemeQuizSession(themeId, {
         quizIndex: nextIdx,
-        selectedAnswer: null,
-        isQuizSubmitted: false,
+        selectedAnswer: alreadySubmitted ? prevPicked : null,
+        isQuizSubmitted: alreadySubmitted,
       });
     }
-  }, [vocabs.length, quizIndex, themeId]);
+  }, [vocabs.length, quizIndex, answeredByIndex, themeId]);
 
   const handleNextQuizQuestion = useCallback(() => {
     if (quizIndex < vocabs.length - 1) {
       const nextIdx = quizIndex + 1;
+      const nextPicked = answeredByIndex[nextIdx];
+      const alreadySubmitted = nextPicked !== undefined;
       setQuizIndexState(nextIdx);
-      setSelectedAnswerState(null);
-      setIsQuizSubmittedState(false);
+      setSelectedAnswerState(alreadySubmitted ? nextPicked : null);
+      setIsQuizSubmittedState(alreadySubmitted);
       if (themeId) {
         useVocabularyCatalogStore.getState().setThemeQuizSession(themeId, {
           quizIndex: nextIdx,
-          selectedAnswer: null,
-          isQuizSubmitted: false,
+          selectedAnswer: alreadySubmitted ? nextPicked : null,
+          isQuizSubmitted: alreadySubmitted,
         });
       }
-    } else {
+    } else if (!quizFinished) {
       setQuizFinishedState(true);
       if (themeId) {
         useVocabularyCatalogStore.getState().setThemeQuizSession(themeId, {
           quizFinished: true,
         });
       }
-      const bonusXp = quizScore * 5 + 10;
+      const bonusXp = quizScore > 0 ? Math.min(40, quizScore * 2 + 10) : 5;
       awardXp(bonusXp);
-      useUserStore.getState().addPracticeTime(3, "vocab");
-      const currentUser = useAuthStore.getState().user;
-      recordSkillPractice(currentUser?.id, "Từ vựng", 3, bonusXp);
+      const isAuth = Boolean(useUserStore.getState().user?.id && useUserStore.getState().user?.id !== "local_user");
+      if (isAuth) {
+        useUserStore.getState().syncStreak(true);
+      }
       useDailyChallengeStore.getState().incrementProgress("review_cards", 1);
       useDailyChallengeStore.getState().incrementProgress("learn_words", 1);
-      showToastMsg("Hoàn thành bài tập! 🎉", `Bạn đã nhận +${bonusXp} XP thưởng & +3 phút học!`);
+      showToastMsg("Hoàn thành bài kiểm tra", `Bạn đạt ${quizScore}/${vocabs.length} câu (+${bonusXp} XP).`);
     }
-  }, [quizIndex, vocabs.length, quizScore, awardXp, showToastMsg, themeId]);
+  }, [quizIndex, vocabs.length, answeredByIndex, quizFinished, quizScore, awardXp, showToastMsg, themeId]);
 
   const handleResetQuiz = useCallback(() => {
     setQuizIndexState(0);
@@ -140,6 +146,7 @@ export function useVocabularyQuiz({
     setSelectedAnswerState(null);
     setIsQuizSubmittedState(false);
     setQuizFinishedState(false);
+    setAnsweredByIndex({});
     if (themeId) {
       useVocabularyCatalogStore.getState().resetThemeQuizSession(themeId);
     }
@@ -151,6 +158,7 @@ export function useVocabularyQuiz({
     selectedAnswer,
     isQuizSubmitted,
     quizFinished,
+    answeredByIndex,
     currentQuizItem,
     quizOptions,
     handleAnswerQuiz,

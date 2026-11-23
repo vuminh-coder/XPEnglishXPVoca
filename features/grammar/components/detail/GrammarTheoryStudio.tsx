@@ -1,38 +1,22 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
-import {
-  BookOpen,
-  Sparkles,
-  Tag,
-  Target,
-  Lightbulb,
-  FlaskConical,
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  Loader2,
-  XCircle,
-  CheckCircle2,
-  Volume2,
-} from "lucide-react";
-import { VietnamFlag } from "@/shared/components/ui";
+import { CheckCircle2, Volume2, XCircle } from "lucide-react";
 import { GrammarLesson, GrammarTopic } from "../../types/grammarTypes";
 import { safeSpeakText, stopTTS } from "@/shared/utils/mobileAudio";
 
-interface GrammarTheoryStudioProps {
+export interface GrammarTheoryStudioProps {
   topic: GrammarTopic;
   lessonData: GrammarLesson | null;
   onStartPractice: () => void;
-  loadingPractice: boolean;
+  loadingPractice?: boolean;
+  nextTopic?: GrammarTopic | null;
 }
 
 export function GrammarTheoryStudio({
   topic,
   lessonData,
   onStartPractice,
-  loadingPractice,
 }: GrammarTheoryStudioProps) {
   const [playingText, setPlayingText] = useState<string | null>(null);
 
@@ -40,293 +24,288 @@ export function GrammarTheoryStudio({
     return () => {
       stopTTS();
     };
-  }, []);
+  }, [topic.id]);
 
-  const handleSpeak = (text: string) => {
+  const handlePlayAudio = (text: string) => {
+    if (!text) return;
     if (playingText === text) {
       stopTTS();
       setPlayingText(null);
       return;
     }
-    stopTTS();
     setPlayingText(text);
     safeSpeakText(text, {
-      lang: "en-US",
+      rate: 0.92,
       onEnd: () => setPlayingText(null),
       onError: () => setPlayingText(null),
     });
   };
+
+  if (!lessonData) {
+    return (
+      <div className="py-12 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
+        <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+          Chưa tìm thấy dữ liệu lý thuyết chi tiết cho chuyên đề {topic.name}.
+        </p>
+        <button
+          type="button"
+          onClick={onStartPractice}
+          className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+        >
+          Luyện tập trắc nghiệm ngay
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-6">
-      {/* 1. Overview & Memory Tip */}
-      {lessonData?.memoryTip && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-blue-50/90 to-indigo-50/40 dark:from-slate-850 dark:to-slate-900 border border-blue-200/80 dark:border-blue-800/60 space-y-2 shadow-2xs">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#0059bb] dark:text-sky-400 font-display uppercase tracking-wider">
-            <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500/20" />
-            <span>Mẹo Ghi Nhớ Nhanh & Trọng Tâm:</span>
+    <article className="space-y-8">
+      {/* 1. Editorial Memory Tip Pull-Quote */}
+      {lessonData.memoryTip && (
+        <section aria-labelledby="grammar-tip-heading">
+          <div className="border-l-2 border-[#0059bb] dark:border-sky-400 pl-4 py-0.5 space-y-1">
+            <h2
+              id="grammar-tip-heading"
+              className="text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400"
+            >
+              Mẹo ghi nhớ nhanh
+            </h2>
+            <p className="text-sm sm:text-[15px] text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
+              {lessonData.memoryTip}
+            </p>
           </div>
-          <p className="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed font-bold">
-            {lessonData.memoryTip}
-          </p>
-        </div>
+        </section>
       )}
 
-      {/* 2. Color-coded Formulas Section */}
-      {lessonData?.formulas && lessonData.formulas.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <BookOpen className="w-4 h-4 text-[#0059bb]" /> Cấu Trúc & Công Thức Cốt Lõi
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {lessonData.formulas.map((formula, fIdx) => {
-              const isAffirmative =
-                formula.includes("(+)") || formula.toLowerCase().includes("khẳng định");
-              const isNegative =
-                formula.includes("(-)") || formula.toLowerCase().includes("phủ định");
-
-              let colorStyle =
-                "bg-blue-50/70 dark:bg-slate-800/60 border-blue-200/70 dark:border-blue-900/60 text-[#0059bb] dark:text-sky-300";
-              let badgeText = "Nghi vấn (?)";
-              let badgeStyle =
-                "bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border-[#0059bb]/20";
-
-              if (isAffirmative) {
-                colorStyle =
-                  "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200/70 dark:border-emerald-900/60 text-emerald-800 dark:text-emerald-300";
-                badgeText = "Khẳng định (+)";
-                badgeStyle =
-                  "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20";
-              } else if (isNegative) {
-                colorStyle =
-                  "bg-rose-50/70 dark:bg-rose-950/40 border-rose-200/70 dark:border-rose-900/60 text-rose-800 dark:text-rose-300";
-                badgeText = "Phủ định (-)";
-                badgeStyle =
-                  "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/20";
-              }
+      {/* 2. Core Formula Table */}
+      {lessonData.formulas && lessonData.formulas.length > 0 && (
+        <section aria-labelledby="grammar-formula-heading" className="space-y-3">
+          <h2
+            id="grammar-formula-heading"
+            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+          >
+            Công thức cốt lõi
+          </h2>
+          <div className="border-y border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-900">
+            {lessonData.formulas.map((formulaStr, idx) => {
+              const isPos = formulaStr.includes("(+)");
+              const isNeg = formulaStr.includes("(-)");
+              const isQ = formulaStr.includes("(?)");
+              const tagLabel = isPos
+                ? "(+) Khẳng định"
+                : isNeg
+                ? "(-) Phủ định"
+                : isQ
+                ? "(?) Nghi vấn"
+                : `Mẫu ${idx + 1}`;
+              const tagClass = isPos
+                ? "text-emerald-700 dark:text-emerald-300"
+                : isNeg
+                ? "text-rose-700 dark:text-rose-300"
+                : "text-[#0059bb] dark:text-sky-400";
 
               return (
                 <div
-                  key={fIdx}
-                  className={`p-4 rounded-2xl border space-y-2.5 shadow-2xs ${colorStyle}`}
+                  key={`${formulaStr}-${idx}`}
+                  className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-4"
                 >
-                  <span
-                    className={`px-2.5 py-0.5 rounded-lg text-[10px] font-bold uppercase border inline-block ${badgeStyle}`}
-                  >
-                    {badgeText}
+                  <span className={`text-xs font-bold w-28 shrink-0 ${tagClass}`}>
+                    {tagLabel}
                   </span>
-                  <div className="text-xs sm:text-sm font-bold tracking-tight leading-relaxed">
-                    {formula}
-                  </div>
+                  <code className="text-sm sm:text-[15px] font-mono font-semibold text-slate-900 dark:text-slate-100 break-words">
+                    {formulaStr.replace(/^\(\+\)|^\(-\)|^\(\?\)\s*/i, "").trim()}
+                  </code>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
       )}
 
       {/* 3. Signal Words */}
-      {lessonData?.signalWords && lessonData.signalWords.length > 0 && (
-        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 space-y-2.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Tag className="w-3.5 h-3.5 text-[#0059bb]" /> Từ Nhận Biết & Trạng Từ Chỉ Thời Gian:
-          </h4>
+      {lessonData.signalWords && lessonData.signalWords.length > 0 && (
+        <section aria-labelledby="grammar-signals-heading" className="space-y-3">
+          <h2
+            id="grammar-signals-heading"
+            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+          >
+            Dấu hiệu nhận biết nhanh
+          </h2>
           <div className="flex flex-wrap gap-2">
-            {lessonData.signalWords.map((word, wIdx) => (
+            {lessonData.signalWords.map((sig, idx) => (
               <span
-                key={wIdx}
-                className="px-3 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-2xs"
+                key={`${sig}-${idx}`}
+                className="px-2.5 py-1 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200"
               >
-                {word}
+                {sig}
               </span>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* 4. Exam Usages Contexts */}
-      {lessonData?.usages && lessonData.usages.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <Target className="w-4 h-4 text-sky-500" /> Ứng Dụng Trong Đề Thi TOEIC & IELTS
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {lessonData.usages.map((u, uIdx) => (
-              <div
-                key={uIdx}
-                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 space-y-2 hover:border-[#0059bb]/40 transition-all shadow-2xs"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-lg text-[9px] font-bold uppercase bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border border-blue-200/60 dark:border-blue-800/40 inline-block">
-                    {u.context}
-                  </span>
+      {/* 4. Key Usages */}
+      {lessonData.usages && lessonData.usages.length > 0 && (
+        <section aria-labelledby="grammar-usages-heading" className="space-y-3">
+          <h2
+            id="grammar-usages-heading"
+            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+          >
+            Trường hợp sử dụng trọng tâm
+          </h2>
+          <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80">
+            {lessonData.usages.map((usage, idx) => {
+              const isPlaying = playingText === usage.example;
+              return (
+                <div key={`${usage.context}-${idx}`} className="py-4 space-y-2">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="text-xs font-mono font-bold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                      {usage.context}
+                    </h3>
+                  </div>
+
+                  {usage.note && (
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed pl-6">
+                      {usage.note}
+                    </p>
+                  )}
+
+                  {usage.example && (
+                    <div className="pl-6 flex items-start justify-between gap-3 pt-0.5">
+                      <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 italic leading-relaxed">
+                        &ldquo;{usage.example}&rdquo;
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handlePlayAudio(usage.example)}
+                        aria-label={`Nghe ví dụ: ${usage.example}`}
+                        title="Nghe phát âm mẫu"
+                        className={`shrink-0 h-7 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
+                          isPlaying
+                            ? "bg-[#0059bb] border-[#0059bb] text-white"
+                            : "bg-[#f5f7fa] dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/40"
+                        }`}
+                      >
+                        <Volume2 className="w-3.5 h-3.5" />
+                        <span>{isPlaying ? "Đang đọc" : "Nghe"}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 5. Bilingual Examples */}
+      {lessonData.examples && lessonData.examples.length > 0 && (
+        <section aria-labelledby="grammar-examples-heading" className="space-y-3">
+          <h2
+            id="grammar-examples-heading"
+            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+          >
+            Ví dụ song ngữ thực tế
+          </h2>
+          <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80">
+            {lessonData.examples.map((ex, idx) => {
+              const isPlaying = playingText === ex.en;
+              return (
+                <div
+                  key={`${ex.en}-${idx}`}
+                  className="py-3.5 flex items-start justify-between gap-4"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+                        {ex.en}
+                      </p>
+                      {ex.highlight && (
+                        <span className="px-1.5 py-0.5 rounded bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-mono font-semibold text-[#0059bb] dark:text-sky-400">
+                          {ex.highlight}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                      {ex.vi}
+                    </p>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => handleSpeak(u.example)}
-                    className={`p-1.5 rounded-lg border transition-all cursor-pointer shrink-0 ${
-                      playingText === u.example
-                        ? "bg-[#0059bb] text-white border-[#0059bb] shadow-xs"
-                        : "bg-white dark:bg-slate-800 text-slate-500 hover:text-[#0059bb] border-slate-200 dark:border-slate-700"
+                    onClick={() => handlePlayAudio(ex.en)}
+                    aria-label={`Phát âm ví dụ ${idx + 1}`}
+                    title="Nghe câu tiếng Anh"
+                    className={`shrink-0 w-8 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
+                      isPlaying
+                        ? "bg-[#0059bb] border-[#0059bb] text-white"
+                        : "bg-[#f5f7fa] dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/40"
                     }`}
-                    title="Nghe phát âm ví dụ"
-                    aria-label={`Nghe câu: ${u.example}`}
                   >
-                    <Volume2
-                      className={`w-3.5 h-3.5 ${
-                        playingText === u.example ? "animate-pulse" : ""
-                      }`}
-                    />
+                    <Volume2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-relaxed">
-                  &quot;{u.example}&quot;
-                </p>
-                {u.note && (
-                  <div className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium pt-0.5">
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-                    <span>{u.note}</span>
-                  </div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* 5. Real Examples */}
-      {lessonData?.examples && lessonData.examples.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-            <FlaskConical className="w-4 h-4 text-emerald-500" /> Ví Dụ Minh Họa Ngữ Cảnh Thực Tế
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {lessonData.examples.map((ex, eIdx) => (
-              <div
-                key={eIdx}
-                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 space-y-2 group hover:border-[#0059bb]/40 transition-all shadow-2xs"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-lg text-[9px] font-bold uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                    Ví dụ {eIdx + 1}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {ex.highlight && (
-                      <span className="px-2.5 py-0.5 rounded-lg text-[9px] font-bold bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border border-blue-200/60 dark:border-blue-800/40">
-                        Trọng tâm: {ex.highlight}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleSpeak(ex.en)}
-                      className={`p-1.5 rounded-lg border transition-all cursor-pointer shrink-0 ${
-                        playingText === ex.en
-                          ? "bg-[#0059bb] text-white border-[#0059bb] shadow-xs"
-                          : "bg-white dark:bg-slate-800 text-slate-500 hover:text-[#0059bb] border-slate-200 dark:border-slate-700"
-                      }`}
-                      title="Nghe phát âm chuẩn"
-                      aria-label={`Nghe câu: ${ex.en}`}
-                    >
-                      <Volume2
-                        className={`w-3.5 h-3.5 ${
-                          playingText === ex.en ? "animate-pulse" : ""
-                        }`}
-                      />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display leading-snug">
-                  &quot;{ex.en}&quot;
-                </div>
-
-                <div className="text-xs font-medium text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/60 dark:border-slate-800/80 flex items-center gap-2">
-                  <VietnamFlag className="w-4.5 h-3 shrink-0" /> <span>{ex.vi}</span>
-                </div>
-              </div>
+      {/* 6. Extra Rules (when present) */}
+      {lessonData.extraRules && lessonData.extraRules.length > 0 && (
+        <section aria-labelledby="grammar-extra-rules-heading" className="space-y-2.5">
+          <h2
+            id="grammar-extra-rules-heading"
+            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+          >
+            Lưu ý mở rộng
+          </h2>
+          <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400 list-disc pl-5 leading-relaxed">
+            {lessonData.extraRules.map((rule, idx) => (
+              <li key={idx}>{rule}</li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
 
-      {/* 6. Common Mistakes Alert */}
-      {lessonData?.commonMistakes && lessonData.commonMistakes.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-rose-500 flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4 text-rose-500" /> Bẫy Đề Thi & Các Lỗi Sai Phổ Biến
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {lessonData.commonMistakes.map((m, mIdx) => (
-              <div
-                key={mIdx}
-                className="p-4 rounded-2xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/40 space-y-2 shadow-2xs"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400 line-through">
-                    <XCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{m.wrong}</span>
+      {/* 7. Common Mistakes (Wrong vs Correct) */}
+      {lessonData.commonMistakes && lessonData.commonMistakes.length > 0 && (
+        <section aria-labelledby="grammar-mistakes-heading" className="space-y-3">
+          <h2
+            id="grammar-mistakes-heading"
+            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+          >
+            Lỗi bẫy đề thi hay gặp
+          </h2>
+          <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80">
+            {lessonData.commonMistakes.map((m, idx) => (
+              <div key={`${m.wrong}-${idx}`} className="py-4 space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="flex items-start gap-2 text-xs sm:text-sm">
+                    <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                    <span className="text-rose-800 dark:text-rose-300 line-through">
+                      {m.wrong}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                    <span>{m.correct}</span>
+                  <div className="flex items-start gap-2 text-xs sm:text-sm">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span className="text-emerald-800 dark:text-emerald-300 font-semibold">
+                      {m.correct}
+                    </span>
                   </div>
                 </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 pt-1.5 border-t border-rose-200/60 dark:border-rose-900/40 font-medium">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                   {m.explanation}
                 </p>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* 7. Extra Rules */}
-      {lessonData?.extraRules && lessonData.extraRules.length > 0 && (
-        <div className="p-4 rounded-2xl bg-blue-50/60 dark:bg-slate-950 border border-blue-200/60 dark:border-slate-800 space-y-2.5">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400 flex items-center gap-1.5">
-            <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> Quy Tắc Bổ Sung & Lưu Ý Đặc Biệt:
-          </h4>
-          <ul className="space-y-1.5 pl-1">
-            {lessonData.extraRules.map((ruleStr, rIdx) => (
-              <li
-                key={rIdx}
-                className="text-xs text-slate-700 dark:text-slate-300 font-medium flex items-start gap-2"
-              >
-                <span className="text-[#0059bb] font-bold">•</span>
-                <span>{ruleStr}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {/* 8. Bottom Footer Action Dock */}
-      <div className="pt-6 mt-6 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-4">
-        <Link
-          href="/study/grammar"
-          className="group inline-flex items-center gap-2.5 h-11 px-4 sm:px-5 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 text-xs sm:text-sm font-semibold transition-all duration-200 shadow-2xs hover:shadow-xs active:scale-[0.98] shrink-0 justify-center"
-        >
-          <div className="w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center shrink-0 group-hover:-translate-x-0.5 transition-transform shadow-2xs">
-            <ArrowLeft className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
-          </div>
-          <span>Trở về kho ngữ pháp</span>
-        </Link>
-
-        <button
-          type="button"
-          onClick={onStartPractice}
-          disabled={loadingPractice}
-          className="group inline-flex items-center justify-center gap-2.5 h-11 sm:h-12 px-5 sm:px-6 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#0059bb]/25 hover:shadow-lg hover:shadow-[#0059bb]/30 transition-all duration-200 font-display active:scale-[0.98] disabled:opacity-50 cursor-pointer shrink-0"
-        >
-          {loadingPractice && (
-            <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
-          )}
-
-          <span className="tracking-tight">Bắt đầu bài thi thử AI</span>
-
-          <div className="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition-transform border border-white/20 shadow-2xs">
-            <ArrowRight className="w-3.5 h-3.5 text-white" />
-          </div>
-        </button>
-      </div>
-    </div>
+    </article>
   );
 }

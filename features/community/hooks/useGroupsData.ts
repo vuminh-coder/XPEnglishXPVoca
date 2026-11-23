@@ -4,8 +4,11 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { StudyGroup } from "../types";
 
-export function useGroupsData(user: any, awardXp?: (amt: number) => void) {
+export function useGroupsData(user: any, _awardXp?: (amt: number) => void) {
+  void _awardXp;
   const { addToast } = useNotificationStore();
+  const isAuthenticatedUser = Boolean(user?.id && user.id !== "local_user");
+
   const [groups, setGroups] = useState<StudyGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
@@ -31,69 +34,95 @@ export function useGroupsData(user: any, awardXp?: (amt: number) => void) {
   }, [loadGroups]);
 
   const handleJoinGroup = async (id: string) => {
+    if (!isAuthenticatedUser) {
+      addToast({
+        type: "warning",
+        title: "Cần đăng nhập",
+        message: "Vui lòng đăng nhập để tham gia nhóm học tập.",
+      });
+      return;
+    }
+
+    const prevSnapshot = groups;
     let isNowJoined = false;
     setGroups((prev) =>
       prev.map((g) => {
         if (g.id === id) {
           isNowJoined = !g.joined;
-          const newCount = isNowJoined ? g.memberCount + 1 : Math.max(1, g.memberCount - 1);
+          const newCount = isNowJoined ? g.memberCount + 1 : Math.max(0, g.memberCount - 1);
           return { ...g, joined: isNowJoined, memberCount: newCount };
         }
         return g;
       })
     );
 
-    addToast({
-      type: "success",
-      title: isNowJoined ? "Tham gia thành công!" : "Đã rời nhóm",
-      message: isNowJoined
-        ? "Đã tham gia nhóm học tập thành công!"
-        : "Đã rời nhóm thành công.",
-    });
-
-    if (isNowJoined && awardXp) awardXp(15);
-
     try {
       const res = await fetch(`/api/groups/${id}/join`, { method: "POST" });
       const data = await res.json();
-      if (data.success && data.data) {
+      if (res.ok && data.success && data.data) {
         const { joined, memberCount } = data.data;
         setGroups((prev) => prev.map((g) => (g.id === id ? { ...g, memberCount, joined } : g)));
+        addToast({
+          type: "success",
+          title: joined ? "Tham gia thành công" : "Đã rời nhóm",
+          message: joined ? "Bạn đã tham gia nhóm học tập!" : "Đã rời nhóm học tập.",
+        });
+      } else {
+        setGroups(prevSnapshot);
+        addToast({
+          type: "error",
+          title: "Không thể cập nhật",
+          message: data.error || "Vui lòng thử lại sau.",
+        });
       }
     } catch (err) {
       console.error("Error toggling group member:", err);
+      setGroups(prevSnapshot);
     }
   };
 
-  const handleCreateGroup = async () => {
-    if (!user) return;
+  const handleCreateGroup = async (name: string, description?: string): Promise<boolean> => {
+    if (!isAuthenticatedUser) {
+      addToast({ type: "warning", title: "Cần đăng nhập", message: "Vui lòng đăng nhập trước." });
+      return false;
+    }
     if ((user.level || 1) < 15) {
       addToast({
         type: "warning",
         title: "Chưa đủ cấp độ",
         message: "Khởi tạo câu lạc bộ mới yêu cầu cấp độ 15 trở lên!",
       });
-      return;
+      return false;
     }
 
-    const name = prompt("Nhập tên câu lạc bộ học tập mới:");
-    if (!name || !name.trim()) return;
+    const trimmedName = name.trim();
+    if (!trimmedName) return false;
 
     try {
       const res = await fetch("/api/groups", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), description: "Nhóm học tập mới do cộng đồng khởi tạo" }),
+        body: JSON.stringify({
+          name: trimmedName,
+          description: description?.trim() || "Nhóm học tập mới do cộng đồng khởi tạo",
+        }),
       });
       const data = await res.json();
-      if (data.success) {
-        addToast({ type: "success", title: "Thành công", message: "Đã tạo câu lạc bộ mới thành công!" });
+      if (res.ok && data.success) {
+        addToast({
+          type: "success",
+          title: "Thành công",
+          message: `Đã tạo nhóm "${trimmedName}" thành công!`,
+        });
         loadGroups();
+        return true;
       } else {
         addToast({ type: "error", title: "Lỗi", message: data.error || "Không thể khởi tạo nhóm" });
+        return false;
       }
     } catch (err) {
       console.error("Error creating group:", err);
+      return false;
     }
   };
 
@@ -112,7 +141,8 @@ export function useGroupsData(user: any, awardXp?: (amt: number) => void) {
         (g) =>
           g.name?.toLowerCase().includes("giao tiếp") ||
           g.name?.toLowerCase().includes("ipa") ||
-          g.name?.toLowerCase().includes("speaking")
+          g.name?.toLowerCase().includes("speaking") ||
+          g.name?.toLowerCase().includes("chat")
       );
     return groups;
   }, [groups, filter]);

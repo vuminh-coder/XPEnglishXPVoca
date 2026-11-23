@@ -2,10 +2,11 @@
 
 import React, { useState } from "react";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
-import { Bot, X, RotateCcw, Check } from "lucide-react";
+import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
+import { X, RotateCcw, Check } from "lucide-react";
 
 export default function ChatbotHeader() {
-  const { setIsOpen, clearMessages, dbData } = useAiChatbotStore();
+  const { setIsOpen, clearMessages, dbData, isLoading } = useAiChatbotStore();
   const [showConfirmReset, setShowConfirmReset] = useState(false);
 
   const user = dbData?.user || {
@@ -19,58 +20,52 @@ export default function ChatbotHeader() {
   };
 
   return (
-    <div className="px-3.5 py-2.5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between select-none shrink-0 gap-2">
-      {/* Identity & Status */}
+    <div className="px-4 py-3 bg-[#fffefb] dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between select-none shrink-0 gap-2">
+      {/* Unboxed Identity with 4-point Diamond Mark */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
-        <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center text-[#0059bb] dark:text-sky-400 shrink-0 shadow-2xs">
-          <Bot className="w-4.5 h-4.5 stroke-[1.8]" />
-        </div>
+        <AiSparkleAvatar label="XP Mentor" isActive={isLoading} size="sm" />
 
-        <div className="min-w-0 flex-1 overflow-hidden">
-          <div className="flex items-center gap-1.5 whitespace-nowrap">
-            <span className="font-bold text-[13px] text-slate-900 dark:text-white tracking-tight whitespace-nowrap">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-bold text-sm text-slate-900 dark:text-white tracking-tight">
               XP Mentor
             </span>
-            <span className="px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 text-[10px] font-bold border border-blue-200/60 dark:border-blue-800/40 shrink-0">
-              Lv.{user.level}
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              · Lv.{user.level} · {user.currentStreak} ngày streak
             </span>
-          </div>
-          <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0" />
-            <span className="truncate">Trợ lý học tập • {user.currentStreak} ngày streak</span>
           </div>
         </div>
       </div>
 
-      {/* Action Controls with Safety Confirmation & High-End Touch Targets */}
+      {/* Action Controls */}
       <div className="flex items-center gap-1 shrink-0">
         {!showConfirmReset && (
           <span
-            className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 text-[10px] font-bold border border-blue-200/60 dark:border-blue-800/40 shrink-0 select-none shadow-2xs"
+            className="hidden sm:inline text-[11px] font-mono text-slate-400 dark:text-slate-500 pr-1 select-none"
             title="Phím tắt đóng/mở nhanh: Ctrl + /"
           >
-            Ctrl + /
+            Ctrl+/
           </span>
         )}
 
         {showConfirmReset ? (
-          <div className="flex items-center gap-1 bg-rose-50 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-900/50 px-1.5 py-1 rounded-lg text-xs animate-in fade-in zoom-in-95 duration-150 shrink-0">
-            <span className="text-[10.5px] font-semibold text-rose-600 dark:text-rose-400 px-0.5 whitespace-nowrap">
-              Xóa chat?
+          <div className="flex items-center gap-1 text-xs shrink-0">
+            <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 px-1 whitespace-nowrap">
+              Làm mới?
             </span>
             <button
               type="button"
               onClick={handleConfirmReset}
-              className="px-2 py-0.5 rounded-md bg-rose-500 hover:bg-rose-600 text-white font-bold text-[10px] flex items-center gap-0.5 cursor-pointer transition-colors shadow-2xs active:scale-95"
-              title="Xác nhận xóa toàn bộ cuộc trò chuyện"
+              className="h-7 px-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] flex items-center gap-0.5 cursor-pointer transition-colors"
+              title="Xác nhận xóa cuộc trò chuyện"
             >
-              <Check className="w-2.5 h-2.5 stroke-[2.5]" /> Có
+              <Check className="w-3 h-3 stroke-[2.5]" /> Có
             </button>
             <button
               type="button"
               onClick={() => setShowConfirmReset(false)}
-              className="px-2 py-0.5 rounded-md bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-650 text-slate-700 dark:text-slate-200 font-semibold text-[10px] cursor-pointer transition-colors active:scale-95"
-              title="Hủy thao tác"
+              className="h-7 px-2 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-[11px] cursor-pointer transition-colors"
+              title="Hủy"
             >
               Hủy
             </button>
@@ -81,7 +76,7 @@ export default function ChatbotHeader() {
             onClick={() => setShowConfirmReset(true)}
             aria-label="Làm mới cuộc trò chuyện"
             title="Làm mới cuộc trò chuyện"
-            className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+            className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-900 flex items-center justify-center transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 stroke-[1.8]" />
           </button>
@@ -95,7 +90,7 @@ export default function ChatbotHeader() {
           }}
           aria-label="Đóng trợ lý (Ctrl + /)"
           title="Đóng trợ lý (Ctrl + /)"
-          className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer active:scale-95"
+          className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-900 flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4 stroke-[1.8]" />
         </button>

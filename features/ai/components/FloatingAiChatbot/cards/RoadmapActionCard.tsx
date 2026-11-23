@@ -44,108 +44,118 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
     setIsClaiming(false);
   };
 
+  const completedCount = dailyQuests.filter((q: any) => q.isCompleted).length;
+
   return (
-    <div className="my-1.5 p-3 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 space-y-2.5 text-xs">
-      {/* 1. Target Goal & Progress Strip */}
-      <div className="flex items-center justify-between pb-2 border-b border-slate-200/60 dark:border-slate-800">
+    <div className="pt-2.5 mt-1 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5 text-xs">
+      {/* 1. Target Goal & Progress Header */}
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Target className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
-          <span className="font-bold text-xs text-slate-800 dark:text-slate-100 truncate">
+          <Target className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+          <span className="font-bold text-xs text-slate-900 dark:text-white">
             {targetGoal.exam} {targetGoal.score}+
           </span>
-          <span className="text-[11px] text-slate-400">• {targetGoal.currentLevel}</span>
+          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+            · {targetGoal.currentLevel} · {completedCount}/{dailyQuests.length || 3} xong
+          </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="w-20 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="w-12 h-1.5 bg-slate-200/90 dark:bg-slate-800 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#0059bb] rounded-full transition-all duration-500"
+              className="h-full bg-[#0059bb] dark:bg-sky-400 rounded-full transition-all duration-500"
               style={{ width: `${targetGoal.completionPercentage}%` }}
             />
           </div>
-          <span className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400">
+          <span className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 tabular-nums">
             {targetGoal.completionPercentage}%
           </span>
         </div>
       </div>
 
-      {/* 2. Compact 3 Daily Quests List */}
-      <div className="space-y-1.5">
-        <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 flex items-center justify-between">
-          <span>Nhiệm vụ hôm nay</span>
-          <span>
-            {dailyQuests.filter((q: any) => q.isCompleted).length}/{dailyQuests.length || 3}
-          </span>
-        </div>
-
+      {/* 2. Pure Unboxed Hairline Quest Rows (Zero Nested Cards or Boxed Buttons) */}
+      <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80 border-y border-slate-200/75 dark:border-slate-800">
         {dailyQuests.map((quest: any) => (
           <div
             key={quest.id}
-            className="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between gap-2 shadow-2xs"
+            className="py-2 flex items-center justify-between gap-3"
           >
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-start gap-2 min-w-0 flex-1">
               {quest.isCompleted ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               ) : (
-                <Circle className="w-4 h-4 text-slate-300 dark:text-slate-600 shrink-0" />
+                <Circle className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" />
               )}
-              <div className="min-w-0 truncate">
+              <div className="min-w-0 flex-1 leading-snug">
                 <span
-                  className={`text-[11.5px] ${
+                  className={`text-xs ${
                     quest.isCompleted
-                      ? "line-through text-slate-400"
-                      : "font-semibold text-slate-700 dark:text-slate-200"
+                      ? "line-through text-slate-400 dark:text-slate-500"
+                      : "font-semibold text-slate-800 dark:text-slate-200"
                   }`}
                 >
                   {quest.title}
                 </span>
-                <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold ml-1.5">
+                <span
+                  className={`ml-1.5 text-[11px] font-semibold tabular-nums ${
+                    quest.isCompleted
+                      ? "text-slate-400 dark:text-slate-500"
+                      : "text-amber-600 dark:text-amber-400"
+                  }`}
+                >
                   +{quest.xpReward} XP
                 </span>
               </div>
             </div>
 
-            {!quest.isCompleted && quest.link && (
-              <Link
-                href={quest.link}
-                onClick={() => setIsOpen(false)}
-                className="h-7 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/80 dark:hover:bg-blue-900/60 text-[#0059bb] dark:text-sky-300 font-bold text-xs flex items-center gap-1 shrink-0 transition-colors"
-              >
-                <span>Luyện</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
+            {quest.isCompleted ? (
+              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+                Xong
+              </span>
+            ) : (
+              quest.link && (
+                <Link
+                  href={quest.link}
+                  onClick={() => setIsOpen(false)}
+                  className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-0.5 shrink-0"
+                >
+                  <span>Luyện</span>
+                  <ArrowRight className="w-3 h-3" />
+                </Link>
+              )
             )}
           </div>
         ))}
       </div>
 
-      {/* 3. Slim Reward Chest Strip */}
-      <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-[11px]">
+      {/* 3. Unboxed Reward Chest Line */}
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
           <Gift
-            className={`w-4 h-4 ${
+            className={`w-3.5 h-3.5 shrink-0 ${
               rewardChest.isClaimed
-                ? "text-emerald-500"
+                ? "text-emerald-600 dark:text-emerald-400"
                 : rewardChest.canClaim
                 ? "text-amber-500"
                 : "text-slate-400"
             }`}
           />
-          <span className="text-slate-600 dark:text-slate-300 font-medium">
+          <span>
             {rewardChest.isClaimed
               ? "Đã nhận rương thưởng hôm nay"
-              : "Thưởng: +50 XP & +20 Vàng"}
+              : "Hoàn thành 2/3 để nhận +50 XP & +20 Vàng"}
           </span>
         </div>
 
         {rewardChest.canClaim && !rewardChest.isClaimed && (
           <button
+            type="button"
             onClick={handleClaim}
             disabled={isClaiming}
-            className="h-7 px-3 rounded-lg bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs flex items-center gap-1.5 active:scale-95 transition-all shadow-xs cursor-pointer"
+            className="h-7 px-2.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
           >
             <Sparkles className="w-3 h-3" />
-            <span>{isClaiming ? "..." : "Nhận"}</span>
+            <span>{isClaiming ? "..." : "Nhận thưởng"}</span>
           </button>
         )}
       </div>

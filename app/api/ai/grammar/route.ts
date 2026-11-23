@@ -1,14 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
-import { getServerGeminiApiKey, requireAuthenticatedAiCaller } from "@/infrastructure/security/aiGuard";
+import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
 
 const GEMINI_API_KEY = getServerGeminiApiKey();
 
 export async function POST(req: NextRequest) {
   try {
-    const authGuard = await requireAuthenticatedAiCaller(req, "ai_grammar", 20, 60 * 1000);
-    if ("errorResponse" in authGuard) {
-      return authGuard.errorResponse;
+    const userId = await getAuthenticatedUserId(req);
+    const callerKey = userId
+      ? `ai_grammar_${userId}`
+      : `ai_grammar_guest_${req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon"}`;
+
+    if (isRateLimited(callerKey, 25, 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút." },
+        { status: 429 }
+      );
     }
 
     const { topic, level, mode } = await req.json();
@@ -31,16 +40,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ lesson });
     }
 
-    // ── Mode: "exercise" (default) → Generate AI exercises ──
-    let contextBlock = "";
-    if (lesson) {
-      const formulasText = lesson.formulas.join("\n");
-      const mistakesText = lesson.commonMistakes
-        .map((m) => `Wrong: "${m.wrong}" → Correct: "${m.correct}" (${m.explanation})`)
-        .join("\n");
-      const signalText = lesson.signalWords.join(", ");
+    // Only call external Gemini API for authenticated learners; guests smoothly receive local lesson-derived drills without 401 failures
+    let parsed = null;
 
-      contextBlock = `
+    if (userId && GEMINI_API_KEY) {
+      let contextBlock = "";
+      if (lesson) {
+        const formulasText = lesson.formulas.join("\n");
+        const mistakesText = lesson.commonMistakes
+          .map((m) => `Wrong: "${m.wrong}" → Correct: "${m.correct}" (${m.explanation})`)
+          .join("\n");
+        const signalText = lesson.signalWords.join(", ");
+
+        contextBlock = `
 === GRAMMAR TOPIC CONTEXT ===
 Topic: ${lesson.titleEn} (${lesson.title})
 Key Formulas:
@@ -52,9 +64,9 @@ ${mistakesText}
 Signal Words: ${signalText}
 === END CONTEXT ===
 `;
-    }
+      }
 
-    const prompt = `You are an expert English grammar teacher preparing exercises for Vietnamese learners studying for IELTS and TOEIC exams.
+      const prompt = `You are an expert English grammar teacher preparing exercises for Vietnamese learners studying for IELTS and TOEIC exams.
 
 ${contextBlock}
 
@@ -87,9 +99,6 @@ Rules:
 - Use real-world IELTS/TOEIC-style sentences when possible
 - Return ONLY the JSON, no markdown, no code fences`;
 
-    let parsed = null;
-
-    if (GEMINI_API_KEY) {
       const modelsToTry = [
         "gemini-2.5-flash",
         "gemini-flash-latest",
@@ -209,7 +218,7 @@ Rules:
       };
     }
 
-    return NextResponse.json(parsed);
+    return NextResponse.json({ success: true, ...parsed });
   } catch (error: any) {
     console.error("Grammar API error:", error);
     return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });

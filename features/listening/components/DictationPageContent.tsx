@@ -11,7 +11,7 @@ import { useAudioCatalogStore } from "@/stores/audioCatalogStore";
 import { speakLessonText, stopTTS, prefetchAudioSentence } from "@/shared/utils/ttsEngine";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
-import { lookupWordDeep, DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
+import { useDeepWordLookup } from "@/shared/hooks/useDeepWordLookup";
 import { pick10RandomLessons } from "@/features/listening/utils/randomLessonPicker";
 import { formatLevelBadge } from "@/features/listening/components/InteractiveTranscriptSidebar";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
@@ -25,11 +25,6 @@ import {
   VideoListingSkeleton,
   VideoStudioSkeleton,
 } from "./LoadingSkeletons";
-
-const DeepDictionaryModal = dynamic(
-  () => import("@/features/listening").then((m) => m.DeepDictionaryModal),
-  { ssr: false }
-);
 
 const SentenceReportModal = dynamic(
   () => import("@/features/listening").then((m) => m.SentenceReportModal),
@@ -1156,8 +1151,17 @@ export function DictationPageContent({
     }
   };
 
-  // Deep Dictionary Modal State
-  const [selectedWord, setSelectedWord] = useState<DeepWordDefinition | null>(null);
+  // Unboxed Inline Word Dictionary Lookup Hook
+  const {
+    selectedWord,
+    isWordLookupLoading,
+    lookupWord,
+    clearWordLookup,
+  } = useDeepWordLookup();
+
+  useEffect(() => {
+    clearWordLookup();
+  }, [currentSentenceIndex, selectedLessonId, clearWordLookup]);
 
   const handleWordClick = useCallback((word: string) => {
     const cleanWord = word.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, "").trim();
@@ -1165,13 +1169,15 @@ export function DictationPageContent({
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
     if (isMobile) {
-      speakLessonText(cleanWord, { lessonId: currentLesson?.id, rate: 1.0 });
-      return;
+      speakLessonText(cleanWord, {
+        lessonId: currentLesson?.id,
+        accent: currentAccent || currentLesson?.accent,
+        rate: 1.0,
+      });
     }
 
-    const deepDef = lookupWordDeep(cleanWord);
-    setSelectedWord(deepDef);
-  }, [currentLesson?.id]);
+    lookupWord(cleanWord, currentSentence?.text);
+  }, [currentLesson?.id, currentLesson?.accent, currentAccent, currentSentence?.text, lookupWord]);
 
   const handleSpeakSentence = useCallback((text: string, index: number) => {
     speakLessonText(text, {
@@ -1714,6 +1720,16 @@ export function DictationPageContent({
                 onNextSentenceInStudio={handleNextSentenceInStudio}
                 onResetProgress={handleResetProgress}
                 onToast={addToast}
+                selectedWord={selectedWord}
+                isWordLookupLoading={isWordLookupLoading}
+                onCloseWordLookup={clearWordLookup}
+                onSpeakWord={(word) =>
+                  speakLessonText(word, {
+                    lessonId: currentLesson?.id,
+                    accent: currentAccent || currentLesson?.accent,
+                    rate: 1.0,
+                  })
+                }
               />
             ) : (
               <ListeningStudioSkeleton />
@@ -1721,13 +1737,6 @@ export function DictationPageContent({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* DICTIONARY MODAL */}
-      <DeepDictionaryModal
-        selectedWord={selectedWord}
-        onClose={() => setSelectedWord(null)}
-        onSpeak={(word) => speakLessonText(word, { lessonId: currentLesson?.id, rate: 1.0 })}
-      />
 
       {/* SENTENCE REPORT MODAL */}
       <SentenceReportModal

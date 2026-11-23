@@ -4,11 +4,25 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { formatCleanName } from "@/shared/components/feedback/UserAvatar";
 import { LeaderboardUser } from "../types";
 
-export function processLeaderboardWithUser(leaders: any[], user: any, criterion: "xp" | "time" = "xp"): LeaderboardUser[] {
-  const userAvatar = user?.imageUrl || user?.avatar || user?.avatarUrl;
-  const currentUserName = formatCleanName(user?.fullName || user?.username || user?.email);
-  const currentUserXp = Number(user?.totalXp || user?.xp || 0);
-  const currentUserMinutes = Number(user?.minutesStudied || 0);
+export type LeaderboardPeriod = "week" | "month" | "all";
+export type LeaderboardCriterion = "xp" | "time";
+
+export function processLeaderboardWithUser(
+  leaders: any[],
+  user: any,
+  criterion: LeaderboardCriterion = "xp",
+  period: LeaderboardPeriod = "all"
+): LeaderboardUser[] {
+  const isAuthenticatedUser = Boolean(user && user.id && user.id !== "local_user");
+  const activeUser = isAuthenticatedUser ? user : null;
+
+  const userAvatar = activeUser?.imageUrl || activeUser?.avatar || activeUser?.avatarUrl;
+  const currentUserName = activeUser
+    ? formatCleanName(activeUser.fullName || activeUser.username || activeUser.email)
+    : "";
+  const currentUserXp = Number(activeUser?.totalXp || activeUser?.xp || 0);
+  const currentUserMinutes = Number(activeUser?.minutesStudied || 0);
+  const allowLifetimeFallback = period === "all";
 
   let list = [...(leaders || [])];
   let userFound = false;
@@ -16,52 +30,82 @@ export function processLeaderboardWithUser(leaders: any[], user: any, criterion:
   list = list.map((l) => {
     const leaderCleanName = formatCleanName(l.fullName || l.username);
     const isCurrentUser = Boolean(
-      user &&
-        (l.id === user.id ||
-          (user.id && l.id && l.id.toString() === user.id.toString()) ||
-          (l.fullName && user.fullName && l.fullName.trim().toLowerCase() === user.fullName.trim().toLowerCase()) ||
-          (l.username && user.username && l.username.trim().toLowerCase() === user.username.trim().toLowerCase()) ||
-          (leaderCleanName && currentUserName && leaderCleanName.toLowerCase() === currentUserName.toLowerCase()))
+      activeUser &&
+        (l.id === activeUser.id ||
+          (activeUser.id && l.id && l.id.toString() === activeUser.id.toString()) ||
+          (l.fullName &&
+            activeUser.fullName &&
+            l.fullName.trim().toLowerCase() === activeUser.fullName.trim().toLowerCase()) ||
+          (l.username &&
+            activeUser.username &&
+            l.username.trim().toLowerCase() === activeUser.username.trim().toLowerCase()) ||
+          (leaderCleanName &&
+            currentUserName &&
+            leaderCleanName.toLowerCase() === currentUserName.toLowerCase()))
     );
 
     if (isCurrentUser) {
       userFound = true;
     }
 
+    const rowXp = Number(l.xp || 0);
+    const rowMinutes = Number(l.minutesStudied || 0);
+
     return {
       ...l,
       isCurrentUser,
-      xp: isCurrentUser ? Math.max(Number(l.xp || 0), currentUserXp) : Number(l.xp || 0),
-      minutesStudied: isCurrentUser ? Math.max(Number(l.minutesStudied || 0), currentUserMinutes) : Number(l.minutesStudied || 0),
-      avatar: isCurrentUser ? (userAvatar || l.avatar || l.avatarUrl || l.imageUrl) : (l.avatar || l.avatarUrl || l.imageUrl),
-      avatarUrl: isCurrentUser ? (userAvatar || l.avatarUrl || l.avatar || l.imageUrl) : (l.avatarUrl || l.avatar || l.imageUrl),
-      avatarEmoji: isCurrentUser ? (user?.avatarEmoji || l.avatarEmoji) : l.avatarEmoji,
-      fullName: isCurrentUser ? formatCleanName(user?.fullName || user?.username || l.fullName) : l.fullName,
-      streak: isCurrentUser ? Number(user?.currentStreak || user?.streak || l.streak || 1) : Number(l.streak || 1),
+      xp: isCurrentUser && allowLifetimeFallback ? Math.max(rowXp, currentUserXp) : rowXp,
+      minutesStudied:
+        isCurrentUser && allowLifetimeFallback ? Math.max(rowMinutes, currentUserMinutes) : rowMinutes,
+      avatar: isCurrentUser
+        ? userAvatar || l.avatar || l.avatarUrl || l.imageUrl
+        : l.avatar || l.avatarUrl || l.imageUrl,
+      avatarUrl: isCurrentUser
+        ? userAvatar || l.avatarUrl || l.avatar || l.imageUrl
+        : l.avatarUrl || l.avatar || l.imageUrl,
+      avatarEmoji: isCurrentUser ? activeUser?.avatarEmoji || l.avatarEmoji : l.avatarEmoji,
+      fullName: isCurrentUser
+        ? formatCleanName(activeUser?.fullName || activeUser?.username || l.fullName)
+        : formatCleanName(l.fullName || l.username || "Học viên XP"),
+      streak: isCurrentUser
+        ? Number(activeUser?.currentStreak ?? activeUser?.streak ?? l.streak ?? 0)
+        : Number(l.streak ?? 0),
     };
   });
 
-  if (user && !userFound && (currentUserXp > 0 || currentUserMinutes > 0)) {
+  if (
+    activeUser &&
+    !userFound &&
+    allowLifetimeFallback &&
+    (currentUserXp > 0 || currentUserMinutes > 0)
+  ) {
     list.push({
-      id: user.id || "current-user",
-      fullName: formatCleanName(user.fullName || user.username || "Bạn"),
-      username: user.username || "user",
+      id: activeUser.id || "current-user",
+      fullName: formatCleanName(activeUser.fullName || activeUser.username || "Bạn"),
+      username: activeUser.username || "user",
       avatar: userAvatar,
       avatarUrl: userAvatar,
-      avatarEmoji: user.avatarEmoji || "🦉",
+      avatarEmoji: activeUser.avatarEmoji || "🦉",
       xp: currentUserXp,
       minutesStudied: currentUserMinutes,
       isCurrentUser: true,
-      streak: Number(user.currentStreak || user.streak || 1),
-      level: Number(user.level || 1),
+      streak: Number(activeUser.currentStreak ?? activeUser.streak ?? 0),
+      level: Number(activeUser.level || 1),
+      title: activeUser.title || "Học viên",
     });
   }
 
   list.sort((a, b) => {
     if (criterion === "time") {
-      return Number(b.minutesStudied || 0) - Number(a.minutesStudied || 0) || Number(b.xp || 0) - Number(a.xp || 0);
+      return (
+        Number(b.minutesStudied || 0) - Number(a.minutesStudied || 0) ||
+        Number(b.xp || 0) - Number(a.xp || 0)
+      );
     }
-    return Number(b.xp || 0) - Number(a.xp || 0) || Number(b.minutesStudied || 0) - Number(a.minutesStudied || 0);
+    return (
+      Number(b.xp || 0) - Number(a.xp || 0) ||
+      Number(b.minutesStudied || 0) - Number(a.minutesStudied || 0)
+    );
   });
 
   return list.map((item, idx) => ({
@@ -73,14 +117,13 @@ export function processLeaderboardWithUser(leaders: any[], user: any, criterion:
 export function useLeaderboardData(user: any) {
   const [leaders, setLeaders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [period, setPeriod] = useState("week");
-  const [criterion, setCriterion] = useState<"xp" | "time">("xp");
+  const [period, setPeriod] = useState<LeaderboardPeriod>("week");
+  const [criterion, setCriterion] = useState<LeaderboardCriterion>("xp");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // 1. Periodic polling (15s interval) & window focus re-fetch
   const fetchLeaderboardData = useCallback(async () => {
     try {
-      const res = await fetch(`/api/leaderboard?period=${period}&criterion=${criterion}&t=${Date.now()}`);
+      const res = await fetch(`/api/leaderboard?period=${period}&criterion=${criterion}`);
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         setLeaders(data.data);
@@ -95,7 +138,11 @@ export function useLeaderboardData(user: any) {
   useEffect(() => {
     setLoading(true);
     fetchLeaderboardData();
-    const interval = setInterval(fetchLeaderboardData, 15000);
+    const interval = setInterval(() => {
+      if (typeof document === "undefined" || document.visibilityState === "visible") {
+        fetchLeaderboardData();
+      }
+    }, 30000);
     const onFocus = () => fetchLeaderboardData();
     window.addEventListener("focus", onFocus);
 
@@ -105,10 +152,9 @@ export function useLeaderboardData(user: any) {
     };
   }, [fetchLeaderboardData]);
 
-  // 2. Real-Time Dynamic Client-Side Leaderboard Processor
   const processedLeaders = useMemo<LeaderboardUser[]>(() => {
-    return processLeaderboardWithUser(leaders, user, criterion);
-  }, [leaders, user, criterion]);
+    return processLeaderboardWithUser(leaders, user, criterion, period);
+  }, [leaders, user, criterion, period]);
 
   const top1 = processedLeaders[0];
   const top2 = processedLeaders[1];
@@ -118,17 +164,20 @@ export function useLeaderboardData(user: any) {
   const userRankNum = currentUserItem?.rank || "-";
 
   const ranksFiltered = useMemo(() => {
-    const listAfterTop3 = processedLeaders.slice(3);
-    if (!searchQuery.trim()) return listAfterTop3;
-    const q = searchQuery.trim().toLowerCase();
-    return listAfterTop3.filter((item) => {
-      const name = (item.fullName || item.username || "").toLowerCase();
-      return name.includes(q);
-    });
+    const trimmed = searchQuery.trim().toLowerCase();
+    // When searching, match across ALL ranked users (including Top 1–3) so champions are searchable
+    if (trimmed) {
+      return processedLeaders.filter((item) => {
+        const name = (item.fullName || item.username || "").toLowerCase();
+        return name.includes(trimmed);
+      });
+    }
+    return processedLeaders.slice(3);
   }, [processedLeaders, searchQuery]);
 
   return {
     leaders: processedLeaders,
+    totalCount: processedLeaders.length,
     loading,
     period,
     setPeriod,

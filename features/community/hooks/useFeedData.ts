@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { Post } from "../types";
 
@@ -14,33 +14,38 @@ export function useFeedData(
   awardXp: (amt: number) => void
 ) {
   const { addToast } = useNotificationStore();
+  const isAuthenticatedUser = Boolean(user?.id && user.id !== "local_user");
+
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [postText, setPostText] = useState("");
   const [commentText, setCommentText] = useState<Record<string, string>>({});
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
   const [visibleComments, setVisibleComments] = useState<Record<string, number>>({});
-  const [selectedCategory, setSelectedCategory] = useState("all");
 
   useEffect(() => {
+    let active = true;
     fetch("/api/posts")
       .then((res) => res.json())
       .then((res) => {
-        if (res.success && res.data) {
+        if (active && res.success && res.data) {
           setPosts(res.data);
         }
-        setLoading(false);
       })
       .catch((err) => {
         console.error("Error fetching posts:", err);
-        setLoading(false);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const getVisibleCount = useCallback(
-    (postId: string) => {
-      return visibleComments[postId] || INITIAL_COMMENTS;
-    },
+    (postId: string) => visibleComments[postId] || INITIAL_COMMENTS,
     [visibleComments]
   );
 
@@ -52,12 +57,18 @@ export function useFeedData(
   }, []);
 
   const handleCreatePost = async () => {
-    if (!postText.trim() || !user) return;
+    if (!postText.trim()) return;
+    if (!isAuthenticatedUser) {
+      addToast({
+        type: "warning",
+        title: "Cần đăng nhập",
+        message: "Vui lòng đăng nhập để đăng bài chia sẻ và nhận +20 XP.",
+      });
+      return;
+    }
 
     const currentContent = postText.trim();
     setPostText("");
-    awardXp(20);
-    addToast({ type: "success", title: "Thành công", message: "Đã đăng bài viết! Nhận +20 XP 🎉" });
 
     const tempId = `temp-${Date.now()}`;
     const hashtagRegex = /#[\wÀ-ỹ]+/g;
@@ -68,8 +79,8 @@ export function useFeedData(
       author: currentUserName,
       avatar: currentUserAvatar,
       authorAvatar: currentUserAvatar,
-      avatarEmoji: user.avatarEmoji || "🦉",
-      meta: "Vừa xong · " + (user.title || "Member"),
+      avatarEmoji: user?.avatarEmoji || "🦉",
+      meta: "Vừa xong · " + (user?.title || "Thành viên"),
       content: currentContent,
       vocabTags: Array.from(new Set(tags)),
       likes: 0,
@@ -87,7 +98,9 @@ export function useFeedData(
         body: JSON.stringify({ content: currentContent }),
       });
       const data = await res.json();
-      if (data.success && data.data) {
+      if (res.ok && data.success && data.data) {
+        awardXp(20);
+        addToast({ type: "success", title: "Thành công", message: "Đã đăng bài viết! +20 XP" });
         setPosts((prev) =>
           prev.map((p) =>
             p.id === tempId
@@ -100,13 +113,33 @@ export function useFeedData(
               : p
           )
         );
+      } else {
+        setPosts((prev) => prev.filter((p) => p.id !== tempId));
+        setPostText(currentContent);
+        addToast({
+          type: "error",
+          title: "Không thể đăng bài",
+          message: data.error || "Vui lòng thử lại sau.",
+        });
       }
     } catch (err) {
       console.error("Error creating post:", err);
+      setPosts((prev) => prev.filter((p) => p.id !== tempId));
+      setPostText(currentContent);
     }
   };
 
   const handleLikePost = async (id: string) => {
+    if (!isAuthenticatedUser) {
+      addToast({
+        type: "warning",
+        title: "Cần đăng nhập",
+        message: "Vui lòng đăng nhập để thả tim bài viết.",
+      });
+      return;
+    }
+
+    const prevSnapshot = posts;
     setPosts((prev) =>
       prev.map((p) => {
         if (p.id === id) {
@@ -121,25 +154,38 @@ export function useFeedData(
     try {
       const res = await fetch(`/api/posts/${id}/like`, { method: "POST" });
       const data = await res.json();
-      if (data.success && data.data) {
+      if (res.ok && data.success && data.data) {
         const { liked, likesCount } = data.data;
         setPosts((prev) => prev.map((p) => (p.id === id ? { ...p, likes: likesCount, liked } : p)));
+      } else {
+        setPosts(prevSnapshot);
       }
     } catch (err) {
       console.error("Error liking post:", err);
+      setPosts(prevSnapshot);
     }
   };
 
   const handleAddComment = async (postId: string) => {
     const text = commentText[postId] || "";
-    if (!text.trim() || !user) return;
+    if (!text.trim()) return;
+    if (!isAuthenticatedUser) {
+      addToast({
+        type: "warning",
+        title: "Cần đăng nhập",
+        message: "Vui lòng đăng nhập để gửi bình luận.",
+      });
+      return;
+    }
 
+    const trimmedText = text.trim();
+    const optimisticId = `temp-cmt-${Date.now()}`;
     const optimisticComment = {
-      id: `temp-cmt-${Date.now()}`,
+      id: optimisticId,
       author: currentUserName,
       avatar: currentUserAvatar,
-      avatarEmoji: user.avatarEmoji || "🦉",
-      content: text.trim(),
+      avatarEmoji: user?.avatarEmoji || "🦉",
+      content: trimmedText,
       timeAgo: "Vừa xong",
     };
 
@@ -154,31 +200,35 @@ export function useFeedData(
           : p
       )
     );
-
     setCommentText((prev) => ({ ...prev, [postId]: "" }));
-    awardXp(5);
-    addToast({ type: "success", title: "Bình luận", message: "Đã gửi bình luận! +5 XP 🎉" });
 
     try {
-      await fetch(`/api/posts/${postId}/comment`, {
+      const res = await fetch(`/api/posts/${postId}/comment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text.trim() }),
+        body: JSON.stringify({ content: trimmedText }),
       });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        awardXp(5);
+        addToast({ type: "success", title: "Bình luận", message: "Đã gửi bình luận! +5 XP" });
+      } else {
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === postId
+              ? {
+                  ...p,
+                  commentsCount: Math.max(0, (p.commentsCount || 1) - 1),
+                  comments: (p.comments || []).filter((c) => c.id !== optimisticId),
+                }
+              : p
+          )
+        );
+      }
     } catch (err) {
       console.error("Error adding comment:", err);
     }
   };
-
-  const filteredPosts = useMemo(() => {
-    if (selectedCategory === "all") return posts;
-    return posts.filter((p) => {
-      const lowerContent = (p.content || "").toLowerCase();
-      const lowerTags = (p.vocabTags || []).map((t) => t.toLowerCase()).join(" ");
-      const searchKey = selectedCategory.replace("#", "").toLowerCase();
-      return lowerContent.includes(searchKey) || lowerTags.includes(searchKey);
-    });
-  }, [posts, selectedCategory]);
 
   return {
     posts,
@@ -189,9 +239,6 @@ export function useFeedData(
     setCommentText,
     activeCommentId,
     setActiveCommentId,
-    selectedCategory,
-    setSelectedCategory,
-    filteredPosts,
     getVisibleCount,
     handleShowMoreComments,
     handleCreatePost,

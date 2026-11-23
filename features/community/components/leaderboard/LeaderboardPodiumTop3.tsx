@@ -1,165 +1,169 @@
 "use client";
 
 import React from "react";
-import { Crown, Medal, Award, Sparkles } from "lucide-react";
-import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
-import {
-  ShimmerBox,
-  ShimmerCircle,
-} from "@/shared/components/feedback/ShimmerSkeleton";
+import { Flame } from "lucide-react";
+import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
 import { LeaderboardUser } from "../../types";
+import type { LeaderboardCriterion } from "../../hooks/useLeaderboardData";
 
 interface LeaderboardPodiumTop3Props {
-  loading: boolean;
   top1?: LeaderboardUser;
   top2?: LeaderboardUser;
   top3?: LeaderboardUser;
-  criterion?: "xp" | "time";
+  criterion: LeaderboardCriterion;
+  loading: boolean;
 }
 
+const SKELETON_ROWS = [0, 1, 2];
+
 export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
-  loading,
   top1,
   top2,
   top3,
-  criterion = "xp",
+  criterion,
+  loading,
 }) => {
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <ShimmerBox className="h-4 w-44 rounded-md" />
-          <ShimmerBox className="h-3 w-28 rounded-md" />
+      <section aria-label="Đang tải Top 3 dẫn đầu" className="space-y-2">
+        <div className="flex items-center justify-between">
+          <div className="h-3.5 w-36 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
+          <div className="h-3 w-24 rounded bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
         </div>
-
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-4 items-end pt-3 pb-1">
-          {/* Silver */}
-          <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-between space-y-2.5">
-            <ShimmerBox className="w-16 h-5 rounded-full" />
-            <ShimmerCircle size="w-10 h-10 sm:w-12 sm:h-12" />
-            <ShimmerBox className="w-20 h-4 rounded-md" />
-            <ShimmerBox className="w-full h-7 rounded-lg" />
-          </div>
-          {/* Gold */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/50 dark:bg-amber-950/20 border-2 border-amber-300/60 flex flex-col items-center justify-between space-y-3 relative -top-3">
-            <ShimmerBox className="w-20 h-6 rounded-full bg-amber-200 dark:bg-amber-800" />
-            <ShimmerCircle size="w-12 h-12 sm:w-14 sm:h-14" className="ring-2 ring-amber-300" />
-            <ShimmerBox className="w-24 h-4 rounded-md bg-amber-200 dark:bg-amber-800" />
-            <ShimmerBox className="w-full h-8 rounded-lg bg-amber-400/40" />
-          </div>
-          {/* Bronze */}
-          <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex flex-col items-center justify-between space-y-2.5">
-            <ShimmerBox className="w-16 h-5 rounded-full" />
-            <ShimmerCircle size="w-10 h-10 sm:w-12 sm:h-12" />
-            <ShimmerBox className="w-20 h-4 rounded-md" />
-            <ShimmerBox className="w-full h-7 rounded-lg" />
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {SKELETON_ROWS.map((idx) => (
+            <div
+              key={idx}
+              className="py-4 px-3 border-b sm:border sm:border-slate-200/80 dark:border-slate-800 sm:rounded-xl flex items-center gap-3 animate-pulse"
+            >
+              <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800" />
+              <div className="space-y-1.5 flex-1">
+                <div className="h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-800" />
+                <div className="h-3 w-16 rounded bg-slate-100 dark:bg-slate-800/70" />
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
+      </section>
     );
   }
 
+  const leaders = [
+    top1 ? { item: top1, rank: 1, label: "#1 Vô địch" } : null,
+    top2 ? { item: top2, rank: 2, label: "#2 Á quân" } : null,
+    top3 ? { item: top3, rank: 3, label: "#3 Hạng 3" } : null,
+  ].filter(Boolean) as { item: LeaderboardUser; rank: number; label: string }[];
+
+  if (leaders.length === 0) {
+    return null;
+  }
+
+  const unitLabel = criterion === "xp" ? "XP" : "phút";
+  const formatScore = (item: LeaderboardUser) => {
+    const val = criterion === "xp" ? Number(item.xp || 0) : Number(item.minutesStudied || 0);
+    return val.toLocaleString("vi-VN");
+  };
+
   return (
-    <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-        <div className="flex items-center gap-2">
-          <Crown className="w-4 h-4 text-amber-500 fill-amber-400" />
-          <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white uppercase tracking-wider font-display">
-            Bục Vinh Danh Top 3
-          </h3>
-        </div>
-        <span className="text-[11px] font-mono font-bold text-[#0059bb] dark:text-sky-400">
-          Cập nhật thời gian thực
+    <section aria-label="Bục vinh danh Top 3" className="space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Vinh danh dẫn đầu
+        </h2>
+        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+          {criterion === "xp" ? "Tính theo tổng XP" : "Tính theo phút luyện tập"}
         </span>
       </div>
 
-      {/* 3 Columns: Silver, Gold, Bronze */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-3 pb-1">
-        {/* TOP 2 - BẠC */}
-        {top2 && (
-          <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700 text-center flex flex-col items-center justify-between space-y-2 shadow-2xs">
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold font-mono text-[11px] flex items-center gap-1">
-              <Medal className="w-3.5 h-3.5 text-slate-400" /> #2
-            </span>
-            <UserAvatar
-              avatarUrl={top2.avatarUrl}
-              emoji={top2.avatarEmoji}
-              name={top2.fullName}
-              size="w-10 h-10 sm:w-12 sm:h-12"
-            />
-            <div className="min-w-0 w-full">
-              <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate font-display">
-                {top2.fullName}
-              </div>
-              <span className="text-[10px] text-slate-400 block truncate">
-                Cấp {top2.level || 1}
-              </span>
-            </div>
-            <div className="w-full py-1.5 rounded-xl bg-slate-200/80 dark:bg-slate-700 text-slate-800 dark:text-slate-200 font-black font-mono text-xs">
-              {criterion === "time" ? `${top2.minutesStudied || 0} phút` : `${top2.xp?.toLocaleString()} XP`}
-            </div>
-          </div>
-        )}
+      {/* Render only active leaders without empty dashed wireframe boxes */}
+      <div
+        className={`grid grid-cols-1 gap-3 ${
+          leaders.length === 1
+            ? "sm:grid-cols-1"
+            : leaders.length === 2
+            ? "sm:grid-cols-2"
+            : "sm:grid-cols-3"
+        }`}
+      >
+        {leaders.map(({ item, rank, label }) => {
+          const cleanName = formatCleanName(item.fullName || item.username || "Học viên XP");
+          const streak = Number(item.streak || 0);
+          const isSingleLeader = leaders.length === 1;
 
-        {/* TOP 1 - VÀNG (CENTER & ELEVATED) */}
-        {top1 && (
-          <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-b from-amber-50 to-white dark:from-amber-950/40 dark:to-slate-900 border-2 border-amber-300 dark:border-amber-600 text-center flex flex-col items-center justify-between space-y-2.5 relative -top-3 shadow-md shadow-amber-500/10">
-            <span className="px-3 py-1 rounded-full bg-amber-400 text-amber-950 font-black font-mono text-xs flex items-center gap-1 shadow-2xs">
-              <Crown className="w-3.5 h-3.5 fill-current" /> #1 Vô địch
-            </span>
-            <div className="relative">
-              <UserAvatar
-                avatarUrl={top1.avatarUrl}
-                emoji={top1.avatarEmoji}
-                name={top1.fullName}
-                size="w-12 h-12 sm:w-14 sm:h-14"
-                className="ring-3 ring-amber-400"
-              />
-              <Sparkles
-                className="w-4 h-4 text-amber-400 fill-amber-400 absolute -top-1 -right-1 animate-spin"
-                style={{ animationDuration: "6s" }}
-              />
-            </div>
-            <div className="min-w-0 w-full">
-              <div className="font-black text-xs sm:text-base text-slate-900 dark:text-white truncate font-display">
-                {top1.fullName}
-              </div>
-              <span className="text-[11px] text-amber-600 dark:text-amber-400 font-bold block truncate">
-                Quán Quân
-              </span>
-            </div>
-            <div className="w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 font-black font-mono text-xs sm:text-sm shadow-2xs">
-              {criterion === "time" ? `${top1.minutesStudied || 0} phút` : `${top1.xp?.toLocaleString()} XP`}
-            </div>
-          </div>
-        )}
+          return (
+            <div
+              key={item.id || rank}
+              className={`rounded-xl border px-3.5 py-3 flex items-center justify-between gap-3 transition-colors ${
+                rank === 1
+                  ? "border-amber-200/90 dark:border-amber-800/60 bg-amber-50/40 dark:bg-amber-950/15"
+                  : "border-slate-200/85 dark:border-slate-800/90 bg-slate-50/50 dark:bg-slate-900/35"
+              } ${item.isCurrentUser ? "ring-1 ring-[#0059bb]/40 dark:ring-sky-400/40" : ""}`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <UserAvatar
+                  avatar={item.avatar}
+                  avatarUrl={item.avatarUrl}
+                  emoji={item.avatarEmoji}
+                  name={cleanName}
+                  size={isSingleLeader ? "w-11 h-11" : "w-10 h-10"}
+                  className={
+                    rank === 1
+                      ? "shrink-0 ring-2 ring-amber-400/80 dark:ring-amber-500/70"
+                      : "shrink-0 ring-1 ring-slate-200 dark:ring-slate-700"
+                  }
+                />
 
-        {/* TOP 3 - ĐỒNG */}
-        {top3 && (
-          <div className="p-3 sm:p-4 rounded-2xl bg-amber-900/5 dark:bg-amber-950/30 border border-amber-800/20 text-center flex flex-col items-center justify-between space-y-2 shadow-2xs">
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-800/20 text-amber-800 dark:text-amber-300 font-bold font-mono text-[11px] flex items-center gap-1">
-              <Award className="w-3.5 h-3.5" /> #3
-            </span>
-            <UserAvatar
-              avatarUrl={top3.avatarUrl}
-              emoji={top3.avatarEmoji}
-              name={top3.fullName}
-              size="w-10 h-10 sm:w-12 sm:h-12"
-            />
-            <div className="min-w-0 w-full">
-              <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate font-display">
-                {top3.fullName}
+                <div className="min-w-0">
+                  <span
+                    className={`inline-block text-[11px] font-extrabold whitespace-nowrap leading-tight ${
+                      rank === 1
+                        ? "text-amber-700 dark:text-amber-300"
+                        : rank === 2
+                        ? "text-slate-600 dark:text-slate-300"
+                        : "text-orange-700 dark:text-orange-300"
+                    }`}
+                  >
+                    {label}
+                  </span>
+
+                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                    {cleanName}
+                    {item.isCurrentUser && (
+                      <span className="ml-1 text-[11px] font-extrabold text-[#0059bb] dark:text-sky-400">
+                        (Bạn)
+                      </span>
+                    )}
+                  </p>
+
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <span>Cấp {item.level || 1}</span>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+                      <Flame className="w-3 h-3 fill-current" />
+                      {streak}d
+                    </span>
+                  </p>
+                </div>
               </div>
-              <span className="text-[10px] text-slate-400 block truncate">
-                Cấp {top3.level || 1}
-              </span>
+
+              <div className="text-right shrink-0">
+                <div
+                  className={`font-black tabular-nums leading-none ${
+                    isSingleLeader ? "text-lg sm:text-xl" : "text-base"
+                  } ${
+                    rank === 1
+                      ? "text-amber-700 dark:text-amber-300"
+                      : "text-slate-900 dark:text-white"
+                  }`}
+                >
+                  {formatScore(item)}{" "}
+                  <span className="text-[11px] font-bold opacity-75">{unitLabel}</span>
+                </div>
+              </div>
             </div>
-            <div className="w-full py-1.5 rounded-xl bg-amber-800/15 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-black font-mono text-xs">
-              {criterion === "time" ? `${top3.minutesStudied || 0} phút` : `${top3.xp?.toLocaleString()} XP`}
-            </div>
-          </div>
-        )}
+          );
+        })}
       </div>
-    </div>
+    </section>
   );
 };

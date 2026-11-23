@@ -1,31 +1,41 @@
 "use client";
 
 import React from "react";
-import { Trophy } from "lucide-react";
+import { Gift } from "lucide-react";
+
+const WEEKLY_REWARDS = [
+  { rank: "Top 1", reward: "+200 Vàng · Huy hiệu Vô địch", accent: "text-amber-600 dark:text-amber-400" },
+  { rank: "Top 2", reward: "+120 Vàng · Huy hiệu Á quân", accent: "text-slate-700 dark:text-slate-200" },
+  { rank: "Top 3", reward: "+80 Vàng · Huy hiệu Tinh anh", accent: "text-orange-600 dark:text-orange-400" },
+  { rank: "Top 4–10", reward: "+30 Vàng · Quà khích lệ", accent: "text-emerald-600 dark:text-emerald-400" },
+];
 
 export const LeaderboardWeeklyRewardsWidget: React.FC = () => {
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent border border-amber-300/40 dark:border-amber-700/40 shadow-2xs space-y-2.5">
-      <div className="flex items-center gap-2">
-        <Trophy className="w-4 h-4 text-amber-500" />
-        <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-display">
-          Phần Thưởng Top 3 Tuần
-        </h4>
+    <section aria-label="Phần thưởng đua top tuần" className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <Gift className="w-4 h-4 text-amber-500" />
+          <span>Thưởng Đua Top Tuần</span>
+        </div>
+        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+          Chủ Nhật 23:59
+        </span>
       </div>
-      <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-        <div className="flex items-center justify-between p-2 rounded-lg bg-white/70 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
-          <span className="font-bold text-amber-600">🥇 Top 1:</span>
-          <span className="font-mono font-bold">+500 XP & Huy hiệu Vàng</span>
-        </div>
-        <div className="flex items-center justify-between p-2 rounded-lg bg-white/70 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
-          <span className="font-bold text-slate-500">🥈 Top 2:</span>
-          <span className="font-mono font-bold">+300 XP & Huy hiệu Bạc</span>
-        </div>
-        <div className="flex items-center justify-between p-2 rounded-lg bg-white/70 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
-          <span className="font-bold text-amber-800 dark:text-amber-400">🥉 Top 3:</span>
-          <span className="font-mono font-bold">+150 XP & Huy hiệu Đồng</span>
-        </div>
-      </div>
-    </div>
+
+      <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+        {WEEKLY_REWARDS.map((tier) => (
+          <li
+            key={tier.rank}
+            className="py-2 flex items-center justify-between gap-2 text-xs"
+          >
+            <span className={`font-extrabold ${tier.accent}`}>{tier.rank}</span>
+            <span className="font-medium text-slate-600 dark:text-slate-300 text-right">
+              {tier.reward}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 };
