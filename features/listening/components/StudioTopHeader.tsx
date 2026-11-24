@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -71,6 +72,18 @@ export function StudioTopHeader({
       setIsFullscreen(false);
     }
   };
+
+  useEffect(() => {
+    if (!showKeyboardModal) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setShowKeyboardModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [showKeyboardModal]);
 
   return (
     <div className="relative z-30 w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-[#fffefb]/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2 sm:gap-4 min-w-0 select-none">
@@ -239,58 +252,86 @@ export function StudioTopHeader({
         </Link>
       </div>
 
-      {/* KEYBOARD SHORTCUTS MODAL */}
-      {showKeyboardModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
-          <div className="w-full max-w-md p-5 rounded-2xl bg-[#fffefb] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl space-y-4 font-sans">
-            <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
-              <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm sm:text-base font-display">
-                <Keyboard className="w-4.5 h-4.5 text-[#0059bb] dark:text-sky-400" />
-                <span>Bảng Phím Tắt Luyện Tập Studio</span>
+      {/* KEYBOARD SHORTCUTS MODAL (Portaled out of backdrop-blur header so fixed inset-0 is never clipped) */}
+      {showKeyboardModal &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setShowKeyboardModal(false);
+              }
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="studio-keyboard-modal-title"
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto p-5 rounded-2xl bg-[#fffefb] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl space-y-4 font-sans"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
+                <h3
+                  id="studio-keyboard-modal-title"
+                  className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm sm:text-base font-display"
+                >
+                  <Keyboard className="w-4.5 h-4.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                  <span>Bảng Phím Tắt Luyện Tập Studio</span>
+                </h3>
+                <button
+                  type="button"
+                  aria-label="Đóng"
+                  onClick={() => setShowKeyboardModal(false)}
+                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  ✕
+                </button>
               </div>
+
+              <div className="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs">
+                {(currentMode === "shadowing"
+                  ? [
+                      { key: "Space", desc: "Phát / Tạm dừng âm thanh hoặc video mẫu" },
+                      { key: "W", desc: "Bật / Dừng thu âm & chấm điểm AI" },
+                      { key: "Enter", desc: "Chuyển sang câu tiếp theo" },
+                      { key: "Ctrl", desc: "Nghe lại câu hiện tại" },
+                      { key: "← / →", desc: "Tua lùi 5s / Tua tiến 5s" },
+                    ]
+                  : [
+                      { key: "Space", desc: "Phát / Tạm dừng âm thanh hoặc video" },
+                      { key: "W", desc: "Trỏ nhanh vào ô viết chính tả" },
+                      { key: "Ctrl", desc: "Nghe lại câu hiện tại" },
+                      { key: "Enter", desc: "Kiểm tra từ (trong ô) / Câu tiếp (ngoài ô)" },
+                      { key: "Alt + H", desc: "Gợi ý chữ cái đầu của từ tiếp theo" },
+                      { key: "Alt + R", desc: "Hiển thị từ tiếp theo" },
+                      { key: "Alt + A", desc: "Hiển thị toàn bộ các từ trong câu" },
+                      { key: "← / →", desc: "Tua lùi 5s / Tua tiến 5s" },
+                      { key: "Shift + ← / →", desc: "Chuyển câu trước / câu tiếp theo" },
+                    ]
+                ).map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between py-2"
+                  >
+                    <span className="text-slate-600 dark:text-slate-300 font-medium">{item.desc}</span>
+                    <kbd className="font-mono font-bold text-[#0059bb] dark:text-sky-400">
+                      {item.key}
+                    </kbd>
+                  </div>
+                ))}
+              </div>
+
               <button
                 type="button"
-                aria-label="Đóng"
                 onClick={() => setShowKeyboardModal(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                ✕
+                Đã hiểu & Đóng
               </button>
             </div>
-
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs">
-              {[
-                { key: "Space", desc: "Phát / Tạm dừng âm thanh câu" },
-                { key: "Ctrl", desc: "Nghe lại câu hiện tại" },
-                { key: "Enter", desc: "Chuyển sang câu tiếp theo" },
-                { key: "Alt + H", desc: "Gợi ý chữ cái đầu của từ tiếp theo" },
-                { key: "Alt + R", desc: "Hiển thị từ tiếp theo" },
-                { key: "Alt + A", desc: "Hiển thị toàn bộ các từ trong câu" },
-                { key: "← / →", desc: "Tua lùi 5s / Tua tiến 5s" },
-                { key: "Shift + ← / →", desc: "Chuyển câu trước / câu tiếp theo" },
-              ].map((item, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between py-2"
-                >
-                  <span className="text-slate-600 dark:text-slate-300 font-medium">{item.desc}</span>
-                  <kbd className="font-mono font-bold text-[#0059bb] dark:text-sky-400">
-                    {item.key}
-                  </kbd>
-                </div>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowKeyboardModal(false)}
-              className="w-full py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-xs transition-colors cursor-pointer"
-            >
-              Đã hiểu & Đóng
-            </button>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

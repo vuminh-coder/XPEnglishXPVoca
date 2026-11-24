@@ -3,7 +3,7 @@ import { prisma } from "@/infrastructure/database/prisma";
 import { extractYouTubeVideoId } from "@/features/listening/services/videoIngestionService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { sanitizeInput } from "@/infrastructure/security/validation";
-import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 
 function getCanonicalVideoKey(url: string): string {
   return extractYouTubeVideoId(url) || url;
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
         select: { id: true, title: true, slug: true },
       })) ??
       (() => {
-        const mock = MOCK_VIDEO_LESSONS.find((m) => m.externalId === videoId);
+        const mock = findVideoLessonByKey(videoId);
         return mock ? { id: mock.id, title: mock.title, slug: mock.slug } : null;
       })();
 

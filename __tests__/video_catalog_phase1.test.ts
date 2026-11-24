@@ -235,7 +235,7 @@ describe("Phase 1: Video Catalog & Ingestion Engine Deep Test Suite", { timeout:
   // 9. API Integration: /api/video-catalog/categories
   // ==========================================================================
   describe("9. Live Route Handler: GET /api/video-catalog/categories", () => {
-    it("should return all 8 categories with accurate lesson & playlist counts", async () => {
+    it("should return all 5 clean curated categories with accurate lesson & playlist counts", async () => {
       const { GET: getCategories } = await import("@/app/api/video-catalog/categories/route");
       const req = new Request("http://localhost:3000/api/video-catalog/categories") as any;
       const res = await getCategories(req);
@@ -243,7 +243,7 @@ describe("Phase 1: Video Catalog & Ingestion Engine Deep Test Suite", { timeout:
 
       expect(res.status).toBe(200);
       expect(data.success).toBe(true);
-      expect(data.totalCount).toBeGreaterThanOrEqual(8);
+      expect(data.totalCount).toBe(5);
       expect(Array.isArray(data.categories)).toBe(true);
 
       const ted = data.categories.find((c: any) => c.slug === "ted-ed");

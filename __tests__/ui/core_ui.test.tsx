@@ -1043,16 +1043,23 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(screen.getByLabelText(/Đường dẫn video YouTube cần học/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Tìm kiếm video bài học/i)).toBeInTheDocument();
 
-    // Zero shadow-md card bloat, zero nested interactive buttons, 5-column unboxed editorial grid
+    // Zero shadow-md card bloat, zero nested interactive buttons, unboxed YouTube import controls, unboxed aside dock, 5-column unboxed editorial grid
     expect(container.innerHTML).not.toContain("shadow-md");
     expect(container.querySelectorAll("button button").length).toBe(0);
+    const difficultyGroup = screen.getByRole("group", { name: /Mức độ bài học/i });
+    expect(difficultyGroup.className).not.toContain("bg-slate-100");
+    const speedGroup = screen.getByRole("group", { name: /Tốc độ phát video/i });
+    expect(speedGroup.className).not.toContain("bg-slate-100");
+    expect(speedGroup.className).not.toContain("rounded-full");
+    expect(container.querySelector("aside")?.className || "").toContain("lg:border-l");
     expect(container.innerHTML).toContain("lg:grid-cols-5");
     expect(screen.getAllByTestId("editorial-card-thumb").length).toBeGreaterThan(0);
 
-    // Switch Study Dock to "Chép Chính Tả" -> opens unboxed Dictation prompt + input
+    // Switch Study Dock to "Chép Chính Tả" -> opens unboxed Dictation prompt, sentence navigation & input
     const dictationTabBtn = screen.getByRole("button", { name: /Chép Chính Tả/i });
     fireEvent.click(dictationTabBtn);
     expect(await screen.findByLabelText(/Điền từ còn thiếu/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Câu tiếp/i })).toBeInTheDocument();
 
     unmount();
     useVideoStore.getState().resetSession();

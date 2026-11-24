@@ -190,7 +190,9 @@ export function AppTopHeader({
   const pathname = usePathname();
   const { toggleSidebar, theme, setTheme } = useUiStore();
   const user = useUserStore((s) => s.user);
+  const hasCheckedSession = useUserStore((s) => s.hasCheckedSession);
   const logout = useUserStore((s) => s.logout);
+  const isSessionLoading = !user && !hasCheckedSession;
   const isAiDismissed = useAiChatbotStore((s) => s.isDismissed);
   const isAiActive = !isAiDismissed;
 
@@ -417,6 +419,7 @@ export function AppTopHeader({
               name={userName}
               size="w-7 h-7 sm:w-8.5 sm:h-8.5"
               className="ring-1.5 ring-slate-200/90 dark:ring-slate-700"
+              loading={isSessionLoading}
             />
           </button>
 
@@ -450,6 +453,7 @@ export function AppTopHeader({
                         name={userName}
                         size="w-9 h-9"
                         className="ring-2 ring-slate-200 dark:ring-slate-700 shadow-2xs"
+                        loading={isSessionLoading}
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-slate-900 dark:text-white truncate">

@@ -160,12 +160,14 @@ const sections = [
 interface SidebarNavProps {
   userName?: string;
   user?: any;
+  isSessionLoading?: boolean;
   onLogout: () => void;
 }
 
 function SidebarNavInner({
   userName = "Học viên XP Voca",
   user,
+  isSessionLoading = false,
   onLogout,
 }: SidebarNavProps) {
   const pathname = usePathname();
@@ -652,6 +654,7 @@ function SidebarNavInner({
                     name={userName}
                     size="w-11 h-11"
                     className="w-full h-full"
+                    loading={isSessionLoading}
                   />
                 </button>
 
@@ -661,7 +664,7 @@ function SidebarNavInner({
                   onClick={() => setShowUserMenu(!showUserMenu)}
                   className="flex lg:hidden w-full items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer text-left shadow-2xs"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
                     <UserAvatar
                       avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
                       imageUrl={user?.imageUrl}
@@ -669,18 +672,26 @@ function SidebarNavInner({
                       emoji={user?.avatarEmoji}
                       name={userName}
                       size="w-[38px] h-[38px]"
+                      loading={isSessionLoading}
                     />
-                    <div className="min-w-0 flex-1">
-                      <span className="text-[14px] font-bold text-slate-900 dark:text-white truncate block">
-                        {userName}
-                      </span>
-                      <span className="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
-                        {user?.email ||
-                          (user?.username
-                            ? `@${user.username}`
-                            : "Thành viên XP Voca")}
-                      </span>
-                    </div>
+                    {isSessionLoading ? (
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <ShimmerBox className="h-[14px] w-24 rounded-md bg-slate-200 dark:bg-slate-700" />
+                        <ShimmerBox className="h-[11px] w-32 rounded-md bg-slate-100 dark:bg-slate-800" />
+                      </div>
+                    ) : (
+                      <div className="min-w-0 flex-1">
+                        <span className="text-[14px] font-bold text-slate-900 dark:text-white truncate block">
+                          {userName}
+                        </span>
+                        <span className="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
+                          {user?.email ||
+                            (user?.username
+                              ? `@${user.username}`
+                              : "Thành viên XP Voca")}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <ChevronDown
@@ -697,7 +708,7 @@ function SidebarNavInner({
                 onClick={() => setShowUserMenu(!showUserMenu)}
                 className="w-full flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 transition-all cursor-pointer text-left shadow-2xs"
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
                   <UserAvatar
                     avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
                     imageUrl={user?.imageUrl}
@@ -705,18 +716,26 @@ function SidebarNavInner({
                     emoji={user?.avatarEmoji}
                     name={userName}
                     size="w-[38px] h-[38px]"
+                    loading={isSessionLoading}
                   />
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[14px] font-bold text-slate-900 dark:text-white truncate block">
-                      {userName}
-                    </span>
-                    <span className="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
-                      {user?.email ||
-                        (user?.username
-                          ? `@${user.username}`
-                          : "Thành viên XP Voca")}
-                    </span>
-                  </div>
+                  {isSessionLoading ? (
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <ShimmerBox className="h-[14px] w-24 rounded-md bg-slate-200 dark:bg-slate-700" />
+                      <ShimmerBox className="h-[11px] w-32 rounded-md bg-slate-100 dark:bg-slate-800" />
+                    </div>
+                  ) : (
+                    <div className="min-w-0 flex-1">
+                      <span className="text-[14px] font-bold text-slate-900 dark:text-white truncate block">
+                        {userName}
+                      </span>
+                      <span className="text-xs font-medium text-slate-400 dark:text-slate-500 block truncate mt-0.5">
+                        {user?.email ||
+                          (user?.username
+                            ? `@${user.username}`
+                            : "Thành viên XP Voca")}
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 <ChevronDown
@@ -995,8 +1014,9 @@ export function SidebarSkeleton({
 
 export default function Sidebar() {
   const [mounted, setMounted] = React.useState(false);
-  const { user, logout } = useAuthStore();
+  const { user, hasCheckedSession, logout } = useAuthStore();
   const { sidebarCollapsed, sidebarOpen } = useUiStore();
+  const isSessionLoading = !user && !hasCheckedSession;
 
   React.useEffect(() => {
     setMounted(true);
@@ -1015,6 +1035,7 @@ export default function Sidebar() {
     <SidebarNavInner
       userName={currentUser.fullName || currentUser.username || "Học viên XP Voca"}
       user={currentUser}
+      isSessionLoading={isSessionLoading}
       onLogout={logout}
     />
   );

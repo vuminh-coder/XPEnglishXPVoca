@@ -38,6 +38,7 @@ import { pick10RandomLessons } from "@/features/listening/utils/randomLessonPick
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { useShadowingAudioRecorder } from "@/features/shadowing/hooks/useShadowingAudioRecorder";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import {
   resolveCanonicalLessonId,
   isSameLessonId,
@@ -959,7 +960,7 @@ export function ShadowingPageContent({
     }
     setSavedSentenceKeys(nextKeys);
 
-    if (currentLesson && user?.id && !user.id.startsWith("guest")) {
+    if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
       try {
         await fetch("/api/listening/progress", {
           method: "POST",
@@ -1053,7 +1054,7 @@ export function ShadowingPageContent({
           totalParts: 1,
         });
         awardXp(50, "shadowing");
-        if (user?.id && !user.id.startsWith("guest")) {
+        if (user?.id && isAuthenticatedUserId(user.id)) {
           const allIndices = Array.from({ length: totalSentencesCount }, (_, i) => i);
           fetch("/api/listening/progress", {
             method: "POST",
@@ -1163,29 +1164,36 @@ export function ShadowingPageContent({
     });
   }, [addToast]);
 
-  // Keyboard Shortcuts Listener
+  // Keyboard Shortcuts Listener (capture phase prevents Space from clicking focused buttons)
   useEffect(() => {
     if (!selectedLessonId || isLessonFinished) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        document.activeElement &&
-        (document.activeElement.tagName === "INPUT" ||
-          document.activeElement.tagName === "TEXTAREA" ||
-          (document.activeElement as HTMLElement).isContentEditable)
-      ) {
+      if (e.defaultPrevented) return;
+      const activeEl = document.activeElement as HTMLElement | null;
+      const isTyping = Boolean(
+        activeEl &&
+          (activeEl.tagName === "INPUT" ||
+            activeEl.tagName === "TEXTAREA" ||
+            activeEl.tagName === "SELECT" ||
+            activeEl.isContentEditable)
+      );
+      const isInsideDialog = Boolean(activeEl?.closest?.('[role="dialog"]'));
+      if (isTyping || isInsideDialog) {
         return;
       }
 
-      if (e.key === "Enter") {
+      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
+        e.stopPropagation();
         handleNextSentence();
       } else if (
-        e.code === "Space" ||
+        (e.code === "Space" && !e.ctrlKey && !e.metaKey && !e.altKey) ||
         e.key === "Control" ||
         (e.ctrlKey && e.key.toLowerCase() === "r")
       ) {
         e.preventDefault();
+        e.stopPropagation();
         handlePlaySampleAudio();
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
@@ -1196,10 +1204,16 @@ export function ShadowingPageContent({
         setSentencePlaybackTime((prev) => prev + 5);
         addToast({ type: "info", title: "Tua nhanh 5s" });
       } else if (
+        ((e.key === "w" || e.key === "W" || e.code === "KeyW") &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          !e.shiftKey) ||
         (e.altKey && (e.key === "s" || e.key === "S" || e.key === "m" || e.key === "M")) ||
         e.key === "F2"
       ) {
         e.preventDefault();
+        e.stopPropagation();
         if (isRecording) {
           stopRecording();
         } else {
@@ -1208,8 +1222,8 @@ export function ShadowingPageContent({
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleKeyDown, { capture: true });
   }, [
     selectedLessonId,
     isLessonFinished,

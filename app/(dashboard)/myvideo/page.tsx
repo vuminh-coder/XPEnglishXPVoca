@@ -61,13 +61,14 @@ export default function MyVideoPage() {
     return savedVideos.length > 0 ? savedVideos[0] : null;
   });
 
+  // Sync activeVideoId outside React render/state updaters to avoid cross-component render warnings
+  useEffect(() => {
+    useVideoStore.getState().setSession({ activeVideoId: activeVideo?.id || null });
+  }, [activeVideo?.id]);
+
   const setActiveVideo = useCallback(
     (videoOrUpdater: YouTubeVideoItem | null | ((prev: YouTubeVideoItem | null) => YouTubeVideoItem | null)) => {
-      setActiveVideoState((prev) => {
-        const next = typeof videoOrUpdater === "function" ? videoOrUpdater(prev) : videoOrUpdater;
-        useVideoStore.getState().setSession({ activeVideoId: next?.id || null });
-        return next;
-      });
+      setActiveVideoState(videoOrUpdater);
     },
     []
   );
@@ -629,31 +630,31 @@ export default function MyVideoPage() {
           )}
         </header>
 
-        {/* MOBILE VIEW MODE SEGMENTED CONTROL (lg:hidden - Rule 14 & 20) */}
+        {/* MOBILE VIEW MODE UNDERLINE TABS (lg:hidden) */}
         {activeVideo && (
-          <div className="lg:hidden p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 grid grid-cols-2 gap-1 select-none">
+          <div className="lg:hidden border-b border-slate-200/80 dark:border-slate-800 grid grid-cols-2 select-none">
             <button
               type="button"
               onClick={() => setMobileViewMode("player")}
-              className={`py-2 px-3 rounded-lg text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                 mobileViewMode === "player"
-                  ? "bg-white dark:bg-slate-800 text-[#0059bb] dark:text-sky-400"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-[#0059bb] dark:border-sky-400 text-[#0059bb] dark:text-sky-400"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <Video className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+              <Video className="w-4 h-4" />
               <span>Phòng Học</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileViewMode("library")}
-              className={`py-2 px-3 rounded-lg text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                 mobileViewMode === "library"
-                  ? "bg-white dark:bg-slate-800 text-[#0059bb] dark:text-sky-400"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-[#0059bb] dark:border-sky-400 text-[#0059bb] dark:text-sky-400"
+                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
-              <Layers className="w-4 h-4 text-amber-500" />
+              <Layers className="w-4 h-4" />
               <span>Thư Viện</span>
             </button>
           </div>

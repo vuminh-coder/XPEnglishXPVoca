@@ -157,7 +157,7 @@ export function ShadowingListingSkeleton() {
  * - Meta Status Row: Badge #1, số từ, độ khớp, 2 phím tắt kbd chip.
  * - Sentence Utility Toolbar: Nút Lưu câu, Báo cáo, chỉnh cỡ chữ -A / +A, 2 công tắc gạt iOS 32x16px (Tự động tiếp, Ẩn dịch).
  * - Shadowing Core Sentence Card: Hàng hướng dẫn tra từ điển, Words horizontal track đa dạng độ rộng từ, dòng IPA, khung bản dịch tiếng Việt bg-slate-50.
- * - Action Shortcut Buttons: Nút Thu âm & Chấm điểm đỏ Rose (Alt+S), Nghe câu mẫu (Space), Ẩn dịch, Làm lại câu.
+ * - Action Shortcut Buttons: Nút Thu âm & Chấm điểm đỏ Rose (W), Nghe câu mẫu (Space), Ẩn dịch, Làm lại câu.
  * - Interactive Transcript Sidebar: Header 2 Tab với gạch chân xanh #0059bb, Toolbar tiến độ 0/4 + Reset + Switch "Hiện", thẻ câu #1 active viền xanh ring-2 + icon tai nghe, các câu sau mờ hơn.
  * - Mobile Sticky Audio Dock: Thanh dock đáy cố định 64px với 5 nút bấm hình học chuẩn và nút Thu Âm Thumb CTA to tròn 52px màu đỏ Rose.
  */
@@ -536,45 +536,49 @@ export function ShadowingVideoListingSkeleton() {
       </div>
 
       {/* 2. MAIN CONTENT CANVAS SKELETON */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6 sm:space-y-7 pb-20">
-        {/* VIEW MODE PILL TOGGLE (Nhại Âm Video is ACTIVE) */}
-        <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-3 flex-wrap">
-          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1 sm:gap-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/90 dark:border-slate-700/60 shadow-2xs">
-            <div className="w-full justify-center px-1.5 xs:px-2.5 sm:px-4 py-2 rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold flex items-center gap-1 sm:gap-2 text-slate-600 dark:text-slate-400 relative select-none text-center whitespace-nowrap">
-              <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 dark:text-slate-500 shrink-0" />
+      <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6 pb-24">
+        {/* VIEW MODE UNDERLINE TABS (Nhại Âm Video is ACTIVE) */}
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center gap-5 sm:gap-7">
+            <div className="relative pb-3 pt-1 text-[13px] sm:text-sm font-semibold flex items-center gap-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              <Mic className="w-4 h-4 shrink-0" />
               <span>Nhại Âm Tiêu Chuẩn</span>
             </div>
-            <div className="w-full justify-center px-1.5 xs:px-2.5 sm:px-4 py-2 rounded-xl text-[11px] xs:text-xs sm:text-sm font-extrabold flex items-center gap-1 sm:gap-2 bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs relative select-none text-center whitespace-nowrap">
-              <Video className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
+            <div className="relative pb-3 pt-1 text-[13px] sm:text-sm font-bold flex items-center gap-2 text-[#0059bb] dark:text-sky-400 whitespace-nowrap">
+              <Video className="w-4 h-4 shrink-0" />
               <span>Nhại Âm Video</span>
+              <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#0059bb] dark:bg-sky-400" />
             </div>
           </div>
-          <div className="text-xs text-slate-500 dark:text-slate-400 hidden md:flex items-center gap-1.5 font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <ShimmerBox className="h-4 w-60 rounded" />
-          </div>
+          <ShimmerBox className="hidden lg:block h-4 w-64 rounded mb-2" />
         </div>
 
-        {/* 1. CATEGORY CHIPS BAR SKELETON */}
+        {/* 1. FILTER & ACTION ROW + CATEGORY CHIPS SKELETON */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
-            <ShimmerBox className="h-8 w-28 rounded-xl bg-[#0059bb]/30" />
-            <ShimmerBox className="h-8 w-24 rounded-xl" />
-            <ShimmerBox className="h-8 w-28 rounded-xl" />
-            <ShimmerBox className="h-8 w-24 rounded-xl" />
-            <ShimmerBox className="h-8 w-32 rounded-xl" />
-            <ShimmerBox className="h-8 w-24 rounded-xl" />
-            <ShimmerBox className="h-8 w-28 rounded-xl" />
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <ShimmerBox className="h-9 w-64 rounded-xl" />
+              <div className="flex h-9 items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
+                {[1, 2, 3, 4, 5].map((lvl) => (
+                  <ShimmerBox key={lvl} className="h-7 w-9 rounded-lg" />
+                ))}
+              </div>
+              <ShimmerBox className="h-9 w-28 rounded-xl" />
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <ShimmerBox className="h-8 w-8 rounded-xl" />
+              <ShimmerBox className="h-8 w-28 rounded-xl" />
+              <ShimmerBox className="h-8 w-36 rounded-xl bg-[#0059bb]/30" />
+            </div>
           </div>
 
-          {/* Sub-Filters: Search input + CEFR Levels 7 pills */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <ShimmerBox className="h-10 w-full max-w-md rounded-xl" />
-            <div className="h-10 flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shrink-0">
-              {[1, 2, 3, 4, 5, 6, 7].map((lvl) => (
-                <ShimmerBox key={lvl} className="h-8 w-9 sm:w-11 rounded-lg" />
-              ))}
-            </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+            <ShimmerBox className="h-7 w-24 rounded-full bg-[#0059bb]/30" />
+            <ShimmerBox className="h-7 w-32 rounded-full" />
+            <ShimmerBox className="h-7 w-28 rounded-full" />
+            <ShimmerBox className="h-7 w-28 rounded-full" />
+            <ShimmerBox className="h-7 w-28 rounded-full" />
+            <ShimmerBox className="h-7 w-28 rounded-full" />
           </div>
         </div>
 
@@ -611,7 +615,7 @@ export function ShadowingVideoListingSkeleton() {
  * - Meta Status Row: Badge #1, số từ, độ khớp, 2 phím tắt kbd chip.
  * - Sentence Utility Toolbar: Nút Lưu câu, Báo cáo, Ghép câu kế tiếp (+1), chỉnh cỡ chữ -A / +A, 2 công tắc gạt iOS 32x16px (Tự động tiếp, Ẩn dịch).
  * - Shadowing Core Sentence Card: Hàng hướng dẫn tra từ điển, Words horizontal track đa dạng độ rộng từ, dòng IPA, khung bản dịch tiếng Việt bg-slate-50.
- * - Action Shortcut Buttons: Nút Thu âm & Chấm điểm đỏ Rose (Alt+S), Nghe câu mẫu (Space), Ẩn dịch, Làm lại câu.
+ * - Action Shortcut Buttons: Nút Thu âm & Chấm điểm đỏ Rose (W), Nghe câu mẫu (Space), Ẩn dịch, Làm lại câu.
  * - Interactive Transcript Sidebar: Header 2 Tab với gạch chân xanh #0059bb, Toolbar tiến độ 0/4 + Reset + Switch "Hiện", thẻ câu #1 active viền xanh ring-2 + icon tai nghe, các câu sau mờ hơn.
  * - Mobile Sticky Audio Dock: Thanh dock đáy cố định 64px với 5 nút bấm hình học chuẩn và nút Thu Âm Thumb CTA to tròn 52px màu đỏ Rose.
  */

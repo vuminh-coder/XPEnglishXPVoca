@@ -284,6 +284,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
 
     return (
       <GameResultScreen
+        gameType="picture"
         title="PictoWord Hoàn Thành!"
         subtitle={`Bạn đã liên kết chính xác ${correctCount}/${questions.length} bức ảnh với từ vựng tiếng Anh tương ứng.`}
         score={score}
@@ -302,7 +303,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
   const currentQ = questions[currentIdx];
 
   return (
-    <div className="space-y-4 sm:space-y-5 select-none max-w-xl mx-auto">
+    <div className="space-y-4 sm:space-y-5 select-none w-full max-w-4xl">
       {/* 1. Header Bar */}
       <div className="flex items-center justify-between">
         
@@ -374,7 +375,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
             className="space-y-4"
           >
             <div
-              className={`p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border transition-all shadow-md relative overflow-hidden ${
+              className={`p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border transition-all shadow-xs relative overflow-hidden ${
                 feedback === "correct"
                   ? "border-emerald-500 ring-4 ring-emerald-500/15"
                   : feedback === "wrong"
@@ -391,7 +392,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => () => { triggerHaptic("tap"); setShowHint((h) => !h); }}
+                    onClick={() => { triggerHaptic("tap"); setShowHint((h) => !h); }}
                     className="py-1 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[11px] font-bold min-h-[44px] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
                   >
                     <HelpCircle className="w-3 h-3 stroke-[2.2]" />
@@ -400,7 +401,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
 
                   <button
                     type="button"
-                    onClick={() => () => { triggerHaptic("tap"); setIsZoomed((z) => !z); }}
+                    onClick={() => { triggerHaptic("tap"); setIsZoomed((z) => !z); }}
                     title="Phóng to ảnh"
                     className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
                   >

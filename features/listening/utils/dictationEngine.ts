@@ -32,6 +32,181 @@ export function calculateLevenshteinDistance(a: string, b: string): number {
   return matrix[s2.length][s1.length];
 }
 
+// Optimal String Alignment (Damerau-Levenshtein) treating adjacent character swaps as distance 1
+export function calculateDamerauLevenshteinDistance(a: string, b: string): number {
+  const s1 = a.toLowerCase().trim();
+  const s2 = b.toLowerCase().trim();
+
+  const m = s1.length;
+  const n = s2.length;
+  if (s1 === s2) return 0;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = s1[i - 1] === s2[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (
+        i > 1 &&
+        j > 1 &&
+        s1[i - 1] === s2[j - 2] &&
+        s1[i - 2] === s2[j - 1]
+      ) {
+        dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1);
+      }
+    }
+  }
+
+  return dp[m][n];
+}
+
+export interface NearMissCharCell {
+  char: string;
+  state: "match" | "wrong" | "extra";
+}
+
+export interface NearMissAnalysis {
+  isNearMiss: boolean;
+  similarityPercent: number;
+  reason: string;
+  hintLabel: string;
+  targetLength: number;
+  cells: NearMissCharCell[];
+  missingSlotCount: number;
+}
+
+const INFLECTION_SUFFIXES = ["ing", "ies", "ied", "ed", "es", "ly", "er", "est", "s", "d"];
+
+function detectSuffixMismatch(typed: string, target: string): boolean {
+  const shorter = typed.length <= target.length ? typed : target;
+  const longer = typed.length <= target.length ? target : typed;
+  if (shorter.length < 3 || !longer.startsWith(shorter)) return false;
+  const diff = longer.slice(shorter.length);
+  return INFLECTION_SUFFIXES.includes(diff);
+}
+
+/**
+ * Rich, spoiler-free Near-Miss analyzer for Dictation typing feedback.
+ * Evaluates character similarity without leaking the answer string, highlighting
+ * exact matching letters vs typos / missing / extra characters.
+ */
+export function analyzeNearMissFeedback(
+  inputWord: string,
+  targetWord: string
+): NearMissAnalysis {
+  const emptyResult: NearMissAnalysis = {
+    isNearMiss: false,
+    similarityPercent: 0,
+    reason: "",
+    hintLabel: "",
+    targetLength: 0,
+    cells: [],
+    missingSlotCount: 0,
+  };
+
+  const cleanInput = stripDiacritics(inputWord).toLowerCase().replace(/[^a-z0-9']/g, "");
+  const cleanTarget = stripDiacritics(targetWord).toLowerCase().replace(/[^a-z0-9']/g, "");
+
+  if (!cleanInput || !cleanTarget || cleanInput === cleanTarget || cleanTarget.length < 3) {
+    return emptyResult;
+  }
+
+  const dlDist = calculateDamerauLevenshteinDistance(cleanInput, cleanTarget);
+  const levDist = calculateLevenshteinDistance(cleanInput, cleanTarget);
+  const maxLen = Math.max(cleanInput.length, cleanTarget.length);
+  const similarityPercent = Math.max(
+    0,
+    Math.round(((maxLen - Math.min(dlDist, maxLen)) / maxLen) * 100)
+  );
+  const isSuffixDiff = detectSuffixMismatch(cleanInput, cleanTarget);
+
+  const qualifies =
+    isSuffixDiff ||
+    (cleanTarget.length <= 4 && dlDist === 1 && cleanInput.length >= 2) ||
+    (cleanTarget.length >= 5 && cleanTarget.length <= 7 && dlDist <= 2 && similarityPercent >= 60) ||
+    (cleanTarget.length >= 8 && dlDist <= 3 && similarityPercent >= 60);
+
+  if (!qualifies) {
+    return emptyResult;
+  }
+
+  // Backtrack Levenshtein DP to produce per-character match/wrong/extra visual diff
+  const m = cleanInput.length;
+  const n = cleanTarget.length;
+  const dp: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = cleanInput[i - 1] === cleanTarget[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+    }
+  }
+
+  const rawCells: NearMissCharCell[] = [];
+  let missingSlotCount = 0;
+  let wrongCount = 0;
+  let extraCount = 0;
+  let i = m;
+  let j = n;
+
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && cleanInput[i - 1] === cleanTarget[j - 1]) {
+      rawCells.push({ char: cleanInput[i - 1], state: "match" });
+      i--;
+      j--;
+    } else if (i > 0 && j > 0 && dp[i][j] === dp[i - 1][j - 1] + 1) {
+      rawCells.push({ char: cleanInput[i - 1], state: "wrong" });
+      wrongCount++;
+      i--;
+      j--;
+    } else if (i > 0 && dp[i][j] === dp[i - 1][j] + 1) {
+      rawCells.push({ char: cleanInput[i - 1], state: "extra" });
+      extraCount++;
+      i--;
+    } else {
+      missingSlotCount++;
+      j--;
+    }
+  }
+
+  const cells = rawCells.reverse();
+  const isTransposition = dlDist === 1 && levDist === 2;
+
+  let reason = `Sai ${wrongCount || dlDist} vị trí cần chỉnh lại`;
+  if (isSuffixDiff) {
+    reason = "Chú ý hậu tố đuôi từ (-s / -es / -ed / -ing)";
+  } else if (isTransposition) {
+    reason = "Đảo thứ tự 2 chữ cái liền nhau";
+  } else if (missingSlotCount > 0 && extraCount === 0 && wrongCount === 0) {
+    reason = `Thiếu ${missingSlotCount} chữ cái (từ chuẩn có ${cleanTarget.length} ký tự)`;
+  } else if (extraCount > 0 && missingSlotCount === 0 && wrongCount === 0) {
+    reason = `Thừa ${extraCount} chữ cái (từ chuẩn có ${cleanTarget.length} ký tự)`;
+  } else if (missingSlotCount > 0) {
+    reason = `Thiếu chữ cái hoặc sai chính tả (${cleanTarget.length} ký tự)`;
+  }
+
+  return {
+    isNearMiss: true,
+    similarityPercent,
+    reason,
+    hintLabel: `Gần đúng (~${similarityPercent}%): ${reason}`,
+    targetLength: cleanTarget.length,
+    cells,
+    missingSlotCount,
+  };
+}
+
 // 2. Near-miss Typo Tolerator (Levenshtein <= 1 on words >= 5 characters)
 export function checkNearMissTypo(inputWord: string, targetWord: string): { isNearMiss: boolean; hint?: string } {
   const cleanInput = inputWord.toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -150,7 +325,9 @@ export function isEligibleForDictationXp(
 }
 
 // 4. Zero-Asset Synthetic Dopamine Audio Feedback (Web Audio API)
-export function playSyntheticAudioFeedback(type: "correct" | "sentence_complete" | "incorrect") {
+export function playSyntheticAudioFeedback(
+  type: "correct" | "sentence_complete" | "incorrect" | "near_miss"
+) {
   if (typeof window === "undefined") return;
 
   try {
@@ -174,6 +351,21 @@ export function playSyntheticAudioFeedback(type: "correct" | "sentence_complete"
       gain.connect(ctx.destination);
       osc.start();
       osc.stop(ctx.currentTime + 0.14);
+    } else if (type === "near_miss") {
+      // Distinct soft amber nudge (440Hz -> 554Hz gentle double chime)
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(554.37, ctx.currentTime + 0.1);
+
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.18);
     } else if (type === "sentence_complete") {
       // Sparkling Major Chord Arpeggio (C5 -> E5 -> G5 -> C6)
       const notes = [523.25, 659.25, 783.99, 1046.5];

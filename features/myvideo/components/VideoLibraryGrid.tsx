@@ -63,47 +63,49 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
 
   return (
     <div className="space-y-4 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
-      {/* Unboxed Library Header + Status Filter Pills + Search Input */}
+      {/* Unboxed Library Header + Underline Status Tabs + Search Input */}
       <div className="space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-1 border-b border-slate-200/80 dark:border-slate-800">
+          <div className="flex flex-wrap items-center gap-4 min-w-0">
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-display shrink-0">
               Thư viện bài học
             </h2>
 
-            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
               {[
                 { id: "all" as const, label: "Tất cả" },
                 { id: "learning" as const, label: "Đang học" },
                 { id: "done" as const, label: "Đã xong" },
                 { id: "favorite" as const, label: "Yêu thích", isFav: true },
-              ].map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setSelectedFilter(f.id)}
-                  className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border ${
-                    selectedFilter === f.id
-                      ? "bg-[#0059bb] text-white border-[#0059bb]"
-                      : "bg-slate-100/80 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200/70 dark:border-slate-800 hover:border-[#0059bb]/40"
-                  }`}
-                >
-                  <span>{f.label}</span>
-                  {f.isFav && (
-                    <Star
-                      className={`w-3 h-3 ${
-                        selectedFilter === "favorite"
-                          ? "fill-amber-300 text-amber-300"
-                          : "fill-amber-400 text-amber-400"
-                      }`}
-                    />
-                  )}
-                </button>
-              ))}
+              ].map((f) => {
+                const active = selectedFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedFilter(f.id)}
+                    className={`relative px-2.5 py-2 text-xs sm:text-[13px] cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border-b-2 -mb-px ${
+                      active
+                        ? "border-[#0059bb] dark:border-sky-400 text-[#0059bb] dark:text-sky-400 font-bold"
+                        : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                    }`}
+                  >
+                    <span>{f.label}</span>
+                    {f.isFav && (
+                      <Star
+                        className={`w-3 h-3 ${
+                          active ? "fill-amber-400 text-amber-500" : "text-slate-400"
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="hidden sm:block w-full lg:w-72 shrink-0">
+          <div className="w-full lg:w-72 shrink-0 pb-2 lg:pb-1">
             <label htmlFor="video-search-input" className="sr-only">
               Tìm kiếm video bài học
             </label>
@@ -115,23 +117,23 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm video hoặc tên kênh..."
-                className="w-full h-9 pl-9 pr-3.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white focus:border-[#0059bb] focus:ring-1 focus:ring-[#0059bb] focus:outline-hidden transition-colors placeholder:text-slate-400"
+                className="w-full h-9 pl-9 pr-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white focus:border-[#0059bb] focus:ring-1 focus:ring-[#0059bb] focus:outline-hidden transition-colors placeholder:text-slate-400"
               />
             </div>
           </div>
         </div>
 
-        {/* Unboxed Category Filter Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        {/* Minimal Text Category Filter Strip */}
+        <div className="flex items-center gap-3 overflow-x-auto no-scrollbar pb-0.5">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              className={`py-1 text-xs transition-colors whitespace-nowrap cursor-pointer ${
                 selectedCategory === cat
-                  ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/80 dark:border-blue-800/60"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60 border border-transparent"
+                  ? "font-bold text-[#0059bb] dark:text-sky-400"
+                  : "font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               }`}
             >
               {CATEGORY_LABELS[cat] || cat}

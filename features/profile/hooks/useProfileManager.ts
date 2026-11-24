@@ -1,222 +1,483 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuthStore } from "@/stores/authStore";
-import { useUserStore, DEFAULT_LEARNER_USER } from "@/stores/userStore";
+import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useNotificationStore } from "@/stores/notificationStore";
-import { getXpProgress } from "@/shared/utils/calculateXP";
 import { LEVEL_TITLES } from "@/shared/constants";
-import { SkillMinutes, AchievementItem } from "../types";
+import { getXpProgress } from "@/shared/utils/calculateXP";
+import {
+  buildShopInventory,
+  buildTitleProgression,
+  EMPTY_SKILL_MINUTES,
+  EQUIPPED_COSMETIC_EMOJI,
+  evaluateAchievements,
+} from "../services/achievementCatalog";
+import type {
+  ProfileOverviewResponse,
+  ProfileStatsSnapshot,
+  ProfileStudyGoalSummary,
+  ShopCosmeticItem,
+  SkillMinutes,
+} from "../types";
 
-export const AVAILABLE_EMOJIS = ["🦉", "🦁", "🦊", "👑", "🎓", "🚀", "⚡", "💎"] as const;
+function isAuthenticatedUserId(userId?: string | null): boolean {
+  if (!userId) return false;
+  return (
+    userId !== "local_user" &&
+    !userId.startsWith("local_user") &&
+    !userId.startsWith("guest")
+  );
+}
+
+function readLocalSkillMinutes(userId?: string): SkillMinutes {
+  if (typeof window === "undefined") return { ...EMPTY_SKILL_MINUTES };
+  const activeId = userId || "local_user";
+  const result: SkillMinutes = { ...EMPTY_SKILL_MINUTES };
+  const skills: Array<keyof SkillMinutes> = [
+    "dictation",
+    "shadowing",
+    "speaking",
+    "vocab",
+    "writing",
+  ];
+
+  for (const skill of skills) {
+    try {
+      const raw = localStorage.getItem(`xp_voca_skill_${skill}_${activeId}`);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        result[skill] = Object.values(parsed as Record<string, number>).reduce(
+          (sum, val) => sum + (Number(val) || 0),
+          0
+        );
+      }
+    } catch {
+      // Ignore malformed local chart storage
+    }
+  }
+  return result;
+}
 
 export function useProfileManager() {
-  const { user: authUser, updateProfile } = useAuthStore();
-  const storeUser = useUserStore((s) => s.user);
-  const user = authUser || storeUser || DEFAULT_LEARNER_USER;
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const checkSession = useAuthStore((state) => state.checkSession);
+  const updateProfile = useAuthStore((state) => state.updateProfile);
+  const learned = useVocabularyStore((state) => state.learned);
   const { addToast } = useNotificationStore();
 
-  const [fullName, setFullName] = useState(user.fullName || user.username || "");
-  const [bio, setBio] = useState(user.bio || "");
-  const [selectedEmoji, setSelectedEmoji] = useState(user.avatarEmoji || "🦉");
+  const [isMounted, setIsMounted] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
-  const [activeTab, setActiveTab] = useState<"all" | "unlocked" | "locked">("all");
-  const [equippedHat, setEquippedHat] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isLoadingOverview, setIsLoadingOverview] = useState(false);
+  const [equippingItemId, setEquippingItemId] = useState<string | null>(null);
 
-  useEffect(() => {
-    useUserStore.getState().checkSession();
+  const [overview, setOverview] = useState<ProfileOverviewResponse | null>(null);
+  const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
+  const [bio, setBio] = useState("");
+  const [selectedEmoji, setSelectedEmoji] = useState("🦉");
+  const [useEmojiAvatar, setUseEmojiAvatar] = useState(false);
+  const [achievementFilter, setAchievementFilter] = useState<
+    "all" | "unlocked" | "locked"
+  >("all");
+  const [localSkillMinutes, setLocalSkillMinutes] =
+    useState<SkillMinutes>(EMPTY_SKILL_MINUTES);
+
+  const inFlightOverviewRef = useRef<Promise<void> | null>(null);
+
+  const refreshOverview = useCallback(async () => {
+    const authState = useAuthStore.getState();
+    const activeUser = authState.user;
+    if (!authState.isAuthenticated || !isAuthenticatedUserId(activeUser?.id)) {
+      setLocalSkillMinutes(readLocalSkillMinutes(activeUser?.id));
+      setOverview(null);
+      return;
+    }
+
+    if (inFlightOverviewRef.current) {
+      return inFlightOverviewRef.current;
+    }
+
+    setIsLoadingOverview(true);
+    const task = (async () => {
+      try {
+        const res = await fetch("/api/user/profile/overview", {
+          credentials: "same-origin",
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json?.success && json?.data) {
+          setOverview(json.data as ProfileOverviewResponse);
+          const p = json.data.profile;
+          if (p) {
+            const currentStoreUser = useAuthStore.getState().user;
+            if (currentStoreUser && currentStoreUser.id === p.id) {
+              useAuthStore.setState({
+                user: {
+                  ...currentStoreUser,
+                  level: p.level,
+                  totalXp: p.totalXp,
+                  currentStreak: p.currentStreak,
+                  longestStreak: p.longestStreak,
+                  minutesStudied: p.minutesStudied,
+                  coins: p.coins,
+                  streakFreezes: p.streakFreezes,
+                  wordsLearned: p.wordsLearned,
+                  avatarEmoji: p.avatarEmoji,
+                  activeAvatarFrame: p.activeAvatarFrame,
+                  activeChatBubble: p.activeChatBubble,
+                  title: p.title,
+                },
+              });
+            }
+          }
+        }
+      } catch (err) {
+        console.error("Failed to hydrate profile overview:", err);
+      } finally {
+        setIsLoadingOverview(false);
+        inFlightOverviewRef.current = null;
+      }
+    })();
+
+    inFlightOverviewRef.current = task;
+    return task;
   }, []);
 
-  /* eslint-disable react-hooks/set-state-in-effect -- Syncing form fields from external store when user identity changes */
   useEffect(() => {
-    setFullName(user.fullName || user.username || "");
+    setIsMounted(true);
+    checkSession();
+  }, [checkSession]);
+
+  useEffect(() => {
+    if (!isMounted || !user) return;
+    setFullName(user.fullName || "");
+    setUsername(user.username || "");
     setBio(user.bio || "");
     setSelectedEmoji(user.avatarEmoji || "🦉");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user.id]);
-  /* eslint-enable react-hooks/set-state-in-effect */
+    void refreshOverview();
+  }, [isMounted, user?.id, refreshOverview]);
 
-  const DEFAULT_SKILL_MINUTES: SkillMinutes = useMemo(() => ({
-    dictation: 15,
-    shadowing: 10,
-    speaking: 12,
-    vocab: 25,
-    writing: 18,
-  }), []);
+  const effectiveProfile = overview?.profile ?? null;
+  const level = effectiveProfile?.level ?? user?.level ?? 1;
+  const totalXp = effectiveProfile?.totalXp ?? user?.totalXp ?? 0;
+  const xpProgress = useMemo(
+    () => getXpProgress(level, totalXp),
+    [level, totalXp]
+  );
 
-  const [skillMinutes, setSkillMinutes] = useState<SkillMinutes>(DEFAULT_SKILL_MINUTES);
+  const userTitle =
+    LEVEL_TITLES[level] ||
+    effectiveProfile?.title ||
+    user?.title ||
+    "Tân Binh";
 
-  // Skill-Specific Activity Minutes Computation from localStorage after client hydration
-  useEffect(() => {
-    if (!user || typeof window === "undefined") return;
+  const localWordsCount = useMemo(
+    () => learned.filter((item) => (item.proficiency ?? 0) > 0 || item.isLearned).length,
+    [learned]
+  );
 
-    const readMinutes = (skill: string) => {
-      try {
-        const key = `xp_voca_daily_minutes_${user.id}_${skill}`;
-        const data = localStorage.getItem(key);
-        if (data) {
-          const parsed = JSON.parse(data);
-          const total = Object.values(parsed).reduce((a: any, b: any) => Number(a) + Number(b), 0);
-          return Math.max(Number(total), 0);
-        }
-      } catch (e) {
-        console.error(e);
-      }
-      return 0;
-    };
+  const wordsLearned =
+    isAuthenticated && isAuthenticatedUserId(user?.id)
+      ? effectiveProfile?.wordsLearned ?? user?.wordsLearned ?? 0
+      : Math.max(user?.wordsLearned ?? 0, localWordsCount);
 
-    setSkillMinutes({
-      dictation: readMinutes("Dictation") || readMinutes("dictation") || 15,
-      shadowing: readMinutes("Shadowing") || readMinutes("shadowing") || 10,
-      speaking: readMinutes("Nói") || readMinutes("speaking") || 12,
-      vocab: readMinutes("Từ vựng") || readMinutes("vocab") || 25,
-      writing: readMinutes("Viết") || readMinutes("writing") || 18,
+  const skillMinutes: SkillMinutes = useMemo(() => {
+    if (overview?.skillMinutes) {
+      return overview.skillMinutes;
+    }
+    return localSkillMinutes;
+  }, [overview, localSkillMinutes]);
+
+  const totalFromSkills =
+    skillMinutes.dictation +
+    skillMinutes.shadowing +
+    skillMinutes.speaking +
+    skillMinutes.vocab +
+    skillMinutes.writing;
+
+  const totalMinutesStudied =
+    effectiveProfile?.minutesStudied ??
+    Math.max(user?.minutesStudied ?? 0, totalFromSkills);
+
+  const stats: ProfileStatsSnapshot = useMemo(
+    () =>
+      overview?.stats ?? {
+        wordsLearned,
+        examsCompleted: 0,
+        pvpMatches: 0,
+        pvpWins: 0,
+        listeningCompleted: 0,
+        friendsCount: 0,
+        shopPurchasesCount: 0,
+      },
+    [overview, wordsLearned]
+  );
+
+  const achievements = useMemo(() => {
+    if (overview?.achievements) {
+      return overview.achievements;
+    }
+    return evaluateAchievements({
+      totalXp,
+      level,
+      currentStreak: user?.currentStreak ?? 0,
+      longestStreak: user?.longestStreak ?? 0,
+      wordsLearned,
+      minutesStudied: totalMinutesStudied,
+      streakFreezes: user?.streakFreezes ?? 0,
+      examsCompleted: stats.examsCompleted,
+      pvpMatches: stats.pvpMatches,
+      pvpWins: stats.pvpWins,
+      listeningCompleted: stats.listeningCompleted,
+      friendsCount: stats.friendsCount,
+      shopPurchasesCount: stats.shopPurchasesCount,
+      coins: user?.coins ?? 0,
     });
+  }, [
+    overview,
+    totalXp,
+    level,
+    user?.currentStreak,
+    user?.longestStreak,
+    user?.streakFreezes,
+    user?.coins,
+    wordsLearned,
+    totalMinutesStudied,
+    stats,
+  ]);
+
+  const unlockedCount = useMemo(
+    () => achievements.filter((item) => item.unlocked).length,
+    [achievements]
+  );
+
+  const filteredAchievements = useMemo(
+    () =>
+      achievements.filter((ach) => {
+        if (achievementFilter === "unlocked") return ach.unlocked;
+        if (achievementFilter === "locked") return !ach.unlocked;
+        return true;
+      }),
+    [achievements, achievementFilter]
+  );
+
+  const titleProgression = useMemo(() => {
+    if (overview?.titleProgression) {
+      return overview.titleProgression;
+    }
+    return buildTitleProgression(level);
+  }, [overview, level]);
+
+  const inventory: ShopCosmeticItem[] = useMemo(() => {
+    if (overview?.inventory) {
+      return overview.inventory;
+    }
+    return buildShopInventory([], user?.activeAvatarFrame, user?.activeChatBubble, user?.avatarEmoji);
+  }, [overview, user?.activeAvatarFrame, user?.activeChatBubble, user?.avatarEmoji]);
+
+  const studyGoal: ProfileStudyGoalSummary | null = overview?.studyGoal ?? null;
+
+  const equippedHat = useMemo(
+    () =>
+      Boolean(
+        inventory.find((item) => item.id === "premium_owl")?.equipped ||
+          user?.avatarEmoji === "🎓"
+      ),
+    [inventory, user?.avatarEmoji]
+  );
+
+  const equipCosmetic = useCallback(
+    async (itemId: string, equip: boolean) => {
+      if (!isAuthenticatedUserId(user?.id)) {
+        addToast({
+          type: "info",
+          title: "Cần đăng nhập",
+          message: "Đăng nhập để trang bị và đồng bộ vật phẩm từ XP Shop.",
+        });
+        return;
+      }
+
+      setEquippingItemId(itemId);
+      try {
+        const res = await fetch("/api/shop/equip", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ itemId, equip }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success) {
+          addToast({
+            type: "error",
+            title: "Không thể trang bị",
+            message: data?.error || "Bạn cần sở hữu vật phẩm này trong XP Shop trước.",
+          });
+          return;
+        }
+
+        const nextEmoji =
+          data.data?.avatarEmoji ??
+          (equip ? EQUIPPED_COSMETIC_EMOJI[itemId] || user?.avatarEmoji || "🦉" : "🦉");
+        setSelectedEmoji(nextEmoji);
+
+        if (user) {
+          useAuthStore.setState({
+            user: {
+              ...user,
+              avatarEmoji: nextEmoji,
+              activeAvatarFrame: data.data?.activeAvatarFrame ?? user.activeAvatarFrame,
+              activeChatBubble: data.data?.activeChatBubble ?? user.activeChatBubble,
+            },
+          });
+        }
+
+        addToast({
+          type: "success",
+          title: equip ? "Đã trang bị vật phẩm" : "Đã tháo trang bị",
+          message: equip
+            ? "Avatar và hồ sơ cá nhân của bạn đã được cập nhật."
+            : "Avatar đã trở về trạng thái mặc định.",
+        });
+        await refreshOverview();
+      } catch {
+        addToast({
+          type: "error",
+          title: "Lỗi kết nối",
+          message: "Không thể đồng bộ trạng thái trang bị lúc này.",
+        });
+      } finally {
+        setEquippingItemId(null);
+      }
+    },
+    [user, addToast, refreshOverview]
+  );
+
+  const openEditor = useCallback(() => {
+    setSaveError(null);
+    setFullName(user?.fullName || "");
+    setUsername(user?.username || "");
+    setBio(user?.bio || "");
+    setSelectedEmoji(user?.avatarEmoji || "🦉");
+    setUseEmojiAvatar(!user?.avatarUrl);
+    setIsEditing(true);
   }, [user]);
 
-  const { current: xpCurrent, total: xpTotal, percent: xpPercent } = getXpProgress(
-    user.level || 1,
-    user.totalXp || 0
+  const handleSelectEmoji = useCallback((emoji: string) => {
+    setSelectedEmoji(emoji);
+    setUseEmojiAvatar(true);
+  }, []);
+
+  const handleSaveProfile = useCallback(
+    async (e?: React.FormEvent) => {
+      if (e) e.preventDefault();
+      if (isSaving) return;
+
+      const trimmedName = fullName.trim();
+      const trimmedUsername = username.trim().toLowerCase().replace(/[^a-zA-Z0-9_]/g, "");
+
+      if (trimmedName.length < 2) {
+        setSaveError("Tên hiển thị cần ít nhất 2 ký tự.");
+        return;
+      }
+
+      if (trimmedUsername.length < 3) {
+        setSaveError("Username cần ít nhất 3 ký tự (chữ cái không dấu, số hoặc dấu _).");
+        return;
+      }
+
+      setSaveError(null);
+      setIsSaving(true);
+      try {
+        const result = await updateProfile(
+          trimmedName,
+          bio.trim(),
+          useEmojiAvatar ? "" : undefined,
+          selectedEmoji,
+          trimmedUsername
+        );
+
+        if (!result.success) {
+          setSaveError(result.error || "Không thể lưu thay đổi hồ sơ.");
+          addToast({
+            type: "error",
+            title: "Cập nhật thất bại",
+            message: result.error || "Vui lòng kiểm tra lại thông tin nhập vào.",
+          });
+          return;
+        }
+
+        setIsEditing(false);
+        addToast({
+          type: "success",
+          title: "Đã lưu hồ sơ",
+          message: "Thông tin học viên đã được đồng bộ lên hệ thống.",
+        });
+        await refreshOverview();
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [isSaving, fullName, username, bio, selectedEmoji, useEmojiAvatar, updateProfile, addToast, refreshOverview]
   );
-  const userTitle = LEVEL_TITLES[user.level || 1] || user.title || "Word Explorer";
-  const wordsCount = Number(user?.wordsLearned) || 0;
-  const vocabPercent = Math.min(100, Math.round((wordsCount / 3903) * 100)) || 0;
 
-  const currentAvatar = user?.imageUrl || user?.avatarUrl;
-
-  const handleSaveProfile = useCallback((e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    updateProfile(fullName, bio, currentAvatar, selectedEmoji);
-    setIsEditing(false);
+  const handleShareProfile = useCallback(() => {
+    const shareText = `Hồ sơ XP English của ${user?.fullName || "Học viên"} (@${user?.username || "learner"}): ${totalXp} XP · Cấp ${level} (${userTitle}) · ${wordsLearned} từ vựng`;
+    if (typeof navigator !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(shareText).catch(() => {});
+    }
     addToast({
       type: "success",
-      title: "Đã cập nhật hồ sơ! 🎉",
-      message: "Thông tin cá nhân của bạn đã được lưu thành công.",
-      duration: 3000,
+      title: "Đã sao chép hồ sơ",
+      message: "Thông tin thành tích học tập đã được lưu vào khay nhớ tạm.",
     });
-  }, [bio, fullName, currentAvatar, selectedEmoji, updateProfile, addToast]);
-
-  const shareProfile = useCallback(() => {
-    if (typeof navigator !== "undefined") {
-      navigator.clipboard.writeText(
-        `Ghé thăm hồ sơ cá nhân của ${user.fullName || user.username} trên XP English! Cấp độ: ${user.level} (${userTitle})`
-      );
-      addToast({
-        type: "success",
-        title: "Đã sao chép liên kết! 🔗",
-        message: "Liên kết hồ sơ cá nhân đã được sao chép vào bộ nhớ tạm.",
-      });
-    }
-  }, [addToast, user.fullName, user.level, user.username, userTitle]);
-
-  const toggleEquippedHat = useCallback(() => {
-    const nextState = !equippedHat;
-    setEquippedHat(nextState);
-    addToast({
-      type: "info",
-      title: nextState ? "Trang bị nón cử nhân!" : "Tháo trang phục",
-      message: nextState
-        ? "Avatar của bạn hiện có thêm nón cử nhân cực ngầu"
-        : "Đã tháo nón cử nhân trên avatar",
-    });
-  }, [addToast, equippedHat]);
-
-  const achievements = useMemo<AchievementItem[]>(() => [
-    {
-      id: "a1",
-      name: "Bước Đầu Vinh Quang",
-      description: "Học 10 từ vựng đầu tiên",
-      icon: "🎓",
-      xpBonus: 50,
-      unlocked: true,
-      rarity: "Phổ biến",
-    },
-    {
-      id: "a2",
-      name: "Ngọn Lửa Bất Diệt",
-      description: "Duy trì streak 5 ngày liên tục",
-      icon: "🔥",
-      xpBonus: 100,
-      unlocked: true,
-      rarity: "Hiếm",
-    },
-    {
-      id: "a3",
-      name: "Chiến Binh Tuần",
-      description: "Học 7 ngày liên tiếp không ngắt quãng",
-      icon: "⚔️",
-      xpBonus: 150,
-      unlocked: true,
-      rarity: "Hiếm",
-    },
-    {
-      id: "a4",
-      name: "Bách Từ Uy Phong",
-      description: "Học đạt mốc 100 từ vựng",
-      icon: "💯",
-      xpBonus: 200,
-      unlocked: wordsCount >= 100,
-      progress: `${Math.min(100, wordsCount)}/100`,
-      rarity: "Huyền thoại",
-    },
-    {
-      id: "a5",
-      name: "Kết Nối Bạn Bè",
-      description: "Giao lưu và kết bạn với 5 học viên",
-      icon: "🦋",
-      xpBonus: 75,
-      unlocked: false,
-      progress: "1/5",
-      rarity: "Phổ biến",
-    },
-    {
-      id: "a6",
-      name: "Bậc Thầy Quiz",
-      description: "Hoàn thành 50 bài trắc nghiệm",
-      icon: "🧠",
-      xpBonus: 150,
-      unlocked: false,
-      progress: "12/50",
-      rarity: "Huyền thoại",
-    },
-  ], [wordsCount]);
-
-  const unlockedCount = useMemo(() => achievements.filter((a) => a.unlocked).length, [achievements]);
-
-  const filteredAchievements = useMemo(() => {
-    return achievements.filter((ach) => {
-      if (activeTab === "unlocked") return ach.unlocked;
-      if (activeTab === "locked") return !ach.unlocked;
-      return true;
-    });
-  }, [achievements, activeTab]);
+  }, [user?.fullName, user?.username, totalXp, level, userTitle, wordsLearned, addToast]);
 
   return {
     user,
+    isMounted,
+    isEditing,
+    setIsEditing,
+    openEditor,
+    isSaving,
+    saveError,
+    setSaveError,
+    isLoadingOverview,
+    equippingItemId,
+    equipCosmetic,
+    equippedHat,
     fullName,
     setFullName,
+    username,
+    setUsername,
     bio,
     setBio,
     selectedEmoji,
-    setSelectedEmoji,
-    isEditing,
-    setIsEditing,
-    activeTab,
-    setActiveTab,
-    equippedHat,
-    toggleEquippedHat,
+    setSelectedEmoji: handleSelectEmoji,
+    useEmojiAvatar,
+    setUseEmojiAvatar,
+    achievementFilter,
+    setAchievementFilter,
     skillMinutes,
-    xpCurrent,
-    xpTotal,
-    xpPercent,
+    totalFromSkills,
+    totalMinutesStudied,
+    xpProgress,
     userTitle,
-    wordsCount,
-    vocabPercent,
-    handleSaveProfile,
-    shareProfile,
+    level,
+    totalXp,
+    wordsLearned,
+    stats,
     achievements,
     unlockedCount,
     filteredAchievements,
-    availableEmojis: AVAILABLE_EMOJIS,
+    titleProgression,
+    inventory,
+    studyGoal,
+    handleSaveProfile,
+    handleShareProfile,
+    refreshOverview,
   };
 }

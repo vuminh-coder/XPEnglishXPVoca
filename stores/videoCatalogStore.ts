@@ -1,5 +1,10 @@
 import { create } from "zustand";
-import { MOCK_VIDEO_LESSONS, MOCK_VIDEO_CATEGORIES } from "@/features/listening/data/videoCatalogMockData";
+import {
+  CURATED_VIDEO_CATEGORIES,
+  findVideoLessonByKey,
+  getCuratedCategoriesForMode,
+  getCuratedLessonsForMode,
+} from "@/features/listening/data/curatedVideoCatalog";
 import type { VideoQuizData } from "@/features/listening/data/types";
 
 export interface VideoCatalogCategory {
@@ -33,11 +38,14 @@ export interface VideoCatalogLessonItem {
   hasFullData?: boolean;
 }
 
+export type VideoCatalogMode = "all" | "dictation" | "shadowing";
+
 export interface VideoCatalogFilters {
   selectedCategory: string;
   selectedLevel: string;
   searchQuery: string;
   sortBy: string;
+  mode?: VideoCatalogMode;
 }
 
 export interface CachedEntry<T> {
@@ -53,7 +61,11 @@ export function buildLessonQueryKey(filters: VideoCatalogFilters): string {
   const lvl = filters.selectedLevel || "Tất cả";
   const q = (filters.searchQuery || "").trim().toLowerCase();
   const sort = filters.sortBy || "popular";
-  return `${cat}__${lvl}__${q}__${sort}`;
+  const baseKey = `${cat}__${lvl}__${q}__${sort}`;
+  if (filters.mode && filters.mode !== "all") {
+    return `${baseKey}__${filters.mode}`;
+  }
+  return baseKey;
 }
 
 export function isEntryStale(timestamp: number, maxAgeMs = VIDEO_CATALOG_STALE_TIME_MS): boolean {
@@ -64,6 +76,7 @@ export function isEntryStale(timestamp: number, maxAgeMs = VIDEO_CATALOG_STALE_T
 interface VideoCatalogStoreState {
   // Categories
   categories: VideoCatalogCategory[];
+  categoriesByMode: Partial<Record<"dictation" | "shadowing", CachedEntry<VideoCatalogCategory[]>>>;
   categoriesTimestamp: number;
   isCategoriesLoading: boolean;
   categoriesError: string | null;
@@ -82,7 +95,10 @@ interface VideoCatalogStoreState {
   scrollPosition: number;
 
   // SWR Data Fetching Actions
-  fetchCategories: (options?: { forceRefresh?: boolean }) => Promise<VideoCatalogCategory[]>;
+  fetchCategories: (options?: {
+    forceRefresh?: boolean;
+    mode?: VideoCatalogMode;
+  }) => Promise<VideoCatalogCategory[]>;
   fetchLessons: (
     overrideFilters?: Partial<VideoCatalogFilters>,
     options?: { forceRefresh?: boolean }
@@ -108,16 +124,21 @@ const DEFAULT_FILTERS: VideoCatalogFilters = {
   sortBy: "popular",
 };
 
-export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) => ({
-  // Categories initial state with 0ms instant display of top movie categories
-  categories: MOCK_VIDEO_CATEGORIES.map((c) => ({
+function mapMockCategoryToStoreItem(c: (typeof CURATED_VIDEO_CATEGORIES)[number]): VideoCatalogCategory {
+  return {
     id: c.id,
     slug: c.slug,
     name: c.name,
     description: c.description || null,
     icon: c.icon || null,
-    lessonsCount: c.lessonsCount || 12,
-  })),
+    lessonsCount: c.lessonsCount || 0,
+  };
+}
+
+export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) => ({
+  // Categories initial state with 0ms instant display of clean curated categories
+  categories: CURATED_VIDEO_CATEGORIES.map(mapMockCategoryToStoreItem),
+  categoriesByMode: {},
   categoriesTimestamp: 0,
   isCategoriesLoading: false,
   categoriesError: null,
@@ -142,9 +163,67 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
    * 3. If cache miss -> Shows loading state, fetches, and saves to cache.
    */
   fetchCategories: async (options = {}) => {
-    const { forceRefresh = false } = options;
-    const { categories, categoriesTimestamp } = get();
+    const { forceRefresh = false, mode } = options;
+    const isScopedMode = mode === "dictation" || mode === "shadowing";
 
+    if (isScopedMode) {
+      const scopedEntry = get().categoriesByMode?.[mode];
+      const hasScopedCache = Boolean(scopedEntry && scopedEntry.data.length > 0);
+      const scopedStale = scopedEntry ? isEntryStale(scopedEntry.timestamp) : true;
+
+      if (hasScopedCache && !scopedStale && !forceRefresh) {
+        return scopedEntry!.data;
+      }
+
+      if (!hasScopedCache) {
+        set({ isCategoriesLoading: true, categoriesError: null });
+      }
+
+      try {
+        const res = await fetch(`/api/video-catalog/categories?mode=${mode}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
+            set((state) => ({
+              categories: data.categories,
+              categoriesByMode: {
+                ...state.categoriesByMode,
+                [mode]: {
+                  data: data.categories,
+                  timestamp: Date.now(),
+                },
+              },
+              isCategoriesLoading: false,
+              categoriesError: null,
+            }));
+            return data.categories;
+          }
+        }
+        throw new Error(`Categories API returned status ${res.status}`);
+      } catch (err: any) {
+        console.warn("[VideoCatalogStore] Failed to load mode categories from API, falling back to curated:", err?.message);
+        if (!hasScopedCache) {
+          const fallback = getCuratedCategoriesForMode(mode).map(mapMockCategoryToStoreItem);
+          set((state) => ({
+            categories: fallback,
+            categoriesByMode: {
+              ...state.categoriesByMode,
+              [mode]: {
+                data: fallback,
+                timestamp: Date.now(),
+              },
+            },
+            isCategoriesLoading: false,
+            categoriesError: err?.message || "Failed to load categories",
+          }));
+          return fallback;
+        }
+        set({ isCategoriesLoading: false });
+        return scopedEntry!.data;
+      }
+    }
+
+    const { categories, categoriesTimestamp } = get();
     const hasCache = categories.length > 0;
     const stale = isEntryStale(categoriesTimestamp);
 
@@ -175,17 +254,9 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       }
       throw new Error(`Categories API returned status ${res.status}`);
     } catch (err: any) {
-      console.warn("[VideoCatalogStore] Failed to load categories from API, falling back to mock:", err?.message);
-      // Fallback to MOCK_VIDEO_CATEGORIES if empty
+      console.warn("[VideoCatalogStore] Failed to load categories from API, falling back to curated:", err?.message);
       if (!hasCache) {
-        const fallback = MOCK_VIDEO_CATEGORIES.map((c) => ({
-          id: c.id,
-          slug: c.slug,
-          name: c.name,
-          description: c.description || null,
-          icon: c.icon || null,
-          lessonsCount: c.lessonsCount || 0,
-        }));
+        const fallback = CURATED_VIDEO_CATEGORIES.map(mapMockCategoryToStoreItem);
         set({
           categories: fallback,
           categoriesTimestamp: Date.now(),
@@ -235,6 +306,9 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       if (currentFilters.searchQuery.trim()) {
         params.append("search", currentFilters.searchQuery.trim());
       }
+      if (currentFilters.mode && currentFilters.mode !== "all") {
+        params.append("mode", currentFilters.mode);
+      }
       params.append("sort", currentFilters.sortBy || "popular");
       params.append("limit", "150");
 
@@ -258,11 +332,11 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       }
       throw new Error(`Lessons API returned status ${res.status}`);
     } catch (err: any) {
-      console.warn("[VideoCatalogStore] Failed to load lessons from API, falling back to mock:", err?.message);
+      console.warn("[VideoCatalogStore] Failed to load lessons from API, falling back to curated:", err?.message);
 
-      // If we don't have cached data, construct filtered mock fallback
+      // If we don't have cached data, construct filtered curated fallback
       if (!hasCache) {
-        let fallback = [...MOCK_VIDEO_LESSONS];
+        let fallback = [...getCuratedLessonsForMode(currentFilters.mode || "all")];
         if (currentFilters.selectedCategory !== "all") {
           fallback = fallback.filter(
             (v) => v.categorySlug === currentFilters.selectedCategory || v.categoryId === currentFilters.selectedCategory
@@ -357,10 +431,8 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       console.warn("[VideoCatalogStore] Failed to fetch lesson detail from API:", err);
     }
 
-    // Fallback to MOCK_VIDEO_LESSONS
-    const mock = MOCK_VIDEO_LESSONS.find(
-      (m) => m.id === lessonId || m.slug === lessonId || m.externalId === lessonId
-    );
+    // Fallback to curated/legacy mock lookup
+    const mock = findVideoLessonByKey(lessonId);
     if (mock) {
       const fallbackDetail = {
         id: mock.id,
@@ -425,10 +497,8 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
       console.warn("[VideoCatalogStore] Failed to fetch quiz from API:", err);
     }
 
-    // Fallback to mock quiz if available
-    const mock = MOCK_VIDEO_LESSONS.find(
-      (m) => m.id === lessonId || m.slug === lessonId || m.externalId === lessonId
-    );
+    // Fallback to curated/legacy mock quiz if available
+    const mock = findVideoLessonByKey(lessonId);
     if (mock?.quiz) {
       set((state) => ({
         quizCache: {
@@ -485,13 +555,14 @@ export const useVideoCatalogStore = create<VideoCatalogStoreState>((set, get) =>
     if (scope === "all") {
       set({
         categories: [],
+        categoriesByMode: {},
         categoriesTimestamp: 0,
         lessonsCache: {},
         lessonDetailCache: {},
         quizCache: {},
       });
     } else if (scope === "categories") {
-      set({ categories: [], categoriesTimestamp: 0 });
+      set({ categories: [], categoriesByMode: {}, categoriesTimestamp: 0 });
     } else if (scope === "lessons") {
       set({ lessonsCache: {} });
     } else if (scope === "detail") {

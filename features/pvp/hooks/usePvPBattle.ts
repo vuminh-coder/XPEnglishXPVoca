@@ -23,6 +23,24 @@ import { useAuthStore } from "@/stores/authStore";
 import { useUserStore } from "@/stores/userStore";
 import { playPvPSound } from "../utils/pvpSoundEngine";
 
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function prepareMatchQuestions(diff: PvPDifficulty): QuestionPackage[] {
+  const settings = getDifficultySettings(diff);
+  const shuffled = shuffleArray(DEFAULT_FALLBACK_QUESTIONS).slice(0, settings.totalQuestions);
+  return shuffled.map((pkg) => ({
+    ...pkg,
+    options: shuffleArray(pkg.options),
+  }));
+}
+
 export function usePvPBattle() {
   const { user } = useAuthStore();
   const [matchType, setMatchType] = useState<PvPMatchType>("quick");
@@ -38,6 +56,7 @@ export function usePvPBattle() {
   const [roomError, setRoomError] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState(false);
   const [roomCountdown, setRoomCountdown] = useState(3);
+  const [roomGuestName, setRoomGuestName] = useState<string | null>(null);
 
   // Matchmaking & Battle State
   const [searchTime, setSearchTime] = useState(0);
@@ -54,11 +73,14 @@ export function usePvPBattle() {
   const [opponentScore, setOpponentScore] = useState(0);
   const [userResults, setUserResults] = useState<(boolean | null)[]>([]);
   const [oppResults, setOppResults] = useState<(boolean | null)[]>([]);
-  const [opponentStatus, setOpponentStatus] = useState<"thinking" | "answered_correct" | "answered_incorrect">("thinking");
+  const [opponentStatus, setOpponentStatus] = useState<
+    "thinking" | "answered_correct" | "answered_incorrect"
+  >("thinking");
 
-  // Spelling Mode
+  // Spelling Mode (tracks exact clicked tile indices to avoid duplicate letter bugs)
   const [spellingInput, setSpellingInput] = useState("");
   const [scrambledLetters, setScrambledLetters] = useState<string[]>([]);
+  const [usedTileIndices, setUsedTileIndices] = useState<number[]>([]);
 
   // Post-match rewards
   const [xpAwarded, setXpAwarded] = useState(0);
@@ -66,14 +88,7 @@ export function usePvPBattle() {
   const [levelUp, setLevelUp] = useState(false);
 
   // Match history & stats
-  const [matchStats, setMatchStats] = useState<{
-    totalMatches: number;
-    wins: number;
-    draws: number;
-    losses: number;
-    winRate: number;
-    totalXpGained: number;
-  }>({
+  const [matchStats, setMatchStats] = useState({
     totalMatches: 0,
     wins: 0,
     draws: 0,
@@ -81,20 +96,70 @@ export function usePvPBattle() {
     winRate: 0,
     totalXpGained: 0,
   });
-  const [recentMatches, setRecentMatches] = useState<Array<{
-    id: string;
-    opponent: string;
-    userScore: number;
-    oppScore: number;
-    result: string;
-    xpGained: number;
-    createdAt: string;
-  }>>([]);
+  const [recentMatches, setRecentMatches] = useState<
+    Array<{
+      id: string;
+      opponent: string;
+      userScore: number;
+      oppScore: number;
+      result: string;
+      xpGained: number;
+      createdAt: string;
+    }>
+  >([]);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
+  // Authoritative refs to prevent stale closures across async timers & room polls
+  const userScoreRef = useRef(0);
+  const oppScoreRef = useRef(0);
+  const answeredRef = useRef(false);
+  const questionsRef = useRef<QuestionPackage[]>(DEFAULT_FALLBACK_QUESTIONS);
+  const matchedOpponentRef = useRef<Opponent | null>(null);
+  const isRealPeerRoomRef = useRef(false);
+  const submittedMatchRef = useRef(false);
+
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const searchDoneTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const aiTimerRef = useRef<NodeJS.Timeout | null>(null);
   const roundTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const advanceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const countdownIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const roomPollRef = useRef<NodeJS.Timeout | null>(null);
+
+  const clearAllTimers = useCallback(() => {
+    if (searchTimerRef.current) {
+      clearInterval(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    if (searchDoneTimeoutRef.current) {
+      clearTimeout(searchDoneTimeoutRef.current);
+      searchDoneTimeoutRef.current = null;
+    }
+    if (aiTimerRef.current) {
+      clearTimeout(aiTimerRef.current);
+      aiTimerRef.current = null;
+    }
+    if (roundTimerRef.current) {
+      clearInterval(roundTimerRef.current);
+      roundTimerRef.current = null;
+    }
+    if (advanceTimeoutRef.current) {
+      clearTimeout(advanceTimeoutRef.current);
+      advanceTimeoutRef.current = null;
+    }
+    if (countdownIntervalRef.current) {
+      clearInterval(countdownIntervalRef.current);
+      countdownIntervalRef.current = null;
+    }
+    if (roomPollRef.current) {
+      clearInterval(roomPollRef.current);
+      roomPollRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearAllTimers();
+  }, [clearAllTimers]);
 
   const loadMatchHistory = useCallback(async () => {
     setIsLoadingHistory(true);
@@ -102,12 +167,8 @@ export function usePvPBattle() {
       const res = await fetch("/api/pvp/match-submit", { cache: "no-store" });
       const data = await res.json();
       if (data.success && data.data) {
-        if (data.data.stats) {
-          setMatchStats(data.data.stats);
-        }
-        if (Array.isArray(data.data.recentMatches)) {
-          setRecentMatches(data.data.recentMatches);
-        }
+        if (data.data.stats) setMatchStats(data.data.stats);
+        if (Array.isArray(data.data.recentMatches)) setRecentMatches(data.data.recentMatches);
       }
     } catch (e) {
       console.warn("Failed to load PvP match history:", e);
@@ -129,14 +190,22 @@ export function usePvPBattle() {
 
   const submitMatchResult = useCallback(
     async (finalUserScore: number, finalOppScore: number) => {
-      const result = finalUserScore > finalOppScore ? "WIN" : finalUserScore === finalOppScore ? "DRAW" : "LOSE";
+      if (submittedMatchRef.current) return;
+      submittedMatchRef.current = true;
+
+      const result =
+        finalUserScore > finalOppScore
+          ? "WIN"
+          : finalUserScore === finalOppScore
+          ? "DRAW"
+          : "LOSE";
 
       try {
         const res = await fetch("/api/pvp/match-submit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            opponent: matchedOpponent?.name || "Opponent Bot",
+            opponent: matchedOpponentRef.current?.name || "Opponent Bot",
             userScore: finalUserScore,
             oppScore: finalOppScore,
             result,
@@ -152,22 +221,25 @@ export function usePvPBattle() {
         }
 
         const finalXp = Number(data.data?.xpGained ?? 0);
-        const finalCoins = Number(data.data?.coinsGained ?? data.coinsAwarded ?? 0);
+        const finalCoins = Number(data.coinsAwarded ?? data.data?.coinsGained ?? 0);
 
         setXpAwarded(finalXp);
         setCoinsAwarded(finalCoins);
         setLevelUp(Boolean(data.levelUp || data.data?.levelUp));
 
-        // Immediate Client-Side User Store Sync for authenticated DB submissions only
-        if (!data.guest && (finalXp > 0 || finalCoins > 0)) {
-          useUserStore.getState().awardXp(finalXp, "vocab");
-          useUserStore.getState().awardCoins(finalCoins);
-          useUserStore.getState().addPracticeTime(1, "vocab");
+        // Sync returned authoritative DB profile directly without double-firing /api/user/activity-award
+        if (!data.guest && data.profile) {
+          useUserStore.getState().updateUserStats({
+            totalXp: data.profile.totalXp,
+            level: data.profile.level,
+            title: data.profile.title,
+            coins: data.profile.coins,
+            minutesStudied: data.profile.minutesStudied,
+          });
           useUserStore.getState().syncStreak(true);
         }
 
-        // Refresh stats
-        loadMatchHistory();
+        void loadMatchHistory();
       } catch (err) {
         console.warn("Failed to sync match result to server:", err);
         setXpAwarded(0);
@@ -175,20 +247,23 @@ export function usePvPBattle() {
         setLevelUp(false);
       }
     },
-    [matchedOpponent, loadMatchHistory]
+    [loadMatchHistory]
   );
 
   const handleNextQuestion = useCallback(
-    (nextIdx: number, currUserScore: number, currOppScore: number) => {
-      if (nextIdx >= questions.length) {
-        // Match Finished
+    (nextIdx: number) => {
+      const activeQs = questionsRef.current;
+      if (nextIdx >= activeQs.length) {
+        clearAllTimers();
+        const finalU = userScoreRef.current;
+        const finalO = oppScoreRef.current;
         setGameState("results");
-        if (currUserScore > currOppScore) {
+        if (finalU > finalO) {
           playPvPSound("victory");
-        } else if (currUserScore < currOppScore) {
+        } else if (finalU < finalO) {
           playPvPSound("defeat");
         }
-        submitMatchResult(currUserScore, currOppScore);
+        void submitMatchResult(finalU, finalO);
         return;
       }
 
@@ -196,11 +271,13 @@ export function usePvPBattle() {
       const settings = getDifficultySettings(difficulty);
       setTimer(settings.timeLimit);
       setMaxTimer(settings.timeLimit);
+      answeredRef.current = false;
       setAnswered(false);
       setSelectedOptionId(null);
       setSpellingInput("");
+      setUsedTileIndices([]);
 
-      const currentPkg = questions[nextIdx];
+      const currentPkg = activeQs[nextIdx];
       if (currentPkg?.question) {
         setScrambledLetters(scrambleWord(currentPkg.question.word));
         if (gameMode === "listening") {
@@ -208,8 +285,8 @@ export function usePvPBattle() {
         }
       }
 
-      // Simulate Bot behavior in quick match
-      if (matchType === "quick") {
+      // Bot opposition only when not facing a real joined friend in Room mode
+      if (!isRealPeerRoomRef.current) {
         setOpponentStatus("thinking");
         const delay = getAiDelay(difficulty);
         const isAiCorrect = getAiIsCorrect(difficulty);
@@ -223,12 +300,15 @@ export function usePvPBattle() {
             return next;
           });
           if (isAiCorrect) {
-            setOpponentScore((prev) => prev + 1);
+            oppScoreRef.current += 1;
+            setOpponentScore(oppScoreRef.current);
           }
         }, delay);
+      } else {
+        setOpponentStatus("thinking");
       }
     },
-    [questions, difficulty, gameMode, matchType, playWordAudio, submitMatchResult]
+    [difficulty, gameMode, playWordAudio, submitMatchResult, clearAllTimers]
   );
 
   // Round Timer Loop
@@ -242,8 +322,8 @@ export function usePvPBattle() {
           playPvPSound("urgent_tick");
         }
         if (prev <= 1) {
-          // Timeout for current question
-          if (!answered) {
+          if (!answeredRef.current) {
+            answeredRef.current = true;
             playPvPSound("incorrect");
             setAnswered(true);
             setUserResults((prevRes) => {
@@ -251,9 +331,23 @@ export function usePvPBattle() {
               next[currentQuestionIndex] = false;
               return next;
             });
-            setTimeout(() => {
-              handleNextQuestion(currentQuestionIndex + 1, userScore, opponentScore);
-            }, 1200);
+            if (roomCode && isRealPeerRoomRef.current) {
+              void fetch("/api/pvp/room", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  action: "submit-progress",
+                  code: roomCode,
+                  score: userScoreRef.current,
+                  questionIndex: currentQuestionIndex,
+                  isCorrect: false,
+                }),
+              }).catch(() => {});
+            }
+            if (advanceTimeoutRef.current) clearTimeout(advanceTimeoutRef.current);
+            advanceTimeoutRef.current = setTimeout(() => {
+              handleNextQuestion(currentQuestionIndex + 1);
+            }, 1100);
           }
           return 0;
         }
@@ -262,128 +356,370 @@ export function usePvPBattle() {
     }, 1000);
 
     return () => {
-      if (roundTimerRef.current) clearInterval(roundTimerRef.current);
+      if (roundTimerRef.current) {
+        clearInterval(roundTimerRef.current);
+        roundTimerRef.current = null;
+      }
     };
-  }, [gameState, currentQuestionIndex, answered, userScore, opponentScore, handleNextQuestion]);
+  }, [gameState, currentQuestionIndex, roomCode, handleNextQuestion]);
 
-  const handleSelectOption = (optId: string, isCorrect: boolean) => {
-    if (answered) return;
-    setAnswered(true);
-    setSelectedOptionId(optId);
+  const handleSelectOption = useCallback(
+    (optId: string, isCorrect: boolean) => {
+      if (answeredRef.current) return;
+      answeredRef.current = true;
+      setAnswered(true);
+      setSelectedOptionId(optId);
 
-    const newUserScore = isCorrect ? userScore + 1 : userScore;
-    if (isCorrect) {
-      playPvPSound("correct");
-      setUserScore(newUserScore);
-    } else {
-      playPvPSound("incorrect");
-    }
+      if (isCorrect) {
+        playPvPSound("correct");
+        userScoreRef.current += 1;
+        setUserScore(userScoreRef.current);
+      } else {
+        playPvPSound("incorrect");
+      }
 
-    setUserResults((prev) => {
-      const next = [...prev];
-      next[currentQuestionIndex] = isCorrect;
-      return next;
-    });
+      setUserResults((prev) => {
+        const next = [...prev];
+        next[currentQuestionIndex] = isCorrect;
+        return next;
+      });
 
-    setTimeout(() => {
-      handleNextQuestion(currentQuestionIndex + 1, newUserScore, opponentScore);
-    }, 1200);
-  };
+      if (roomCode && isRealPeerRoomRef.current) {
+        void fetch("/api/pvp/room", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "submit-progress",
+            code: roomCode,
+            score: userScoreRef.current,
+            questionIndex: currentQuestionIndex,
+            isCorrect,
+          }),
+        }).catch(() => {});
+      }
 
-  const handleLetterClick = (letter: string) => {
-    if (answered) return;
-    const nextVal = spellingInput + letter;
-    setSpellingInput(nextVal);
+      if (advanceTimeoutRef.current) clearTimeout(advanceTimeoutRef.current);
+      advanceTimeoutRef.current = setTimeout(() => {
+        handleNextQuestion(currentQuestionIndex + 1);
+      }, 1100);
+    },
+    [currentQuestionIndex, roomCode, handleNextQuestion]
+  );
 
-    const targetWord = normalizeWordForCheck(questions[currentQuestionIndex].question.word);
-    if (nextVal.length === targetWord.length) {
-      const isCorrect = normalizeWordForCheck(nextVal) === targetWord;
-      handleSelectOption("spelling_opt", isCorrect);
-    }
-  };
+  const handleLetterClick = useCallback(
+    (letter: string, tileIndex?: number) => {
+      if (answeredRef.current) return;
+      if (typeof tileIndex === "number" && usedTileIndices.includes(tileIndex)) return;
 
-  const startMatch = async () => {
-    setGameState("searching");
-    setSearchTime(0);
-    setMatchedOpponent(null);
+      const resolvedIdx =
+        typeof tileIndex === "number"
+          ? tileIndex
+          : scrambledLetters.findIndex((ch, i) => ch === letter && !usedTileIndices.includes(i));
+      if (resolvedIdx === -1) return;
 
-    if (searchTimerRef.current) clearInterval(searchTimerRef.current);
-    searchTimerRef.current = setInterval(() => {
-      setSearchTime((t) => t + 1);
-    }, 1000);
+      const nextUsed = [...usedTileIndices, resolvedIdx];
+      const nextVal = spellingInput + letter;
+      setUsedTileIndices(nextUsed);
+      setSpellingInput(nextVal);
 
-    // Mock quick matchmaking delay 1.5s
-    setTimeout(() => {
-      if (searchTimerRef.current) clearInterval(searchTimerRef.current);
-      const chosenOpp = MOCK_OPPONENTS[Math.floor(Math.random() * MOCK_OPPONENTS.length)];
-      setMatchedOpponent(chosenOpp);
-      playPvPSound("match_found");
+      const targetWord = normalizeWordForCheck(
+        questionsRef.current[currentQuestionIndex]?.question.word || ""
+      );
+      if (targetWord && nextVal.length === targetWord.length) {
+        const isCorrect = normalizeWordForCheck(nextVal) === targetWord;
+        handleSelectOption("spelling_opt", isCorrect);
+      }
+    },
+    [usedTileIndices, scrambledLetters, spellingInput, currentQuestionIndex, handleSelectOption]
+  );
 
-      const settings = getDifficultySettings(difficulty);
-      const gameQs = DEFAULT_FALLBACK_QUESTIONS.slice(0, settings.totalQuestions);
+  const handleRemoveLastLetter = useCallback(() => {
+    if (answeredRef.current || spellingInput.length === 0) return;
+    setSpellingInput((prev) => prev.slice(0, -1));
+    setUsedTileIndices((prev) => prev.slice(0, -1));
+  }, [spellingInput.length]);
+
+  const beginCountdownAndBattle = useCallback(
+    (gameQs: QuestionPackage[], opponent: Opponent, isPeerRoom: boolean) => {
+      clearAllTimers();
+      submittedMatchRef.current = false;
+      isRealPeerRoomRef.current = isPeerRoom;
+      questionsRef.current = gameQs;
+      matchedOpponentRef.current = opponent;
+
       setQuestions(gameQs);
+      setMatchedOpponent(opponent);
       setUserResults(Array(gameQs.length).fill(null));
       setOppResults(Array(gameQs.length).fill(null));
+      userScoreRef.current = 0;
+      oppScoreRef.current = 0;
       setUserScore(0);
       setOpponentScore(0);
+      setXpAwarded(0);
+      setCoinsAwarded(0);
+      setLevelUp(false);
 
       setGameState("starting_count");
       setRoomCountdown(3);
 
-      const countInterval = setInterval(() => {
+      countdownIntervalRef.current = setInterval(() => {
         setRoomCountdown((c) => {
           if (c <= 1) {
-            clearInterval(countInterval);
+            if (countdownIntervalRef.current) {
+              clearInterval(countdownIntervalRef.current);
+              countdownIntervalRef.current = null;
+            }
             setGameState("battle");
-            handleNextQuestion(0, 0, 0);
+            handleNextQuestion(0);
             return 0;
           }
           playPvPSound("tick");
           return c - 1;
         });
       }, 1000);
-    }, 1500);
-  };
+    },
+    [clearAllTimers, handleNextQuestion]
+  );
 
-  const handleCreateRoom = () => {
+  const startMatch = useCallback(() => {
+    clearAllTimers();
+    setRoomError(null);
+    setGameState("searching");
+    setSearchTime(0);
+    setMatchedOpponent(null);
+
+    searchTimerRef.current = setInterval(() => {
+      setSearchTime((t) => t + 1);
+    }, 1000);
+
+    searchDoneTimeoutRef.current = setTimeout(() => {
+      if (searchTimerRef.current) {
+        clearInterval(searchTimerRef.current);
+        searchTimerRef.current = null;
+      }
+      const chosenOpp = MOCK_OPPONENTS[Math.floor(Math.random() * MOCK_OPPONENTS.length)];
+      playPvPSound("match_found");
+      const gameQs = prepareMatchQuestions(difficulty);
+      beginCountdownAndBattle(gameQs, chosenOpp, false);
+    }, 1300);
+  }, [clearAllTimers, difficulty, beginCountdownAndBattle]);
+
+  const startRoomPolling = useCallback(
+    (code: string, amHost: boolean) => {
+      if (roomPollRef.current) clearInterval(roomPollRef.current);
+      roomPollRef.current = setInterval(async () => {
+        try {
+          const res = await fetch("/api/pvp/room", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "get", code }),
+          });
+          if (!res.ok) return;
+          const data = await res.json();
+          const room = data?.room;
+          if (!room) return;
+
+          if (room.guestName) {
+            setRoomGuestName(room.guestName);
+          } else {
+            setRoomGuestName(null);
+          }
+
+          if (amHost && room.guestId && room.guestName) {
+            matchedOpponentRef.current = {
+              name: room.guestName,
+              avatarEmoji: room.guestAvatar || "🦉",
+              level: room.guestLevel || 1,
+              title: "Đối thủ 1v1",
+            };
+          }
+
+          // Sync Guest when Host starts
+          if (!amHost && (room.status === "STARTING" || room.status === "BATTLE")) {
+            setGameState((curr) => {
+              if (curr === "room_created") {
+                const hostOpp: Opponent = {
+                  name: room.hostName || "Chủ phòng",
+                  avatarEmoji: room.hostAvatar || "🦊",
+                  level: room.hostLevel || 1,
+                  title: "Chủ phòng",
+                };
+                const roomQs =
+                  Array.isArray(room.questions) && room.questions.length > 0
+                    ? (room.questions as QuestionPackage[])
+                    : prepareMatchQuestions(room.difficulty || "medium");
+                beginCountdownAndBattle(roomQs, hostOpp, true);
+              }
+              return curr;
+            });
+          }
+
+          // Sync Peer Score & Progress during real room battle
+          if (room.status === "BATTLE" || room.status === "FINISHED") {
+            const peerScore = amHost ? room.guestScore ?? 0 : room.hostScore ?? 0;
+            const peerRes = amHost ? room.guestResults : room.hostResults;
+            oppScoreRef.current = peerScore;
+            setOpponentScore(peerScore);
+            if (Array.isArray(peerRes)) {
+              setOppResults(peerRes);
+            }
+          }
+        } catch {
+          // Ignore transient polling hiccups
+        }
+      }, 1500);
+    },
+    [beginCountdownAndBattle]
+  );
+
+  const handleCreateRoom = useCallback(async () => {
+    setRoomError(null);
     setIsRoomLoading(true);
-    setTimeout(() => {
-      const code = String(Math.floor(10000 + Math.random() * 90000));
-      setRoomCode(code);
+    try {
+      const gameQs = prepareMatchQuestions(difficulty);
+      const res = await fetch("/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create",
+          gameMode,
+          difficulty,
+          questions: gameQs,
+          userName: user?.fullName || "Chủ phòng",
+          userAvatar: user?.avatarEmoji || "🦉",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success || !data?.room?.code) {
+        setRoomError(data?.error || "Không thể tạo phòng đấu lúc này.");
+        return;
+      }
+
+      setRoomCode(data.room.code);
+      setRoomGuestName(null);
       setIsHost(true);
-      setIsRoomLoading(false);
+      questionsRef.current = gameQs;
+      setQuestions(gameQs);
       setGameState("room_created");
-    }, 600);
-  };
-
-  const handleJoinRoom = () => {
-    if (!roomCodeInput.trim()) return;
-    setIsRoomLoading(true);
-    setTimeout(() => {
+      startRoomPolling(data.room.code, true);
+    } catch {
+      setRoomError("Lỗi kết nối máy chủ khi tạo phòng.");
+    } finally {
       setIsRoomLoading(false);
-      startMatch();
-    }, 600);
-  };
+    }
+  }, [difficulty, gameMode, user?.fullName, user?.avatarEmoji, startRoomPolling]);
 
-  const handleCopyCode = () => {
+  const handleJoinRoom = useCallback(async () => {
+    const cleanCode = roomCodeInput.trim();
+    if (!cleanCode) return;
+
+    setRoomError(null);
+    setIsRoomLoading(true);
+    try {
+      const res = await fetch("/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "join",
+          code: cleanCode,
+          userName: user?.fullName || "Học viên",
+          userAvatar: user?.avatarEmoji || "🦉",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success || !data?.room) {
+        setRoomError(data?.error || "Mã phòng không tồn tại hoặc đã hết hạn.");
+        return;
+      }
+
+      const joinedRoom = data.room;
+      const amHost = data.role === "host";
+      setRoomCode(joinedRoom.code);
+      setIsHost(amHost);
+      setRoomGuestName(joinedRoom.guestName || user?.fullName || "Bạn");
+      setGameMode(joinedRoom.gameMode || gameMode);
+      setDifficulty(joinedRoom.difficulty || difficulty);
+      setGameState("room_created");
+      startRoomPolling(joinedRoom.code, amHost);
+    } catch {
+      setRoomError("Không thể kết nối phòng đấu. Vui lòng thử lại.");
+    } finally {
+      setIsRoomLoading(false);
+    }
+  }, [roomCodeInput, user?.fullName, user?.avatarEmoji, gameMode, difficulty, startRoomPolling]);
+
+  const handleHostStartRoom = useCallback(async () => {
+    if (!roomCode) {
+      startMatch();
+      return;
+    }
+
+    // If a real guest has joined, transition shared room via server; else start AI sparring immediately
+    if (roomGuestName) {
+      try {
+        await fetch("/api/pvp/room", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "start", code: roomCode }),
+        });
+      } catch {}
+      const peerOpp: Opponent = matchedOpponentRef.current || {
+        name: roomGuestName,
+        avatarEmoji: "🦉",
+        level: 1,
+        title: "Đối thủ 1v1",
+      };
+      beginCountdownAndBattle(questionsRef.current, peerOpp, true);
+      startRoomPolling(roomCode, true);
+    } else {
+      const chosenOpp = MOCK_OPPONENTS[Math.floor(Math.random() * MOCK_OPPONENTS.length)];
+      beginCountdownAndBattle(questionsRef.current, chosenOpp, false);
+    }
+  }, [roomCode, roomGuestName, startMatch, beginCountdownAndBattle, startRoomPolling]);
+
+  const handleCopyCode = useCallback(() => {
     if (!roomCode) return;
-    navigator.clipboard.writeText(roomCode);
+    navigator.clipboard.writeText(roomCode).catch(() => {});
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);
-  };
+  }, [roomCode]);
 
-  const handleGiveUp = () => {
+  const handleGiveUp = useCallback(() => {
+    clearAllTimers();
+    const minWinningOpp = Math.max(oppScoreRef.current, userScoreRef.current + 1);
+    oppScoreRef.current = minWinningOpp;
+    setOpponentScore(minWinningOpp);
+    playPvPSound("defeat");
     setGameState("results");
-    submitMatchResult(userScore, opponentScore + 5);
-  };
+    void submitMatchResult(userScoreRef.current, minWinningOpp);
+  }, [clearAllTimers, submitMatchResult]);
 
-  const handleRematch = () => {
-    startMatch();
-  };
-
-  const handleReturnLobby = () => {
+  const handleCancelLobbyAction = useCallback(() => {
+    clearAllTimers();
+    if (roomCode) {
+      void fetch("/api/pvp/room", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "leave", code: roomCode }),
+      }).catch(() => {});
+    }
+    setRoomCode(null);
+    setRoomGuestName(null);
+    setIsHost(false);
     setGameState("lobby");
-  };
+  }, [clearAllTimers, roomCode]);
+
+  const handleRematch = useCallback(() => {
+    if (matchType === "room" && roomCode && isHost) {
+      void handleHostStartRoom();
+    } else {
+      startMatch();
+    }
+  }, [matchType, roomCode, isHost, handleHostStartRoom, startMatch]);
+
+  const handleReturnLobby = useCallback(() => {
+    handleCancelLobbyAction();
+  }, [handleCancelLobbyAction]);
 
   return {
     matchType,
@@ -400,8 +736,10 @@ export function usePvPBattle() {
     isHost,
     isRoomLoading,
     roomError,
+    setRoomError,
     copiedCode,
     roomCountdown,
+    roomGuestName,
     searchTime,
     matchedOpponent,
     questions,
@@ -418,16 +756,20 @@ export function usePvPBattle() {
     spellingInput,
     setSpellingInput,
     scrambledLetters,
+    usedTileIndices,
     xpAwarded,
     coinsAwarded,
     levelUp,
     startMatch,
     handleCreateRoom,
     handleJoinRoom,
+    handleHostStartRoom,
     handleCopyCode,
     handleSelectOption,
     handleLetterClick,
+    handleRemoveLastLetter,
     handleGiveUp,
+    handleCancelLobbyAction,
     handleRematch,
     handleReturnLobby,
     playWordAudio,

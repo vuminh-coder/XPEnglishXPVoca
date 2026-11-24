@@ -1,6 +1,6 @@
 import { prisma } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import type { VideoQuizQuestion, VideoQuizData } from "@/features/listening/data/types";
 
 export type { VideoQuizQuestion, VideoQuizData };
@@ -171,9 +171,7 @@ export async function getVideoLessonQuiz(lessonId: string): Promise<VideoQuizDat
 
   // 1. Fetch lesson and segments (Check mock first for instant offline/dev reliability)
   let lesson: any = null;
-  const mock = MOCK_VIDEO_LESSONS.find(
-    (m) => m.id === lessonId || m.slug === lessonId || m.externalId === lessonId
-  );
+  const mock = findVideoLessonByKey(lessonId);
   if (mock) {
     // If the modular lesson file defines its own curated quiz, return a normalized shallow copy (never mutate raw mock)
     if (mock.quiz) {

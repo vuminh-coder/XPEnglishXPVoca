@@ -7,6 +7,8 @@ import {
   Award,
   Volume2,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   CheckCircle2,
   XCircle,
 } from "lucide-react";
@@ -79,7 +81,7 @@ function renderMaskedSentence(
             return (
               <span
                 key={index}
-                className="inline-flex items-center px-2 py-0.5 mx-1 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-[#0059bb]/30 dark:border-sky-500/30 text-[#0059bb] dark:text-sky-300 font-mono font-bold text-xs tracking-wider shadow-2xs select-none"
+                className="inline-flex items-center px-2 py-0.5 mx-1 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-[#0059bb]/30 dark:border-sky-500/30 text-[#0059bb] dark:text-sky-300 font-mono font-bold text-xs tracking-wider select-none"
               >
                 [ _____ ]
               </span>
@@ -89,7 +91,7 @@ function renderMaskedSentence(
             return (
               <span
                 key={index}
-                className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs shadow-2xs"
+                className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs"
               >
                 ✓ {part}
               </span>
@@ -98,7 +100,7 @@ function renderMaskedSentence(
           return (
             <span
               key={index}
-              className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 font-mono font-bold text-xs shadow-2xs underline decoration-rose-400"
+              className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 font-mono font-bold text-xs underline decoration-rose-400"
             >
               ✗ {part}
             </span>
@@ -110,11 +112,13 @@ function renderMaskedSentence(
   );
 }
 
+/**
+ * Dictation cloze & shadowing pronunciation workbench inside the unboxed study rail.
+ */
 export function DictationTabPane({
   activeVideo,
   currentSubIndex,
   setCurrentSubIndex,
-  activeSubIndex,
   dictationInput,
   setDictationInput,
   dictationAnswered,
@@ -131,6 +135,7 @@ export function DictationTabPane({
 }: DictationTabPaneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const currentSub = activeVideo?.subtitles?.[currentSubIndex];
+  const totalSubs = activeVideo?.subtitles?.length || 0;
 
   useEffect(() => {
     if (!dictationAnswered) {
@@ -146,29 +151,72 @@ export function DictationTabPane({
     );
   }
 
-  return (
-    <div className="space-y-3.5">
-      {/* 1. TOP META BAR: Plain Monospace Counter + Replay Action */}
-      <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800/80">
-        <span className="font-mono font-bold text-slate-700 dark:text-slate-200 tabular-nums">
-          Câu {currentSubIndex + 1} / {activeVideo.subtitles.length}
-        </span>
+  const jumpToSentence = (idx: number) => {
+    const safeIdx = Math.max(0, Math.min(totalSubs - 1, idx));
+    const sub = activeVideo.subtitles[safeIdx];
+    setCurrentSubIndex(safeIdx);
+    if (sub && handleSeekTo) {
+      handleSeekTo(sub.startTime, safeIdx);
+    }
+  };
 
-        {handleSeekTo && (
-          <button
-            type="button"
-            onClick={() => handleSeekTo(currentSub.startTime, currentSubIndex)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            title="Nghe lại câu này trong video"
-          >
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>Nghe lại</span>
-          </button>
-        )}
+  const progressPct = totalSubs > 0 ? Math.round(((currentSubIndex + 1) / totalSubs) * 100) : 0;
+  const nearbyIndices = [currentSubIndex - 1, currentSubIndex, currentSubIndex + 1].filter(
+    (idx) => idx >= 0 && idx < totalSubs
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* 1. TOP META & SENTENCE NAVIGATION */}
+      <div className="space-y-2 pb-2.5 border-b border-slate-200/75 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={currentSubIndex <= 0}
+              onClick={() => jumpToSentence(currentSubIndex - 1)}
+              aria-label="Câu trước"
+              className="w-7 h-7 rounded-lg border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:border-[#0059bb]/40 hover:text-[#0059bb] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="font-mono font-bold text-slate-700 dark:text-slate-200 tabular-nums px-1">
+              Câu {currentSubIndex + 1} / {totalSubs}
+            </span>
+            <button
+              type="button"
+              disabled={currentSubIndex >= totalSubs - 1}
+              onClick={() => jumpToSentence(currentSubIndex + 1)}
+              aria-label="Câu tiếp"
+              className="w-7 h-7 rounded-lg border border-slate-200/80 dark:border-slate-800 flex items-center justify-center text-slate-500 hover:border-[#0059bb]/40 hover:text-[#0059bb] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {handleSeekTo && (
+            <button
+              type="button"
+              onClick={() => handleSeekTo(currentSub.startTime, currentSubIndex)}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:bg-blue-50/70 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              title="Nghe lại câu này trong video"
+            >
+              <Volume2 className="w-3.5 h-3.5" />
+              <span>Nghe lại</span>
+            </button>
+          )}
+        </div>
+
+        <div className="h-1 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
       </div>
 
-      {/* 2. UNBOXED QUESTION PROMPT: Left Accent Editorial Strip */}
-      <div className="pl-3.5 border-l-2 border-[#0059bb]/50 dark:border-sky-400/50 py-0.5 space-y-1.5 text-left">
+      {/* 2. UNBOXED QUESTION PROMPT */}
+      <div className="pl-3.5 border-l-2 border-[#0059bb]/60 dark:border-sky-400/60 py-0.5 space-y-1.5 text-left">
         <div className="text-left font-display">
           “{renderMaskedSentence(
             currentSub.textEn || "",
@@ -187,7 +235,7 @@ export function DictationTabPane({
 
       {/* 3. INPUT ROW & FEEDBACK */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <label htmlFor="dictation-input-field" className="text-xs font-bold text-slate-600 dark:text-slate-300">
             Điền từ còn thiếu:
           </label>
@@ -198,7 +246,7 @@ export function DictationTabPane({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 focus-within:border-[#0059bb] focus-within:ring-1 focus-within:ring-[#0059bb] transition-colors">
+        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus-within:border-[#0059bb] focus-within:ring-1 focus-within:ring-[#0059bb] transition-colors">
           <input
             ref={inputRef}
             id="dictation-input-field"
@@ -244,7 +292,7 @@ export function DictationTabPane({
               type="button"
               onClick={handleCheckDictation}
               disabled={!dictationInput.trim()}
-              className="px-3.5 py-2 rounded-lg bg-[#0059bb] hover:bg-[#004696] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer font-sans"
+              className="px-3.5 py-2 rounded-lg bg-[#0059bb] hover:bg-[#004696] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
             >
               <span>Kiểm tra</span>
             </button>
@@ -252,7 +300,7 @@ export function DictationTabPane({
             <button
               type="button"
               onClick={handleNextDictation}
-              className="px-3.5 py-2 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 active:scale-95 cursor-pointer font-sans"
+              className="px-3.5 py-2 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
             >
               <span>Câu tiếp theo</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -262,10 +310,10 @@ export function DictationTabPane({
 
         {dictationAnswered && (
           <div
-            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between border ${
+            className={`pl-3 py-1.5 border-l-2 text-xs font-semibold ${
               dictationCorrect
-                ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                : "bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800"
+                ? "border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                : "border-rose-500 text-rose-700 dark:text-rose-300"
             }`}
           >
             <div className="flex items-center gap-1.5">
@@ -290,34 +338,76 @@ export function DictationTabPane({
         )}
       </div>
 
-      {/* 4. UNBOXED HAIRLINE SHADOWING ROW */}
-      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            type="button"
-            onClick={toggleShadowingRecord}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 border ${
-              isRecording
-                ? "bg-rose-600 text-white border-rose-600 animate-pulse"
-                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:text-rose-600 hover:border-rose-300"
-            }`}
-            title={isRecording ? "Dừng ghi âm và chấm điểm" : "Bắt đầu đọc nhại theo video"}
-          >
-            <Mic className={`w-3.5 h-3.5 ${isRecording ? "text-white" : "text-rose-500"}`} />
-            <span>{isRecording ? "Dừng ghi" : "Ghi âm nhại"}</span>
-          </button>
+      {/* 4. UNBOXED HAIRLINE SHADOWING ROW WITH LIVE WAVEFORM */}
+      <div className="pt-3 border-t border-slate-200/75 dark:border-slate-800 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={toggleShadowingRecord}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 border ${
+                isRecording
+                  ? "bg-rose-600 text-white border-rose-600"
+                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:text-rose-600 hover:border-rose-300"
+              }`}
+              title={isRecording ? "Dừng ghi âm và chấm điểm" : "Bắt đầu đọc nhại theo video"}
+            >
+              <Mic className={`w-3.5 h-3.5 ${isRecording ? "text-white" : "text-rose-500"}`} />
+              <span>{isRecording ? "Dừng ghi" : "Ghi âm nhại"}</span>
+            </button>
 
-          <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
-            {isRecording ? "Đang lắng nghe giọng nói..." : "Đọc nhại câu & chấm điểm"}
-          </span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
+              {isRecording ? "Đang lắng nghe..." : "Đọc nhại câu & chấm điểm"}
+            </span>
+          </div>
+
+          {isRecording && (
+            <div className="flex items-end gap-0.5 h-5 shrink-0" aria-hidden="true">
+              {waveformBars.map((bar, idx) => (
+                <span
+                  key={idx}
+                  className="w-1 rounded-full bg-rose-500 transition-all duration-100"
+                  style={{ height: `${Math.max(20, bar)}%` }}
+                />
+              ))}
+            </div>
+          )}
+
+          {!isRecording && shadowingScore !== null && (
+            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold shrink-0 tabular-nums">
+              <Award className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>{shadowingScore}/100</span>
+            </span>
+          )}
         </div>
 
-        {shadowingScore !== null && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold shrink-0 tabular-nums">
-            <Award className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span>{shadowingScore}/100</span>
-          </span>
-        )}
+        {/* Nearby Sentences Context Switcher */}
+        <div className="pt-2.5 border-t border-slate-200/75 dark:border-slate-800 space-y-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Ngữ cảnh lân cận
+          </p>
+          <div className="divide-y divide-slate-200/60 dark:divide-slate-800/80">
+            {nearbyIndices.map((idx) => {
+              const item = activeVideo.subtitles[idx];
+              const isCur = idx === currentSubIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => jumpToSentence(idx)}
+                  className={`w-full py-1.5 px-1 text-left text-xs flex items-baseline gap-2 transition-colors cursor-pointer ${
+                    isCur
+                      ? "font-semibold text-[#0059bb] dark:text-sky-400"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                  }`}
+                >
+                  <span className="font-mono text-[11px] shrink-0 tabular-nums">#{idx + 1}</span>
+                  <span className="truncate">{item.textEn}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

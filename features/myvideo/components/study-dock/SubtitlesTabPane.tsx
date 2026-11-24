@@ -131,10 +131,10 @@ export function SubtitlesTabPane({
                   onClick={() => handleSeekTo(sub.startTime, cueIndex)}
                   className={`py-3 transition-colors cursor-pointer space-y-1.5 ${
                     isActiveSpeaking
-                      ? "bg-blue-50/80 dark:bg-blue-950/45 border-l-2 border-[#0059bb] dark:border-sky-400 pl-3 pr-2 rounded-r-xl"
+                      ? "bg-blue-50/45 dark:bg-sky-950/30 border-l-2 border-[#0059bb] dark:border-sky-400 pl-3 pr-1.5"
                       : isFocused
-                      ? "bg-blue-50/40 dark:bg-blue-950/20 border-l-2 border-[#0059bb]/60 dark:border-sky-500/60 pl-3 pr-2 rounded-r-xl"
-                      : "pl-3 pr-2 border-l-2 border-transparent hover:bg-slate-50/70 dark:hover:bg-slate-800/35 rounded-r-xl"
+                      ? "border-l-2 border-[#0059bb]/70 dark:border-sky-500/70 pl-3 pr-1.5"
+                      : "pl-3 pr-1.5 border-l-2 border-transparent hover:bg-slate-50/60 dark:hover:bg-slate-900/40"
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-mono tabular-nums">
@@ -206,10 +206,10 @@ export function SubtitlesTabPane({
                 onClick={() => handleSeekTo(sub.startTime, i)}
                 className={`py-2.5 transition-colors cursor-pointer space-y-1.5 ${
                   isCardSpeaking
-                    ? "bg-blue-50/80 dark:bg-blue-950/45 border-l-2 border-[#0059bb] dark:border-sky-400 pl-3 pr-2 rounded-r-xl"
+                    ? "bg-blue-50/45 dark:bg-sky-950/30 border-l-2 border-[#0059bb] dark:border-sky-400 pl-3 pr-1.5"
                     : isCardSelected
-                    ? "bg-blue-50/40 dark:bg-blue-950/20 border-l-2 border-[#0059bb]/60 dark:border-sky-500/60 pl-3 pr-2 rounded-r-xl"
-                    : "pl-3 pr-2 border-l-2 border-transparent hover:bg-slate-50/70 dark:hover:bg-slate-800/35 rounded-r-xl"
+                    ? "border-l-2 border-[#0059bb]/70 dark:border-sky-500/70 pl-3 pr-1.5"
+                    : "pl-3 pr-1.5 border-l-2 border-transparent hover:bg-slate-50/60 dark:hover:bg-slate-900/40"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-mono tabular-nums">

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import { extractYouTubeVideoId, formatDurationSeconds } from "@/features/listening/utils/videoUrlHelper";
 
 export async function GET(
@@ -17,13 +17,7 @@ export async function GET(
       );
     }
 
-    const mock = MOCK_VIDEO_LESSONS.find(
-      (m) =>
-        m.id === id ||
-        m.slug === id ||
-        m.externalId === id ||
-        (id === "steve-jobs-stanford-commencement" && m.slug === "steve-jobs-stanford-stay-hungry")
-    );
+    const mock = findVideoLessonByKey(id);
     if (mock) {
       return NextResponse.json({
         success: true,

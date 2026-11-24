@@ -175,8 +175,16 @@ export default function FloatingAiChatbot() {
   const isAiWorkspace =
     pathname?.startsWith("/ai/tutor") || pathname?.startsWith("/ai/conversation");
 
-  // When dismissed by user, in exam mode, active studio practice, or dedicated AI workspace, render nothing on-screen
-  if (!mounted || isDismissed || isExamMode || isStudioPractice || isAiWorkspace) {
+  const isPublicMarketingOrAuthRoute =
+    pathname === "/" ||
+    pathname?.startsWith("/login") ||
+    pathname?.startsWith("/register") ||
+    pathname?.startsWith("/forgot-password") ||
+    pathname?.startsWith("/privacy") ||
+    pathname?.startsWith("/terms");
+
+  // When dismissed by user, on public/auth routes, in exam mode, active studio practice, or dedicated AI workspace, render nothing on-screen
+  if (!mounted || isDismissed || isPublicMarketingOrAuthRoute || isExamMode || isStudioPractice || isAiWorkspace) {
     return (
       <Suspense fallback={null}>
         <ChatbotSearchSync onSearchChange={setSearchStr} />

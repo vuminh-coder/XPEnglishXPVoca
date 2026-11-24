@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Trophy, Swords, Sparkles, RotateCcw, ArrowRight, Award } from "lucide-react";
+import { Award, RotateCcw, Swords, Trophy } from "lucide-react";
 import { Opponent } from "../types";
 
 interface PvPResultsProps {
@@ -29,91 +29,84 @@ export function PvPResults({
   const isDraw = userScore === oppScore;
 
   return (
-    <div className="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-md">
-      {/* Icon Trophy / Result */}
+    <div className="max-w-lg mx-auto py-8 text-center space-y-6">
       <div
-        className={`w-20 h-20 rounded-full flex items-center justify-center mx-auto shadow-md ${
+        className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto ${
           isWin
-            ? "bg-amber-100 text-amber-500 border-4 border-amber-300 dark:bg-amber-950/60"
+            ? "bg-amber-50 text-amber-500 dark:bg-amber-950/50"
             : isDraw
-            ? "bg-blue-100 text-blue-500 border-4 border-blue-300 dark:bg-blue-950/60"
-            : "bg-slate-100 text-slate-500 border-4 border-slate-300 dark:bg-slate-800"
+            ? "bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400"
+            : "bg-slate-100 text-slate-500 dark:bg-slate-800"
         }`}
       >
-        {isWin ? <Trophy className="w-10 h-10 animate-bounce" /> : <Swords className="w-10 h-10" />}
+        {isWin ? <Trophy className="w-8 h-8" /> : <Swords className="w-8 h-8" />}
       </div>
 
       <div className="space-y-1">
-        <h2 className="text-2xl sm:text-3xl font-display font-black text-slate-900 dark:text-white">
-          {isWin ? "CHIẾN THẮNG!" : isDraw ? "HÒA TRẬN!" : "THẤT BẠI!"}
+        <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 dark:text-white">
+          {isWin ? "Chiến thắng!" : isDraw ? "Hòa trận!" : "Kết thúc trận"}
         </h2>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           {isWin
-            ? `Xuất sắc! Bạn đã đánh bại ${opponent?.name || "đối thủ"}.`
+            ? `Bạn đã vượt qua ${opponent?.name || "đối thủ"} trong trận đấu 1v1.`
             : isDraw
-            ? "Một trận đấu kịch tính và cân tài cân sức!"
-            : `Đừng nản lòng! Hãy tiếp tục rèn luyện vốn từ.`}
+            ? "Hai bên bám đuổi sát nút với tỉ số cân bằng."
+            : "Tiếp tục luyện tập để bứt phá điểm số ở lượt đấu kế tiếp."}
         </p>
       </div>
 
-      {/* Score Summary Box */}
-      <div className="bg-slate-50 dark:bg-slate-800/80 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-around">
-        <div className="text-center">
-          <span className="block text-xs font-bold text-slate-400 uppercase">Bạn</span>
-          <span className="text-2xl font-display font-black text-[#0059bb] dark:text-sky-400 font-mono">
+      {/* Hairline Score & Reward Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200/80 dark:border-slate-800 py-4 gap-4 tabular-nums">
+        <div>
+          <span className="block text-xs text-slate-500 dark:text-slate-400">Điểm của bạn</span>
+          <span className="text-2xl font-display font-bold text-[#0059bb] dark:text-sky-400 font-mono">
             {userScore}
           </span>
         </div>
-        <span className="text-sm font-black text-slate-400">-</span>
-        <div className="text-center">
-          <span className="block text-xs font-bold text-slate-400 uppercase">{opponent?.name || "Đối thủ"}</span>
-          <span className="text-2xl font-display font-black text-rose-500 font-mono">
+        <div>
+          <span className="block text-xs text-slate-500 dark:text-slate-400 truncate">
+            {opponent?.name || "Đối thủ"}
+          </span>
+          <span className="text-2xl font-display font-bold text-rose-500 font-mono">
             {oppScore}
           </span>
         </div>
-      </div>
-
-      {/* Reward Badges */}
-      <div className="grid grid-cols-2 gap-3">
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-xl text-center">
-          <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block uppercase">
-            XP Thưởng
-          </span>
-          <span className="text-lg font-display font-black text-emerald-600 dark:text-emerald-400 font-mono">
-            +{xpAwarded} XP
+        <div>
+          <span className="block text-xs text-slate-500 dark:text-slate-400">XP thưởng</span>
+          <span className="text-2xl font-display font-bold text-[#10b981] dark:text-emerald-400 font-mono">
+            +{xpAwarded}
           </span>
         </div>
-        <div className="p-3 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-xl text-center">
-          <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 block uppercase">
-            Vàng Thưởng
-          </span>
-          <span className="text-lg font-display font-black text-amber-600 dark:text-amber-400 font-mono">
-            +{coinsAwarded} Vàng
+        <div>
+          <span className="block text-xs text-slate-500 dark:text-slate-400">Vàng thưởng</span>
+          <span className="text-2xl font-display font-bold text-amber-500 font-mono">
+            +{coinsAwarded}
           </span>
         </div>
       </div>
 
       {levelUp && (
-        <div className="p-3 bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8b5cf6] dark:text-violet-400">
           <Award className="w-4 h-4" />
-          <span>CHÚC MỪNG! BẠN ĐÃ THĂNG CẤP ĐỘ MỚI! 🎉</span>
+          <span>Chúc mừng! Bạn vừa lên cấp độ mới.</span>
         </div>
       )}
 
-      {/* Action Buttons */}
-      <div className="space-y-2 pt-2">
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <button
+          type="button"
           onClick={onRematch}
-          className="w-full h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
+          className="w-full sm:w-auto h-11 px-6 bg-[#0059bb] hover:bg-[#004a9f] text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-4 h-4 text-amber-300" />
-          <span>Đấu Lại Trận Mới</span>
+          <RotateCcw className="w-4 h-4" />
+          <span>Đấu lại trận mới</span>
         </button>
         <button
+          type="button"
           onClick={onReturnLobby}
-          className="w-full h-11 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs sm:text-sm rounded-xl transition-all cursor-pointer"
+          className="w-full sm:w-auto h-11 px-6 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
         >
-          Trở Về Sảnh Chờ
+          Về sảnh chờ
         </button>
       </div>
     </div>

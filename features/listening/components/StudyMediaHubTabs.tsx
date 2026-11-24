@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Headphones, Video, Sparkles, Mic } from "lucide-react";
+import { Headphones, Video, Mic } from "lucide-react";
 
 export interface StudyMediaHubTabsProps {
   branch: "dictation" | "shadowing";
@@ -16,13 +16,8 @@ export interface StudyMediaHubTabsProps {
 }
 
 /**
- * StudyMediaHubTabs: Unified mode switcher tabs between Audio (standard)
- * and Video (curated YouTube hub) across Dictation and Shadowing listing views.
- * Ensures 100% consistent styling, spring animation, and accessible links across all 4 URLs:
- * - /study/dictation/audio
- * - /study/dictation/video
- * - /study/shadowing/audio
- * - /study/shadowing/video
+ * StudyMediaHubTabs: Unified Unboxed Editorial underline tabs switching between Audio
+ * and Curated Video hubs across Dictation and Shadowing listing views.
  */
 export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
   function StudyMediaHubTabs({
@@ -40,44 +35,45 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
     const layoutId = `${branch}ListingModeIndicator`;
 
     const defaultSubtitle = isDictation
-      ? "Luyện nghe chép chính tả với bộ âm thanh chuẩn ngữ cảnh & video YouTube tuyển chọn"
-      : "Đồng bộ lộ trình CEFR & phân tích nhại âm AI qua sóng âm và video YouTube";
+      ? "Chép chính tả theo âm thanh chuẩn & video phụ đề song ngữ"
+      : "Nhại âm theo ngữ điệu bản ngữ qua sóng âm & trích đoạn video";
 
     return (
       <div
-        className={`flex items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800 pb-3 flex-wrap ${className}`}
+        className={`flex items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 ${className}`}
       >
-        <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-1 sm:gap-2 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl border border-slate-200/90 dark:border-slate-700/60 shadow-2xs">
+        <nav
+          aria-label={isDictation ? "Chế độ luyện nghe" : "Chế độ luyện nói"}
+          className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar"
+        >
           {/* TAB 1: AUDIO */}
           <Link
             href={audioHref}
             onClick={() => onModeChange?.("audio")}
-            aria-selected={activeMode === "audio"}
-            className={`w-full justify-center px-1.5 xs:px-2.5 sm:px-4 py-2 rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold flex items-center gap-1 sm:gap-2 transition-all cursor-pointer relative select-none text-center whitespace-nowrap ${
+            aria-current={activeMode === "audio" ? "page" : undefined}
+            className={`relative pb-3 pt-1 text-[13px] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
               activeMode === "audio"
-                ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs font-extrabold"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "text-[#0059bb] dark:text-sky-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
             }`}
           >
+            {isDictation ? (
+              <Headphones className="w-4 h-4 shrink-0" />
+            ) : (
+              <Mic className="w-4 h-4 shrink-0" />
+            )}
+            <span>{isDictation ? "Bài Nghe Tiêu Chuẩn" : "Nhại Âm Tiêu Chuẩn"}</span>
+            {audioCountBadge && (
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                {audioCountBadge}
+              </span>
+            )}
             {activeMode === "audio" && (
               <motion.div
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-xl bg-white dark:bg-slate-900 shadow-xs"
+                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#0059bb] dark:bg-sky-400"
                 transition={{ type: "spring", stiffness: 450, damping: 32 }}
               />
-            )}
-            {isDictation ? (
-              <Headphones className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0059bb] dark:text-sky-400 relative z-10 shrink-0" />
-            ) : (
-              <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0059bb] dark:text-sky-400 relative z-10 shrink-0" />
-            )}
-            <span className="relative z-10">
-              {isDictation ? "Bài Nghe Tiêu Chuẩn" : "Nhại Âm Tiêu Chuẩn"}
-            </span>
-            {audioCountBadge && (
-              <span className="relative z-10 hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border border-blue-200/60 dark:border-blue-800/60">
-                {audioCountBadge}
-              </span>
             )}
           </Link>
 
@@ -85,36 +81,33 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
           <Link
             href={videoHref}
             onClick={() => onModeChange?.("video")}
-            aria-selected={activeMode === "video"}
-            className={`w-full justify-center px-1.5 xs:px-2.5 sm:px-4 py-2 rounded-xl text-[11px] xs:text-xs sm:text-sm font-bold flex items-center gap-1 sm:gap-2 transition-all cursor-pointer relative select-none text-center whitespace-nowrap ${
+            aria-current={activeMode === "video" ? "page" : undefined}
+            className={`relative pb-3 pt-1 text-[13px] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
               activeMode === "video"
-                ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-xs font-extrabold"
-                : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                ? "text-[#0059bb] dark:text-sky-400 font-bold"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
             }`}
           >
-            {activeMode === "video" && (
-              <motion.div
-                layoutId={layoutId}
-                className="absolute inset-0 rounded-xl bg-white dark:bg-slate-900 shadow-xs"
-                transition={{ type: "spring", stiffness: 450, damping: 32 }}
-              />
-            )}
-            <Video className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#0059bb] dark:text-sky-400 relative z-10 shrink-0" />
-            <span className="relative z-10">
-              {isDictation ? "Kho Video Tuyển Chọn" : "Nhại Âm Video"}
-            </span>
+            <Video className="w-4 h-4 shrink-0" />
+            <span>{isDictation ? "Kho Video Tuyển Chọn" : "Nhại Âm Video"}</span>
             {videoCountBadge && (
-              <span className="relative z-10 hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/60">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300">
                 {videoCountBadge}
               </span>
             )}
+            {activeMode === "video" && (
+              <motion.div
+                layoutId={layoutId}
+                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#0059bb] dark:bg-sky-400"
+                transition={{ type: "spring", stiffness: 450, damping: 32 }}
+              />
+            )}
           </Link>
-        </div>
+        </nav>
 
-        <div className="text-xs text-slate-500 dark:text-slate-400 hidden md:flex items-center gap-1.5 font-medium">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-          <span>{subtitleText || defaultSubtitle}</span>
-        </div>
+        <p className="hidden lg:block text-xs text-slate-500 dark:text-slate-400 font-medium truncate pb-2.5 max-w-md">
+          {subtitleText || defaultSubtitle}
+        </p>
       </div>
     );
   }

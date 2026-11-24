@@ -1,444 +1,453 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  Video,
   Search,
-  Sparkles,
-  PlusCircle,
-  X,
-  ChevronLeft,
-  ChevronRight,
   RefreshCw,
-  Heart,
-  Flame,
-  Tv,
-  Brain,
-  Layers,
-  Briefcase,
-  Globe,
+  Video,
+  Plus,
+  PlusCircle,
+  BookOpen,
+  Play,
+  SlidersHorizontal,
   ArrowRight,
+  X,
+  Film,
 } from "lucide-react";
 import { VideoRequestModal } from "./VideoRequestModal";
 import { VideoYouTubeImportModal } from "./VideoYouTubeImportModal";
-import { VideoComprehensionQuizModal } from "./VideoComprehensionQuizModal";
 import { VideoCategoryIcon } from "./VideoCategoryIcon";
-import { getLessonCoverImage } from "../utils/lessonImageMapper";
 import {
-  EditorialCarouselRow,
+  useVideoCatalogStore,
+  buildLessonQueryKey,
+  VideoCatalogLessonItem,
+  VideoCatalogCategory,
+} from "@/stores/videoCatalogStore";
+import {
+  getCuratedCategoriesForMode,
+  getCuratedLessonsForMode,
+} from "@/features/listening/data/curatedVideoCatalog";
+import {
   EditorialMediaTile,
+  EditorialCarouselRow,
   EditorialTileSkeleton,
   EDITORIAL_GRID_5_CLASS,
   EDITORIAL_PAGE_SIZE,
 } from "./EditorialMediaCatalog";
-import {
-  MOCK_VIDEO_LESSONS,
-  MOCK_VIDEO_CATEGORIES,
-} from "@/features/listening/data/videoCatalogMockData";
-import {
-  useVideoCatalogStore,
-  buildLessonQueryKey,
-  VideoCatalogCategory,
-  VideoCatalogLessonItem,
-} from "@/stores";
 
-export type { VideoCatalogCategory, VideoCatalogLessonItem };
+const YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 
-interface VideoCatalogBrowseViewProps {
-  onSelectVideoLesson?: (lesson: VideoCatalogLessonItem) => void;
+export interface VideoCatalogBrowseViewProps {
   practiceMode?: "dictation" | "shadowing";
+  onSelectVideoLesson?: (lesson: VideoCatalogLessonItem) => void;
 }
 
-const CEFR_LEVELS = ["Tất cả", "A1", "A2", "B1", "B2", "C1", "C2"];
+const CEFR_LEVELS = ["Tất cả", "A2", "B1", "B2", "C1"] as const;
 
-const INITIAL_VIDEO_FALLBACK_LESSONS: VideoCatalogLessonItem[] = MOCK_VIDEO_LESSONS.map((l) => ({
-  id: l.id,
-  slug: l.slug,
-  title: l.title,
-  description: l.description,
-  sourceType: l.sourceType,
-  externalId: l.externalId,
-  thumbnailUrl: l.thumbnailUrl,
-  durationSeconds: l.durationSeconds,
-  durationFormatted: l.durationFormatted,
-  cefrLevel: l.cefrLevel,
-  supportedTypes: l.supportedTypes,
-  accent: l.accent,
-  wpmSpeed: l.wpmSpeed,
-  viewCount: l.viewCount,
-  studyCount: l.studyCount,
-  isCommunityCurated: false,
-  hasFullData: !l.id.startsWith("mov_"),
-  segmentCount: l.segments.length > 2 ? l.segments.length : 8,
-  totalSentences: l.segments.length > 2 ? l.segments.length : 8,
-  category: {
-    id: l.categoryId,
-    slug: l.categorySlug,
-    name: l.categoryName,
-  },
-  playlist: null,
-  createdAt: "2026-01-01T00:00:00.000Z",
-}));
+const SORT_OPTIONS = [
+  { id: "popular", label: "Phổ biến nhất" },
+  { id: "shortest", label: "Ngắn gọn nhất" },
+  { id: "title_asc", label: "Tên A → Z" },
+] as const;
 
-const INITIAL_VIDEO_FALLBACK_CATEGORIES: VideoCatalogCategory[] = MOCK_VIDEO_CATEGORIES.map(
-  (c, idx) => ({
-    id: c.id,
-    slug: c.slug,
-    name: c.name,
-    description: c.description || "",
-    icon: c.icon,
-    orderIndex: idx,
-    lessonCount: INITIAL_VIDEO_FALLBACK_LESSONS.filter((l) => l.category?.slug === c.slug).length,
-    playlistCount: 1,
-    playlists: [],
-  })
-);
+const DICTATION_CATEGORY_ORDER = [
+  "daily-conversations",
+  "bbc-6-minute",
+  "ted-ed",
+  "career-tech",
+  "cinema-shorts",
+];
+
+const SHADOWING_CATEGORY_ORDER = [
+  "cinema-shorts",
+  "ted-ed",
+  "daily-conversations",
+  "career-tech",
+  "bbc-6-minute",
+];
+
+function mapCuratedLessonToItem(
+  v: ReturnType<typeof getCuratedLessonsForMode>[number]
+): VideoCatalogLessonItem {
+  return {
+    id: v.id,
+    slug: v.slug,
+    title: v.title,
+    description: v.description,
+    externalId: v.externalId,
+    thumbnailUrl: v.thumbnailUrl,
+    durationSeconds: v.durationSeconds,
+    durationFormatted: v.durationFormatted,
+    cefrLevel: v.cefrLevel,
+    supportedTypes: v.supportedTypes,
+    accent: v.accent || null,
+    category: {
+      id: v.categoryId,
+      slug: v.categorySlug,
+      name: v.categoryName,
+    },
+    totalSentences: Array.isArray(v.segments) ? v.segments.length : 0,
+    viewCount: v.viewCount || 0,
+  };
+}
+
+/**
+ * Clean 16:10 Video Thumbnail with animated shimmer placeholder while loading
+ * and reliable fallback handling so cards never flash blank white/gray boxes.
+ */
+const VideoThumbnail: React.FC<{
+  externalId: string;
+  fallbackUrl?: string | null;
+  title: string;
+}> = ({ externalId, fallbackUrl, title }) => {
+  const isYtId = YT_ID_RE.test((externalId || "").trim());
+  const primarySrc = isYtId
+    ? `https://i.ytimg.com/vi/${externalId.trim()}/mqdefault.jpg`
+    : fallbackUrl || "";
+  const secondarySrc = isYtId
+    ? `https://i.ytimg.com/vi/${externalId.trim()}/hqdefault.jpg`
+    : "";
+
+  const [src, setSrc] = useState<string>(primarySrc);
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [hasFailed, setHasFailed] = useState<boolean>(!primarySrc);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    setSrc(primarySrc);
+    setHasFailed(!primarySrc);
+    // Synchronously reveal cached browser images without flicker
+    if (
+      primarySrc &&
+      imgRef.current &&
+      imgRef.current.complete &&
+      imgRef.current.naturalWidth > 0
+    ) {
+      setIsLoaded(true);
+    } else {
+      setIsLoaded(false);
+    }
+  }, [primarySrc]);
+
+  const handleImageError = () => {
+    if (secondarySrc && src !== secondarySrc) {
+      setSrc(secondarySrc);
+      return;
+    }
+    setHasFailed(true);
+    setIsLoaded(true);
+  };
+
+  return (
+    <div className="relative w-full h-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+      {/* Shimmer Skeleton visible until image finishes decoding */}
+      {!isLoaded && !hasFailed && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-slate-200/80 dark:bg-slate-800 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/50 dark:before:via-white/10 before:to-transparent"
+        />
+      )}
+
+      {hasFailed ? (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-slate-100 to-blue-50/70 dark:from-slate-800 dark:to-slate-900 px-3 text-center">
+          <Film className="w-6 h-6 text-[#0059bb]/60 dark:text-sky-400/60" />
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 line-clamp-1">
+            {title}
+          </span>
+        </div>
+      ) : (
+        <img
+          ref={imgRef}
+          src={src}
+          alt={title}
+          decoding="async"
+          onLoad={() => setIsLoaded(true)}
+          onError={handleImageError}
+          className={`w-full h-full object-cover transition-all duration-300 lg:group-hover:scale-[1.03] ${
+            isLoaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      )}
+
+      {/* Subtle centered play indicator on desktop hover only (clean photo by default) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-slate-950/0 lg:group-hover:bg-slate-950/20 transition-colors duration-200 flex items-center justify-center"
+      >
+        <div className="w-10 h-10 rounded-full bg-white/95 dark:bg-slate-900/95 text-[#0059bb] dark:text-sky-400 shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-all duration-200">
+          <Play className="w-4 h-4 fill-current ml-0.5" />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
-  onSelectVideoLesson,
   practiceMode = "dictation",
+  onSelectVideoLesson,
 }) => {
-  // Global SWR Cache & Filter Store
-  const storeCategories = useVideoCatalogStore((s) => s.categories);
-  const categories =
-    storeCategories && storeCategories.length > 0
-      ? storeCategories
-      : INITIAL_VIDEO_FALLBACK_CATEGORIES;
-  const filters = useVideoCatalogStore((s) => s.filters);
-  const setFilter = useVideoCatalogStore((s) => s.setFilter);
-  const isLessonsLoading = useVideoCatalogStore((s) => s.isLessonsLoading);
-  const fetchCategories = useVideoCatalogStore((s) => s.fetchCategories);
-  const fetchLessons = useVideoCatalogStore((s) => s.fetchLessons);
-  const invalidateCache = useVideoCatalogStore((s) => s.invalidateCache);
+  const {
+    categoriesByMode,
+    lessonsCache,
+    isLessonsLoading,
+    fetchCategories,
+    fetchLessons,
+    invalidateCache,
+  } = useVideoCatalogStore();
 
-  const selectedCategory = filters.selectedCategory;
-  const selectedLevel = filters.selectedLevel;
-  const searchQuery = filters.searchQuery;
-  const sortBy = filters.sortBy;
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedLevel, setSelectedLevel] = useState<string>("Tất cả");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [sortBy, setSortBy] = useState<string>("popular");
 
-  const setSelectedCategory = (cat: string) => setFilter("selectedCategory", cat);
-  const setSelectedLevel = (lvl: string) => setFilter("selectedLevel", lvl);
-  const setSearchQuery = (q: string) => setFilter("searchQuery", q);
-
-  // Synchronous Frame 0 Cache Hit with in-memory fallback (0ms instant UI return)
-  const queryKey = buildLessonQueryKey(filters);
-  const cachedLessons = useVideoCatalogStore((s) => s.lessonsCache[queryKey]?.data);
-  const [rawLessons, setRawLessons] = useState<VideoCatalogLessonItem[]>(() =>
-    cachedLessons && cachedLessons.length > 0 ? cachedLessons : INITIAL_VIDEO_FALLBACK_LESSONS
-  );
-
-  useEffect(() => {
-    if (cachedLessons && cachedLessons.length > 0) {
-      setRawLessons(cachedLessons);
-    }
-  }, [cachedLessons]);
-
-  const lessons = useMemo(() => {
-    if (cachedLessons && cachedLessons.length > 0) return cachedLessons;
-    return rawLessons.filter((l) => {
-      if (selectedCategory !== "all" && l.category?.slug !== selectedCategory) return false;
-      if (
-        selectedLevel !== "Tất cả" &&
-        l.cefrLevel.toUpperCase() !== selectedLevel.toUpperCase()
-      ) {
-        return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        if (
-          !l.title.toLowerCase().includes(q) &&
-          !(l.category?.name || "").toLowerCase().includes(q)
-        ) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [cachedLessons, rawLessons, selectedCategory, selectedLevel, searchQuery]);
-
-  const isLoadingLessons = isLessonsLoading && lessons.length === 0;
-
-  // Category horizontal scroll state
-  const categoryScrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
-
-  const checkCategoryScroll = () => {
-    if (categoryScrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = categoryScrollRef.current;
-      setCanScrollLeft(scrollLeft > 6);
-      setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 6);
-    }
-  };
-
-  useEffect(() => {
-    checkCategoryScroll();
-    window.addEventListener("resize", checkCategoryScroll);
-    return () => window.removeEventListener("resize", checkCategoryScroll);
-  }, [categories]);
-
-  const handleScrollCategories = (direction: "left" | "right") => {
-    if (categoryScrollRef.current) {
-      const offset = direction === "left" ? -280 : 280;
-      categoryScrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
-      setTimeout(checkCategoryScroll, 350);
-    }
-  };
-
-  // Modals state
   const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [selectedQuizLesson, setSelectedQuizLesson] = useState<{ id: string; title: string } | null>(
-    null
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  // Instant 0ms curated fallback categories for active mode
+  const categories = useMemo<VideoCatalogCategory[]>(() => {
+    const fromStore = categoriesByMode?.[practiceMode]?.data;
+    if (fromStore && fromStore.length > 0) return fromStore;
+    return getCuratedCategoriesForMode(practiceMode).map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      name: c.name,
+      description: c.description || null,
+      icon: c.icon || null,
+      lessonsCount: c.lessonsCount || 0,
+    }));
+  }, [categoriesByMode, practiceMode]);
+
+  const activeQueryFilters = useMemo(
+    () => ({
+      selectedCategory,
+      selectedLevel,
+      searchQuery,
+      sortBy,
+      mode: practiceMode,
+    }),
+    [selectedCategory, selectedLevel, searchQuery, sortBy, practiceMode]
   );
 
+  const queryKey = useMemo(
+    () => buildLessonQueryKey(activeQueryFilters),
+    [activeQueryFilters]
+  );
+
+  // Fetch categories & lessons scoped by practiceMode
   useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+    void fetchCategories({ mode: practiceMode });
+  }, [fetchCategories, practiceMode]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchLessons();
-    }, 200);
+    const timer = setTimeout(
+      () => {
+        void fetchLessons(activeQueryFilters);
+      },
+      searchQuery ? 180 : 0
+    );
     return () => clearTimeout(timer);
-  }, [selectedCategory, selectedLevel, searchQuery, sortBy, fetchLessons]);
+  }, [activeQueryFilters, fetchLessons, searchQuery]);
 
-  const handleForceRefresh = async () => {
+  // Ensure synchronous curated pool on Frame 0 before API cache arrives, then smoothly reconcile with live DB cache
+  const modeFallbackLessons = useMemo(() => {
+    let pool = getCuratedLessonsForMode(practiceMode).map(mapCuratedLessonToItem);
+    if (selectedCategory !== "all") {
+      pool = pool.filter(
+        (v) =>
+          v.category?.slug === selectedCategory || v.category?.id === selectedCategory
+      );
+    }
+    if (selectedLevel !== "Tất cả") {
+      pool = pool.filter((v) => v.cefrLevel === selectedLevel);
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      pool = pool.filter(
+        (v) =>
+          v.title.toLowerCase().includes(q) ||
+          (v.description && v.description.toLowerCase().includes(q)) ||
+          (v.category?.name && v.category.name.toLowerCase().includes(q))
+      );
+    }
+    if (sortBy === "shortest") {
+      pool.sort((a, b) => a.durationSeconds - b.durationSeconds);
+    } else if (sortBy === "title_asc") {
+      pool.sort((a, b) => a.title.localeCompare(b.title));
+    } else {
+      pool.sort((a, b) => b.viewCount - a.viewCount);
+    }
+    return pool;
+  }, [practiceMode, selectedCategory, selectedLevel, searchQuery, sortBy]);
+
+  const cachedLessons = lessonsCache[queryKey]?.data;
+
+  const lessons = useMemo<VideoCatalogLessonItem[]>(() => {
+    const source = cachedLessons && cachedLessons.length > 0 ? cachedLessons : modeFallbackLessons;
+    const targetType = practiceMode === "shadowing" ? "SHADOWING" : "DICTATION";
+
+    return source.filter((item) => {
+      if (item.id.startsWith("yt_") || item.id.startsWith("video_")) return true;
+      return item.supportedTypes === "BOTH" || item.supportedTypes === targetType;
+    });
+  }, [cachedLessons, modeFallbackLessons, practiceMode]);
+
+  // Reset category filter if current category doesn't exist in this mode
+  useEffect(() => {
+    if (
+      selectedCategory !== "all" &&
+      categories.length > 0 &&
+      !categories.some((c) => c.slug === selectedCategory || c.id === selectedCategory)
+    ) {
+      setSelectedCategory("all");
+    }
+  }, [categories, selectedCategory]);
+
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
     invalidateCache("all");
     await Promise.all([
-      fetchCategories({ forceRefresh: true }),
-      fetchLessons(undefined, { forceRefresh: true }),
+      fetchCategories({ forceRefresh: true, mode: practiceMode }),
+      fetchLessons(activeQueryFilters, { forceRefresh: true }),
     ]);
+    setIsRefreshing(false);
   };
 
   const isBrowsingAll =
     selectedCategory === "all" &&
+    selectedLevel === "Tất cả" &&
     !searchQuery.trim() &&
-    selectedLevel === "Tất cả";
+    sortBy === "popular";
 
-  const romanceLessons = useMemo(() => {
-    return lessons.filter(
-      (l) =>
-        l.category?.slug === "romance-cinema" ||
-        l.category?.id === "cat_romance_cinema"
-    );
+  // Non-overlapping sections: each lesson appears in ONLY its own category section (zero duplicates!)
+  const orderedSections = useMemo(() => {
+    const order =
+      practiceMode === "shadowing"
+        ? SHADOWING_CATEGORY_ORDER
+        : DICTATION_CATEGORY_ORDER;
+
+    const categoryMetaBySlug = new Map(categories.map((c) => [c.slug, c]));
+
+    return order
+      .map((slug) => {
+        const items = lessons.filter((l) => l.category?.slug === slug);
+        const meta = categoryMetaBySlug.get(slug);
+        if (!meta || items.length === 0) return null;
+        return {
+          category: meta,
+          items,
+        };
+      })
+      .filter((s): s is { category: VideoCatalogCategory; items: VideoCatalogLessonItem[] } => Boolean(s));
+  }, [categories, lessons, practiceMode]);
+
+  // Any custom / uncategorized user-imported lessons outside the 5 curated categories
+  const extraCustomLessons = useMemo(() => {
+    const curatedSlugs = new Set(DICTATION_CATEGORY_ORDER);
+    return lessons.filter((l) => !l.category?.slug || !curatedSlugs.has(l.category.slug));
   }, [lessons]);
 
-  const inspirationalLessons = useMemo(() => {
-    return lessons.filter(
-      (l) =>
-        l.category?.slug === "inspirational-life" ||
-        l.category?.id === "cat_inspirational_life"
-    );
-  }, [lessons]);
+  const totalCategoryLessonCount = useMemo(
+    () => categories.reduce((sum, c) => sum + (c.lessonsCount || 0), 0) || lessons.length,
+    [categories, lessons.length]
+  );
 
-  const sitcomLessons = useMemo(() => {
-    return lessons.filter(
-      (l) =>
-        l.category?.slug === "classic-sitcoms" ||
-        l.category?.id === "cat_classic_sitcoms"
-    );
-  }, [lessons]);
-
-  const animationLessons = useMemo(() => {
-    return lessons.filter(
-      (l) =>
-        l.category?.slug === "animation-pixar-disney" ||
-        l.category?.id === "cat_animation_pixar_disney"
-    );
-  }, [lessons]);
-
-  const tedLessons = useMemo(() => {
-    const tedSlugs = new Set(["ted-ed", "ielts-listening"]);
-    return lessons.filter(
-      (l) =>
-        (l.hasFullData || !l.id.startsWith("mov_")) &&
-        (tedSlugs.has(l.category?.slug || "") ||
-          l.id.includes("julian_treasure") ||
-          l.id.includes("simon_sinek") ||
-          l.id.includes("matt_walker") ||
-          l.id.includes("bilingual_brain") ||
-          l.id.includes("alex_gendler") ||
-          l.id.includes("habits") ||
-          l.id.includes("steve_jobs"))
-    );
-  }, [lessons]);
-
-  const businessTechLessons = useMemo(() => {
-    const techSlugs = new Set(["science-tech", "finance-wealth", "career-business", "toeic-listening"]);
-    return lessons.filter(
-      (l) =>
-        (l.hasFullData || !l.id.startsWith("mov_")) &&
-        (techSlugs.has(l.category?.slug || "") ||
-          l.id.includes("jensen_huang") ||
-          l.id.includes("psychology_of_money") ||
-          l.id.includes("careervidz") ||
-          l.id.includes("meeting") ||
-          l.id.includes("phone_call") ||
-          l.id.includes("interstellar"))
-    );
-  }, [lessons]);
-
-  const dailyLifeLessons = useMemo(() => {
-    const excludedIds = new Set([
-      ...tedLessons.map((l) => l.id),
-      ...businessTechLessons.map((l) => l.id),
-    ]);
-    return lessons.filter(
-      (l) => (l.hasFullData || !l.id.startsWith("mov_")) && !excludedIds.has(l.id)
-    );
-  }, [lessons, tedLessons, businessTechLessons]);
+  const selectedCategoryObj = categories.find(
+    (c) => c.slug === selectedCategory || c.id === selectedCategory
+  );
 
   return (
-    <div className="space-y-7">
-      {/* 1. COMPACT FILTER & SEARCH TOOLBAR (Removed bulky hero banner) */}
+    <div className="space-y-6 select-none font-sans">
+      {/* 1. CLEAN TOP SEARCH / FILTERS / ACTIONS BAR + FULL-WIDTH CATEGORY CHIPS */}
       <div className="space-y-3">
-        {/* Category Chips Bar with Scroll Arrows (Desktop Gradient Fade, Mobile Touch Swipe) */}
-        <div className="relative group/categories">
-          {canScrollLeft && (
-            <div className="hidden sm:flex items-center justify-start pr-5 absolute left-0 inset-y-0 z-20 bg-gradient-to-r from-[#fffefb] via-[#fffefb]/90 to-transparent dark:from-slate-950 dark:via-slate-950/90 pointer-events-none">
-              <button
-                type="button"
-                onClick={() => handleScrollCategories("left")}
-                className="pointer-events-auto w-7 h-7 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-[#0059bb] transition-all cursor-pointer"
-                aria-label="Cuộn danh mục sang trái"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {canScrollRight && (
-            <div className="hidden sm:flex items-center justify-end pl-5 absolute right-0 inset-y-0 z-20 bg-gradient-to-l from-[#fffefb] via-[#fffefb]/90 to-transparent dark:from-slate-950 dark:via-slate-950/90 pointer-events-none">
-              <button
-                type="button"
-                onClick={() => handleScrollCategories("right")}
-                className="pointer-events-auto w-7 h-7 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-[#0059bb] transition-all cursor-pointer"
-                aria-label="Cuộn danh mục sang phải"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          <div
-            ref={categoryScrollRef}
-            onScroll={checkCategoryScroll}
-            className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar px-0.5 sm:pr-9"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedCategory("all")}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all border cursor-pointer select-none flex items-center gap-1.5 ${
-                selectedCategory === "all"
-                  ? "bg-[#0059bb] border-[#0059bb] text-white shadow-xs"
-                  : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100/70"
-              }`}
-            >
-              <Layers className={`w-3.5 h-3.5 shrink-0 ${selectedCategory === "all" ? "text-white" : "text-slate-500 dark:text-slate-400"}`} />
-              <span>Tất cả chủ đề</span>
-            </button>
-            {categories.map((cat) => (
-              <button
-                type="button"
-                key={cat.slug}
-                onClick={() => setSelectedCategory(cat.slug)}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all border cursor-pointer select-none flex items-center gap-1.5 ${
-                  selectedCategory === cat.slug
-                    ? "bg-[#0059bb] border-[#0059bb] text-white shadow-xs"
-                    : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100/70"
-                }`}
-              >
-                <VideoCategoryIcon
-                  slug={cat.slug}
-                  iconName={cat.icon}
-                  isActive={selectedCategory === cat.slug}
-                  className="w-3.5 h-3.5 shrink-0"
-                />
-                <span>{cat.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Sub-Filters: Search + Level + Suggest Video CTA */}
-        <div className="hidden sm:flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 flex-1">
-            {/* Search Input */}
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+        {/* ROW 1: Search + CEFR Level + Sort + Right Actions (zero clipping at 1280px+) */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
+            <div className="relative flex-1 sm:max-w-[290px] xl:max-w-[320px] min-w-[200px]">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm video theo phim, trích đoạn, kênh..."
-                aria-label="Tìm video theo phim, trích đoạn, kênh"
-                className="w-full h-9 pl-9 pr-8 rounded-xl text-xs border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                placeholder="Tìm video theo chủ đề, phim, diễn giả..."
+                className="w-full h-9 pl-9 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                  title="Xóa tìm kiếm"
+                  aria-label="Xóa từ khóa tìm kiếm"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            {/* CEFR Level filter */}
-            <div className="h-9 flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/60 relative">
+            {/* Compact CEFR Selector */}
+            <div
+              role="group"
+              aria-label="Lọc theo trình độ CEFR"
+              className="inline-flex items-center gap-0.5 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/60 self-start sm:self-auto shrink-0"
+            >
               {CEFR_LEVELS.map((lvl) => {
                 const isActive = selectedLevel === lvl;
                 return (
                   <button
-                    type="button"
                     key={lvl}
+                    type="button"
                     onClick={() => setSelectedLevel(lvl)}
-                    className={`relative px-2.5 h-full rounded-lg text-xs font-bold transition-colors cursor-pointer select-none z-10 ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? "text-[#0059bb] dark:text-sky-400 font-extrabold"
-                        : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                        ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-2xs"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    {isActive && (
-                      <motion.div
-                        layoutId="videoCefrFilterIndicator"
-                        className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-xs"
-                        transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                      />
-                    )}
-                    <span className="relative z-10">{lvl}</span>
+                    {lvl}
                   </button>
                 );
               })}
             </div>
+
+            {/* Clean Sort Selector */}
+            <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300 self-start sm:self-auto shrink-0">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <select
+                aria-label="Sắp xếp video"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="bg-transparent font-semibold text-xs text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+              >
+                {SORT_OPTIONS.map((opt) => (
+                  <option key={opt.id} value={opt.id} className="dark:bg-slate-900">
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Right Actions: Refresh + Suggest Video (Secondary) + Import YouTube (Single Primary CTA - Rule 18) */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right Actions: Refresh (Icon) + Suggest Video (Secondary) + Import YouTube (Single Primary CTA - Rule 18) */}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <button
               type="button"
-              onClick={handleForceRefresh}
-              disabled={isLessonsLoading}
-              className="h-9 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+              onClick={handleManualRefresh}
+              disabled={isRefreshing}
               title="Làm mới danh sách video"
+              aria-label="Làm mới danh sách video"
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 ${
-                  isLessonsLoading ? "animate-spin text-[#0059bb]" : "text-slate-500"
-                }`}
+                className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#0059bb]" : ""}`}
               />
-              <span className="hidden lg:inline">Làm mới</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsRequestModalOpen(true)}
-              className="h-9 px-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <PlusCircle className="w-3.5 h-3.5 text-slate-500" />
               <span>Đề xuất video</span>
@@ -447,152 +456,275 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             <button
               type="button"
               onClick={() => setIsImportModalOpen(true)}
-              className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
+              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0059bb] hover:bg-[#004696] text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs active:scale-[0.98]"
             >
-              <Video className="w-4 h-4 stroke-[2.2]" />
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Thêm Video YouTube</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Quick Action Strip for Importing YouTube Video */}
-        <div className="flex sm:hidden items-center justify-between gap-2 pt-0.5">
+        {/* ROW 2: Unclipped Full-Width 5+1 Category Chips */}
+        <div
+          role="tablist"
+          aria-label="Chủ đề video"
+          className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap pb-0.5 no-scrollbar min-w-0"
+        >
           <button
             type="button"
-            onClick={() => setIsRequestModalOpen(true)}
-            className="h-9 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            onClick={() => setSelectedCategory("all")}
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+              selectedCategory === "all"
+                ? "bg-[#0059bb] text-white"
+                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80"
+            }`}
           >
-            <PlusCircle className="w-3.5 h-3.5" />
-            <span>Đề xuất</span>
+            Tất cả ({totalCategoryLessonCount})
           </button>
-          <button
-            type="button"
-            onClick={() => setIsImportModalOpen(true)}
-            className="flex-1 h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
-          >
-            <Video className="w-4 h-4" />
-            <span>Thêm Video YouTube</span>
-          </button>
+
+          {categories.map((cat) => {
+            const isActive =
+              selectedCategory === cat.slug || selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id || cat.slug}
+                type="button"
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                  isActive
+                    ? "bg-[#0059bb] text-white font-bold"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                }`}
+              >
+                <VideoCategoryIcon
+                  slug={cat.slug}
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    isActive ? "text-white" : "text-slate-400 dark:text-slate-500"
+                  }`}
+                />
+                <span>{cat.name}</span>
+                {typeof cat.lessonsCount === "number" && (
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      isActive
+                        ? "text-white/80"
+                        : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
+                    {cat.lessonsCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* 2. VIDEO CONTENT CANVAS */}
-      {isLoadingLessons ? (
-        <div className={EDITORIAL_GRID_5_CLASS}>
-          {Array.from({ length: EDITORIAL_PAGE_SIZE }, (_, i) => (
-            <EditorialTileSkeleton key={i} includeActionsRow={true} />
-          ))}
-        </div>
-      ) : lessons.length === 0 ? (
-        <div className="py-16 text-center text-slate-400 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8">
-          <Video className="w-10 h-10 mx-auto mb-3 text-slate-300 dark:text-slate-700" />
-          <p className="font-bold text-slate-700 dark:text-slate-300 text-sm">
-            Không tìm thấy video nào phù hợp với bộ lọc hiện tại.
-          </p>
-          <p className="text-slate-500 mt-1">
-            Hãy thử tìm từ khóa khác hoặc bấm &ldquo;Tất cả chủ đề&rdquo; để khám phá kho phim!
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedCategory("all");
-              setSelectedLevel("Tất cả");
-              setSearchQuery("");
-            }}
-            className="mt-4 px-4 py-2 rounded-xl text-xs font-bold bg-[#0059bb] hover:bg-[#004ba0] text-white cursor-pointer shadow-xs active:scale-95 transition-all"
+      {/* 3. VIDEO CATALOG CONTENT — NON-OVERLAPPING EDITORIAL ROWS */}
+      <AnimatePresence mode="wait">
+        {isLessonsLoading && lessons.length === 0 ? (
+          <motion.div
+            key="video-loading"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="space-y-8"
           >
-            Xem tất cả video
-          </button>
-        </div>
-      ) : isBrowsingAll ? (
-        <div className="space-y-7">
-          <HorizontalVideoTopicRow
-            title="Phim Lãng Mạn & Cảm Xúc"
-            icon={<Heart className="w-4.5 h-4.5 text-rose-500 fill-rose-500/15 shrink-0" />}
-            categorySlug="romance-cinema"
-            lessons={romanceLessons}
-            practiceMode={practiceMode}
-            onSelectVideoLesson={onSelectVideoLesson}
-            onViewCategory={(slug) => setSelectedCategory(slug)}
-          />
+            <div className={EDITORIAL_GRID_5_CLASS}>
+              {Array.from({ length: EDITORIAL_PAGE_SIZE }, (_, idx) => (
+                <EditorialTileSkeleton key={idx} includeActionsRow={true} />
+              ))}
+            </div>
+          </motion.div>
+        ) : isBrowsingAll ? (
+          <motion.div
+            key={`video-sections-${practiceMode}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-9"
+          >
+            {orderedSections.map(({ category, items }) => {
+              const headerLeft = (
+                <>
+                  <VideoCategoryIcon
+                    slug={category.slug}
+                    className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#0059bb] dark:text-sky-400 shrink-0"
+                  />
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                    {category.name}
+                  </h2>
+                  <span className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+                    ({items.length})
+                  </span>
+                </>
+              );
 
-          <HorizontalVideoTopicRow
-            title="Phim Truyền Cảm Hứng & Triết Lý Sống"
-            icon={<Flame className="w-4.5 h-4.5 text-amber-500 fill-amber-500/15 shrink-0" />}
-            categorySlug="inspirational-life"
-            lessons={inspirationalLessons}
-            practiceMode={practiceMode}
-            onSelectVideoLesson={onSelectVideoLesson}
-            onViewCategory={(slug) => setSelectedCategory(slug)}
-          />
+              if (items.length > EDITORIAL_PAGE_SIZE) {
+                return (
+                  <EditorialCarouselRow
+                    key={category.slug}
+                    headerLeft={headerLeft}
+                    items={items}
+                    ariaLabelPrefix={category.name}
+                    includeActionsRowSkeleton={true}
+                    renderItem={(video) => (
+                      <VideoCardItem
+                        lesson={video}
+                        practiceMode={practiceMode}
+                        onSelectVideoLesson={onSelectVideoLesson}
+                      />
+                    )}
+                  />
+                );
+              }
 
-          <HorizontalVideoTopicRow
-            title="Sitcom Kinh Điển & Hài Kịch Đời Sống"
-            icon={<Tv className="w-4.5 h-4.5 text-[#0059bb] dark:text-sky-400 shrink-0" />}
-            categorySlug="classic-sitcoms"
-            lessons={sitcomLessons}
-            practiceMode={practiceMode}
-            onSelectVideoLesson={onSelectVideoLesson}
-            onViewCategory={(slug) => setSelectedCategory(slug)}
-          />
+              return (
+                <section key={category.slug} className="space-y-3.5 min-w-0">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">{headerLeft}</div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategory(category.slug)}
+                      className="text-xs font-semibold text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-400 inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                    >
+                      <span>Xem mục này</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-          <HorizontalVideoTopicRow
-            title="Hoạt Hình Pixar & Disney"
-            icon={<Sparkles className="w-4.5 h-4.5 text-purple-500 fill-purple-500/15 shrink-0" />}
-            categorySlug="animation-pixar-disney"
-            lessons={animationLessons}
-            practiceMode={practiceMode}
-            onSelectVideoLesson={onSelectVideoLesson}
-            onViewCategory={(slug) => setSelectedCategory(slug)}
-          />
+                  <div className={EDITORIAL_GRID_5_CLASS}>
+                    {items.map((video) => (
+                      <VideoCardItem
+                        key={video.id}
+                        lesson={video}
+                        practiceMode={practiceMode}
+                        onSelectVideoLesson={onSelectVideoLesson}
+                      />
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
 
-          <HorizontalVideoTopicRow
-            title="Diễn Thuyết TED-Ed & Phát Triển Bản Thân"
-            icon={<Brain className="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
-            categorySlug="ted-ed"
-            lessons={tedLessons}
-            practiceMode={practiceMode}
-            onSelectVideoLesson={onSelectVideoLesson}
-            onViewCategory={(slug) => setSelectedCategory(slug)}
-          />
+            {extraCustomLessons.length > 0 && (
+              <section className="space-y-3.5 min-w-0">
+                <div className="flex items-center gap-2">
+                  <Video className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                    Video đã thêm của bạn
+                  </h2>
+                  <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums">
+                    ({extraCustomLessons.length})
+                  </span>
+                </div>
+                <div className={EDITORIAL_GRID_5_CLASS}>
+                  {extraCustomLessons.map((video) => (
+                    <VideoCardItem
+                      key={video.id}
+                      lesson={video}
+                      practiceMode={practiceMode}
+                      onSelectVideoLesson={onSelectVideoLesson}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </motion.div>
+        ) : lessons.length === 0 ? (
+          <motion.div
+            key="video-empty"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="py-16 px-4 text-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/40 space-y-3"
+          >
+            <Video className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+            <div className="space-y-1">
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                Không tìm thấy video phù hợp bộ lọc hiện tại
+              </p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Hãy xóa bộ lọc hoặc nhập liên kết YouTube có phụ đề để tạo bài học mới.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("all");
+                setSelectedLevel("Tất cả");
+                setSearchQuery("");
+                setSortBy("popular");
+              }}
+              className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-bold transition-colors cursor-pointer"
+            >
+              Xem toàn bộ video
+            </button>
+          </motion.div>
+        ) : (
+          <motion.section
+            key={`video-filtered-${selectedCategory}-${selectedLevel}-${sortBy}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="space-y-4 min-w-0"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                {selectedCategoryObj && (
+                  <VideoCategoryIcon
+                    slug={selectedCategoryObj.slug}
+                    className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0"
+                  />
+                )}
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                  {selectedCategoryObj ? selectedCategoryObj.name : "Kết quả lọc video"}
+                </h2>
+                <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums">
+                  ({lessons.length})
+                </span>
+              </div>
 
-          <HorizontalVideoTopicRow
-            title="Công Nghệ, Tài Chính & Phỏng Vấn Quốc Tế"
-            icon={<Briefcase className="w-4.5 h-4.5 text-[#0059bb] dark:text-sky-400 shrink-0" />}
-            categorySlug="career-business"
-            lessons={businessTechLessons}
-            practiceMode={practiceMode}
-            onSelectVideoLesson={onSelectVideoLesson}
-            onViewCategory={(slug) => setSelectedCategory(slug)}
-          />
+              {(selectedCategory !== "all" ||
+                selectedLevel !== "Tất cả" ||
+                searchQuery.trim() !== "") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory("all");
+                    setSelectedLevel("Tất cả");
+                    setSearchQuery("");
+                  }}
+                  className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer shrink-0"
+                >
+                  Đặt lại bộ lọc
+                </button>
+              )}
+            </div>
 
-          <HorizontalVideoTopicRow
-            title="Giao Tiếp Đời Thực, Du Lịch & Khám Phá BBC"
-            icon={<Globe className="w-4.5 h-4.5 text-teal-600 dark:text-teal-400 shrink-0" />}
-            categorySlug="daily-conversations"
-            lessons={dailyLifeLessons}
-            practiceMode={practiceMode}
-            onSelectVideoLesson={onSelectVideoLesson}
-            onViewCategory={(slug) => setSelectedCategory(slug)}
-          />
-        </div>
-      ) : (
-        <div className={EDITORIAL_GRID_5_CLASS}>
-          {lessons.map((lesson) => (
-            <VideoCardItem
-              key={lesson.id}
-              lesson={lesson}
-              practiceMode={practiceMode}
-              onSelectVideoLesson={onSelectVideoLesson}
-            />
-          ))}
-        </div>
-      )}
+            <div className={EDITORIAL_GRID_5_CLASS}>
+              {lessons.map((video) => (
+                <VideoCardItem
+                  key={video.id}
+                  lesson={video}
+                  practiceMode={practiceMode}
+                  onSelectVideoLesson={onSelectVideoLesson}
+                />
+              ))}
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
 
-      {/* 3. MODALS */}
+      {/* Modals */}
       <VideoRequestModal
         isOpen={isRequestModalOpen}
         onClose={() => setIsRequestModalOpen(false)}
+        onSuccess={() => {
+          invalidateCache("lessons");
+          void fetchLessons(activeQueryFilters, { forceRefresh: true });
+        }}
       />
 
       <VideoYouTubeImportModal
@@ -600,51 +732,31 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
         onClose={() => setIsImportModalOpen(false)}
         practiceMode={practiceMode}
         onImportedLesson={(lessonId) => {
-          onSelectVideoLesson?.({
+          setIsImportModalOpen(false);
+          invalidateCache("all");
+          void fetchLessons(activeQueryFilters, { forceRefresh: true });
+          const targetLesson = lessons.find((l) => l.id === lessonId) || {
             id: lessonId,
             slug: lessonId,
-            title: "Bài học Video YouTube mới",
+            title: "Video YouTube",
             description: null,
-            externalId: "",
+            externalId: lessonId.replace(/^yt_/, ""),
             thumbnailUrl: "",
             durationSeconds: 180,
-            durationFormatted: "03:00",
+            durationFormatted: "3:00",
             cefrLevel: "B1",
-            supportedTypes: "BOTH",
+            supportedTypes: practiceMode === "shadowing" ? "SHADOWING" : "DICTATION",
             accent: "en-US",
             category: null,
-            totalSentences: 1,
+            totalSentences: 0,
             viewCount: 0,
-            hasFullData: true,
-          });
+          };
+          onSelectVideoLesson?.(targetLesson);
         }}
       />
-
-      {selectedQuizLesson && (
-        <VideoComprehensionQuizModal
-          isOpen={!!selectedQuizLesson}
-          lessonId={selectedQuizLesson.id}
-          lessonTitle={selectedQuizLesson.title}
-          onClose={() => setSelectedQuizLesson(null)}
-        />
-      )}
     </div>
   );
 };
-
-function formatShortVideoCategoryName(name?: string, slug?: string): string {
-  const s = (slug || "").toLowerCase();
-  if (s.includes("romance")) return "Phim Lãng Mạn";
-  if (s.includes("inspirational")) return "Phim Cảm Hứng";
-  if (s.includes("sitcom")) return "Sitcom Hài Kịch";
-  if (s.includes("animation")) return "Hoạt Hình Pixar";
-  if (s.includes("ted")) return "Diễn Thuyết TED";
-  if (s.includes("business") || s.includes("career") || s.includes("finance")) return "Kinh Doanh";
-  if (s.includes("science") || s.includes("tech")) return "Công Nghệ";
-  if (s.includes("daily")) return "Đời Sống Thực Tế";
-  if (!name) return "Video Tiếng Anh";
-  return name.split("&")[0].trim();
-}
 
 const VideoCardItem: React.FC<{
   lesson: VideoCatalogLessonItem;
@@ -652,112 +764,49 @@ const VideoCardItem: React.FC<{
   onSelectVideoLesson?: (lesson: VideoCatalogLessonItem) => void;
   className?: string;
 }> = ({ lesson, practiceMode = "dictation", onSelectVideoLesson, className = "" }) => {
+  const sentencesCount = lesson.totalSentences ?? 0;
+  const modeLabel = practiceMode === "shadowing" ? "Nhại âm" : "Nghe chép";
+  const countLabel =
+    sentencesCount > 0 ? `${sentencesCount} câu · ${modeLabel}` : modeLabel;
+
   return (
     <EditorialMediaTile
-      className={className}
-      titleAs="h4"
       media={
-        <img
-          src={lesson.thumbnailUrl}
-          alt={lesson.title}
-          onLoad={(e) => {
-            const img = e.currentTarget;
-            if (img.naturalWidth === 120 && img.naturalHeight === 90) {
-              img.src = getLessonCoverImage({
-                id: lesson.id,
-                title: lesson.title,
-                category: lesson.category?.name || lesson.category?.slug,
-              });
-            }
-          }}
-          onError={(e) => {
-            (e.target as HTMLImageElement).src = getLessonCoverImage({
-              id: lesson.id,
-              title: lesson.title,
-              category: lesson.category?.name || lesson.category?.slug,
-            });
-          }}
-          className="w-full h-full object-cover lg:group-hover:scale-105 transition-transform duration-500"
+        <VideoThumbnail
+          externalId={lesson.externalId}
+          fallbackUrl={lesson.thumbnailUrl}
+          title={lesson.title}
         />
       }
-      levelLabel={lesson.cefrLevel}
-      categoryLabel={formatShortVideoCategoryName(lesson.category?.name, lesson.category?.slug)}
+      levelLabel={lesson.cefrLevel || "B1"}
+      categoryLabel={lesson.category?.name || "Video"}
       durationLabel={lesson.durationFormatted}
       title={lesson.title}
-      countLabel={`${lesson.totalSentences} câu`}
+      titleAs="h3"
+      countLabel={countLabel}
       onSelect={() => onSelectVideoLesson?.(lesson)}
+      className={className}
       footerActions={
-        <>
+        <div className="flex items-center justify-between gap-2 w-full pt-0.5">
           <Link
-            href={`/study/dictation/video/comprehension/${lesson.id}${
-              practiceMode === "shadowing" ? "?from=shadowing" : ""
-            }`}
-            className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-violet-600 dark:text-violet-400 hover:underline whitespace-nowrap shrink-0"
-            title="Làm bài trắc nghiệm đọc hiểu AI • +25 XP"
+            href={`/study/comprehension/${lesson.id}`}
+            title="Làm bài Đọc hiểu AI +25 XP"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline py-0.5 shrink-0"
           >
-            <Sparkles className="w-3 h-3 shrink-0" />
+            <BookOpen className="w-3 h-3 shrink-0" />
             <span>Đọc hiểu AI</span>
           </Link>
 
           <button
             type="button"
             onClick={() => onSelectVideoLesson?.(lesson)}
-            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-slate-600 dark:text-slate-300 lg:group-hover:text-[#0059bb] dark:lg:group-hover:text-sky-400 hover:underline cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer py-0.5 shrink-0"
           >
             <span>Học Ngay</span>
-            <ArrowRight className="w-3 h-3" />
+            <Play className="w-2.5 h-2.5 fill-current" />
           </button>
-        </>
+        </div>
       }
     />
   );
 };
-
-interface HorizontalVideoTopicRowProps {
-  title: string;
-  icon: React.ReactNode;
-  categorySlug: string;
-  themeColor?: "rose" | "amber" | "blue" | "purple" | "emerald";
-  lessons: VideoCatalogLessonItem[];
-  practiceMode?: "dictation" | "shadowing";
-  onSelectVideoLesson?: (lesson: VideoCatalogLessonItem) => void;
-  onViewCategory: (categorySlug: string) => void;
-}
-
-function HorizontalVideoTopicRow({
-  title,
-  icon,
-  categorySlug,
-  lessons,
-  practiceMode = "dictation",
-  onSelectVideoLesson,
-  onViewCategory,
-}: HorizontalVideoTopicRowProps) {
-  return (
-    <EditorialCarouselRow
-      items={lessons}
-      ariaLabelPrefix={title}
-      includeActionsRowSkeleton={true}
-      headerLeft={
-        <button
-          type="button"
-          onClick={() => onViewCategory(categorySlug)}
-          className="flex items-center gap-2 sm:gap-2.5 min-w-0 text-left group cursor-pointer hover:opacity-85 transition-opacity"
-          title={`Xem tất cả video ${title}`}
-        >
-          {icon}
-          <h3 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
-            {title}
-          </h3>
-        </button>
-      }
-      renderItem={(lesson) => (
-        <VideoCardItem
-          lesson={lesson}
-          practiceMode={practiceMode}
-          onSelectVideoLesson={onSelectVideoLesson}
-        />
-      )}
-    />
-  );
-}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 
 export interface AiAnalysisResult {
   overallScore: number;
@@ -302,8 +303,8 @@ export function useShadowingAudioRecorder({
           const nextCompleted = { ...completedSentences, [currentSentenceIndex]: true };
           setCompletedSentences(nextCompleted);
 
-          // Save progress to PostgreSQL Neon
-          if (currentLesson && user?.id && !user.id.startsWith("guest")) {
+          // Save progress to PostgreSQL Neon (skip guests / local_user to avoid 401)
+          if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
             const completedIndices = Object.keys(nextCompleted)
               .filter((k) => nextCompleted[Number(k)])
               .map(Number);
@@ -380,8 +381,8 @@ export function useShadowingAudioRecorder({
             setCompletedSentences(nextCompleted);
           }
 
-          // Vẫn đồng bộ điểm inlineAiScores vào DB ở trạng thái IN_PROGRESS
-          if (currentLesson && user?.id && !user.id.startsWith("guest")) {
+          // Vẫn đồng bộ điểm inlineAiScores vào DB ở trạng thái IN_PROGRESS (bỏ qua guest/local_user)
+          if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
             const completedIndices = Object.keys(completedSentences)
               .filter((k) => completedSentences[Number(k)])
               .map(Number);

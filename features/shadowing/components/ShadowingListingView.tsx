@@ -273,7 +273,7 @@ export function ShadowingListingView({
       </AppTopHeader>
 
       {/* 2. SPACIOUS CENTERED CATALOG CANVAS */}
-      <PageEntranceWrapper className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7 pb-24">
+      <PageEntranceWrapper className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6 pb-24">
         {/* VIEW MODE PILL TOGGLE (Standard Audio vs Curated Video Hub) */}
         <StudyMediaHubTabs
           branch="shadowing"

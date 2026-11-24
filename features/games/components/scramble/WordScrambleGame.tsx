@@ -375,6 +375,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
 
     return (
       <GameResultScreen
+        gameType="scramble"
         title="Word Scramble Hoàn Tất!"
         subtitle={`Bạn đã giải mã chính xác ${correctCount}/${words.length} từ vựng với tốc độ ấn tượng.`}
         score={score}
@@ -394,7 +395,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
   const placedText = placedTiles.map((t) => t.char).join("");
 
   return (
-    <div className="space-y-4 sm:space-y-5 select-none max-w-2xl mx-auto">
+    <div className="space-y-4 sm:space-y-5 select-none w-full max-w-4xl">
       {/* 1. Top Header Bar */}
       <div className="flex items-center justify-between">
         
@@ -456,7 +457,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
             transition={{ type: "spring", stiffness: 95, damping: 16 }}
           >
             <div
-              className={`p-6 sm:p-8 rounded-3xl text-center space-y-6 bg-white dark:bg-slate-900 border transition-all shadow-md ${
+              className={`p-6 sm:p-8 rounded-2xl text-center space-y-6 bg-white dark:bg-slate-900 border transition-all shadow-xs ${
                 feedback === "correct"
                   ? "border-emerald-500 ring-4 ring-emerald-500/15"
                   : feedback === "wrong"

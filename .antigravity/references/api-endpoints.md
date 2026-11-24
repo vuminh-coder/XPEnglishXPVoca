@@ -17,12 +17,14 @@
 - `GET / POST /api/user/daily-checkin` — Điểm danh Server-Authoritative (`+15 XP`, `+20 Coins`, kiểm tra đa nguồn 4 bảng, tính streak theo `Asia/Ho_Chi_Minh`, chống điểm danh trùng; trả `401` khi khách chưa đăng nhập).
 - `GET /api/user/challenges` & `POST /api/user/challenges/claim` — Nhiệm vụ ngày đối chiếu CSDL nguyên tử trước khi cộng thưởng.
 - `POST /api/user/activity-award` & `POST /api/user/skill-practice` — Cộng dồn XP/Coins/phút học vào `Profile` & `DailySkillPractice`, tự động gọi `invalidateDashboardCache(userId)` & `invalidateAnalyticsCache(userId)`.
-- `GET / POST /api/user/profile` — Lấy/cập nhật hồ sơ, khóa cứng Mass-Assignment (`totalXp`, `level`, `coins`, `streakFreezes`).
+- `GET / POST / PATCH /api/user/profile` — Lấy/cập nhật hồ sơ (yêu cầu tên ≥ 2 ký tự, username ≥ 3 ký tự, kiểm tra URL avatar an toàn), khóa cứng Mass-Assignment (`totalXp`, `level`, `coins`, `streakFreezes`).
+- `GET /api/user/profile/overview` — Single Root Query hồ sơ cá nhân (TTL `60s`, vô hiệu hóa qua `invalidateProfileCache`/`invalidateDashboardCache`), tổng hợp `DailySkillPractice`, `_count` học tập thật, 8 thành tích, danh hiệu `LEVEL_TITLES`, `PurchaseLog` & `StudyPlan`.
 - `GET /api/season` & `POST /api/season/claim` — 6 Rank Tiers mùa giải (`Cache-Control: private, no-store`); nhận thưởng cuối mùa chống nhận lặp (`409`).
 - `GET /api/leaderboard` — Top 50 theo `period=week|month|all`, TTL `60s`, sắp xếp đa tầng tất định.
 
 ## 3. Lộ Trình AI, Từ Vựng & Từ Điển
-- `GET /api/study-plan/current`, `POST /api/study-plan/generate` — Lộ trình 30 ngày / TOEIC / IELTS (fallback khách không chạm DB).
+- `GET /api/onboarding/status`, `POST /api/onboarding/complete` — Kiểm tra trạng thái & chấm điểm bài đánh giá đầu vào tại máy chủ (`placement` / `quick_goal`), cộng XP thưởng lần đầu chống farm lặp và khởi tạo `StudyPlan` + 30 `DailyTask` nguyên tử.
+- `GET /api/study-plan/current`, `POST /api/study-plan/generate` — Lộ trình 30 ngày / TOEIC / IELTS / Giao tiếp (fallback khách không chạm DB, trả kèm `dailyTasks`).
 - `POST /api/study-plan/task` & `POST /api/study-plan/task-complete` — Dùng `updateMany({ where: { id, xpClaimed: false } })` chống Race Condition cộng XP lặp.
 - `GET / POST /api/roadmap/progress` — Đồng bộ tiến độ hoàn thành chặng S-Curve 24 Unit / 144 bước.
 - `GET /api/vocabulary`, `GET /api/vocabulary/[id]`, `GET /api/vocabulary/themes` — Truy vấn kho 60 chủ đề A1–A2 (1.248+ từ) & 155 chủ đề B1–C2 (8.900+ từ) bằng Selective Projection.
@@ -34,7 +36,7 @@
 - `GET / POST / DELETE /api/listening/progress` — Transaction ACID cập nhật tiến độ + XP + `DailySkillPractice` (tự xóa bản ghi dở dang khi xong bài 100%).
 - `POST /api/listening/notes`, `POST /api/listening/reports`, `POST /api/listening/evaluate-speech` — Ghi chú đám mây, báo lỗi câu & chấm phát âm.
 - `POST /api/reading/[id]/submit` & `GET / POST /api/reading/progress` — Chấm điểm bài đọc Reading (40 passages / 200 câu) tại máy chủ + giải thích dẫn chứng tiếng Việt.
-- `GET /api/video-catalog/categories`, `/lessons`, `/lessons/[id]`, `/lessons/[id]/quiz`, `/recommendations`, `GET / POST /api/video-catalog/request-lesson`, `POST /api/video-catalog/ingest` — Hệ sinh thái Video 8 danh mục, khuyến nghị 8 khía cạnh, đọc hiểu ngữ cảnh video & ingest tự động.
+- `GET /api/video-catalog/categories`, `/lessons`, `/lessons/[id]`, `/lessons/[id]/quiz`, `/recommendations`, `GET / POST /api/video-catalog/request-lesson`, `POST /api/video-catalog/ingest` — Hệ sinh thái Video 5 danh mục chuẩn hóa (`mode=dictation|shadowing`, 40 video YouTube xác thực `embed:true`/`cc:true`), đọc hiểu ngữ cảnh & ingest tự động.
 - `GET / POST /api/youtube/captions`, `POST /api/youtube/ai-transcribe`, `POST /api/youtube/study-set` — Bóc tách phụ đề (trả `404` / `422 RAW_TRANSCRIPT_REQUIRED` nếu thiếu CC — chống bịa đặt) và trích xuất Flashcard/Quiz từ phụ đề thật.
 - `GET /api/youtube/subtitles/proxy`, `/tracks`, `/download`, `/inject` — Same-Origin SSRF-validated TimedText Proxy & 4-tier external proxy fallback chain + xuất JSON/SRT/VTT.
 
@@ -50,8 +52,8 @@
 - `GET / POST /api/tts` — Tổng hợp giọng đọc Text-to-Speech đa giọng bản xứ.
 
 ## 6. Mini-Games, PvP, Study Rooms, Cộng Đồng, Shop & Quản Trị
-- `POST /api/games/record` — Ghi nhận Mini-game chống gian lận (`>= 8s/ván`, `>= 12s` cooldown, trần `60 XP / 15 Coins`).
-- `POST /api/pvp/room` & `POST /api/pvp/match-submit` — Phòng đấu 1v1 mã 5 số, WebRTC/realtime sync, trần thưởng `50 XP`.
+- `POST /api/games/record` — Ghi nhận Mini-game chống gian lận (`>= 8s/ván`, `>= 12s` cooldown, trần `60 XP / 15 Coins`), trả về `updatedProfile` để client sync không gọi lặp `activity-award`.
+- `POST /api/pvp/room` & `GET / POST /api/pvp/match-submit` — Phòng đấu 1v1 mã PIN 5 số (`create/join` 404 & 409, `get/start/submit-progress` 403/clamp, `leave`), đối chiếu server + `MatchHistory` & `updatedProfile`, trần thưởng `50 XP`.
 - `GET / POST /api/study-rooms`, `/[id]/members`, `/[id]/messages`, `/[id]/signal` — Phòng học nhóm & tín hiệu WebRTC Voice Channel.
 - `GET / POST /api/posts`, `/posts/[id]/like`, `/comment`, `/comments` — Bảng tin cộng đồng Optimistic UI (`+20 XP`).
 - `GET / POST /api/friends`, `/requests`, `/search`, `/suggestions` & `GET / POST /api/groups`, `/[id]/join`, `/stats` — Kết bạn và Nhóm học tập.

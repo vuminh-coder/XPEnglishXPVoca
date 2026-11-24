@@ -1,66 +1,74 @@
 "use client";
 
 import React from "react";
-import { Crown, Check, Lock, GraduationCap, Rocket } from "lucide-react";
-import { Badge } from "@/shared/components/ui";
+import { Check } from "lucide-react";
+import type { TitleProgressionItem } from "../../types";
 
 interface ProfileTitleProgressionProps {
-  level: number;
-  userTitle: string;
+  titleProgression: TitleProgressionItem[];
 }
 
-export const ProfileTitleProgression: React.FC<ProfileTitleProgressionProps> = ({
-  level,
-  userTitle,
-}) => {
+export function ProfileTitleProgression({
+  titleProgression,
+}: ProfileTitleProgressionProps) {
   return (
-    <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3.5">
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center shrink-0 shadow-2xs">
-            <Crown className="w-4 h-4 stroke-[2.2]" />
-          </div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white font-display">
-            Cấp Độ & Danh Hiệu
-          </h2>
-        </div>
-        <Badge variant="primary" className="font-bold text-[10px] rounded-lg font-mono">
-          LV.{level}
-        </Badge>
+    <section
+      aria-label="Lộ trình danh hiệu học viên"
+      className="space-y-4 pb-6 border-b border-slate-200/80 dark:border-slate-800"
+    >
+      <div>
+        <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+          Lộ trình Danh hiệu
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Thăng cấp tự động khi tích lũy XP từ bài học
+        </p>
       </div>
 
-      <div className="space-y-2 text-xs font-medium">
-        {/* Current Title Item */}
-        <div className="p-3 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/40 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-blue-500/15 dark:bg-blue-500/25 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4 stroke-[2.2]" />
-            </div>
-            <div>
-              <div className="font-bold text-slate-900 dark:text-white font-display">{userTitle}</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Danh hiệu hiện tại</div>
-            </div>
-          </div>
-          <Check className="w-4 h-4 text-emerald-500 stroke-[3]" />
-        </div>
+      <ol className="relative space-y-3 border-l border-slate-200 dark:border-slate-800 ml-3 pl-5">
+        {titleProgression.map((tier) => (
+          <li key={tier.level} className="relative flex items-center justify-between gap-2">
+            <span
+              className={`absolute -left-[27px] w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${
+                tier.isCurrent
+                  ? "bg-[#0059bb] border-[#0059bb] text-white"
+                  : tier.unlocked
+                  ? "bg-[#10b981] border-[#10b981] text-white"
+                  : "bg-[#fffefb] dark:bg-[#05070b] border-slate-300 dark:border-slate-700"
+              }`}
+            >
+              {tier.unlocked && <Check className="w-2 h-2 stroke-[3]" />}
+            </span>
 
-        {/* Locked Next Title Item */}
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800 flex items-center justify-between opacity-75">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
-              <Rocket className="w-4 h-4 stroke-[2.2]" />
+            <div className="min-w-0">
+              <p
+                className={`text-xs font-semibold truncate ${
+                  tier.isCurrent
+                    ? "text-[#0059bb] dark:text-sky-400"
+                    : tier.unlocked
+                    ? "text-slate-900 dark:text-white"
+                    : "text-slate-500 dark:text-slate-400"
+                }`}
+              >
+                Cấp {tier.level} · {tier.title}
+              </p>
+              <p className="text-[11px] text-slate-400 dark:text-slate-500 tabular-nums">
+                Mốc {tier.xpRequired.toLocaleString()} XP
+              </p>
             </div>
-            <div>
-              <div className="font-bold text-slate-900 dark:text-white font-display">Master Scholar</div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400">Yêu cầu Cấp độ 20</div>
-            </div>
-          </div>
-          <span className="text-[10px] font-bold text-slate-400 flex items-center gap-1 font-display">
-            <Lock className="w-3 h-3" />
-            <span>Khóa</span>
-          </span>
-        </div>
-      </div>
-    </div>
+
+            {tier.isCurrent ? (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#0059bb]/10 text-[#0059bb] dark:bg-sky-900/40 dark:text-sky-300 shrink-0">
+                Hiện tại
+              </span>
+            ) : tier.unlocked ? (
+              <span className="text-[11px] font-medium text-[#10b981] dark:text-emerald-400 shrink-0">
+                Đã mở
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
-};
+}

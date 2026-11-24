@@ -209,7 +209,7 @@ export default function RegisterPage() {
         return target;
       }
     }
-    return "/dashboard";
+    return "/onboarding";
   });
 
   const t = REGISTER_FORM_COPY[currentLang];

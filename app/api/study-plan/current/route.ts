@@ -22,9 +22,13 @@ export async function GET(request: Request) {
       dailyTasks: [
         {
           id: `task_${todayStr}`,
+          planId: "adaptive_default_plan",
           date: todayStr,
+          taskType: "listening",
           description: "Luyện nghe chép Dictation 10 phút & nâng cao vốn từ",
           isCompleted: false,
+          xpReward: 25,
+          xpClaimed: false,
         },
       ],
     };
@@ -77,10 +81,13 @@ export async function GET(request: Request) {
     if (!hasTodayTask) {
       plan.dailyTasks.push({
         id: `auto_task_${todayStr}`,
-        studyPlanId: plan.id,
+        planId: plan.id,
         date: new Date(),
+        taskType: "listening",
         description: "Luyện nghe chép Dictation 10 phút & ôn tập từ vựng",
         isCompleted: false,
+        xpReward: 25,
+        xpClaimed: false,
       } as any);
     }
 

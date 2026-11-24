@@ -24,13 +24,13 @@ export default function MyVideoLoading() {
           <div className="h-4 w-56 rounded-md bg-slate-100 dark:bg-slate-800" />
         </div>
 
-        {/* 1. COMPACT INLINE YOUTUBE IMPORT STRIP */}
-        <div className="pb-3.5 border-b border-slate-200/80 dark:border-slate-800/80 flex flex-col xl:flex-row gap-2">
-          <div className="h-9 flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
-          <div className="flex items-center gap-2">
-            <div className="h-9 w-40 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
-            <div className="h-9 w-28 rounded-xl bg-slate-100 dark:bg-slate-800" />
-            <div className="h-9 w-28 rounded-xl bg-blue-500/15" />
+        {/* 1. UNBOXED INLINE YOUTUBE IMPORT STRIP */}
+        <div className="pb-3.5 border-b border-slate-200/80 dark:border-slate-800/80 flex flex-col xl:flex-row xl:items-center gap-3">
+          <div className="h-9.5 flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+          <div className="flex items-center gap-4 shrink-0">
+            <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-4 w-20 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-9.5 w-28 rounded-xl bg-blue-500/20" />
           </div>
         </div>
 
@@ -47,7 +47,7 @@ export default function MyVideoLoading() {
                 <div className="w-9 h-9 rounded-full bg-[#0059bb]/35" />
                 <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800" />
               </div>
-              <div className="h-8 w-36 rounded-full bg-slate-100 dark:bg-slate-800" />
+              <div className="h-4 w-32 rounded bg-slate-100 dark:bg-slate-800" />
             </div>
             <div className="pt-3 space-y-2">
               <div className="h-4 w-48 rounded-md bg-slate-100 dark:bg-slate-800" />
@@ -55,13 +55,13 @@ export default function MyVideoLoading() {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: CLEAN SUBTITLE & DICTATION DOCK */}
-          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-hidden flex flex-col min-h-[420px]">
-            <div className="px-4 h-[46px] border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-6">
+          {/* RIGHT COLUMN: UNBOXED HAIRLINE SUBTITLE & DICTATION DOCK */}
+          <div className="lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-6 flex flex-col min-h-[420px]">
+            <div className="h-[42px] border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-6">
               <div className="h-4 w-16 rounded-md bg-[#0059bb]/25" />
               <div className="h-4 w-24 rounded-md bg-slate-100 dark:bg-slate-800" />
             </div>
-            <div className="p-4 divide-y divide-slate-100 dark:divide-slate-800 flex-1 overflow-hidden">
+            <div className="py-3 divide-y divide-slate-100 dark:divide-slate-800 flex-1 overflow-hidden">
               {[1, 2, 3].map((n) => (
                 <div key={n} className="py-3 space-y-2">
                   <div className="h-3.5 w-14 rounded bg-blue-500/20" />
@@ -75,12 +75,12 @@ export default function MyVideoLoading() {
 
         {/* 3. UNBOXED 5-COLUMN EDITORIAL LIBRARY */}
         <div className="space-y-4 pt-2 border-t border-slate-200/70 dark:border-slate-800">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-2 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="flex items-center gap-4">
               <div className="h-6 w-36 rounded-md bg-slate-200 dark:bg-slate-800" />
-              <div className="h-7 w-56 rounded-full bg-slate-100 dark:bg-slate-800" />
+              <div className="h-5 w-52 rounded bg-slate-100 dark:bg-slate-800" />
             </div>
-            <div className="h-9 w-72 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
+            <div className="h-9 w-full lg:w-72 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-5 gap-y-6">
             {[1, 2, 3, 4, 5].map((n) => (

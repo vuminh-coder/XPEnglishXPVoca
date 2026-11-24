@@ -32,11 +32,12 @@
 ## 4. Phòng Đọc, Nghe Chép Chính Tả, Nhại Giọng & Video YouTube
 - **Reading Studio (`/study/reading` & `/study/reading/[id]`):** **40 bài đọc Master Edition** (`passage_r1.ts`..`passage_r40.ts`, A1–C2), 100% `Exact WordCount` & đối ứng đoạn văn song ngữ 1:1, **200 câu hỏi** (5 câu chuẩn CEFR/bài), trình đọc 60% + Single-Question Focus 40%, 1-Click Lexicon Analyzer + Audio 1.0x/0.75x.
 - **Dictation & Shadowing Studios (`/study/dictation/{audio,video}`, `/study/shadowing/{audio,video}`):**
-  - **Quy mô học liệu:** **122 bài Audio (1.285+ câu độc nhất 100%)** cho Dictation TOEIC Q3 (10 câu/bài) & Shadowing Masterclass (14 câu đối thoại/bài), kết hợp kho Video **48 trích đoạn phim điện ảnh & 19+ bài YouTube tuyển chọn**.
+  - **Quy mô học liệu:** **122 bài Audio (1.285+ câu độc nhất 100%)** cho Dictation TOEIC Q3 (10 câu/bài) & Shadowing Masterclass (14 câu đối thoại/bài), kết hợp **Kho Video Tuyển Chọn Sạch (40 video YouTube ngắn <= 11 phút xác thực `embed:true` & phụ đề thật trong 5 chủ đề qua `curatedVideoCatalog.ts`)** tách biệt riêng cho Dictation (`21` bài) và Shadowing (`32` bài).
   - **Cơ chế kỹ thuật đặc trưng:**
-    - Chống lộ đáp án câu đang học (`•••••`), dung sai gõ phím Levenshtein `<= 1`, nhận diện viết tắt tương đương (`don't` ⟷ `do not`), 3 chế độ (*Chuẩn*, *Gợi ý*, *Blind*).
+    - Chống lộ đáp án câu đang học (`•••••`), **kiểm tra tuần tự từ trái sang phải**, nhận diện viết tắt tương đương (`don't` ⟷ `do not`), phím tắt **`Space`** phát/tạm dừng cả Audio lẫn Video, **`W`** trỏ nhanh vào ô viết và **`Enter`** kiểm tra từ.
+    - Phản hồi **Gần đúng (`analyzeNearMissFeedback`)** tinh gọn tối giản: tự động chuyển màu Vàng Amber trực tiếp trên **khối chứa từ** + **từ mục tiêu** + **ô input** khi gõ gần khớp (dung sai Damerau-Levenshtein hỗ trợ cả từ 3–4 ký tự) mà không chèn khối phụ gây rối giao diện.
     - Thanh từ **Single-Row Horizontal Track** trượt ngang tự động cô lập qua `container.scrollTo({ left })` (`0px` ảnh hưởng `window.scrollY`).
-    - Audio Spectrum `95-spikes` Zero-Rerender (`xp:audio-energy` CSS var), Shadowing WebRTC VAD + Ma trận AI 6 tiêu chí (*Fluency, Pronunciation, Intonation, Completeness, WPM, Stress*).
+    - Audio Spectrum `95-spikes` Zero-Rerender (`xp:audio-energy` CSS var), Shadowing WebRTC VAD + Ma trận AI 6 tiêu chí (*Fluency, Pronunciation, Intonation, Completeness, WPM, Stress*) với phím tắt **`Space`** (phát/dừng câu mẫu cả Audio & Video) và **`W`** (bật/dừng thu âm).
     - Tải đồng bộ SWR Frame-0 + phân giải ID `resolveCanonicalLessonId` (`lessonIdHelper.ts`) chống kẹt Loading / Blank Screen.
 - **MyVideo (`/myvideo`) & Trích Xuất Phụ Đề YouTube:** Đón đầu âm thanh **`+0.400s` Audio Anticipation Lead Time**, `0.0s` Zero-Time Deadlock elimination, Linger Window `200ms`, Anti-Rubber-Banding Seek Lock `800ms`, 4-tier external proxy bypass + Same-Origin SSRF Proxy + AI Study Set Flashcard/Quiz extractor.
 

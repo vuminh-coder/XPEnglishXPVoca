@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 import { PageEntranceWrapper, MotionItem } from "@/shared/components/feedback/PageEntranceAnimation";
-import { AppTopHeader, HeaderPillContainer, HeaderPillItem } from "@/shared/components/layout/AppTopHeader";
-import { Swords, Home, Trophy, Sparkles, Gamepad2 } from "lucide-react";
+import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
+import { GameSuiteNavTabs } from "@/shared/components/layout/nav-tabs/GameSuiteNavTabs";
 import {
   usePvPBattle,
   PvPLobby,
@@ -11,13 +12,16 @@ import {
   PvPArena,
   PvPResults,
 } from "@/features/pvp";
+import {
+  isPvPSoundEnabled,
+  setPvPSoundEnabled,
+} from "@/features/pvp/utils/pvpSoundEngine";
 
 export default function PvpQuizArenaPage() {
   const {
     matchType,
     setMatchType,
     gameState,
-    setGameState,
     difficulty,
     setDifficulty,
     gameMode,
@@ -30,6 +34,7 @@ export default function PvpQuizArenaPage() {
     roomError,
     copiedCode,
     roomCountdown,
+    roomGuestName,
     searchTime,
     matchedOpponent,
     questions,
@@ -44,18 +49,21 @@ export default function PvpQuizArenaPage() {
     oppResults,
     opponentStatus,
     spellingInput,
-    setSpellingInput,
     scrambledLetters,
+    usedTileIndices,
     xpAwarded,
     coinsAwarded,
     levelUp,
     startMatch,
     handleCreateRoom,
     handleJoinRoom,
+    handleHostStartRoom,
     handleCopyCode,
     handleSelectOption,
     handleLetterClick,
+    handleRemoveLastLetter,
     handleGiveUp,
+    handleCancelLobbyAction,
     handleRematch,
     handleReturnLobby,
     playWordAudio,
@@ -64,21 +72,46 @@ export default function PvpQuizArenaPage() {
     isLoadingHistory,
   } = usePvPBattle();
 
+  const [soundEnabled, setSoundEnabled] = useState(() => isPvPSoundEnabled());
+
+  const toggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    setPvPSoundEnabled(next);
+  };
+
   const currentPackage = questions[currentQuestionIndex] || questions[0];
 
   return (
-    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] text-slate-900 dark:text-slate-100 pb-24 sm:pb-10">
-      {/* App Top Header with Semantic Header Pills */}
-      <AppTopHeader showGamificationStats={false} hideMobileSearch={true}>
-        <HeaderPillContainer>
-          <HeaderPillItem href="/dashboard" icon={<Home className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />} label="Trang chủ" />
-          <HeaderPillItem href="/study/games" icon={<Gamepad2 className="w-3.5 h-3.5 text-[#0059bb]" />} label="Mini Games" hideOnSmall />
-          <HeaderPillItem active layoutId="pvpHeaderActiveTab" icon={<Swords className="w-3.5 h-3.5 text-rose-500" />} label="Đấu trường 1v1" />
-          <HeaderPillItem href="/community/leaderboard" icon={<Trophy className="w-3.5 h-3.5 text-amber-500" />} label="Xếp hạng" hideOnSmall />
-        </HeaderPillContainer>
+    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] text-slate-900 dark:text-slate-100 pb-24 sm:pb-14 font-sans antialiased">
+      <AppTopHeader
+        showGamificationStats={false}
+        hideMobileSearch={true}
+        rightDesktopContent={
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundEnabled ? "Tắt âm thanh đấu trường" : "Bật âm thanh đấu trường"}
+            className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            {soundEnabled ? (
+              <>
+                <Volume2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                <span>Âm thanh: Bật</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+                <span>Âm thanh: Tắt</span>
+              </>
+            )}
+          </button>
+        }
+      >
+        <GameSuiteNavTabs />
       </AppTopHeader>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         <MotionItem>
           {gameState === "lobby" && (
             <PvPLobby
@@ -98,20 +131,25 @@ export default function PvpQuizArenaPage() {
               matchStats={matchStats}
               recentMatches={recentMatches}
               isLoadingHistory={isLoadingHistory}
+              soundEnabled={soundEnabled}
+              onToggleSound={toggleSound}
             />
           )}
 
-          {(gameState === "searching" || gameState === "room_created" || gameState === "starting_count") && (
+          {(gameState === "searching" ||
+            gameState === "room_created" ||
+            gameState === "starting_count") && (
             <PvPMatchmaking
               gameState={gameState}
               searchTime={searchTime}
               matchedOpponent={matchedOpponent}
-              onCancel={() => setGameState("lobby")}
+              onCancel={handleCancelLobbyAction}
               roomCode={roomCode}
+              roomGuestName={roomGuestName}
               copiedCode={copiedCode}
               onCopyRoomCode={handleCopyCode}
               isHost={isHost}
-              onHostStartGame={startMatch}
+              onHostStartGame={handleHostStartRoom}
               countdown={roomCountdown}
             />
           )}
@@ -136,9 +174,12 @@ export default function PvpQuizArenaPage() {
               onPlayAudio={() => playWordAudio(currentPackage.question.word)}
               onGiveUp={handleGiveUp}
               spellingInput={spellingInput}
-              setSpellingInput={setSpellingInput}
+              onRemoveLastLetter={handleRemoveLastLetter}
               scrambledLetters={scrambledLetters}
+              usedTileIndices={usedTileIndices}
               onLetterClick={handleLetterClick}
+              soundEnabled={soundEnabled}
+              onToggleSound={toggleSound}
             />
           )}
 
@@ -155,7 +196,7 @@ export default function PvpQuizArenaPage() {
             />
           )}
         </MotionItem>
-      </main>
+      </div>
     </PageEntranceWrapper>
   );
 }

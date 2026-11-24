@@ -294,6 +294,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
 
     return (
       <GameResultScreen
+        gameType="audio"
         title="Audio Challenge Hoàn Thành!"
         subtitle={`Bạn đã nhận diện chính xác âm thanh của ${correctCount}/${questions.length} từ vựng tiếng Anh.`}
         score={score}
@@ -312,7 +313,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
   const currentQ = questions[currentIdx];
 
   return (
-    <div className="space-y-4 sm:space-y-5 select-none max-w-xl mx-auto">
+    <div className="space-y-4 sm:space-y-5 select-none w-full max-w-4xl">
       {/* 1. Header Bar */}
       <div className="flex items-center justify-between">
         
@@ -384,7 +385,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
             className="space-y-4"
           >
             <div
-              className={`p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border transition-all shadow-md text-center space-y-5 relative overflow-hidden ${
+              className={`p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border transition-all shadow-xs text-center space-y-5 relative overflow-hidden ${
                 feedback === "correct"
                   ? "border-emerald-500 ring-4 ring-emerald-500/15"
                   : feedback === "wrong"

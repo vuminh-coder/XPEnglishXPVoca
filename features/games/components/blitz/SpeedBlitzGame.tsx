@@ -246,6 +246,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
 
     return (
       <GameResultScreen
+        gameType="blitz"
         title="Speed Blitz Kết Thúc!"
         subtitle={`Bạn đã phản xạ ${totalAnswered} từ vựng với ${correctCount} câu trả lời chính xác trong 60 giây.`}
         score={score}
@@ -264,7 +265,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
   const currentQ = questions[currentIdx];
 
   return (
-    <div className="space-y-4 sm:space-y-5 select-none max-w-xl mx-auto">
+    <div className="space-y-4 sm:space-y-5 select-none w-full max-w-4xl">
       {/* 1. Header Controls Bar */}
       <div className="flex items-center justify-between">
         
@@ -335,7 +336,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
           >
             {/* Spotlight Word Card */}
             <div
-              className={`p-6 sm:p-8 rounded-3xl text-center space-y-2 bg-white dark:bg-slate-900 border transition-all shadow-md ${
+              className={`p-6 sm:p-8 rounded-2xl text-center space-y-2 bg-white dark:bg-slate-900 border transition-all shadow-xs ${
                 feedback === "correct"
                   ? "border-emerald-500 ring-4 ring-emerald-500/15"
                   : feedback === "wrong"

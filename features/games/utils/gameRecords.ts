@@ -7,6 +7,7 @@ export interface GameRecordData {
 }
 
 const STORAGE_KEY = "xp_games_best_records";
+export const GAME_RECORD_UPDATED_EVENT = "xp-game-record-updated";
 
 export function getAllBestRecords(): Record<string, GameRecordData> {
   if (typeof window === "undefined" && typeof localStorage === "undefined") return {};
@@ -44,6 +45,14 @@ export function updateBestRecord(
 
     records[gameType] = updated;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent(GAME_RECORD_UPDATED_EVENT, {
+          detail: { gameType, record: updated },
+        })
+      );
+    }
 
     return { isNewBest, bestScore: updated.bestScore };
   } catch {

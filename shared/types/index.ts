@@ -24,6 +24,8 @@ export interface User {
   premiumExpiresAt?: string | null;
   premiumStartedAt?: string | null;
   doubleXpUntil?: string | null;
+  activeAvatarFrame?: string | null;
+  activeChatBubble?: string | null;
 }
 
 export interface Vocabulary {

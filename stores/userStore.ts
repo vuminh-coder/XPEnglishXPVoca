@@ -7,10 +7,18 @@ import { calculateLevelProgression } from "@/shared/utils/xp";
 
 interface UserState {
   user: User | null;
+  isAuthenticated: boolean;
+  hasCheckedSession: boolean;
   awardXp: (amount: number, skill?: SkillType | string) => { levelUp: boolean };
   addPracticeTime: (minutes: number, skill?: SkillType | string) => void;
   awardCoins: (amount: number) => void;
-  updateProfile: (fullName: string, bio: string, avatarUrl?: string, avatarEmoji?: string) => void;
+  updateProfile: (
+    fullName: string,
+    bio: string,
+    avatarUrl?: string,
+    avatarEmoji?: string,
+    username?: string
+  ) => Promise<{ success: boolean; error?: string }>;
   updateUserStats: (stats: Partial<User>) => void;
   setLocalUser: () => void;
   setUserPayload: (user: User) => void;
@@ -38,10 +46,10 @@ export const DEFAULT_LEARNER_USER: User = {
   minutesStudied: 15,
   wordsLearned: 10,
   wordsToReview: 0,
-  avatarEmoji: "🎓",
-  avatar: "/images/characters/minh.png",
-  imageUrl: "/images/characters/minh.png",
-  avatarUrl: "/images/characters/minh.png",
+  avatarEmoji: "",
+  avatar: "",
+  imageUrl: "",
+  avatarUrl: "",
   isPremium: false,
   premiumTier: undefined,
   premiumExpiresAt: null,
@@ -50,8 +58,19 @@ export const DEFAULT_LEARNER_USER: User = {
 
 let inFlightSessionPromise: Promise<void> | null = null;
 
+function isRealAuthenticatedId(userId: string | undefined | null): boolean {
+  if (!userId) return false;
+  return (
+    userId !== "local_user" &&
+    !userId.startsWith("local_user") &&
+    !userId.startsWith("guest")
+  );
+}
+
 export const useUserStore = create<UserState>((set, get) => ({
   user: null,
+  isAuthenticated: false,
+  hasCheckedSession: false,
   syncStreak: (hasCompletedActivity) => {
     const user = get().user;
     if (!user) return;
@@ -373,8 +392,9 @@ export const useUserStore = create<UserState>((set, get) => ({
         .catch((err) => console.error("Error syncing awardCoins to DB:", err));
     }
   },
-  updateProfile: (fullName, bio, avatarUrl, avatarEmoji) => {
+  updateProfile: async (fullName, bio, avatarUrl, avatarEmoji, username) => {
     const user = get().user;
+    const previousUser = user ? { ...user } : null;
     if (user) {
       const finalAvatar = avatarUrl !== undefined ? avatarUrl : (user.imageUrl || user.avatar || user.avatarUrl || "");
       const updatedUser: User = {
@@ -391,23 +411,90 @@ export const useUserStore = create<UserState>((set, get) => ({
         localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
         if (finalAvatar) {
           localStorage.setItem(`xp_voca_avatar_${user.id}`, finalAvatar);
+        } else if (avatarUrl === "") {
+          localStorage.removeItem(`xp_voca_avatar_${user.id}`);
         }
       }
       
       // Sync with secure profile API endpoint
-      if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
-        fetch("/api/user/profile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+      const currentAfter = get().user;
+      if (currentAfter && username !== undefined && username.trim()) {
+        const cleanHandle = username.trim().toLowerCase().replace(/[^a-zA-Z0-9_]/g, "");
+        const updatedWithHandle: User = { ...currentAfter, username: cleanHandle || currentAfter.username };
+        set({ user: updatedWithHandle });
+        if (typeof window !== "undefined") {
+          localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedWithHandle));
+        }
+      }
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(`xp_voca_bio_${user.id}`, bio);
+        } catch {}
+      }
+
+      if (get().isAuthenticated && isRealAuthenticatedId(user.id)) {
+        try {
+          const payloadBody: Record<string, unknown> = {
             fullName,
             bio,
-            avatarUrl: finalAvatar,
+            avatarUrl: avatarUrl !== undefined ? avatarUrl : user.avatarUrl,
             avatarEmoji: avatarEmoji !== undefined ? avatarEmoji : user.avatarEmoji,
-          }),
-        }).catch(err => console.error("Error updating profile in DB:", err));
+          };
+          if (username !== undefined) {
+            payloadBody.username = username;
+          }
+
+          const res = await fetch("/api/user/profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payloadBody),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || !json?.success) {
+            if (previousUser) {
+              set({ user: previousUser });
+              if (typeof window !== "undefined") {
+                localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(previousUser));
+                localStorage.setItem(`xp_voca_bio_${user.id}`, previousUser.bio || "");
+              }
+            }
+            return {
+              success: false,
+              error: (json && typeof json.error === "string" && json.error) || "Không thể cập nhật hồ sơ.",
+            };
+          }
+
+          if (json.data) {
+            const latest = get().user;
+            if (latest) {
+              const serverAvatar = json.data.avatarUrl === null ? "" : (json.data.avatarUrl ?? latest.avatarUrl ?? "");
+              const synced: User = {
+                ...latest,
+                fullName: json.data.fullName ?? latest.fullName,
+                username: json.data.username ?? latest.username,
+                avatarEmoji: json.data.avatarEmoji ?? latest.avatarEmoji,
+                avatarUrl: serverAvatar,
+                imageUrl: serverAvatar,
+                avatar: serverAvatar,
+              };
+              set({ user: synced });
+              if (typeof window !== "undefined") {
+                localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(synced));
+              }
+            }
+          }
+          return { success: true };
+        } catch (err) {
+          console.error("Error updating profile in DB:", err);
+          if (previousUser) {
+            set({ user: previousUser });
+          }
+          return { success: false, error: "Lỗi kết nối máy chủ khi lưu hồ sơ." };
+        }
       }
+      return { success: true };
     }
+    return { success: false, error: "Không tìm thấy phiên đăng nhập." };
   },
   updateUserStats: (stats) => {
     const user = get().user;
@@ -422,13 +509,21 @@ export const useUserStore = create<UserState>((set, get) => ({
   setUserPayload: (userPayload: User) => {
     const existingUser = get().user;
     let cachedImageUrl = "";
+    let cachedBio = "";
     if (typeof window !== "undefined") {
       try {
         const cached = localStorage.getItem(`xp_voca_user_${userPayload.id}`);
         const avatarCached = localStorage.getItem(`xp_voca_avatar_${userPayload.id}`);
+        const bioCached = localStorage.getItem(`xp_voca_bio_${userPayload.id}`);
+        if (bioCached !== null) {
+          cachedBio = bioCached;
+        }
         if (cached) {
           const parsed = JSON.parse(cached);
           cachedImageUrl = parsed.imageUrl || parsed.avatar || parsed.avatarUrl || "";
+          if (!cachedBio && parsed.bio && parsed.bio !== "Học viên xuất sắc của XP English | XP Voca! 🚀") {
+            cachedBio = parsed.bio;
+          }
         }
         if (!cachedImageUrl && avatarCached) {
           cachedImageUrl = avatarCached;
@@ -436,11 +531,13 @@ export const useUserStore = create<UserState>((set, get) => ({
       } catch {}
     }
 
-    // Validate avatar URL: only accept real http(s)/data:image/absolute paths
+    // Validate avatar URL: only accept real http(s)/data:image/absolute paths (ignoring legacy mascot default)
     const isValidAvatarUrl = (url: unknown): url is string => {
       if (typeof url !== "string" || !url.trim()) return false;
       const trimmed = url.trim();
-      if (trimmed === "null" || trimmed === "undefined") return false;
+      if (trimmed === "null" || trimmed === "undefined" || trimmed === "/images/characters/minh.png") {
+        return false;
+      }
       return (
         trimmed.startsWith("https://") ||
         trimmed.startsWith("http://") ||
@@ -459,15 +556,21 @@ export const useUserStore = create<UserState>((set, get) => ({
       cachedImageUrl,
     ];
     const finalAvatar = candidates.find(isValidAvatarUrl) || "";
+    const resolvedBio =
+      cachedBio ||
+      (existingUser?.bio && existingUser.bio !== "Học viên xuất sắc của XP English | XP Voca! 🚀"
+        ? existingUser.bio
+        : userPayload.bio);
 
     const mergedUser: User = {
       ...userPayload,
+      bio: resolvedBio,
       imageUrl: finalAvatar,
       avatar: finalAvatar,
       avatarUrl: finalAvatar,
     };
 
-    set({ user: mergedUser });
+    set({ user: mergedUser, isAuthenticated: isRealAuthenticatedId(mergedUser.id), hasCheckedSession: true });
     if (typeof window !== "undefined") {
       localStorage.setItem("xp_voca_active_userId", mergedUser.id);
       localStorage.setItem(`xp_voca_user_${mergedUser.id}`, JSON.stringify(mergedUser));
@@ -489,6 +592,12 @@ export const useUserStore = create<UserState>((set, get) => ({
         if (json.success && json.data) {
           get().setUserPayload(json.data);
         } else {
+          if (typeof window !== "undefined") {
+            const activeId = localStorage.getItem("xp_voca_active_userId");
+            if (activeId && isRealAuthenticatedId(activeId)) {
+              localStorage.setItem("xp_voca_active_userId", "local_user");
+            }
+          }
           get().setLocalUser();
         }
       } catch {
@@ -527,10 +636,14 @@ export const useUserStore = create<UserState>((set, get) => ({
       if (localData) {
         try {
           const localUser = JSON.parse(localData);
-          const finalAvatar = localUser.imageUrl || localUser.avatar || localUser.avatarUrl || cachedAvatar || "";
+          const candidateAvatar = localUser.imageUrl || localUser.avatar || localUser.avatarUrl || cachedAvatar || "";
+          const finalAvatar = candidateAvatar === "/images/characters/minh.png" ? "" : candidateAvatar;
+          const sanitizedEmoji =
+            localUser.avatarEmoji === "🎓" && !finalAvatar ? "" : localUser.avatarEmoji;
           const fullUser: User = {
             ...DEFAULT_LEARNER_USER,
             ...localUser,
+            avatarEmoji: sanitizedEmoji !== undefined ? sanitizedEmoji : DEFAULT_LEARNER_USER.avatarEmoji,
             isPremium: localUser.isPremium !== undefined ? localUser.isPremium : isPremium,
             premiumTier: localUser.premiumTier || premiumTier,
             premiumExpiresAt: localUser.premiumExpiresAt || premiumExpiresAt,
@@ -539,7 +652,7 @@ export const useUserStore = create<UserState>((set, get) => ({
             avatar: finalAvatar,
             avatarUrl: finalAvatar,
           };
-          set({ user: fullUser });
+          set({ user: fullUser, isAuthenticated: false, hasCheckedSession: true });
           useVocabularyStore.getState().loadLearnedWords(activeUserId);
           
           // Validate streak status on local load
@@ -559,7 +672,7 @@ export const useUserStore = create<UserState>((set, get) => ({
         premiumExpiresAt,
         premiumStartedAt,
       };
-      set({ user: fallbackUser });
+      set({ user: fallbackUser, isAuthenticated: false, hasCheckedSession: true });
       try {
         localStorage.setItem(`xp_voca_user_${activeUserId}`, JSON.stringify(fallbackUser));
         localStorage.setItem("xp_voca_active_userId", activeUserId);
@@ -692,7 +805,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     return true;
   },
   logout: async () => {
-    set({ user: null });
+    set({ user: null, isAuthenticated: false, hasCheckedSession: true });
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
       try {

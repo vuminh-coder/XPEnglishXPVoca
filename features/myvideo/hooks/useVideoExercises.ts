@@ -29,7 +29,6 @@ export function useVideoExercises({
   awardXp,
   addToast,
 }: UseVideoExercisesProps) {
-  // Dictation Exercise State with Frame 0 session probe
   const [currentSubIndex, setCurrentSubIndexState] = useState(() => {
     if (activeVideo?.id) {
       return useVideoStore.getState().session.videoExercisePositions[activeVideo.id] || 0;
@@ -37,17 +36,17 @@ export function useVideoExercises({
     return 0;
   });
 
+  useEffect(() => {
+    if (activeVideo?.id) {
+      useVideoStore.getState().setVideoExercisePosition(activeVideo.id, currentSubIndex);
+    }
+  }, [activeVideo?.id, currentSubIndex]);
+
   const setCurrentSubIndex = useCallback(
     (updater: number | ((prev: number) => number)) => {
-      setCurrentSubIndexState((prev) => {
-        const next = typeof updater === "function" ? updater(prev) : updater;
-        if (activeVideo?.id) {
-          useVideoStore.getState().setVideoExercisePosition(activeVideo.id, next);
-        }
-        return next;
-      });
+      setCurrentSubIndexState(updater);
     },
-    [activeVideo?.id]
+    []
   );
 
   const [dictationInput, setDictationInput] = useState("");
@@ -73,6 +72,8 @@ export function useVideoExercises({
   const [waveformBars, setWaveformBars] = useState<number[]>([40, 65, 30, 85, 50, 95, 70, 45, 60]);
   const speechRecognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const recordedTranscriptRef = useRef<string>("");
+  const rewardedDictationKeysRef = useRef<Set<string>>(new Set());
+  const rewardedShadowingKeysRef = useRef<Set<string>>(new Set());
 
   // Waveform animation during recording
   useEffect(() => {
@@ -101,12 +102,17 @@ export function useVideoExercises({
     setDictationCorrect(isRight);
 
     if (isRight) {
-      awardXp(20);
+      const rewardKey = `${activeVideo.id}:${currentSubIndex}`;
+      const isFirstReward = !rewardedDictationKeysRef.current.has(rewardKey);
+      if (isFirstReward) {
+        rewardedDictationKeysRef.current.add(rewardKey);
+        awardXp(20);
+      }
       const newProgress = Math.round(((currentSubIndex + 1) / activeVideo.subtitles.length) * 100);
       updateProgress(activeVideo.id, newProgress);
       addToast({
         type: "success",
-        title: "Chính xác! +20 XP",
+        title: isFirstReward ? "Chính xác! +20 XP" : "Chính xác!",
         message: `Bạn đã nghe đúng từ "${currentSub.dictationWord}"!`,
       });
     }
@@ -185,11 +191,19 @@ export function useVideoExercises({
       );
 
       setShadowingScore(calculatedScore);
+      const activeIdx = activeVideo?.subtitles[activeSubIndex] ? activeSubIndex : currentSubIndex;
+      const shadowKey = `${activeVideo?.id || "video"}:${activeIdx}`;
+      const isFirstReward = !rewardedShadowingKeysRef.current.has(shadowKey);
       const xpEarned = calculatedScore >= 70 ? 15 : 5;
-      awardXp(xpEarned);
+      if (isFirstReward) {
+        rewardedShadowingKeysRef.current.add(shadowKey);
+        awardXp(xpEarned);
+      }
       addToast({
         type: calculatedScore >= 70 ? "success" : "info",
-        title: `Phát âm đạt ${calculatedScore}%! (+${xpEarned} XP)`,
+        title: isFirstReward
+          ? `Phát âm đạt ${calculatedScore}%! (+${xpEarned} XP)`
+          : `Phát âm đạt ${calculatedScore}%!`,
         message: `Bạn vừa đọc: "${spoken}". ${
           calculatedScore >= 70 ? "Rất chuẩn xác!" : "Hãy luyện tập thêm để đọc mượt hơn!"
         }`,

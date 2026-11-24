@@ -361,6 +361,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
 
     return (
       <GameResultScreen
+        gameType="wordle"
         title={`Chính Xác: ${targetPackage.word}!`}
         subtitle={`${targetPackage.definitionVn} ${targetPackage.ipa ? `(${targetPackage.ipa})` : ""} - Hoàn thành xuất sắc sau ${currentRow + 1} lượt đoán.`}
         score={earnedScore}
@@ -376,7 +377,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5 select-none max-w-lg mx-auto">
+    <div className="space-y-4 sm:space-y-5 select-none w-full max-w-4xl">
       {/* 1. Top Header Bar */}
       <div className="flex items-center justify-between">
         
@@ -523,7 +524,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="p-4 rounded-3xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 text-center space-y-2 shadow-2xs"
+          className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/60 text-center space-y-2 shadow-2xs"
         >
           <div className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
             Đáp án chính xác

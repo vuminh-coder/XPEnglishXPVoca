@@ -557,22 +557,27 @@ function ShadowingStudioWorkspaceComponent({
                         <button
                           type="button"
                           onClick={startRecording}
+                          title="Bắt đầu thu âm & chấm điểm AI (Phím W)"
                           className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#0059bb] hover:bg-[#004696] transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
                         >
                           <Mic className="w-3.5 h-3.5 shrink-0" />
                           <span>Thu âm & Chấm điểm</span>
                           <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-blue-100/90">
-                            Alt+S
+                            W
                           </span>
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={stopRecording}
+                          title="Dừng thu âm & chấm điểm (Phím W)"
                           className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer active:scale-[0.98] animate-pulse whitespace-nowrap"
                         >
                           <Square className="w-3.5 h-3.5 fill-white text-white shrink-0" />
                           <span>Dừng thu ({recordingTime}s)</span>
+                          <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-rose-100/90">
+                            W
+                          </span>
                         </button>
                       )}
 
@@ -580,6 +585,7 @@ function ShadowingStudioWorkspaceComponent({
                       <button
                         type="button"
                         onClick={handlePlaySampleAudio}
+                        title="Phát / Tạm dừng câu mẫu (Phím Space)"
                         className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
                       >
                         <Volume2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />

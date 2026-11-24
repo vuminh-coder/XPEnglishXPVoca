@@ -30,6 +30,8 @@ export default function BottomNav() {
   const pathname = usePathname();
   const { sidebarCollapsed, hideBottomNav } = useUiStore();
   const user = useUserStore((s) => s.user);
+  const hasCheckedSession = useUserStore((s) => s.hasCheckedSession);
+  const isSessionLoading = !user && !hasCheckedSession;
   const [searchStr, setSearchStr] = React.useState("");
 
   // Hide BottomNav on active exam screen or when studio pages explicitly request it
@@ -161,6 +163,7 @@ export default function BottomNav() {
                     emoji={user?.avatarEmoji}
                     name={userName}
                     size="w-6 h-6"
+                    loading={isSessionLoading}
                   />
                 </div>
               ) : (

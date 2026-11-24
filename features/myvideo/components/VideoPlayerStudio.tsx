@@ -166,38 +166,46 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           </button>
         </div>
 
-        {/* Right: Speed Switcher Pill (Rule 14 - Compact on Mobile so 1.5x never clips) */}
-        <div className="flex items-center p-0.5 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 gap-0.5 shrink-0">
-          {[0.75, 1.0, 1.25, 1.5].map((speed) => (
-            <button
-              key={speed}
-              type="button"
-              onClick={() => changePlaybackSpeed(speed)}
-              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold font-mono tabular-nums transition-colors cursor-pointer ${
-                playbackSpeed === speed
-                  ? "bg-white dark:bg-slate-800 text-[#0059bb] dark:text-sky-400"
-                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
-              }`}
-            >
-              {speed}x
-            </button>
-          ))}
+        {/* Right: Unboxed Inline Speed Switcher (Matches Dễ / TB / Khó & Studio Underline Style) */}
+        <div
+          role="group"
+          aria-label="Tốc độ phát video"
+          className="flex items-center gap-2 sm:gap-2.5 shrink-0"
+        >
+          {[0.75, 1.0, 1.25, 1.5].map((speed) => {
+            const isActive = playbackSpeed === speed;
+            return (
+              <button
+                key={speed}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => changePlaybackSpeed(speed)}
+                className={`py-1 text-[11.5px] sm:text-xs font-mono tabular-nums transition-colors cursor-pointer border-b-2 ${
+                  isActive
+                    ? "border-[#0059bb] dark:border-sky-400 text-[#0059bb] dark:text-sky-400 font-bold"
+                    : "border-transparent font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                }`}
+              >
+                {speed}x
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Open Editorial Title & Minimal Actions Row (No Inner Card Boxes) */}
       <div className="pt-3 space-y-1.5">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0">
+        <div className="flex items-center justify-between gap-2 flex-nowrap">
+          <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0 flex-1">
             <span className="font-semibold text-[#0059bb] dark:text-sky-400 shrink-0">
               {CATEGORY_LABELS_VI[activeVideo.category] || activeVideo.category}
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-300 dark:text-slate-700 shrink-0">·</span>
             <span className="font-mono font-semibold text-amber-600 dark:text-amber-400 shrink-0">
               {LEVEL_LABELS_VI[activeVideo.level] || activeVideo.level}
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
-            <span className="truncate">{activeVideo.authorName}</span>
+            <span className="text-slate-300 dark:text-slate-700 shrink-0 hidden xs:inline">·</span>
+            <span className="truncate hidden xs:inline">{activeVideo.authorName}</span>
           </div>
 
           <div className="flex items-center gap-1 shrink-0">

@@ -272,7 +272,7 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
                 }}
                 onToast={onToast}
                 showMetaBar={true}
-                repeatKey="Ctrl"
+                repeatKey="Space"
                 showToolbar={true}
                 isBookmarked={isCurrentSentenceBookmarked}
                 onToggleBookmark={onToggleBookmark}

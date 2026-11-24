@@ -1,46 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
-import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { getCuratedLessonsForMode } from "@/features/listening/data/curatedVideoCatalog";
 import { extractYouTubeVideoId, formatDurationSeconds } from "@/features/listening/utils/videoUrlHelper";
 
-export async function GET(req: NextRequest) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const category = searchParams.get("category");
-    const playlist = searchParams.get("playlist");
-    const level = searchParams.get("level");
-    const search = searchParams.get("search");
-    const sort = searchParams.get("sort") || "newest";
-    const parsedPage = parseInt(searchParams.get("page") || "1", 10);
-    const page = Math.max(1, Number.isFinite(parsedPage) ? parsedPage : 1);
-    const parsedLimit = parseInt(searchParams.get("limit") || "150", 10);
-    const limit = Math.min(300, Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 150));
-    const skip = (page - 1) * limit;
+const VALID_YT_ID_RE = /^[a-zA-Z0-9_-]{11}$/;
 
-    // 1. Process and filter curated Mock Lessons (Curated Movie Lessons + Modular Lessons)
-    let filteredMock = [...MOCK_VIDEO_LESSONS];
+function supportsMode(supportedTypes: string | undefined, mode: string): boolean {
+  if (!mode || mode === "all") return true;
+  const normalized = (supportedTypes || "BOTH").toUpperCase();
+  if (normalized === "BOTH") return true;
+  return normalized === mode.toUpperCase();
+}
+
+export async function GET(req: NextRequest) {
+  const { searchParams } = new URL(req.url);
+  const category = searchParams.get("category");
+  const playlist = searchParams.get("playlist");
+  const level = searchParams.get("level");
+  const search = searchParams.get("search");
+  const sort = searchParams.get("sort") || "newest";
+  const rawMode = (searchParams.get("mode") || "all").toLowerCase();
+  const mode: "all" | "dictation" | "shadowing" =
+    rawMode === "dictation" || rawMode === "shadowing" ? rawMode : "all";
+
+  const parsedPage = parseInt(searchParams.get("page") || "1", 10);
+  const page = Math.max(1, Number.isFinite(parsedPage) ? parsedPage : 1);
+  const parsedLimit = parseInt(searchParams.get("limit") || "150", 10);
+  const limit = Math.min(300, Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 150));
+  const skip = (page - 1) * limit;
+
+  try {
+    // 1. Curated verified video catalog for requested mode
+    let filteredCurated = [...getCuratedLessonsForMode(mode)];
 
     if (category && category !== "all") {
       if (category === "has-data" || category === "full-data") {
-        filteredMock = filteredMock.filter(
+        filteredCurated = filteredCurated.filter(
           (l) => Array.isArray(l.segments) && l.segments.length > 0
         );
       } else {
-        filteredMock = filteredMock.filter(
+        filteredCurated = filteredCurated.filter(
           (l) => l.categoryId === category || l.categorySlug === category
         );
       }
     }
 
     if (level && level !== "Tất cả") {
-      filteredMock = filteredMock.filter(
+      filteredCurated = filteredCurated.filter(
         (l) => l.cefrLevel.toUpperCase() === level.toUpperCase()
       );
     }
 
     if (search && search.trim()) {
       const q = search.trim().toLowerCase();
-      filteredMock = filteredMock.filter(
+      filteredCurated = filteredCurated.filter(
         (l) =>
           l.title.toLowerCase().includes(q) ||
           l.description.toLowerCase().includes(q) ||
@@ -48,7 +61,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const formattedMock = filteredMock.map((l) => ({
+    const formattedCurated = filteredCurated.map((l) => ({
       id: l.id,
       slug: l.slug,
       title: l.title,
@@ -66,18 +79,18 @@ export async function GET(req: NextRequest) {
       studyCount: l.studyCount,
       isCommunityCurated: false,
       hasFullData: Array.isArray(l.segments) && l.segments.length > 0,
-      segmentCount: l.segments.length > 2 ? l.segments.length : 8,
-      totalSentences: l.segments.length > 2 ? l.segments.length : 8,
+      segmentCount: l.segments.length,
+      totalSentences: l.segments.length,
       category: {
         id: l.categoryId,
         slug: l.categorySlug,
         name: l.categoryName,
       },
       playlist: null,
-      createdAt: new Date().toISOString(),
+      createdAt: "2026-01-01T00:00:00.000Z",
     }));
 
-    // 2. Fetch from Database if available
+    // 2. Fetch synced & community-curated videos from Neon DB
     const where: any = {};
     const andConditions: any[] = [];
 
@@ -86,19 +99,14 @@ export async function GET(req: NextRequest) {
         andConditions.push({ segments: { some: {} } });
       } else {
         andConditions.push({
-          OR: [
-            { categoryId: category },
-            { category: { slug: category } },
-          ],
+          OR: [{ categoryId: category }, { category: { slug: category } }],
         });
       }
     }
 
     if (playlist) {
       andConditions.push({
-        playlist: {
-          OR: [{ id: playlist }, { slug: playlist }],
-        },
+        playlist: { OR: [{ id: playlist }, { slug: playlist }] },
       });
     }
 
@@ -134,13 +142,7 @@ export async function GET(req: NextRequest) {
       const listeningWhere: any = {
         AND: [
           {
-            OR: [
-              { id: { startsWith: "vid_" } },
-              { id: { startsWith: "yt_" } },
-              { id: { startsWith: "video_" } },
-              { audioUrl: { contains: "youtube.com" } },
-              { audioUrl: { contains: "youtu.be" } },
-            ],
+            OR: [{ id: { startsWith: "yt_" } }, { id: { startsWith: "video_" } }],
           },
         ],
       };
@@ -200,51 +202,49 @@ export async function GET(req: NextRequest) {
       dbLessons = vLessons;
       customListeningVideoLessons = lVideoLessons;
     } catch (dbErr) {
-      console.warn("[API video-catalog/lessons] DB query error, using curated mock:", dbErr);
+      console.warn("[API video-catalog/lessons] DB query error, using curated catalog:", dbErr);
     }
 
-    const formattedDb = dbLessons.map((l) => ({
-      id: l.id,
-      slug: l.slug,
-      title: l.title,
-      description: l.description,
-      sourceType: l.sourceType,
-      externalId: l.externalId,
-      thumbnailUrl: l.thumbnailUrl,
-      durationSeconds: l.durationSeconds,
-      durationFormatted: l.durationFormatted,
-      cefrLevel: l.cefrLevel,
-      supportedTypes: l.supportedTypes,
-      accent: l.accent,
-      wpmSpeed: l.wpmSpeed,
-      viewCount: l.viewCount,
-      studyCount: l.studyCount,
-      isCommunityCurated: l.isCommunityCurated,
-      hasFullData: l._count.segments > 0,
-      segmentCount: l._count.segments,
-      totalSentences: l._count.segments,
-      category: l.category
-        ? {
-            id: l.category.id,
-            slug: l.category.slug,
-            name: l.category.name,
-          }
-        : null,
-      playlist: l.playlist
-        ? {
-            id: l.playlist.id,
-            slug: l.playlist.slug,
-            title: l.playlist.title,
-            channelName: l.playlist.channelName,
-          }
-        : null,
-      createdAt: l.createdAt.toISOString(),
-    }));
+    const formattedDb = dbLessons
+      .filter((l) => VALID_YT_ID_RE.test(l.externalId || "") && supportsMode(l.supportedTypes, mode))
+      .map((l) => ({
+        id: l.id,
+        slug: l.slug,
+        title: l.title,
+        description: l.description,
+        sourceType: l.sourceType,
+        externalId: l.externalId,
+        thumbnailUrl: l.thumbnailUrl,
+        durationSeconds: l.durationSeconds,
+        durationFormatted: l.durationFormatted,
+        cefrLevel: l.cefrLevel,
+        supportedTypes: l.supportedTypes,
+        accent: l.accent,
+        wpmSpeed: l.wpmSpeed,
+        viewCount: l.viewCount,
+        studyCount: l.studyCount,
+        isCommunityCurated: l.isCommunityCurated,
+        hasFullData: l._count.segments > 0,
+        segmentCount: l._count.segments,
+        totalSentences: l._count.segments,
+        category: l.category
+          ? { id: l.category.id, slug: l.category.slug, name: l.category.name }
+          : null,
+        playlist: l.playlist
+          ? {
+              id: l.playlist.id,
+              slug: l.playlist.slug,
+              title: l.playlist.title,
+              channelName: l.playlist.channelName,
+            }
+          : null,
+        createdAt: l.createdAt.toISOString(),
+      }));
 
     const formattedCustomListening = customListeningVideoLessons
       .map((l) => {
         const ytId = extractYouTubeVideoId(l.audioUrl || "");
-        if (!ytId) return null;
+        if (!ytId || !VALID_YT_ID_RE.test(ytId)) return null;
         const transcriptArr = Array.isArray(l.transcript) ? l.transcript : [];
         const lastEnd =
           transcriptArr.length > 0
@@ -288,10 +288,10 @@ export async function GET(req: NextRequest) {
         return true;
       });
 
-    // 3. Merge: DB catalog lessons + Curated Mock lessons + Custom imported videos (deduplicated)
+    // 3. Curated baseline + Community/DB items + User-imported YouTube (strictly deduplicated)
     const seenIds = new Set<string>();
     const combinedLessons: any[] = [];
-    for (const candidate of [...formattedDb, ...formattedMock, ...formattedCustomListening]) {
+    for (const candidate of [...formattedCurated, ...formattedDb, ...formattedCustomListening]) {
       const key = candidate.externalId || candidate.id;
       if (seenIds.has(candidate.id) || (key && seenIds.has(key))) continue;
       seenIds.add(candidate.id);
@@ -299,9 +299,9 @@ export async function GET(req: NextRequest) {
       combinedLessons.push(candidate);
     }
 
-    // 4. Sort if requested
+    // 4. Sort cleanly
     if (sort === "views" || sort === "popular") {
-      combinedLessons.sort((a, b) => b.viewCount - a.viewCount);
+      combinedLessons.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
     } else if (sort === "duration_asc") {
       combinedLessons.sort((a, b) => a.durationSeconds - b.durationSeconds);
     } else if (sort === "duration_desc") {
@@ -323,17 +323,18 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("[API video-catalog/lessons] Error:", error);
+    const fallbackCurated = getCuratedLessonsForMode(mode);
     return NextResponse.json({
       success: true,
-      lessons: MOCK_VIDEO_LESSONS.map((l) => ({
+      lessons: fallbackCurated.map((l) => ({
         ...l,
         hasFullData: Array.isArray(l.segments) && l.segments.length > 0,
-        segmentCount: l.segments.length > 2 ? l.segments.length : 8,
-        totalSentences: l.segments.length > 2 ? l.segments.length : 8,
+        segmentCount: l.segments.length,
+        totalSentences: l.segments.length,
         category: { id: l.categoryId, slug: l.categorySlug, name: l.categoryName },
       })),
       pagination: {
-        total: MOCK_VIDEO_LESSONS.length,
+        total: fallbackCurated.length,
         page: 1,
         limit: 48,
         totalPages: 1,

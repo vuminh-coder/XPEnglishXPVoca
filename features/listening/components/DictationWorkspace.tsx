@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useUiStore } from "@/stores/uiStore";
 import {
-  checkNearMissTypo,
+  analyzeNearMissFeedback,
   checkEquivalenceMatch,
   playSyntheticAudioFeedback,
   loadSentenceDraft,
@@ -195,7 +195,8 @@ export function DictationWorkspace({
   const { sidebarCollapsed: globalSidebarCollapsed } = useUiStore();
   const isCollapsed = isSidebarCollapsed !== undefined ? isSidebarCollapsed : globalSidebarCollapsed;
   const [inputValue, setInputValue] = useState("");
-  const [inputStatus, setInputStatus] = useState<"idle" | "correct" | "shake">("idle");
+  const [inputStatus, setInputStatus] = useState<"idle" | "correct" | "near-miss" | "shake">("idle");
+  const [focusPulse, setFocusPulse] = useState(false);
   const [showTranslation, setShowTranslation] = useState(
     hideTranslation !== undefined ? !hideTranslation : showTranslationByDefault
   );
@@ -241,13 +242,20 @@ export function DictationWorkspace({
     }
   });
 
-  // Near-miss Typo feedback & Contraction equivalence note
-  const [nearMissHint, setNearMissHint] = useState<string | null>(null);
+  // Contraction equivalence note
   const [equivalenceNote, setEquivalenceNote] = useState<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const tokenContainerRef = useRef<HTMLDivElement>(null);
   const tokenItemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const autoFocusTimerRef = useRef<number | null>(null);
+  const blockSpaceUntilRef = useRef<number>(0);
+  const blockWUntilRef = useRef<number>(0);
+  const lastSpaceToggleAtRef = useRef<number>(0);
+  const onPlayAudioRef = useRef(onPlayAudio);
+  useEffect(() => {
+    onPlayAudioRef.current = onPlayAudio;
+  }, [onPlayAudio]);
 
   const lastDraftLoadedKeyRef = useRef<string>("");
   // Hydrate sentence draft from sessionStorage
@@ -330,7 +338,6 @@ export function DictationWorkspace({
       setInputValue("");
       setInputStatus("idle");
       setIsCompleted(false);
-      setNearMissHint(null);
       setEquivalenceNote(null);
     }
   }, [sentenceText, sentenceIndex, lessonId, properNouns]);
@@ -339,10 +346,15 @@ export function DictationWorkspace({
   // Auto-focus dictation input whenever sentence changes or mounts
   useEffect(() => {
     if (isActive && inputRef.current) {
-      const timer = setTimeout(() => {
+      autoFocusTimerRef.current = window.setTimeout(() => {
         inputRef.current?.focus();
       }, 80);
-      return () => clearTimeout(timer);
+      return () => {
+        if (autoFocusTimerRef.current !== null) {
+          clearTimeout(autoFocusTimerRef.current);
+          autoFocusTimerRef.current = null;
+        }
+      };
     }
   }, [sentenceId, sentenceText, isActive]);
 
@@ -374,7 +386,7 @@ export function DictationWorkspace({
     [isCompleted, hideTranslation, onSentenceCompleted, isSoundFeedbackEnabled, lessonId, sentenceIndex]
   );
 
-  // Handle typing matching (with Fuzzy Typo and Contraction Equivalence)
+  // Handle typing matching strictly left-to-right (complete previous word before next)
   const handleCheckWord = useCallback(
     (val: string): boolean => {
       const trimmed = val.trim();
@@ -383,100 +395,181 @@ export function DictationWorkspace({
       const rawParts = trimmed.split(/\s+/).filter(Boolean);
       if (rawParts.length === 0) return false;
 
-      let nextTokens = [...tokens];
-      let anyMatchFound = false;
-      let detectedNearMiss: string | null = null;
-      let detectedEquiv: string | null = null;
+      const nextTokens = [...tokens];
+      let cursorIdx = nextTokens.findIndex(
+        (t) => t.status === "masked" || t.status === "first-letter"
+      );
+      if (cursorIdx === -1) return false;
 
-      for (const typedRaw of rawParts) {
+      let matchedCountThisCall = 0;
+      let detectedEquiv: string | null = null;
+      let stoppedPartIndex = -1;
+      let failedStatus: "near-miss" | "shake" = "shake";
+
+      for (let partIdx = 0; partIdx < rawParts.length; partIdx++) {
+        cursorIdx = nextTokens.findIndex(
+          (t) => t.status === "masked" || t.status === "first-letter"
+        );
+        if (cursorIdx === -1) break;
+
+        const typedRaw = rawParts[partIdx];
         const typedClean = typedRaw.replace(/[^a-zA-Z0-9'\p{L}]/gu, "").toLowerCase();
         if (!typedClean) continue;
 
-        let matched = false;
-        nextTokens = nextTokens.map((token, idx) => {
-          if (
-            !matched &&
-            (token.status === "masked" || token.status === "first-letter" || token.status === "revealed")
-          ) {
-            const tokenClean = token.clean.toLowerCase();
-            const normTokenClean = tokenClean.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-            const normTypedClean = typedClean.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const targetToken = nextTokens[cursorIdx];
+        const tokenClean = targetToken.clean.toLowerCase();
+        const normTokenClean = tokenClean.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const normTypedClean = typedClean.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-            // 1. Direct or Equivalence Match (with diacritic tolerance)
-            const isDirect = tokenClean === typedClean || normTokenClean === normTypedClean;
-            const isEquiv = !isDirect && checkEquivalenceMatch(typedClean, tokenClean);
+        const isDirect = tokenClean === typedClean || normTokenClean === normTypedClean;
+        const isEquiv = !isDirect && checkEquivalenceMatch(typedClean, tokenClean);
 
-            if (isDirect || isEquiv) {
-              matched = true;
-              anyMatchFound = true;
-              if (isEquiv) {
-                detectedEquiv = `Đã chuẩn hóa: "${typedRaw}" tương đương "${token.clean}"`;
-              }
-              if (onWordMatched) {
-                onWordMatched(token.clean, idx);
-              }
-              return { ...token, status: "matched" as const };
-            }
-
-            // 2. Near-miss typo check on remaining unsolved words
-            if (!matched && !detectedNearMiss) {
-              const typoRes = checkNearMissTypo(typedClean, tokenClean);
-              if (typoRes.isNearMiss && typoRes.hint) {
-                detectedNearMiss = typoRes.hint;
-              }
-            }
+        if (isDirect || isEquiv) {
+          nextTokens[cursorIdx] = { ...targetToken, status: "matched" as const };
+          matchedCountThisCall++;
+          if (isEquiv) {
+            detectedEquiv = `Đã chuẩn hóa: "${typedRaw}" tương đương "${targetToken.clean}"`;
           }
-          return token;
-        });
+          onWordMatched?.(targetToken.clean, cursorIdx);
+          continue;
+        }
+
+        // Strict sequential enforcement: STOP on first mismatch for targetToken (no skipping ahead!)
+        stoppedPartIndex = partIdx;
+        const analysis = analyzeNearMissFeedback(typedClean, tokenClean);
+        failedStatus = analysis.isNearMiss ? "near-miss" : "shake";
+        break;
       }
 
-      if (anyMatchFound) {
+      if (matchedCountThisCall > 0) {
         setTokens(nextTokens);
-        setInputStatus("correct");
-        setInputValue("");
-        setNearMissHint(null);
         if (detectedEquiv) {
           setEquivalenceNote(detectedEquiv);
           setTimeout(() => setEquivalenceNote(null), 3000);
         }
+        checkCompletion(nextTokens);
+      }
 
+      if (stoppedPartIndex === -1 && matchedCountThisCall > 0) {
+        // Every typed part matched sequentially!
+        setInputValue("");
+        setInputStatus("correct");
         if (isSoundFeedbackEnabled) {
           playSyntheticAudioFeedback("correct");
         }
-
         if (lessonId && sentenceIndex !== undefined) {
           clearSentenceDraft(lessonId, sentenceIndex);
         }
-
         setTimeout(() => {
           setInputStatus("idle");
-        }, 800);
-
-        checkCompletion(nextTokens);
+        }, 700);
         return true;
-      } else {
-        // Near-miss hint or shake
-        if (detectedNearMiss) {
-          setNearMissHint(detectedNearMiss);
-        }
-        if (isSoundFeedbackEnabled) {
-          playSyntheticAudioFeedback("incorrect");
-        }
-
-        setInputStatus("shake");
-        setTimeout(() => {
-          setInputStatus("idle");
-        }, 600);
-        return false;
       }
+
+      // Preserve un-matched typed text in input so user only fixes typos cleanly
+      const remainingVal =
+        stoppedPartIndex >= 0 ? rawParts.slice(stoppedPartIndex).join(" ") : trimmed;
+      setInputValue(remainingVal);
+      if (lessonId && sentenceIndex !== undefined) {
+        saveSentenceDraft(lessonId, sentenceIndex, remainingVal);
+      }
+      setInputStatus(failedStatus);
+
+      if (isSoundFeedbackEnabled) {
+        playSyntheticAudioFeedback(failedStatus === "near-miss" ? "near_miss" : "incorrect");
+      }
+
+      if (failedStatus === "shake") {
+        setTimeout(() => {
+          setInputStatus((prev) => (prev === "shake" ? "idle" : prev));
+        }, 650);
+      }
+
+      return matchedCountThisCall > 0;
     },
     [tokens, onWordMatched, checkCompletion, isSoundFeedbackEnabled, lessonId, sentenceIndex]
   );
 
-  // Handle key down in input (Ngăn chặn tích tụ dấu cách dư thừa và kiểm tra từ ngay)
+  // Input key bindings: Space = Play/Pause audio or video, Enter = Check current word, Escape = Blur
+  // Native capture listeners guarantee Space & shortcut-W never leak characters into <input> under IME or CDP.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || !isActive) return;
+
+    const handleNativeKeyDown = (e: KeyboardEvent) => {
+      if ((e.key === " " || e.code === "Space") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation?.();
+        const now = performance.now();
+        blockSpaceUntilRef.current = now + 220;
+        if (now - lastSpaceToggleAtRef.current > 60) {
+          lastSpaceToggleAtRef.current = now;
+          onPlayAudioRef.current?.();
+        }
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation?.();
+        if (autoFocusTimerRef.current !== null) {
+          clearTimeout(autoFocusTimerRef.current);
+          autoFocusTimerRef.current = null;
+        }
+        el.blur();
+        window.setTimeout(() => {
+          if (document.activeElement === el) {
+            el.blur();
+          }
+        }, 0);
+      }
+    };
+
+    const handleNativeBeforeInput = (e: Event) => {
+      const inputEvt = e as InputEvent;
+      const data = inputEvt.data;
+      const now = performance.now();
+      if (data === " " && inputEvt.inputType !== "insertFromPaste") {
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (
+        data &&
+        data.toLowerCase() === "w" &&
+        now < blockWUntilRef.current
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
+    el.addEventListener("keydown", handleNativeKeyDown, { capture: true });
+    el.addEventListener("beforeinput", handleNativeBeforeInput, { capture: true });
+    return () => {
+      el.removeEventListener("keydown", handleNativeKeyDown, { capture: true });
+      el.removeEventListener("beforeinput", handleNativeBeforeInput, { capture: true });
+    };
+  }, [isActive]);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === " " || e.key === "Enter") {
+    if ((e.key === " " || e.code === "Space") && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (autoFocusTimerRef.current !== null) {
+        clearTimeout(autoFocusTimerRef.current);
+        autoFocusTimerRef.current = null;
+      }
+      inputRef.current?.blur();
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.stopPropagation();
       const trimmed = inputValue.trim();
       if (trimmed) {
         handleCheckWord(trimmed);
@@ -544,7 +637,6 @@ export function DictationWorkspace({
       clearSentenceDraft(lessonId, sentenceIndex);
     }
     setInputStatus("idle");
-    setNearMissHint(null);
 
     // Luôn giữ focus trong ô input để người học tiếp tục thao tác không bị gián đoạn
     if (inputRef.current) {
@@ -579,19 +671,61 @@ export function DictationWorkspace({
     setIsCompleted(false);
   }, [sentenceText, properNouns, lessonId, sentenceIndex]);
 
-  // Global Keyboard Shortcuts (Alt+H, Alt+R, Alt+A, Alt+P, Ctrl+Space)
+  // Global Keyboard Shortcuts: W -> focus Input, Alt+H/R/A, Alt+P / Ctrl+Space
   useEffect(() => {
     if (!isActive) return;
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept if user is typing in another input/textarea outside this component
-      const activeEl = document.activeElement;
-      const isInputFocused =
+      const activeEl = document.activeElement as HTMLElement | null;
+      const isAnyInputFocused = Boolean(
         activeEl &&
-        (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA") &&
-        activeEl !== inputRef.current;
+          (activeEl.tagName === "INPUT" ||
+            activeEl.tagName === "TEXTAREA" ||
+            activeEl.tagName === "SELECT" ||
+            activeEl.isContentEditable)
+      );
+      const isInsideDialog = Boolean(activeEl?.closest?.('[role="dialog"]'));
 
-      if (isInputFocused) return;
+      if (
+        !isAnyInputFocused &&
+        !isInsideDialog &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.shiftKey &&
+        (e.key === "w" || e.key === "W" || e.code === "KeyW")
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation?.();
+        blockWUntilRef.current = performance.now() + 220;
+        if (autoFocusTimerRef.current !== null) {
+          clearTimeout(autoFocusTimerRef.current);
+          autoFocusTimerRef.current = null;
+        }
+        const focusInputCleanly = () => {
+          const el = inputRef.current;
+          if (!el) return;
+          el.focus();
+          const len = el.value.length;
+          try {
+            el.setSelectionRange(len, len);
+          } catch {}
+          setFocusPulse(true);
+          setTimeout(() => setFocusPulse(false), 600);
+        };
+        if (typeof window !== "undefined") {
+          window.setTimeout(focusInputCleanly, 0);
+        } else {
+          focusInputCleanly();
+        }
+        return;
+      }
+
+      const isOtherInputFocused = Boolean(
+        isAnyInputFocused && activeEl !== inputRef.current
+      );
+      if (isOtherInputFocused || isInsideDialog) return;
 
       if (e.altKey && (e.key === "h" || e.key === "H")) {
         e.preventDefault();
@@ -608,8 +742,8 @@ export function DictationWorkspace({
       }
     };
 
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+    window.addEventListener("keydown", handleGlobalKeyDown, { capture: true });
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown, { capture: true });
   }, [
     isActive,
     handleHintFirstLetter,
@@ -632,7 +766,6 @@ export function DictationWorkspace({
         clearSentenceDraft(lessonId, sentenceIndex);
       }
       setInputStatus("idle");
-      setNearMissHint(null);
 
       if (inputRef.current) {
         inputRef.current.focus();
@@ -744,8 +877,19 @@ export function DictationWorkspace({
           </button>
         </div>
 
-        {/* Masked / Revealed Token Row (Clean unboxed surface matching Dashboard paper canvas) */}
-        <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70 overflow-hidden">
+        {/* Masked / Revealed Token Row (Clean unboxed surface — shifts color cleanly with typing status) */}
+        <div
+          data-testid="dictation-word-box"
+          className={`px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl border transition-colors duration-200 overflow-hidden ${
+            inputStatus === "near-miss"
+              ? "bg-amber-50/80 dark:bg-amber-950/35 border-amber-400/90 dark:border-amber-600/80 ring-1 ring-amber-400/20"
+              : inputStatus === "correct"
+              ? "bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-400/80 dark:border-emerald-700/70"
+              : inputStatus === "shake"
+              ? "bg-rose-50/60 dark:bg-rose-950/25 border-rose-300/90 dark:border-rose-700/70"
+              : "bg-slate-100/55 dark:bg-slate-900/45 border-slate-200/65 dark:border-slate-800/70"
+          }`}
+        >
           <div
             ref={tokenContainerRef}
             style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
@@ -814,7 +958,9 @@ export function DictationWorkspace({
                           : isFirstLetter
                           ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold border-2 border-amber-500"
                           : isActiveToken
-                          ? "bg-[#0059bb]/8 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400"
+                          ? inputStatus === "near-miss"
+                            ? "bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-300 font-extrabold border-2 border-amber-500 ring-2 ring-amber-500/25"
+                            : "bg-[#0059bb]/8 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] ring-2 ring-[#0059bb]/15 dark:border-sky-400 dark:ring-sky-400/20"
                           : token.isProperNoun
                           ? "bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-800/80 text-[#0059bb] dark:text-sky-300 font-semibold hover:border-[#0059bb] dark:hover:border-sky-400"
                           : "bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:border-slate-400 hover:text-slate-900 dark:hover:border-slate-500 dark:hover:text-white"
@@ -842,11 +988,11 @@ export function DictationWorkspace({
               htmlFor={`dictation-input-${sentenceId}`}
               className="flex items-center gap-1.5 cursor-pointer hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
             >
-              <PenLine className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <PenLine className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
               <span>Nội dung nghe chép chính tả</span>
             </label>
             <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 hidden sm:inline">
-              Gõ phím Space để tự động chuyển từ
+              Space để phát · W để viết · Enter kiểm tra
             </span>
           </div>
 
@@ -861,37 +1007,70 @@ export function DictationWorkspace({
           >
             <input
               ref={inputRef}
+              data-dictation-input="true"
               id={`dictation-input-${sentenceId}`}
               type="text"
               autoComplete="off"
               spellCheck={false}
               value={inputValue}
               onChange={(e) => {
-                const val = e.target.value;
-                // Hỗ trợ gõ dấu cách trên bàn phím ảo Mobile / Tablet / Bộ gõ IME
-                if (val.endsWith(" ") || val.endsWith("\n")) {
-                  const trimmed = val.trim();
-                  if (trimmed) {
-                    const matched = handleCheckWord(trimmed);
-                    if (matched) {
-                      return;
-                    }
-                  }
-                  setInputValue(trimmed);
+                const rawVal = e.target.value;
+                const now = performance.now();
+                const nativeEvt = e.nativeEvent as InputEvent | undefined;
+                const isPaste = nativeEvt?.inputType === "insertFromPaste";
+                const insertedData = nativeEvt?.data;
+
+                // Shield 1: Never leak stray 'w' when W shortcut jumped focus into the input
+                if (
+                  !isPaste &&
+                  now < blockWUntilRef.current &&
+                  (insertedData?.toLowerCase() === "w" ||
+                    rawVal.slice(inputValue.length).toLowerCase() === "w")
+                ) {
+                  blockWUntilRef.current = 0;
+                  e.target.value = inputValue;
                   return;
                 }
-                setInputValue(val);
+
+                // Shield 2: Never insert a spacebar character when Space toggles Play/Pause
+                if (
+                  !isPaste &&
+                  (now < blockSpaceUntilRef.current ||
+                    insertedData === " " ||
+                    rawVal === inputValue + " ")
+                ) {
+                  e.target.value = inputValue;
+                  return;
+                }
+
+                setInputValue(rawVal);
+                if (inputStatus === "shake") {
+                  setInputStatus("idle");
+                }
+                if (!rawVal.trim()) {
+                  setInputStatus("idle");
+                }
                 if (lessonId && sentenceIndex !== undefined) {
-                  saveSentenceDraft(lessonId, sentenceIndex, val);
+                  if (rawVal) {
+                    saveSentenceDraft(lessonId, sentenceIndex, rawVal);
+                  } else {
+                    clearSentenceDraft(lessonId, sentenceIndex);
+                  }
                 }
               }}
               onKeyDown={handleKeyDown}
               placeholder="Điền câu đã nghe..."
-              className={`w-full ${inputSizeClass} px-4 py-2.5 sm:py-3 rounded-xl font-medium transition-all outline-none bg-white dark:bg-slate-900 border ${
+              className={`w-full ${inputSizeClass} pl-4 ${
+                inputValue ? "pr-10" : "pr-4"
+              } py-2.5 sm:py-3 rounded-xl font-medium transition-all outline-none bg-white dark:bg-slate-900 border ${
                 inputStatus === "correct"
                   ? "border-2 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/15"
+                  : inputStatus === "near-miss"
+                  ? "border-2 border-amber-500 bg-amber-50/45 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 ring-2 ring-amber-500/20"
                   : inputStatus === "shake"
                   ? "border-2 border-rose-500 bg-rose-50/40 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 ring-2 ring-rose-500/15"
+                  : focusPulse
+                  ? "border-2 border-[#0059bb] dark:border-sky-400 ring-2 ring-[#0059bb]/25 dark:ring-sky-400/25 text-slate-900 dark:text-white"
                   : "border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#0059bb] dark:focus:border-sky-500 focus:ring-2 focus:ring-[#0059bb]/15 dark:focus:ring-sky-500/15"
               }`}
             />
@@ -900,33 +1079,23 @@ export function DictationWorkspace({
                 type="button"
                 onClick={() => {
                   setInputValue("");
+                  setInputStatus("idle");
                   if (lessonId && sentenceIndex !== undefined) {
                     clearSentenceDraft(lessonId, sentenceIndex);
                   }
+                  inputRef.current?.focus();
                 }}
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer"
                 title="Xóa nội dung"
+                aria-label="Xóa nội dung"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </motion.div>
 
-          {/* Near Miss Hint or Contraction Note Feedback */}
+          {/* Clean Equivalence Note only when normalized */}
           <AnimatePresence>
-            {nearMissHint && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                className="mt-1.5 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-medium"
-              >
-                <Info className="w-3.5 h-3.5 shrink-0" />
-                <span>
-                  Gần đúng! Có thể bạn gõ sai chính tả: <strong>{nearMissHint}</strong>
-                </span>
-              </motion.div>
-            )}
             {equivalenceNote && (
               <motion.div
                 initial={{ opacity: 0, y: -4 }}

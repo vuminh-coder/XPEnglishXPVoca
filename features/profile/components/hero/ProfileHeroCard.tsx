@@ -1,142 +1,236 @@
 "use client";
 
-import React from "react";
-import { Shield, Flame, Coins, Share2, Edit3 } from "lucide-react";
-import { formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Crown, Flame, Pencil, Sparkles, Target } from "lucide-react";
+import type { User } from "@/shared/types";
+import type { ProfileStudyGoalSummary } from "../../types";
 
 interface ProfileHeroCardProps {
-  user: any;
-  selectedEmoji: string;
-  equippedHat: boolean;
+  user: User | null;
+  level: number;
+  totalXp: number;
+  xpProgress: { current: number; total: number; percent: number };
   userTitle: string;
-  onShare: () => void;
-  isEditing?: boolean;
-  onToggleEdit?: () => void;
+  selectedEmoji: string;
+  equippedHat?: boolean;
+  equippedCosmeticName?: string | null;
+  equippedCosmeticEmoji?: string | null;
+  studyGoal?: ProfileStudyGoalSummary | null;
+  onEditClick: () => void;
 }
 
-export const ProfileHeroCard: React.FC<ProfileHeroCardProps> = ({
+const FRAME_BORDER_STYLES: Record<string, string> = {
+  gold_frame: "ring-2 ring-amber-400 border-amber-300",
+  cyber_frame: "ring-2 ring-cyan-400 border-cyan-300",
+  royal_frame: "ring-2 ring-[#0059bb] border-[#0059bb]/40",
+};
+
+function getDisplayName(rawName?: string, fallbackUsername?: string): string {
+  const source = rawName?.trim() || fallbackUsername?.trim() || "Học viên XP Voca";
+  if (!source.includes("@")) return source;
+  const prefix = source.split("@")[0];
+  return prefix
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+export function ProfileHeroCard({
   user,
+  level,
+  totalXp,
+  xpProgress,
+  userTitle,
   selectedEmoji,
   equippedHat,
-  userTitle,
-  onShare,
-  isEditing = false,
-  onToggleEdit,
-}) => {
-  const cleanName = formatCleanName(user.fullName || user.username);
-  const avatarSrc = user.imageUrl || user.avatar || user.avatarUrl;
+  equippedCosmeticName,
+  studyGoal,
+  onEditClick,
+}: ProfileHeroCardProps) {
+  const displayName = getDisplayName(user?.fullName, user?.username);
+  const rawPhotoUrl = (user?.avatarUrl || user?.imageUrl || user?.avatar || "").trim();
+  const avatarPhotoUrl =
+    rawPhotoUrl && rawPhotoUrl !== "/images/characters/minh.png" ? rawPhotoUrl : "";
+  const activeEmoji = selectedEmoji || user?.avatarEmoji || "🦉";
+  const frameClass = user?.activeAvatarFrame
+    ? FRAME_BORDER_STYLES[user.activeAvatarFrame] || "ring-2 ring-[#0059bb]/50 border-[#0059bb]/30"
+    : "border-[#0059bb]/20";
+
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
+  const [erroredUrl, setErroredUrl] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const isPhotoReady = Boolean(avatarPhotoUrl) && loadedUrl === avatarPhotoUrl;
+  const hasPhotoError = Boolean(avatarPhotoUrl) && erroredUrl === avatarPhotoUrl;
+
+  useEffect(() => {
+    if (avatarPhotoUrl && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+      setLoadedUrl(avatarPhotoUrl);
+    }
+  }, [avatarPhotoUrl]);
 
   return (
-    <div className="p-3.5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#0059bb] via-[#004799] to-[#002b5b] text-white shadow-md shadow-[#0059bb]/15 relative overflow-hidden">
-      {/* Subtle Ambient Radial Orbs */}
-      <div className="absolute -right-12 -bottom-12 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] opacity-15 pointer-events-none" />
-
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-5">
-        {/* Left Column: Avatar & User Identity */}
-        <div className="flex items-center gap-3 sm:gap-5 min-w-0">
-          {/* Circular Avatar with Concentric Gradient Ring & Ambient Halo */}
-          <div className="relative shrink-0 group">
-            {/* Ambient Aura Glow behind circular avatar */}
-            <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-sky-400 via-indigo-500 to-amber-300 blur-md opacity-35 group-hover:opacity-70 transition-opacity pointer-events-none" />
-
-            {/* Gradient Concentric Ring */}
-            <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-sky-400 via-indigo-400 to-amber-300 p-[2.5px] sm:p-[3px] shadow-xl ring-2 sm:ring-4 ring-white/20 dark:ring-white/10 transition-transform duration-300 group-hover:scale-105">
-              {/* Inner Circular Frame */}
-              <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center overflow-hidden relative shadow-inner border border-white/20">
-                {avatarSrc ? (
-                  <img
-                    src={avatarSrc}
-                    alt={cleanName}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover rounded-full select-none transition-transform duration-300 group-hover:scale-110"
+    <section
+      aria-label="Tổng quan hồ sơ cá nhân"
+      className="pb-6 border-b border-slate-200/80 dark:border-slate-800"
+    >
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        {/* Left: Avatar & Identity */}
+        <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+          <div
+            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-[#0059bb]/[0.06] dark:bg-[#0059bb]/20 border flex items-center justify-center overflow-hidden shrink-0 ${frameClass}`}
+          >
+            {avatarPhotoUrl && !hasPhotoError ? (
+              <>
+                {!isPhotoReady && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-slate-200/85 dark:bg-slate-800 animate-pulse"
                   />
-                ) : (
-                  <span className="text-2xl sm:text-4xl select-none leading-none transform transition-transform duration-300 group-hover:scale-110">
-                    {selectedEmoji}
+                )}
+                <img
+                  ref={imgRef}
+                  src={avatarPhotoUrl}
+                  alt={displayName}
+                  referrerPolicy="no-referrer"
+                  onLoad={() => setLoadedUrl(avatarPhotoUrl)}
+                  onError={() => setErroredUrl(avatarPhotoUrl)}
+                  className={`w-full h-full object-cover rounded-[14px] transition-opacity duration-200 ${
+                    isPhotoReady ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+              </>
+            ) : (
+              <span className="text-4xl select-none" aria-hidden="true">
+                {activeEmoji}
+              </span>
+            )}
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                  {displayName}
+                </h1>
+                {user?.isPremium && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                    <Crown className="w-3 h-3" />
+                    PRO
                   </span>
                 )}
               </div>
-            </div>
 
-            {/* Cosmetic Graduation Hat Overlay */}
-            {equippedHat && (
-              <span
-                className="absolute -top-2 -right-1 text-xl sm:text-2xl filter drop-shadow-lg -rotate-12 select-none pointer-events-none z-20 transition-transform hover:rotate-0"
-                title="Nón Cử Nhân Danh Dự"
+              {/* Mobile-only edit action */}
+              <button
+                type="button"
+                onClick={onEditClick}
+                aria-label="Chỉnh sửa hồ sơ"
+                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb] hover:text-[#0059bb] transition-colors shrink-0"
               >
-                🎓
-              </span>
-            )}
-
-            {/* Level Badge Pill seamlessly anchored at circular base */}
-            <div className="absolute -bottom-1.5 sm:-bottom-2 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 to-amber-600 text-white font-black text-[9px] sm:text-[10px] leading-none px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border-2 border-[#002b5b] shadow-lg whitespace-nowrap flex items-center gap-0.5 sm:gap-1 font-mono z-20">
-              <Shield className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-white text-white stroke-none drop-shadow-xs" />
-              <span className="drop-shadow-xs tracking-wider">LV.{user.level || 1}</span>
+                <Pencil className="w-3.5 h-3.5" />
+                Sửa
+              </button>
             </div>
-          </div>
 
-          {/* Identity Info */}
-          <div className="space-y-0.5 sm:space-y-1 min-w-0 flex-1 pt-6 sm:pt-0">
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <h1 className="text-sm sm:text-2xl font-black tracking-tight text-white font-display truncate">
-                {cleanName}
-              </h1>
-              <span className="text-[9px] sm:text-xs font-black uppercase tracking-wider text-sky-200 bg-white/15 px-2 py-0.5 rounded-lg border border-white/20 font-display shrink-0">
-                {userTitle}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm">
+              {user?.username && (
+                <span className="font-medium text-slate-500 dark:text-slate-400">
+                  @{user.username}
+                </span>
+              )}
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="font-semibold text-[#0059bb] dark:text-sky-400">
+                Cấp {level} · {userTitle}
               </span>
+              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
+                <Flame className="w-3.5 h-3.5" />
+                {user?.currentStreak ?? 0} ngày streak
+              </span>
+              {(equippedCosmeticName || equippedHat) && (
+                <>
+                  <span className="text-slate-300 dark:text-slate-700">·</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
+                    <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                    {equippedCosmeticName || "Mũ Cử Nhân Cú Vàng"}
+                  </span>
+                </>
+              )}
             </div>
-            <p className="text-[11px] sm:text-sm text-blue-100/90 font-medium max-w-xl truncate">
-              {user.bio || "Học viên xuất sắc tại XP English | XP Voca! 🚀"}
+
+            <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
+              {user?.bio || "Học tiếng Anh đều đặn mỗi ngày cùng XP English."}
             </p>
-            <div className="hidden sm:block text-[11px] text-blue-200/80 font-mono">
-              ID: {user.id ? `${user.id.slice(0, 8)}...` : "Học viên"} • Thành viên 2026
+
+            {/* Study Goal & Onboarding Sync */}
+            <div className="pt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              {studyGoal ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
+                    <Target className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                    Lộ trình: <strong className="text-slate-900 dark:text-white">{studyGoal.targetExam}</strong>
+                    {studyGoal.targetScore ? ` (Mục tiêu ${studyGoal.targetScore})` : ""}
+                    {` · ${studyGoal.dailyMinutesTarget} phút/ngày`}
+                  </span>
+                  <Link
+                    href="/onboarding"
+                    className="inline-flex items-center gap-0.5 font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                  >
+                    Điều chỉnh
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
+                </>
+              ) : (
+                <Link
+                  href="/onboarding"
+                  className="inline-flex items-center gap-1 font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                >
+                  <Target className="w-3.5 h-3.5" />
+                  Thiết lập mục tiêu học tập cá nhân
+                  <ArrowUpRight className="w-3 h-3" />
+                </Link>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Mobile-only action button: Sửa hồ sơ anchored in Top-Right Corner */}
-        {onToggleEdit && (
-          <div className="sm:hidden absolute top-2 right-2 z-30">
-            <button
-              type="button"
-              onClick={onToggleEdit}
-              className="h-7 px-2.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold border border-white/25 flex items-center gap-1 transition-all cursor-pointer active:scale-95 shadow-2xs font-display backdrop-blur-xs"
-              title="Chỉnh sửa thông tin hồ sơ"
-            >
-              <Edit3 className="w-3 h-3 text-sky-200 stroke-[2.2]" />
-              <span>{isEditing ? "Đóng" : "Sửa hồ sơ"}</span>
-            </button>
+        {/* Right: Clean Linear XP Level Progress */}
+        <div className="lg:w-72 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-200/80 dark:border-slate-800 lg:pl-6 space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Tiến độ Cấp {level + 1}
+            </span>
+            <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+              {totalXp.toLocaleString()} XP
+            </span>
           </div>
-        )}
 
-        {/* Right Column: Live Stats Pills (Desktop/Tablet) */}
-        <div className="hidden sm:flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <div className="flex items-center gap-3 bg-black/25 backdrop-blur-md px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-white/15 shadow-inner">
-            <div className="text-center px-1">
-              <div className="text-[10px] text-blue-200 font-bold uppercase tracking-wider font-display">
-                Chuỗi Streak
-              </div>
-              <div className="text-sm sm:text-base font-black text-amber-300 font-mono flex items-center justify-center gap-1 mt-0.5">
-                <Flame className="w-4 h-4 fill-amber-400 stroke-none animate-pulse" />
-                <span>{user.currentStreak || 1} ngày</span>
-              </div>
-            </div>
+          <div
+            role="progressbar"
+            aria-label="Tiến độ kinh nghiệm lên cấp"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(xpProgress.percent)}
+            className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"
+          >
+            <div
+              className="h-full rounded-full bg-[#0059bb] dark:bg-sky-500 transition-[width] duration-300"
+              style={{ width: `${Math.min(100, Math.max(0, xpProgress.percent))}%` }}
+            />
+          </div>
 
-            <div className="w-px h-7 bg-white/20" />
-
-            <div className="text-center px-1">
-              <div className="text-[10px] text-blue-200 font-bold uppercase tracking-wider font-display">
-                Số Dư Vàng
-              </div>
-              <div className="text-sm sm:text-base font-black text-amber-300 font-mono flex items-center justify-center gap-1 mt-0.5">
-                <Coins className="w-4 h-4 text-amber-400 stroke-[2.2]" />
-                <span>{user.coins ?? 100}</span>
-              </div>
-            </div>
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>
+              {xpProgress.current.toLocaleString()} / {xpProgress.total.toLocaleString()} XP
+            </span>
+            <span className="font-semibold text-[#0059bb] dark:text-sky-400">
+              {Math.round(xpProgress.percent)}%
+            </span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
-};
+}

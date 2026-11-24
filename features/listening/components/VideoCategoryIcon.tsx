@@ -38,16 +38,18 @@ interface CategoryMeta {
 }
 
 const CATEGORY_ICON_MAP: Record<string, CategoryMeta> = {
-  // 4 Featured Movie Themes
+  // Curated v2 Categories
+  "daily-conversations": { Icon: MessagesSquare, colorClass: "text-[#0059bb] dark:text-sky-400" },
+  "bbc-6-minute": { Icon: Radio, colorClass: "text-teal-600 dark:text-teal-400" },
+  "ted-ed": { Icon: Brain, colorClass: "text-emerald-600 dark:text-emerald-400" },
+  "career-tech": { Icon: Briefcase, colorClass: "text-indigo-600 dark:text-indigo-400" },
+  "cinema-shorts": { Icon: Film, colorClass: "text-rose-500 dark:text-rose-400" },
+
+  // Legacy Slugs (backward compatibility)
   "romance-cinema": { Icon: Heart, colorClass: "text-rose-500 dark:text-rose-400" },
   "inspirational-life": { Icon: Flame, colorClass: "text-amber-500 dark:text-amber-400" },
   "classic-sitcoms": { Icon: Tv, colorClass: "text-sky-500 dark:text-sky-400" },
   "animation-pixar-disney": { Icon: Sparkles, colorClass: "text-purple-500 dark:text-purple-400" },
-
-  // General & Educational Themes
-  "ted-ed": { Icon: Brain, colorClass: "text-emerald-500 dark:text-emerald-400" },
-  "bbc-6-minute": { Icon: Radio, colorClass: "text-teal-500 dark:text-teal-400" },
-  "daily-conversations": { Icon: MessagesSquare, colorClass: "text-blue-500 dark:text-blue-400" },
   "ielts-listening": { Icon: GraduationCap, colorClass: "text-indigo-500 dark:text-indigo-400" },
   "toeic-listening": { Icon: Target, colorClass: "text-orange-500 dark:text-orange-400" },
   kurzgesagt: { Icon: Compass, colorClass: "text-cyan-500 dark:text-cyan-400" },

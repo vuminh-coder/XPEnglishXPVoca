@@ -2,104 +2,121 @@
 
 import React from "react";
 import Link from "next/link";
-import { BarChart3, ChevronRight, BookOpen, PenTool, Mic, Headphones, Volume2 } from "lucide-react";
-import { SkillMinutes } from "../../types";
+import { ArrowUpRight, BookOpen, Headphones, MessageSquare, Mic, PenTool } from "lucide-react";
+import type { SkillMinutes } from "../../types";
 
 interface ProfileSkillBreakdownProps {
   skillMinutes: SkillMinutes;
+  totalFromSkills: number;
 }
 
-export const ProfileSkillBreakdown: React.FC<ProfileSkillBreakdownProps> = ({ skillMinutes }) => {
-  const [mounted, setMounted] = React.useState(false);
+const SKILL_ROWS: Array<{
+  key: keyof SkillMinutes;
+  label: string;
+  href: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}> = [
+  { key: "vocab", label: "Từ vựng SRS", href: "/vocabulary", Icon: BookOpen },
+  { key: "dictation", label: "Nghe chép Dictation", href: "/study/dictation", Icon: Headphones },
+  { key: "shadowing", label: "Nói đuổi Shadowing", href: "/study/shadowing", Icon: Mic },
+  { key: "speaking", label: "Hội thoại AI Tutor", href: "/ai/conversation", Icon: MessageSquare },
+  { key: "writing", label: "Ngữ pháp & Viết", href: "/study/grammar", Icon: PenTool },
+];
 
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const skills = [
-    {
-      icon: <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />,
-      label: "Từ vựng",
-      shortLabel: "Từ vựng",
-      value: skillMinutes.vocab,
-      color: "bg-blue-500/10 text-[#0059bb] dark:text-sky-400",
-    },
-    {
-      icon: <PenTool className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />,
-      label: "Viết chính tả",
-      shortLabel: "Chính tả",
-      value: skillMinutes.writing,
-      color: "bg-indigo-500/10 text-indigo-500",
-    },
-    {
-      icon: <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />,
-      label: "Nói AI Tutor",
-      shortLabel: "Nói AI",
-      value: skillMinutes.speaking,
-      color: "bg-emerald-500/10 text-emerald-500",
-    },
-    {
-      icon: <Headphones className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />,
-      label: "Dictation",
-      shortLabel: "Nghe",
-      value: skillMinutes.dictation,
-      color: "bg-amber-500/10 text-amber-500",
-    },
-    {
-      icon: <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />,
-      label: "Shadowing",
-      shortLabel: "Shadow",
-      value: skillMinutes.shadowing,
-      color: "bg-purple-500/10 text-purple-500",
-    },
-  ];
-
+export function ProfileSkillBreakdown({
+  skillMinutes,
+  totalFromSkills,
+}: ProfileSkillBreakdownProps) {
   return (
-    <div className="p-3 sm:p-5 rounded-xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-2.5 sm:space-y-3.5" suppressHydrationWarning>
-      <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2 sm:pb-2.5">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0 shadow-2xs">
-            <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.2]" />
-          </div>
-          <div>
-            <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">
-              Phân Tích Tiến Độ 5 Kỹ Năng
-            </h2>
-            <p className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-              Tổng thời gian rèn luyện theo từng kỹ năng học tập
-            </p>
-          </div>
+    <section aria-label="Phân bổ thời gian kỹ năng" className="space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            Phân bổ kỹ năng thực tế
+          </h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {totalFromSkills > 0 ? (
+              <>
+                Tổng thời lượng ghi nhận:{" "}
+                <strong className="text-slate-700 dark:text-slate-200 tabular-nums">
+                  {totalFromSkills} phút
+                </strong>
+              </>
+            ) : (
+              <>
+                Bạn chưa có phút luyện tập nào được đồng bộ gần đây.{" "}
+                <Link
+                  href="/vocabulary"
+                  className="font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                >
+                  Học ngay →
+                </Link>
+              </>
+            )}
+          </p>
         </div>
+
         <Link
           href="/analytics"
-          className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-0.5 font-display shrink-0"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
         >
-          <span className="hidden sm:inline">Biểu đồ chi tiết</span>
-          <span className="sm:hidden">Chi tiết</span>
-          <ChevronRight className="w-3.5 h-3.5" />
+          Xem biểu đồ chi tiết
+          <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5 pt-0.5 sm:pt-1" suppressHydrationWarning>
-        {skills.map((skill) => (
-          <div
-            key={skill.label}
-            className="p-1.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-800 text-center space-y-0.5 sm:space-y-1.5 hover:border-blue-300 dark:hover:border-slate-700 transition-all"
-            suppressHydrationWarning
-          >
-            <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-md sm:rounded-xl ${skill.color} mx-auto flex items-center justify-center`}>
-              {skill.icon}
+      <div className="divide-y divide-slate-200/70 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
+        {SKILL_ROWS.map(({ key, label, href, Icon }) => {
+          const mins = skillMinutes[key] || 0;
+          const pct = totalFromSkills > 0 ? Math.round((mins / totalFromSkills) * 100) : 0;
+
+          return (
+            <div
+              key={key}
+              className="py-3.5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4"
+            >
+              <div className="flex items-center justify-between sm:w-52 shrink-0 gap-2 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      mins > 0
+                        ? "text-[#0059bb] dark:text-sky-400"
+                        : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  />
+                  <Link
+                    href={href}
+                    className="text-sm font-medium text-slate-800 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 truncate transition-colors"
+                  >
+                    {label}
+                  </Link>
+                </div>
+
+                {/* Mobile duration badge inline on row 1 */}
+                <span className="sm:hidden text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">
+                  {mins}p ({pct}%)
+                </span>
+              </div>
+
+              <div className="w-full flex-none sm:w-auto sm:flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#0059bb] dark:bg-sky-500 transition-[width] duration-300"
+                  style={{ width: `${mins > 0 ? Math.max(4, pct) : 0}%` }}
+                />
+              </div>
+
+              <div className="hidden sm:block w-24 shrink-0 text-right tabular-nums">
+                <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                  {mins}p
+                </span>
+                <span className="text-xs text-slate-400 dark:text-slate-500 ml-1.5">
+                  ({pct}%)
+                </span>
+              </div>
             </div>
-            <div className="text-[10px] sm:text-[11px] font-bold text-slate-800 dark:text-slate-200 font-display truncate">
-              <span className="sm:hidden">{skill.shortLabel}</span>
-              <span className="hidden sm:inline">{skill.label}</span>
-            </div>
-            <div className="text-[11px] sm:text-xs font-black font-display text-slate-900 dark:text-white font-mono" suppressHydrationWarning>
-              {mounted ? skill.value : 0}m
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-    </div>
+    </section>
   );
-};
+}

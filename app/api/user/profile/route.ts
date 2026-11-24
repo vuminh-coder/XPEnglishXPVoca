@@ -92,9 +92,43 @@ export async function POST(request: Request) {
       activeChatBubble,
     } = body;
 
-    const finalAvatar = avatarUrl || imageUrl || avatar || undefined;
-    const sanitizedFullName = fullName ? sanitizeInput(String(fullName).trim().slice(0, 100)) : undefined;
-    const sanitizedUsername = username ? String(username).trim().toLowerCase().replace(/[^a-zA-Z0-9_]/g, "").slice(0, 30) : undefined;
+    const rawAvatar = avatarUrl ?? imageUrl ?? avatar;
+    const clearAvatarRequested = rawAvatar === null || rawAvatar === "";
+    const trimmedAvatar = typeof rawAvatar === "string" ? rawAvatar.trim() : undefined;
+    if (trimmedAvatar && !/^(\/[^\s]+|https?:\/\/[^\s]+)$/i.test(trimmedAvatar)) {
+      return NextResponse.json(
+        { error: "Đường dẫn ảnh đại diện không hợp lệ." },
+        { status: 400 }
+      );
+    }
+    const finalAvatar = trimmedAvatar && trimmedAvatar.length > 0 ? trimmedAvatar.slice(0, 500) : undefined;
+
+    let sanitizedFullName: string | undefined = undefined;
+    if (fullName !== undefined) {
+      sanitizedFullName = sanitizeInput(String(fullName).trim().slice(0, 100));
+      if (sanitizedFullName.length < 2) {
+        return NextResponse.json(
+          { error: "Tên hiển thị cần ít nhất 2 ký tự." },
+          { status: 400 }
+        );
+      }
+    }
+
+    let sanitizedUsername: string | undefined = undefined;
+    if (username !== undefined) {
+      sanitizedUsername = String(username)
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-zA-Z0-9_]/g, "")
+        .slice(0, 30);
+      if (sanitizedUsername.length < 3) {
+        return NextResponse.json(
+          { error: "Username cần ít nhất 3 ký tự (chữ cái, số hoặc dấu _)." },
+          { status: 400 }
+        );
+      }
+    }
+
     const sanitizedAvatarEmoji = avatarEmoji ? String(avatarEmoji).trim().slice(0, 10) : undefined;
 
     const safeSuffix = userId.substring(Math.max(0, userId.length - 8));
@@ -151,7 +185,7 @@ export async function POST(request: Request) {
         ...(sanitizedFullName ? { fullName: sanitizedFullName } : {}),
         ...(sanitizedUsername ? { username: sanitizedUsername } : {}),
         ...(sanitizedAvatarEmoji ? { avatarEmoji: sanitizedAvatarEmoji } : {}),
-        ...(finalAvatar ? { avatarUrl: finalAvatar } : {}),
+        ...(clearAvatarRequested ? { avatarUrl: null } : finalAvatar ? { avatarUrl: finalAvatar } : {}),
         ...(activeAvatarFrame !== undefined ? { activeAvatarFrame } : {}),
         ...(activeChatBubble !== undefined ? { activeChatBubble } : {}),
       },

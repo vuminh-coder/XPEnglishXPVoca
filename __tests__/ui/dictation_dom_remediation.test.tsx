@@ -675,7 +675,7 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
 
       const input = screen.getByRole("textbox");
       fireEvent.change(input, { target: { value: "Hello" } });
-      fireEvent.keyDown(input, { key: " " });
+      fireEvent.keyDown(input, { key: "Enter" });
 
       expect(scrollToSpy).toHaveBeenCalled();
 

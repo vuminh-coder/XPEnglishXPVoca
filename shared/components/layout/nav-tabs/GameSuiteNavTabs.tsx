@@ -1,15 +1,15 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gamepad2, Swords, Trophy, BookOpen } from "lucide-react";
-import { HeaderPillContainer, HeaderPillItem } from "../AppTopHeader";
+import { BookOpen, Gamepad2, Swords, Trophy } from "lucide-react";
 
 export interface GameSuiteNavTabsProps {
   className?: string;
 }
 
-export function GameSuiteNavTabs({ className }: GameSuiteNavTabsProps) {
+export function GameSuiteNavTabs({ className = "" }: GameSuiteNavTabsProps) {
   const pathname = usePathname();
 
   const isGamesActive =
@@ -23,37 +23,73 @@ export function GameSuiteNavTabs({ className }: GameSuiteNavTabsProps) {
   const isPracticeActive =
     pathname === "/study/practice" || pathname?.startsWith("/study/practice/");
 
+  const tabs = [
+    {
+      href: "/study/games",
+      label: "Mini Games",
+      active: isGamesActive,
+      Icon: Gamepad2,
+      hideOnSmall: false,
+    },
+    {
+      href: "/study/pvp",
+      label: "Đấu trường 1v1",
+      active: isPvpActive,
+      Icon: Swords,
+      hideOnSmall: false,
+    },
+    {
+      href: "/community/leaderboard",
+      label: "Xếp hạng",
+      active: isLeaderboardActive,
+      Icon: Trophy,
+      hideOnSmall: true,
+    },
+    {
+      href: "/study/practice",
+      label: "Luyện từ vựng",
+      active: isPracticeActive,
+      Icon: BookOpen,
+      hideOnSmall: true,
+    },
+  ];
+
   return (
-    <HeaderPillContainer className={className}>
-      <HeaderPillItem
-        active={isGamesActive}
-        href="/study/games"
-        layoutId="gameSuiteNavActiveTab"
-        icon={<Gamepad2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />}
-        label="Mini Games"
-      />
-      <HeaderPillItem
-        active={isPvpActive}
-        href="/study/pvp"
-        layoutId="gameSuiteNavActiveTab"
-        icon={<Swords className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />}
-        label="Đấu trường 1v1"
-      />
-      <HeaderPillItem
-        active={isLeaderboardActive}
-        href="/community/leaderboard"
-        layoutId="gameSuiteNavActiveTab"
-        icon={<Trophy className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />}
-        label="Xếp hạng"
-      />
-      <HeaderPillItem
-        active={isPracticeActive}
-        href="/study/practice"
-        layoutId="gameSuiteNavActiveTab"
-        icon={<BookOpen className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />}
-        label="Luyện từ vựng"
-      />
-    </HeaderPillContainer>
+    <nav
+      aria-label="Điều hướng trò chơi và đấu trường"
+      className={`hidden sm:inline-flex items-center gap-5 shrink-0 ${className}`}
+    >
+      {tabs.map(({ href, label, active, Icon, hideOnSmall }) => (
+        <Link
+          key={href}
+          href={href}
+          prefetch={true}
+          aria-current={active ? "page" : undefined}
+          className={`relative h-9 ${
+            hideOnSmall ? "hidden md:inline-flex" : "inline-flex"
+          } items-center gap-1.5 px-1 text-xs sm:text-sm transition-colors whitespace-nowrap ${
+            active
+              ? "font-bold text-[#0059bb] dark:text-sky-400"
+              : "font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+          }`}
+        >
+          <Icon
+            className={`w-3.5 h-3.5 shrink-0 ${
+              active
+                ? "text-[#0059bb] dark:text-sky-400"
+                : "text-slate-400 dark:text-slate-500"
+            }`}
+          />
+          <span>{label}</span>
+          {active && (
+            <span
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[#0059bb] dark:bg-sky-400"
+            />
+          )}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

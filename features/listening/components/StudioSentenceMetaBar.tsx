@@ -77,7 +77,7 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
                 <kbd className="font-mono font-bold text-slate-700 dark:text-slate-200">
                   {repeatKey}
                 </kbd>
-                <span>nghe lại</span>
+                <span>{repeatKey === "Space" ? "phát/dừng" : "nghe lại"}</span>
               </span>
             </>
           )}

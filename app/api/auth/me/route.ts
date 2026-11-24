@@ -37,11 +37,20 @@ export async function GET(req: NextRequest) {
         premiumStartedAt: true,
         premiumExpiresAt: true,
         doubleXpUntil: true,
+        activeAvatarFrame: true,
+        activeChatBubble: true,
+        _count: {
+          select: {
+            vocabularies: { where: { proficiency: { gt: 0 } } },
+          },
+        },
       },
     });
 
     if (!profile) {
-      return NextResponse.json({ success: false, data: null });
+      const res = NextResponse.json({ success: false, data: null });
+      res.cookies.delete("xp_voca_session");
+      return res;
     }
 
     let isPremium = profile.isPremium || false;
@@ -84,6 +93,9 @@ export async function GET(req: NextRequest) {
         imageUrl: profile.avatarUrl || null,
         avatar: profile.avatarUrl || null,
         avatarUrl: profile.avatarUrl || null,
+        activeAvatarFrame: profile.activeAvatarFrame ?? null,
+        activeChatBubble: profile.activeChatBubble ?? null,
+        wordsLearned: profile._count?.vocabularies ?? 0,
       },
     });
   } catch (_error) {

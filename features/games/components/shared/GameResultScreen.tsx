@@ -110,7 +110,7 @@ export function GameResultScreen({
     title || (computedAccuracy >= 100 ? "Nối Từ Hoàn Hảo!" : "Hoàn Thành Xuất Sắc!");
 
   return (
-    <div className="w-full max-w-lg lg:max-w-xl mx-auto flex-1 flex flex-col justify-between py-2 sm:py-4 px-3 sm:px-5 select-none relative animate-in fade-in zoom-in-95 duration-200 h-full">
+    <div className="w-full max-w-2xl mx-auto flex-1 flex flex-col justify-between py-2 sm:py-4 px-3 sm:px-5 select-none relative animate-in fade-in zoom-in-95 duration-200 h-full">
       <ConfettiEffect active={showConfetti} />
 
       {/* 1. Mascot & Celebratory Stage (Enlarged Mascot with Victory Radial Glow) */}
@@ -153,7 +153,7 @@ export function GameResultScreen({
         )}
 
         {/* 2. Three Dynamic Stat Pills (Sleek, Compact & Balanced) */}
-        <div className="grid grid-cols-3 gap-2 my-2.5 sm:my-3 w-full max-w-xs sm:max-w-[340px] mx-auto">
+        <div className="grid grid-cols-3 gap-2 my-2.5 sm:my-3 w-full max-w-md mx-auto">
           {/* XP Pill */}
           <div className="py-1.5 px-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
             <div className="flex items-center gap-1 text-amber-500">
@@ -204,7 +204,7 @@ export function GameResultScreen({
 
         {/* 3. Review Mistakes Block (Only shown if mistakes occurred) */}
         {wrongItems.length > 0 && (
-          <div className="w-full max-w-xs sm:max-w-[340px] mx-auto mb-2 p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/90 dark:border-rose-900/60 text-left">
+          <div className="w-full max-w-md mx-auto mb-2 p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/90 dark:border-rose-900/60 text-left">
             <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <XCircle className="w-3 h-3 shrink-0" />
               <span>Xem lại {wrongItems.length} từ bạn đã nối nhầm:</span>
@@ -240,7 +240,7 @@ export function GameResultScreen({
       </div>
 
       {/* 4. Action Buttons (Flat 2D Crisp Controls - Thumb Zone) */}
-      <div className="w-full max-w-xs sm:max-w-[340px] mx-auto shrink-0 flex items-center gap-2 pt-1.5">
+      <div className="w-full max-w-md mx-auto shrink-0 flex items-center gap-2 pt-1.5">
         {/* Replay Button */}
         <button
           type="button"

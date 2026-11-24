@@ -234,6 +234,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
 
     return (
       <GameResultScreen
+        gameType="memory"
         title="Trí Nhớ Siêu Việt!"
         subtitle={`Bạn đã liên kết chính xác ${difficulty} cặp từ vựng trong ${moves} lượt lật thẻ và ${elapsedSeconds} giây.`}
         score={finalScore}
@@ -253,10 +254,10 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
   const progressPct = difficulty ? (matchedPairs / difficulty) * 100 : 0;
 
   const circleBtn =
-    "w-11 h-11 shrink-0 rounded-xl border-2 border-b-4 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center cursor-pointer transition-all hover:bg-slate-50 dark:hover:bg-slate-800 active:translate-y-[2px] active:border-b-2";
+    "w-11 h-11 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center cursor-pointer transition-colors hover:border-[#0059bb]/60 hover:bg-slate-50 dark:hover:bg-slate-800";
 
   return (
-    <div className="select-none w-full max-w-2xl mx-auto flex flex-col gap-4 sm:gap-5">
+    <div className="select-none w-full max-w-4xl flex flex-col gap-4 sm:gap-5">
       {/* 1. Top bar: Mute + chunky progress + moves/time + restart */}
       <div className="flex items-center gap-3">
         <button
@@ -283,7 +284,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
           </motion.div>
         </div>
 
-        <div className="shrink-0 h-11 px-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 border-2 border-b-4 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 font-black font-display text-sm tabular-nums">
+        <div className="shrink-0 h-11 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 font-bold font-display text-sm tabular-nums">
           <Layers className="w-4 h-4" />
           {matchedPairs}/{difficulty}
         </div>
@@ -321,10 +322,10 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
               key={mode}
               type="button"
               onClick={() => setDifficulty(mode)}
-              className={`h-11 rounded-xl border-2 border-b-4 text-xs sm:text-sm font-black font-display uppercase tracking-wide cursor-pointer transition-all active:translate-y-[2px] active:border-b-2 ${
+              className={`h-11 rounded-xl border text-xs sm:text-sm font-bold font-display tracking-wide cursor-pointer transition-colors ${
                 active
-                  ? "bg-[#0059bb] border-[#003d82] text-white shadow-md shadow-[#0059bb]/20"
-                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  ? "bg-[#0059bb]/8 border-[#0059bb] text-[#0059bb] dark:bg-[#0059bb]/20 dark:text-sky-300"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700"
               }`}
             >
               {mode === 4 ? "Dễ · 4 cặp" : mode === 6 ? "Vừa · 6 cặp" : "Khó · 8 cặp"}

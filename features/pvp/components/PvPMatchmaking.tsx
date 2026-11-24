@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Loader2, Swords, Bot, Copy, Check, ArrowLeft, Play } from "lucide-react";
+import { ArrowLeft, Bot, Check, Copy, Play, Swords, Users } from "lucide-react";
 import { Opponent } from "../types";
 
 interface PvPMatchmakingProps {
@@ -10,6 +10,7 @@ interface PvPMatchmakingProps {
   matchedOpponent: Opponent | null;
   onCancel: () => void;
   roomCode: string | null;
+  roomGuestName?: string | null;
   copiedCode: boolean;
   onCopyRoomCode: () => void;
   isHost: boolean;
@@ -23,6 +24,7 @@ export function PvPMatchmaking({
   matchedOpponent,
   onCancel,
   roomCode,
+  roomGuestName = null,
   copiedCode,
   onCopyRoomCode,
   isHost,
@@ -31,16 +33,18 @@ export function PvPMatchmaking({
 }: PvPMatchmakingProps) {
   if (gameState === "starting_count") {
     return (
-      <div className="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 sm:p-10 text-center space-y-6 shadow-sm flex flex-col items-center justify-center min-h-[360px]">
-        <div className="w-24 h-24 rounded-full bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border-2 border-[#0059bb] flex items-center justify-center text-5xl font-display font-black animate-pulse">
+      <div className="max-w-lg mx-auto py-16 text-center space-y-6">
+        <div className="w-24 h-24 rounded-full bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border-2 border-[#0059bb] flex items-center justify-center text-5xl font-display font-black mx-auto tabular-nums">
           {countdown}
         </div>
         <div className="space-y-1.5">
-          <h3 className="text-2xl font-display font-black text-slate-900 dark:text-white">
-            Chuẩn Bị Sẵn Sàng!
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-            Trận đấu PvP đang bắt đầu ngay...
+          <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+            Chuẩn bị sẵn sàng
+          </h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {matchedOpponent
+              ? `Đối thủ: ${matchedOpponent.name}. Trận đấu bắt đầu ngay...`
+              : "Trận đấu PvP đang bắt đầu..."}
           </p>
         </div>
       </div>
@@ -49,82 +53,104 @@ export function PvPMatchmaking({
 
   if (gameState === "room_created") {
     return (
-      <div className="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-sm">
-        <div className="w-14 h-14 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center mx-auto border border-blue-200 dark:border-blue-800">
-          <Swords className="w-7 h-7" />
+      <div className="max-w-md mx-auto py-8 space-y-6 text-center">
+        <div className="w-12 h-12 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center mx-auto">
+          <Swords className="w-6 h-6" />
         </div>
 
         <div className="space-y-1">
-          <h3 className="text-lg font-display font-bold text-slate-900 dark:text-white">
-            Phòng Đấu Đã Sẵn Sàng
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Gửi mã PIN này cho bạn bè để cùng tham gia phòng đấu.
+          <h2 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+            Phòng đấu 1v1 đã sẵn sàng
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Chia sẻ mã PIN bên dưới cho bạn bè hoặc bắt đầu tập dượt ngay với AI.
           </p>
         </div>
 
-        <div className="bg-slate-50 dark:bg-slate-800/80 p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-between">
-          <span className="font-mono text-2xl font-black text-[#0059bb] dark:text-sky-400 tracking-widest">
-            {roomCode || "----"}
+        <div className="py-4 px-5 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 flex items-center justify-between gap-4">
+          <span className="font-mono text-3xl font-black text-[#0059bb] dark:text-sky-400 tracking-widest">
+            {roomCode || "-----"}
           </span>
           <button
+            type="button"
             onClick={onCopyRoomCode}
-            className="flex items-center gap-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs hover:bg-slate-100 dark:hover:bg-slate-600 cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb] cursor-pointer"
           >
-            {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedCode ? (
+              <Check className="w-3.5 h-3.5 text-[#10b981]" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" />
+            )}
             <span>{copiedCode ? "Đã sao chép" : "Sao chép"}</span>
           </button>
         </div>
 
-        {isHost && onHostStartGame && (
-          <button
-            onClick={onHostStartGame}
-            className="w-full h-11 bg-[#0059bb] hover:bg-[#004ba0] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
-          >
-            <Play className="w-4 h-4 fill-current text-amber-300" />
-            <span>Bắt Đầu Trận Đấu</span>
-          </button>
-        )}
+        <div className="flex items-center justify-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+          <Users className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+          {roomGuestName ? (
+            <span className="text-[#10b981] dark:text-emerald-400 font-semibold">
+              Đã kết nối đối thủ: {roomGuestName}
+            </span>
+          ) : (
+            <span>Đang chờ đối thủ nhập mã PIN...</span>
+          )}
+        </div>
 
-        <button
-          onClick={onCancel}
-          className="text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center justify-center gap-1.5 mx-auto cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Hủy & Thoát Phòng</span>
-        </button>
+        <div className="space-y-3 pt-2">
+          {isHost && onHostStartGame && (
+            <button
+              type="button"
+              onClick={onHostStartGame}
+              className="w-full h-11 bg-[#0059bb] hover:bg-[#004a9f] text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Play className="w-4 h-4" />
+              <span>
+                {roomGuestName ? "Bắt đầu trận 1v1" : "Bắt đầu đấu với AI ngay"}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onCancel}
+            className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 inline-flex items-center gap-1.5 mx-auto cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Hủy &amp; Thoát phòng</span>
+          </button>
+        </div>
       </div>
     );
   }
 
-  // Searching State
   return (
-    <div className="max-w-md mx-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 text-center space-y-6 shadow-sm">
-      <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-        <div className="absolute inset-0 rounded-full border-4 border-blue-500/20 border-t-[#0059bb] animate-spin" />
-        <Bot className="w-8 h-8 text-[#0059bb] dark:text-sky-400" />
+    <div className="max-w-md mx-auto py-12 text-center space-y-6">
+      <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
+        <div className="absolute inset-0 rounded-full border-3 border-slate-200 dark:border-slate-800 border-t-[#0059bb] animate-spin" />
+        <Bot className="w-7 h-7 text-[#0059bb] dark:text-sky-400" />
       </div>
 
       <div className="space-y-1">
-        <h3 className="text-lg font-display font-bold text-slate-900 dark:text-white">
-          Đang Tìm Kiếm Đối Thủ...
-        </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+        <h2 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+          Đang tìm kiếm đối thủ...
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
           Thời gian chờ: {searchTime}s
         </p>
       </div>
 
       {matchedOpponent && (
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-          <span>Đã tìm thấy: {matchedOpponent.name} {matchedOpponent.avatarEmoji}</span>
-        </div>
+        <p className="text-xs font-semibold text-[#10b981] dark:text-emerald-400">
+          Đã ghép trận với {matchedOpponent.name} {matchedOpponent.avatarEmoji}
+        </p>
       )}
 
       <button
+        type="button"
         onClick={onCancel}
-        className="w-full h-10 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs rounded-xl transition-colors cursor-pointer"
+        className="h-10 px-6 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
       >
-        Hủy Tìm Trận
+        Hủy tìm trận
       </button>
     </div>
   );

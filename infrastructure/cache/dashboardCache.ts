@@ -12,11 +12,18 @@ export function invalidateAnalyticsCache(userId: string): void {
   memoryCache.invalidatePattern(`analytics:${userId}:`);
 }
 
+export function invalidateProfileCache(userId: string): void {
+  if (!userId || userId === "guest_user" || userId === "local_user") return;
+  memoryCache.del(`profile_overview:${userId}`);
+  memoryCache.invalidatePattern(`profile_overview:${userId}`);
+}
+
 export function invalidateDashboardCache(userId: string): void {
   if (!userId || userId === "guest_user" || userId === "local_user") return;
   const todayStr = getLocalDateString(new Date());
   memoryCache.del(`dashboard_overview:${userId}:${todayStr}`);
   memoryCache.invalidatePattern(`dashboard_overview:${userId}:`);
   invalidateAnalyticsCache(userId);
+  invalidateProfileCache(userId);
 }
 

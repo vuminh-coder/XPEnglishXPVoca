@@ -21,7 +21,7 @@
 | `/dashboard` | Trung tâm chỉ huy học tập | Grid 12 cột Bento (Hero, MissionDeck, Check-in Emerald CTA StreakStudio, SkillChart 5 kỹ năng, DailyQuests, Wide Leaderboard), SWR Frame-0 + Rollback, ẩn `AppTopHeader` Desktop (`lg:hidden`), 1:1 `loading.tsx`. |
 | `/analytics` | Thống kê chuyên sâu & BXH XP | Tab "Hoạt động" (168 ô Heatmap 6 tháng + 2 biểu đồ Interval Bucketing 30 ngày) & Tab "Bảng xếp hạng XP" (Podium Top 3 khớp đáy `0px Delta`), ẩn `AppTopHeader` Desktop (`lg:hidden`). |
 | `/roadmap` | Lộ trình Duolingo S-Curve 24 Unit / 144 chặng | Sticky Banner theo `?unit=N` (`unitScrollSpy.ts`), Guide modal Portal `z-[500]`, Goal-Setting Form, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
-| `/onboarding` | Khảo sát & thiết lập mục tiêu ban đầu | Trích chọn trình độ CEFR & mục tiêu TOEIC/IELTS. |
+| `/onboarding` | Đánh giá năng lực & thiết lập mục tiêu | Quiz 10 câu (chấm máy chủ & chống farm XP), chọn TOEIC/IELTS/Giao tiếp, sinh lộ trình 30 ngày, 1:1 `loading.tsx` + `layout.tsx`. |
 
 ---
 
@@ -31,20 +31,20 @@
 | `/study` | Trung tâm tổng hợp phân hệ Luyện tập | Hub điều hướng nhanh các phòng học + `loading.tsx`. |
 | `/study/dictation` | Trang gốc Chép chính tả (2 nhánh Audio/Video) | Phân giải `?id=` đồng bộ qua `lessonIdHelper.ts`, ẩn `BottomNav` khi vào Studio. |
 | `/study/dictation/audio` | Kho & Phòng Audio Dictation (122 bài / 1.285+ câu) | Carousel 4 bài/hàng, Single-Row Track `scrollTo({ left })`, `0px window.scrollY`, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
-| `/study/dictation/video` | Kho & Phòng Video Dictation (48 trích đoạn phim & 19+ bài) | Tích hợp "+ Đề xuất video", "Thêm Video YouTube" (Auto CC / SRT / Transcript), `VideoCinemaFrame` 16:9 Theater Mode. |
+| `/study/dictation/video` | Kho & Phòng Video Dictation (21 video tuyển chọn, 5 chủ đề) | `curatedVideoCatalog.ts`, tách riêng theo `supportedTypes`, `+ Đề xuất video`, `Thêm Video YouTube`, `VideoCinemaFrame` 16:9. |
 | `/study/dictation/video/comprehension/[id]` | Phòng đọc hiểu ngữ cảnh video song ngữ | Tách riêng phòng câu hỏi theo ngữ cảnh từng video + `loading.tsx`. |
 | `/study/shadowing` | Phòng Luyện Nói Nhại Âm Shadowing | WebRTC VAD mic, ma trận AI 6 tiêu chí, ẩn `Accent` switcher cho Studio Nói. |
 | `/study/shadowing/audio` | Kho & Phòng Audio Shadowing | Đồng bộ câu mẫu & từ vựng `wordTimings` theo thời gian thực. |
-| `/study/shadowing/video` | Kho & Phòng Video Shadowing | Đồng bộ karaoke theo phụ đề YouTube & Video catalog. |
+| `/study/shadowing/video` | Kho & Phòng Video Shadowing (32 video tuyển chọn, 5 chủ đề) | Ưu tiên clip điện ảnh/TED ngắn <= 11 phút có CC chuẩn, `0` lặp thẻ giữa các hàng. |
 | `/study/reading` | Kho 40 bài đọc học thuật Master Edition | Carousel 4 bài/hàng A1–A2 & B1–C2, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
 | `/study/reading/[id]` | Dual-Pane Reading Studio (60/40) | Trình đọc song ngữ, 1-Click Lexicon + 5 câu trắc nghiệm/bài, tự thu gọn Sidebar. |
 | `/study/practice` | Vocabulary Practice Studio `100dvh` | 25 câu ngẫu nhiên API, 4 chế độ (Quiz, 3D Flashcard, Writing, Speaking), Rule 18 CTA. |
 | `/study/exam-prep` | Đấu trường Thi thử 39 đề ETS/IELTS & AI Generator | 3 chế độ Hub / Live Test / Review Studio, điểm nhấn Rose `#f43f5e`, ẩn Global Chatbot. |
 | `/study/exam-prep/result` | Báo cáo & Giải thích chi tiết sau bài thi | Radial Gauge, phân tích theo Part, Diagnostic Studio. |
 | `/study/grammar`, `/study/grammar/[id]` | Hệ thống 60 chuyên đề Ngữ pháp AI & Bài tập | Bộ lọc trình độ, bài giảng tương tác & lưu tiến độ PostgreSQL. |
-| `/study/games` | Mini-Games Từ Vựng (3x3 Grid: Word Scramble, Memory Match, Wordle...) | Z-index phân tầng chuẩn, chống che deck selector, 0ms `gameCatalogStore` SWR. |
+| `/study/games` | Mini-Games Từ Vựng (Unboxed Editorial 3x3 Grid & Active 8/4 Workspace) | `GameSuiteNavTabs` gạch chân tinh gọn, `GameHeroBanner` thoáng rộng `1440px`, 8/4 Companion Rail khi chơi game, lưu kỷ lục SSR-safe & fix double XP `recordGameSession`. |
 | `/study/match`, `/study/word-link`, `/study/sentence-builder` | Các chế độ luyện ghép từ, nối từ & ghép câu | Liên kết tab phụ từ `Luyện từ vựng` / `Mini-Games`. |
-| `/study/pvp` | Đấu trường 1v1 PvP Live | Phòng mã 5 chữ số, mạng sinh mệnh Cherry Rose, giới hạn trần server 50 XP. |
+| `/study/pvp` | Đấu trường 1v1 PvP Live | `GameSuiteNavTabs` đồng bộ, bố cục 12-cột `1440px` không trống 2 bên, API phòng PIN thật `/api/pvp/room` (`create/join/start/submit-progress`), chống trùng XP/cạnh tranh luồng `submit`. |
 | `/study/rooms` | Phòng học & Voice Chat nhóm WebRTC | Kết nối peer-to-peer Voice Channel + `roomQuizBank` + chat phòng. |
 
 ---
@@ -69,9 +69,9 @@
 |:---|:---|:---|
 | `/community` | Unified Multi-Tab Social Hub (Feed, Ranks, Friends, Groups) | Zero Reload `?tab=`, polling BXH 10s + `processLeaderboardWithUser`. |
 | `/community/leaderboard`, `/friends`, `/groups` | Route trực tiếp delegate sang `CommunityHub` | Mở đúng `initialTab` tương ứng với `0ms` chuyển qua lại. |
-| `/profile` | Hồ sơ cá nhân, thống kê 5 kỹ năng, danh hiệu & kho vật phẩm | Avatar Concentric Aura, Edit Drawer live preview, Lucide Vector Icons. |
-| `/profile/achievements` | Bộ sưu tập huy chương thành tích | Bộ lọc `Tất cả` / `Đã đạt` / `Chưa mở`. |
-| `/settings` | Cài đặt tài khoản, TTS, bảo mật & liên kết `/onboarding` | Quản lý cấu hình cá nhân. |
+| `/profile` | Hồ sơ cá nhân, thống kê 5 kỹ năng, danh hiệu & kho vật phẩm | Unboxed Editorial hydrated qua `/api/user/profile/overview`, trang bị trực tiếp từ `PurchaseLog` & liên kết lộ trình `/onboarding`. |
+| `/profile/achievements` | Bộ sưu tập huy chương thành tích | Đồng bộ dữ liệu thật với `/profile`, lọc trạng thái & danh mục, liên kết trực tiếp tới bài luyện tập. |
+| `/settings` | Cài đặt tài khoản, mục tiêu ngày, thông báo & giao diện sáng/tối | Unboxed Editorial 2 cột đồng bộ Profile Suite, xác thực trực tiếp qua `/api/user/profile` & `useUiStore`. |
 | `/shop` | Cửa hàng vật phẩm XP Shop (Streak Freeze, Double XP, Avatar Frames...) | Mua & trang bị vật phẩm atomic transaction via Coins. |
 | `/premium`, `/premium/checkout` | Trang nâng cấp PRO VIP Pass & Cổng thanh toán | Mô phỏng tăng điểm TOEIC/IELTS, FAQ Accordion, bảo hiểm 7 ngày. |
 | `/admin` | Trung tâm Quản trị hệ thống | Bảo vệ bắt buộc `role === "ADMIN"` tại `proxy.ts`. |

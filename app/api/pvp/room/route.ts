@@ -126,6 +126,20 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: true, room, role: "host" });
       }
 
+      if (room.guestId && room.guestId !== userId) {
+        return NextResponse.json(
+          { error: "Phòng đấu đã đủ 2 người chơi." },
+          { status: 409 }
+        );
+      }
+
+      if (room.status !== "WAITING") {
+        return NextResponse.json(
+          { error: "Trận đấu trong phòng này đã bắt đầu." },
+          { status: 409 }
+        );
+      }
+
       let profile: { fullName: string | null; avatarEmoji: string | null; level: number } | null = null;
       try {
         profile = await prisma.profile.findUnique({
@@ -203,18 +217,28 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Phòng không tồn tại" }, { status: 404 });
       }
 
+      const parsedScore = Math.max(
+        0,
+        Math.min(room.questions.length || 20, Math.round(Number(score) || 0))
+      );
+
       if (room.hostId === userId) {
-        room.hostScore = score;
+        room.hostScore = parsedScore;
         room.hostCurrentIndex = questionIndex;
         if (questionIndex >= 0 && questionIndex < room.hostResults.length) {
-          room.hostResults[questionIndex] = isCorrect;
+          room.hostResults[questionIndex] = Boolean(isCorrect);
         }
       } else if (room.guestId === userId) {
-        room.guestScore = score;
+        room.guestScore = parsedScore;
         room.guestCurrentIndex = questionIndex;
         if (questionIndex >= 0 && questionIndex < room.guestResults.length) {
-          room.guestResults[questionIndex] = isCorrect;
+          room.guestResults[questionIndex] = Boolean(isCorrect);
         }
+      } else {
+        return NextResponse.json(
+          { error: "Bạn không phải thành viên của phòng đấu này." },
+          { status: 403 }
+        );
       }
 
       const totalQ = room.questions.length;

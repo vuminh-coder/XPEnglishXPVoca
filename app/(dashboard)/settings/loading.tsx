@@ -1,24 +1,34 @@
-"use client";
 import React from "react";
 
 export default function SettingsLoading() {
   return (
-    <div className="space-y-6 pb-20 font-sans animate-pulse select-none">
-      {/* Top Header Bar Skeleton */}
-      <div className="h-14 w-full bg-white/90 dark:bg-[#0c0c0f]/90 border-b border-slate-200/90 dark:border-slate-800 rounded-xl" />
-
-      {/* Main Settings Container */}
-      <div className="max-w-3xl mx-auto space-y-6">
-        {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="p-6 sm:p-7 rounded-2xl bg-white dark:bg-[#0c0c0f] border border-slate-200/90 dark:border-slate-800 space-y-4 shadow-md">
-            <div className="h-4 w-36 bg-slate-200 dark:bg-slate-800 rounded-md border-b border-slate-100 dark:border-slate-800 pb-3" />
-            <div className="space-y-3 pt-2">
-              <div className="h-11 w-full bg-slate-100 dark:bg-slate-800/60 rounded-xl" />
-              <div className="h-11 w-full bg-slate-100 dark:bg-slate-800/60 rounded-xl" />
-            </div>
-          </div>
-        ))}
+    <div className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] pb-20 animate-pulse">
+      <div className="h-14 border-b border-slate-200/80 dark:border-slate-800 px-6 flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <div className="h-4 w-16 rounded bg-slate-200/70 dark:bg-slate-800" />
+          <div className="h-4 w-20 rounded bg-slate-200/70 dark:bg-slate-800" />
+          <div className="h-4 w-16 rounded bg-slate-200/70 dark:bg-slate-800" />
+        </div>
+        <div className="h-8 w-28 rounded-xl bg-slate-200/70 dark:bg-slate-800 hidden sm:block" />
       </div>
+
+      <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+        <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800 space-y-2">
+          <div className="h-7 w-72 rounded-lg bg-slate-200/70 dark:bg-slate-800" />
+          <div className="h-4 w-96 rounded bg-slate-200/70 dark:bg-slate-800" />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-7 space-y-6">
+            <div className="h-56 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
+            <div className="h-44 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
+          </div>
+          <div className="lg:col-span-5 space-y-6">
+            <div className="h-52 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
+            <div className="h-40 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

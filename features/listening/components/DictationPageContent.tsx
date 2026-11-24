@@ -34,6 +34,7 @@ const SentenceReportModal = dynamic(
 import {
   resolveCanonicalLessonId,
   isSameLessonId,
+  isAuthenticatedUserId,
 } from "@/features/listening/utils/lessonIdHelper";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { processHighPrecisionSubtitles, getLastFetchedVideoMeta } from "@/features/listening/services/youtubeSubtitleService";
@@ -699,7 +700,7 @@ export function DictationPageContent({
     }
     setSavedSentenceKeys(nextKeys);
 
-    if (currentLesson && user?.id && !user.id.startsWith("guest")) {
+    if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
       setIsSyncingDb(true);
       try {
         await fetch("/api/listening/progress", {
@@ -1243,7 +1244,7 @@ export function DictationPageContent({
         message: "Chúc mừng bạn đã hoàn thành xuất sắc toàn bộ bài nghe! +50 XP thưởng.",
       });
 
-      if (currentLesson && user?.id && !user.id.startsWith("guest")) {
+      if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
         if (progressDebounceTimerRef.current) {
           clearTimeout(progressDebounceTimerRef.current);
           progressDebounceTimerRef.current = null;
@@ -1285,7 +1286,7 @@ export function DictationPageContent({
       message: "+20 XP! Bạn đã gõ chính xác 100% câu này.",
     });
 
-    if (currentLesson && user?.id && !user.id.startsWith("guest")) {
+    if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
       const completedArr = Object.keys(nextCompleted)
         .filter((k) => nextCompleted[Number(k)])
         .map(Number);
@@ -1396,11 +1397,18 @@ export function DictationPageContent({
     });
   }, [addToast]);
 
-  // Keyboard shortcuts listener
+  // Keyboard shortcuts listener (Space = Play/Pause Audio & Video anywhere outside other inputs/dialogs)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      const isInsideDialog = Boolean(target?.closest?.('[role="dialog"]'));
+      const isTyping =
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        Boolean(target?.isContentEditable);
 
       const sentenceDuration = Math.max(
         3,
@@ -1410,24 +1418,10 @@ export function DictationPageContent({
         )
       );
 
-      if (e.code === "Space" && !isTyping) {
+      if (e.code === "Space" && !isTyping && !isInsideDialog && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        if (playingSentenceText) {
-          stopTTS();
-          setPlayingSentenceText(null);
-        } else {
-          const sentence = currentLesson?.transcript?.[currentSentenceIndex];
-          if (sentence?.text) {
-            setPlayingSentenceText(sentence.text);
-            const ytId = extractYouTubeVideoId(
-              currentLesson?.audioUrl || (currentLesson as any)?.videoMetadata?.externalId || currentLesson?.id || ""
-            );
-            if (!ytId && !isCurrentLessonVideo) {
-              handleSpeakSentence(sentence.text, currentSentenceIndex);
-            }
-          }
-        }
-      } else if ((e.key === "Control" || (e.ctrlKey && e.code === "KeyR")) && !isTyping) {
+        handleTogglePlayCurrentSentence();
+      } else if ((e.key === "Control" || (e.ctrlKey && e.code === "KeyR")) && !isTyping && !isInsideDialog) {
         e.preventDefault();
         stopTTS();
         setSentencePlaybackTime(0);
@@ -1487,6 +1481,7 @@ export function DictationPageContent({
     totalSentencesCount,
     addToast,
     handleSpeakSentence,
+    handleTogglePlayCurrentSentence,
     isCurrentLessonVideo,
   ]);
 
