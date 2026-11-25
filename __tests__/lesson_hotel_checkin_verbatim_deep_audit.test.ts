@@ -27,7 +27,7 @@ describe("English for Travel: Hotel Check-in & Guest Services (vid_travel_hotel_
     expect(segments[3].keywords).toContain("directly");
     expect(segments[3].keywords).toContain("travel agent");
 
-    expect(segments[4].text).toBe("Well, I booked it directly through you. I've already also paid a deposit on the first night. I have a a reservation number if that helps.");
+    expect(segments[4].text).toBe("Well, I booked it directly through you. I've already also paid a deposit on the first night. I have a reservation number if that helps.");
     expect(segments[4].keywords).toContain("booked directly");
     expect(segments[4].keywords).toContain("deposit");
 
@@ -45,7 +45,7 @@ describe("English for Travel: Hotel Check-in & Guest Services (vid_travel_hotel_
     expect(segments[7].keywords).toContain("adjoined room");
     expect(segments[7].keywords).toContain("with the exception of");
 
-    expect(segments[8].text).toBe("But that's not a problem. I can upgrade you to one of our business suites. They all come with jacuzzi's.");
+    expect(segments[8].text).toBe("But that's not a problem. I can upgrade you to one of our business suites. They all come with Jacuzzis.");
     expect(segments[8].keywords).toContain("upgrade");
     expect(segments[8].keywords).toContain("business suites");
     expect(segments[8].keywords).toContain("jacuzzi");

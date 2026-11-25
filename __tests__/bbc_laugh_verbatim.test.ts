@@ -8,8 +8,8 @@ import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockDa
 describe("BBC 6 Minute English: Why Laughter is the Best Medicine - 100% Verbatim Audit", () => {
   it("should have exactly 69 calibrated segments covering full timeline from 00:02 to 06:08", () => {
     expect(LESSON_BBC_WHY_WE_LAUGH.segments.length).toBe(69);
-    expect(LESSON_BBC_WHY_WE_LAUGH.segments[0].startTime).toBe(2.78);
-    expect(LESSON_BBC_WHY_WE_LAUGH.segments[68].endTime).toBe(368.66);
+    expect(LESSON_BBC_WHY_WE_LAUGH.segments[0].startTime).toBe(2.68);
+    expect(LESSON_BBC_WHY_WE_LAUGH.segments[68].endTime).toBe(368.8);
   });
 
   it("should have strictly ordered, non-overlapping timestamps with positive durations and 1-indexed orderIndex", () => {

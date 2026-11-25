@@ -12,7 +12,7 @@ describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite
     const refSegments = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
 
     expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(refSegments.length);
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(58);
+    expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(57);
 
     for (let i = 0; i < refSegments.length; i++) {
       const seg = LESSON_KURZGESAGT_INTERSTELLAR.segments[i];
@@ -26,7 +26,7 @@ describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite
     }
   });
 
-  it("should verify token counts match tokenizeSentence perfectly across all 58 segments", () => {
+  it("should verify token counts match tokenizeSentence perfectly across all 57 segments", () => {
     let totalTokens = 0;
     for (const seg of LESSON_KURZGESAGT_INTERSTELLAR.segments) {
       const tokens = tokenizeSentence(seg.text, seg.properNouns || []);
@@ -38,7 +38,7 @@ describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalTokens).toBe(765);
+    expect(totalTokens).toBe(760);
   });
 
   it("should verify IPA format is clean with valid phonetic slashes and no unexpanded braces", () => {

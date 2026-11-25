@@ -112,6 +112,20 @@ export const StudioMediaPlayerContainer: React.FC<StudioMediaPlayerContainerProp
     const isPrevDisabled = currentSentenceIndex === 0;
     const isNextDisabled = currentSentenceIndex >= totalSentencesCount - 1;
 
+    // Resolve start timestamp of the first segment AFTER currentSentence (supports merged +1 utterances)
+    let nextSentenceStartTime: number | null = null;
+    const transcriptList = currentLesson?.transcript;
+    if (Array.isArray(transcriptList) && currentSentence) {
+      const curEnd = currentSentence.endTime ?? 0;
+      for (let idx = currentSentenceIndex + 1; idx < transcriptList.length; idx++) {
+        const candStart = transcriptList[idx]?.startTime;
+        if (typeof candStart === "number" && candStart >= curEnd - 0.05) {
+          nextSentenceStartTime = candStart;
+          break;
+        }
+      }
+    }
+
     return (
       <div className={`w-full ${className}`}>
         {shouldRenderVideo ? (
@@ -123,6 +137,7 @@ export const StudioMediaPlayerContainer: React.FC<StudioMediaPlayerContainerProp
               (currentLesson as any)?.videoMetadata?.thumbnailUrl
             }
             currentSentence={currentSentence}
+            nextSentenceStartTime={nextSentenceStartTime}
             practiceMode={practiceMode}
             viewportVariant={viewportVariant}
             isPlaying={isPlaying}

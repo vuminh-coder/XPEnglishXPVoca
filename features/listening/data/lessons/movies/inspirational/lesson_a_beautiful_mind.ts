@@ -146,7 +146,7 @@ export const QUIZ_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: VideoQuizData = {
       "targetedConcept": "Academic Reverence: The Pen Ceremony",
       "targetedConceptEn": "Academic Reverence: The Pen Ceremony",
       "targetedConceptVi": "Sự tôn vinh học thuật: Nghi thức tặng bút",
-      "referenceSegmentIndex": 32
+      "referenceSegmentIndex": 31
     },
     {
       "id": "q_mov_insp_09_5",
@@ -178,7 +178,7 @@ export const QUIZ_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: VideoQuizData = {
       "targetedConcept": "Philosophical Inquiry into Pure Reason",
       "targetedConceptEn": "Philosophical Inquiry into Pure Reason",
       "targetedConceptVi": "Chất vấn triết học về thuần lý trí",
-      "referenceSegmentIndex": 36
+      "referenceSegmentIndex": 33
     },
     {
       "id": "q_mov_insp_09_6",
@@ -210,7 +210,7 @@ export const QUIZ_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: VideoQuizData = {
       "targetedConcept": "The Mysterious Equations of Love",
       "targetedConceptEn": "The Mysterious Equations of Love",
       "targetedConceptVi": "Những phương trình bí ẩn của tình yêu",
-      "referenceSegmentIndex": 39
+      "referenceSegmentIndex": 36
     },
     {
       "id": "q_mov_insp_09_7",
@@ -242,7 +242,7 @@ export const QUIZ_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: VideoQuizData = {
       "targetedConcept": "Acceptance, Peaceful Coexistence & Inner Mastery",
       "targetedConceptEn": "Acceptance, Peaceful Coexistence & Inner Mastery",
       "targetedConceptVi": "Sự chấp nhận, Chung sống hòa bình & Làm chủ nội tâm",
-      "referenceSegmentIndex": 53
+      "referenceSegmentIndex": 44
     },
     {
       "id": "q_mov_insp_09_8",
@@ -274,7 +274,7 @@ export const QUIZ_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: VideoQuizData = {
       "targetedConcept": "The Transformative Power of Unconditional Love",
       "targetedConceptEn": "The Transformative Power of Unconditional Love",
       "targetedConceptVi": "Sức mạnh chuyển hóa của tình yêu vô điều kiện",
-      "referenceSegmentIndex": 43
+      "referenceSegmentIndex": 33
     }
   ]
 };
@@ -301,856 +301,721 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
     "Nhà toán học thiên tài John Nash (Russell Crowe) đứng trên bục vinh quang nhận giải Nobel Kinh tế, tri ân người vợ Alicia (Jennifer Connelly) đã cùng ông vượt qua căn bệnh tâm thần phân liệt bằng tình yêu thương vô điều kiện.",
   segments: [
     {
-        "orderIndex": 1,
-        "startTime": 9.68,
-        "endTime": 15.5,
-        "text": "Goodbye, have a nice day.",
-        "translationVi": "Tạm biệt thầy, chúc thầy một ngày tốt lành.",
-        "ipaUs": "/ˌɡʊdˈbaɪ, hæv ə naɪs deɪ./",
-        "keywords": [
-            "have a nice day"
-        ],
-        "explanationAi": "Lời chào của sinh viên khi chào tạm biệt Giáo sư John Nash trên khuôn viên Đại học Princeton.",
-        "properNouns": [],
-        "tokenCount": 5
+      "orderIndex": 1,
+      "startTime": 9.58,
+      "endTime": 13.86,
+      "text": "Goodbye, have a nice day.",
+      "translationVi": "Tạm biệt thầy, chúc thầy một ngày tốt lành.",
+      "ipaUs": "/ˌɡʊdˈbaɪ, hæv ə naɪs deɪ./",
+      "properNouns": [],
+      "keywords": [
+        "have a nice day"
+      ],
+      "explanationAi": "Lời chào của sinh viên khi chào tạm biệt Giáo sư John Nash trên khuôn viên Đại học Princeton.",
+      "tokenCount": 5,
+      "wordTimings": [{"word":"Goodbye,","start":9.58,"end":10.68},{"word":"have","start":10.68,"end":11.25},{"word":"a","start":11.25,"end":11.34},{"word":"nice","start":11.34,"end":11.46},{"word":"day.","start":11.46,"end":13.86}]
     },
     {
-        "orderIndex": 2,
-        "startTime": 15.5,
-        "endTime": 20.87,
-        "text": "Excuse me, Professor Nash?",
-        "translationVi": "Xin thứ lỗi, có phải Giáo sư Nash không ạ?",
-        "ipaUs": "/ɪkˈskjuːs miː, prəˈfɛsər næʃ?/",
-        "keywords": [
-            "Professor Nash"
-        ],
-        "explanationAi": "Người đàn ông lạ mặt trong âu phục lịch sự tiếp cận John Nash.",
-        "properNouns": [
-            "Nash"
-        ],
-        "tokenCount": 4
+      "orderIndex": 2,
+      "startTime": 14.75,
+      "endTime": 17.45,
+      "text": "Excuse me, Professor Nash?",
+      "translationVi": "Xin thứ lỗi, có phải Giáo sư Nash không ạ?",
+      "ipaUs": "/ɪkˈskjuːs miː, prəˈfɛsər næʃ?/",
+      "properNouns": [
+        "Nash"
+      ],
+      "keywords": [
+        "Professor Nash"
+      ],
+      "explanationAi": "Người đàn ông lạ mặt trong âu phục lịch sự tiếp cận John Nash.",
+      "tokenCount": 4,
+      "wordTimings": [{"word":"Excuse","start":14.75,"end":15.52},{"word":"me,","start":15.52,"end":15.78},{"word":"Professor","start":15.78,"end":16.94},{"word":"Nash?","start":16.94,"end":17.45}]
     },
     {
-        "orderIndex": 3,
-        "startTime": 20.87,
-        "endTime": 30.8,
-        "text": "Can you see him? Forgive me, I'm just always suspicious of new people.",
-        "translationVi": "Cậu có nhìn thấy ông ta không? Tha lỗi cho tôi, tôi luôn có chút ngờ vực trước những người lạ.",
-        "ipaUs": "/kæn juː siː hɪm? fərˈɡɪv miː, aɪm dʒʌst ˈɔːlweɪz səˈspɪʃəs əv njuː ˈpiːpəl./",
-        "keywords": [
-            "suspicious of new people",
-            "can you see him"
-        ],
-        "explanationAi": "Phản xạ sinh tồn của Nash: ông phải hỏi sinh viên bên cạnh để xác nhận người lạ kia là người thật hay ảo giác hoang tưởng.",
-        "properNouns": [],
-        "tokenCount": 13
+      "orderIndex": 3,
+      "startTime": 20.77,
+      "endTime": 31.41,
+      "text": "Can you see him? Forgive me, I'm just always suspicious of new people.",
+      "translationVi": "Cậu có nhìn thấy ông ta không? Tha lỗi cho tôi, tôi luôn có chút ngờ vực trước những người lạ.",
+      "ipaUs": "/kæn juː siː hɪm? fərˈɡɪv miː, aɪm dʒʌst ˈɔːlweɪz səˈspɪʃəs əv njuː ˈpiːpəl./",
+      "properNouns": [],
+      "keywords": [
+        "suspicious of new people",
+        "can you see him"
+      ],
+      "explanationAi": "Phản xạ sinh tồn của Nash: ông phải hỏi sinh viên bên cạnh để xác nhận người lạ kia là người thật hay ảo giác hoang tưởng.",
+      "tokenCount": 13,
+      "wordTimings": [{"word":"Can","start":20.77,"end":21.41},{"word":"you","start":21.41,"end":21.53},{"word":"see","start":21.53,"end":25.37},{"word":"him?","start":25.37,"end":29.2},{"word":"Forgive","start":29.2,"end":30.2},{"word":"me,","start":30.2,"end":30.32},{"word":"I'm","start":30.32,"end":30.41},{"word":"just","start":30.41,"end":30.61},{"word":"always","start":30.61,"end":30.8},{"word":"suspicious","start":30.8,"end":31.13},{"word":"of","start":31.13,"end":31.35},{"word":"new","start":31.35,"end":31.38},{"word":"people.","start":31.38,"end":31.41}]
     },
     {
-        "orderIndex": 4,
-        "startTime": 30.8,
-        "endTime": 36.95,
-        "text": "Yes, I see him, Professor. See you next week!",
-        "translationVi": "Dạ em thấy ông ấy mà thầy. Hẹn gặp lại thầy tuần sau ạ!",
-        "ipaUs": "/jɛs, aɪ siː hɪm, prəˈfɛsər. siː juː nɛkst wiːk!/",
-        "keywords": [
-            "see you next week"
-        ],
-        "explanationAi": "Lời khẳng định của sinh viên giúp Nash yên tâm rằng người đối diện hoàn toàn có thật.",
-        "properNouns": [],
-        "tokenCount": 9
+      "orderIndex": 4,
+      "startTime": 31.53,
+      "endTime": 35.35,
+      "text": "Yes, I see him, Professor. See you next week!",
+      "translationVi": "Dạ em thấy ông ấy mà thầy. Hẹn gặp lại thầy tuần sau ạ!",
+      "ipaUs": "/jɛs, aɪ siː hɪm, prəˈfɛsər. siː juː nɛkst wiːk!/",
+      "properNouns": [],
+      "keywords": [
+        "see you next week"
+      ],
+      "explanationAi": "Lời khẳng định của sinh viên giúp Nash yên tâm rằng người đối diện hoàn toàn có thật.",
+      "tokenCount": 9,
+      "wordTimings": [{"word":"Yes,","start":31.53,"end":31.7},{"word":"I","start":31.7,"end":31.86},{"word":"see","start":31.86,"end":32.03},{"word":"him,","start":32.03,"end":32.19},{"word":"Professor.","start":32.19,"end":32.36},{"word":"See","start":32.36,"end":32.52},{"word":"you","start":32.52,"end":32.69},{"word":"next","start":32.69,"end":33.92},{"word":"week!","start":33.92,"end":35.35}]
     },
     {
-        "orderIndex": 5,
-        "startTime": 36.95,
-        "endTime": 40.45,
-        "text": "So now that I know that you are real, what can I do for you?",
-        "translationVi": "Vậy bây giờ tôi đã biết anh là người thật rồi, tôi có thể giúp gì cho anh đây?",
-        "ipaUs": "/soʊ naʊ ðæt aɪ noʊ ðæt juː ɑːr ˈriːəl, wɑːt kæn aɪ duː fɔːr juː?/",
-        "keywords": [
-            "you are real"
-        ],
-        "explanationAi": "Sự hóm hỉnh chân thành của John Nash sau khi xác thực thực tại.",
-        "properNouns": [],
-        "tokenCount": 15
+      "orderIndex": 5,
+      "startTime": 35.47,
+      "endTime": 40.54,
+      "text": "So now that I know that you are real, what can I do for you?",
+      "translationVi": "Vậy bây giờ tôi đã biết anh là người thật rồi, tôi có thể giúp gì cho anh đây?",
+      "ipaUs": "/soʊ naʊ ðæt aɪ noʊ ðæt juː ɑːr ˈriːəl, wɑːt kæn aɪ duː fɔːr juː?/",
+      "properNouns": [],
+      "keywords": [
+        "you are real"
+      ],
+      "explanationAi": "Sự hóm hỉnh chân thành của John Nash sau khi xác thực thực tại.",
+      "tokenCount": 15,
+      "wordTimings": [{"word":"So","start":35.47,"end":36.41},{"word":"now","start":36.41,"end":36.53},{"word":"that","start":36.53,"end":36.59},{"word":"I","start":36.59,"end":36.74},{"word":"know","start":36.74,"end":36.84},{"word":"that","start":36.84,"end":36.95},{"word":"you","start":36.95,"end":37.19},{"word":"are","start":37.19,"end":37.25},{"word":"real,","start":37.25,"end":38.87},{"word":"what","start":38.87,"end":38.99},{"word":"can","start":38.99,"end":39.11},{"word":"I","start":39.11,"end":39.17},{"word":"do","start":39.17,"end":39.29},{"word":"for","start":39.29,"end":39.5},{"word":"you?","start":39.5,"end":40.54}]
     },
     {
-        "orderIndex": 6,
-        "startTime": 40.45,
-        "endTime": 46.28,
-        "text": "My name is Thomas King. I'm from the Nobel Committee.",
-        "translationVi": "Tôi tên là Thomas King. Tôi đến từ Ủy ban Giải thưởng Nobel.",
-        "ipaUs": "/maɪ neɪm ɪz ˈtɑːməs kɪŋ. aɪm frʌm ðə noʊˈbɛl kəˈmɪti./",
-        "keywords": [
-            "Nobel Committee"
-        ],
-        "explanationAi": "Đại diện chính thức của Viện Hàn lâm Khoa học Hoàng gia Thụy Điển tự giới thiệu thân phận.",
-        "properNouns": [
-            "Thomas King",
-            "Nobel Committee"
-        ],
-        "tokenCount": 10
+      "orderIndex": 6,
+      "startTime": 41.92,
+      "endTime": 44.83,
+      "text": "My name is Thomas King. I'm from the Nobel Committee.",
+      "translationVi": "Tôi tên là Thomas King. Tôi đến từ Ủy ban Giải thưởng Nobel.",
+      "ipaUs": "/maɪ neɪm ɪz ˈtɑːməs kɪŋ. aɪm frʌm ðə noʊˈbɛl kəˈmɪti./",
+      "properNouns": [
+        "Thomas King",
+        "Nobel Committee"
+      ],
+      "keywords": [
+        "Nobel Committee"
+      ],
+      "explanationAi": "Đại diện chính thức của Viện Hàn lâm Khoa học Hoàng gia Thụy Điển tự giới thiệu thân phận.",
+      "tokenCount": 10,
+      "wordTimings": [{"word":"My","start":41.92,"end":42.47},{"word":"name","start":42.47,"end":42.62},{"word":"is","start":42.62,"end":42.77},{"word":"Thomas","start":42.77,"end":43.16},{"word":"King.","start":43.16,"end":44.77},{"word":"I'm","start":44.68,"end":44.78},{"word":"from","start":44.71,"end":44.79},{"word":"the","start":44.74,"end":44.81},{"word":"Nobel","start":44.77,"end":44.82},{"word":"Committee.","start":44.8,"end":44.83}]
     },
     {
-        "orderIndex": 7,
-        "startTime": 46.28,
-        "endTime": 54.0,
-        "text": "And I'm here to tell you that you're being considered for the Nobel Prize.",
-        "translationVi": "Và tôi tới đây để thông báo với giáo sư rằng thầy đang được xem xét trao giải thưởng Nobel.",
-        "ipaUs": "/ænd aɪm hɪr tuː tɛl juː ðæt jʊr ˈbiːɪŋ kənˈsɪdərd fɔːr ðə noʊˈbɛl praɪz./",
-        "keywords": [
-            "considered for the Nobel Prize"
-        ],
-        "explanationAi": "Thông báo mang tính bước ngoặt vinh quang sau nhiều thập kỷ chìm trong bóng tối bệnh tật.",
-        "properNouns": [
-            "Nobel Prize"
-        ],
-        "tokenCount": 14
+      "orderIndex": 7,
+      "startTime": 44.95,
+      "endTime": 57.83,
+      "text": "And I'm here to tell you that you're being considered for the Nobel Prize.",
+      "translationVi": "Và tôi tới đây để thông báo với giáo sư rằng thầy đang được xem xét trao giải thưởng Nobel.",
+      "ipaUs": "/ænd aɪm hɪr tuː tɛl juː ðæt jʊr ˈbiːɪŋ kənˈsɪdərd fɔːr ðə noʊˈbɛl praɪz./",
+      "properNouns": [
+        "Nobel Prize"
+      ],
+      "keywords": [
+        "considered for the Nobel Prize"
+      ],
+      "explanationAi": "Thông báo mang tính bước ngoặt vinh quang sau nhiều thập kỷ chìm trong bóng tối bệnh tật.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"And","start":44.95,"end":45.05},{"word":"I'm","start":45.05,"end":45.23},{"word":"here","start":45.23,"end":45.41},{"word":"to","start":45.41,"end":45.56},{"word":"tell","start":45.56,"end":45.77},{"word":"you","start":45.77,"end":46.01},{"word":"that","start":46.01,"end":46.28},{"word":"you're","start":46.28,"end":46.94},{"word":"being","start":46.94,"end":47.09},{"word":"considered","start":47.09,"end":47.18},{"word":"for","start":47.18,"end":47.6},{"word":"the","start":47.6,"end":47.78},{"word":"Nobel","start":47.78,"end":48.11},{"word":"Prize.","start":48.11,"end":57.83}]
     },
     {
-        "orderIndex": 8,
-        "startTime": 54.0,
-        "endTime": 61.58,
-        "text": "I'm just a little stunned. Over the past few years, your equilibrium has become a cornerstone of modern economics.",
-        "translationVi": "Tôi hơi sững sờ một chút. Trong những năm qua, thế cân bằng của thầy đã trở thành nền tảng trụ cột của kinh tế học hiện đại.",
-        "ipaUs": "/aɪm dʒʌst ə ˈlɪtl̩ stʌnd. ˈoʊvər ðə pæst fjuː jɪrz, jɔːr ˌiːkwəˈlɪbriəm hæz bɪˈkʌm ə ˈkɔːrnərˌstoʊn əv ˈmɑːdərn ˌiːkəˈnɑːmɪks./",
-        "keywords": [
-            "cornerstone of modern economics",
-            "equilibrium"
-        ],
-        "explanationAi": "Cân bằng Nash (Nash Equilibrium) - phát kiến toán học đột phá đoạt giải Nobel Kinh tế 1994.",
-        "properNouns": [],
-        "tokenCount": 19
+      "orderIndex": 8,
+      "startTime": 58.24,
+      "endTime": 64.31,
+      "text": "I'm just a little stunned. Over the past few years, your equilibrium has become a cornerstone of modern economics.",
+      "translationVi": "Tôi hơi sững sờ một chút. Trong những năm qua, thế cân bằng của thầy đã trở thành nền tảng trụ cột của kinh tế học hiện đại.",
+      "ipaUs": "/aɪm dʒʌst ə ˈlɪtl̩ stʌnd. ˈoʊvər ðə pæst fjuː jɪrz, jɔːr ˌiːkwəˈlɪbriəm hæz bɪˈkʌm ə ˈkɔːrnərˌstoʊn əv ˈmɑːdərn ˌiːkəˈnɑːmɪks./",
+      "properNouns": [],
+      "keywords": [
+        "cornerstone of modern economics",
+        "equilibrium"
+      ],
+      "explanationAi": "Cân bằng Nash (Nash Equilibrium) - phát kiến toán học đột phá đoạt giải Nobel Kinh tế 1994.",
+      "tokenCount": 19,
+      "wordTimings": [{"word":"I'm","start":58.24,"end":58.46},{"word":"just","start":58.46,"end":58.61},{"word":"a","start":58.61,"end":58.76},{"word":"little","start":58.76,"end":59.44},{"word":"stunned.","start":59.44,"end":60.11},{"word":"Over","start":60.11,"end":60.35},{"word":"the","start":60.35,"end":60.47},{"word":"past","start":60.47,"end":60.59},{"word":"few","start":60.59,"end":60.92},{"word":"years,","start":60.92,"end":60.98},{"word":"your","start":60.98,"end":61.58},{"word":"equilibrium","start":61.58,"end":62.03},{"word":"has","start":62.03,"end":62.39},{"word":"become","start":62.39,"end":62.72},{"word":"a","start":62.72,"end":62.9},{"word":"cornerstone","start":62.9,"end":63.08},{"word":"of","start":63.08,"end":63.44},{"word":"modern","start":63.44,"end":63.65},{"word":"economics.","start":63.65,"end":64.31}]
     },
     {
-        "orderIndex": 9,
-        "startTime": 61.58,
-        "endTime": 68.3,
-        "text": "Well, certainly everybody likes that one. What about my other work?",
-        "translationVi": "Chà, tất nhiên ai cũng thích công trình đó rồi. Thế còn những công trình nghiên cứu khác của tôi thì sao?",
-        "ipaUs": "/wɛl, ˈsɜːrtn̩li ˈɛvriˌbɑːdi laɪks ðæt wʌn. wɑːt əˈbaʊt maɪ ˈʌðər wɜːrk?/",
-        "keywords": [
-            "other work"
-        ],
-        "explanationAi": "Phản xạ kiêu hãnh của nhà toán học thuần túy đối với các định lý hình học vi phân và phương trình vi phân.",
-        "properNouns": [],
-        "tokenCount": 11
+      "orderIndex": 9,
+      "startTime": 64.43,
+      "endTime": 69.81,
+      "text": "Well, certainly everybody likes that one. What about my other work?",
+      "translationVi": "Chà, tất nhiên ai cũng thích công trình đó rồi. Thế còn những công trình nghiên cứu khác của tôi thì sao?",
+      "ipaUs": "/wɛl, ˈsɜːrtn̩li ˈɛvriˌbɑːdi laɪks ðæt wʌn. wɑːt əˈbaʊt maɪ ˈʌðər wɜːrk?/",
+      "properNouns": [],
+      "keywords": [
+        "other work"
+      ],
+      "explanationAi": "Phản xạ kiêu hãnh của nhà toán học thuần túy đối với các định lý hình học vi phân và phương trình vi phân.",
+      "tokenCount": 11,
+      "wordTimings": [{"word":"Well,","start":64.43,"end":65.06},{"word":"certainly","start":65.06,"end":65.63},{"word":"everybody","start":65.63,"end":66.14},{"word":"likes","start":66.14,"end":66.41},{"word":"that","start":66.41,"end":66.53},{"word":"one.","start":66.53,"end":67.73},{"word":"What","start":67.73,"end":68.3},{"word":"about","start":68.3,"end":68.53},{"word":"my","start":68.53,"end":68.76},{"word":"other","start":68.76,"end":68.99},{"word":"work?","start":68.99,"end":69.81}]
     },
     {
-        "orderIndex": 10,
-        "startTime": 68.3,
-        "endTime": 76.5,
-        "text": "The manifold embedding? The application of your bargaining problem to FCC bandwidth auctions and antitrust cases?",
-        "translationVi": "Định lý nhúng đa tạp ư? Ứng dụng bài toán đàm phán của thầy vào các cuộc đấu giá băng thông FCC và các vụ kiện chống độc quyền?",
-        "ipaUs": "/ðə ˈmænəˌfoʊld ɪmˈbɛdɪŋ? ðɪ ˌæplɪˈkeɪʃən əv jɔːr ˈbɑːrɡɪnɪŋ ˈprɑːbləm tuː ˌɛfˌsiːˈsiː ˈbændˌwɪdθ ˈɔːkʃənz ænd ˌæntiˈtrʌst ˈkeɪsɪz?/",
-        "keywords": [
-            "manifold embedding",
-            "bargaining problem",
-            "antitrust cases"
-        ],
-        "explanationAi": "Các ứng dụng thực tiễn khổng lồ của lý thuyết trò chơi Nash trong viễn thông và luật kinh tế.",
-        "properNouns": [
-            "FCC"
-        ],
-        "tokenCount": 16
+      "orderIndex": 10,
+      "startTime": 70.6,
+      "endTime": 79.94,
+      "text": "The manifold embedding? The application of your bargaining problem to FCC bandwidth auctions and antitrust cases?",
+      "translationVi": "Định lý nhúng đa tạp ư? Ứng dụng bài toán đàm phán của thầy vào các cuộc đấu giá băng thông FCC và các vụ kiện chống độc quyền?",
+      "ipaUs": "/ðə ˈmænəˌfoʊld ɪmˈbɛdɪŋ? ðɪ ˌæplɪˈkeɪʃən əv jɔːr ˈbɑːrɡɪnɪŋ ˈprɑːbləm tuː ˌɛfˌsiːˈsiː ˈbændˌwɪdθ ˈɔːkʃənz ænd ˌæntiˈtrʌst ˈkeɪsɪz?/",
+      "properNouns": [
+        "FCC"
+      ],
+      "keywords": [
+        "manifold embedding",
+        "bargaining problem",
+        "antitrust cases"
+      ],
+      "explanationAi": "Các ứng dụng thực tiễn khổng lồ của lý thuyết trò chơi Nash trong viễn thông và luật kinh tế.",
+      "tokenCount": 16,
+      "wordTimings": [{"word":"The","start":70.6,"end":70.79},{"word":"manifold","start":70.79,"end":71.24},{"word":"embedding?","start":71.24,"end":71.36},{"word":"The","start":71.36,"end":72.26},{"word":"application","start":72.26,"end":73.13},{"word":"of","start":73.13,"end":73.34},{"word":"your","start":73.34,"end":73.69},{"word":"bargaining","start":73.69,"end":74.69},{"word":"problem","start":74.69,"end":75.26},{"word":"to","start":75.26,"end":75.83},{"word":"FCC","start":75.83,"end":76.68},{"word":"bandwidth","start":76.68,"end":77.54},{"word":"auctions","start":77.54,"end":78.03},{"word":"and","start":78.03,"end":78.52},{"word":"antitrust","start":78.52,"end":79.01},{"word":"cases?","start":79.01,"end":79.94}]
     },
     {
-        "orderIndex": 11,
-        "startTime": 76.5,
-        "endTime": 84.71,
-        "text": "Yes, we took all of that into consideration. Shall we have tea?",
-        "translationVi": "Vâng, chúng tôi đã cân nhắc tất cả những điều đó. Chúng ta vào uống tách trà nhé?",
-        "ipaUs": "/jɛs, wiː tʊk ɔːl əv ðæt ˈɪntuː kənˌsɪdəˈreɪʃən. ʃæl wiː hæv tiː?/",
-        "keywords": [
-            "shall we have tea",
-            "consideration"
-        ],
-        "explanationAi": "Thomas King khéo léo mời Nash vào phòng trà giảng viên của Princeton.",
-        "properNouns": [],
-        "tokenCount": 12
+      "orderIndex": 11,
+      "startTime": 80.35,
+      "endTime": 88.56,
+      "text": "Yes, we took all of that into consideration. Shall we have tea?",
+      "translationVi": "Vâng, chúng tôi đã cân nhắc tất cả những điều đó. Chúng ta vào uống tách trà nhé?",
+      "ipaUs": "/jɛs, wiː tʊk ɔːl əv ðæt ˈɪntuː kənˌsɪdəˈreɪʃən. ʃæl wiː hæv tiː?/",
+      "properNouns": [],
+      "keywords": [
+        "shall we have tea",
+        "consideration"
+      ],
+      "explanationAi": "Thomas King khéo léo mời Nash vào phòng trà giảng viên của Princeton.",
+      "tokenCount": 12,
+      "wordTimings": [{"word":"Yes,","start":80.35,"end":80.89},{"word":"we","start":80.89,"end":81.42},{"word":"took","start":81.42,"end":81.96},{"word":"all","start":81.96,"end":82.49},{"word":"of","start":82.49,"end":83.03},{"word":"that","start":83.03,"end":83.82},{"word":"into","start":83.82,"end":84.61},{"word":"consideration.","start":84.61,"end":85.4},{"word":"Shall","start":85.4,"end":86.19},{"word":"we","start":86.19,"end":86.98},{"word":"have","start":86.98,"end":87.77},{"word":"tea?","start":87.77,"end":88.56}]
     },
     {
-        "orderIndex": 12,
-        "startTime": 84.71,
-        "endTime": 92.5,
-        "text": "I don't go in there. I usually just eat my sandwich in the library.",
-        "translationVi": "Tôi không hay vào trong đó đâu. Tôi thường chỉ ăn bánh mì kẹp trong thư viện thôi.",
-        "ipaUs": "/aɪ doʊnt ɡoʊ ɪn ðɛr. aɪ ˈjuːʒuəli dʒʌst iːt maɪ ˈsændwɪtʃ ɪn ðə ˈlaɪˌbrɛri./",
-        "keywords": [
-            "eat my sandwich in the library"
-        ],
-        "explanationAi": "Thói quen thu mình, khép kín của Nash trong nhiều năm để tránh sự kỳ thị của người đời.",
-        "properNouns": [],
-        "tokenCount": 14
+      "orderIndex": 12,
+      "startTime": 98.38,
+      "endTime": 105.73,
+      "text": "I don't go in there. I usually just eat my sandwich in the library.",
+      "translationVi": "Tôi không hay vào trong đó đâu. Tôi thường chỉ ăn bánh mì kẹp trong thư viện thôi.",
+      "ipaUs": "/aɪ doʊnt ɡoʊ ɪn ðɛr. aɪ ˈjuːʒuəli dʒʌst iːt maɪ ˈsændwɪtʃ ɪn ðə ˈlaɪˌbrɛri./",
+      "properNouns": [],
+      "keywords": [
+        "eat my sandwich in the library"
+      ],
+      "explanationAi": "Thói quen thu mình, khép kín của Nash trong nhiều năm để tránh sự kỳ thị của người đời.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"I","start":98.38,"end":101.14},{"word":"don't","start":101.14,"end":102.14},{"word":"go","start":102.14,"end":102.29},{"word":"in","start":102.29,"end":102.41},{"word":"there.","start":102.41,"end":102.53},{"word":"I","start":102.53,"end":102.65},{"word":"usually","start":102.65,"end":103.1},{"word":"just","start":103.1,"end":103.38},{"word":"eat","start":103.38,"end":103.67},{"word":"my","start":103.67,"end":103.82},{"word":"sandwich","start":103.82,"end":104.21},{"word":"in","start":104.21,"end":104.57},{"word":"the","start":104.57,"end":104.66},{"word":"library.","start":104.66,"end":105.73}]
     },
     {
-        "orderIndex": 13,
-        "startTime": 92.5,
-        "endTime": 99.5,
-        "text": "Come on, John. Let's have some tea. It's a big day.",
-        "translationVi": "Đi nào John. Hãy uống một tách trà. Hôm nay là một ngày trọng đại mà.",
-        "ipaUs": "/kʌm ɑːn, dʒɑːn. lɛts hæv sʌm tiː. ɪts ə bɪɡ deɪ./",
-        "keywords": [
-            "big day"
-        ],
-        "explanationAi": "Lời động viên ấm áp của Thomas King dẫn lối cho Nash bước vào căn phòng danh dự.",
-        "properNouns": [
-            "John"
-        ],
-        "tokenCount": 11
+      "orderIndex": 13,
+      "startTime": 105.85,
+      "endTime": 110.06,
+      "text": "Come on, John. Let's have some tea. It's a big day.",
+      "translationVi": "Đi nào John. Hãy uống một tách trà. Hôm nay là một ngày trọng đại mà.",
+      "ipaUs": "/kʌm ɑːn, dʒɑːn. lɛts hæv sʌm tiː. ɪts ə bɪɡ deɪ./",
+      "properNouns": [
+        "John"
+      ],
+      "keywords": [
+        "big day"
+      ],
+      "explanationAi": "Lời động viên ấm áp của Thomas King dẫn lối cho Nash bước vào căn phòng danh dự.",
+      "tokenCount": 11,
+      "wordTimings": [{"word":"Come","start":105.85,"end":106.79},{"word":"on,","start":106.79,"end":106.94},{"word":"John.","start":106.94,"end":107.42},{"word":"Let's","start":107.42,"end":107.57},{"word":"have","start":107.57,"end":107.78},{"word":"some","start":107.78,"end":107.96},{"word":"tea.","start":107.96,"end":108.12},{"word":"It's","start":108.12,"end":108.29},{"word":"a","start":108.29,"end":108.38},{"word":"big","start":108.38,"end":108.56},{"word":"day.","start":108.56,"end":110.06}]
     },
     {
-        "orderIndex": 14,
-        "startTime": 100.0,
-        "endTime": 110.57,
-        "text": "Most commercially available brands of tea are not suitable to my palate, you see.",
-        "translationVi": "Hầu hết các nhãn hiệu trà thương mại trên thị trường đều không hợp khẩu vị của tôi cho lắm, anh thấy đấy.",
-        "ipaUs": "/moʊst kəˈmɜːrʃəli əˈveɪləbəl brændz əv tiː ɑːr nɑːt ˈsuːtəbəl tuː maɪ ˈpælət, juː siː./",
-        "keywords": [
-            "suitable to my palate"
-        ],
-        "explanationAi": "'Palate' (khẩu vị, khiếu thưởng thức); tính cách lập dị, tỉ mỉ của giáo sư toán học.",
-        "properNouns": [],
-        "tokenCount": 14
+      "orderIndex": 14,
+      "startTime": 111.07,
+      "endTime": 115.95,
+      "text": "Most commercially available brands of tea are not suitable to my palate, you see.",
+      "translationVi": "Hầu hết các nhãn hiệu trà thương mại trên thị trường đều không hợp khẩu vị của tôi cho lắm, anh thấy đấy.",
+      "ipaUs": "/moʊst kəˈmɜːrʃəli əˈveɪləbəl brændz əv tiː ɑːr nɑːt ˈsuːtəbəl tuː maɪ ˈpælət, juː siː./",
+      "properNouns": [],
+      "keywords": [
+        "suitable to my palate"
+      ],
+      "explanationAi": "'Palate' (khẩu vị, khiếu thưởng thức); tính cách lập dị, tỉ mỉ của giáo sư toán học.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"Most","start":111.07,"end":112.1},{"word":"commercially","start":112.1,"end":112.58},{"word":"available","start":112.58,"end":112.73},{"word":"brands","start":112.73,"end":113.57},{"word":"of","start":113.57,"end":113.75},{"word":"tea","start":113.75,"end":113.84},{"word":"are","start":113.84,"end":113.96},{"word":"not","start":113.96,"end":114.08},{"word":"suitable","start":114.08,"end":114.56},{"word":"to","start":114.56,"end":114.68},{"word":"my","start":114.68,"end":114.77},{"word":"palate,","start":114.77,"end":115.16},{"word":"you","start":115.16,"end":115.28},{"word":"see.","start":115.28,"end":115.95}]
     },
     {
-        "orderIndex": 15,
-        "startTime": 110.57,
-        "endTime": 120.0,
-        "text": "There are some northern Indian teas which often have a distinctive flavor that I enjoy.",
-        "translationVi": "Có vài loại trà miền bắc Ấn Độ với hương vị đặc trưng mà tôi khá ưa thích.",
-        "ipaUs": "/ðɛr ɑːr sʌm ˈnɔːrðərn ˈɪndiən tiːz wɪtʃ ˈɔːfən hæv ə dɪˈstɪŋktɪv ˈfleɪvər ðæt aɪ ɛnˈdʒɔɪ./",
-        "keywords": [
-            "northern Indian teas",
-            "distinctive flavor"
-        ],
-        "explanationAi": "Chi tiết trò chuyện đời thường giúp Nash lấy lại sự tự nhiên trong giao tiếp xã hội.",
-        "properNouns": [
-            "Indian"
-        ],
-        "tokenCount": 15
+      "orderIndex": 15,
+      "startTime": 116.46,
+      "endTime": 122.76,
+      "text": "There are some northern Indian teas which often have a distinctive flavor that I enjoy.",
+      "translationVi": "Có vài loại trà miền bắc Ấn Độ với hương vị đặc trưng mà tôi khá ưa thích.",
+      "ipaUs": "/ðɛr ɑːr sʌm ˈnɔːrðərn ˈɪndiən tiːz wɪtʃ ˈɔːfən hæv ə dɪˈstɪŋktɪv ˈfleɪvər ðæt aɪ ɛnˈdʒɔɪ./",
+      "properNouns": [
+        "Indian"
+      ],
+      "keywords": [
+        "northern Indian teas",
+        "distinctive flavor"
+      ],
+      "explanationAi": "Chi tiết trò chuyện đời thường giúp Nash lấy lại sự tự nhiên trong giao tiếp xã hội.",
+      "tokenCount": 15,
+      "wordTimings": [{"word":"There","start":116.46,"end":117.56},{"word":"are","start":117.56,"end":117.65},{"word":"some","start":117.65,"end":117.83},{"word":"northern","start":117.83,"end":118.73},{"word":"Indian","start":118.73,"end":119.06},{"word":"teas","start":119.06,"end":119.24},{"word":"which","start":119.24,"end":120.08},{"word":"often","start":120.08,"end":120.49},{"word":"have","start":120.49,"end":120.89},{"word":"a","start":120.89,"end":121.3},{"word":"distinctive","start":121.3,"end":121.7},{"word":"flavor","start":121.7,"end":122.03},{"word":"that","start":122.03,"end":122.7},{"word":"I","start":122.7,"end":122.73},{"word":"enjoy.","start":122.73,"end":122.76}]
     },
     {
-        "orderIndex": 16,
-        "startTime": 120.0,
-        "endTime": 128.0,
-        "text": "I have not been in this room for quite some many years.",
-        "translationVi": "Tôi đã không bước chân vào căn phòng này suốt nhiều năm trời rồi.",
-        "ipaUs": "/aɪ hæv nɑːt biːn ɪn ðɪs ruːm fɔːr kwaɪt sʌm ˈmɛni jɪrz./",
-        "keywords": [
-            "many years"
-        ],
-        "explanationAi": "Căn phòng trà giảng viên từng là nơi gắn liền với những ám ảnh quá khứ của ông.",
-        "properNouns": [],
-        "tokenCount": 12
+      "orderIndex": 16,
+      "startTime": 122.98,
+      "endTime": 126.12,
+      "text": "I have not been in this room for quite some many years.",
+      "translationVi": "Tôi đã không bước chân vào căn phòng này suốt nhiều năm trời rồi.",
+      "ipaUs": "/aɪ hæv nɑːt biːn ɪn ðɪs ruːm fɔːr kwaɪt sʌm ˈmɛni jɪrz./",
+      "properNouns": [],
+      "keywords": [
+        "many years"
+      ],
+      "explanationAi": "Căn phòng trà giảng viên từng là nơi gắn liền với những ám ảnh quá khứ của ông.",
+      "tokenCount": 12,
+      "wordTimings": [{"word":"I","start":122.98,"end":123.17},{"word":"have","start":123.17,"end":123.35},{"word":"not","start":123.35,"end":123.59},{"word":"been","start":123.59,"end":123.83},{"word":"in","start":123.83,"end":124.49},{"word":"this","start":124.49,"end":124.58},{"word":"room","start":124.58,"end":124.76},{"word":"for","start":124.76,"end":124.82},{"word":"quite","start":124.82,"end":125.15},{"word":"some","start":125.15,"end":125.36},{"word":"many","start":125.36,"end":125.54},{"word":"years.","start":125.54,"end":126.12}]
     },
     {
-        "orderIndex": 17,
-        "startTime": 128.0,
-        "endTime": 135.02,
-        "text": "Thank you, young lady. Things have certainly changed around here.",
-        "translationVi": "Cảm ơn cô gái trẻ. Mọi thứ quanh đây quả thực đã đổi thay nhiều quá.",
-        "ipaUs": "/θæŋk juː, jʌŋ ˈleɪdi. θɪŋz hæv ˈsɜːrtn̩li tʃeɪndʒd əˈraʊnd hɪr./",
-        "keywords": [
-            "things have changed"
-        ],
-        "explanationAi": "Nash cảm ơn người phục vụ trà và ngắm nhìn không gian hoài niệm.",
-        "properNouns": [],
-        "tokenCount": 10
+      "orderIndex": 17,
+      "startTime": 129.48,
+      "endTime": 136.06,
+      "text": "Thank you, young lady. Things have certainly changed around here.",
+      "translationVi": "Cảm ơn cô gái trẻ. Mọi thứ quanh đây quả thực đã đổi thay nhiều quá.",
+      "ipaUs": "/θæŋk juː, jʌŋ ˈleɪdi. θɪŋz hæv ˈsɜːrtn̩li tʃeɪndʒd əˈraʊnd hɪr./",
+      "properNouns": [],
+      "keywords": [
+        "things have changed"
+      ],
+      "explanationAi": "Nash cảm ơn người phục vụ trà và ngắm nhìn không gian hoài niệm.",
+      "tokenCount": 10,
+      "wordTimings": [{"word":"Thank","start":129.48,"end":130.58},{"word":"you,","start":130.58,"end":130.67},{"word":"young","start":130.67,"end":131.15},{"word":"lady.","start":131.15,"end":133},{"word":"Things","start":133,"end":134},{"word":"have","start":134,"end":134.18},{"word":"certainly","start":134.18,"end":134.39},{"word":"changed","start":134.39,"end":134.6},{"word":"around","start":134.6,"end":135.02},{"word":"here.","start":135.02,"end":136.06}]
     },
     {
-        "orderIndex": 18,
-        "startTime": 145.6,
-        "endTime": 153.34,
-        "text": "I would have thought the nominations for the Nobel Prize would be secret.",
-        "translationVi": "Tôi cứ ngỡ việc đề cử cho giải thưởng Nobel là hoàn toàn tuyệt mật chứ.",
-        "ipaUs": "/aɪ wʊd hæv θɔːt ðə ˌnɑːmɪˈneɪʃənz fɔːr ðə noʊˈbɛl praɪz wʊd biː ˈsiːkrət./",
-        "keywords": [
-            "nominations secret",
-            "Nobel Prize"
-        ],
-        "explanationAi": "Thắc mắc hợp lý của Nash về quy trình bảo mật khắt khe của giải thưởng Nobel.",
-        "properNouns": [
-            "Nobel Prize"
-        ],
-        "tokenCount": 13
+      "orderIndex": 18,
+      "startTime": 145.5,
+      "endTime": 151.45,
+      "text": "I would have thought the nominations for the Nobel Prize would be secret.",
+      "translationVi": "Tôi cứ ngỡ việc đề cử cho giải thưởng Nobel là hoàn toàn tuyệt mật chứ.",
+      "ipaUs": "/aɪ wʊd hæv θɔːt ðə ˌnɑːmɪˈneɪʃənz fɔːr ðə noʊˈbɛl praɪz wʊd biː ˈsiːkrət./",
+      "properNouns": [
+        "Nobel Prize"
+      ],
+      "keywords": [
+        "nominations secret",
+        "Nobel Prize"
+      ],
+      "explanationAi": "Thắc mắc hợp lý của Nash về quy trình bảo mật khắt khe của giải thưởng Nobel.",
+      "tokenCount": 13,
+      "wordTimings": [{"word":"I","start":145.5,"end":145.86},{"word":"would","start":145.86,"end":146.86},{"word":"have","start":146.86,"end":146.98},{"word":"thought","start":146.98,"end":147.19},{"word":"the","start":147.19,"end":148.5},{"word":"nominations","start":148.5,"end":149.5},{"word":"for","start":149.5,"end":149.65},{"word":"the","start":149.65,"end":149.71},{"word":"Nobel","start":149.71,"end":150.01},{"word":"Prize","start":150.01,"end":150.25},{"word":"would","start":150.25,"end":150.55},{"word":"be","start":150.55,"end":150.85},{"word":"secret.","start":150.85,"end":151.45}]
     },
     {
-        "orderIndex": 19,
-        "startTime": 153.34,
-        "endTime": 159.55,
-        "text": "I would have thought you would only find out if you won or lost.",
-        "translationVi": "Tôi cứ nghĩ người ta chỉ biết kết quả khi mình đã thắng hay thua mà thôi.",
-        "ipaUs": "/aɪ wʊd hæv θɔːt juː wʊd ˈoʊnli faɪnd aʊt ɪf juː wʌn ɔːr lɔːst./",
-        "keywords": [
-            "won or lost"
-        ],
-        "explanationAi": "Nash đặt câu hỏi nghi vấn về sự xuất hiện bất ngờ của Thomas King.",
-        "properNouns": [],
-        "tokenCount": 14
+      "orderIndex": 19,
+      "startTime": 151.57,
+      "endTime": 155.16,
+      "text": "I would have thought you would only find out if you won or lost.",
+      "translationVi": "Tôi cứ nghĩ người ta chỉ biết kết quả khi mình đã thắng hay thua mà thôi.",
+      "ipaUs": "/aɪ wʊd hæv θɔːt juː wʊd ˈoʊnli faɪnd aʊt ɪf juː wʌn ɔːr lɔːst./",
+      "properNouns": [],
+      "keywords": [
+        "won or lost"
+      ],
+      "explanationAi": "Nash đặt câu hỏi nghi vấn về sự xuất hiện bất ngờ của Thomas King.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"I","start":151.57,"end":151.93},{"word":"would","start":151.93,"end":152.62},{"word":"have","start":152.62,"end":152.71},{"word":"thought","start":152.71,"end":152.86},{"word":"you","start":152.86,"end":153.01},{"word":"would","start":153.01,"end":153.12},{"word":"only","start":153.12,"end":153.22},{"word":"find","start":153.22,"end":153.34},{"word":"out","start":153.34,"end":153.7},{"word":"if","start":153.7,"end":153.91},{"word":"you","start":153.91,"end":154.03},{"word":"won","start":154.03,"end":154.21},{"word":"or","start":154.21,"end":154.36},{"word":"lost.","start":154.36,"end":155.16}]
     },
     {
-        "orderIndex": 20,
-        "startTime": 159.55,
-        "endTime": 168.58,
-        "text": "That is generally the case, yes. But these are special circumstances.",
-        "translationVi": "Thông thường thì đúng là như vậy. Nhưng đây là một trường hợp hoàn toàn đặc biệt.",
-        "ipaUs": "/ðæt ɪz ˈdʒɛnrəli ðə keɪs, jɛs. bʌt ðiːz ɑːr ˈspɛʃəl ˈsɜːrkəmˌstænsɪz./",
-        "keywords": [
-            "special circumstances"
-        ],
-        "explanationAi": "Thomas King thừa nhận tính chất nhạy cảm liên quan đến tình trạng sức khỏe tâm thần của ứng viên.",
-        "properNouns": [],
-        "tokenCount": 11
+      "orderIndex": 20,
+      "startTime": 155.28,
+      "endTime": 159.21,
+      "text": "That is generally the case, yes. But these are special circumstances.",
+      "translationVi": "Thông thường thì đúng là như vậy. Nhưng đây là một trường hợp hoàn toàn đặc biệt.",
+      "ipaUs": "/ðæt ɪz ˈdʒɛnrəli ðə keɪs, jɛs. bʌt ðiːz ɑːr ˈspɛʃəl ˈsɜːrkəmˌstænsɪz./",
+      "properNouns": [],
+      "keywords": [
+        "special circumstances"
+      ],
+      "explanationAi": "Thomas King thừa nhận tính chất nhạy cảm liên quan đến tình trạng sức khỏe tâm thần của ứng viên.",
+      "tokenCount": 11,
+      "wordTimings": [{"word":"That","start":155.28,"end":156.22},{"word":"is","start":156.22,"end":156.4},{"word":"generally","start":156.4,"end":156.85},{"word":"the","start":156.85,"end":156.99},{"word":"case,","start":156.99,"end":157.12},{"word":"yes.","start":157.12,"end":157.45},{"word":"But","start":157.45,"end":157.66},{"word":"these","start":157.66,"end":157.81},{"word":"are","start":157.81,"end":157.99},{"word":"special","start":157.99,"end":158.17},{"word":"circumstances.","start":158.17,"end":159.21}]
     },
     {
-        "orderIndex": 21,
-        "startTime": 168.58,
-        "endTime": 176.28,
-        "text": "The awards are substantial, and the public image of the Nobel is paramount.",
-        "translationVi": "Giải thưởng này vô cùng tầm vóc, và hình ảnh trước công chúng của giải Nobel là điều tối quan trọng.",
-        "ipaUs": "/ði əˈwɔːrdz ɑːr səbˈstænʃəl, ænd ðə ˈpʌblɪk ˈɪmɪdʒ əv ðə noʊˈbɛl ɪz ˈpærəˌmaʊnt./",
-        "keywords": [
-            "public image",
-            "paramount"
-        ],
-        "explanationAi": "'Paramount' (tối thượng, quan trọng bậc nhất); lý do thực sự khiến Ủy ban phải cử người đi thị sát.",
-        "properNouns": [
-            "Nobel"
-        ],
-        "tokenCount": 13
+      "orderIndex": 21,
+      "startTime": 166.08,
+      "endTime": 172.38,
+      "text": "The awards are substantial, and the public image of the Nobel is paramount.",
+      "translationVi": "Giải thưởng này vô cùng tầm vóc, và hình ảnh trước công chúng của giải Nobel là điều tối quan trọng.",
+      "ipaUs": "/ði əˈwɔːrdz ɑːr səbˈstænʃəl, ænd ðə ˈpʌblɪk ˈɪmɪdʒ əv ðə noʊˈbɛl ɪz ˈpærəˌmaʊnt./",
+      "properNouns": [
+        "Nobel"
+      ],
+      "keywords": [
+        "public image",
+        "paramount"
+      ],
+      "explanationAi": "'Paramount' (tối thượng, quan trọng bậc nhất); lý do thực sự khiến Ủy ban phải cử người đi thị sát.",
+      "tokenCount": 13,
+      "wordTimings": [{"word":"The","start":166.08,"end":166.75},{"word":"awards","start":166.75,"end":167.43},{"word":"are","start":167.43,"end":168.1},{"word":"substantial,","start":168.1,"end":168.78},{"word":"and","start":168.78,"end":169.45},{"word":"the","start":169.45,"end":169.54},{"word":"public","start":169.54,"end":169.63},{"word":"image","start":169.63,"end":169.72},{"word":"of","start":169.72,"end":169.81},{"word":"the","start":169.81,"end":169.9},{"word":"Nobel","start":169.9,"end":169.99},{"word":"is","start":169.99,"end":171.19},{"word":"paramount.","start":171.19,"end":172.38}]
     },
     {
-        "orderIndex": 22,
-        "startTime": 176.28,
-        "endTime": 183.69,
-        "text": "Ah, I see. So you came here to find out if I was crazy?",
-        "translationVi": "À, tôi hiểu rồi. Hóa ra anh tới đây là để xem liệu tôi có bị điên hay không chứ gì?",
-        "ipaUs": "/ɑː, aɪ siː. soʊ juː keɪm hɪr tuː faɪnd aʊt ɪf aɪ wʌz ˈkreɪzi?/",
-        "keywords": [
-            "find out if I was crazy"
-        ],
-        "explanationAi": "Nash nhìn thấu tâm lý đối phương bằng sự thẳng thắn sắc bén và không hề lảng tránh.",
-        "properNouns": [],
-        "tokenCount": 14
+      "orderIndex": 22,
+      "startTime": 172.58,
+      "endTime": 176.1,
+      "text": "Ah, I see. So you came here to find out if I was crazy?",
+      "translationVi": "À, tôi hiểu rồi. Hóa ra anh tới đây là để xem liệu tôi có bị điên hay không chứ gì?",
+      "ipaUs": "/ɑː, aɪ siː. soʊ juː keɪm hɪr tuː faɪnd aʊt ɪf aɪ wʌz ˈkreɪzi?/",
+      "properNouns": [],
+      "keywords": [
+        "find out if I was crazy"
+      ],
+      "explanationAi": "Nash nhìn thấu tâm lý đối phương bằng sự thẳng thắn sắc bén và không hề lảng tránh.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"Ah,","start":172.58,"end":172.96},{"word":"I","start":172.96,"end":173.02},{"word":"see.","start":173.02,"end":173.44},{"word":"So","start":173.44,"end":173.65},{"word":"you","start":173.65,"end":173.77},{"word":"came","start":173.77,"end":173.98},{"word":"here","start":173.98,"end":174.04},{"word":"to","start":174.04,"end":174.31},{"word":"find","start":174.31,"end":174.52},{"word":"out","start":174.52,"end":174.67},{"word":"if","start":174.67,"end":174.79},{"word":"I","start":174.79,"end":174.91},{"word":"was","start":174.91,"end":175.06},{"word":"crazy?","start":175.06,"end":176.1}]
     },
     {
-        "orderIndex": 23,
-        "startTime": 183.69,
-        "endTime": 190.14,
-        "text": "To find out if I'd screw everything up: dance around the podium, strip naked, and squawk like a chicken?",
-        "translationVi": "Để xem liệu tôi có làm hỏng bét mọi chuyện: nhảy nhót quanh bục phát biểu, cởi sạch quần áo và kêu quang quác như một con gà hay không?",
-        "ipaUs": "/tuː faɪnd aʊt ɪf aɪd skruː ˈɛvriˌθɪŋ ʌp: dæns əˈraʊnd ðə ˈpoʊdiəm, strɪp ˈneɪkɪd, ænd skwɔːk laɪk ə ˈtʃɪkɪn?/",
-        "keywords": [
-            "screw everything up",
-            "squawk like a chicken"
-        ],
-        "explanationAi": "Lối hài hước tự trào cay đắng vạch trần định kiến của xã hội về người mắc bệnh tâm thần phân liệt.",
-        "properNouns": [],
-        "tokenCount": 19
+      "orderIndex": 23,
+      "startTime": 176.62,
+      "endTime": 186.23,
+      "text": "To find out if I'd screw everything up: dance around the podium, strip naked, and squawk like a chicken?",
+      "translationVi": "Để xem liệu tôi có làm hỏng bét mọi chuyện: nhảy nhót quanh bục phát biểu, cởi sạch quần áo và kêu quang quác như một con gà hay không?",
+      "ipaUs": "/tuː faɪnd aʊt ɪf aɪd skruː ˈɛvriˌθɪŋ ʌp: dæns əˈraʊnd ðə ˈpoʊdiəm, strɪp ˈneɪkɪd, ænd skwɔːk laɪk ə ˈtʃɪkɪn?/",
+      "properNouns": [],
+      "keywords": [
+        "screw everything up",
+        "squawk like a chicken"
+      ],
+      "explanationAi": "Lối hài hước tự trào cay đắng vạch trần định kiến của xã hội về người mắc bệnh tâm thần phân liệt.",
+      "tokenCount": 19,
+      "wordTimings": [{"word":"To","start":176.62,"end":176.95},{"word":"find","start":176.95,"end":177.28},{"word":"out","start":177.28,"end":177.49},{"word":"if","start":177.49,"end":177.77},{"word":"I'd","start":177.77,"end":178.05},{"word":"screw","start":178.05,"end":179.05},{"word":"everything","start":179.05,"end":180.53},{"word":"up:","start":180.53,"end":182.01},{"word":"dance","start":182.01,"end":183.01},{"word":"around","start":183.01,"end":183.31},{"word":"the","start":183.31,"end":183.43},{"word":"podium,","start":183.43,"end":183.69},{"word":"strip","start":183.69,"end":184.69},{"word":"naked,","start":184.69,"end":184.84},{"word":"and","start":184.84,"end":185.05},{"word":"squawk","start":185.05,"end":185.41},{"word":"like","start":185.41,"end":185.59},{"word":"a","start":185.59,"end":185.65},{"word":"chicken?","start":185.65,"end":186.23}]
     },
     {
-        "orderIndex": 24,
-        "startTime": 190.14,
-        "endTime": 197.17,
-        "text": "Something like that, yeah. Would I embarrass you?",
-        "translationVi": "Đại loại là như thế đấy, vâng. Liệu tôi có làm các anh bẽ mặt không ư?",
-        "ipaUs": "/ˈsʌmθɪŋ laɪk ðæt, jæ. wʊd aɪ ɪmˈbærəs juː?/",
-        "keywords": [
-            "embarrass you"
-        ],
-        "explanationAi": "Câu hỏi trực diện về nỗi lo sợ bẽ mặt quốc tế của ban tổ chức.",
-        "properNouns": [],
-        "tokenCount": 8
+      "orderIndex": 24,
+      "startTime": 186.65,
+      "endTime": 195.81,
+      "text": "Something like that, yeah. Would I embarrass you?",
+      "translationVi": "Đại loại là như thế đấy, vâng. Liệu tôi có làm các anh bẽ mặt không ư?",
+      "ipaUs": "/ˈsʌmθɪŋ laɪk ðæt, jæ. wʊd aɪ ɪmˈbærəs juː?/",
+      "properNouns": [],
+      "keywords": [
+        "embarrass you"
+      ],
+      "explanationAi": "Câu hỏi trực diện về nỗi lo sợ bẽ mặt quốc tế của ban tổ chức.",
+      "tokenCount": 8,
+      "wordTimings": [{"word":"Something","start":186.65,"end":187.75},{"word":"like","start":187.75,"end":188.23},{"word":"that,","start":188.23,"end":188.5},{"word":"yeah.","start":188.5,"end":189.82},{"word":"Would","start":189.82,"end":191.14},{"word":"I","start":191.14,"end":191.41},{"word":"embarrass","start":191.41,"end":191.68},{"word":"you?","start":191.68,"end":195.81}]
     },
     {
-        "orderIndex": 25,
-        "startTime": 197.17,
-        "endTime": 204.04,
-        "text": "Yes, it is possible. You see, I am crazy. I take the newer medications.",
-        "translationVi": "Vâng, điều đó hoàn toàn có thể xảy ra. Anh thấy đấy, tôi bị điên thật mà. Tôi vẫn đang uống các loại thuốc thế hệ mới.",
-        "ipaUs": "/jɛs, ɪt ɪz ˈpɑːsəbəl. juː siː, aɪ æm ˈkreɪzi. aɪ teɪk ðə ˈnjuːər ˌmɛdɪˈkeɪʃənz./",
-        "keywords": [
-            "newer medications"
-        ],
-        "explanationAi": "Sự trung thực tuyệt đối của John Nash đối với tình trạng bệnh lý của mình.",
-        "properNouns": [],
-        "tokenCount": 14
+      "orderIndex": 25,
+      "startTime": 195.93,
+      "endTime": 210.36,
+      "text": "Yes, it is possible. You see, I am crazy. I take the newer medications.",
+      "translationVi": "Vâng, điều đó hoàn toàn có thể xảy ra. Anh thấy đấy, tôi bị điên thật mà. Tôi vẫn đang uống các loại thuốc thế hệ mới.",
+      "ipaUs": "/jɛs, ɪt ɪz ˈpɑːsəbəl. juː siː, aɪ æm ˈkreɪzi. aɪ teɪk ðə ˈnjuːər ˌmɛdɪˈkeɪʃənz./",
+      "properNouns": [],
+      "keywords": [
+        "newer medications"
+      ],
+      "explanationAi": "Sự trung thực tuyệt đối của John Nash đối với tình trạng bệnh lý của mình.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"Yes,","start":195.93,"end":196.87},{"word":"it","start":196.87,"end":197.05},{"word":"is","start":197.05,"end":197.17},{"word":"possible.","start":197.17,"end":201.2},{"word":"You","start":201.2,"end":201.71},{"word":"see,","start":201.71,"end":204.31},{"word":"I","start":204.31,"end":204.4},{"word":"am","start":204.4,"end":205.84},{"word":"crazy.","start":205.84,"end":207.28},{"word":"I","start":207.28,"end":207.81},{"word":"take","start":207.81,"end":208.81},{"word":"the","start":208.81,"end":209.06},{"word":"newer","start":209.06,"end":209.32},{"word":"medications.","start":209.32,"end":210.36}]
     },
     {
-        "orderIndex": 26,
-        "startTime": 204.04,
-        "endTime": 213.93,
-        "text": "I still see things that are not here. I just choose not to acknowledge them.",
-        "translationVi": "Tôi vẫn nhìn thấy những thứ không hề tồn tại ở đây. Chỉ là tôi lựa chọn không thèm đoái hoài thừa nhận chúng mà thôi.",
-        "ipaUs": "/aɪ stɪl siː θɪŋz ðæt ɑːr nɑːt hɪr. aɪ dʒʌst tʃuːz nɑːt tuː əkˈnɑːlɪdʒ ðɛm./",
-        "keywords": [
-            "choose not to acknowledge"
-        ],
-        "explanationAi": "Bí quyết kiên cường kiểm soát tâm thần phân liệt: không phải xóa bỏ hoàn toàn mà là dùng ý chí tỉnh thức từ chối tương tác.",
-        "properNouns": [],
-        "tokenCount": 15
+      "orderIndex": 26,
+      "startTime": 213.83,
+      "endTime": 221,
+      "text": "I still see things that are not here. I just choose not to acknowledge them.",
+      "translationVi": "Tôi vẫn nhìn thấy những thứ không hề tồn tại ở đây. Chỉ là tôi lựa chọn không thèm đoái hoài thừa nhận chúng mà thôi.",
+      "ipaUs": "/aɪ stɪl siː θɪŋz ðæt ɑːr nɑːt hɪr. aɪ dʒʌst tʃuːz nɑːt tuː əkˈnɑːlɪdʒ ðɛm./",
+      "properNouns": [],
+      "keywords": [
+        "choose not to acknowledge"
+      ],
+      "explanationAi": "Bí quyết kiên cường kiểm soát tâm thần phân liệt: không phải xóa bỏ hoàn toàn mà là dùng ý chí tỉnh thức từ chối tương tác.",
+      "tokenCount": 15,
+      "wordTimings": [{"word":"I","start":213.83,"end":214.02},{"word":"still","start":214.02,"end":214.86},{"word":"see","start":214.86,"end":215.07},{"word":"things","start":215.07,"end":215.34},{"word":"that","start":215.34,"end":215.52},{"word":"are","start":215.52,"end":215.64},{"word":"not","start":215.64,"end":217.35},{"word":"here.","start":217.35,"end":219.07},{"word":"I","start":219.07,"end":219.16},{"word":"just","start":219.16,"end":219.73},{"word":"choose","start":219.73,"end":219.91},{"word":"not","start":219.91,"end":220.12},{"word":"to","start":220.12,"end":220.41},{"word":"acknowledge","start":220.41,"end":220.71},{"word":"them.","start":220.71,"end":221}]
     },
     {
-        "orderIndex": 27,
-        "startTime": 213.93,
-        "endTime": 223.5,
-        "text": "Like a diet of the mind, I choose not to indulge certain appetites: like my appetite for patterns, my appetite to imagine.",
-        "translationVi": "Như một chế độ ăn kiêng của tâm trí, tôi chọn không nuông chiều những cơn thèm muốn nhất định: như thèm tìm kiếm các quy luật, hay thèm tưởng tượng.",
-        "ipaUs": "/laɪk ə ˈdaɪət əv ðə maɪnd, aɪ tʃuːz nɑːt tuː ɪnˈdʌldʒ ˈsɜːrtn̩ ˈæpɪˌtaɪts: laɪk maɪ ˈæpɪˌtaɪt fɔːr ˈpætərnz, maɪ ˈæpɪˌtaɪt tuː ɪˈmædʒɪn./",
-        "keywords": [
-            "diet of the mind",
-            "appetite for patterns"
-        ],
-        "explanationAi": "Ẩn dụ 'diet of the mind' (chế độ ăn kiêng cho tâm trí) thể hiện kỷ luật tự giác tột cùng để giữ gìn sự minh mẫn.",
-        "properNouns": [],
-        "tokenCount": 22
+      "orderIndex": 27,
+      "startTime": 223.56,
+      "endTime": 237.53,
+      "text": "Like a diet of the mind, I choose not to indulge certain appetites: like my appetite for patterns, my appetite to imagine.",
+      "translationVi": "Như một chế độ ăn kiêng của tâm trí, tôi chọn không nuông chiều những cơn thèm muốn nhất định: như thèm tìm kiếm các quy luật, hay thèm tưởng tượng.",
+      "ipaUs": "/laɪk ə ˈdaɪət əv ðə maɪnd, aɪ tʃuːz nɑːt tuː ɪnˈdʌldʒ ˈsɜːrtn̩ ˈæpɪˌtaɪts: laɪk maɪ ˈæpɪˌtaɪt fɔːr ˈpætərnz, maɪ ˈæpɪˌtaɪt tuː ɪˈmædʒɪn./",
+      "properNouns": [],
+      "keywords": [
+        "diet of the mind",
+        "appetite for patterns"
+      ],
+      "explanationAi": "Ẩn dụ 'diet of the mind' (chế độ ăn kiêng cho tâm trí) thể hiện kỷ luật tự giác tột cùng để giữ gìn sự minh mẫn.",
+      "tokenCount": 22,
+      "wordTimings": [{"word":"Like","start":223.56,"end":223.89},{"word":"a","start":223.89,"end":224.22},{"word":"diet","start":224.22,"end":224.4},{"word":"of","start":224.4,"end":224.61},{"word":"the","start":224.61,"end":224.7},{"word":"mind,","start":224.7,"end":224.94},{"word":"I","start":224.94,"end":225.18},{"word":"choose","start":225.18,"end":225.42},{"word":"not","start":225.42,"end":225.9},{"word":"to","start":225.9,"end":226.11},{"word":"indulge","start":226.11,"end":226.47},{"word":"certain","start":226.47,"end":226.98},{"word":"appetites:","start":226.98,"end":227.4},{"word":"like","start":227.4,"end":230.12},{"word":"my","start":230.12,"end":231.12},{"word":"appetite","start":231.12,"end":231.6},{"word":"for","start":231.6,"end":233.39},{"word":"patterns,","start":233.39,"end":235.18},{"word":"my","start":235.18,"end":235.42},{"word":"appetite","start":235.42,"end":235.96},{"word":"to","start":235.96,"end":236.23},{"word":"imagine.","start":236.23,"end":237.53}]
     },
     {
-        "orderIndex": 28,
-        "startTime": 235.0,
-        "endTime": 245.0,
-        "text": "A senior Princeton professor approaches the table, unclips his fountain pen, and places it with reverence in front of Nash.",
-        "translationVi": "Một giáo sư kỳ cựu của Princeton bước lại gần bàn, tháo chiếc bút máy của mình ra và kính cẩn đặt nó trước mặt Nash.",
-        "ipaUs": "/ə ˈsiːnjər ˈprɪnstən prəˈfɛsər əˈproʊtʃɪz ðə ˈteɪbəl, ʌnˈklɪps hɪz ˈfaʊntn̩ pɛn, ænd ˈpleɪsɪz ɪt wɪð ˈrɛvərəns ɪn frʌnt əv næʃ./",
-        "keywords": [
-            "fountain pen",
-            "with reverence"
-        ],
-        "explanationAi": "Nghi thức tặng bút truyền thống tại Princeton: sự tôn vinh cao quý nhất mà các học giả dành cho một bộ óc vĩ đại.",
-        "properNouns": [
-            "Princeton",
-            "Nash"
-        ],
-        "tokenCount": 20
+      "orderIndex": 28,
+      "startTime": 239.15,
+      "endTime": 248.52,
+      "text": "Professor Nash, it's good to have you here, John.",
+      "translationVi": "Giáo sư Nash, thật tuyệt vời khi có anh ở đây, John à.",
+      "ipaUs": "/prəˈfɛsər næʃ, ɪts ɡʊd tuː hæv juː hɪr, dʒɑːn./",
+      "properNouns": [
+        "Nash",
+        "John"
+      ],
+      "keywords": [
+        "good to have you here"
+      ],
+      "explanationAi": "Lời chào đón chân thành của đồng nghiệp xóa nhòa mọi khoảng cách và định kiến bệnh tật.",
+      "tokenCount": 9,
+      "wordTimings": [{"word":"Professor","start":239.15,"end":240.25},{"word":"Nash,","start":240.25,"end":245.52},{"word":"it's","start":245.52,"end":246.52},{"word":"good","start":246.52,"end":246.76},{"word":"to","start":246.76,"end":246.94},{"word":"have","start":246.94,"end":247.06},{"word":"you","start":247.06,"end":247.3},{"word":"here,","start":247.3,"end":247.48},{"word":"John.","start":247.48,"end":248.52}]
     },
     {
-        "orderIndex": 29,
-        "startTime": 245.0,
-        "endTime": 252.0,
-        "text": "Professor Nash, it's good to have you here, John.",
-        "translationVi": "Giáo sư Nash, thật tuyệt vời khi có anh ở đây, John à.",
-        "ipaUs": "/prəˈfɛsər næʃ, ɪts ɡʊd tuː hæv juː hɪr, dʒɑːn./",
-        "keywords": [
-            "good to have you here"
-        ],
-        "explanationAi": "Lời chào đón chân thành của đồng nghiệp xóa nhòa mọi khoảng cách và định kiến bệnh tật.",
-        "properNouns": [
-            "Nash",
-            "John"
-        ],
-        "tokenCount": 9
+      "orderIndex": 29,
+      "startTime": 254.59,
+      "endTime": 257,
+      "text": "It's an honor, sir.",
+      "translationVi": "Thật là một niềm vinh dự to lớn, thưa giáo sư.",
+      "ipaUs": "/ɪts ən ˈɑːnər, sɜːr./",
+      "properNouns": [],
+      "keywords": [
+        "an honor"
+      ],
+      "explanationAi": "Vị giáo sư thứ hai bước tới đặt chiếc bút tiếp theo.",
+      "tokenCount": 4,
+      "wordTimings": [{"word":"It's","start":254.59,"end":255.69},{"word":"an","start":255.69,"end":255.78},{"word":"honor,","start":255.78,"end":255.96},{"word":"sir.","start":255.96,"end":257}]
     },
     {
-        "orderIndex": 30,
-        "startTime": 252.0,
-        "endTime": 259.0,
-        "text": "It's an honor, sir.",
-        "translationVi": "Thật là một niềm vinh dự to lớn, thưa giáo sư.",
-        "ipaUs": "/ɪts ən ˈɑːnər, sɜːr./",
-        "keywords": [
-            "an honor"
-        ],
-        "explanationAi": "Vị giáo sư thứ hai bước tới đặt chiếc bút tiếp theo.",
-        "properNouns": [],
-        "tokenCount": 4
+      "orderIndex": 30,
+      "startTime": 259.65,
+      "endTime": 261.6,
+      "text": "A privilege, Professor.",
+      "translationVi": "Quả là một đặc ân, thưa Giáo sư.",
+      "ipaUs": "/ə ˈprɪvəlɪdʒ, prəˈfɛsər./",
+      "properNouns": [],
+      "keywords": [
+        "a privilege"
+      ],
+      "explanationAi": "Từng chiếc bút máy được xếp ngay ngắn, phủ kín mặt bàn trước sự xúc động ngỡ ngàng của Nash.",
+      "tokenCount": 3,
+      "wordTimings": [{"word":"A","start":259.65,"end":259.81},{"word":"privilege,","start":259.81,"end":260.56},{"word":"Professor.","start":260.56,"end":261.6}]
     },
     {
-        "orderIndex": 31,
-        "startTime": 259.0,
-        "endTime": 266.0,
-        "text": "A privilege, Professor.",
-        "translationVi": "Quả là một đặc ân, thưa Giáo sư.",
-        "ipaUs": "/ə ˈprɪvəlɪdʒ, prəˈfɛsər./",
-        "keywords": [
-            "a privilege"
-        ],
-        "explanationAi": "Từng chiếc bút máy được xếp ngay ngắn, phủ kín mặt bàn trước sự xúc động ngỡ ngàng của Nash.",
-        "properNouns": [],
-        "tokenCount": 3
+      "orderIndex": 31,
+      "startTime": 298.78,
+      "endTime": 301.77,
+      "text": "Thank you. That was certainly most unexpected.",
+      "translationVi": "Cảm ơn quý vị. Điều này quả thực là hoàn toàn bất ngờ ngoài sức tưởng tượng của tôi.",
+      "ipaUs": "/θæŋk juː. ðæt wʌz ˈsɜːrtn̩li moʊst ˌʌnɪkˈspɛktɪd./",
+      "properNouns": [],
+      "keywords": [
+        "most unexpected"
+      ],
+      "explanationAi": "Nash nghẹn ngào nhìn bàn bút máy, và Thomas King mỉm cười biết rằng người đàn ông này xứng đáng nhận giải Nobel hơn bất kỳ ai.",
+      "tokenCount": 7,
+      "wordTimings": [{"word":"Thank","start":298.78,"end":299.11},{"word":"you.","start":299.11,"end":299.44},{"word":"That","start":299.44,"end":300.01},{"word":"was","start":300.01,"end":300.19},{"word":"certainly","start":300.19,"end":300.58},{"word":"most","start":300.58,"end":300.73},{"word":"unexpected.","start":300.73,"end":301.77}]
     },
     {
-        "orderIndex": 32,
-        "startTime": 266.0,
-        "endTime": 285.0,
-        "text": "One by one, the distinguished faculty members line up silently, offering their cherished pens in profound respect.",
-        "translationVi": "Từng người một, các thành viên giảng đoàn xuất chúng lặng lẽ xếp hàng, trang trọng dâng tặng những cây bút quý giá với lòng kính trọng vô biên.",
-        "ipaUs": "/wʌn baɪ wʌn, ðə dɪˈstɪŋɡwɪʃt ˈfækəlti ˈmɛmbərz laɪn ʌp ˈsaɪləntli, ˈɔːfərɪŋ ðɛr ˈtʃɛrɪʃt pɛnz ɪn prəˈfaʊnd rɪˈspɛkt./",
-        "keywords": [
-            "distinguished faculty",
-            "cherished pens",
-            "profound respect"
-        ],
-        "explanationAi": "Cảnh tượng vinh danh học thuật lay động hàng triệu trái tim khán giả toàn cầu.",
-        "properNouns": [],
-        "tokenCount": 17
+      "orderIndex": 32,
+      "startTime": 328.91,
+      "endTime": 336.48,
+      "text": "I've always believed in numbers, in the equations and logics that lead to reason.",
+      "translationVi": "Tôi luôn luôn đặt niềm tin vào những con số, vào những phương trình và tính logic dẫn lối đến lý trí.",
+      "ipaUs": "/aɪv ˈɔːlweɪz bɪˈliːvd ɪn ˈnʌmbərz, ɪn ðɪ ɪˈkweɪʒənz ænd ˈlɑːdʒɪks ðæt liːd tuː ˈriːzən./",
+      "properNouns": [],
+      "keywords": [
+        "equations and logics",
+        "lead to reason"
+      ],
+      "explanationAi": "Mở đầu bài phát biểu: tóm lược nửa đời cống hiến cho toán học thuần túy của Nash.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"I've","start":328.91,"end":330.01},{"word":"always","start":330.01,"end":330.31},{"word":"believed","start":330.31,"end":330.76},{"word":"in","start":330.76,"end":330.91},{"word":"numbers,","start":330.91,"end":332.22},{"word":"in","start":332.22,"end":333.22},{"word":"the","start":333.22,"end":333.4},{"word":"equations","start":333.4,"end":333.94},{"word":"and","start":333.94,"end":334.21},{"word":"logics","start":334.21,"end":334.36},{"word":"that","start":334.36,"end":334.9},{"word":"lead","start":334.9,"end":335.41},{"word":"to","start":335.41,"end":335.95},{"word":"reason.","start":335.95,"end":336.48}]
     },
     {
-        "orderIndex": 33,
-        "startTime": 289.35,
-        "endTime": 295.0,
-        "text": "Thank you. That was certainly most unexpected.",
-        "translationVi": "Cảm ơn quý vị. Điều này quả thực là hoàn toàn bất ngờ ngoài sức tưởng tượng của tôi.",
-        "ipaUs": "/θæŋk juː. ðæt wʌz ˈsɜːrtn̩li moʊst ˌʌnɪkˈspɛktɪd./",
-        "keywords": [
-            "most unexpected"
-        ],
-        "explanationAi": "Nash nghẹn ngào nhìn bàn bút máy, và Thomas King mỉm cười biết rằng người đàn ông này xứng đáng nhận giải Nobel hơn bất kỳ ai.",
-        "properNouns": [],
-        "tokenCount": 7
+      "orderIndex": 33,
+      "startTime": 336.63,
+      "endTime": 347.64,
+      "text": "But after a lifetime of such pursuits, I ask: what truly is logic? Who decides reason?",
+      "translationVi": "Nhưng sau một đời mải miết kiếm tìm những thứ đó, tôi tự hỏi: điều gì mới thực sự là logic? Ai là người định đoạt lý trí?",
+      "ipaUs": "/bʌt ˈæftər ə ˈlaɪfˌtaɪm əv sʌtʃ pərˈsuːts, aɪ æsk: wɑːt ˈtruːli ɪz ˈlɑːdʒɪk? huː dɪˈsaɪdz ˈriːzən?/",
+      "properNouns": [],
+      "keywords": [
+        "lifetime of such pursuits",
+        "who decides reason"
+      ],
+      "explanationAi": "Câu hỏi triết học sâu sắc về ranh giới mong manh giữa trí tuệ siêu việt và sự điên rồ.",
+      "tokenCount": 16,
+      "wordTimings": [{"word":"But","start":336.63,"end":337.63},{"word":"after","start":337.63,"end":337.96},{"word":"a","start":337.96,"end":338.09},{"word":"lifetime","start":338.09,"end":338.23},{"word":"of","start":338.23,"end":338.5},{"word":"such","start":338.5,"end":338.83},{"word":"pursuits,","start":338.83,"end":339.19},{"word":"I","start":339.19,"end":340.23},{"word":"ask:","start":340.23,"end":342.12},{"word":"what","start":342.12,"end":343.12},{"word":"truly","start":343.12,"end":343.39},{"word":"is","start":343.39,"end":343.54},{"word":"logic?","start":343.54,"end":345.21},{"word":"Who","start":345.21,"end":346.21},{"word":"decides","start":346.21,"end":346.6},{"word":"reason?","start":346.6,"end":347.64}]
     },
     {
-        "orderIndex": 34,
-        "startTime": 320.0,
-        "endTime": 329.01,
-        "text": "The Grand Auditorium in Stockholm erupts in applause as Professor John Nash steps to the podium to receive the Nobel Prize in Economics.",
-        "translationVi": "Đại hội trường tại Stockholm vỡ òa trong tiếng pháo tay khi Giáo sư John Nash bước lên bục nhận Giải Nobel Kinh tế năm 1994.",
-        "ipaUs": "/ðə ɡrænd ˌɔːdɪˈtɔːriəm ɪn ˈstɑːkhoʊm ɪˈrʌpts ɪn əˈplɔːz æz prəˈfɛsər dʒɑːn næʃ stɛps tuː ðə ˈpoʊdiəm tuː rɪˈsiːv ðə noʊˈbɛl praɪz ɪn ˌiːkəˈnɑːmɪks./",
-        "keywords": [
-            "Grand Auditorium in Stockholm",
-            "Nobel Prize in Economics"
-        ],
-        "explanationAi": "Đỉnh cao danh vọng quốc tế ghi nhận công trình lý thuyết trò chơi của Nash.",
-        "properNouns": [
-            "Stockholm",
-            "John Nash",
-            "Nobel Prize in Economics"
-        ],
-        "tokenCount": 23
+      "orderIndex": 34,
+      "startTime": 348.66,
+      "endTime": 360.61,
+      "text": "My quest has taken me through the physical, the metaphysical, the delusional, and back.",
+      "translationVi": "Hành trình kiếm tìm của tôi đã đưa tôi qua thế giới vật chất, thế giới siêu hình, qua cả những ảo giác hoang tưởng, và trở về.",
+      "ipaUs": "/maɪ kwɛst hæz ˈteɪkən miː θruː ðə ˈfɪzɪkəl, ðə ˌmɛtəˈfɪzɪkəl, ðə dɪˈluːʒənəl, ænd bæk./",
+      "properNouns": [],
+      "keywords": [
+        "physical",
+        "metaphysical",
+        "delusional and back"
+      ],
+      "explanationAi": "'Delusional and back' (đi qua cõi hoang tưởng rồi quay về): tóm lược bi kịch và chiến thắng vĩ đại trước bệnh tật.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"My","start":348.66,"end":349.76},{"word":"quest","start":349.76,"end":350.06},{"word":"has","start":350.06,"end":350.24},{"word":"taken","start":350.24,"end":350.57},{"word":"me","start":350.57,"end":350.92},{"word":"through","start":350.92,"end":351.92},{"word":"the","start":351.92,"end":353.79},{"word":"physical,","start":353.79,"end":355.66},{"word":"the","start":355.66,"end":355.99},{"word":"metaphysical,","start":355.99,"end":356.33},{"word":"the","start":356.33,"end":356.66},{"word":"delusional,","start":356.66,"end":358.57},{"word":"and","start":358.57,"end":359.57},{"word":"back.","start":359.57,"end":360.61}]
     },
     {
-        "orderIndex": 35,
-        "startTime": 329.01,
-        "endTime": 336.63,
-        "text": "I've always believed in numbers, in the equations and logics that lead to reason.",
-        "translationVi": "Tôi luôn luôn đặt niềm tin vào những con số, vào những phương trình và tính logic dẫn lối đến lý trí.",
-        "ipaUs": "/aɪv ˈɔːlweɪz bɪˈliːvd ɪn ˈnʌmbərz, ɪn ðɪ ɪˈkweɪʒənz ænd ˈlɑːdʒɪks ðæt liːd tuː ˈriːzən./",
-        "keywords": [
-            "equations and logics",
-            "lead to reason"
-        ],
-        "explanationAi": "Mở đầu bài phát biểu: tóm lược nửa đời cống hiến cho toán học thuần túy của Nash.",
-        "properNouns": [],
-        "tokenCount": 14
+      "orderIndex": 35,
+      "startTime": 362.78,
+      "endTime": 371.24,
+      "text": "And I have made the most important discovery of my career, the most important discovery of my life:",
+      "translationVi": "Và tôi đã tìm ra khám phá quan trọng nhất trong sự nghiệp, phát kiến trọng đại nhất của cả đời mình:",
+      "ipaUs": "/ænd aɪ hæv meɪd ðə moʊst ɪmˈpɔːrtənt dɪˈskʌvəri əv maɪ kəˈrɪr, ðə moʊst ɪmˈpɔːrtənt dɪˈskʌvəri əv maɪ laɪf:/",
+      "properNouns": [],
+      "keywords": [
+        "most important discovery of my life"
+      ],
+      "explanationAi": "Cú chuyển hướng ngoạn mục từ định lý toán học sang chân lý tình cảm con người.",
+      "tokenCount": 18,
+      "wordTimings": [{"word":"And","start":362.78,"end":363.36},{"word":"I","start":363.36,"end":363.48},{"word":"have","start":363.48,"end":363.57},{"word":"made","start":363.57,"end":363.75},{"word":"the","start":363.75,"end":363.93},{"word":"most","start":363.93,"end":364.05},{"word":"important","start":364.05,"end":364.62},{"word":"discovery","start":364.62,"end":364.8},{"word":"of","start":364.8,"end":365.13},{"word":"my","start":365.13,"end":365.25},{"word":"career,","start":365.25,"end":367.91},{"word":"the","start":367.91,"end":368.91},{"word":"most","start":368.91,"end":369.03},{"word":"important","start":369.03,"end":369.6},{"word":"discovery","start":369.6,"end":369.99},{"word":"of","start":369.99,"end":370.05},{"word":"my","start":370.05,"end":370.2},{"word":"life:","start":370.2,"end":371.24}]
     },
     {
-        "orderIndex": 36,
-        "startTime": 336.63,
-        "endTime": 346.6,
-        "text": "But after a lifetime of such pursuits, I ask: what truly is logic? Who decides reason?",
-        "translationVi": "Nhưng sau một đời mải miết kiếm tìm những thứ đó, tôi tự hỏi: điều gì mới thực sự là logic? Ai là người định đoạt lý trí?",
-        "ipaUs": "/bʌt ˈæftər ə ˈlaɪfˌtaɪm əv sʌtʃ pərˈsuːts, aɪ æsk: wɑːt ˈtruːli ɪz ˈlɑːdʒɪk? huː dɪˈsaɪdz ˈriːzən?/",
-        "keywords": [
-            "lifetime of such pursuits",
-            "who decides reason"
-        ],
-        "explanationAi": "Câu hỏi triết học sâu sắc về ranh giới mong manh giữa trí tuệ siêu việt và sự điên rồ.",
-        "properNouns": [],
-        "tokenCount": 16
+      "orderIndex": 36,
+      "startTime": 373.52,
+      "endTime": 380.91,
+      "text": "It is only in the mysterious equations of love that any logical reasons can be found.",
+      "translationVi": "Chỉ trong những phương trình bí ẩn của tình yêu thương, mọi lý do mang tính logic mới có thể được tìm thấy.",
+      "ipaUs": "/ɪt ɪz ˈoʊnli ɪn ðə mɪˈstɪriəs ɪˈkweɪʒənz əv lʌv ðæt ˈɛni ˈlɑːdʒɪkəl ˈriːzənz kæn biː faʊnd./",
+      "properNouns": [],
+      "keywords": [
+        "mysterious equations of love",
+        "logical reasons"
+      ],
+      "explanationAi": "Luận điểm thăng hoa của tác phẩm: tình yêu thương chính là phương trình vĩ đại nhất bảo vệ tâm trí con người khỏi sự hủy diệt.",
+      "tokenCount": 16,
+      "wordTimings": [{"word":"It","start":373.52,"end":374.62},{"word":"is","start":374.62,"end":374.74},{"word":"only","start":374.74,"end":374.95},{"word":"in","start":374.95,"end":375.16},{"word":"the","start":375.16,"end":375.25},{"word":"mysterious","start":375.25,"end":375.73},{"word":"equations","start":375.73,"end":376.21},{"word":"of","start":376.21,"end":376.33},{"word":"love","start":376.33,"end":377.46},{"word":"that","start":377.46,"end":378.58},{"word":"any","start":378.58,"end":378.73},{"word":"logical","start":378.73,"end":379.21},{"word":"reasons","start":379.21,"end":379.66},{"word":"can","start":379.66,"end":379.84},{"word":"be","start":379.84,"end":380.38},{"word":"found.","start":380.38,"end":380.91}]
     },
     {
-        "orderIndex": 37,
-        "startTime": 346.6,
-        "endTime": 355.0,
-        "text": "My quest has taken me through the physical, the metaphysical, the delusional, and back.",
-        "translationVi": "Hành trình kiếm tìm của tôi đã đưa tôi qua thế giới vật chất, thế giới siêu hình, qua cả những ảo giác hoang tưởng, và trở về.",
-        "ipaUs": "/maɪ kwɛst hæz ˈteɪkən miː θruː ðə ˈfɪzɪkəl, ðə ˌmɛtəˈfɪzɪkəl, ðə dɪˈluːʒənəl, ænd bæk./",
-        "keywords": [
-            "physical",
-            "metaphysical",
-            "delusional and back"
-        ],
-        "explanationAi": "'Delusional and back' (đi qua cõi hoang tưởng rồi quay về): tóm lược bi kịch và chiến thắng vĩ đại trước bệnh tật.",
-        "properNouns": [],
-        "tokenCount": 14
+      "orderIndex": 37,
+      "startTime": 384.13,
+      "endTime": 388.2,
+      "text": "I am only here tonight because of you.",
+      "translationVi": "Đêm nay tôi có thể đứng được ở đây, hoàn toàn là vì có em.",
+      "ipaUs": "/aɪ æm ˈoʊnli hɪr təˈnaɪt bɪˈkɔːz əv juː./",
+      "properNouns": [],
+      "keywords": [
+        "because of you"
+      ],
+      "explanationAi": "Lời tri ân sâu sắc nhất dành cho người phụ nữ đã không bao giờ từ bỏ ông.",
+      "tokenCount": 8,
+      "wordTimings": [{"word":"I","start":384.13,"end":384.46},{"word":"am","start":384.46,"end":384.79},{"word":"only","start":384.79,"end":384.94},{"word":"here","start":384.94,"end":385.21},{"word":"tonight","start":385.21,"end":385.54},{"word":"because","start":385.54,"end":385.66},{"word":"of","start":385.66,"end":385.87},{"word":"you.","start":385.87,"end":388.2}]
     },
     {
-        "orderIndex": 38,
-        "startTime": 355.0,
-        "endTime": 364.0,
-        "text": "And I have made the most important discovery of my career, the most important discovery of my life:",
-        "translationVi": "Và tôi đã tìm ra khám phá quan trọng nhất trong sự nghiệp, phát kiến trọng đại nhất của cả đời mình:",
-        "ipaUs": "/ænd aɪ hæv meɪd ðə moʊst ɪmˈpɔːrtənt dɪˈskʌvəri əv maɪ kəˈrɪr, ðə moʊst ɪmˈpɔːrtənt dɪˈskʌvəri əv maɪ laɪf:/",
-        "keywords": [
-            "most important discovery of my life"
-        ],
-        "explanationAi": "Cú chuyển hướng ngoạn mục từ định lý toán học sang chân lý tình cảm con người.",
-        "properNouns": [],
-        "tokenCount": 18
+      "orderIndex": 38,
+      "startTime": 388.32,
+      "endTime": 391.02,
+      "text": "You are the reason I am.",
+      "translationVi": "Em chính là lý do tôi tồn tại trên cõi đời này.",
+      "ipaUs": "/juː ɑːr ðə ˈriːzən aɪ æm./",
+      "properNouns": [],
+      "keywords": [
+        "the reason I am"
+      ],
+      "explanationAi": "Khẳng định Alicia là nguồn cội cứu rỗi sinh mạng và lý trí của Nash.",
+      "tokenCount": 6,
+      "wordTimings": [{"word":"You","start":388.32,"end":389.26},{"word":"are","start":389.26,"end":389.47},{"word":"the","start":389.47,"end":389.56},{"word":"reason","start":389.56,"end":389.74},{"word":"I","start":389.74,"end":389.98},{"word":"am.","start":389.98,"end":391.02}]
     },
     {
-        "orderIndex": 39,
-        "startTime": 364.0,
-        "endTime": 376.0,
-        "text": "It is only in the mysterious equations of love that any logical reasons can be found.",
-        "translationVi": "Chỉ trong những phương trình bí ẩn của tình yêu thương, mọi lý do mang tính logic mới có thể được tìm thấy.",
-        "ipaUs": "/ɪt ɪz ˈoʊnli ɪn ðə mɪˈstɪriəs ɪˈkweɪʒənz əv lʌv ðæt ˈɛni ˈlɑːdʒɪkəl ˈriːzənz kæn biː faʊnd./",
-        "keywords": [
-            "mysterious equations of love",
-            "logical reasons"
-        ],
-        "explanationAi": "Luận điểm thăng hoa của tác phẩm: tình yêu thương chính là phương trình vĩ đại nhất bảo vệ tâm trí con người khỏi sự hủy diệt.",
-        "properNouns": [],
-        "tokenCount": 16
+      "orderIndex": 39,
+      "startTime": 395.16,
+      "endTime": 397.9,
+      "text": "You are all my reasons.",
+      "translationVi": "Em là tất cả những lý do của đời tôi.",
+      "ipaUs": "/juː ɑːr ɔːl maɪ ˈriːzənz./",
+      "properNouns": [],
+      "keywords": [
+        "all my reasons"
+      ],
+      "explanationAi": "Câu thoại tình cảm kinh điển làm rung động hàng triệu con tim trên toàn thế giới.",
+      "tokenCount": 5,
+      "wordTimings": [{"word":"You","start":395.16,"end":396.26},{"word":"are","start":396.26,"end":396.41},{"word":"all","start":396.41,"end":396.62},{"word":"my","start":396.62,"end":396.86},{"word":"reasons.","start":396.86,"end":397.9}]
     },
     {
-        "orderIndex": 40,
-        "startTime": 376.0,
-        "endTime": 386.0,
-        "text": "John looks down with infinite tenderness directly into the tear-filled eyes of his devoted wife, Alicia.",
-        "translationVi": "John đưa mắt nhìn xuống với tình yêu thương vô bờ bến, hướng thẳng vào đôi mắt đẫm lệ của người vợ hiền Alicia.",
-        "ipaUs": "/dʒɑːn lʊks daʊn wɪð ˈɪnfɪnət ˈtɛndərnɪs dəˈrɛktli ˈɪntuː ðə tɪr fɪld aɪz əv hɪz dɪˈvoʊtɪd waɪf, əˈliːʃə./",
-        "keywords": [
-            "infinite tenderness",
-            "devoted wife Alicia"
-        ],
-        "explanationAi": "Khoảnh khắc kết nối thiêng liêng giữa hai người bạn đời đã cùng nhau đi qua địa ngục.",
-        "properNouns": [
-            "John",
-            "Alicia"
-        ],
-        "tokenCount": 16
+      "orderIndex": 40,
+      "startTime": 402.16,
+      "endTime": 403.93,
+      "text": "Thank you.",
+      "translationVi": "Xin cảm ơn quý vị.",
+      "ipaUs": "/θæŋk juː./",
+      "properNouns": [],
+      "keywords": [
+        "thank you"
+      ],
+      "explanationAi": "Nash khép lại bài phát biểu giản dị nhưng đầy uy lực.",
+      "tokenCount": 2,
+      "wordTimings": [{"word":"Thank","start":402.16,"end":402.89},{"word":"you.","start":402.89,"end":403.93}]
     },
     {
-        "orderIndex": 41,
-        "startTime": 386.0,
-        "endTime": 392.13,
-        "text": "I am only here tonight because of you.",
-        "translationVi": "Đêm nay tôi có thể đứng được ở đây, hoàn toàn là vì có em.",
-        "ipaUs": "/aɪ æm ˈoʊnli hɪr təˈnaɪt bɪˈkɔːz əv juː./",
-        "keywords": [
-            "because of you"
-        ],
-        "explanationAi": "Lời tri ân sâu sắc nhất dành cho người phụ nữ đã không bao giờ từ bỏ ông.",
-        "properNouns": [],
-        "tokenCount": 8
+      "orderIndex": 41,
+      "startTime": 461.87,
+      "endTime": 469.51,
+      "text": "Shall I call for the car? Are you ready to go now?",
+      "translationVi": "Em gọi xe nhé? Anh đã sẵn sàng về chưa?",
+      "ipaUs": "/ʃæl aɪ kɔːl fɔːr ðə kɑːr? ɑːr juː ˈrɛdi tuː ɡoʊ naʊ?/",
+      "properNouns": [],
+      "keywords": [
+        "call for the car",
+        "ready to go"
+      ],
+      "explanationAi": "Sự chăm sóc ân cần quen thuộc của Alicia dành cho chồng.",
+      "tokenCount": 12,
+      "wordTimings": [{"word":"Shall","start":461.87,"end":462.2},{"word":"I","start":462.2,"end":462.53},{"word":"call","start":462.53,"end":463.53},{"word":"for","start":463.53,"end":463.71},{"word":"the","start":463.71,"end":463.77},{"word":"car?","start":463.77,"end":467.52},{"word":"Are","start":467.52,"end":468.52},{"word":"you","start":468.52,"end":468.73},{"word":"ready","start":468.73,"end":469},{"word":"to","start":469,"end":469.18},{"word":"go","start":469.18,"end":469.33},{"word":"now?","start":469.33,"end":469.51}]
     },
     {
-        "orderIndex": 42,
-        "startTime": 392.13,
-        "endTime": 396.0,
-        "text": "You are the reason I am.",
-        "translationVi": "Em chính là lý do tôi tồn tại trên cõi đời này.",
-        "ipaUs": "/juː ɑːr ðə ˈriːzən aɪ æm./",
-        "keywords": [
-            "the reason I am"
-        ],
-        "explanationAi": "Khẳng định Alicia là nguồn cội cứu rỗi sinh mạng và lý trí của Nash.",
-        "properNouns": [],
-        "tokenCount": 6
+      "orderIndex": 42,
+      "startTime": 469.63,
+      "endTime": 475.39,
+      "text": "Because I am. Yes indeed, yes. Thank you so much.",
+      "translationVi": "Bởi vì em đã sẵn sàng rồi. Đúng vậy, về thôi em. Cảm ơn em rất nhiều.",
+      "ipaUs": "/bɪˈkɔːz aɪ æm. jɛs ɪnˈdiːd, jɛs. θæŋk juː soʊ mʌtʃ./",
+      "properNouns": [],
+      "keywords": [
+        "yes indeed",
+        "thank you so much"
+      ],
+      "explanationAi": "Nash mỉm cười thanh thản, sẵn sàng trở về với cuộc sống bình dị.",
+      "tokenCount": 10,
+      "wordTimings": [{"word":"Because","start":469.63,"end":470.08},{"word":"I","start":470.08,"end":470.44},{"word":"am.","start":470.44,"end":470.91},{"word":"Yes","start":470.91,"end":471.37},{"word":"indeed,","start":471.37,"end":471.91},{"word":"yes.","start":471.91,"end":473.59},{"word":"Thank","start":473.59,"end":474.1},{"word":"you","start":474.1,"end":474.28},{"word":"so","start":474.28,"end":474.55},{"word":"much.","start":474.55,"end":475.39}]
     },
     {
-        "orderIndex": 43,
-        "startTime": 396.0,
-        "endTime": 402.26,
-        "text": "You are all my reasons.",
-        "translationVi": "Em là tất cả những lý do của đời tôi.",
-        "ipaUs": "/juː ɑːr ɔːl maɪ ˈriːzənz./",
-        "keywords": [
-            "all my reasons"
-        ],
-        "explanationAi": "Câu thoại tình cảm kinh điển làm rung động hàng triệu con tim trên toàn thế giới.",
-        "properNouns": [],
-        "tokenCount": 5
+      "orderIndex": 43,
+      "startTime": 480.24,
+      "endTime": 483.15,
+      "text": "What is it, John? What's wrong?",
+      "translationVi": "Có chuyện gì thế anh John? Có điều gì không ổn sao?",
+      "ipaUs": "/wɑːt ɪz ɪt, dʒɑːn? wɑːts rɔːŋ?/",
+      "properNouns": [
+        "John"
+      ],
+      "keywords": [
+        "what's wrong"
+      ],
+      "explanationAi": "Alicia lo lắng hỏi han khi thấy ánh mắt chồng dừng lại.",
+      "tokenCount": 6,
+      "wordTimings": [{"word":"What","start":480.24,"end":480.91},{"word":"is","start":480.91,"end":481.06},{"word":"it,","start":481.06,"end":481.15},{"word":"John?","start":481.15,"end":481.24},{"word":"What's","start":481.24,"end":482.11},{"word":"wrong?","start":482.11,"end":483.15}]
     },
     {
-        "orderIndex": 44,
-        "startTime": 402.26,
-        "endTime": 406.05,
-        "text": "Thank you.",
-        "translationVi": "Xin cảm ơn quý vị.",
-        "ipaUs": "/θæŋk juː./",
-        "keywords": [
-            "thank you"
-        ],
-        "explanationAi": "Nash khép lại bài phát biểu giản dị nhưng đầy uy lực.",
-        "properNouns": [],
-        "tokenCount": 2
+      "orderIndex": 44,
+      "startTime": 488.93,
+      "endTime": 490.07,
+      "text": "Nothing.",
+      "translationVi": "Không có gì đâu em.",
+      "ipaUs": "/ˈnʌθɪŋ./",
+      "properNouns": [],
+      "keywords": [
+        "nothing"
+      ],
+      "explanationAi": "Câu trả lời nhẹ nhõm báo hiệu sự giải thoát và chấp nhận bình an.",
+      "tokenCount": 1,
+      "wordTimings": [{"word":"Nothing.","start":488.93,"end":490.07}]
     },
     {
-        "orderIndex": 45,
-        "startTime": 406.05,
-        "endTime": 425.0,
-        "text": "The Swedish Royal Academy, the King of Sweden, and the international audience rise in a roaring standing ovation.",
-        "translationVi": "Viện Hàn lâm Hoàng gia Thụy Điển, Quốc vương Thụy Điển cùng toàn thể khán giả quốc tế đồng loạt đứng dậy vỗ tay vang dội.",
-        "ipaUs": "/ðə ˈswiːdɪʃ ˈrɔɪəl əˈkædəmi, ðə kɪŋ əv ˈswiːdn̩, ænd ðɪ ˌɪntərˈnæʃnəl ˈɔːdiəns raɪz ɪn ə ˈrɔːrɪŋ ˈstændɪŋ oʊˈveɪʃən./",
-        "keywords": [
-            "Swedish Royal Academy",
-            "standing ovation"
-        ],
-        "explanationAi": "Sự tán dương xứng đáng cho thiên tài và lòng dũng cảm phi thường.",
-        "properNouns": [
-            "Swedish Royal Academy",
-            "Sweden"
-        ],
-        "tokenCount": 18
-    },
-    {
-        "orderIndex": 46,
-        "startTime": 425.0,
-        "endTime": 440.0,
-        "text": "Alicia clutches her handkerchief, weeping tears of relief and triumphant joy as John touches the gold Nobel medal on his lapel.",
-        "translationVi": "Alicia nắm chặt chiếc khăn tay, rơi những giọt nước mắt nhẹ nhõm và hạnh phúc tột cùng khi John khẽ chạm tay vào tấm huy chương vàng Nobel trên ve áo.",
-        "ipaUs": "/əˈliːʃə klʌtʃɪz hɜːr ˈhæŋkərtʃɪf, ˈwiːpɪŋ tɪrz əv rɪˈliːf ænd traɪˈʌmfənt dʒɔɪ æz dʒɑːn ˈtʌtʃɪz ðə ɡoʊld noʊˈbɛl ˈmɛdəl ɑːn hɪz ləˈpɛl./",
-        "keywords": [
-            "weeping tears of relief",
-            "gold Nobel medal"
-        ],
-        "explanationAi": "Chiếc huy chương vàng Nobel là phần thưởng cho toán học, nhưng tình yêu của Alicia mới là phần thưởng cho cuộc đời ông.",
-        "properNouns": [
-            "Alicia",
-            "John",
-            "Nobel"
-        ],
-        "tokenCount": 21
-    },
-    {
-        "orderIndex": 47,
-        "startTime": 460.0,
-        "endTime": 467.52,
-        "text": "After the gala, John and Alicia step into the quiet marble lobby, preparing to return to their hotel.",
-        "translationVi": "Sau buổi dạ tiệc, John và Alicia bước ra sảnh cẩm thạch yên tĩnh, chuẩn bị lên xe trở về khách sạn.",
-        "ipaUs": "/ˈæftər ðə ˈɡeɪlə, dʒɑːn ænd əˈliːʃə stɛp ˈɪntuː ðə ˈkwaɪət ˈmɑːrbəl ˈlɑːbi, prɪˈpɛrɪŋ tuː rɪˈtɜːrn tuː ðɛr hoʊˈtɛl./",
-        "keywords": [
-            "marble lobby",
-            "after the gala"
-        ],
-        "explanationAi": "Không khí tĩnh lặng sau những tràng pháo tay rực rỡ.",
-        "properNouns": [
-            "John",
-            "Alicia"
-        ],
-        "tokenCount": 18
-    },
-    {
-        "orderIndex": 48,
-        "startTime": 467.52,
-        "endTime": 473.59,
-        "text": "Shall I call for the car? Are you ready to go now?",
-        "translationVi": "Em gọi xe nhé? Anh đã sẵn sàng về chưa?",
-        "ipaUs": "/ʃæl aɪ kɔːl fɔːr ðə kɑːr? ɑːr juː ˈrɛdi tuː ɡoʊ naʊ?/",
-        "keywords": [
-            "call for the car",
-            "ready to go"
-        ],
-        "explanationAi": "Sự chăm sóc ân cần quen thuộc của Alicia dành cho chồng.",
-        "properNouns": [],
-        "tokenCount": 12
-    },
-    {
-        "orderIndex": 49,
-        "startTime": 473.59,
-        "endTime": 478.0,
-        "text": "Because I am. Yes indeed, yes. Thank you so much.",
-        "translationVi": "Bởi vì em đã sẵn sàng rồi. Đúng vậy, về thôi em. Cảm ơn em rất nhiều.",
-        "ipaUs": "/bɪˈkɔːz aɪ æm. jɛs ɪnˈdiːd, jɛs. θæŋk juː soʊ mʌtʃ./",
-        "keywords": [
-            "yes indeed",
-            "thank you so much"
-        ],
-        "explanationAi": "Nash mỉm cười thanh thản, sẵn sàng trở về với cuộc sống bình dị.",
-        "properNouns": [],
-        "tokenCount": 10
-    },
-    {
-        "orderIndex": 50,
-        "startTime": 478.0,
-        "endTime": 485.0,
-        "text": "As Alicia fixes the wool coat and silver pin over his shoulders, she notices him pause and gaze across the hall.",
-        "translationVi": "Khi Alicia chỉnh lại chiếc áo khoác len và chiếc ghim cài bạc trên vai ông, cô nhận thấy ông bỗng khựng lại nhìn sang phía bên kia sảnh.",
-        "ipaUs": "/æz əˈliːʃə ˈfɪksɪz ðə wʊl koʊt ænd ˈsɪlvər pɪn ˈoʊvər hɪz ˈʃoʊldərz, ʃiː ˈnoʊtɪsɪz hɪm pɔːz ænd ɡeɪz əˈkrɔːs ðə hɔːl./",
-        "keywords": [
-            "silver pin",
-            "pause and gaze"
-        ],
-        "explanationAi": "Cử chỉ ấm áp của người vợ đan xen với khoảnh khắc nội tâm cuối cùng của Nash.",
-        "properNouns": [
-            "Alicia"
-        ],
-        "tokenCount": 21
-    },
-    {
-        "orderIndex": 51,
-        "startTime": 485.0,
-        "endTime": 490.0,
-        "text": "What is it, John? What's wrong?",
-        "translationVi": "Có chuyện gì thế anh John? Có điều gì không ổn sao?",
-        "ipaUs": "/wɑːt ɪz ɪt, dʒɑːn? wɑːts rɔːŋ?/",
-        "keywords": [
-            "what's wrong"
-        ],
-        "explanationAi": "Alicia lo lắng hỏi han khi thấy ánh mắt chồng dừng lại.",
-        "properNouns": [
-            "John"
-        ],
-        "tokenCount": 6
-    },
-    {
-        "orderIndex": 52,
-        "startTime": 490.0,
-        "endTime": 493.09,
-        "text": "Nothing.",
-        "translationVi": "Không có gì đâu em.",
-        "ipaUs": "/ˈnʌθɪŋ./",
-        "keywords": [
-            "nothing"
-        ],
-        "explanationAi": "Câu trả lời nhẹ nhõm báo hiệu sự giải thoát và chấp nhận bình an.",
-        "properNouns": [],
-        "tokenCount": 1
-    },
-    {
-        "orderIndex": 53,
-        "startTime": 493.09,
-        "endTime": 502.26,
-        "text": "In the distance, Charles, young Marcee, and Parcher stand quietly watching him—unvanquished, yet completely harmless.",
-        "translationVi": "Ở đằng xa, ba ảo ảnh Charles, cô bé Marcee và mật vụ Parcher vẫn đứng lặng lẽ nhìn ông—chúng không biến mất, nhưng giờ đây đã hoàn toàn vô hại.",
-        "ipaUs": "/ɪn ðə ˈdɪstəns, tʃɑːrlz, jʌŋ mɑːrˈsiː, ænd ˈpɑːrtʃər stænd ˈkwaɪətli ˈwɑːtʃɪŋ hɪm—ʌnˈvæŋkwɪʃt, jɛt kəmˈpliːtli ˈhɑːrmlɪs./",
-        "keywords": [
-            "harmless",
-            "unvanquished"
-        ],
-        "explanationAi": "Chi tiết triết lý thiên tài: căn bệnh tâm thần phân liệt không bao giờ biến mất hoàn toàn, nhưng Nash đã học cách chung sống hòa bình với nó bằng lý trí.",
-        "properNouns": [
-            "Charles",
-            "Marcee",
-            "Parcher"
-        ],
-        "tokenCount": 15
-    },
-    {
-        "orderIndex": 54,
-        "startTime": 502.26,
-        "endTime": 510.0,
-        "text": "Come with me, young lady.",
-        "translationVi": "Đi cùng anh nào, cô gái trẻ.",
-        "ipaUs": "/kʌm wɪð miː, jʌŋ ˈleɪdi./",
-        "keywords": [
-            "come with me",
-            "young lady"
-        ],
-        "explanationAi": "Cách gọi âu yếm John Nash dành cho Alicia, nhắc nhớ tình yêu nồng nàn thuở ban đầu.",
-        "properNouns": [],
-        "tokenCount": 5
-    },
-    {
-        "orderIndex": 55,
-        "startTime": 510.0,
-        "endTime": 517.84,
-        "text": "Hand in hand, John and Alicia walk out into the crisp Swedish night, embracing the triumph of a beautiful mind.",
-        "translationVi": "Tay trong tay, John và Alicia cùng nhau bước ra màn đêm Thụy Điển trong trẻo, đón nhận trọn vẹn chiến thắng của một tâm hồn đẹp.",
-        "ipaUs": "/hænd ɪn hænd, dʒɑːn ænd əˈliːʃə wɔːk aʊt ˈɪntuː ðə krɪsp ˈswiːdɪʃ naɪt, ɛmˈbreɪsɪŋ ðə traɪˈʌmf əv ə ˈbjuːtəfəl maɪnd./",
-        "keywords": [
-            "hand in hand",
-            "triumph of a beautiful mind"
-        ],
-        "explanationAi": "Cái kết tráng lệ tôn vinh sức mạnh kỳ diệu của tình yêu và ý chí con người.",
-        "properNouns": [
-            "John",
-            "Alicia"
-        ],
-        "tokenCount": 20
+      "orderIndex": 45,
+      "startTime": 492.99,
+      "endTime": 498.07,
+      "text": "Come with me, young lady.",
+      "translationVi": "Đi cùng anh nào, cô gái trẻ.",
+      "ipaUs": "/kʌm wɪð miː, jʌŋ ˈleɪdi./",
+      "properNouns": [],
+      "keywords": [
+        "come with me",
+        "young lady"
+      ],
+      "explanationAi": "Cách gọi âu yếm John Nash dành cho Alicia, nhắc nhớ tình yêu nồng nàn thuở ban đầu.",
+      "tokenCount": 5,
+      "wordTimings": [{"word":"Come","start":492.99,"end":493.6},{"word":"with","start":493.6,"end":493.75},{"word":"me,","start":493.75,"end":493.96},{"word":"young","start":493.96,"end":494.2},{"word":"lady.","start":494.2,"end":498.07}]
     }
-],
+  ],
   quiz: QUIZ_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH,
 };
 

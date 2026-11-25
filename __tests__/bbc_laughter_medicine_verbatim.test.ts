@@ -37,8 +37,8 @@ describe("BBC Learning English: What Makes Us Laugh? - 100% Verbatim Audit", () 
       expect(seg.explanationAi).toBeDefined();
       expect(seg.explanationAi!.length).toBeGreaterThan(0);
       expect(seg.tokenCount).toBeDefined();
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
+      expect(seg.tokenCount).toBe(expectedTokens);
     }
   });
 

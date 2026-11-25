@@ -11,6 +11,7 @@ import { useAudioCatalogStore } from "@/stores/audioCatalogStore";
 import { speakLessonText, stopTTS, prefetchAudioSentence } from "@/shared/utils/ttsEngine";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import { useDeepWordLookup } from "@/shared/hooks/useDeepWordLookup";
 import { pick10RandomLessons } from "@/features/listening/utils/randomLessonPicker";
 import { formatLevelBadge } from "@/features/listening/components/InteractiveTranscriptSidebar";
@@ -222,10 +223,12 @@ export function DictationPageContent({
     const fromMock = MOCK_LESSONS_DATA.find((l) => isSameLessonId(l.id, fallbackId));
     if (fromMock?.transcript?.length) return fromMock;
 
-    // 4b. Video lesson mock fallback (by id, slug, or externalId)
-    const fromVideoMock = MOCK_VIDEO_LESSONS.find(
-      (v) => v.id === lookupKey || v.slug === lookupKey || v.externalId === lookupKey
-    );
+    // 4b. Video lesson mock fallback (curated catalog first, then legacy video lessons)
+    const fromVideoMock =
+      findVideoLessonByKey(lookupKey) ||
+      MOCK_VIDEO_LESSONS.find(
+        (v) => v.id === lookupKey || v.slug === lookupKey || v.externalId === lookupKey
+      );
     if (fromVideoMock?.segments?.length) {
       return {
         id: fromVideoMock.id,
@@ -248,6 +251,7 @@ export function DictationPageContent({
           explanationVi: seg.explanationAi || "",
           properNouns: seg.properNouns || [],
           keywords: seg.keywords || [],
+          wordTimings: Array.isArray(seg.wordTimings) ? seg.wordTimings : undefined,
         })),
         videoMetadata: {
           sourceType: fromVideoMock.sourceType,
@@ -463,6 +467,7 @@ export function DictationPageContent({
           const isMatchingLesson =
             cached &&
             cached.id &&
+            cached._timelineRev === "v3_20261125" &&
             (isSameLessonId(cached.id, queryLessonId) || (canonical && isSameLessonId(cached.id, canonical)));
           if (isMatchingLesson && Array.isArray(cached.transcript) && cached.transcript.length > 0) {
             setDetailedLessonsMap((prev) => {
@@ -564,10 +569,11 @@ export function DictationPageContent({
           }
 
           try {
-            localStorage.setItem(detailCacheKey, JSON.stringify(detail));
-            localStorage.setItem(`xp_voca_listening_detail_${detail.id}_${user?.id || "guest"}`, JSON.stringify(detail));
+            const payloadToCache = JSON.stringify({ ...detail, _timelineRev: "v3_20261125" });
+            localStorage.setItem(detailCacheKey, payloadToCache);
+            localStorage.setItem(`xp_voca_listening_detail_${detail.id}_${user?.id || "guest"}`, payloadToCache);
             if (rawIdParam) {
-              localStorage.setItem(`xp_voca_listening_detail_${rawIdParam}_${user?.id || "guest"}`, JSON.stringify(detail));
+              localStorage.setItem(`xp_voca_listening_detail_${rawIdParam}_${user?.id || "guest"}`, payloadToCache);
             }
           } catch {}
 

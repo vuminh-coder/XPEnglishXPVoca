@@ -37,6 +37,8 @@ export interface VideoCinemaFrameProps {
     endTime?: number;
     text?: string;
   } | null;
+  /** Start timestamp (sec) of the following segment so playback hard-clamps before next utterance */
+  nextSentenceStartTime?: number | null;
   isPlaying?: boolean;
   playbackSpeed?: number;
   volume?: number;
@@ -114,6 +116,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
   thumbnailUrl,
   title = "Video Lesson",
   currentSentence,
+  nextSentenceStartTime = null,
   isPlaying = false,
   playbackSpeed = 1,
   volume = 1,
@@ -307,8 +310,8 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
           curTime = playerRef.current.getCurrentTime() || 0;
         } catch {}
 
-        // If at the end of sentence or previously finished, seek to start before playing
-        if (isHandlingEndRef.current || curTime >= end - 0.15 || curTime < start - 1.0) {
+        // If at the end of sentence or before sentence start (>250ms early), snap cleanly to start
+        if (isHandlingEndRef.current || curTime >= end - 0.15 || curTime < start - 0.25) {
           isProgrammaticSeekRef.current = true;
           setTimeout(() => {
             isProgrammaticSeekRef.current = false;
@@ -350,7 +353,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
     }
   }, [segmentIndex, currentSentence?.startTime, isPlayerReady]);
 
-  // High-Precision Real-time sync ticker (reads actual YouTube currentTime)
+  // High-Precision Real-time sync ticker (reads actual YouTube currentTime at 30Hz and hard-clamps before next sentence)
   useEffect(() => {
     if (!isPlaying || !isPlayerReady || !playerRef.current) return;
 
@@ -359,8 +362,13 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
       typeof currentSentence?.endTime === "number" && currentSentence.endTime > start
         ? currentSentence.endTime
         : start + effectiveDuration;
-    // Allow brief tail margin past `end` so the final phoneme is never clipped by 80ms polling
-    const stopThreshold = Math.max(start + 0.25, end + 0.06);
+    const baseCeiling = end + 0.04;
+    const nextBoundaryCeiling =
+      typeof nextSentenceStartTime === "number" && nextSentenceStartTime > start + 0.25
+        ? nextSentenceStartTime - 0.025
+        : Infinity;
+    const stopThreshold = Math.max(start + 0.25, Math.min(baseCeiling, nextBoundaryCeiling));
+    const speedLookahead = Math.min(0.045, (playbackSpeed || 1) * 0.018);
 
     const ticker = setInterval(() => {
       if (!playerRef.current) return;
@@ -371,7 +379,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
         const relativeTime = Math.max(0, ytTime - start);
 
-        if (ytTime >= stopThreshold) {
+        if (ytTime + speedLookahead >= stopThreshold) {
           if (!isHandlingEndRef.current && isPlayingPropRef.current) {
             isHandlingEndRef.current = true;
             playerRef.current.pauseVideo();
@@ -380,6 +388,10 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               if (loopTimeoutRef.current) clearTimeout(loopTimeoutRef.current);
               loopTimeoutRef.current = setTimeout(() => {
                 try {
+                  isProgrammaticSeekRef.current = true;
+                  setTimeout(() => {
+                    isProgrammaticSeekRef.current = false;
+                  }, 350);
                   playerRef.current.seekTo(start, true);
                   playerRef.current.playVideo();
                   setTimeout(() => {
@@ -398,10 +410,10 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
           }
         }
       } catch {}
-    }, 80);
+    }, 33);
 
     return () => clearInterval(ticker);
-  }, [isPlaying, isPlayerReady, currentSentence?.startTime, currentSentence?.endTime, effectiveDuration, onPlaybackTimeUpdate, onSentenceEnded]);
+  }, [isPlaying, isPlayerReady, currentSentence?.startTime, currentSentence?.endTime, nextSentenceStartTime, playbackSpeed, effectiveDuration, onPlaybackTimeUpdate, onSentenceEnded]);
 
   // Sync volume changes
   useEffect(() => {

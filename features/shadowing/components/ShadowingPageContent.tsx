@@ -37,6 +37,7 @@ import { useDeepWordLookup } from "@/shared/hooks/useDeepWordLookup";
 import { pick10RandomLessons } from "@/features/listening/utils/randomLessonPicker";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import { useShadowingAudioRecorder } from "@/features/shadowing/hooks/useShadowingAudioRecorder";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import {
@@ -182,10 +183,13 @@ export function ShadowingPageContent({
       if (cachedVideo) {
         return formatVideoLessonToShadowing(cachedVideo);
       }
-      // 2. In-memory mock video
-      const mockVideo = MOCK_VIDEO_LESSONS.find(
-        (v) => v.id === lookup || v.slug === lookup || v.externalId === lookup || v.id === rawIdParam
-      );
+      // 2. Curated / mock video lookup
+      const mockVideo =
+        findVideoLessonByKey(lookup) ||
+        findVideoLessonByKey(rawIdParam) ||
+        MOCK_VIDEO_LESSONS.find(
+          (v) => v.id === lookup || v.slug === lookup || v.externalId === lookup || v.id === rawIdParam
+        );
       if (mockVideo) {
         return formatVideoLessonToShadowing(mockVideo);
       }
@@ -493,10 +497,12 @@ export function ShadowingPageContent({
     const fromMock = MOCK_LESSONS_DATA.find((l) => isSameLessonId(l.id, fallbackId));
     if (fromMock?.transcript?.length) return { ...(singleLessonDb || {}), ...fromMock };
 
-    // 6b. Video lesson mock fallback (by id, slug, or externalId)
-    const fromVideoMock = MOCK_VIDEO_LESSONS.find(
-      (v) => v.id === lookupKey || v.slug === lookupKey || v.externalId === lookupKey
-    );
+    // 6b. Curated / mock video fallback (by id, slug, or externalId)
+    const fromVideoMock =
+      findVideoLessonByKey(lookupKey) ||
+      MOCK_VIDEO_LESSONS.find(
+        (v) => v.id === lookupKey || v.slug === lookupKey || v.externalId === lookupKey
+      );
     if (fromVideoMock?.segments?.length) {
       return formatVideoLessonToShadowing(fromVideoMock);
     }
@@ -867,8 +873,10 @@ export function ShadowingPageContent({
       (!isVideo && MOCK_LESSONS_DATA.some((l) => isSameLessonId(l.id, strId)));
 
     if (isVideo) {
-      const storeVideo = useVideoCatalogStore.getState().lessonDetailCache[strId]?.data
-        || MOCK_VIDEO_LESSONS.find((v) => v.id === strId || v.slug === strId || v.externalId === strId);
+      const storeVideo =
+        useVideoCatalogStore.getState().lessonDetailCache[strId]?.data ||
+        findVideoLessonByKey(strId) ||
+        MOCK_VIDEO_LESSONS.find((v) => v.id === strId || v.slug === strId || v.externalId === strId);
       if (storeVideo) {
         const formatted = formatVideoLessonToShadowing(storeVideo);
         if (formatted) {

@@ -20,14 +20,14 @@ describe("Daily English Pets: 100% Verbatim Subtitles Calibration Test Suite", (
     expect(petsLesson?.segments?.length).toBe(11);
   });
 
-  it("should eliminate the 0-13s musical intro and start speech strictly at >= 13.0s", () => {
+  it("should eliminate the 0-12.8s musical intro and start speech cleanly near 12.86s", () => {
     const firstSegment = petsLesson?.segments?.[0];
     expect(firstSegment).toBeDefined();
-    expect(firstSegment?.startTime).toBeGreaterThanOrEqual(13.0);
+    expect(firstSegment?.startTime).toBeGreaterThanOrEqual(12.8);
     expect(firstSegment?.text).toBe("Our family has a small dog with a white coat and brown spots.");
   });
 
-  it("should have strictly increasing start and end times with zero overlaps (gap >= 0.4s)", () => {
+  it("should have strictly increasing start and end times with zero overlaps (gap >= 0.1s)", () => {
     const segments = petsLesson?.segments || [];
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -37,7 +37,7 @@ describe("Daily English Pets: 100% Verbatim Subtitles Calibration Test Suite", (
         const prev = segments[i - 1];
         expect(seg.startTime).toBeGreaterThan(prev.endTime);
         const gap = seg.startTime - prev.endTime;
-        expect(gap).toBeGreaterThanOrEqual(0.4); // gaps strictly above 0.4s
+        expect(gap).toBeGreaterThanOrEqual(0.1); // non-bleeding gap
       }
     }
   });

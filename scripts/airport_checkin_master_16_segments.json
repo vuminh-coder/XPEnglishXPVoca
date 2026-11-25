@@ -1,8 +1,8 @@
 [
   {
     "orderIndex": 1,
-    "startTime": 3,
-    "endTime": 6,
+    "startTime": 3.58,
+    "endTime": 6.02,
     "text": "Flight 892 is now boarding.",
     "translationVi": "Chuyến bay 892 hiện đang bắt đầu cho hành khách lên máy bay.",
     "ipaUs": "/flaɪt eɪt naɪn tuː ɪz naʊ ˈbɔːrdɪŋ/",
@@ -18,8 +18,8 @@
   },
   {
     "orderIndex": 2,
-    "startTime": 6,
-    "endTime": 9,
+    "startTime": 6.2,
+    "endTime": 8.84,
     "text": "Hello! Where are you going today, sir?",
     "translationVi": "Xin chào! Hôm nay quý khách sẽ bay đến đâu ạ?",
     "ipaUs": "/həˈloʊ wer ɑːr juː ˈɡoʊɪŋ təˈdeɪ sɜːr/",
@@ -33,8 +33,8 @@
   },
   {
     "orderIndex": 3,
-    "startTime": 9,
-    "endTime": 11.2,
+    "startTime": 9.26,
+    "endTime": 11.12,
     "text": "I'm heading to New York City.",
     "translationVi": "Tôi sẽ bay đến Thành phố New York.",
     "ipaUs": "/aɪm ˈhedɪŋ tuː nuː jɔːrk ˈsɪti/",
@@ -46,12 +46,12 @@
       "New York City"
     ],
     "explanationAi": "Cụm 'heading to' là cách nói tự nhiên của người bản xứ thay thế cho 'traveling to' hoặc 'going to'.",
-    "tokenCount": 7
+    "tokenCount": 6
   },
   {
     "orderIndex": 4,
-    "startTime": 11.2,
-    "endTime": 15.5,
+    "startTime": 11.64,
+    "endTime": 15.18,
     "text": "Okay, may I see your ticket and passport, please?",
     "translationVi": "Vâng, tôi có thể xem vé và hộ chiếu của quý khách được không ạ?",
     "ipaUs": "/oʊˈkeɪ meɪ aɪ siː jʊər ˈtɪkɪt ænd ˈpæspɔːrt pliːz/",
@@ -65,8 +65,8 @@
   },
   {
     "orderIndex": 5,
-    "startTime": 15.5,
-    "endTime": 17.8,
+    "startTime": 15.82,
+    "endTime": 17.26,
     "text": "Yes, here you are.",
     "translationVi": "Vâng, của cô đây ạ.",
     "ipaUs": "/jes hɪr juː ɑːr/",
@@ -79,8 +79,8 @@
   },
   {
     "orderIndex": 6,
-    "startTime": 17.8,
-    "endTime": 21.5,
+    "startTime": 18.26,
+    "endTime": 21.44,
     "text": "Thank you. Are you traveling alone today?",
     "translationVi": "Cảm ơn quý khách. Hôm nay quý khách đi một mình phải không ạ?",
     "ipaUs": "/θæŋk juː ɑːr juː ˈtrævlɪŋ əˈloʊn təˈdeɪ/",
@@ -93,8 +93,8 @@
   },
   {
     "orderIndex": 7,
-    "startTime": 21.5,
-    "endTime": 23.8,
+    "startTime": 21.9,
+    "endTime": 23.02,
     "text": "Yes, I am.",
     "translationVi": "Vâng, đúng vậy.",
     "ipaUs": "/jes aɪ æm/",
@@ -107,8 +107,8 @@
   },
   {
     "orderIndex": 8,
-    "startTime": 23.8,
-    "endTime": 26.6,
+    "startTime": 24.28,
+    "endTime": 26.92,
     "text": "How many bags do you have with you today?",
     "translationVi": "Hôm nay quý khách mang theo bao nhiêu kiện hành lý ạ?",
     "ipaUs": "/haʊ ˈmeni bæɡz duː juː hæv wɪð juː təˈdeɪ/",
@@ -122,8 +122,8 @@
   },
   {
     "orderIndex": 9,
-    "startTime": 26.6,
-    "endTime": 29,
+    "startTime": 27.1,
+    "endTime": 28.56,
     "text": "Just this one.",
     "translationVi": "Chỉ một chiếc này thôi ạ.",
     "ipaUs": "/dʒʌst ðɪs wʌn/",
@@ -136,8 +136,8 @@
   },
   {
     "orderIndex": 10,
-    "startTime": 29,
-    "endTime": 33,
+    "startTime": 29.7,
+    "endTime": 31.42,
     "text": "Please put it on the scale.",
     "translationVi": "Xin vui lòng đặt hành lý lên bàn cân.",
     "ipaUs": "/pliːz pʊt ɪt ɑːn ðə skeɪl/",
@@ -151,8 +151,8 @@
   },
   {
     "orderIndex": 11,
-    "startTime": 33,
-    "endTime": 37,
+    "startTime": 34.12,
+    "endTime": 37.02,
     "text": "Would you like a window or an aisle seat?",
     "translationVi": "Quý khách muốn chọn ghế cạnh cửa sổ hay ghế cạnh lối đi ạ?",
     "ipaUs": "/wʊd juː laɪk ə ˈwɪndoʊ ɔːr ən aɪl siːt/",
@@ -166,8 +166,8 @@
   },
   {
     "orderIndex": 12,
-    "startTime": 37,
-    "endTime": 39.8,
+    "startTime": 37.56,
+    "endTime": 39.66,
     "text": "I would like a window seat, please.",
     "translationVi": "Cho tôi xin một ghế cạnh cửa sổ nhé.",
     "ipaUs": "/aɪ wʊd laɪk ə ˈwɪndoʊ siːt pliːz/",
@@ -181,8 +181,8 @@
   },
   {
     "orderIndex": 13,
-    "startTime": 39.8,
-    "endTime": 44.2,
+    "startTime": 40.18,
+    "endTime": 44.08,
     "text": "Okay, sir. Here's your ticket and your passport.",
     "translationVi": "Vâng thưa quý khách. Đây là vé máy bay và hộ chiếu của quý khách.",
     "ipaUs": "/oʊˈkeɪ sɜːr hɪrz jʊər ˈtɪkɪt ænd jʊər ˈpæspɔːrt/",
@@ -193,12 +193,12 @@
       "passport"
     ],
     "explanationAi": "Nhân viên trả lại giấy tờ tùy thân và boarding pass sau khi đã hoàn tất thủ tục.",
-    "tokenCount": 9
+    "tokenCount": 8
   },
   {
     "orderIndex": 14,
-    "startTime": 44.2,
-    "endTime": 47.6,
+    "startTime": 44.55,
+    "endTime": 47.82,
     "text": "You'll be departing from Gate 17B.",
     "translationVi": "Quý khách sẽ khởi hành từ cửa số 17B.",
     "ipaUs": "/juːl biː dɪˈpɑːrtɪŋ frʌm ɡeɪt ˈsevntiːn biː/",
@@ -210,12 +210,12 @@
       "gate 17B"
     ],
     "explanationAi": "Động từ 'depart from' chỉ việc xuất phát, khởi hành từ cửa ra máy bay cụ thể.",
-    "tokenCount": 7
+    "tokenCount": 6
   },
   {
     "orderIndex": 15,
-    "startTime": 47.6,
-    "endTime": 53,
+    "startTime": 48.02,
+    "endTime": 52.88,
     "text": "Please arrive at your gate at least 30 minutes before your departure time.",
     "translationVi": "Xin vui lòng có mặt tại cửa khởi hành ít nhất 30 phút trước giờ máy bay cất cánh.",
     "ipaUs": "/pliːz əˈraɪv æt jʊər ɡeɪt æt liːst ˈθɜːrti ˈmɪnɪts bɪˈfɔːr jʊər dɪˈpɑːrtʃər taɪm/",
@@ -230,8 +230,8 @@
   },
   {
     "orderIndex": 16,
-    "startTime": 53,
-    "endTime": 56,
+    "startTime": 53.4,
+    "endTime": 54.92,
     "text": "Thank you very much.",
     "translationVi": "Cảm ơn cô rất nhiều.",
     "ipaUs": "/θæŋk juː ˈveri mʌtʃ/",

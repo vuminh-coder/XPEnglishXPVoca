@@ -145,7 +145,10 @@ export function tokenizeSentence(sentence: string, properNouns: string[]): WordT
       rawWord.length - trailingPunc.length
     );
 
-    if (clean.length === 0) {
+    if (
+      clean.length === 0 ||
+      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(clean)
+    ) {
       if (tokens.length > 0) {
         tokens[tokens.length - 1].trailingPunc += " " + rawWord;
         tokens[tokens.length - 1].original += " " + rawWord;

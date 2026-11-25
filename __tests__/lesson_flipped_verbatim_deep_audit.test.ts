@@ -51,13 +51,11 @@ describe("Video #12 (mov_rom_12): Flipped Verbatim & Narrative Climax Audit", ()
     expect(marchedSeg).toBeDefined();
   });
 
-  it("6. Verbatim Sapling Planting Climax: 'sycamore tree' & 'hearts finally connect'", () => {
+  it("6. Verbatim Sapling Planting Climax: 'sycamore tree' ending on spoken narration", () => {
     const sycamoreSeg = segments.find((s) => s.text.includes("It was a sycamore tree"));
     expect(sycamoreSeg).toBeDefined();
     expect(sycamoreSeg?.keywords).toContain("sycamore tree");
-
-    const climaxClosingSeg = segments.find((s) => s.text.includes("hearts finally connect"));
-    expect(climaxClosingSeg).toBeDefined();
-    expect(climaxClosingSeg?.keywords).toContain("hearts connect");
+    expect(segments[segments.length - 1].orderIndex).toBe(60);
+    expect(segments[segments.length - 1].text).toContain("sycamore tree");
   });
 });

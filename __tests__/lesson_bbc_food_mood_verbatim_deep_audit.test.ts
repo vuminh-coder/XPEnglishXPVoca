@@ -70,8 +70,8 @@ describe("BBC 6 Minute English: Food and Mood - Verbatim Deep Audit Suite", () =
     const firstSeg = LESSON_BBC_FOOD_MOOD.segments[0];
     const lastSeg = LESSON_BBC_FOOD_MOOD.segments[LESSON_BBC_FOOD_MOOD.segments.length - 1];
 
-    expect(firstSeg.startTime).toBe(9.24);
-    expect(lastSeg.endTime).toBe(368.60);
+    expect(firstSeg.startTime).toBe(9.14);
+    expect(lastSeg.endTime).toBe(368.74);
     expect(LESSON_BBC_FOOD_MOOD.durationSeconds).toBe(381);
   });
 

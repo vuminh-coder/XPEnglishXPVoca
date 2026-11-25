@@ -42,7 +42,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - 100% Master Verbatim A
       expect(seg.explanationAi).toBeDefined();
       expect(seg.explanationAi!.length).toBeGreaterThan(0);
       expect(seg.tokenCount).toBeDefined();
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

@@ -79,8 +79,8 @@ describe("BBC Learning English: Sunken Ship - Verbatim Deep Audit Suite", () => 
     const firstSeg = LESSON_BBC_SUNKEN_SHIP.segments[0];
     const lastSeg = LESSON_BBC_SUNKEN_SHIP.segments[83];
 
-    expect(firstSeg.startTime).toBe(0.0);
-    expect(lastSeg.endTime).toBe(430.84);
+    expect(firstSeg.startTime).toBe(0.02);
+    expect(lastSeg.endTime).toBe(430.98);
   });
 
   it("should verify accurate bilingual quiz answers against corresponding master segments", () => {

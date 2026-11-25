@@ -1,8 +1,8 @@
 [
   {
     "orderIndex": 1,
-    "startTime": 0.0,
-    "endTime": 2.84,
+    "startTime": 0,
+    "endTime": 2.78,
     "text": "Okay, you are in a job interview.",
     "translationVi": "Được rồi, bạn đang ở trong một buổi phỏng vấn xin việc.",
     "ipaUs": "/oʊˈkeɪ juː ɑːr ɪn ə dʒɑːb ˈɪntərvjuː/",
@@ -16,8 +16,8 @@
   },
   {
     "orderIndex": 2,
-    "startTime": 2.84,
-    "endTime": 7.52,
+    "startTime": 2.9,
+    "endTime": 7.46,
     "text": "It's right at the start and the interviewer says to you, 'Tell me about yourself.'",
     "translationVi": "Ngay phần mở đầu, người phỏng vấn nói với bạn: 'Hãy giới thiệu về bản thân bạn.'",
     "ipaUs": "/ɪts raɪt æt ðə stɑːrt ænd ðə ˈɪntərvjuːər sez tuː juː tel miː əˈbaʊt jʊərˈself/",
@@ -28,12 +28,12 @@
       "tell me about yourself"
     ],
     "explanationAi": "'Right at the start' là thành ngữ chỉ thời điểm ngay từ đầu buổi gặp mặt; câu hỏi 'Tell me about yourself' là câu hỏi mở kinh điển nhất trong phỏng vấn tuyển dụng.",
-    "tokenCount": 16
+    "tokenCount": 15
   },
   {
     "orderIndex": 3,
-    "startTime": 7.52,
-    "endTime": 10.2,
+    "startTime": 7.58,
+    "endTime": 10.14,
     "text": "Whatever you do, do not say this:",
     "translationVi": "Dù bạn làm gì đi nữa, tuyệt đối đừng nói như thế này:",
     "ipaUs": "/wʌtˈevər juː duː duː nɑːt seɪ ðɪs/",
@@ -47,8 +47,8 @@
   },
   {
     "orderIndex": 4,
-    "startTime": 10.2,
-    "endTime": 12.76,
+    "startTime": 10.26,
+    "endTime": 12.7,
     "text": "'Tell me about yourself.' 'Yeah, sure.'",
     "translationVi": "'Hãy giới thiệu về bạn đi.' 'Vâng, chắc chắn rồi.'",
     "ipaUs": "/tel miː əˈbaʊt jʊərˈself jeə ʃʊr/",
@@ -62,8 +62,8 @@
   },
   {
     "orderIndex": 5,
-    "startTime": 12.76,
-    "endTime": 15.8,
+    "startTime": 12.82,
+    "endTime": 15.74,
     "text": "My name's Richard. I'm 32 years old.",
     "translationVi": "Tên tôi là Richard. Tôi 32 tuổi.",
     "ipaUs": "/maɪ neɪmz ˈrɪtʃərd aɪm ˈθɜːrti tuː jɪrz oʊld/",
@@ -75,12 +75,12 @@
       "years old"
     ],
     "explanationAi": "Việc mở đầu bằng cách liệt kê máy móc tên và tuổi tác là cách trả lời yếu vì nhà tuyển dụng đã nắm rõ thông tin cơ bản này trên hồ sơ xin việc (CV).",
-    "tokenCount": 9
+    "tokenCount": 7
   },
   {
     "orderIndex": 6,
-    "startTime": 15.8,
-    "endTime": 21.76,
+    "startTime": 15.86,
+    "endTime": 21.36,
     "text": "I'm a happy person, a good team worker, and I'm a great fit for this job.",
     "translationVi": "Tôi là một người vui vẻ, làm việc nhóm tốt và tôi rất phù hợp với công việc này.",
     "ipaUs": "/aɪm ə ˈhæpi ˈpɜːrsən ə ɡʊd tiːm ˈwɜːrkər ænd aɪm ə ɡreɪt fɪt fɔːr ðɪs dʒɑːb/",
@@ -91,12 +91,12 @@
       "great fit for this job"
     ],
     "explanationAi": "Những tính từ chung chung như 'happy person' hay lời khẳng định vô căn cứ 'great fit' bị coi là sáo rỗng (cliche) nếu không đi kèm minh chứng hành động cụ thể.",
-    "tokenCount": 18
+    "tokenCount": 16
   },
   {
     "orderIndex": 7,
-    "startTime": 21.76,
-    "endTime": 24.32,
+    "startTime": 21.66,
+    "endTime": 24.26,
     "text": "That was a terrible answer.",
     "translationVi": "Đó là một câu trả lời tồi tệ.",
     "ipaUs": "/ðæt wʌz ə ˈterəbl ˈænsər/",
@@ -109,8 +109,8 @@
   },
   {
     "orderIndex": 8,
-    "startTime": 24.32,
-    "endTime": 25.8,
+    "startTime": 24.38,
+    "endTime": 25.74,
     "text": "You will not get hired.",
     "translationVi": "Bạn sẽ không được tuyển dụng đâu.",
     "ipaUs": "/juː wɪl nɑːt ɡet ˈhaɪərd/",
@@ -123,8 +123,8 @@
   },
   {
     "orderIndex": 9,
-    "startTime": 25.8,
-    "endTime": 30.72,
+    "startTime": 25.86,
+    "endTime": 30.66,
     "text": "When answering 'Tell me about yourself', I recommend you talk about the skills you have,",
     "translationVi": "Khi trả lời 'Hãy giới thiệu về bản thân', tôi khuyên bạn nên nói về những kỹ năng bạn sở hữu,",
     "ipaUs": "/wen ˈænsərɪŋ tel miː əˈbaʊt jʊərˈself aɪ ˌrekəˈmend juː tɔːk əˈbaʊt ðə skɪlz juː hæv/",
@@ -139,8 +139,8 @@
   },
   {
     "orderIndex": 10,
-    "startTime": 30.72,
-    "endTime": 35.6,
+    "startTime": 30.78,
+    "endTime": 34.94,
     "text": "the experience you can bring to the role, any achievements you have attained,",
     "translationVi": "kinh nghiệm bạn có thể đem lại cho vị trí này, bất kỳ thành tựu nào bạn đã đạt được,",
     "ipaUs": "/ði ɪkˈspɪriəns juː kæn brɪŋ tuː ðə roʊl ˈeni əˈtʃiːvmənts juː hæv əˈteɪnd/",
@@ -155,8 +155,8 @@
   },
   {
     "orderIndex": 11,
-    "startTime": 35.6,
-    "endTime": 40.12,
+    "startTime": 35.06,
+    "endTime": 40.06,
     "text": "and the type of person you are or what you will do in the role to add value.",
     "translationVi": "và mẫu người của bạn hoặc những điều bạn sẽ làm ở vị trí đó để tạo thêm giá trị.",
     "ipaUs": "/ænd ðə taɪp əv ˈpɜːrsən juː ɑːr ɔːr wʌt juː wɪl duː ɪn ðə roʊl tuː æd ˈvæljuː/",
@@ -170,8 +170,8 @@
   },
   {
     "orderIndex": 12,
-    "startTime": 40.12,
-    "endTime": 44.64,
+    "startTime": 40.18,
+    "endTime": 44.58,
     "text": "Here is the best answer you can give in any job interview:",
     "translationVi": "Đây là câu trả lời tốt nhất mà bạn có thể đưa ra trong bất kỳ cuộc phỏng vấn nào:",
     "ipaUs": "/hɪr ɪz ðə best ˈænsər juː kæn ɡɪv ɪn ˈeni dʒɑːb ˈɪntərvjuː/",
@@ -185,8 +185,8 @@
   },
   {
     "orderIndex": 13,
-    "startTime": 44.64,
-    "endTime": 47.4,
+    "startTime": 44.7,
+    "endTime": 47.34,
     "text": "'Please, tell me about yourself.'",
     "translationVi": "'Xin mời bạn giới thiệu về bản thân.'",
     "ipaUs": "/pliːz tel miː əˈbaʊt jʊərˈself/",
@@ -199,8 +199,8 @@
   },
   {
     "orderIndex": 14,
-    "startTime": 47.4,
-    "endTime": 50.52,
+    "startTime": 47.46,
+    "endTime": 50.46,
     "text": "Thank you very much for giving me this opportunity.",
     "translationVi": "Cảm ơn quý vị rất nhiều vì đã trao cho tôi cơ hội này.",
     "ipaUs": "/θæŋk juː ˈveri mʌtʃ fɔːr ˈɡɪvɪŋ miː ðɪs ˌɑːpərˈtuːnəti/",
@@ -214,8 +214,8 @@
   },
   {
     "orderIndex": 15,
-    "startTime": 50.52,
-    "endTime": 54.68,
+    "startTime": 50.58,
+    "endTime": 54.62,
     "text": "I am a disciplined, responsive, and supportive team player",
     "translationVi": "Tôi là một thành viên đội nhóm có kỷ luật, nhạy bén và luôn hết lòng hỗ trợ đồng nghiệp",
     "ipaUs": "/aɪ æm ə ˈdɪsəplɪnd rɪˈspɑːnsɪv ænd səˈpɔːrtɪv tiːm ˈpleɪər/",
@@ -231,8 +231,8 @@
   },
   {
     "orderIndex": 16,
-    "startTime": 54.68,
-    "endTime": 58.28,
+    "startTime": 54.74,
+    "endTime": 58.22,
     "text": "with the skills and knowledge to match the job description.",
     "translationVi": "với đầy đủ các kỹ năng và kiến thức đáp ứng sát sao bảng mô tả công việc.",
     "ipaUs": "/wɪð ðə skɪlz ænd ˈnɑːlɪdʒ tuː mætʃ ðə dʒɑːb dɪˈskrɪpʃən/",
@@ -247,8 +247,8 @@
   },
   {
     "orderIndex": 17,
-    "startTime": 58.28,
-    "endTime": 63.04,
+    "startTime": 58.34,
+    "endTime": 62.98,
     "text": "In addition to having the qualifications needed to excel in this role,",
     "translationVi": "Bên cạnh việc có bằng cấp chuyên môn cần thiết để hoàn thành xuất sắc vị trí này,",
     "ipaUs": "/ɪn əˈdɪʃən tuː ˈhævɪŋ ðə ˌkwɑːlɪfɪˈkeɪʃənz ˈniːdɪd tuː ɪkˈsel ɪn ðɪs roʊl/",
@@ -263,8 +263,8 @@
   },
   {
     "orderIndex": 18,
-    "startTime": 63.04,
-    "endTime": 69.56,
+    "startTime": 63.1,
+    "endTime": 69.5,
     "text": "I have experience collaborating on teams, problem-solving, and delivering excellent customer service.",
     "translationVi": "tôi có kinh nghiệm phối hợp làm việc nhóm, giải quyết vấn đề và mang lại dịch vụ khách hàng xuất sắc.",
     "ipaUs": "/aɪ hæv ɪkˈspɪriəns kəˈlæbəreɪtɪŋ ɑːn tiːmz ˈprɑːbləm ˈsɑːlvɪŋ ænd dɪˈlɪvərɪŋ ˈeksələnt ˈkʌstəmər ˈsɜːrvɪs/",
@@ -275,12 +275,12 @@
       "customer service"
     ],
     "explanationAi": "Ba kỹ năng chuyển đổi (transferable skills) đắt giá nhất trong mọi tổ chức: cộng tác nhóm, tư duy xử lý sự cố và thái độ phụng sự khách hàng.",
-    "tokenCount": 13
+    "tokenCount": 12
   },
   {
     "orderIndex": 19,
-    "startTime": 69.56,
-    "endTime": 76.16,
+    "startTime": 69.62,
+    "endTime": 76.1,
     "text": "If you hire me, I will demonstrate a strong work ethic, be a positive role model for your company,",
     "translationVi": "Nếu quý vị tuyển dụng tôi, tôi sẽ thể hiện đạo đức làm việc vững vàng, trở thành một tấm gương tích cực cho công ty,",
     "ipaUs": "/ɪf juː ˈhaɪər miː aɪ wɪl ˈdemənstreɪt ə strɔːŋ wɜːrk ˈeθɪk biː ə ˈpɑːzətɪv roʊl ˈmɑːdl fɔːr jʊər ˈkʌmpəni/",
@@ -295,8 +295,8 @@
   },
   {
     "orderIndex": 20,
-    "startTime": 76.16,
-    "endTime": 83.5,
+    "startTime": 76.22,
+    "endTime": 83.96,
     "text": "and take ownership of my professional development to ensure you always receive a strong return on my salary.",
     "translationVi": "và chủ động chịu trách nhiệm về sự phát triển chuyên môn của mình để đảm bảo công ty luôn nhận lại giá trị sinh lời vượt trội từ mức lương chi trả cho tôi.",
     "ipaUs": "/ænd teɪk ˈoʊnərʃɪp əv maɪ prəˈfeʃənl dɪˈveləpmənt tuː ɪnˈʃʊr juː ˈɔːlweɪz rɪˈsiːv ə strɔːŋ rɪˈtɜːrn ɑːn maɪ ˈsæləri/",

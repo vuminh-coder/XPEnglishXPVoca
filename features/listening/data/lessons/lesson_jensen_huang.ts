@@ -299,531 +299,562 @@ export const LESSON_JENSEN_HUANG: MockVideoLesson = {
   quiz: QUIZ_JENSEN_HUANG,
   segments: [
     {
-        "orderIndex": 1,
-        "startTime": 0.08,
-        "endTime": 7.24,
-        "text": "From the moment of concept to building a massive factory,",
-        "normalizedText": "from the moment of concept to building a massive factory",
-        "ipaUs": "/frʌm ðə ˈmoʊmənt əv ˈkɑːnsept tu ˈbɪldɪŋ ə ˈmæsɪv ˈfæktəri/",
-        "translationVi": "Từ khoảnh khắc lên ý tưởng ban đầu cho đến khi xây dựng cả một nhà máy khổng lồ,",
-        "explanationAi": "Cụm danh từ 'moment of concept' (khoảnh khắc nảy sinh ý tưởng) và tính từ 'massive' (khổng lồ, đồ sộ).",
-        "properNouns": [],
-        "keywords": [
-            "moment of concept",
-            "building",
-            "massive factory"
-        ],
-        "tokenCount": 10
+      "orderIndex": 1,
+      "startTime": 0,
+      "endTime": 7.73,
+      "text": "From the moment of concept to building a massive factory,",
+      "normalizedText": "from the moment of concept to building a massive factory",
+      "translationVi": "Từ khoảnh khắc lên ý tưởng ban đầu cho đến khi xây dựng cả một nhà máy khổng lồ,",
+      "ipaUs": "/frʌm ðə ˈmoʊmənt əv ˈkɑːnsept tu ˈbɪldɪŋ ə ˈmæsɪv ˈfæktəri/",
+      "properNouns": [],
+      "keywords": [
+        "moment of concept",
+        "building",
+        "massive factory"
+      ],
+      "explanationAi": "Cụm danh từ 'moment of concept' (khoảnh khắc nảy sinh ý tưởng) và tính từ 'massive' (khổng lồ, đồ sộ).",
+      "tokenCount": 10,
+      "wordTimings": [{"word":"From","start":0,"end":0.28},{"word":"the","start":0.28,"end":0.48},{"word":"moment","start":0.48,"end":1.24},{"word":"of","start":1.24,"end":1.96},{"word":"concept","start":1.96,"end":3.28},{"word":"to","start":3.28,"end":4.28},{"word":"building","start":4.28,"end":4.88},{"word":"a","start":4.88,"end":5.64},{"word":"massive","start":5.64,"end":6.24},{"word":"factory,","start":6.24,"end":7.73}]
     },
     {
-        "orderIndex": 2,
-        "startTime": 7.24,
-        "endTime": 13.84,
-        "text": "liquid-cooled, energized, permitted in the short time that was done,",
-        "normalizedText": "liquidcooled energized permitted in the short time that was done",
-        "ipaUs": "/ˈlɪkwɪd kuːld ˈenərdʒaɪzd pərˈmɪtɪd ɪn ðə ʃɔːrt taɪm ðæt wəz dʌn/",
-        "translationVi": "được làm mát bằng chất lỏng, cấp điện và hoàn tất thủ tục cấp phép trong thời gian ngắn ngủi đến vậy,",
-        "explanationAi": "Các phân từ quá khứ mô tả quy trình xây dựng trung tâm dữ liệu AI: 'liquid-cooled' (làm mát bằng chất lỏng), 'energized' (đấu nối cấp điện), 'permitted' (được phê duyệt cấp phép xây dựng).",
-        "properNouns": [],
-        "keywords": [
-            "liquid-cooled",
-            "energized",
-            "permitted",
-            "short time"
-        ],
-        "tokenCount": 11
+      "orderIndex": 2,
+      "startTime": 8.74,
+      "endTime": 13.78,
+      "text": "liquid-cooled, energized, permitted in the short time that was done,",
+      "normalizedText": "liquidcooled energized permitted in the short time that was done",
+      "translationVi": "được làm mát bằng chất lỏng, cấp điện và hoàn tất thủ tục cấp phép trong thời gian ngắn ngủi đến vậy,",
+      "ipaUs": "/ˈlɪkwɪd kuːld ˈenərdʒaɪzd pərˈmɪtɪd ɪn ðə ʃɔːrt taɪm ðæt wəz dʌn/",
+      "properNouns": [],
+      "keywords": [
+        "liquid-cooled",
+        "energized",
+        "permitted",
+        "short time"
+      ],
+      "explanationAi": "Các phân từ quá khứ mô tả quy trình xây dựng trung tâm dữ liệu AI: 'liquid-cooled' (làm mát bằng chất lỏng), 'energized' (đấu nối cấp điện), 'permitted' (được phê duyệt cấp phép xây dựng).",
+      "tokenCount": 10,
+      "wordTimings": [{"word":"liquid-cooled,","start":8.74,"end":9.12},{"word":"energized,","start":9.12,"end":10.4},{"word":"permitted","start":10.4,"end":11.4},{"word":"in","start":11.4,"end":11.6},{"word":"the","start":11.6,"end":11.72},{"word":"short","start":11.72,"end":12.08},{"word":"time","start":12.08,"end":12.44},{"word":"that","start":12.44,"end":12.64},{"word":"was","start":12.64,"end":12.84},{"word":"done,","start":12.84,"end":13.78}]
     },
     {
-        "orderIndex": 3,
-        "startTime": 13.84,
-        "endTime": 16.5,
-        "text": "that is like superhuman, right?",
-        "normalizedText": "that is like superhuman right",
-        "ipaUs": "/ðæt ɪz laɪk ˌsuːpərˈhjuːmən raɪt/",
-        "translationVi": "điều đó thực sự phi thường như siêu nhân, đúng không?",
-        "explanationAi": "Tính từ 'superhuman' (vượt trên năng lực con người, phi thường) nhấn mạnh tốc độ triển khai không tưởng của dự án Colossus.",
-        "properNouns": [],
-        "keywords": [
-            "superhuman",
-            "right"
-        ],
-        "tokenCount": 5
+      "orderIndex": 3,
+      "startTime": 13.9,
+      "endTime": 16.45,
+      "text": "that is like superhuman, right?",
+      "normalizedText": "that is like superhuman right",
+      "translationVi": "điều đó thực sự phi thường như siêu nhân, đúng không?",
+      "ipaUs": "/ðæt ɪz laɪk ˌsuːpərˈhjuːmən raɪt/",
+      "properNouns": [],
+      "keywords": [
+        "superhuman",
+        "right"
+      ],
+      "explanationAi": "Tính từ 'superhuman' (vượt trên năng lực con người, phi thường) nhấn mạnh tốc độ triển khai không tưởng của dự án Colossus.",
+      "tokenCount": 5,
+      "wordTimings": [{"word":"that","start":13.9,"end":14},{"word":"is","start":14,"end":14.68},{"word":"like","start":14.68,"end":15.28},{"word":"superhuman,","start":15.28,"end":15.88},{"word":"right?","start":15.88,"end":16.45}]
     },
     {
-        "orderIndex": 4,
-        "startTime": 16.5,
-        "endTime": 20.4,
-        "text": "And as far as I know, there's only one person in the world who could do that.",
-        "normalizedText": "and as far as i know theres only one person in the world who could do that",
-        "ipaUs": "/ænd æz fɑːr æz aɪ noʊ ðerz ˈoʊnli wʌn ˈpɜːrsn ɪn ðə wɜːrld huː kəd duː ðæt/",
-        "translationVi": "Và theo tôi được biết, chỉ có một người duy nhất trên thế giới này có thể làm được điều đó.",
-        "explanationAi": "Thành ngữ 'as far as I know' (theo như tôi được biết) biểu đạt sự quả quyết của Jensen Huang khi đánh giá về Elon Musk.",
-        "properNouns": [],
-        "keywords": [
-            "as far as I know",
-            "only one person",
-            "world"
-        ],
-        "tokenCount": 18
+      "orderIndex": 4,
+      "startTime": 16.57,
+      "endTime": 20.38,
+      "text": "And as far as I know, there's only one person in the world who could do that.",
+      "normalizedText": "and as far as i know there's only one person in the world who could do that",
+      "translationVi": "Và theo tôi được biết, chỉ có một người duy nhất trên thế giới này có thể làm được điều đó.",
+      "ipaUs": "/ænd æz fɑːr æz aɪ noʊ ðerz ˈoʊnli wʌn ˈpɜːrsn ɪn ðə wɜːrld huː kəd duː ðæt/",
+      "properNouns": [],
+      "keywords": [
+        "as far as I know",
+        "only one person",
+        "world"
+      ],
+      "explanationAi": "Thành ngữ 'as far as I know' (theo như tôi được biết) biểu đạt sự quả quyết của Jensen Huang khi đánh giá về Elon Musk.",
+      "tokenCount": 17,
+      "wordTimings": [{"word":"And","start":16.57,"end":16.76},{"word":"as","start":16.76,"end":16.96},{"word":"far","start":16.96,"end":17.12},{"word":"as","start":17.12,"end":17.92},{"word":"I","start":17.92,"end":18.08},{"word":"know,","start":18.08,"end":18.32},{"word":"there's","start":18.32,"end":18.52},{"word":"only","start":18.52,"end":18.76},{"word":"one","start":18.76,"end":19.04},{"word":"person","start":19.04,"end":19.24},{"word":"in","start":19.24,"end":19.36},{"word":"the","start":19.36,"end":19.44},{"word":"world","start":19.44,"end":19.68},{"word":"who","start":19.68,"end":19.76},{"word":"could","start":19.76,"end":19.92},{"word":"do","start":19.92,"end":20.12},{"word":"that.","start":20.12,"end":20.38}]
     },
     {
-        "orderIndex": 5,
-        "startTime": 20.4,
-        "endTime": 25.72,
-        "text": "You know, I mean Elon is singular in this understanding of engineering,",
-        "normalizedText": "you know i mean elon is singular in this understanding of engineering",
-        "ipaUs": "/juː noʊ aɪ miːn ˈiːlɑːn ɪz ˈsɪŋɡjələr ɪn ðɪs ˌʌndərˈstændɪŋ əv ˌendʒɪˈnɪrɪŋ/",
-        "translationVi": "Ý tôi là Elon thực sự độc nhất vô nhị trong hiểu biết về kỹ thuật,",
-        "explanationAi": "Tính từ cao cấp 'singular' (độc nhất vô nhị, phi thường, không ai sánh kịp) ca ngợi năng lực kỹ thuật của Elon Musk.",
-        "properNouns": [
-            "Elon"
-        ],
-        "keywords": [
-            "singular",
-            "understanding",
-            "engineering"
-        ],
-        "tokenCount": 12
+      "orderIndex": 5,
+      "startTime": 20.5,
+      "endTime": 25.61,
+      "text": "You know, I mean Elon is singular in this understanding of engineering,",
+      "normalizedText": "you know i mean elon is singular in this understanding of engineering",
+      "translationVi": "Ý tôi là Elon thực sự độc nhất vô nhị trong hiểu biết về kỹ thuật,",
+      "ipaUs": "/juː noʊ aɪ miːn ˈiːlɑːn ɪz ˈsɪŋɡjələr ɪn ðɪs ˌʌndərˈstændɪŋ əv ˌendʒɪˈnɪrɪŋ/",
+      "properNouns": [
+        "Elon"
+      ],
+      "keywords": [
+        "singular",
+        "understanding",
+        "engineering"
+      ],
+      "explanationAi": "Tính từ cao cấp 'singular' (độc nhất vô nhị, phi thường, không ai sánh kịp) ca ngợi năng lực kỹ thuật của Elon Musk.",
+      "tokenCount": 12,
+      "wordTimings": [{"word":"You","start":20.5,"end":20.6},{"word":"know,","start":20.6,"end":20.96},{"word":"I","start":20.96,"end":21.04},{"word":"mean","start":21.04,"end":21.24},{"word":"Elon","start":21.24,"end":21.64},{"word":"is","start":21.64,"end":21.84},{"word":"singular","start":21.84,"end":22.32},{"word":"in","start":22.32,"end":22.48},{"word":"this","start":22.48,"end":23.48},{"word":"understanding","start":23.48,"end":23.8},{"word":"of","start":23.8,"end":24.48},{"word":"engineering,","start":24.48,"end":25.61}]
     },
     {
-        "orderIndex": 6,
-        "startTime": 25.72,
-        "endTime": 30.0,
-        "text": "and construction, and large systems, and marshaling resources,",
-        "normalizedText": "and construction and large systems and marshaling resources",
-        "ipaUs": "/ænd kənˈstrʌkʃn ænd lɑːrdʒ ˈsɪstəmz ænd ˈmɑːrʃəlɪŋ ˈriːsɔːrsɪz/",
-        "translationVi": "và xây dựng, và các hệ thống quy mô lớn, cũng như khả năng huy động nguồn lực,",
-        "explanationAi": "Cụm động từ 'marshaling resources' (tập hợp, sắp xếp và điều phối các nguồn lực khổng lồ một cách hiệu quả).",
-        "properNouns": [],
-        "keywords": [
-            "construction",
-            "large systems",
-            "marshaling resources"
-        ],
-        "tokenCount": 8
+      "orderIndex": 6,
+      "startTime": 25.73,
+      "endTime": 29.94,
+      "text": "and construction, and large systems, and marshaling resources,",
+      "normalizedText": "and construction and large systems and marshaling resources",
+      "translationVi": "và xây dựng, và các hệ thống quy mô lớn, cũng như khả năng huy động nguồn lực,",
+      "ipaUs": "/ænd kənˈstrʌkʃn ænd lɑːrdʒ ˈsɪstəmz ænd ˈmɑːrʃəlɪŋ ˈriːsɔːrsɪz/",
+      "properNouns": [],
+      "keywords": [
+        "construction",
+        "large systems",
+        "marshaling resources"
+      ],
+      "explanationAi": "Cụm động từ 'marshaling resources' (tập hợp, sắp xếp và điều phối các nguồn lực khổng lồ một cách hiệu quả).",
+      "tokenCount": 8,
+      "wordTimings": [{"word":"and","start":25.73,"end":26},{"word":"construction,","start":26,"end":26.56},{"word":"and","start":26.56,"end":26.8},{"word":"large","start":26.8,"end":27.24},{"word":"systems,","start":27.24,"end":27.76},{"word":"and","start":27.76,"end":28.32},{"word":"marshaling","start":28.32,"end":29.04},{"word":"resources,","start":29.04,"end":29.94}]
     },
     {
-        "orderIndex": 7,
-        "startTime": 30.0,
-        "endTime": 31.16,
-        "text": "it's unbelievable.",
-        "normalizedText": "its unbelievable",
-        "ipaUs": "/ɪts ˌʌnbɪˈliːvəbl/",
-        "translationVi": "thật không thể tin được.",
-        "explanationAi": "Tính từ cảm thán 'unbelievable' (không thể tin nổi) thể hiện sự thán phục tột bậc.",
-        "properNouns": [],
-        "keywords": [
-            "unbelievable"
-        ],
-        "tokenCount": 3
+      "orderIndex": 7,
+      "startTime": 30.06,
+      "endTime": 31.04,
+      "text": "it's unbelievable.",
+      "normalizedText": "it's unbelievable",
+      "translationVi": "thật không thể tin được.",
+      "ipaUs": "/ɪts ˌʌnbɪˈliːvəbl/",
+      "properNouns": [],
+      "keywords": [
+        "unbelievable"
+      ],
+      "explanationAi": "Tính từ cảm thán 'unbelievable' (không thể tin nổi) thể hiện sự thán phục tột bậc.",
+      "tokenCount": 2,
+      "wordTimings": [{"word":"it's","start":30.06,"end":30.2},{"word":"unbelievable.","start":30.2,"end":31.04}]
     },
     {
-        "orderIndex": 8,
-        "startTime": 31.16,
-        "endTime": 34.4,
-        "text": "And of course, then his engineering team is extraordinary.",
-        "normalizedText": "and of course then his engineering team is extraordinary",
-        "ipaUs": "/ænd əv kɔːrs ðen hɪz ˌendʒɪˈnɪrɪŋ tiːm ɪz ɪkˈstrɔːrdəneri/",
-        "translationVi": "Và tất nhiên, đội ngũ kỹ sư của anh ấy cũng thật phi thường.",
-        "explanationAi": "Tính từ 'extraordinary' (phi thường, xuất chúng) ghi nhận đóng góp của toàn bộ đội ngũ kỹ sư xAI.",
-        "properNouns": [],
-        "keywords": [
-            "of course",
-            "engineering team",
-            "extraordinary"
-        ],
-        "tokenCount": 9
+      "orderIndex": 8,
+      "startTime": 31.16,
+      "endTime": 34.34,
+      "text": "And of course, then his engineering team is extraordinary.",
+      "normalizedText": "and of course then his engineering team is extraordinary",
+      "translationVi": "Và tất nhiên, đội ngũ kỹ sư của anh ấy cũng thật phi thường.",
+      "ipaUs": "/ænd əv kɔːrs ðen hɪz ˌendʒɪˈnɪrɪŋ tiːm ɪz ɪkˈstrɔːrdəneri/",
+      "properNouns": [],
+      "keywords": [
+        "of course",
+        "engineering team",
+        "extraordinary"
+      ],
+      "explanationAi": "Tính từ 'extraordinary' (phi thường, xuất chúng) ghi nhận đóng góp của toàn bộ đội ngũ kỹ sư xAI.",
+      "tokenCount": 9,
+      "wordTimings": [{"word":"And","start":31.16,"end":31.32},{"word":"of","start":31.32,"end":31.48},{"word":"course,","start":31.48,"end":32.24},{"word":"then","start":32.24,"end":32.56},{"word":"his","start":32.56,"end":32.72},{"word":"engineering","start":32.72,"end":33.2},{"word":"team","start":33.2,"end":33.4},{"word":"is","start":33.4,"end":33.52},{"word":"extraordinary.","start":33.52,"end":34.34}]
     },
     {
-        "orderIndex": 9,
-        "startTime": 34.4,
-        "endTime": 38.28,
-        "text": "And from the moment that we decided to go,",
-        "normalizedText": "and from the moment that we decided to go",
-        "ipaUs": "/ænd frʌm ðə ˈmoʊmənt ðæt wi dɪˈsaɪdɪd tu ɡoʊ/",
-        "translationVi": "Và từ khoảnh khắc mà chúng tôi quyết định bắt đầu triển khai,",
-        "explanationAi": "Cụm 'decided to go' (quyết định bắt tay vào hành động / bấm nút kích hoạt dự án).",
-        "properNouns": [],
-        "keywords": [
-            "moment",
-            "decided to go"
-        ],
-        "tokenCount": 9
+      "orderIndex": 9,
+      "startTime": 34.46,
+      "endTime": 38.02,
+      "text": "And from the moment that we decided to go,",
+      "normalizedText": "and from the moment that we decided to go",
+      "translationVi": "Và từ khoảnh khắc mà chúng tôi quyết định bắt đầu triển khai,",
+      "ipaUs": "/ænd frʌm ðə ˈmoʊmənt ðæt wi dɪˈsaɪdɪd tu ɡoʊ/",
+      "properNouns": [],
+      "keywords": [
+        "moment",
+        "decided to go"
+      ],
+      "explanationAi": "Cụm 'decided to go' (quyết định bắt tay vào hành động / bấm nút kích hoạt dự án).",
+      "tokenCount": 9,
+      "wordTimings": [{"word":"And","start":34.46,"end":34.84},{"word":"from","start":34.84,"end":35.04},{"word":"the","start":35.04,"end":35.24},{"word":"moment","start":35.24,"end":36.12},{"word":"that","start":36.12,"end":36.32},{"word":"we","start":36.32,"end":36.52},{"word":"decided","start":36.52,"end":36.88},{"word":"to","start":36.88,"end":37.56},{"word":"go,","start":37.56,"end":38.02}]
     },
     {
-        "orderIndex": 10,
-        "startTime": 38.28,
-        "endTime": 41.8,
-        "text": "the planning with our engineering team, our networking team,",
-        "normalizedText": "the planning with our engineering team our networking team",
-        "ipaUs": "/ðə ˈplænɪŋ wɪð ˈaʊər ˌendʒɪˈnɪrɪŋ tiːm ˈaʊər ˈnetwɜːrkɪŋ tiːm/",
-        "translationVi": "khâu lên kế hoạch cùng đội ngũ kỹ sư, đội ngũ mạng kết nối của chúng tôi,",
-        "explanationAi": "Thuật ngữ 'networking team' (đội ngũ phụ trách hạ tầng mạng tốc độ cao InfiniBand và Ethernet của NVIDIA).",
-        "properNouns": [],
-        "keywords": [
-            "planning",
-            "engineering team",
-            "networking team"
-        ],
-        "tokenCount": 9
+      "orderIndex": 10,
+      "startTime": 38.14,
+      "endTime": 40.98,
+      "text": "the planning with our engineering team, our networking team,",
+      "normalizedText": "the planning with our engineering team our networking team",
+      "translationVi": "khâu lên kế hoạch cùng đội ngũ kỹ sư, đội ngũ mạng kết nối của chúng tôi,",
+      "ipaUs": "/ðə ˈplænɪŋ wɪð ˈaʊər ˌendʒɪˈnɪrɪŋ tiːm ˈaʊər ˈnetwɜːrkɪŋ tiːm/",
+      "properNouns": [],
+      "keywords": [
+        "planning",
+        "engineering team",
+        "networking team"
+      ],
+      "explanationAi": "Thuật ngữ 'networking team' (đội ngũ phụ trách hạ tầng mạng tốc độ cao InfiniBand và Ethernet của NVIDIA).",
+      "tokenCount": 9,
+      "wordTimings": [{"word":"the","start":38.14,"end":38.28},{"word":"planning","start":38.28,"end":39},{"word":"with","start":39,"end":39.12},{"word":"our","start":39.12,"end":39.32},{"word":"engineering","start":39.32,"end":39.88},{"word":"team,","start":39.88,"end":40.12},{"word":"our","start":40.12,"end":40.28},{"word":"networking","start":40.28,"end":40.72},{"word":"team,","start":40.72,"end":40.98}]
     },
     {
-        "orderIndex": 11,
-        "startTime": 41.8,
-        "endTime": 44.12,
-        "text": "our infrastructure computing team, the software team,",
-        "normalizedText": "our infrastructure computing team the software team",
-        "ipaUs": "/ˈaʊər ˈɪnfrəstrʌktʃər kəmˈpjuːtɪŋ tiːm ðə ˈsɔːftwer tiːm/",
-        "translationVi": "đội ngũ hạ tầng điện toán, đội ngũ phần mềm,",
-        "explanationAi": "Khái niệm 'infrastructure computing' (điện toán hạ tầng - quản lý máy chủ GPU quy mô cụm).",
-        "properNouns": [],
-        "keywords": [
-            "infrastructure computing",
-            "software team"
-        ],
-        "tokenCount": 7
+      "orderIndex": 11,
+      "startTime": 41.1,
+      "endTime": 43.78,
+      "text": "our infrastructure computing team, the software team,",
+      "normalizedText": "our infrastructure computing team the software team",
+      "translationVi": "đội ngũ hạ tầng điện toán, đội ngũ phần mềm,",
+      "ipaUs": "/ˈaʊər ˈɪnfrəstrʌktʃər kəmˈpjuːtɪŋ tiːm ðə ˈsɔːftwer tiːm/",
+      "properNouns": [],
+      "keywords": [
+        "infrastructure computing",
+        "software team"
+      ],
+      "explanationAi": "Khái niệm 'infrastructure computing' (điện toán hạ tầng - quản lý máy chủ GPU quy mô cụm).",
+      "tokenCount": 7,
+      "wordTimings": [{"word":"our","start":41.1,"end":41.2},{"word":"infrastructure","start":41.2,"end":41.8},{"word":"computing","start":41.8,"end":42.16},{"word":"team,","start":42.16,"end":42.64},{"word":"the","start":42.64,"end":42.8},{"word":"software","start":42.8,"end":43.2},{"word":"team,","start":43.2,"end":43.78}]
     },
     {
-        "orderIndex": 12,
-        "startTime": 44.12,
-        "endTime": 47.28,
-        "text": "all of the preparation in advance.",
-        "normalizedText": "all of the preparation in advance",
-        "ipaUs": "/ɔːl əv ðə ˌprepəˈreɪʃn ɪn ədˈvæns/",
-        "translationVi": "tất cả công tác chuẩn bị đều đã được thực hiện kỹ lưỡng từ trước.",
-        "explanationAi": "Cụm từ 'in advance' (từ trước, chuẩn bị trước) chỉ sự phối hợp nhịp nhàng giữa hai tập đoàn công nghệ.",
-        "properNouns": [],
-        "keywords": [
-            "preparation",
-            "in advance"
-        ],
-        "tokenCount": 6
+      "orderIndex": 12,
+      "startTime": 43.9,
+      "endTime": 45.78,
+      "text": "all of the preparation in advance.",
+      "normalizedText": "all of the preparation in advance",
+      "translationVi": "tất cả công tác chuẩn bị đều đã được thực hiện kỹ lưỡng từ trước.",
+      "ipaUs": "/ɔːl əv ðə ˌprepəˈreɪʃn ɪn ədˈvæns/",
+      "properNouns": [],
+      "keywords": [
+        "preparation",
+        "in advance"
+      ],
+      "explanationAi": "Cụm từ 'in advance' (từ trước, chuẩn bị trước) chỉ sự phối hợp nhịp nhàng giữa hai tập đoàn công nghệ.",
+      "tokenCount": 6,
+      "wordTimings": [{"word":"all","start":43.9,"end":43.96},{"word":"of","start":43.96,"end":44.12},{"word":"the","start":44.12,"end":44.32},{"word":"preparation","start":44.32,"end":44.66},{"word":"in","start":44.66,"end":45},{"word":"advance.","start":45,"end":45.78}]
     },
     {
-        "orderIndex": 13,
-        "startTime": 47.28,
-        "endTime": 49.72,
-        "text": "Then all of the infrastructure, all of the logistics,",
-        "normalizedText": "then all of the infrastructure all of the logistics",
-        "ipaUs": "/ðen ɔːl əv ðə ˈɪnfrəstrʌktʃər ɔːl əv ðə ləˈdʒɪstɪks/",
-        "translationVi": "Rồi toàn bộ cơ sở hạ tầng, toàn bộ khâu hậu cần vận chuyển,",
-        "explanationAi": "Danh từ 'logistics' (chuỗi cung ứng, vận chuyển trang thiết bị phần cứng bán dẫn đến trung tâm dữ liệu).",
-        "properNouns": [],
-        "keywords": [
-            "infrastructure",
-            "logistics"
-        ],
-        "tokenCount": 9
+      "orderIndex": 13,
+      "startTime": 45.9,
+      "endTime": 49.14,
+      "text": "Then all of the infrastructure, all of the logistics,",
+      "normalizedText": "then all of the infrastructure all of the logistics",
+      "translationVi": "Rồi toàn bộ cơ sở hạ tầng, toàn bộ khâu hậu cần vận chuyển,",
+      "ipaUs": "/ðen ɔːl əv ðə ˈɪnfrəstrʌktʃər ɔːl əv ðə ləˈdʒɪstɪks/",
+      "properNouns": [],
+      "keywords": [
+        "infrastructure",
+        "logistics"
+      ],
+      "explanationAi": "Danh từ 'logistics' (chuỗi cung ứng, vận chuyển trang thiết bị phần cứng bán dẫn đến trung tâm dữ liệu).",
+      "tokenCount": 9,
+      "wordTimings": [{"word":"Then","start":45.9,"end":46.84},{"word":"all","start":46.84,"end":47},{"word":"of","start":47,"end":47.12},{"word":"the","start":47.12,"end":47.28},{"word":"infrastructure,","start":47.28,"end":48.08},{"word":"all","start":48.08,"end":48.2},{"word":"of","start":48.2,"end":48.4},{"word":"the","start":48.4,"end":48.6},{"word":"logistics,","start":48.6,"end":49.14}]
     },
     {
-        "orderIndex": 14,
-        "startTime": 49.72,
-        "endTime": 53.0,
-        "text": "and the amount of technology and equipment that came in on that day",
-        "normalizedText": "and the amount of technology and equipment that came in on that day",
-        "ipaUs": "/ænd ðə əˈmaʊnt əv tekˈnɑːlədʒi ænd ɪˈkwɪpmənt ðæt keɪm ɪn ɑːn ðæt deɪ/",
-        "translationVi": "và khối lượng công nghệ cùng thiết bị đổ về dồn dập vào ngày hôm đó",
-        "explanationAi": "Cụm động từ 'came in on that day' (đồng loạt đổ về cùng ngày) phản ánh quy mô tiếp nhận hàng nghìn giá rack máy chủ.",
-        "properNouns": [],
-        "keywords": [
-            "technology",
-            "equipment",
-            "came in"
-        ],
-        "tokenCount": 13
+      "orderIndex": 14,
+      "startTime": 49.26,
+      "endTime": 53.74,
+      "text": "and the amount of technology and equipment that came in on that day",
+      "normalizedText": "and the amount of technology and equipment that came in on that day",
+      "translationVi": "và khối lượng công nghệ cùng thiết bị đổ về dồn dập vào ngày hôm đó",
+      "ipaUs": "/ænd ðə əˈmaʊnt əv tekˈnɑːlədʒi ænd ɪˈkwɪpmənt ðæt keɪm ɪn ɑːn ðæt deɪ/",
+      "properNouns": [],
+      "keywords": [
+        "technology",
+        "equipment",
+        "came in"
+      ],
+      "explanationAi": "Cụm động từ 'came in on that day' (đồng loạt đổ về cùng ngày) phản ánh quy mô tiếp nhận hàng nghìn giá rack máy chủ.",
+      "tokenCount": 13,
+      "wordTimings": [{"word":"and","start":49.26,"end":49.72},{"word":"the","start":49.72,"end":49.92},{"word":"amount","start":49.92,"end":50.28},{"word":"of","start":50.28,"end":50.52},{"word":"technology","start":50.52,"end":51.12},{"word":"and","start":51.12,"end":51.32},{"word":"equipment","start":51.32,"end":51.72},{"word":"that","start":51.72,"end":51.88},{"word":"came","start":51.88,"end":52.08},{"word":"in","start":52.08,"end":52.68},{"word":"on","start":52.68,"end":52.88},{"word":"that","start":52.88,"end":53.12},{"word":"day","start":53.12,"end":53.74}]
     },
     {
-        "orderIndex": 15,
-        "startTime": 53.0,
-        "endTime": 56.44,
-        "text": "to train in 19 days.",
-        "normalizedText": "to train in 19 days",
-        "ipaUs": "/tu treɪn ɪn naɪnˈtiːn deɪz/",
-        "translationVi": "để bắt đầu vận hành huấn luyện mô hình chỉ trong 19 ngày.",
-        "explanationAi": "Động từ chuyên ngành AI 'train' (huấn luyện các tham số mô hình ngôn ngữ lớn LLM Grok).",
-        "properNouns": [
-            "19 days"
-        ],
-        "keywords": [
-            "train",
-            "19 days"
-        ],
-        "tokenCount": 5
+      "orderIndex": 15,
+      "startTime": 53.86,
+      "endTime": 54.42,
+      "text": "to train in 19 days.",
+      "normalizedText": "to train in 19 days",
+      "translationVi": "để bắt đầu vận hành huấn luyện mô hình chỉ trong 19 ngày.",
+      "ipaUs": "/tu treɪn ɪn naɪnˈtiːn deɪz/",
+      "properNouns": [
+        "19 days"
+      ],
+      "keywords": [
+        "train",
+        "19 days"
+      ],
+      "explanationAi": "Động từ chuyên ngành AI 'train' (huấn luyện các tham số mô hình ngôn ngữ lớn LLM Grok).",
+      "tokenCount": 5,
+      "wordTimings": [{"word":"to","start":53.86,"end":54.03},{"word":"train","start":54.03,"end":54.19},{"word":"in","start":54.19,"end":54.36},{"word":"19","start":54.36,"end":54.39},{"word":"days.","start":54.39,"end":54.42}]
     },
     {
-        "orderIndex": 16,
-        "startTime": 56.44,
-        "endTime": 58.0,
-        "text": "19 days!",
-        "normalizedText": "19 days",
-        "ipaUs": "/naɪnˈtiːn deɪz/",
-        "translationVi": "19 ngày!",
-        "explanationAi": "Tiếng thốt ngắn gọn lặp lại mốc thời gian kỷ lục '19 days' để tạo ấn tượng mạnh mẽ cho người nghe.",
-        "properNouns": [
-            "19 days"
-        ],
-        "keywords": [
-            "19 days"
-        ],
-        "tokenCount": 2
+      "orderIndex": 16,
+      "startTime": 54.54,
+      "endTime": 57.38,
+      "text": "19 days!",
+      "normalizedText": "19 days",
+      "translationVi": "19 ngày!",
+      "ipaUs": "/naɪnˈtiːn deɪz/",
+      "properNouns": [
+        "19 days"
+      ],
+      "keywords": [
+        "19 days"
+      ],
+      "explanationAi": "Tiếng thốt ngắn gọn lặp lại mốc thời gian kỷ lục '19 days' để tạo ấn tượng mạnh mẽ cho người nghe.",
+      "tokenCount": 2,
+      "wordTimings": [{"word":"19","start":54.54,"end":56.44},{"word":"days!","start":56.44,"end":57.38}]
     },
     {
-        "orderIndex": 17,
-        "startTime": 58.0,
-        "endTime": 60.2,
-        "text": "19 days is incredible.",
-        "normalizedText": "19 days is incredible",
-        "ipaUs": "/naɪnˈtiːn deɪz ɪz ɪnˈkredəbl/",
-        "translationVi": "19 ngày thực sự là điều không tưởng.",
-        "explanationAi": "Tính từ 'incredible' (đáng kinh ngạc, không thể tin được) tái khẳng định tính lịch sử của thành tựu.",
-        "properNouns": [
-            "19 days"
-        ],
-        "keywords": [
-            "19 days",
-            "incredible"
-        ],
-        "tokenCount": 4
+      "orderIndex": 17,
+      "startTime": 57.5,
+      "endTime": 59.42,
+      "text": "19 days is incredible.",
+      "normalizedText": "19 days is incredible",
+      "translationVi": "19 ngày thực sự là điều không tưởng.",
+      "ipaUs": "/naɪnˈtiːn deɪz ɪz ɪnˈkredəbl/",
+      "properNouns": [
+        "19 days"
+      ],
+      "keywords": [
+        "19 days",
+        "incredible"
+      ],
+      "explanationAi": "Tính từ 'incredible' (đáng kinh ngạc, không thể tin được) tái khẳng định tính lịch sử của thành tựu.",
+      "tokenCount": 4,
+      "wordTimings": [{"word":"19","start":57.5,"end":57.88},{"word":"days","start":57.88,"end":58.2},{"word":"is","start":58.2,"end":58.52},{"word":"incredible.","start":58.52,"end":59.42}]
     },
     {
-        "orderIndex": 18,
-        "startTime": 60.2,
-        "endTime": 62.0,
-        "text": "But it's also kind of nice to just take a step back,",
-        "normalizedText": "but its also kind of nice to just take a step back",
-        "ipaUs": "/bʌt ɪts ˈɔːlsoʊ kaɪnd əv naɪs tu dʒʌst teɪk ə step bæk/",
-        "translationVi": "Nhưng cũng thật thú vị khi chúng ta lùi lại một bước để quan sát toàn cảnh,",
-        "explanationAi": "Thành ngữ 'take a step back' (lùi lại một bước để nhìn nhận vấn đề dưới góc nhìn rộng hơn, thấu đáo hơn).",
-        "properNouns": [],
-        "keywords": [
-            "take a step back",
-            "kind of nice"
-        ],
-        "tokenCount": 13
+      "orderIndex": 18,
+      "startTime": 59.54,
+      "endTime": 61.91,
+      "text": "But it's also kind of nice to just take a step back,",
+      "normalizedText": "but it's also kind of nice to just take a step back",
+      "translationVi": "Nhưng cũng thật thú vị khi chúng ta lùi lại một bước để quan sát toàn cảnh,",
+      "ipaUs": "/bʌt ɪts ˈɔːlsoʊ kaɪnd əv naɪs tu dʒʌst teɪk ə step bæk/",
+      "properNouns": [],
+      "keywords": [
+        "take a step back",
+        "kind of nice"
+      ],
+      "explanationAi": "Thành ngữ 'take a step back' (lùi lại một bước để nhìn nhận vấn đề dưới góc nhìn rộng hơn, thấu đáo hơn).",
+      "tokenCount": 12,
+      "wordTimings": [{"word":"But","start":59.54,"end":59.6},{"word":"it's","start":59.6,"end":60.04},{"word":"also","start":60.04,"end":60.2},{"word":"kind","start":60.2,"end":60.32},{"word":"of","start":60.32,"end":60.44},{"word":"nice","start":60.44,"end":60.6},{"word":"to","start":60.6,"end":60.76},{"word":"just","start":60.76,"end":60.92},{"word":"take","start":60.92,"end":61.08},{"word":"a","start":61.08,"end":61.2},{"word":"step","start":61.2,"end":61.44},{"word":"back,","start":61.44,"end":61.91}]
     },
     {
-        "orderIndex": 19,
-        "startTime": 62.0,
-        "endTime": 64.0,
-        "text": "you know how many days 19 days is?",
-        "normalizedText": "you know how many days 19 days is",
-        "ipaUs": "/juː noʊ haʊ ˈmeni deɪz naɪnˈtiːn deɪz ɪz/",
-        "translationVi": "bạn có hình dung 19 ngày là bao nhiêu không?",
-        "explanationAi": "Câu hỏi tu từ gợi mở suy ngẫm cho thính giả podcast về đơn vị thời gian cực ngắn.",
-        "properNouns": [
-            "19 days"
-        ],
-        "keywords": [
-            "how many days",
-            "19 days"
-        ],
-        "tokenCount": 8
+      "orderIndex": 19,
+      "startTime": 62.08,
+      "endTime": 63.86,
+      "text": "you know how many days 19 days is?",
+      "normalizedText": "you know how many days 19 days is",
+      "translationVi": "bạn có hình dung 19 ngày là bao nhiêu không?",
+      "ipaUs": "/juː noʊ haʊ ˈmeni deɪz naɪnˈtiːn deɪz ɪz/",
+      "properNouns": [
+        "19 days"
+      ],
+      "keywords": [
+        "how many days",
+        "19 days"
+      ],
+      "explanationAi": "Câu hỏi tu từ gợi mở suy ngẫm cho thính giả podcast về đơn vị thời gian cực ngắn.",
+      "tokenCount": 8,
+      "wordTimings": [{"word":"you","start":62.08,"end":62.16},{"word":"know","start":62.16,"end":62.32},{"word":"how","start":62.32,"end":62.4},{"word":"many","start":62.4,"end":62.6},{"word":"days","start":62.6,"end":62.84},{"word":"19","start":62.84,"end":63.2},{"word":"days","start":63.2,"end":63.48},{"word":"is?","start":63.48,"end":63.86}]
     },
     {
-        "orderIndex": 20,
-        "startTime": 64.0,
-        "endTime": 65.52,
-        "text": "It's just a couple of weeks.",
-        "normalizedText": "its just a couple of weeks",
-        "ipaUs": "/ɪts dʒʌst ə ˈkʌpl əv wiːks/",
-        "translationVi": "Đó chỉ vỏn vẹn là vài tuần ngắn ngủi.",
-        "explanationAi": "Cụm danh từ 'a couple of weeks' (chỉ khoảng hai tuần) đối lập với quy mô khổng lồ của một siêu máy tính cấp quốc gia.",
-        "properNouns": [],
-        "keywords": [
-            "just a couple of weeks"
-        ],
-        "tokenCount": 7
+      "orderIndex": 20,
+      "startTime": 63.98,
+      "endTime": 65.49,
+      "text": "It's just a couple of weeks.",
+      "normalizedText": "it's just a couple of weeks",
+      "translationVi": "Đó chỉ vỏn vẹn là vài tuần ngắn ngủi.",
+      "ipaUs": "/ɪts dʒʌst ə ˈkʌpl əv wiːks/",
+      "properNouns": [],
+      "keywords": [
+        "just a couple of weeks"
+      ],
+      "explanationAi": "Cụm danh từ 'a couple of weeks' (chỉ khoảng hai tuần) đối lập với quy mô khổng lồ của một siêu máy tính cấp quốc gia.",
+      "tokenCount": 6,
+      "wordTimings": [{"word":"It's","start":63.98,"end":64.04},{"word":"just","start":64.04,"end":64.2},{"word":"a","start":64.2,"end":64.32},{"word":"couple","start":64.32,"end":64.46},{"word":"of","start":64.46,"end":64.6},{"word":"weeks.","start":64.6,"end":65.49}]
     },
     {
-        "orderIndex": 21,
-        "startTime": 65.52,
-        "endTime": 69.48,
-        "text": "And the mountain of technology, if you're ever to see it, is unbelievable:",
-        "normalizedText": "and the mountain of technology if youre ever to see it is unbelievable",
-        "ipaUs": "/ænd ðə ˈmaʊntn əv tekˈnɑːlədʒi ɪf jʊr ˈevər tu siː ɪt ɪz ˌʌnbɪˈliːvəbl/",
-        "translationVi": "Và khối lượng công nghệ đồ sộ đó, nếu bạn từng có cơ hội tận mắt chứng kiến, thật không thể tin nổi:",
-        "explanationAi": "Hình ảnh ẩn dụ 'mountain of technology' (ngọn núi công nghệ đồ sộ) mô tả quy mô phần cứng và hệ thống server khổng lồ.",
-        "properNouns": [],
-        "keywords": [
-            "mountain of technology",
-            "ever to see it",
-            "unbelievable"
-        ],
-        "tokenCount": 14
+      "orderIndex": 21,
+      "startTime": 65.72,
+      "endTime": 69.42,
+      "text": "And the mountain of technology, if you're ever to see it, is unbelievable:",
+      "normalizedText": "and the mountain of technology if you're ever to see it is unbelievable",
+      "translationVi": "Và khối lượng công nghệ đồ sộ đó, nếu bạn từng có cơ hội tận mắt chứng kiến, thật không thể tin nổi:",
+      "ipaUs": "/ænd ðə ˈmaʊntn əv tekˈnɑːlədʒi ɪf jʊr ˈevər tu siː ɪt ɪz ˌʌnbɪˈliːvəbl/",
+      "properNouns": [],
+      "keywords": [
+        "mountain of technology",
+        "ever to see it",
+        "unbelievable"
+      ],
+      "explanationAi": "Hình ảnh ẩn dụ 'mountain of technology' (ngọn núi công nghệ đồ sộ) mô tả quy mô phần cứng và hệ thống server khổng lồ.",
+      "tokenCount": 13,
+      "wordTimings": [{"word":"And","start":65.72,"end":65.84},{"word":"the","start":65.84,"end":66.04},{"word":"mountain","start":66.04,"end":66.44},{"word":"of","start":66.44,"end":66.64},{"word":"technology,","start":66.64,"end":67.16},{"word":"if","start":67.16,"end":67.24},{"word":"you're","start":67.24,"end":67.36},{"word":"ever","start":67.36,"end":67.56},{"word":"to","start":67.56,"end":67.72},{"word":"see","start":67.72,"end":67.88},{"word":"it,","start":67.88,"end":68.52},{"word":"is","start":68.52,"end":68.8},{"word":"unbelievable:","start":68.8,"end":69.42}]
     },
     {
-        "orderIndex": 22,
-        "startTime": 69.48,
-        "endTime": 71.52,
-        "text": "all of the wiring and the networking,",
-        "normalizedText": "all of the wiring and the networking",
-        "ipaUs": "/ɔːl əv ðə ˈwaɪərɪŋ ænd ðə ˈnetwɜːrkɪŋ/",
-        "translationVi": "toàn bộ hệ thống đấu nối dây dẫn và mạng lưới cáp kết nối,",
-        "explanationAi": "Thuật ngữ 'wiring' (hệ thống dây điện, quang) và 'networking' (mạng truyền dữ liệu giữa hàng vạn GPU).",
-        "properNouns": [],
-        "keywords": [
-            "wiring",
-            "networking"
-        ],
-        "tokenCount": 7
+      "orderIndex": 22,
+      "startTime": 69.54,
+      "endTime": 71.4,
+      "text": "all of the wiring and the networking,",
+      "normalizedText": "all of the wiring and the networking",
+      "translationVi": "toàn bộ hệ thống đấu nối dây dẫn và mạng lưới cáp kết nối,",
+      "ipaUs": "/ɔːl əv ðə ˈwaɪərɪŋ ænd ðə ˈnetwɜːrkɪŋ/",
+      "properNouns": [],
+      "keywords": [
+        "wiring",
+        "networking"
+      ],
+      "explanationAi": "Thuật ngữ 'wiring' (hệ thống dây điện, quang) và 'networking' (mạng truyền dữ liệu giữa hàng vạn GPU).",
+      "tokenCount": 7,
+      "wordTimings": [{"word":"all","start":69.54,"end":69.6},{"word":"of","start":69.6,"end":69.72},{"word":"the","start":69.72,"end":69.92},{"word":"wiring","start":69.92,"end":70.32},{"word":"and","start":70.32,"end":70.44},{"word":"the","start":70.44,"end":70.56},{"word":"networking,","start":70.56,"end":71.4}]
     },
     {
-        "orderIndex": 23,
-        "startTime": 71.52,
-        "endTime": 75.72,
-        "text": "just getting this mountain of technology integrated, and all the software.",
-        "normalizedText": "just getting this mountain of technology integrated and all the software",
-        "ipaUs": "/dʒʌst ˈɡetɪŋ ðɪs ˈmaʊntn əv tekˈnɑːlədʒi ˈɪntɪɡreɪtɪd ænd ɔːl ðə ˈsɔːftwer/",
-        "translationVi": "chỉ riêng việc tích hợp toàn bộ khối công nghệ khổng lồ này cùng tất cả phần mềm.",
-        "explanationAi": "Động từ 'integrated' (tích hợp đồng bộ hóa nhiều lớp kiến trúc phần cứng và phần mềm điều khiển).",
-        "properNouns": [],
-        "keywords": [
-            "integrated",
-            "software",
-            "mountain of technology"
-        ],
-        "tokenCount": 11
+      "orderIndex": 23,
+      "startTime": 71.52,
+      "endTime": 75.66,
+      "text": "just getting this mountain of technology integrated, and all the software.",
+      "normalizedText": "just getting this mountain of technology integrated and all the software",
+      "translationVi": "chỉ riêng việc tích hợp toàn bộ khối công nghệ khổng lồ này cùng tất cả phần mềm.",
+      "ipaUs": "/dʒʌst ˈɡetɪŋ ðɪs ˈmaʊntn əv tekˈnɑːlədʒi ˈɪntɪɡreɪtɪd ænd ɔːl ðə ˈsɔːftwer/",
+      "properNouns": [],
+      "keywords": [
+        "integrated",
+        "software",
+        "mountain of technology"
+      ],
+      "explanationAi": "Động từ 'integrated' (tích hợp đồng bộ hóa nhiều lớp kiến trúc phần cứng và phần mềm điều khiển).",
+      "tokenCount": 11,
+      "wordTimings": [{"word":"just","start":71.52,"end":71.84},{"word":"getting","start":71.84,"end":72.28},{"word":"this","start":72.28,"end":72.64},{"word":"mountain","start":72.64,"end":73},{"word":"of","start":73,"end":73.32},{"word":"technology","start":73.32,"end":73.92},{"word":"integrated,","start":73.92,"end":74.56},{"word":"and","start":74.56,"end":74.72},{"word":"all","start":74.72,"end":74.84},{"word":"the","start":74.84,"end":75},{"word":"software.","start":75,"end":75.66}]
     },
     {
-        "orderIndex": 24,
-        "startTime": 75.72,
-        "endTime": 77.0,
-        "text": "Incredible, right?",
-        "normalizedText": "incredible right",
-        "ipaUs": "/ɪnˈkredəbl raɪt/",
-        "translationVi": "Thật phi thường, đúng không?",
-        "explanationAi": "Câu cảm thán kết đoạn nhấn mạnh cảm xúc tự hào và ngạc nhiên của CEO NVIDIA.",
-        "properNouns": [],
-        "keywords": [
-            "incredible",
-            "right"
-        ],
-        "tokenCount": 2
+      "orderIndex": 24,
+      "startTime": 75.78,
+      "endTime": 76.7,
+      "text": "Incredible, right?",
+      "normalizedText": "incredible right",
+      "translationVi": "Thật phi thường, đúng không?",
+      "ipaUs": "/ɪnˈkredəbl raɪt/",
+      "properNouns": [],
+      "keywords": [
+        "incredible",
+        "right"
+      ],
+      "explanationAi": "Câu cảm thán kết đoạn nhấn mạnh cảm xúc tự hào và ngạc nhiên của CEO NVIDIA.",
+      "tokenCount": 2,
+      "wordTimings": [{"word":"Incredible,","start":75.78,"end":76.56},{"word":"right?","start":76.56,"end":76.7}]
     },
     {
-        "orderIndex": 25,
-        "startTime": 77.0,
-        "endTime": 80.44,
-        "text": "Yeah, so I think what Elon and the xAI team did,",
-        "normalizedText": "yeah so i think what elon and the xai team did",
-        "ipaUs": "/jeə soʊ aɪ θɪŋk wʌt ˈiːlɑːn ænd ðə ˌeks eɪ ˈaɪ tiːm dɪd/",
-        "translationVi": "Vâng, vì thế tôi nghĩ những gì Elon và đội ngũ xAI đã làm được,",
-        "explanationAi": "Tên riêng công ty khởi nghiệp trí tuệ nhân tạo 'xAI' do Elon Musk sáng lập để phát triển trợ lý Grok.",
-        "properNouns": [
-            "Elon",
-            "xAI"
-        ],
-        "keywords": [
-            "Elon",
-            "xAI team",
-            "did"
-        ],
-        "tokenCount": 11
+      "orderIndex": 25,
+      "startTime": 76.82,
+      "endTime": 80.02,
+      "text": "Yeah, so I think what Elon and the xAI team did,",
+      "normalizedText": "yeah so i think what elon and the xai team did",
+      "translationVi": "Vâng, vì thế tôi nghĩ những gì Elon và đội ngũ xAI đã làm được,",
+      "ipaUs": "/jeə soʊ aɪ θɪŋk wʌt ˈiːlɑːn ænd ðə ˌeks eɪ ˈaɪ tiːm dɪd/",
+      "properNouns": [
+        "Elon",
+        "xAI"
+      ],
+      "keywords": [
+        "Elon",
+        "xAI team",
+        "did"
+      ],
+      "explanationAi": "Tên riêng công ty khởi nghiệp trí tuệ nhân tạo 'xAI' do Elon Musk sáng lập để phát triển trợ lý Grok.",
+      "tokenCount": 11,
+      "wordTimings": [{"word":"Yeah,","start":76.82,"end":76.92},{"word":"so","start":76.92,"end":77.44},{"word":"I","start":77.44,"end":77.52},{"word":"think","start":77.52,"end":77.68},{"word":"what","start":77.68,"end":77.84},{"word":"Elon","start":77.84,"end":78.16},{"word":"and","start":78.16,"end":78.28},{"word":"the","start":78.28,"end":78.48},{"word":"xAI","start":78.48,"end":78.68},{"word":"team","start":78.68,"end":79.08},{"word":"did,","start":79.08,"end":80.02}]
     },
     {
-        "orderIndex": 26,
-        "startTime": 80.44,
-        "endTime": 83.24,
-        "text": "what they achieved is singular, never been done before.",
-        "normalizedText": "what they achieved is singular never been done before",
-        "ipaUs": "/wʌt ðeɪ əˈtʃiːvd ɪz ˈsɪŋɡjələr ˈnevər bɪn dʌn bɪˈfɔːr/",
-        "translationVi": "những gì họ đã đạt được là độc nhất vô nhị, chưa từng có tiền lệ trong lịch sử.",
-        "explanationAi": "Cụm 'never been done before' (chưa từng được thực hiện trước đây) khẳng định kỷ lục vô tiền khoáng hậu.",
-        "properNouns": [],
-        "keywords": [
-            "achieved",
-            "singular",
-            "never been done before"
-        ],
-        "tokenCount": 9
+      "orderIndex": 26,
+      "startTime": 80.14,
+      "endTime": 83.66,
+      "text": "what they achieved is singular, never been done before.",
+      "normalizedText": "what they achieved is singular never been done before",
+      "translationVi": "những gì họ đã đạt được là độc nhất vô nhị, chưa từng có tiền lệ trong lịch sử.",
+      "ipaUs": "/wʌt ðeɪ əˈtʃiːvd ɪz ˈsɪŋɡjələr ˈnevər bɪn dʌn bɪˈfɔːr/",
+      "properNouns": [],
+      "keywords": [
+        "achieved",
+        "singular",
+        "never been done before"
+      ],
+      "explanationAi": "Cụm 'never been done before' (chưa từng được thực hiện trước đây) khẳng định kỷ lục vô tiền khoáng hậu.",
+      "tokenCount": 9,
+      "wordTimings": [{"word":"what","start":80.14,"end":80.24},{"word":"they","start":80.24,"end":80.44},{"word":"achieved","start":80.44,"end":81},{"word":"is","start":81,"end":81.6},{"word":"singular,","start":81.6,"end":82.6},{"word":"never","start":82.6,"end":82.84},{"word":"been","start":82.84,"end":83},{"word":"done","start":83,"end":83.24},{"word":"before.","start":83.24,"end":83.66}]
     },
     {
-        "orderIndex": 27,
-        "startTime": 83.24,
-        "endTime": 85.28,
-        "text": "Just to put in perspective:",
-        "normalizedText": "just to put in perspective",
-        "ipaUs": "/dʒʌst tu pʊt ɪn pərˈspektɪv/",
-        "translationVi": "Để giúp bạn dễ hình dung sự đồ sộ này:",
-        "explanationAi": "Thành ngữ 'put in perspective' (so sánh, đặt vào hệ quy chiếu tương quan để thấy rõ bản chất và tầm vóc).",
-        "properNouns": [],
-        "keywords": [
-            "put in perspective"
-        ],
-        "tokenCount": 5
+      "orderIndex": 27,
+      "startTime": 83.78,
+      "endTime": 85.22,
+      "text": "Just to put in perspective:",
+      "normalizedText": "just to put in perspective",
+      "translationVi": "Để giúp bạn dễ hình dung sự đồ sộ này:",
+      "ipaUs": "/dʒʌst tu pʊt ɪn pərˈspektɪv/",
+      "properNouns": [],
+      "keywords": [
+        "put in perspective"
+      ],
+      "explanationAi": "Thành ngữ 'put in perspective' (so sánh, đặt vào hệ quy chiếu tương quan để thấy rõ bản chất và tầm vóc).",
+      "tokenCount": 5,
+      "wordTimings": [{"word":"Just","start":83.78,"end":83.96},{"word":"to","start":83.96,"end":84.08},{"word":"put","start":84.08,"end":84.24},{"word":"in","start":84.24,"end":84.4},{"word":"perspective:","start":84.4,"end":85.22}]
     },
     {
-        "orderIndex": 28,
-        "startTime": 85.28,
-        "endTime": 91.5,
-        "text": "100,000 GPUs, that's easily the fastest supercomputer on the planet as one cluster.",
-        "normalizedText": "100000 gpus thats easily the fastest supercomputer on the planet as one cluster",
-        "ipaUs": "/wʌn ˈhʌndrəd ˈθaʊznd ˌdʒiː piː ˈjuːz ðæts ˈiːzəli ðə ˈfæstɪst ˈsuːpərkəmpjuːtər ɑːn ðə ˈplænɪt æz wʌn ˈklʌstər/",
-        "translationVi": "100.000 GPU, đó chắc chắn là siêu máy tính nhanh nhất hành tinh dưới dạng một cụm duy nhất.",
-        "explanationAi": "Thuật ngữ 'one cluster' (một cụm điện toán duy nhất liên kết hàng vạn GPU qua mạng vải fabric băng thông cực lớn).",
-        "properNouns": [
-            "GPU",
-            "GPUs"
-        ],
-        "keywords": [
-            "100,000 GPUs",
-            "fastest supercomputer",
-            "planet",
-            "one cluster"
-        ],
-        "tokenCount": 15
+      "orderIndex": 28,
+      "startTime": 85.34,
+      "endTime": 91.34,
+      "text": "100,000 GPUs, that's easily the fastest supercomputer on the planet as one cluster.",
+      "normalizedText": "100000 gpus that's easily the fastest supercomputer on the planet as one cluster",
+      "translationVi": "100.000 GPU, đó chắc chắn là siêu máy tính nhanh nhất hành tinh dưới dạng một cụm duy nhất.",
+      "ipaUs": "/wʌn ˈhʌndrəd ˈθaʊznd ˌdʒiː piː ˈjuːz ðæts ˈiːzəli ðə ˈfæstɪst ˈsuːpərkəmpjuːtər ɑːn ðə ˈplænɪt æz wʌn ˈklʌstər/",
+      "properNouns": [
+        "GPU",
+        "GPUs"
+      ],
+      "keywords": [
+        "100,000 GPUs",
+        "fastest supercomputer",
+        "planet",
+        "one cluster"
+      ],
+      "explanationAi": "Thuật ngữ 'one cluster' (một cụm điện toán duy nhất liên kết hàng vạn GPU qua mạng vải fabric băng thông cực lớn).",
+      "tokenCount": 13,
+      "wordTimings": [{"word":"100,000","start":85.34,"end":86.28},{"word":"GPUs,","start":86.28,"end":87},{"word":"that's","start":87,"end":88.2},{"word":"easily","start":88.2,"end":88.6},{"word":"the","start":88.6,"end":88.76},{"word":"fastest","start":88.76,"end":89.04},{"word":"supercomputer","start":89.04,"end":89.56},{"word":"on","start":89.56,"end":89.62},{"word":"the","start":89.62,"end":89.68},{"word":"planet","start":89.68,"end":90.36},{"word":"as","start":90.36,"end":90.52},{"word":"one","start":90.52,"end":90.76},{"word":"cluster.","start":90.76,"end":91.34}]
     },
     {
-        "orderIndex": 29,
-        "startTime": 91.5,
-        "endTime": 98.84,
-        "text": "A supercomputer that you would build would take normally three years to plan, right?",
-        "normalizedText": "a supercomputer that you would build would take normally three years to plan right",
-        "ipaUs": "/ə ˈsuːpərkəmpjuːtər ðæt juː wʊd bɪld wʊd teɪk ˈnɔːrməli θriː jɪrz tu plæn raɪt/",
-        "translationVi": "Một siêu máy tính thông thường mà bạn muốn xây dựng sẽ phải mất ba năm chỉ để lên kế hoạch, đúng không?",
-        "explanationAi": "Thì điều kiện 'would take normally' mô tả quy chuẩn thời gian truyền thống trong ngành công nghiệp siêu điện toán.",
-        "properNouns": [],
-        "keywords": [
-            "supercomputer",
-            "normally three years",
-            "plan"
-        ],
-        "tokenCount": 14
+      "orderIndex": 29,
+      "startTime": 91.46,
+      "endTime": 97.82,
+      "text": "A supercomputer that you would build would take normally three years to plan, right?",
+      "normalizedText": "a supercomputer that you would build would take normally three years to plan right",
+      "translationVi": "Một siêu máy tính thông thường mà bạn muốn xây dựng sẽ phải mất ba năm chỉ để lên kế hoạch, đúng không?",
+      "ipaUs": "/ə ˈsuːpərkəmpjuːtər ðæt juː wʊd bɪld wʊd teɪk ˈnɔːrməli θriː jɪrz tu plæn raɪt/",
+      "properNouns": [],
+      "keywords": [
+        "supercomputer",
+        "normally three years",
+        "plan"
+      ],
+      "explanationAi": "Thì điều kiện 'would take normally' mô tả quy chuẩn thời gian truyền thống trong ngành công nghiệp siêu điện toán.",
+      "tokenCount": 14,
+      "wordTimings": [{"word":"A","start":91.46,"end":91.84},{"word":"supercomputer","start":91.84,"end":92.84},{"word":"that","start":92.84,"end":93},{"word":"you","start":93,"end":93.12},{"word":"would","start":93.12,"end":93.36},{"word":"build","start":93.36,"end":94.12},{"word":"would","start":94.12,"end":94.32},{"word":"take","start":94.32,"end":94.64},{"word":"normally","start":94.64,"end":95.52},{"word":"three","start":95.52,"end":95.8},{"word":"years","start":95.8,"end":96.04},{"word":"to","start":96.04,"end":96.28},{"word":"plan,","start":96.28,"end":97.24},{"word":"right?","start":97.24,"end":97.82}]
     },
     {
-        "orderIndex": 30,
-        "startTime": 98.84,
-        "endTime": 105.88,
-        "text": "And then they deliver the equipment and it takes one year to get it all working.",
-        "normalizedText": "and then they deliver the equipment and it takes one year to get it all working",
-        "ipaUs": "/ænd ðen ðeɪ dɪˈlɪvər ðə ɪˈkwɪpmənt ænd ɪt teɪks wʌn jɪr tu ɡet ɪt ɔːl ˈwɜːrkɪŋ/",
-        "translationVi": "Và rồi sau khi họ giao thiết bị, bạn phải mất thêm một năm nữa để đưa tất cả vào vận hành trơn tru.",
-        "explanationAi": "Cụm 'get it all working' (đưa toàn bộ hệ thống vào trạng thái hoạt động đồng bộ không lỗi).",
-        "properNouns": [],
-        "keywords": [
-            "deliver equipment",
-            "one year",
-            "get it all working"
-        ],
-        "tokenCount": 16
+      "orderIndex": 30,
+      "startTime": 97.94,
+      "endTime": 104.58,
+      "text": "And then they deliver the equipment and it takes one year to get it all working.",
+      "normalizedText": "and then they deliver the equipment and it takes one year to get it all working",
+      "translationVi": "Và rồi sau khi họ giao thiết bị, bạn phải mất thêm một năm nữa để đưa tất cả vào vận hành trơn tru.",
+      "ipaUs": "/ænd ðen ðeɪ dɪˈlɪvər ðə ɪˈkwɪpmənt ænd ɪt teɪks wʌn jɪr tu ɡet ɪt ɔːl ˈwɜːrkɪŋ/",
+      "properNouns": [],
+      "keywords": [
+        "deliver equipment",
+        "one year",
+        "get it all working"
+      ],
+      "explanationAi": "Cụm 'get it all working' (đưa toàn bộ hệ thống vào trạng thái hoạt động đồng bộ không lỗi).",
+      "tokenCount": 16,
+      "wordTimings": [{"word":"And","start":97.94,"end":98},{"word":"then","start":98,"end":98.16},{"word":"they","start":98.16,"end":98.28},{"word":"deliver","start":98.28,"end":98.68},{"word":"the","start":98.68,"end":98.84},{"word":"equipment","start":98.84,"end":99.76},{"word":"and","start":99.76,"end":99.88},{"word":"it","start":99.88,"end":100.04},{"word":"takes","start":100.04,"end":100.36},{"word":"one","start":100.36,"end":101.16},{"word":"year","start":101.16,"end":102.16},{"word":"to","start":102.16,"end":102.36},{"word":"get","start":102.36,"end":102.48},{"word":"it","start":102.48,"end":102.76},{"word":"all","start":102.76,"end":103.64},{"word":"working.","start":103.64,"end":104.58}]
     },
     {
-        "orderIndex": 31,
-        "startTime": 105.88,
-        "endTime": 109.04,
-        "text": "Yes, we're talking about 19 days.",
-        "normalizedText": "yes were talking about 19 days",
-        "ipaUs": "/jes wɪr ˈtɔːkɪŋ əˈbaʊt naɪnˈtiːn deɪz/",
-        "translationVi": "Vâng, ở đây chúng ta đang nói về đúng 19 ngày.",
-        "explanationAi": "Câu kết thúc đúc kết sự bứt phá mọi giới hạn của Elon Musk và xAI: 4 năm công việc tiêu chuẩn được nén lại trong 19 ngày.",
-        "properNouns": [
-            "19 days"
-        ],
-        "keywords": [
-            "talking about",
-            "19 days"
-        ],
-        "tokenCount": 7
-    },
+      "orderIndex": 31,
+      "startTime": 104.7,
+      "endTime": 107,
+      "text": "Yes, we're talking about 19 days.",
+      "normalizedText": "yes we're talking about 19 days",
+      "translationVi": "Vâng, ở đây chúng ta đang nói về đúng 19 ngày.",
+      "ipaUs": "/jes wɪr ˈtɔːkɪŋ əˈbaʊt naɪnˈtiːn deɪz/",
+      "properNouns": [
+        "19 days"
+      ],
+      "keywords": [
+        "talking about",
+        "19 days"
+      ],
+      "explanationAi": "Câu kết thúc đúc kết sự bứt phá mọi giới hạn của Elon Musk và xAI: 4 năm công việc tiêu chuẩn được nén lại trong 19 ngày.",
+      "tokenCount": 6,
+      "wordTimings": [{"word":"Yes,","start":104.7,"end":105.08},{"word":"we're","start":105.08,"end":105.32},{"word":"talking","start":105.32,"end":105.6},{"word":"about","start":105.6,"end":105.88},{"word":"19","start":105.88,"end":106.48},{"word":"days.","start":106.48,"end":107}]
+    }
   ],
 };

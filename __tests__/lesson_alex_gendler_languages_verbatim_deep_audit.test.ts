@@ -128,7 +128,7 @@ describe("TED-Ed: How Languages Evolve - Alex Gendler (vid_alex_gendler_language
 
     expect(segments[32].text).toBe("It may not be as foreign as you think.");
     expect(segments[32].keywords).toContain("may not be");
-    expect(segments[32].endTime).toBe(226.6);
+    expect(segments[32].endTime).toBe(226.56);
   });
 
   it("Audit 7: Quiz Conceptual Synchronization with Lesson Content (1-indexed)", () => {

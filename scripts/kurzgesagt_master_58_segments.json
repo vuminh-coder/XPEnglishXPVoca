@@ -1,13 +1,12 @@
 [
   {
     "orderIndex": 1,
-    "startTime": 0,
-    "endTime": 3.83,
+    "startTime": 0.5,
+    "endTime": 3.87,
     "text": "Could aliens destroy us from light years away?",
     "normalizedText": "could aliens destroy us from light years away",
-    "ipaUs": "/kʊd ˈeɪliənz dɪˈstrɔɪ ʌs frəm laɪt jɪrz əˈweɪ/",
     "translationVi": "Liệu người ngoài hành tinh có thể tiêu diệt chúng ta từ cách xa hàng năm ánh sáng?",
-    "explanationAi": "Cụm 'light years away' (cách xa hàng năm ánh sáng - khoảng cách trong vũ trụ học). Trợ động từ phỏng đoán 'could'.",
+    "ipaUs": "/kʊd ˈeɪliənz dɪˈstrɔɪ ʌs frəm laɪt jɪrz əˈweɪ/",
     "properNouns": [],
     "keywords": [
       "aliens",
@@ -15,17 +14,17 @@
       "light years",
       "away"
     ],
+    "explanationAi": "Cụm 'light years away' (cách xa hàng năm ánh sáng - khoảng cách trong vũ trụ học). Trợ động từ phỏng đoán 'could'.",
     "tokenCount": 8
   },
   {
     "orderIndex": 2,
-    "startTime": 4.38,
-    "endTime": 10.77,
+    "startTime": 4.36,
+    "endTime": 10.73,
     "text": "Mh, another day at the Kurzgesagt Labs, where we answer the most important questions with science.",
     "normalizedText": "mh another day at the kurzgesagt labs where we answer the most important questions with science",
-    "ipaUs": "/əm əˈnʌðər deɪ æt ðə kʊərtsɡəˈzɑːkt læbz wɛr wi ˈænsər ðə moʊst ɪmˈpɔːrtnt ˈkwɛstʃənz wɪð ˈsaɪəns/",
     "translationVi": "Lại một ngày nữa tại Phòng thí nghiệm Kurzgesagt, nơi chúng tôi giải đáp những câu hỏi quan trọng nhất bằng khoa học.",
-    "explanationAi": "Tên thương hiệu 'Kurzgesagt Labs'. Mệnh đề quan hệ 'where we answer...' chỉ nơi chốn.",
+    "ipaUs": "/əm əˈnʌðər deɪ æt ðə kʊərtsɡəˈzɑːkt læbz wɛr wi ˈænsər ðə moʊst ɪmˈpɔːrtnt ˈkwɛstʃənz wɪð ˈsaɪəns/",
     "properNouns": [
       "Kurzgesagt Labs"
     ],
@@ -36,17 +35,17 @@
       "important",
       "science"
     ],
+    "explanationAi": "Tên thương hiệu 'Kurzgesagt Labs'. Mệnh đề quan hệ 'where we answer...' chỉ nơi chốn.",
     "tokenCount": 16
   },
   {
     "orderIndex": 3,
-    "startTime": 10.78,
-    "endTime": 15.34,
+    "startTime": 10.86,
+    "endTime": 15.3,
     "text": "Today: how might civilizations wage war across light years?",
     "normalizedText": "today how might civilizations wage war across light years",
-    "ipaUs": "/təˈdeɪ haʊ maɪt ˌsɪvələˈzeɪʃənz weɪdʒ wɔːr əˈkrɔːs laɪt jɪrz/",
     "translationVi": "Hôm nay: các nền văn minh có thể tiến hành chiến tranh xuyên qua các năm ánh sáng như thế nào?",
-    "explanationAi": "Thành ngữ 'wage war' (phát động/tiến hành chiến tranh), danh từ 'civilizations' (các nền văn minh).",
+    "ipaUs": "/təˈdeɪ haʊ maɪt ˌsɪvələˈzeɪʃənz weɪdʒ wɔːr əˈkrɔːs laɪt jɪrz/",
     "properNouns": [],
     "keywords": [
       "civilizations",
@@ -54,17 +53,17 @@
       "across",
       "light years"
     ],
+    "explanationAi": "Thành ngữ 'wage war' (phát động/tiến hành chiến tranh), danh từ 'civilizations' (các nền văn minh).",
     "tokenCount": 9
   },
   {
     "orderIndex": 4,
-    "startTime": 15.35,
-    "endTime": 19.99,
+    "startTime": 15.43,
+    "endTime": 19.89,
     "text": "What kind of devastating weapons could they use, and what would they look like?",
     "normalizedText": "what kind of devastating weapons could they use and what would they look like",
-    "ipaUs": "/wʌt kaɪnd ʌv ˈdɛvəˌsteɪtɪŋ ˈwɛpənz kʊd ðeɪ juːz ænd wʌt wʊd ðeɪ lʊk laɪk/",
     "translationVi": "Họ có thể sử dụng loại vũ khí hủy diệt nào, và chúng sẽ trông như thế nào?",
-    "explanationAi": "Tính từ 'devastating' (mang tính tàn phá khốc liệt) và cụm hỏi diện mạo 'look like'.",
+    "ipaUs": "/wʌt kaɪnd ʌv ˈdɛvəˌsteɪtɪŋ ˈwɛpənz kʊd ðeɪ juːz ænd wʌt wʊd ðeɪ lʊk laɪk/",
     "properNouns": [],
     "keywords": [
       "devastating",
@@ -72,33 +71,33 @@
       "use",
       "look like"
     ],
+    "explanationAi": "Tính từ 'devastating' (mang tính tàn phá khốc liệt) và cụm hỏi diện mạo 'look like'.",
     "tokenCount": 14
   },
   {
     "orderIndex": 5,
-    "startTime": 20.08,
-    "endTime": 21.64,
+    "startTime": 20.06,
+    "endTime": 21.6,
     "text": "Meet our two players.",
     "normalizedText": "meet our two players",
-    "ipaUs": "/miːt ˈaʊər tuː ˈpleɪərz/",
     "translationVi": "Hãy cùng gặp gỡ hai đấu thủ của chúng ta.",
-    "explanationAi": "Ẩn dụ hài hước 'players' (hai bên tham chiến trong vũ trụ).",
+    "ipaUs": "/miːt ˈaʊər tuː ˈpleɪərz/",
     "properNouns": [],
     "keywords": [
       "meet",
       "players"
     ],
+    "explanationAi": "Ẩn dụ hài hước 'players' (hai bên tham chiến trong vũ trụ).",
     "tokenCount": 4
   },
   {
     "orderIndex": 6,
-    "startTime": 21.65,
-    "endTime": 25.47,
+    "startTime": 21.72,
+    "endTime": 25.39,
     "text": "A yellow dwarf star system home to a species of primates.",
     "normalizedText": "a yellow dwarf star system home to a species of primates",
-    "ipaUs": "/ə ˈjɛloʊ dwɔːrf stɑːr ˈsɪstəm hoʊm tuː ə ˈspiːʃiːz ʌv ˈpraɪmeɪts/",
     "translationVi": "Một hệ sao lùn vàng, quê hương của một loài linh trưởng.",
-    "explanationAi": "Khái niệm thiên văn 'yellow dwarf star' (sao lùn vàng) và sinh học 'primates' (bộ linh trưởng).",
+    "ipaUs": "/ə ˈjɛloʊ dwɔːrf stɑːr ˈsɪstəm hoʊm tuː ə ˈspiːʃiːz ʌv ˈpraɪmeɪts/",
     "properNouns": [],
     "keywords": [
       "yellow dwarf",
@@ -106,17 +105,17 @@
       "species",
       "primates"
     ],
+    "explanationAi": "Khái niệm thiên văn 'yellow dwarf star' (sao lùn vàng) và sinh học 'primates' (bộ linh trưởng).",
     "tokenCount": 11
   },
   {
     "orderIndex": 7,
-    "startTime": 25.48,
-    "endTime": 30.14,
+    "startTime": 25.56,
+    "endTime": 30.1,
     "text": "\"Humans,\" as they call themselves, recently became a technological civilization.",
     "normalizedText": "humans as they call themselves recently became a technological civilization",
-    "ipaUs": "/ˈhjuːmənz æz ðeɪ kɔːl ðəmˈsɛlvz ˈriːsntli bɪˈkeɪm ə ˌtɛknəˈlɑːdʒɪkl ˌsɪvələˈzeɪʃən/",
     "translationVi": "\"Con người,\" như cách họ tự gọi mình, gần đây đã trở thành một nền văn minh công nghệ.",
-    "explanationAi": "Cụm 'technological civilization' (nền văn minh kỹ thuật công nghệ) và đại từ phản thân 'themselves'.",
+    "ipaUs": "/ˈhjuːmənz æz ðeɪ kɔːl ðəmˈsɛlvz ˈriːsntli bɪˈkeɪm ə ˌtɛknəˈlɑːdʒɪkl ˌsɪvələˈzeɪʃən/",
     "properNouns": [
       "Humans"
     ],
@@ -126,49 +125,49 @@
       "technological",
       "civilization"
     ],
+    "explanationAi": "Cụm 'technological civilization' (nền văn minh kỹ thuật công nghệ) và đại từ phản thân 'themselves'.",
     "tokenCount": 10
   },
   {
     "orderIndex": 8,
-    "startTime": 30.15,
-    "endTime": 33.7,
+    "startTime": 30.23,
+    "endTime": 33.68,
     "text": "They have rockets, nuclear reactors and memes.",
     "normalizedText": "they have rockets nuclear reactors and memes",
-    "ipaUs": "/ðeɪ hæv ˈrɑːkɪts ˈnuːkliər riˈæktərz ænd miːmz/",
     "translationVi": "Họ có tên lửa, lò phản ứng hạt nhân và cả ảnh chế (meme).",
-    "explanationAi": "Thuật ngữ 'nuclear reactors' (lò phản ứng hạt nhân) và từ vựng internet 'memes'.",
+    "ipaUs": "/ðeɪ hæv ˈrɑːkɪts ˈnuːkliər riˈæktərz ænd miːmz/",
     "properNouns": [],
     "keywords": [
       "rockets",
       "nuclear reactors",
       "memes"
     ],
+    "explanationAi": "Thuật ngữ 'nuclear reactors' (lò phản ứng hạt nhân) và từ vựng internet 'memes'.",
     "tokenCount": 7
   },
   {
     "orderIndex": 9,
-    "startTime": 33.71,
-    "endTime": 35.09,
+    "startTime": 33.8,
+    "endTime": 35.13,
     "text": "How cute!",
     "normalizedText": "how cute",
-    "ipaUs": "/haʊ kjuːt/",
     "translationVi": "Thật là dễ thương làm sao!",
-    "explanationAi": "Câu cảm thán ngắn 'How cute!' mang sắc thái hài hước châm biếm đặc trưng.",
+    "ipaUs": "/haʊ kjuːt/",
     "properNouns": [],
     "keywords": [
       "cute"
     ],
+    "explanationAi": "Câu cảm thán ngắn 'How cute!' mang sắc thái hài hước châm biếm đặc trưng.",
     "tokenCount": 2
   },
   {
     "orderIndex": 10,
-    "startTime": 35.61,
-    "endTime": 37.93,
+    "startTime": 35.59,
+    "endTime": 37.97,
     "text": "The Smorpians disagree.",
     "normalizedText": "the smorpians disagree",
-    "ipaUs": "/ðə ˈsmɔːrpiənz ˌdɪsəˈɡriː/",
     "translationVi": "Nhưng người Smorpian thì không nghĩ vậy.",
-    "explanationAi": "Tên chủng tộc giả tưởng 'Smorpians' và động từ 'disagree' (bất đồng ý kiến).",
+    "ipaUs": "/ðə ˈsmɔːrpiənz ˌdɪsəˈɡriː/",
     "properNouns": [
       "Smorpians"
     ],
@@ -176,17 +175,17 @@
       "Smorpians",
       "disagree"
     ],
+    "explanationAi": "Tên chủng tộc giả tưởng 'Smorpians' và động từ 'disagree' (bất đồng ý kiến).",
     "tokenCount": 3
   },
   {
     "orderIndex": 11,
-    "startTime": 38.18,
-    "endTime": 44.86,
+    "startTime": 38.16,
+    "endTime": 44.9,
     "text": "They reside on a planet around the orange dwarf star HD 40307, 42 light years away.",
     "normalizedText": "they reside on a planet around the orange dwarf star hd 40307 42 light years away",
-    "ipaUs": "/ðeɪ rɪˈzaɪd ɑːn ə ˈplænɪt əˈraʊnd ðɪ ˈɔːrɪndʒ dwɔːrf stɑːr eɪtʃ diː fɔːr ˈzɪroʊ θriː ˈzɪroʊ ˈsɛvn ˈfɔːrti tuː laɪt jɪrz əˈweɪ/",
     "translationVi": "Họ cư trú trên một hành tinh quay quanh ngôi sao lùn cam HD 40307, cách xa 42 năm ánh sáng.",
-    "explanationAi": "Tên thiên văn có thật 'HD 40307' và động từ trang trọng 'reside' (cư ngụ, trú ngụ).",
+    "ipaUs": "/ðeɪ rɪˈzaɪd ɑːn ə ˈplænɪt əˈraʊnd ðɪ ˈɔːrɪndʒ dwɔːrf stɑːr eɪtʃ diː fɔːr ˈzɪroʊ θriː ˈzɪroʊ ˈsɛvn ˈfɔːrti tuː laɪt jɪrz əˈweɪ/",
     "properNouns": [
       "HD 40307"
     ],
@@ -197,17 +196,17 @@
       "HD 40307",
       "light years"
     ],
+    "explanationAi": "Tên thiên văn có thật 'HD 40307' và động từ trang trọng 'reside' (cư ngụ, trú ngụ).",
     "tokenCount": 16
   },
   {
     "orderIndex": 12,
-    "startTime": 45.01,
-    "endTime": 50.46,
+    "startTime": 45.09,
+    "endTime": 50.36,
     "text": "Smorpian civilization developed earlier than humans and they have much better technology.",
     "normalizedText": "smorpian civilization developed earlier than humans and they have much better technology",
-    "ipaUs": "/ˈsmɔːrpiən ˌsɪvələˈzeɪʃən dɪˈvɛləpt ˈɜːrliər ðæn ˈhjuːmənz ænd ðeɪ hæv mʌtʃ ˈbɛtər tɛkˈnɑːlədʒi/",
     "translationVi": "Nền văn minh Smorpian phát triển sớm hơn loài người và họ sở hữu công nghệ vượt trội hơn nhiều.",
-    "explanationAi": "So sánh hơn 'developed earlier than' và cụm từ 'much better technology'.",
+    "ipaUs": "/ˈsmɔːrpiən ˌsɪvələˈzeɪʃən dɪˈvɛləpt ˈɜːrliər ðæn ˈhjuːmənz ænd ðeɪ hæv mʌtʃ ˈbɛtər tɛkˈnɑːlədʒi/",
     "properNouns": [
       "Smorpian"
     ],
@@ -217,17 +216,17 @@
       "earlier",
       "technology"
     ],
+    "explanationAi": "So sánh hơn 'developed earlier than' và cụm từ 'much better technology'.",
     "tokenCount": 12
   },
   {
     "orderIndex": 13,
-    "startTime": 50.55,
-    "endTime": 55.24,
+    "startTime": 50.5,
+    "endTime": 55.2,
     "text": "They've recently built a Dyson swarm around their star which gives them near limitless energy.",
-    "normalizedText": "theyve recently built a dyson swarm around their star which gives them near limitless energy",
-    "ipaUs": "/ðeɪv ˈriːsntli bɪlt ə ˈdaɪsn swɔːrm əˈraʊnd ðɛr stɑːr wɪtʃ ɡɪvz ðɛm nɪr ˈlɪmɪtlɪs ˈɛnərdʒi/",
+    "normalizedText": "they've recently built a dyson swarm around their star which gives them near limitless energy",
     "translationVi": "Gần đây họ đã chế tạo một bầy vệ tinh Dyson bao quanh ngôi sao của mình, đem lại nguồn năng lượng gần như vô hạn.",
-    "explanationAi": "Thuật ngữ siêu công trình vũ trụ 'Dyson swarm' và cụm tính từ 'near limitless energy'.",
+    "ipaUs": "/ðeɪv ˈriːsntli bɪlt ə ˈdaɪsn swɔːrm əˈraʊnd ðɛr stɑːr wɪtʃ ɡɪvz ðɛm nɪr ˈlɪmɪtlɪs ˈɛnərdʒi/",
     "properNouns": [
       "Dyson"
     ],
@@ -236,17 +235,17 @@
       "star",
       "limitless energy"
     ],
-    "tokenCount": 16
+    "explanationAi": "Thuật ngữ siêu công trình vũ trụ 'Dyson swarm' và cụm tính từ 'near limitless energy'.",
+    "tokenCount": 15
   },
   {
     "orderIndex": 14,
-    "startTime": 55.25,
-    "endTime": 62.47,
+    "startTime": 55.33,
+    "endTime": 62.43,
     "text": "And they noticed humanity, which is unfortunate as the Smorpians are planning a hyperspace bypass through our solar system,",
     "normalizedText": "and they noticed humanity which is unfortunate as the smorpians are planning a hyperspace bypass through our solar system",
-    "ipaUs": "/ænd ðeɪ ˈnoʊtɪst hjuːˈmænəti wɪtʃ ɪz ʌnˈfɔːrtʃənət æz ðə ˈsmɔːrpiənz ɑːr ˈplænɪŋ ə ˈhaɪpərˌspeɪs ˈbaɪˌpæs θruː ˈaʊər ˈsoʊlər ˈsɪstəm/",
     "translationVi": "Và họ đã để mắt tới nhân loại, điều này thật không may vì người Smorpian đang lên kế hoạch làm một đường vòng siêu không gian xuyên qua hệ mặt trời của chúng ta,",
-    "explanationAi": "Khái niệm 'hyperspace bypass' (tuyến đường siêu không gian) và mệnh đề phụ 'which is unfortunate'.",
+    "ipaUs": "/ænd ðeɪ ˈnoʊtɪst hjuːˈmænəti wɪtʃ ɪz ʌnˈfɔːrtʃənət æz ðə ˈsmɔːrpiənz ɑːr ˈplænɪŋ ə ˈhaɪpərˌspeɪs ˈbaɪˌpæs θruː ˈaʊər ˈsoʊlər ˈsɪstəm/",
     "properNouns": [
       "Smorpians"
     ],
@@ -257,50 +256,50 @@
       "hyperspace bypass",
       "solar system"
     ],
+    "explanationAi": "Khái niệm 'hyperspace bypass' (tuyến đường siêu không gian) và mệnh đề phụ 'which is unfortunate'.",
     "tokenCount": 19
   },
   {
     "orderIndex": 15,
-    "startTime": 62.48,
-    "endTime": 65.46,
+    "startTime": 62.56,
+    "endTime": 65.36,
     "text": "So they decided that humanity has to go.",
     "normalizedText": "so they decided that humanity has to go",
-    "ipaUs": "/soʊ ðeɪ dɪˈsaɪdɪd ðæt hjuːˈmænəti hæz tuː ɡoʊ/",
     "translationVi": "Vì vậy họ quyết định rằng nhân loại cần phải bị xóa sổ.",
-    "explanationAi": "Thành ngữ 'has to go' (phải biến mất / bị loại bỏ khỏi vũ trụ).",
+    "ipaUs": "/soʊ ðeɪ dɪˈsaɪdɪd ðæt hjuːˈmænəti hæz tuː ɡoʊ/",
     "properNouns": [],
     "keywords": [
       "decided",
       "humanity",
       "go"
     ],
+    "explanationAi": "Thành ngữ 'has to go' (phải biến mất / bị loại bỏ khỏi vũ trụ).",
     "tokenCount": 8
   },
   {
     "orderIndex": 16,
-    "startTime": 65.51,
-    "endTime": 68.09,
+    "startTime": 65.56,
+    "endTime": 68.13,
     "text": "Interstellar war is hard though.",
     "normalizedText": "interstellar war is hard though",
-    "ipaUs": "/ˌɪntərˈstɛlər wɔːr ɪz hɑːrd ðoʊ/",
     "translationVi": "Tuy nhiên, chiến tranh liên sao lại vô cùng nan giải.",
-    "explanationAi": "Thuật ngữ 'Interstellar war' (chiến tranh giữa các vì sao) và từ đệm 'though'.",
+    "ipaUs": "/ˌɪntərˈstɛlər wɔːr ɪz hɑːrd ðoʊ/",
     "properNouns": [],
     "keywords": [
       "interstellar war",
       "hard"
     ],
+    "explanationAi": "Thuật ngữ 'Interstellar war' (chiến tranh giữa các vì sao) và từ đệm 'though'.",
     "tokenCount": 5
   },
   {
     "orderIndex": 17,
-    "startTime": 68.21,
-    "endTime": 72.39,
+    "startTime": 68.29,
+    "endTime": 72.43,
     "text": "Front lines, tactics, and logistics are meaningless at these scales.",
     "normalizedText": "front lines tactics and logistics are meaningless at these scales",
-    "ipaUs": "/frʌnt laɪnz ˈtæktɪks ænd ləˈdʒɪstɪks ɑːr ˈmiːnɪŋlɪs æt ðiːz skeɪlz/",
     "translationVi": "Tiền tuyến, chiến thuật và hậu cần đều trở nên vô nghĩa ở những quy mô vũ trụ này.",
-    "explanationAi": "Ba khái niệm quân sự 'front lines', 'tactics', 'logistics' và tính từ 'meaningless'.",
+    "ipaUs": "/frʌnt laɪnz ˈtæktɪks ænd ləˈdʒɪstɪks ɑːr ˈmiːnɪŋlɪs æt ðiːz skeɪlz/",
     "properNouns": [],
     "keywords": [
       "front lines",
@@ -309,33 +308,33 @@
       "meaningless",
       "scales"
     ],
+    "explanationAi": "Ba khái niệm quân sự 'front lines', 'tactics', 'logistics' và tính từ 'meaningless'.",
     "tokenCount": 10
   },
   {
     "orderIndex": 18,
-    "startTime": 72.72,
-    "endTime": 74.74,
+    "startTime": 72.66,
+    "endTime": 74.78,
     "text": "It's also fought across time.",
-    "normalizedText": "its also fought across time",
-    "ipaUs": "/ɪts ˈɔːlsoʊ fɔːt əˈkrɔːs taɪm/",
+    "normalizedText": "it's also fought across time",
     "translationVi": "Nó còn là cuộc chiến bị chi phối bởi dòng thời gian.",
-    "explanationAi": "Dạng bị động quá khứ phân từ 'fought' của động từ 'fight'.",
+    "ipaUs": "/ɪts ˈɔːlsoʊ fɔːt əˈkrɔːs taɪm/",
     "properNouns": [],
     "keywords": [
       "fought",
       "across time"
     ],
-    "tokenCount": 6
+    "explanationAi": "Dạng bị động quá khứ phân từ 'fought' của động từ 'fight'.",
+    "tokenCount": 5
   },
   {
     "orderIndex": 19,
-    "startTime": 74.95,
-    "endTime": 79.29,
+    "startTime": 74.93,
+    "endTime": 79.33,
     "text": "Decades will pass between firing a weapon and learning whether it hit or not.",
     "normalizedText": "decades will pass between firing a weapon and learning whether it hit or not",
-    "ipaUs": "/ˈdɛkeɪdz wɪl pæs bɪˈtwiːn ˈfaɪərɪŋ ə ˈwɛpən ænd ˈlɜːrnɪŋ ˈwɛðər ɪt hɪt ɔːr nɑːt/",
     "translationVi": "Nhiều thập kỷ sẽ trôi qua giữa thời điểm khai hỏa vũ khí và lúc biết được nó có bắn trúng đích hay không.",
-    "explanationAi": "Cấu trúc 'between doing X and doing Y' và danh từ số nhiều 'decades' (hàng thập kỷ).",
+    "ipaUs": "/ˈdɛkeɪdz wɪl pæs bɪˈtwiːn ˈfaɪərɪŋ ə ˈwɛpən ænd ˈlɜːrnɪŋ ˈwɛðər ɪt hɪt ɔːr nɑːt/",
     "properNouns": [],
     "keywords": [
       "decades",
@@ -345,34 +344,34 @@
       "learning",
       "hit"
     ],
+    "explanationAi": "Cấu trúc 'between doing X and doing Y' và danh từ số nhiều 'decades' (hàng thập kỷ).",
     "tokenCount": 14
   },
   {
     "orderIndex": 20,
-    "startTime": 79.65,
-    "endTime": 82.39,
+    "startTime": 79.62,
+    "endTime": 82.43,
     "text": "Sending an invasion fleet is futile.",
     "normalizedText": "sending an invasion fleet is futile",
-    "ipaUs": "/ˈsɛndɪŋ ən ɪnˈveɪʒn fliːt ɪz ˈfjuːtl/",
     "translationVi": "Việc phái một hạm đội xâm lược là hoàn toàn vô ích.",
-    "explanationAi": "Danh động từ 'Sending', danh từ 'invasion fleet' (hạm đội xâm lăng) và tính từ 'futile' (vô vọng).",
+    "ipaUs": "/ˈsɛndɪŋ ən ɪnˈveɪʒn fliːt ɪz ˈfjuːtl/",
     "properNouns": [],
     "keywords": [
       "sending",
       "invasion fleet",
       "futile"
     ],
+    "explanationAi": "Danh động từ 'Sending', danh từ 'invasion fleet' (hạm đội xâm lăng) và tính từ 'futile' (vô vọng).",
     "tokenCount": 6
   },
   {
     "orderIndex": 21,
-    "startTime": 82.61,
-    "endTime": 92.66,
+    "startTime": 82.59,
+    "endTime": 92.56,
     "text": "Even if the Smorpians travel in a large fraction of the speed of light, the journey to Earth would take decades or even centuries, and humans would have plenty of time to prepare.",
     "normalizedText": "even if the smorpians travel in a large fraction of the speed of light the journey to earth would take decades or even centuries and humans would have plenty of time to prepare",
-    "ipaUs": "/ˈiːvn ɪf ðə ˈsmɔːrpiənz ˈtrævl ɪn ə lɑːrdʒ ˈfrækʃn ʌv ðə spiːd ʌv laɪt ðə ˈdʒɜːrni tuː ɜːrθ wʊd teɪk ˈdɛkeɪdz ɔːr ˈiːvn ˈsɛntʃəriz ænd ˈhjuːmənz wʊd hæv ˈplɛnti ʌv taɪm tuː prɪˈpɛr/",
     "translationVi": "Ngay cả khi người Smorpian di chuyển với một phần đáng kể của tốc độ ánh sáng, hành trình đến Trái Đất cũng sẽ mất hàng thập kỷ hoặc thậm chí hàng thế kỷ, và con người sẽ có dư dả thời gian để chuẩn bị.",
-    "explanationAi": "Cụm 'fraction of the speed of light' (tỷ lệ của vận tốc ánh sáng), 'plenty of time' (dư dả thời gian).",
+    "ipaUs": "/ˈiːvn ɪf ðə ˈsmɔːrpiənz ˈtrævl ɪn ə lɑːrdʒ ˈfrækʃn ʌv ðə spiːd ʌv laɪt ðə ˈdʒɜːrni tuː ɜːrθ wʊd teɪk ˈdɛkeɪdz ɔːr ˈiːvn ˈsɛntʃəriz ænd ˈhjuːmənz wʊd hæv ˈplɛnti ʌv taɪm tuː prɪˈpɛr/",
     "properNouns": [
       "Smorpians",
       "Earth"
@@ -384,6 +383,7 @@
       "centuries",
       "prepare"
     ],
+    "explanationAi": "Cụm 'fraction of the speed of light' (tỷ lệ của vận tốc ánh sáng), 'plenty of time' (dư dả thời gian).",
     "tokenCount": 33
   },
   {
@@ -392,9 +392,8 @@
     "endTime": 99.03,
     "text": "If you want to learn more about the mind numbing problem of war between alien civilizations, we made a video about it.",
     "normalizedText": "if you want to learn more about the mind numbing problem of war between alien civilizations we made a video about it",
-    "ipaUs": "/ɪf ju wɑːnt tu lɜːrn mɔːr əˈbaʊt ðə maɪnd ˈnʌmɪŋ ˈprɑːbləm ʌv wɔːr bɪˈtwiːn ˈeɪliən ˌsɪvələˈzeɪʃənz wi meɪd ə ˈvɪdioʊ əˈbaʊt ɪt/",
     "translationVi": "Nếu bạn muốn tìm hiểu thêm về vấn đề nhức nhối đến tê liệt đầu óc của chiến tranh giữa các nền văn minh ngoài hành tinh, chúng tôi đã làm một video về chủ đề đó.",
-    "explanationAi": "Cụm tính từ ghép 'mind numbing' (gây choáng váng, tê liệt đầu óc vì quá nan giải hoặc phức tạp).",
+    "ipaUs": "/ɪf ju wɑːnt tu lɜːrn mɔːr əˈbaʊt ðə maɪnd ˈnʌmɪŋ ˈprɑːbləm ʌv wɔːr bɪˈtwiːn ˈeɪliən ˌsɪvələˈzeɪʃənz wi meɪd ə ˈvɪdioʊ əˈbaʊt ɪt/",
     "properNouns": [],
     "keywords": [
       "mind numbing",
@@ -402,17 +401,17 @@
       "alien civilizations",
       "video"
     ],
+    "explanationAi": "Cụm tính từ ghép 'mind numbing' (gây choáng váng, tê liệt đầu óc vì quá nan giải hoặc phức tạp).",
     "tokenCount": 22
   },
   {
     "orderIndex": 23,
-    "startTime": 99.33,
-    "endTime": 106.29,
+    "startTime": 99.18,
+    "endTime": 106.23,
     "text": "Today we'll help the Smorpians construct a weapon that is not only extremely long range and as fast as physically possible,",
-    "normalizedText": "today well help the smorpians construct a weapon that is not only extremely long range and as fast as physically possible",
-    "ipaUs": "/təˈdeɪ wiːl hɛlp ðə ˈsmɔːrpiənz kənˈstrʌkt ə ˈwɛpən ðæt ɪz nɑːt ˈoʊnli ɪkˈstriːmli lɔːŋ reɪndʒ ænd æz fæst æz ˈfɪzɪkli ˈpɑːsəbl/",
+    "normalizedText": "today we'll help the smorpians construct a weapon that is not only extremely long range and as fast as physically possible",
     "translationVi": "Hôm nay chúng ta sẽ giúp người Smorpian chế tạo một thứ vũ khí không chỉ có tầm bắn cực xa và bay nhanh nhất có thể theo quy luật vật lý,",
-    "explanationAi": "Cấu trúc 'not only... but (also)...' nhấn mạnh hai đặc tính vượt trội: tầm bắn cực xa và vận tốc tiệm cận giới hạn vật lý.",
+    "ipaUs": "/təˈdeɪ wiːl hɛlp ðə ˈsmɔːrpiənz kənˈstrʌkt ə ˈwɛpən ðæt ɪz nɑːt ˈoʊnli ɪkˈstriːmli lɔːŋ reɪndʒ ænd æz fæst æz ˈfɪzɪkli ˈpɑːsəbl/",
     "properNouns": [
       "Smorpians"
     ],
@@ -424,55 +423,56 @@
       "long range",
       "physically possible"
     ],
-    "tokenCount": 22
+    "explanationAi": "Cấu trúc 'not only... but (also)...' nhấn mạnh hai đặc tính vượt trội: tầm bắn cực xa và vận tốc tiệm cận giới hạn vật lý.",
+    "tokenCount": 21
   },
   {
     "orderIndex": 24,
     "startTime": 106.36,
-    "endTime": 113.23,
-    "text": "but that will totally destroy everything on Earth, so no human survivors will come to an act of vengeance on swap in the future.",
-    "normalizedText": "but that will totally destroy everything on earth so no human survivors will come to an act of vengeance on swap in the future",
-    "ipaUs": "/bʌt ðæt wɪl ˈtoʊtəli dɪˈstrɔɪ ˈɛvriˌθɪŋ ɑːn ɜːrθ soʊ noʊ ˈhjuːmən sərˈvaɪvərz wɪl kʌm tu ən ækt ʌv ˈvɛndʒəns ɑːn swɑːp ɪn ðə ˈfjuːtʃər/",
-    "translationVi": "mà còn hủy diệt hoàn toàn mọi thứ trên Trái Đất, để không người sống sót nào có thể quay lại trả thù trong tương lai.",
-    "explanationAi": "Cụm danh từ 'act of vengeance' (hành vi trả thù, báo thù) và danh từ 'survivors' (những người sống sót).",
+    "endTime": 113.37,
+    "text": "but that will totally destroy everything on Earth, so no human survivors will come to enact vengeance on Smorp in the future.",
+    "normalizedText": "but that will totally destroy everything on earth so no human survivors will come to enact vengeance on smorp in the future",
+    "translationVi": "mà còn hủy diệt hoàn toàn mọi thứ trên Trái Đất, để không người sống sót nào có thể quay lại trả thù hành tinh Smorp trong tương lai.",
+    "ipaUs": "/bʌt ðæt wɪl ˈtoʊtəli dɪˈstrɔɪ ˈɛvriˌθɪŋ ɑːn ɜːrθ soʊ noʊ ˈhjuːmən sərˈvaɪvərz wɪl kʌm tu ɪˈnækt ˈvɛndʒəns ɑːn smɔːrp ɪn ðə ˈfjuːtʃər/",
     "properNouns": [
-      "Earth"
+      "Earth",
+      "Smorp"
     ],
     "keywords": [
       "totally destroy",
       "Earth",
       "survivors",
-      "act of vengeance",
+      "enact vengeance",
       "future"
     ],
-    "tokenCount": 24
+    "explanationAi": "Cụm động từ 'enact vengeance on [target]' (thực thi đòn trả thù lên ai đó) và danh từ 'survivors' (những người sống sót).",
+    "tokenCount": 22
   },
   {
     "orderIndex": 25,
-    "startTime": 113.66,
-    "endTime": 117.13,
+    "startTime": 113.6,
+    "endTime": 117.27,
     "text": "In interstellar war, you want to win with one shot.",
     "normalizedText": "in interstellar war you want to win with one shot",
-    "ipaUs": "/ɪn ˌɪntərˈstɛlər wɔːr ju wɑːnt tu wɪn wɪð wʌn ʃɑːt/",
     "translationVi": "Trong chiến tranh liên sao, bạn luôn muốn giành chiến thắng chỉ bằng một phát bắn duy nhất.",
-    "explanationAi": "Khái niệm 'win with one shot' (đòn chí mạng một đòn tất sát) – nguyên lý sống còn trong học thuyết chiến tranh vũ trụ vì khoảng cách quá lớn không cho phép sửa sai.",
+    "ipaUs": "/ɪn ˌɪntərˈstɛlər wɔːr ju wɑːnt tu wɪn wɪð wʌn ʃɑːt/",
     "properNouns": [],
     "keywords": [
       "interstellar war",
       "win",
       "one shot"
     ],
+    "explanationAi": "Khái niệm 'win with one shot' (đòn chí mạng một đòn tất sát) – nguyên lý sống còn trong học thuyết chiến tranh vũ trụ vì khoảng cách quá lớn không cho phép sửa sai.",
     "tokenCount": 10
   },
   {
     "orderIndex": 26,
-    "startTime": 117.53,
+    "startTime": 117.42,
     "endTime": 121.13,
     "text": "Our bird scientists have found three Smorpian designs:",
     "normalizedText": "our bird scientists have found three smorpian designs",
-    "ipaUs": "/ˈaʊər bɜːrd ˈsaɪəntɪsts hæv faʊnd θriː ˈsmɔːrpiən dɪˈzaɪnz/",
     "translationVi": "Các nhà khoa học chim của chúng tôi đã tìm thấy ba bản thiết kế của người Smorpian:",
-    "explanationAi": "Ẩn dụ hài hước đặc trưng của Kurzgesagt: 'bird scientists' (các nhà khoa học hình chim biểu tượng của kênh).",
+    "ipaUs": "/ˈaʊər bɜːrd ˈsaɪəntɪsts hæv faʊnd θriː ˈsmɔːrpiən dɪˈzaɪnz/",
     "properNouns": [
       "Smorpian"
     ],
@@ -480,17 +480,17 @@
       "bird scientists",
       "Smorpian designs"
     ],
+    "explanationAi": "Ẩn dụ hài hước đặc trưng của Kurzgesagt: 'bird scientists' (các nhà khoa học hình chim biểu tượng của kênh).",
     "tokenCount": 8
   },
   {
     "orderIndex": 27,
-    "startTime": 121.36,
-    "endTime": 126.86,
+    "startTime": 121.32,
+    "endTime": 127,
     "text": "the Star Laser, the Relativistic Missile, and the Ultra-Relativistic Electron Beam.",
     "normalizedText": "the star laser the relativistic missile and the ultrarelativistic electron beam",
-    "ipaUs": "/ðə stɑːr ˈleɪzər ðə ˌrɛlətɪˈvɪstɪk ˈmɪsl ænd ðə ˌʌltrə ˌrɛlətɪˈvɪstɪk ɪˈlɛktrɑːn biːm/",
     "translationVi": "Siêu Laser Ngôi Sao, Tên Lửa Tương Đối Tính, và Chùm Tia Electron Siêu Tương Đối Tính.",
-    "explanationAi": "Ba loại siêu vũ khí viễn tưởng dựa trên vật lý thực: laser quang năng, tên lửa vận tốc gần vận tốc ánh sáng và chùm hạt electron năng lượng cực cao.",
+    "ipaUs": "/ðə stɑːr ˈleɪzər ðə ˌrɛlətɪˈvɪstɪk ˈmɪsl ænd ðə ˌʌltrə ˌrɛlətɪˈvɪstɪk ɪˈlɛktrɑːn biːm/",
     "properNouns": [
       "Star Laser",
       "Relativistic Missile",
@@ -502,17 +502,17 @@
       "Ultra-Relativistic",
       "Electron Beam"
     ],
-    "tokenCount": 12
+    "explanationAi": "Ba loại siêu vũ khí viễn tưởng dựa trên vật lý thực: laser quang năng, tên lửa vận tốc gần vận tốc ánh sáng và chùm hạt electron năng lượng cực cao.",
+    "tokenCount": 11
   },
   {
     "orderIndex": 28,
-    "startTime": 127.43,
+    "startTime": 127.33,
     "endTime": 132.16,
     "text": "All based on real technologies that humans are using in some form already.",
     "normalizedText": "all based on real technologies that humans are using in some form already",
-    "ipaUs": "/ɔːl beɪst ɑːn ˈriːəl tɛkˈnɑːlədʒiz ðæt ˈhjuːmənz ɑːr ˈjuːzɪŋ ɪn sʌm fɔːrm ɔːlˈrɛdi/",
     "translationVi": "Tất cả đều dựa trên những công nghệ có thật mà loài người hiện đã và đang ứng dụng ở một hình thức nào đó.",
-    "explanationAi": "Cụm phân từ quá khứ 'based on real technologies' (dựa trên các nền tảng công nghệ thực tế).",
+    "ipaUs": "/ɔːl beɪst ɑːn ˈriːəl tɛkˈnɑːlədʒiz ðæt ˈhjuːmənz ɑːr ˈjuːzɪŋ ɪn sʌm fɔːrm ɔːlˈrɛdi/",
     "properNouns": [],
     "keywords": [
       "real technologies",
@@ -520,50 +520,33 @@
       "using",
       "already"
     ],
+    "explanationAi": "Cụm phân từ quá khứ 'based on real technologies' (dựa trên các nền tảng công nghệ thực tế).",
     "tokenCount": 13
   },
   {
     "orderIndex": 29,
-    "startTime": 132.33,
-    "endTime": 134.03,
+    "startTime": 132.32,
+    "endTime": 134.17,
     "text": "Let's see how they work.",
-    "normalizedText": "lets see how they work",
-    "ipaUs": "/lɛts siː haʊ ðeɪ wɜːrk/",
+    "normalizedText": "let's see how they work",
     "translationVi": "Hãy cùng xem chúng hoạt động như thế nào.",
-    "explanationAi": "Cấu trúc rủ rê ngắn gọn 'Let's see how they work' dẫn dắt người xem vào phần phân tích chi tiết cơ chế hoạt động.",
+    "ipaUs": "/lɛts siː haʊ ðeɪ wɜːrk/",
     "properNouns": [],
     "keywords": [
       "see",
       "how they work"
     ],
-    "tokenCount": 6
+    "explanationAi": "Cấu trúc rủ rê ngắn gọn 'Let's see how they work' dẫn dắt người xem vào phần phân tích chi tiết cơ chế hoạt động.",
+    "tokenCount": 5
   },
   {
     "orderIndex": 30,
-    "startTime": 134.86,
-    "endTime": 136.19,
-    "text": "[The Star Laser]",
-    "normalizedText": "the star laser",
-    "ipaUs": "/ðə stɑːr ˈleɪzər/",
-    "translationVi": "[Siêu Laser Ngôi Sao]",
-    "explanationAi": "Tiêu đề phân đoạn vũ khí số 1 trong video Kurzgesagt: Tia laser năng lượng cấp sao.",
-    "properNouns": [
-      "The Star Laser"
-    ],
-    "keywords": [
-      "Star Laser"
-    ],
-    "tokenCount": 3
-  },
-  {
-    "orderIndex": 31,
-    "startTime": 136.39,
-    "endTime": 144.56,
+    "startTime": 136.29,
+    "endTime": 144.7,
     "text": "As an advanced technological civilization, the Smorpians harness the energy of their star by surrounding it with billions of solar power satellites.",
     "normalizedText": "as an advanced technological civilization the smorpians harness the energy of their star by surrounding it with billions of solar power satellites",
-    "ipaUs": "/æz ən ədˈvænst ˌtɛknəˈlɑːdʒɪkl ˌsɪvələˈzeɪʃən ðə ˈsmɔːrpiənz ˈhɑːrnəs ðɪ ˈɛnərdʒi ʌv ðɛr stɑːr baɪ səˈraʊndɪŋ ɪt wɪð ˈbɪljənz ʌv ˈsoʊlər ˈpaʊər ˈsætəlaɪts/",
     "translationVi": "Là một nền văn minh công nghệ tiên tiến, người Smorpian khai thác năng lượng từ ngôi sao của họ bằng cách bao quanh nó bằng hàng tỷ vệ tinh năng lượng mặt trời.",
-    "explanationAi": "Động từ 'harness' (khai thác nguồn năng lượng tự nhiên) và danh từ 'solar power satellites' (các vệ tinh thu gom năng lượng mặt trời).",
+    "ipaUs": "/æz ən ədˈvænst ˌtɛknəˈlɑːdʒɪkl ˌsɪvələˈzeɪʃən ðə ˈsmɔːrpiənz ˈhɑːrnəs ðɪ ˈɛnərdʒi ʌv ðɛr stɑːr baɪ səˈraʊndɪŋ ɪt wɪð ˈbɪljənz ʌv ˈsoʊlər ˈpaʊər ˈsætəlaɪts/",
     "properNouns": [
       "Smorpians"
     ],
@@ -573,17 +556,17 @@
       "star",
       "solar power satellites"
     ],
+    "explanationAi": "Động từ 'harness' (khai thác nguồn năng lượng tự nhiên) và danh từ 'solar power satellites' (các vệ tinh thu gom năng lượng mặt trời).",
     "tokenCount": 22
   },
   {
-    "orderIndex": 32,
+    "orderIndex": 31,
     "startTime": 144.86,
-    "endTime": 151.66,
+    "endTime": 151.6,
     "text": "This Dyson swarm collects 1% of the star's energy output, a million billion billion watts,",
-    "normalizedText": "this dyson swarm collects 1 of the stars energy output a million billion billion watts",
-    "ipaUs": "/ðɪs ˈdaɪsən swɔːrm kəˈlɛkts wʌn pərˈsɛnt ʌv ðə stɑːrz ˈɛnərdʒi ˈaʊtpʊt ə ˈmɪljən ˈbɪljən ˈbɪljən wɑːts/",
+    "normalizedText": "this dyson swarm collects 1 of the star's energy output a million billion billion watts",
     "translationVi": "Bầy Dyson này thu gom 1% tổng sản lượng năng lượng của ngôi sao, tương đương một triệu tỷ tỷ Watts,",
-    "explanationAi": "Thuật ngữ vật lý thiên văn 'Dyson swarm' (bầy vệ tinh Dyson) và số đo công suất thiên văn 'watts'.",
+    "ipaUs": "/ðɪs ˈdaɪsən swɔːrm kəˈlɛkts wʌn pərˈsɛnt ʌv ðə stɑːrz ˈɛnərdʒi ˈaʊtpʊt ə ˈmɪljən ˈbɪljən ˈbɪljən wɑːts/",
     "properNouns": [
       "Dyson swarm"
     ],
@@ -593,33 +576,33 @@
       "energy output",
       "watts"
     ],
-    "tokenCount": 16
+    "explanationAi": "Thuật ngữ vật lý thiên văn 'Dyson swarm' (bầy vệ tinh Dyson) và số đo công suất thiên văn 'watts'.",
+    "tokenCount": 15
   },
   {
-    "orderIndex": 33,
+    "orderIndex": 32,
     "startTime": 151.73,
-    "endTime": 155.03,
+    "endTime": 155.17,
     "text": "50 billion times more than all humanity generates.",
     "normalizedText": "50 billion times more than all humanity generates",
-    "ipaUs": "/ˈfɪfti ˈbɪljən taɪmz mɔːr ðæn ɔːl hjuːˈmænəti ˈdʒɛnəˌreɪts/",
     "translationVi": "gấp 50 tỷ lần toàn bộ lượng năng lượng mà nhân loại hiện đang tạo ra.",
-    "explanationAi": "Cấu trúc so sánh bội số: '50 billion times more than...' (nhiều hơn gấp 50 tỷ lần).",
+    "ipaUs": "/ˈfɪfti ˈbɪljən taɪmz mɔːr ðæn ɔːl hjuːˈmænəti ˈdʒɛnəˌreɪts/",
     "properNouns": [],
     "keywords": [
       "50 billion times",
       "humanity generates"
     ],
+    "explanationAi": "Cấu trúc so sánh bội số: '50 billion times more than...' (nhiều hơn gấp 50 tỷ lần).",
     "tokenCount": 8
   },
   {
-    "orderIndex": 34,
-    "startTime": 155.53,
-    "endTime": 161.16,
+    "orderIndex": 33,
+    "startTime": 155.43,
+    "endTime": 161.3,
     "text": "What if all the power of the Dyson swarm, all those satellites were used to create a star laser?",
     "normalizedText": "what if all the power of the dyson swarm all those satellites were used to create a star laser",
-    "ipaUs": "/wʌt ɪf ɔːl ðə ˈpaʊər ʌv ðə ˈdaɪsən swɔːrm ɔːl ðoʊz ˈsætəlaɪts wɜːr juːzd tu kriˈeɪt ə stɑːr ˈleɪzər/",
     "translationVi": "Điều gì sẽ xảy ra nếu toàn bộ năng lượng của bầy Dyson, tất cả các vệ tinh đó, được dùng để tạo ra một siêu laser cấp sao?",
-    "explanationAi": "Mệnh đề giả định 'What if...' kết hợp bị động quá khứ 'were used to create...' đặt ra viễn cảnh chuyển đổi năng lượng thành vũ khí hủy diệt.",
+    "ipaUs": "/wʌt ɪf ɔːl ðə ˈpaʊər ʌv ðə ˈdaɪsən swɔːrm ɔːl ðoʊz ˈsætəlaɪts wɜːr juːzd tu kriˈeɪt ə stɑːr ˈleɪzər/",
     "properNouns": [
       "Dyson swarm",
       "star laser"
@@ -630,34 +613,34 @@
       "satellites",
       "star laser"
     ],
+    "explanationAi": "Mệnh đề giả định 'What if...' kết hợp bị động quá khứ 'were used to create...' đặt ra viễn cảnh chuyển đổi năng lượng thành vũ khí hủy diệt.",
     "tokenCount": 19
   },
   {
-    "orderIndex": 35,
-    "startTime": 161.59,
+    "orderIndex": 34,
+    "startTime": 161.49,
     "endTime": 165.09,
     "text": "Like any laser, the bigger it is, the longer its range.",
     "normalizedText": "like any laser the bigger it is the longer its range",
-    "ipaUs": "/laɪk ˈɛni ˈleɪzər ðə ˈbɪɡər ɪt ɪz ðə ˈlɔːŋɡər ɪts reɪndʒ/",
     "translationVi": "Giống như bất kỳ tia laser nào, kích thước thấu kính càng lớn thì tầm bắn của nó càng xa.",
-    "explanationAi": "Cấu trúc so sánh kép sóng đôi 'The bigger..., the longer...' (càng... càng...).",
+    "ipaUs": "/laɪk ˈɛni ˈleɪzər ðə ˈbɪɡər ɪt ɪz ðə ˈlɔːŋɡər ɪts reɪndʒ/",
     "properNouns": [],
     "keywords": [
       "laser",
       "bigger",
       "longer range"
     ],
+    "explanationAi": "Cấu trúc so sánh kép sóng đôi 'The bigger..., the longer...' (càng... càng...).",
     "tokenCount": 11
   },
   {
-    "orderIndex": 36,
-    "startTime": 165.36,
-    "endTime": 169.93,
+    "orderIndex": 35,
+    "startTime": 165.26,
+    "endTime": 170.07,
     "text": "Human-built lasers use small mirrors to focus, so they have short ranges.",
     "normalizedText": "humanbuilt lasers use small mirrors to focus so they have short ranges",
-    "ipaUs": "/ˈhjuːmən bɪlt ˈleɪzərz juːz smɔːl ˈmɪrərz tu ˈfoʊkəs soʊ ðeɪ hæv ʃɔːrt ˈreɪndʒɪz/",
     "translationVi": "Các loại laser do con người chế tạo sử dụng gương nhỏ để hội tụ, vì thế chúng có tầm hoạt động ngắn.",
-    "explanationAi": "Từ ghép 'Human-built' (do con người chế tạo) và động từ quang học 'focus' (hội tụ chùm sáng).",
+    "ipaUs": "/ˈhjuːmən bɪlt ˈleɪzərz juːz smɔːl ˈmɪrərz tu ˈfoʊkəs soʊ ðeɪ hæv ʃɔːrt ˈreɪndʒɪz/",
     "properNouns": [],
     "keywords": [
       "Human-built lasers",
@@ -665,17 +648,17 @@
       "focus",
       "short ranges"
     ],
-    "tokenCount": 13
+    "explanationAi": "Từ ghép 'Human-built' (do con người chế tạo) và động từ quang học 'focus' (hội tụ chùm sáng).",
+    "tokenCount": 12
   },
   {
-    "orderIndex": 37,
+    "orderIndex": 36,
     "startTime": 170.23,
-    "endTime": 176.93,
+    "endTime": 177.07,
     "text": "The Smorpians could turn their entire Dyson swarm into a collective focusing element a million kilometers wide.",
     "normalizedText": "the smorpians could turn their entire dyson swarm into a collective focusing element a million kilometers wide",
-    "ipaUs": "/ðə ˈsmɔːrpiənz kʊd tɜːrn ðɛr ɪnˈtaɪər ˈdaɪsən swɔːrm ˈɪntu ə kəˈlɛktɪv ˈfoʊkəsɪŋ ˈɛləmənt ə ˈmɪljən kɪˈlɑːmətərz waɪd/",
     "translationVi": "Người Smorpian có thể biến toàn bộ bầy Dyson của họ thành một thấu kính hội tụ tập thể rộng tới một triệu kilomet.",
-    "explanationAi": "Cụm danh từ 'collective focusing element' (thấu kính hội tụ tập thể diện rộng) với kích thước 'a million kilometers wide'.",
+    "ipaUs": "/ðə ˈsmɔːrpiənz kʊd tɜːrn ðɛr ɪnˈtaɪər ˈdaɪsən swɔːrm ˈɪntu ə kəˈlɛktɪv ˈfoʊkəsɪŋ ˈɛləmənt ə ˈmɪljən kɪˈlɑːmətərz waɪd/",
     "properNouns": [
       "Smorpians",
       "Dyson swarm"
@@ -687,17 +670,17 @@
       "collective focusing element",
       "million kilometers wide"
     ],
+    "explanationAi": "Cụm danh từ 'collective focusing element' (thấu kính hội tụ tập thể diện rộng) với kích thước 'a million kilometers wide'.",
     "tokenCount": 17
   },
   {
-    "orderIndex": 38,
-    "startTime": 177.46,
-    "endTime": 185.29,
+    "orderIndex": 37,
+    "startTime": 177.34,
+    "endTime": 185.43,
     "text": "The star laser has an insane range as a result, enough to focus on target Earth from a distance of over 2 million light years.",
     "normalizedText": "the star laser has an insane range as a result enough to focus on target earth from a distance of over 2 million light years",
-    "ipaUs": "/ðə stɑːr ˈleɪzər hæz ən ɪnˈseɪn reɪndʒ æz ə rɪˈzʌlt ɪˈnʌf tu ˈfoʊkəs ɑːn ˈtɑːrɡɪt ɜːrθ frəm ə ˈdɪstəns ʌv ˈoʊvər tuː ˈmɪljən laɪt jɪrz/",
     "translationVi": "Kết quả là siêu laser ngôi sao có một tầm bắn điên rồ, đủ sức nhắm trúng mục tiêu Trái Đất từ khoảng cách hơn 2 triệu năm ánh sáng.",
-    "explanationAi": "Tính từ nhấn mạnh 'insane range' (tầm bắn cực kỳ khủng khiếp) và cụm đo lường 'light years' (năm ánh sáng).",
+    "ipaUs": "/ðə stɑːr ˈleɪzər hæz ən ɪnˈseɪn reɪndʒ æz ə rɪˈzʌlt ɪˈnʌf tu ˈfoʊkəs ɑːn ˈtɑːrɡɪt ɜːrθ frəm ə ˈdɪstəns ʌv ˈoʊvər tuː ˈmɪljən laɪt jɪrz/",
     "properNouns": [
       "Earth"
     ],
@@ -708,32 +691,32 @@
       "distance",
       "2 million light years"
     ],
+    "explanationAi": "Tính từ nhấn mạnh 'insane range' (tầm bắn cực kỳ khủng khiếp) và cụm đo lường 'light years' (năm ánh sáng).",
     "tokenCount": 25
   },
   {
-    "orderIndex": 39,
-    "startTime": 185.79,
-    "endTime": 187.79,
+    "orderIndex": 38,
+    "startTime": 185.69,
+    "endTime": 187.93,
     "text": "OK, let's shoot it.",
-    "normalizedText": "ok lets shoot it",
-    "ipaUs": "/ˌoʊˈkeɪ lɛts ʃuːt ɪt/",
+    "normalizedText": "ok let's shoot it",
     "translationVi": "Được rồi, cùng khai hỏa thôi nào.",
-    "explanationAi": "Động từ 'shoot' (khai hỏa, bắn phát tia laser).",
+    "ipaUs": "/ˌoʊˈkeɪ lɛts ʃuːt ɪt/",
     "properNouns": [],
     "keywords": [
       "shoot"
     ],
-    "tokenCount": 5
+    "explanationAi": "Động từ 'shoot' (khai hỏa, bắn phát tia laser).",
+    "tokenCount": 4
   },
   {
-    "orderIndex": 40,
-    "startTime": 188.73,
+    "orderIndex": 39,
+    "startTime": 188.63,
     "endTime": 192.33,
     "text": "Countless tiny beams combine into a single huge beam.",
     "normalizedText": "countless tiny beams combine into a single huge beam",
-    "ipaUs": "/ˈkaʊntləs ˈtaɪni biːmz kəmˈbaɪn ˈɪntu ə ˈsɪŋɡl hjuːdʒ biːm/",
     "translationVi": "Vô số những chùm tia cực nhỏ hợp lại thành một chùm tia duy nhất khổng lồ.",
-    "explanationAi": "Tính từ 'countless' (vô số, không đếm xuể) và động từ 'combine into' (kết hợp lại thành).",
+    "ipaUs": "/ˈkaʊntləs ˈtaɪni biːmz kəmˈbaɪn ˈɪntu ə ˈsɪŋɡl hjuːdʒ biːm/",
     "properNouns": [],
     "keywords": [
       "countless",
@@ -741,34 +724,34 @@
       "combine",
       "huge beam"
     ],
+    "explanationAi": "Tính từ 'countless' (vô số, không đếm xuể) và động từ 'combine into' (kết hợp lại thành).",
     "tokenCount": 9
   },
   {
-    "orderIndex": 41,
-    "startTime": 192.53,
-    "endTime": 196.89,
+    "orderIndex": 40,
+    "startTime": 192.48,
+    "endTime": 196.83,
     "text": "Laser beams are normally invisible in space, but the star laser is so powerful",
     "normalizedText": "laser beams are normally invisible in space but the star laser is so powerful",
-    "ipaUs": "/ˈleɪzər biːmz ɑːr ˈnɔːrməli ɪnˈvɪzəbl ɪn speɪs bʌt ðə stɑːr ˈleɪzər ɪz soʊ ˈpaʊərfʊl/",
     "translationVi": "Các chùm tia laser thường vô hình trong không gian vũ trụ, nhưng siêu laser ngôi sao mạnh đến mức",
-    "explanationAi": "Tính từ 'invisible' (vô hình, mắt thường không thấy được) và hiện tượng quang học không gian.",
+    "ipaUs": "/ˈleɪzər biːmz ɑːr ˈnɔːrməli ɪnˈvɪzəbl ɪn speɪs bʌt ðə stɑːr ˈleɪzər ɪz soʊ ˈpaʊərfʊl/",
     "properNouns": [],
     "keywords": [
       "laser beams",
       "invisible in space",
       "powerful"
     ],
+    "explanationAi": "Tính từ 'invisible' (vô hình, mắt thường không thấy được) và hiện tượng quang học không gian.",
     "tokenCount": 14
   },
   {
-    "orderIndex": 42,
-    "startTime": 196.96,
+    "orderIndex": 41,
+    "startTime": 196.95,
     "endTime": 201.96,
     "text": "that light scattering off bits of dust and gas in its path makes it clearly visible in the sky.",
     "normalizedText": "that light scattering off bits of dust and gas in its path makes it clearly visible in the sky",
-    "ipaUs": "/ðæt laɪt ˈskætərɪŋ ɔːf bɪts ʌv dʌst ænd ɡæs ɪn ɪts pæθ meɪks ɪt ˈklɪrli ˈvɪzəbl ɪn ðə skaɪ/",
     "translationVi": "sự tán xạ ánh sáng khỏi các hạt bụi và khí trên đường đi khiến nó hiện rõ mồn một trên bầu trời.",
-    "explanationAi": "Hiện tượng vật lý 'light scattering' (tán xạ ánh sáng) khi va chạm với các hạt bụi liên sao.",
+    "ipaUs": "/ðæt laɪt ˈskætərɪŋ ɔːf bɪts ʌv dʌst ænd ɡæs ɪn ɪts pæθ meɪks ɪt ˈklɪrli ˈvɪzəbl ɪn ðə skaɪ/",
     "properNouns": [],
     "keywords": [
       "light scattering",
@@ -776,33 +759,33 @@
       "path",
       "clearly visible"
     ],
+    "explanationAi": "Hiện tượng vật lý 'light scattering' (tán xạ ánh sáng) khi va chạm với các hạt bụi liên sao.",
     "tokenCount": 19
   },
   {
-    "orderIndex": 43,
-    "startTime": 202.23,
-    "endTime": 204.33,
+    "orderIndex": 42,
+    "startTime": 202.2,
+    "endTime": 204.47,
     "text": "A gigantic column of green light.",
     "normalizedText": "a gigantic column of green light",
-    "ipaUs": "/ə dʒaɪˈɡæntɪk ˈkɑːləm ʌv ɡriːn laɪt/",
     "translationVi": "Một cột ánh sáng xanh lục khổng lồ rực sáng.",
-    "explanationAi": "Cụm danh từ miêu tả trực quan 'gigantic column of green light' (cột sáng màu lục khổng lồ).",
+    "ipaUs": "/ə dʒaɪˈɡæntɪk ˈkɑːləm ʌv ɡriːn laɪt/",
     "properNouns": [],
     "keywords": [
       "gigantic column",
       "green light"
     ],
+    "explanationAi": "Cụm danh từ miêu tả trực quan 'gigantic column of green light' (cột sáng màu lục khổng lồ).",
     "tokenCount": 6
   },
   {
-    "orderIndex": 44,
+    "orderIndex": 43,
     "startTime": 204.66,
-    "endTime": 209.69,
+    "endTime": 209.63,
     "text": "The laser travels at the speed of light, which, oddly enough, is still pretty slow on a galactic level.",
     "normalizedText": "the laser travels at the speed of light which oddly enough is still pretty slow on a galactic level",
-    "ipaUs": "/ðə ˈleɪzər ˈtrævlz æt ðə spiːd ʌv laɪt wɪtʃ ˈɑːdli ɪˈnʌf ɪz stɪl ˈprɪti sloʊ ɑːn ə ɡəˈlæktɪk ˈlɛvl/",
     "translationVi": "Tia laser di chuyển với tốc độ ánh sáng, một vận tốc trớ trêu thay vẫn là khá chậm trên quy mô ngân hà.",
-    "explanationAi": "Trạng từ châm biếm 'oddly enough' (kỳ lạ/trớ trêu thay) khi so sánh vận tốc cực hạn của vũ trụ với kích thước mênh mông của dải ngân hà.",
+    "ipaUs": "/ðə ˈleɪzər ˈtrævlz æt ðə spiːd ʌv laɪt wɪtʃ ˈɑːdli ɪˈnʌf ɪz stɪl ˈprɪti sloʊ ɑːn ə ɡəˈlæktɪk ˈlɛvl/",
     "properNouns": [],
     "keywords": [
       "speed of light",
@@ -810,17 +793,17 @@
       "slow",
       "galactic level"
     ],
+    "explanationAi": "Trạng từ châm biếm 'oddly enough' (kỳ lạ/trớ trêu thay) khi so sánh vận tốc cực hạn của vũ trụ với kích thước mênh mông của dải ngân hà.",
     "tokenCount": 19
   },
   {
-    "orderIndex": 45,
+    "orderIndex": 44,
     "startTime": 209.76,
     "endTime": 215.86,
     "text": "It takes a whole day until the laser has left the Smorpian system, shooting into the emptiness between stars.",
     "normalizedText": "it takes a whole day until the laser has left the smorpian system shooting into the emptiness between stars",
-    "ipaUs": "/ɪt teɪks ə hoʊl deɪ ənˈtɪl ðə ˈleɪzər hæz lɛft ðə ˈsmɔːrpiən ˈsɪstəm ˈʃuːtɪŋ ˈɪntu ðɪ ˈɛmptinəs bɪˈtwiːn stɑːrz/",
     "translationVi": "Phải mất cả một ngày trời tia laser mới rời khỏi hệ sao của người Smorpian, phóng thẳng vào cõi hư không giữa các vì sao.",
-    "explanationAi": "Cấu trúc 'It takes [time] until...' biểu đạt khoảng thời gian cần thiết để chùm tia thoát khỏi trường hấp dẫn và ranh giới hệ sao.",
+    "ipaUs": "/ɪt teɪks ə hoʊl deɪ ənˈtɪl ðə ˈleɪzər hæz lɛft ðə ˈsmɔːrpiən ˈsɪstəm ˈʃuːtɪŋ ˈɪntu ðɪ ˈɛmptinəs bɪˈtwiːn stɑːrz/",
     "properNouns": [
       "Smorpian"
     ],
@@ -829,17 +812,17 @@
       "Smorpian system",
       "emptiness between stars"
     ],
+    "explanationAi": "Cấu trúc 'It takes [time] until...' biểu đạt khoảng thời gian cần thiết để chùm tia thoát khỏi trường hấp dẫn và ranh giới hệ sao.",
     "tokenCount": 19
   },
   {
-    "orderIndex": 46,
+    "orderIndex": 45,
     "startTime": 216.03,
-    "endTime": 221.46,
+    "endTime": 221.6,
     "text": "It will travel for decades, occasionally melting the odd bit of interstellar dust or asteroid.",
     "normalizedText": "it will travel for decades occasionally melting the odd bit of interstellar dust or asteroid",
-    "ipaUs": "/ɪt wɪl ˈtrævl fɔːr ˈdɛkeɪdz əˈkeɪʒnəli ˈmɛltɪŋ ðɪ ɑːd bɪt ʌv ˌɪntərˈstɛlər dʌst ɔːr ˈæstərɔɪd/",
     "translationVi": "Nó sẽ bay trong suốt nhiều thập kỷ, thi thoảng làm tan chảy một mẩu bụi liên sao hay tiểu hành tinh tình cờ lướt qua.",
-    "explanationAi": "Cụm danh từ 'interstellar dust' (bụi liên sao) và 'asteroid' (tiểu hành tinh) bị chùm năng lượng cao làm tan chảy.",
+    "ipaUs": "/ɪt wɪl ˈtrævl fɔːr ˈdɛkeɪdz əˈkeɪʒnəli ˈmɛltɪŋ ðɪ ɑːd bɪt ʌv ˌɪntərˈstɛlər dʌst ɔːr ˈæstərɔɪd/",
     "properNouns": [],
     "keywords": [
       "travel for decades",
@@ -847,17 +830,17 @@
       "interstellar dust",
       "asteroid"
     ],
+    "explanationAi": "Cụm danh từ 'interstellar dust' (bụi liên sao) và 'asteroid' (tiểu hành tinh) bị chùm năng lượng cao làm tan chảy.",
     "tokenCount": 15
   },
   {
-    "orderIndex": 47,
-    "startTime": 222.23,
+    "orderIndex": 46,
+    "startTime": 222.13,
     "endTime": 226.19,
     "text": "42 years after being fired, it arrives without warning.",
     "normalizedText": "42 years after being fired it arrives without warning",
-    "ipaUs": "/ˈfɔːrti tuː jɪrz ˈæftər ˈbiːɪŋ ˈfaɪərd ɪt əˈraɪvz wɪˈðaʊt ˈwɔːrnɪŋ/",
     "translationVi": "42 năm sau khi được phóng đi, nó ập đến mà không hề có bất kỳ lời cảnh báo nào.",
-    "explanationAi": "Cụm 'without warning' (không có dấu hiệu cảnh báo) vì vận tốc laser bằng vận tốc ánh sáng, không có tín hiệu nào có thể bay trước để báo trước.",
+    "ipaUs": "/ˈfɔːrti tuː jɪrz ˈæftər ˈbiːɪŋ ˈfaɪərd ɪt əˈraɪvz wɪˈðaʊt ˈwɔːrnɪŋ/",
     "properNouns": [],
     "keywords": [
       "42 years",
@@ -865,17 +848,17 @@
       "arrives",
       "without warning"
     ],
+    "explanationAi": "Cụm 'without warning' (không có dấu hiệu cảnh báo) vì vận tốc laser bằng vận tốc ánh sáng, không có tín hiệu nào có thể bay trước để báo trước.",
     "tokenCount": 9
   },
   {
-    "orderIndex": 48,
+    "orderIndex": 47,
     "startTime": 226.43,
-    "endTime": 231.19,
+    "endTime": 231.33,
     "text": "Humans only notice a weird green glow in the sky, and then they're gone.",
-    "normalizedText": "humans only notice a weird green glow in the sky and then theyre gone",
-    "ipaUs": "/ˈhjuːmənz ˈoʊnli ˈnoʊtɪs ə wɪərd ɡriːn ɡloʊ ɪn ðə skaɪ ænd ðɛn ðɛr ɡɔːn/",
+    "normalizedText": "humans only notice a weird green glow in the sky and then they're gone",
     "translationVi": "Con người chỉ kịp nhận ra một ánh hào quang màu lục kỳ lạ trên bầu trời, và rồi họ biến mất vĩnh viễn.",
-    "explanationAi": "Cụm 'they're gone' (họ đã biến mất / bị xóa sổ trong chớp mắt) diễn tả sự hủy diệt tức thì.",
+    "ipaUs": "/ˈhjuːmənz ˈoʊnli ˈnoʊtɪs ə wɪərd ɡriːn ɡloʊ ɪn ðə skaɪ ænd ðɛn ðɛr ɡɔːn/",
     "properNouns": [
       "Humans"
     ],
@@ -884,17 +867,17 @@
       "sky",
       "gone"
     ],
-    "tokenCount": 15
+    "explanationAi": "Cụm 'they're gone' (họ đã biến mất / bị xóa sổ trong chớp mắt) diễn tả sự hủy diệt tức thì.",
+    "tokenCount": 14
   },
   {
-    "orderIndex": 49,
+    "orderIndex": 48,
     "startTime": 231.49,
-    "endTime": 238.16,
+    "endTime": 238.1,
     "text": "1% of the energy of a star, concentrated into a beam the diameter of Earth, traveling 42 light years.",
     "normalizedText": "1 of the energy of a star concentrated into a beam the diameter of earth traveling 42 light years",
-    "ipaUs": "/wʌn pərˈsɛnt ʌv ðɪ ˈɛnərdʒi ʌv ə stɑːr ˈkɑːnsntreɪtɪd ˈɪntu ə biːm ðə daɪˈæmɪtər ʌv ɜːrθ ˈtrævlɪŋ ˈfɔːrti tuː laɪt jɪrz/",
     "translationVi": "1% năng lượng của một ngôi sao, được nén lại vào một chùm tia có đường kính bằng Trái Đất, vượt qua quãng đường 42 năm ánh sáng.",
-    "explanationAi": "Phân từ 'concentrated into' (được cô đặc / hội tụ thành) và khái niệm 'diameter of Earth' (đường kính Trái Đất).",
+    "ipaUs": "/wʌn pərˈsɛnt ʌv ðɪ ˈɛnərdʒi ʌv ə stɑːr ˈkɑːnsntreɪtɪd ˈɪntu ə biːm ðə daɪˈæmɪtər ʌv ɜːrθ ˈtrævlɪŋ ˈfɔːrti tuː laɪt jɪrz/",
     "properNouns": [
       "Earth"
     ],
@@ -904,17 +887,17 @@
       "diameter of Earth",
       "42 light years"
     ],
+    "explanationAi": "Phân từ 'concentrated into' (được cô đặc / hội tụ thành) và khái niệm 'diameter of Earth' (đường kính Trái Đất).",
     "tokenCount": 19
   },
   {
-    "orderIndex": 50,
+    "orderIndex": 49,
     "startTime": 238.23,
     "endTime": 242.89,
     "text": "It burns the exposed half of the planet with the intensity of 3 million Suns.",
     "normalizedText": "it burns the exposed half of the planet with the intensity of 3 million suns",
-    "ipaUs": "/ɪt bɜːrnz ðɪ ɪkˈspoʊzd hæf ʌv ðə ˈplænɪt wɪð ðɪ ɪnˈtɛnsəti ʌv θriː ˈmɪljən sʌnz/",
     "translationVi": "Nó thiêu rụi nửa bán cầu đối diện của hành tinh với cường độ tương đương 3 triệu Mặt Trời cộng lại.",
-    "explanationAi": "Cụm 'exposed half of the planet' (nửa bề mặt hành tinh hướng thẳng về phía chùm tia) chịu bức xạ hủy diệt.",
+    "ipaUs": "/ɪt bɜːrnz ðɪ ɪkˈspoʊzd hæf ʌv ðə ˈplænɪt wɪð ðɪ ɪnˈtɛnsəti ʌv θriː ˈmɪljən sʌnz/",
     "properNouns": [
       "Suns"
     ],
@@ -925,17 +908,17 @@
       "intensity",
       "3 million Suns"
     ],
+    "explanationAi": "Cụm 'exposed half of the planet' (nửa bề mặt hành tinh hướng thẳng về phía chùm tia) chịu bức xạ hủy diệt.",
     "tokenCount": 15
   },
   {
-    "orderIndex": 51,
-    "startTime": 243.13,
-    "endTime": 250.16,
+    "orderIndex": 50,
+    "startTime": 243.12,
+    "endTime": 250.1,
     "text": "The seas boil and evaporate, fires scour the land, and within minutes Earth's crust begins to melt into a sea of lava.",
-    "normalizedText": "the seas boil and evaporate fires scour the land and within minutes earths crust begins to melt into a sea of lava",
-    "ipaUs": "/ðə siːz bɔɪl ænd ɪˈvæpəreɪt ˈfaɪərz ˈskaʊər ðə lænd ænd wɪˈðɪn ˈmɪnɪts ɜːrθs krʌst bɪˈɡɪnz tu mɛlt ˈɪntu ə siː ʌv ˈlɑːvə/",
+    "normalizedText": "the seas boil and evaporate fires scour the land and within minutes earth's crust begins to melt into a sea of lava",
     "translationVi": "Các đại dương sôi sục và bốc hơi, lửa quét sạch các vùng đất liền, và chỉ trong vài phút, lớp vỏ Trái Đất bắt đầu tan chảy thành biển dung nham.",
-    "explanationAi": "Động từ 'scour' (càn quét, thiêu rụi sạch sẽ) và thuật ngữ địa chất 'Earth's crust' (lớp vỏ thạch quyển của Trái Đất).",
+    "ipaUs": "/ðə siːz bɔɪl ænd ɪˈvæpəreɪt ˈfaɪərz ˈskaʊər ðə lænd ænd wɪˈðɪn ˈmɪnɪts ɜːrθs krʌst bɪˈɡɪnz tu mɛlt ˈɪntu ə siː ʌv ˈlɑːvə/",
     "properNouns": [
       "Earth's"
     ],
@@ -946,50 +929,50 @@
       "Earth's crust",
       "sea of lava"
     ],
-    "tokenCount": 23
+    "explanationAi": "Động từ 'scour' (càn quét, thiêu rụi sạch sẽ) và thuật ngữ địa chất 'Earth's crust' (lớp vỏ thạch quyển của Trái Đất).",
+    "tokenCount": 22
   },
   {
-    "orderIndex": 52,
+    "orderIndex": 51,
     "startTime": 250.23,
-    "endTime": 255.13,
+    "endTime": 255.27,
     "text": "As the planet rotates, it turns into a red hot hell with no trace of life.",
     "normalizedText": "as the planet rotates it turns into a red hot hell with no trace of life",
-    "ipaUs": "/æz ðə ˈplænɪt roʊˈteɪts ɪt tɜːrnz ˈɪntu ə rɛd hɑːt hɛl wɪð noʊ treɪs ʌv laɪf/",
     "translationVi": "Khi hành tinh tự quay quanh trục, nó biến thành một địa ngục đỏ rực không còn sót lại bất kỳ dấu vết nào của sự sống.",
-    "explanationAi": "Thành ngữ 'no trace of life' (không còn một vết tích nào của sự sống) mô tả sự tuyệt chủng hoàn toàn.",
+    "ipaUs": "/æz ðə ˈplænɪt roʊˈteɪts ɪt tɜːrnz ˈɪntu ə rɛd hɑːt hɛl wɪð noʊ treɪs ʌv laɪf/",
     "properNouns": [],
     "keywords": [
       "planet rotates",
       "red hot hell",
       "no trace of life"
     ],
+    "explanationAi": "Thành ngữ 'no trace of life' (không còn một vết tích nào của sự sống) mô tả sự tuyệt chủng hoàn toàn.",
     "tokenCount": 16
   },
   {
-    "orderIndex": 53,
+    "orderIndex": 52,
     "startTime": 255.43,
-    "endTime": 258.33,
+    "endTime": 258.32,
     "text": "After a day, it's all over and the laser dies down.",
-    "normalizedText": "after a day its all over and the laser dies down",
-    "ipaUs": "/ˈæftər ə deɪ ɪts ɔːl ˈoʊvər ænd ðə ˈleɪzər daɪz daʊn/",
+    "normalizedText": "after a day it's all over and the laser dies down",
     "translationVi": "Sau một ngày, mọi chuyện kết thúc và tia laser dần tắt lịm.",
-    "explanationAi": "Cụm động từ 'die down' (lụi tàn dần, giảm cường độ rồi tắt hẳn).",
+    "ipaUs": "/ˈæftər ə deɪ ɪts ɔːl ˈoʊvər ænd ðə ˈleɪzər daɪz daʊn/",
     "properNouns": [],
     "keywords": [
       "all over",
       "laser dies down"
     ],
-    "tokenCount": 12
+    "explanationAi": "Cụm động từ 'die down' (lụi tàn dần, giảm cường độ rồi tắt hẳn).",
+    "tokenCount": 11
   },
   {
-    "orderIndex": 54,
-    "startTime": 258.43,
-    "endTime": 262.59,
+    "orderIndex": 53,
+    "startTime": 258.44,
+    "endTime": 262.58,
     "text": "In another 42 years, the Smorpians will know if they've been successful.",
-    "normalizedText": "in another 42 years the smorpians will know if theyve been successful",
-    "ipaUs": "/ɪn əˈnʌðər ˈfɔːrti tuː jɪrz ðə ˈsmɔːrpiənz wɪl noʊ ɪf ðeɪv biːn səkˈsɛsfʊl/",
+    "normalizedText": "in another 42 years the smorpians will know if they've been successful",
     "translationVi": "Phải mất thêm 42 năm nữa, người Smorpian mới biết được liệu cuộc tấn công của họ có thành công hay không.",
-    "explanationAi": "Độ trễ truyền tin 2 chiều trong vũ trụ: 42 năm ánh sáng đi và 42 năm ánh sáng phản hồi bằng 84 năm tổng cộng.",
+    "ipaUs": "/ɪn əˈnʌðər ˈfɔːrti tuː jɪrz ðə ˈsmɔːrpiənz wɪl noʊ ɪf ðeɪv biːn səkˈsɛsfʊl/",
     "properNouns": [
       "Smorpians"
     ],
@@ -999,17 +982,17 @@
       "know",
       "successful"
     ],
-    "tokenCount": 13
+    "explanationAi": "Độ trễ truyền tin 2 chiều trong vũ trụ: 42 năm ánh sáng đi và 42 năm ánh sáng phản hồi bằng 84 năm tổng cộng.",
+    "tokenCount": 12
   },
   {
-    "orderIndex": 55,
-    "startTime": 262.69,
-    "endTime": 268.63,
+    "orderIndex": 54,
+    "startTime": 262.7,
+    "endTime": 268.77,
     "text": "That's another thing about interstellar war. When you attack, your grandchildren will be the ones to find out if you won.",
-    "normalizedText": "thats another thing about interstellar war when you attack your grandchildren will be the ones to find out if you won",
-    "ipaUs": "/ðæts əˈnʌðər θɪŋ əˈbaʊt ˌɪntərˈstɛlər wɔːr wɛn ju əˈtæk jɔːr ˈɡrændˌtʃɪldrən wɪl bi ðə wʌnz tu faɪnd aʊt ɪf ju wʌn/",
+    "normalizedText": "that's another thing about interstellar war when you attack your grandchildren will be the ones to find out if you won",
     "translationVi": "Đó là một đặc tính khác của chiến tranh liên sao. Khi bạn phát động tấn công, con cháu của bạn mới là những người biết được bạn có thắng hay không.",
-    "explanationAi": "Sự đứt gãy thế hệ trong quyết sách chiến tranh giữa các vì sao do giới hạn tốc độ ánh sáng.",
+    "ipaUs": "/ðæts əˈnʌðər θɪŋ əˈbaʊt ˌɪntərˈstɛlər wɔːr wɛn ju əˈtæk jɔːr ˈɡrændˌtʃɪldrən wɪl bi ðə wʌnz tu faɪnd aʊt ɪf ju wʌn/",
     "properNouns": [],
     "keywords": [
       "interstellar war",
@@ -1017,17 +1000,17 @@
       "find out",
       "won"
     ],
-    "tokenCount": 22
+    "explanationAi": "Sự đứt gãy thế hệ trong quyết sách chiến tranh giữa các vì sao do giới hạn tốc độ ánh sáng.",
+    "tokenCount": 21
   },
   {
-    "orderIndex": 56,
-    "startTime": 269.29,
-    "endTime": 275.26,
+    "orderIndex": 55,
+    "startTime": 269.1,
+    "endTime": 275.4,
     "text": "It's like all the bombs from World War II exploding in the 80s and us only seeing the effect today.",
-    "normalizedText": "its like all the bombs from world war ii exploding in the 80s and us only seeing the effect today",
-    "ipaUs": "/ɪts laɪk ɔːl ðə bɑːmz frəm wɜːrld wɔːr tuː ɪkˈsploʊdɪŋ ɪn ðɪ ˈeɪtiz ænd ʌs ˈoʊnli ˈsiːɪŋ ðɪ ɪˈfɛkt təˈdeɪ/",
+    "normalizedText": "it's like all the bombs from world war ii exploding in the 80s and us only seeing the effect today",
     "translationVi": "Nó giống như toàn bộ bom đạn từ Thế Chiến II phát nổ vào thập niên 80 và đến tận ngày nay chúng ta mới nhìn thấy kết quả.",
-    "explanationAi": "Phép so sánh lịch sử độc đáo giúp người nghe hình dung rõ rệt độ trễ khổng lồ giữa nguyên nhân và kết quả.",
+    "ipaUs": "/ɪts laɪk ɔːl ðə bɑːmz frəm wɜːrld wɔːr tuː ɪkˈsploʊdɪŋ ɪn ðɪ ˈeɪtiz ænd ʌs ˈoʊnli ˈsiːɪŋ ðɪ ɪˈfɛkt təˈdeɪ/",
     "properNouns": [
       "World War II"
     ],
@@ -1037,17 +1020,17 @@
       "exploding in the 80s",
       "effect today"
     ],
-    "tokenCount": 21
+    "explanationAi": "Phép so sánh lịch sử độc đáo giúp người nghe hình dung rõ rệt độ trễ khổng lồ giữa nguyên nhân và kết quả.",
+    "tokenCount": 20
   },
   {
-    "orderIndex": 57,
-    "startTime": 275.69,
-    "endTime": 284.53,
+    "orderIndex": 56,
+    "startTime": 275.59,
+    "endTime": 284.52,
     "text": "OK, the star laser's extreme range, speed of light attack, and ability to melt down any target make it a premier interstellar weapon.",
-    "normalizedText": "ok the star lasers extreme range speed of light attack and ability to melt down any target make it a premier interstellar weapon",
-    "ipaUs": "/ˌoʊˈkeɪ ðə stɑːr ˈleɪzərz ɪkˈstriːm reɪndʒ spiːd ʌv laɪt əˈtæk ænd əˈbɪləti tu mɛlt daʊn ˈɛni ˈtɑːrɡɪt meɪk ɪt ə prɪˈmɪr ˌɪntərˈstɛlər ˈwɛpən/",
+    "normalizedText": "ok the star laser's extreme range speed of light attack and ability to melt down any target make it a premier interstellar weapon",
     "translationVi": "Được rồi, tầm bắn cực xa, tốc độ tấn công bằng ánh sáng và khả năng nấu chảy mọi mục tiêu khiến siêu laser ngôi sao trở thành vũ khí liên sao hàng đầu.",
-    "explanationAi": "Tính từ cao cấp 'premier' (hàng đầu, bậc nhất) và cụm động từ 'melt down' (nấu chảy hoàn toàn).",
+    "ipaUs": "/ˌoʊˈkeɪ ðə stɑːr ˈleɪzərz ɪkˈstriːm reɪndʒ spiːd ʌv laɪt əˈtæk ænd əˈbɪləti tu mɛlt daʊn ˈɛni ˈtɑːrɡɪt meɪk ɪt ə prɪˈmɪr ˌɪntərˈstɛlər ˈwɛpən/",
     "properNouns": [],
     "keywords": [
       "extreme range",
@@ -1055,21 +1038,22 @@
       "melt down",
       "premier interstellar weapon"
     ],
-    "tokenCount": 24
+    "explanationAi": "Tính từ cao cấp 'premier' (hàng đầu, bậc nhất) và cụm động từ 'melt down' (nấu chảy hoàn toàn).",
+    "tokenCount": 23
   },
   {
-    "orderIndex": 58,
-    "startTime": 284.63,
-    "endTime": 286.33,
+    "orderIndex": 57,
+    "startTime": 284.64,
+    "endTime": 286,
     "text": "But is there something else?",
     "normalizedText": "but is there something else",
-    "ipaUs": "/bʌt ɪz ðɛr ˈsʌmθɪŋ ɛls/",
     "translationVi": "Nhưng liệu còn có thứ vũ khí nào khác hay không?",
-    "explanationAi": "Câu hỏi tu từ kết lại phần phân tích Star Laser, gợi mở chuyển giao sang loại vũ khí tiếp theo: Relativistic Missile.",
+    "ipaUs": "/bʌt ɪz ðɛr ˈsʌmθɪŋ ɛls/",
     "properNouns": [],
     "keywords": [
       "something else"
     ],
+    "explanationAi": "Câu hỏi tu từ kết lại phần phân tích Star Laser, gợi mở chuyển giao sang loại vũ khí tiếp theo: Relativistic Missile.",
     "tokenCount": 5
   }
 ]

@@ -564,8 +564,8 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
   "segments": [
     {
       "orderIndex": 1,
-      "startTime": 235.45,
-      "endTime": 241.77,
+      "startTime": 235.26,
+      "endTime": 241.61,
       "text": "Now that you've introduced yourself, the meeting will begin.",
       "translationVi": "Bây giờ sau khi bạn đã giới thiệu bản thân, cuộc họp sẽ chính thức bắt đầu.",
       "ipaUs": "/naʊ ðæt juːv ˌɪntrəˈdjuːst jʊərˈsɛlf ðə ˈmiːtɪŋ wɪl bɪˈɡɪn/",
@@ -575,12 +575,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "meeting will begin"
       ],
       "explanationAi": "Cụm 'now that' dùng để liên kết sự việc vừa hoàn thành mở ra bước tiếp theo (Bây giờ khi mà / Sau khi...).",
-      "tokenCount": 10
+      "tokenCount": 9,
+      "wordTimings": [{"word":"Now","start":235.26,"end":235.6},{"word":"that","start":235.6,"end":235.72},{"word":"you've","start":235.72,"end":235.96},{"word":"introduced","start":235.96,"end":236.76},{"word":"yourself,","start":236.76,"end":237.76},{"word":"the","start":237.76,"end":237.92},{"word":"meeting","start":237.92,"end":238.24},{"word":"will","start":238.24,"end":238.52},{"word":"begin.","start":238.52,"end":241.61}]
     },
     {
       "orderIndex": 2,
-      "startTime": 241.77,
-      "endTime": 249.88,
+      "startTime": 241.73,
+      "endTime": 249.7,
       "text": "During the meeting, you might need to give your opinion on the different agenda items which you are discussing.",
       "translationVi": "Trong suốt cuộc họp, bạn có thể cần phải đưa ra ý kiến của mình về các hạng mục nghị trình khác nhau mà bạn đang thảo luận.",
       "ipaUs": "/ˈdjʊərɪŋ ðə ˈmiːtɪŋ juː maɪt niːd tuː ɡɪv jʊər əˈpɪnjən ɒn ðə ˈdɪfrənt əˈdʒɛndə ˈaɪtəmz wɪtʃ juː ɑːr dɪˈskʌsɪŋ/",
@@ -591,12 +592,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "discussing"
       ],
       "explanationAi": "'Agenda items' là các mục/chủ đề trong chương trình nghị sự của cuộc họp. 'Give your opinion' là cách diễn đạt phát biểu ý kiến tự nhiên.",
-      "tokenCount": 19
+      "tokenCount": 19,
+      "wordTimings": [{"word":"During","start":241.73,"end":242.04},{"word":"the","start":242.04,"end":242.16},{"word":"meeting,","start":242.16,"end":242.92},{"word":"you","start":242.92,"end":243.12},{"word":"might","start":243.12,"end":243.36},{"word":"need","start":243.36,"end":243.6},{"word":"to","start":243.6,"end":244.44},{"word":"give","start":244.44,"end":244.64},{"word":"your","start":244.64,"end":244.88},{"word":"opinion","start":244.88,"end":245.44},{"word":"on","start":245.44,"end":245.6},{"word":"the","start":245.6,"end":245.8},{"word":"different","start":245.8,"end":246.2},{"word":"agenda","start":246.2,"end":246.72},{"word":"items","start":246.72,"end":247.4},{"word":"which","start":247.4,"end":247.52},{"word":"you","start":247.52,"end":247.68},{"word":"are","start":247.68,"end":248.76},{"word":"discussing.","start":248.76,"end":249.7}]
     },
     {
       "orderIndex": 3,
-      "startTime": 249.88,
-      "endTime": 256.35,
+      "startTime": 249.82,
+      "endTime": 256.29,
       "text": "You might also need to react to other people's suggestions.",
       "translationVi": "Bạn cũng có thể cần phải phản hồi lại các đề xuất của những người khác.",
       "ipaUs": "/juː maɪt ˈɔːlsəʊ niːd tuː riˈækt tuː ˈʌðər ˈpiːplz səˈdʒɛstʃənz/",
@@ -606,12 +608,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "suggestions"
       ],
       "explanationAi": "'React to' có nghĩa là phản hồi, đưa ra ý kiến phản biện hoặc đồng tình với lời đề xuất của đồng nghiệp.",
-      "tokenCount": 11
+      "tokenCount": 10,
+      "wordTimings": [{"word":"You","start":249.82,"end":249.96},{"word":"might","start":249.96,"end":250.36},{"word":"also","start":250.36,"end":250.76},{"word":"need","start":250.76,"end":251},{"word":"to","start":251,"end":251.36},{"word":"react","start":251.36,"end":252.2},{"word":"to","start":252.2,"end":252.56},{"word":"other","start":252.56,"end":252.88},{"word":"people's","start":252.88,"end":255.24},{"word":"suggestions.","start":255.24,"end":256.29}]
     },
     {
       "orderIndex": 4,
-      "startTime": 256.35,
-      "endTime": 262.45,
+      "startTime": 256.41,
+      "endTime": 260.89,
       "text": "How can you do this?",
       "translationVi": "Làm thế nào bạn có thể thực hiện điều này?",
       "ipaUs": "/haʊ kæn juː duː ðɪs/",
@@ -620,12 +623,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "How can you do this"
       ],
       "explanationAi": "Câu hỏi gợi mở dẫn dắt người học vào các cấu trúc câu thực hành tiếp theo.",
-      "tokenCount": 5
+      "tokenCount": 5,
+      "wordTimings": [{"word":"How","start":256.41,"end":256.49},{"word":"can","start":256.49,"end":256.56},{"word":"you","start":256.56,"end":256.76},{"word":"do","start":256.76,"end":260.83},{"word":"this?","start":260.83,"end":260.89}]
     },
     {
       "orderIndex": 5,
-      "startTime": 262.45,
-      "endTime": 267.24,
+      "startTime": 262.26,
+      "endTime": 267.18,
       "text": "When making suggestions, modal verbs can be very useful.",
       "translationVi": "Khi đưa ra đề xuất, các động từ khuyết thiếu có thể rất hữu ích.",
       "ipaUs": "/wɛn ˈmeɪkɪŋ səˈdʒɛstʃənz ˈmoʊdəl vɜːrbz kæn biː ˈvɛri ˈjuːsfəl/",
@@ -636,12 +640,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "useful"
       ],
       "explanationAi": "'Modal verbs' (động từ khuyết thiếu) là công cụ ngữ pháp đắc lực giúp điều chỉnh sắc thái lịch sự trong tiếng Anh công sở.",
-      "tokenCount": 9
+      "tokenCount": 9,
+      "wordTimings": [{"word":"When","start":262.26,"end":262.6},{"word":"making","start":262.6,"end":263.48},{"word":"suggestions,","start":263.48,"end":264.48},{"word":"modal","start":264.48,"end":264.88},{"word":"verbs","start":264.88,"end":265.28},{"word":"can","start":265.28,"end":265.48},{"word":"be","start":265.48,"end":265.84},{"word":"very","start":265.84,"end":266.76},{"word":"useful.","start":266.76,"end":267.18}]
     },
     {
       "orderIndex": 6,
-      "startTime": 267.24,
-      "endTime": 278.95,
+      "startTime": 267.3,
+      "endTime": 278.78,
       "text": "'Should', 'ought to' or 'might want to' can express something you think is a good idea, but not an obligation:",
       "translationVi": "'Should', 'ought to' hoặc 'might want to' có thể diễn đạt điều gì đó bạn cho là một ý tưởng hay, nhưng không phải là nghĩa vụ bắt buộc:",
       "ipaUs": "/ʃʊd ɔːt tuː ɔːr maɪt wɒnt tuː kæn ɪkˈsprɛs ˈsʌmθɪŋ juː θɪŋk ɪz ə ɡʊd aɪˈdɪə bʌt nɒt ən ˌɒblɪˈɡeɪʃən/",
@@ -653,12 +658,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "not an obligation"
       ],
       "explanationAi": "'Ought to' có nghĩa tương đương 'should' nhưng trang trọng hơn. 'Not an obligation' chỉ lời khuyên gợi ý chứ không phải bổn phận bắt buộc.",
-      "tokenCount": 20
+      "tokenCount": 20,
+      "wordTimings": [{"word":"'Should',","start":267.3,"end":268.88},{"word":"'ought","start":268.88,"end":269.16},{"word":"to'","start":269.16,"end":269.88},{"word":"or","start":269.88,"end":270.24},{"word":"'might","start":270.24,"end":270.64},{"word":"want","start":270.64,"end":270.92},{"word":"to'","start":270.92,"end":271.8},{"word":"can","start":271.8,"end":272.04},{"word":"express","start":272.04,"end":272.52},{"word":"something","start":272.52,"end":272.96},{"word":"you","start":272.96,"end":273.2},{"word":"think","start":273.2,"end":273.6},{"word":"is","start":273.6,"end":273.96},{"word":"a","start":273.96,"end":274.24},{"word":"good","start":274.24,"end":274.68},{"word":"idea,","start":274.68,"end":275.68},{"word":"but","start":275.68,"end":275.88},{"word":"not","start":275.88,"end":276.12},{"word":"an","start":276.12,"end":277.84},{"word":"obligation:","start":277.84,"end":278.78}]
     },
     {
       "orderIndex": 7,
-      "startTime": 278.95,
-      "endTime": 283.98,
+      "startTime": 278.9,
+      "endTime": 283.82,
       "text": "We ought to give new clients a gift from the company.",
       "translationVi": "Chúng ta nên gửi tặng các khách hàng mới một món quà từ công ty.",
       "ipaUs": "/wiː ɔːt tuː ɡɪv njuː ˈklaɪənts ə ɡɪft frɒm ðə ˈkʌmpəni/",
@@ -669,12 +675,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "gift"
       ],
       "explanationAi": "Cấu trúc 'ought to + V' dùng để đưa ra lời khuyên hoặc gợi ý lịch sự trong bối cảnh công việc chuyên nghiệp.",
-      "tokenCount": 11
+      "tokenCount": 11,
+      "wordTimings": [{"word":"We","start":278.9,"end":278.96},{"word":"ought","start":278.96,"end":279.2},{"word":"to","start":279.2,"end":279.44},{"word":"give","start":279.44,"end":279.72},{"word":"new","start":279.72,"end":280.04},{"word":"clients","start":280.04,"end":280.64},{"word":"a","start":280.64,"end":280.84},{"word":"gift","start":280.84,"end":281.16},{"word":"from","start":281.16,"end":281.32},{"word":"the","start":281.32,"end":282.88},{"word":"company.","start":282.88,"end":283.82}]
     },
     {
       "orderIndex": 8,
-      "startTime": 283.98,
-      "endTime": 289.9,
+      "startTime": 283.94,
+      "endTime": 289.84,
       "text": "We might want to consider looking for another engineer to help with this.",
       "translationVi": "Chúng ta có thể muốn cân nhắc việc tìm kiếm một kỹ sư khác để hỗ trợ việc này.",
       "ipaUs": "/wiː maɪt wɒnt tuː kənˈsɪdər ˈlʊkɪŋ fɔːr əˈnʌðər ˌɛndʒɪˈnɪər tuː hɛlp wɪð ðɪs/",
@@ -684,12 +691,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "looking for another engineer"
       ],
       "explanationAi": "Cụm 'might want to consider + V-ing' là kỹ thuật nói giảm nói tránh (softening) rất tinh tế và lịch thiệp nơi công sở.",
-      "tokenCount": 13
+      "tokenCount": 13,
+      "wordTimings": [{"word":"We","start":283.94,"end":284.08},{"word":"might","start":284.08,"end":284.36},{"word":"want","start":284.36,"end":284.56},{"word":"to","start":284.56,"end":284.84},{"word":"consider","start":284.84,"end":285.32},{"word":"looking","start":285.32,"end":285.76},{"word":"for","start":285.76,"end":286.2},{"word":"another","start":286.2,"end":286.76},{"word":"engineer","start":286.76,"end":287.6},{"word":"to","start":287.6,"end":287.88},{"word":"help","start":287.88,"end":288.2},{"word":"with","start":288.2,"end":289.52},{"word":"this.","start":289.52,"end":289.84}]
     },
     {
       "orderIndex": 9,
-      "startTime": 289.9,
-      "endTime": 298.22,
+      "startTime": 289.96,
+      "endTime": 298.16,
       "text": "Or: I think we should make this a priority for this month.",
       "translationVi": "Hoặc: Tôi nghĩ chúng ta nên đặt việc này làm ưu tiên hàng đầu trong tháng này.",
       "ipaUs": "/ɔːr aɪ θɪŋk wiː ʃʊd meɪk ðɪs ə praɪˈɒrəti fɔːr ðɪs mʌnθ/",
@@ -699,12 +707,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "priority for this month"
       ],
       "explanationAi": "'Make something a priority' có nghĩa là ưu tiên giải quyết điều gì đó trước tiên.",
-      "tokenCount": 12
+      "tokenCount": 12,
+      "wordTimings": [{"word":"Or:","start":289.96,"end":291.56},{"word":"I","start":291.56,"end":291.68},{"word":"think","start":291.68,"end":291.88},{"word":"we","start":291.88,"end":292},{"word":"should","start":292,"end":292.28},{"word":"make","start":292.28,"end":292.56},{"word":"this","start":292.56,"end":292.8},{"word":"a","start":292.8,"end":293},{"word":"priority","start":293,"end":293.52},{"word":"for","start":293.52,"end":293.84},{"word":"this","start":293.84,"end":297.72},{"word":"month.","start":297.72,"end":298.16}]
     },
     {
       "orderIndex": 10,
-      "startTime": 298.22,
-      "endTime": 305.86,
+      "startTime": 298.28,
+      "endTime": 305.74,
       "text": "'Have to' and 'need to' can express something that is an obligation:",
       "translationVi": "'Have to' và 'need to' có thể diễn tả điều gì đó mang tính nghĩa vụ bắt buộc:",
       "ipaUs": "/hæv tuː ænd niːd tuː kæn ɪkˈsprɛs ˈsʌmθɪŋ ðæt ɪz ən ˌɒblɪˈɡeɪʃən/",
@@ -715,12 +724,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "obligation"
       ],
       "explanationAi": "'Have to' và 'need to' thể hiện sự cần thiết tất yếu hoặc yêu cầu công việc mang tính bắt buộc.",
-      "tokenCount": 12
+      "tokenCount": 12,
+      "wordTimings": [{"word":"'Have","start":298.28,"end":300.44},{"word":"to'","start":300.44,"end":300.66},{"word":"and","start":300.66,"end":300.88},{"word":"'need","start":300.88,"end":301.1},{"word":"to'","start":301.1,"end":301.32},{"word":"can","start":301.32,"end":301.6},{"word":"express","start":301.6,"end":302.08},{"word":"something","start":302.08,"end":302.56},{"word":"that","start":302.56,"end":302.76},{"word":"is","start":302.76,"end":303.04},{"word":"an","start":303.04,"end":304.8},{"word":"obligation:","start":304.8,"end":305.74}]
     },
     {
       "orderIndex": 11,
       "startTime": 305.86,
-      "endTime": 311.11,
+      "endTime": 311.05,
       "text": "We have to improve the way we collect and record sales data.",
       "translationVi": "Chúng ta phải cải thiện cách thu thập và ghi chép dữ liệu bán hàng.",
       "ipaUs": "/wiː hæv tuː ɪmˈpruːv ðə weɪ wiː kəˈlɛkt ænd rɪˈkɔːrd seɪlz ˈdeɪtə/",
@@ -731,12 +741,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "sales data"
       ],
       "explanationAi": "Ví dụ điển hình cho yêu cầu bắt buộc cải tiến quy trình nghiệp vụ (business process improvement).",
-      "tokenCount": 12
+      "tokenCount": 12,
+      "wordTimings": [{"word":"We","start":305.86,"end":306.08},{"word":"have","start":306.08,"end":306.28},{"word":"to","start":306.28,"end":306.56},{"word":"improve","start":306.56,"end":307.08},{"word":"the","start":307.08,"end":307.24},{"word":"way","start":307.24,"end":307.44},{"word":"we","start":307.44,"end":307.8},{"word":"collect","start":307.8,"end":308.44},{"word":"and","start":308.44,"end":308.68},{"word":"record","start":308.68,"end":309.28},{"word":"sales","start":309.28,"end":310.56},{"word":"data.","start":310.56,"end":311.05}]
     },
     {
       "orderIndex": 12,
-      "startTime": 311.11,
-      "endTime": 318.74,
+      "startTime": 311.17,
+      "endTime": 318.68,
       "text": "Or: We need to find a cheaper solution—our budget is very tight.",
       "translationVi": "Hoặc: Chúng ta cần tìm một giải pháp rẻ hơn—ngân sách của chúng ta đang rất hạn hẹp.",
       "ipaUs": "/ɔːr wiː niːd tuː faɪnd ə ˈtʃiːpər səˈluːʃən ˈaʊər ˈbʌdʒɪt ɪz ˈvɛri taɪt/",
@@ -746,12 +757,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "budget is very tight"
       ],
       "explanationAi": "'Tight budget' là thành ngữ kinh doanh quen thuộc chỉ ngân sách eo hẹp, không dư dả.",
-      "tokenCount": 13
+      "tokenCount": 12,
+      "wordTimings": [{"word":"Or:","start":311.17,"end":312.4},{"word":"We","start":312.4,"end":312.6},{"word":"need","start":312.6,"end":312.92},{"word":"to","start":312.92,"end":313.2},{"word":"find","start":313.2,"end":313.6},{"word":"a","start":313.6,"end":313.76},{"word":"cheaper","start":313.76,"end":314.36},{"word":"solution—our","start":314.36,"end":315.68},{"word":"budget","start":315.68,"end":316},{"word":"is","start":316,"end":316.24},{"word":"very","start":316.24,"end":318.62},{"word":"tight.","start":318.62,"end":318.68}]
     },
     {
       "orderIndex": 13,
-      "startTime": 318.74,
-      "endTime": 326.24,
+      "startTime": 318.8,
+      "endTime": 326.1,
       "text": "Remember, you can also use these to make negative suggestions:",
       "translationVi": "Hãy nhớ rằng, bạn cũng có thể sử dụng những từ này để đưa ra đề xuất phủ định:",
       "ipaUs": "/rɪˈmɛmbər juː kæn ˈɔːlsəʊ juːz ðiːz tuː meɪk ˈnɛɡətɪv səˈdʒɛstʃənz/",
@@ -761,12 +773,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "negative suggestions"
       ],
       "explanationAi": "'Negative suggestions' là đề xuất khuyên can không nên làm điều gì đó (ví dụ không nên vội vàng, không cần tuyển thêm người).",
-      "tokenCount": 10
+      "tokenCount": 10,
+      "wordTimings": [{"word":"Remember,","start":318.8,"end":320.88},{"word":"you","start":320.88,"end":321.04},{"word":"can","start":321.04,"end":321.36},{"word":"also","start":321.36,"end":321.68},{"word":"use","start":321.68,"end":322.04},{"word":"these","start":322.04,"end":322.24},{"word":"to","start":322.24,"end":322.48},{"word":"make","start":322.48,"end":323.04},{"word":"negative","start":323.04,"end":325.16},{"word":"suggestions:","start":325.16,"end":326.1}]
     },
     {
       "orderIndex": 14,
-      "startTime": 326.24,
-      "endTime": 331.36,
+      "startTime": 326.22,
+      "endTime": 331.3,
       "text": "We shouldn't rush this—we need to think it through carefully.",
       "translationVi": "Chúng ta không nên vội vã việc này—chúng ta cần suy nghĩ kỹ lưỡng.",
       "ipaUs": "/wiː ʃʊdnt rʌʃ ðɪs wiː niːd tuː θɪŋk ɪt θruː ˈkɛərfəli/",
@@ -776,12 +789,13 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "think it through carefully"
       ],
       "explanationAi": "'Think something through' có nghĩa là cân nhắc kỹ mọi khía cạnh trước khi hành động. 'Rush' nghĩa là hành động quá hấp tấp.",
-      "tokenCount": 12
+      "tokenCount": 10,
+      "wordTimings": [{"word":"We","start":326.22,"end":326.32},{"word":"shouldn't","start":326.32,"end":326.76},{"word":"rush","start":326.76,"end":327.58},{"word":"this—we","start":327.58,"end":328.4},{"word":"need","start":328.4,"end":328.6},{"word":"to","start":328.6,"end":328.8},{"word":"think","start":328.8,"end":329.04},{"word":"it","start":329.04,"end":329.28},{"word":"through","start":329.28,"end":331.2},{"word":"carefully.","start":331.2,"end":331.3}]
     },
     {
       "orderIndex": 15,
-      "startTime": 331.36,
-      "endTime": 337.66,
+      "startTime": 331.42,
+      "endTime": 337.8,
       "text": "Or: We don't need to hire new staff at the moment.",
       "translationVi": "Hoặc: Chúng ta không cần phải tuyển thêm nhân viên mới vào thời điểm này.",
       "ipaUs": "/ɔːr wiː doʊnt niːd tuː ˈhaɪər njuː stæf æt ðə ˈmoʊmənt/",
@@ -792,7 +806,8 @@ export const LESSON_OXFORD_MEETING: MockVideoLesson = {
         "at the moment"
       ],
       "explanationAi": "'At the moment' tương đương 'currently/right now', diễn tả quyết định nhân sự áp dụng cho thời điểm hiện tại.",
-      "tokenCount": 12
+      "tokenCount": 11,
+      "wordTimings": [{"word":"Or:","start":331.42,"end":333.2},{"word":"We","start":333.2,"end":333.36},{"word":"don't","start":333.36,"end":333.6},{"word":"need","start":333.6,"end":333.8},{"word":"to","start":333.8,"end":334.04},{"word":"hire","start":334.04,"end":334.44},{"word":"new","start":334.44,"end":334.8},{"word":"staff","start":334.8,"end":335.24},{"word":"at","start":335.24,"end":335.4},{"word":"the","start":335.4,"end":336.6},{"word":"moment.","start":336.6,"end":337.8}]
     }
   ]
 };

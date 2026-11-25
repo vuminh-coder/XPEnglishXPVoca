@@ -102,22 +102,13 @@ describe("WALL-E: Hidden Meaning, Captain McCrea & 'I Want to Live' (mov_ani_11)
     expect(segments[39].text).toBe("Both films use the music to indicate a breakthrough of evolutionary significance, but only one of them has funny monkeys.");
   });
 
-  it("Audit 7: Returning Home & Climax Duel Captain vs AUTO (Segments 40-49)", () => {
+  it("Audit 7: Returning Home & Earthling Cinema Closing Monologue (Segments 40-43)", () => {
     const segments = LESSON_WALLE_I_DONT_WANT_TO_SURVIVE_I_WANT_TO_LIVE.segments;
+    expect(segments.length).toBe(44);
     expect(segments[40].text).toContain("cleaning up the mess Wall-E failed to clean up for 700 years");
     expect(segments[41].text).toContain("repurpose their technology and move humanity forward");
     expect(segments[42].text).toContain("inevitably ruin everything and have to leave again");
     expect(segments[43].text).toContain("shop at BuyNLarge this holiday season");
-
-    expect(segments[44].text).toBe("AUTO: On the Axiom, you will survive.");
-    expect(segments[45].text).toBe("Captain McCrea: I don't want to survive! I want to live!");
-    expect(segments[45].keywords).toContain("want to live");
-
-    expect(segments[46].text).toBe("Directive A-113: Earth is toxic. Do not return to Earth. Repeat: Do not return to Earth.");
-    expect(segments[47].text).toBe("Captain McCrea: Look at this plant! It's life, AUTO! We have to go back and help it grow!");
-    expect(segments[48].text).toBe("Captain McCrea: Out there is our home, AUTO! Home! And I am not going to let you steer us into eternity!");
-    expect(segments[49].text).toBe("Captain McCrea: Mutiny? I am the Captain of the Axiom! And I am relieving you of duty!");
-    expect(segments[49].keywords).toContain("relieving you of duty");
   });
 
   it("Audit 8: Deep Quiz Content Rigor & Reference Segments Alignment", () => {
@@ -144,9 +135,9 @@ describe("WALL-E: Hidden Meaning, Captain McCrea & 'I Want to Live' (mov_ani_11)
     expect(quiz.questions[4].referenceSegmentIndex).toBe(34);
     expect(LESSON_WALLE_I_DONT_WANT_TO_SURVIVE_I_WANT_TO_LIVE.segments[33].text).toContain("genesis");
 
-    // Q6 -> referenceSegmentIndex 46
-    expect(quiz.questions[5].referenceSegmentIndex).toBe(46);
-    expect(LESSON_WALLE_I_DONT_WANT_TO_SURVIVE_I_WANT_TO_LIVE.segments[45].text).toContain("I want to live");
+    // Q6 -> referenceSegmentIndex 44 (deadpan satirical ending)
+    expect(quiz.questions[5].referenceSegmentIndex).toBe(44);
+    expect(LESSON_WALLE_I_DONT_WANT_TO_SURVIVE_I_WANT_TO_LIVE.segments[43].text).toContain("shop at BuyNLarge");
 
     // Q7 -> referenceSegmentIndex 28
     expect(quiz.questions[6].referenceSegmentIndex).toBe(28);

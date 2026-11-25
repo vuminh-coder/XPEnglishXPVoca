@@ -10,10 +10,10 @@ describe("National Geographic: Renewable Energy 101 - 100% Master Verbatim Audit
   const masterPath = path.resolve(process.cwd(), "scripts/natgeo_master_segments.json");
   const masterSegments = JSON.parse(fs.readFileSync(masterPath, "utf8"));
 
-  it("should have exactly 35 master segments covering 00:01.20 to 03:00.00", () => {
-    expect(masterSegments.length).toBe(35);
-    expect(masterSegments[0].startTime).toBe(1.2);
-    expect(masterSegments[34].endTime).toBe(180.0);
+  it("should have exactly 34 spoken master segments covering 00:01.34 to 02:52.88", () => {
+    expect(masterSegments.length).toBe(34);
+    expect(masterSegments[0].startTime).toBe(1.34);
+    expect(masterSegments[33].endTime).toBe(172.88);
   });
 
   it("should have strictly ordered 1-indexed segments with non-overlapping timestamps and positive durations", () => {
@@ -22,7 +22,7 @@ describe("National Geographic: Renewable Energy 101 - 100% Master Verbatim Audit
       expect(seg.orderIndex).toBe(i + 1);
       expect(seg.endTime).toBeGreaterThan(seg.startTime);
       const dur = seg.endTime - seg.startTime;
-      expect(dur).toBeGreaterThanOrEqual(2.5);
+      expect(dur).toBeGreaterThanOrEqual(1.5);
       expect(dur).toBeLessThanOrEqual(12.0);
 
       // Continuity check: between Seg 2 and Seg 3 there is the NatGeo intro title card music
@@ -42,7 +42,7 @@ describe("National Geographic: Renewable Energy 101 - 100% Master Verbatim Audit
     }
   });
 
-  it("should tokenize all 35 segments with zero empty tokens", () => {
+  it("should tokenize all 34 segments with zero empty tokens", () => {
     let totalTokens = 0;
     for (const seg of masterSegments) {
       const tokens = tokenizeSentence(seg.text, seg.properNouns || []);
@@ -70,9 +70,9 @@ describe("National Geographic: Renewable Energy 101 - 100% Master Verbatim Audit
     expect(mock?.durationFormatted).toBe("03:16");
     expect(mock?.cefrLevel).toBe("B2");
     expect(mock?.accent).toBe("en-US");
-    expect(mock?.segments.length).toBe(35);
+    expect(mock?.segments.length).toBe(34);
 
-    for (let i = 0; i < 35; i++) {
+    for (let i = 0; i < 34; i++) {
       expect(mock?.segments[i].orderIndex).toBe(i + 1);
       expect(mock?.segments[i].text).toBe(masterSegments[i].text);
       expect(mock?.segments[i].startTime).toBe(masterSegments[i].startTime);
@@ -124,13 +124,13 @@ describe("National Geographic: Renewable Energy 101 - 100% Master Verbatim Audit
     expect(normLesson).toEqual(normRaw);
   });
 
-  it("should have valid explanationAi, properNouns, and exact tokenCount across all 35 segments in lesson object", () => {
-    expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments.length).toBe(35);
+  it("should have valid explanationAi, properNouns, and exact tokenCount across all 34 segments in lesson object", () => {
+    expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments.length).toBe(34);
     for (const seg of LESSON_NATGEO_RENEWABLE_ENERGY.segments) {
       expect(seg.explanationAi).toBeDefined();
       expect(seg.explanationAi!.length).toBeGreaterThan(0);
       expect(seg.tokenCount).toBeDefined();
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
       expect(Array.isArray(seg.properNouns)).toBe(true);
     }
@@ -160,7 +160,7 @@ describe("National Geographic: Renewable Energy 101 - 100% Master Verbatim Audit
       expect(q.targetedConceptVi).toBeDefined();
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(35);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(34);
     }
   });
 });

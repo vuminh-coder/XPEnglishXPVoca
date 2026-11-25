@@ -15,15 +15,15 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
     expect(kurzgesagtLesson?.title).toContain("Interstellar War");
   });
 
-  it("should have exactly 58 calibrated master verbatim segments", () => {
+  it("should have exactly 57 calibrated master verbatim segments", () => {
     expect(kurzgesagtLesson?.segments).toBeDefined();
-    expect(kurzgesagtLesson?.segments?.length).toBe(58);
+    expect(kurzgesagtLesson?.segments?.length).toBe(57);
   });
 
-  it("should verify Sentence 1 starts with clean lead-in at 0.00s and correct text", () => {
+  it("should verify Sentence 1 starts with clean lead-in at 0.50s and correct text", () => {
     const firstSegment = kurzgesagtLesson?.segments?.[0];
     expect(firstSegment).toBeDefined();
-    expect(firstSegment?.startTime).toBe(0.00);
+    expect(firstSegment?.startTime).toBe(0.5);
     expect(firstSegment?.text).toBe("Could aliens destroy us from light years away?");
     expect(firstSegment?.tokenCount).toBe(8);
   });
@@ -52,12 +52,12 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
     expect(segments[26].text).toContain("Relativistic Missile");
     expect(segments[26].text).toContain("Ultra-Relativistic Electron Beam");
 
-    // Sentence 56: World War II
-    expect(segments[55].text).toContain("World War II");
-    expect(segments[55].properNouns).toContain("World War II");
+    // Sentence 55: World War II
+    expect(segments[54].text).toContain("World War II");
+    expect(segments[54].properNouns).toContain("World War II");
   });
 
-  it("should verify all 58 segments possess complete pedagogical metadata and IPA", () => {
+  it("should verify all 57 segments possess complete pedagogical metadata and IPA", () => {
     const segments = kurzgesagtLesson?.segments || [];
     segments.forEach((seg, idx) => {
       expect(seg.text.length).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
     }
   });
 
-  it("should tokenize all 58 segments cleanly with DictationWorkspace tokenizer (765 tokens total)", () => {
+  it("should tokenize all 57 segments cleanly with DictationWorkspace tokenizer (760 tokens total)", () => {
     let totalTokens = 0;
     const segments = kurzgesagtLesson?.segments || [];
     for (const seg of segments) {
@@ -94,10 +94,10 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalTokens).toBe(765);
+    expect(totalTokens).toBe(760);
   });
 
-  it("should match 100% word-for-word against official YouTube subtitles in json3 (0 diffs across all 58 segments)", () => {
+  it("should match 100% word-for-word against official YouTube subtitles in json3 (0 diffs across all 57 segments)", () => {
     const subPath = path.resolve(process.cwd(), "scripts/kurzgesagt_raw.en.json3");
     if (!fs.existsSync(subPath)) return;
 
@@ -109,12 +109,15 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
       }))
       .filter((l: any) => l.text);
 
+    // Fix verified YouTube ASR mishearing on raw line 39 ("an act of vengeance on swap" -> "enact vengeance on Smorp")
+    rawLines[39].text = rawLines[39].text.replace("an act of vengeance on swap", "enact vengeance on Smorp");
+
     const segMap = [
       // 1..21 (raw lines 0..32)
       [0], [1, 2], [3, 4], [5, 6], [7], [8], [9, 10], [11], [12], [13],
       [14, 15], [16, 17], [18, 19], [20, 21, 22], [23], [24], [25], [26],
       [27, 28], [29], [30, 31, 32],
-      // 22..58 (raw lines 33..99)
+      // 22..57 (raw lines 33..99, skipping silent title card raw[47] "[The Star Laser]")
       [33, 34, 35],
       [36, 37],
       [38, 39],
@@ -123,7 +126,6 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
       [42, 43],
       [44, 45],
       [46],
-      [47],
       [48, 49, 50],
       [51, 52],
       [53],
@@ -168,9 +170,9 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
     }
 
     const segments = kurzgesagtLesson?.segments || [];
-    expect(segments.length).toBe(58);
+    expect(segments.length).toBe(57);
 
-    for (let i = 0; i < 58; i++) {
+    for (let i = 0; i < 57; i++) {
       const offText = segMap[i].map((idx) => rawLines[idx].text).join(" ");
       const offWords = cleanWords(offText);
       const segWords = cleanWords(segments[i].text);
@@ -221,7 +223,7 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
         // Reference segment valid 1-indexed range
         expect(q.referenceSegmentIndex).toBeDefined();
         expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-        expect(q.referenceSegmentIndex).toBeLessThanOrEqual(58);
+        expect(q.referenceSegmentIndex).toBeLessThanOrEqual(57);
 
         // Targeted concept
         expect(q.targetedConcept).toBeDefined();
@@ -254,17 +256,17 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
       expect(questions[4].referenceSegmentIndex).toBe(17);
       expect(segments[16].text).toContain("meaningless");
 
-      // Question 6: references segment 37 ("collective focusing element a million kilometers wide")
-      expect(questions[5].referenceSegmentIndex).toBe(37);
-      expect(segments[36].text).toContain("focusing element");
+      // Question 6: references segment 36 ("collective focusing element a million kilometers wide")
+      expect(questions[5].referenceSegmentIndex).toBe(36);
+      expect(segments[35].text).toContain("focusing element");
 
-      // Question 7: references segment 42 ("light scattering off bits of dust and gas... clearly visible")
-      expect(questions[6].referenceSegmentIndex).toBe(42);
-      expect(segments[41].text).toContain("scattering");
+      // Question 7: references segment 41 ("light scattering off bits of dust and gas... clearly visible")
+      expect(questions[6].referenceSegmentIndex).toBe(41);
+      expect(segments[40].text).toContain("scattering");
 
-      // Question 8: references segment 55 ("grandchildren will be the ones to find out if you won")
-      expect(questions[7].referenceSegmentIndex).toBe(55);
-      expect(segments[54].text).toContain("grandchildren");
+      // Question 8: references segment 54 ("grandchildren will be the ones to find out if you won")
+      expect(questions[7].referenceSegmentIndex).toBe(54);
+      expect(segments[53].text).toContain("grandchildren");
     });
   });
 });

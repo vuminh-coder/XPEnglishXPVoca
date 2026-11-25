@@ -51,7 +51,7 @@ describe("English for Dining: Ordering Food at a Restaurant - 100% Verbatim Audi
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalTokens).toBe(330);
+    expect(totalTokens).toBe(329);
   });
 
   it("should match mock data in videoCatalogMockData.ts exactly across all 53 segments", () => {

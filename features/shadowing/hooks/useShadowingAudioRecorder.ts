@@ -2,6 +2,10 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import {
+  expandNumericOrAliasTokens,
+  calculateLevenshteinSimilarity,
+} from "@/features/shadowing/utils/speechEvaluator";
 
 export interface AiAnalysisResult {
   overallScore: number;
@@ -165,13 +169,16 @@ export function useShadowingAudioRecorder({
     (recognizedText: string) => {
       if (!currentSentence?.text) return;
       const targetTokens = currentSentence.text.trim().split(/\s+/).filter(Boolean);
-      const targetCleanWords = targetTokens.map((w) =>
-        w.toLowerCase().replace(/[^a-z0-9]/g, "")
-      );
+      const targetCleanWords = targetTokens.map((w) => {
+        if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(w)) {
+          return "";
+        }
+        return w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      });
 
       const spokenRawWords = recognizedText.toLowerCase().trim().split(/\s+/).filter(Boolean);
       const spokenCleanWords = spokenRawWords
-        .map((w) => w.replace(/[^a-z0-9]/g, ""))
+        .map((w) => w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, ""))
         .filter(Boolean);
 
       if (spokenCleanWords.length === 0) {
@@ -202,21 +209,52 @@ export function useShadowingAudioRecorder({
       let targetIdx = 0;
       let spokenIdx = 0;
 
+      const spokenTokenSimilarity = (targetRaw: string, recIdx: number): { sim: number; span: number } => {
+        const targetVariants = expandNumericOrAliasTokens(targetRaw);
+        const maxSpan = /\d/.test(targetRaw)
+          ? 4
+          : targetRaw.includes("-")
+            ? Math.min(8, Math.max(2, targetRaw.split("-").length))
+            : 2;
+        let bestSim = 0;
+        let bestSpan = 1;
+        let joined = "";
+        for (let span = 0; span < maxSpan && recIdx + span < effectiveSpoken.length; span++) {
+          joined += effectiveSpoken[recIdx + span];
+          const recVariants = span === 0 ? expandNumericOrAliasTokens(effectiveSpoken[recIdx]) : [joined];
+          for (const tv of targetVariants) {
+            for (const rv of recVariants) {
+              const s = calculateLevenshteinSimilarity(tv, rv);
+              if (s > bestSim) {
+                bestSim = s;
+                bestSpan = span + 1;
+              }
+            }
+          }
+        }
+        return { sim: bestSim, span: bestSpan };
+      };
+
       // Sequential cursor alignment: Evaluate word-by-word without jumping to the end
       while (targetIdx < targetCleanWords.length && spokenIdx < effectiveSpoken.length) {
         const tWord = targetCleanWords[targetIdx];
+        // Auto-skip punctuation-only tokens ("–", "-", "...") cleanly without stalling or reddening
+        if (!tWord) {
+          newStatuses[targetIdx] = "perfect";
+          targetIdx++;
+          continue;
+        }
         const sWord = effectiveSpoken[spokenIdx];
-
-        const sim = calculateSimilarity(tWord, sWord);
+        const { sim, span } = spokenTokenSimilarity(targetTokens[targetIdx], spokenIdx);
 
         if (sim >= 0.78) {
           newStatuses[targetIdx] = "perfect";
           targetIdx++;
-          spokenIdx++;
+          spokenIdx += span;
         } else if (sim >= 0.55) {
           newStatuses[targetIdx] = "good";
           targetIdx++;
-          spokenIdx++;
+          spokenIdx += span;
         } else {
           // Lookahead 1 word to detect skipped word or extra spoken sound/stutter
           const nextTargetWord = targetCleanWords[targetIdx + 1];
@@ -246,6 +284,12 @@ export function useShadowingAudioRecorder({
             }
           }
         }
+      }
+
+      // Skip trailing punctuation-only tokens if sentence ended on punctuation
+      while (targetIdx < targetCleanWords.length && !targetCleanWords[targetIdx]) {
+        newStatuses[targetIdx] = "perfect";
+        targetIdx++;
       }
 
       // Current active cursor word (word currently being expected / spoken)

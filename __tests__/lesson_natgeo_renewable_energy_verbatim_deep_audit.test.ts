@@ -12,7 +12,7 @@ describe("National Geographic: Renewable Energy 101 - Verbatim Deep Audit Suite"
     const refSegments = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
 
     expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments.length).toBe(refSegments.length);
-    expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments.length).toBe(35);
+    expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments.length).toBe(34);
 
     for (let i = 0; i < refSegments.length; i++) {
       const seg = LESSON_NATGEO_RENEWABLE_ENERGY.segments[i];
@@ -59,7 +59,7 @@ describe("National Geographic: Renewable Energy 101 - Verbatim Deep Audit Suite"
     for (const q of quiz!.questions) {
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(35);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(34);
       const targetSeg = LESSON_NATGEO_RENEWABLE_ENERGY.segments.find(
         (s) => s.orderIndex === q.referenceSegmentIndex
       );

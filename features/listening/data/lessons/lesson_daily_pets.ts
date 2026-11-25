@@ -299,187 +299,198 @@ export const LESSON_DAILY_PETS: MockVideoLesson = {
   quiz: QUIZ_DAILY_PETS,
   segments: [
     {
-      orderIndex: 1,
-      startTime: 13.0,
-      endTime: 19.0,
-      text: "Our family has a small dog with a white coat and brown spots.",
-      ipaUs: "/aʊər ˈfæməli hæz ə smɔl dɔɡ wɪð ə waɪt koʊt ænd braʊn spɑts/",
-      translationVi: "Gia đình chúng tôi có một chú chó nhỏ với bộ lông màu trắng và những đốm màu nâu.",
-      explanationAi: "Từ 'coat' ở đây chỉ bộ lông của động vật (thay vì fur), kết hợp với 'brown spots' miêu tả những đốm màu nâu đặc trưng.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 1,
+      "startTime": 12.86,
+      "endTime": 18.93,
+      "text": "Our family has a small dog with a white coat and brown spots.",
+      "translationVi": "Gia đình chúng tôi có một chú chó nhỏ với bộ lông màu trắng và những đốm màu nâu.",
+      "ipaUs": "/aʊər ˈfæməli hæz ə smɔl dɔɡ wɪð ə waɪt koʊt ænd braʊn spɑts/",
+      "properNouns": [],
+      "keywords": [
         "family",
         "small dog",
         "white coat",
         "brown spots"
       ],
-      tokenCount: 13
+      "explanationAi": "Từ 'coat' ở đây chỉ bộ lông của động vật (thay vì fur), kết hợp với 'brown spots' miêu tả những đốm màu nâu đặc trưng.",
+      "tokenCount": 13,
+      "wordTimings": [{"word":"Our","start":12.86,"end":13.28},{"word":"family","start":13.28,"end":13.76},{"word":"has","start":13.76,"end":14},{"word":"a","start":14,"end":14.16},{"word":"small","start":14.16,"end":14.92},{"word":"dog","start":14.92,"end":15.84},{"word":"with","start":15.84,"end":16.08},{"word":"a","start":16.08,"end":16.24},{"word":"white","start":16.24,"end":16.56},{"word":"coat","start":16.56,"end":17.04},{"word":"and","start":17.04,"end":17.2},{"word":"brown","start":17.2,"end":17.6},{"word":"spots.","start":17.6,"end":18.93}]
     },
     {
-      orderIndex: 2,
-      startTime: 19.5,
-      endTime: 22.8,
-      text: "My son named our dog Buster.",
-      ipaUs: "/maɪ sʌn neɪmd aʊər dɔɡ ˈbʌstər/",
-      translationVi: "Con trai tôi đã đặt tên cho chú chó là Buster.",
-      explanationAi: "Cấu trúc 'named + object + name' (đặt tên cho ai/cái gì là...); 'Buster' là một cái tên phổ biến dành cho thú cưng ở các nước nói tiếng Anh.",
-      properNouns: [
+      "orderIndex": 2,
+      "startTime": 19.08,
+      "endTime": 21.69,
+      "text": "My son named our dog Buster.",
+      "translationVi": "Con trai tôi đã đặt tên cho chú chó là Buster.",
+      "ipaUs": "/maɪ sʌn neɪmd aʊər dɔɡ ˈbʌstər/",
+      "properNouns": [
         "Buster"
       ],
-      keywords: [
+      "keywords": [
         "son",
         "named",
         "dog",
         "Buster"
       ],
-      tokenCount: 6
+      "explanationAi": "Cấu trúc 'named + object + name' (đặt tên cho ai/cái gì là...); 'Buster' là một cái tên phổ biến dành cho thú cưng ở các nước nói tiếng Anh.",
+      "tokenCount": 6,
+      "wordTimings": [{"word":"My","start":19.08,"end":19.84},{"word":"son","start":19.84,"end":20.08},{"word":"named","start":20.08,"end":20.4},{"word":"our","start":20.4,"end":20.56},{"word":"dog","start":20.56,"end":21.04},{"word":"Buster.","start":21.04,"end":21.69}]
     },
     {
-      orderIndex: 3,
-      startTime: 23.5,
-      endTime: 28.5,
-      text: "Buster and our children have a lot of fun together playing.",
-      ipaUs: "/ˈbʌstər ænd aʊər ˈtʃɪldrən hæv ə lɑt ʌv fʌn təˈɡɛðər ˈpleɪɪŋ/",
-      translationVi: "Buster và các con tôi rất vui vẻ khi chơi đùa cùng nhau.",
-      explanationAi: "Cụm 'have a lot of fun together playing' thể hiện sự gắn kết vui tươi giữa chú cún và những đứa trẻ trong gia đình.",
-      properNouns: [
+      "orderIndex": 3,
+      "startTime": 21.81,
+      "endTime": 27.33,
+      "text": "Buster and our children have a lot of fun together playing.",
+      "translationVi": "Buster và các con tôi rất vui vẻ khi chơi đùa cùng nhau.",
+      "ipaUs": "/ˈbʌstər ænd aʊər ˈtʃɪldrən hæv ə lɑt ʌv fʌn təˈɡɛðər ˈpleɪɪŋ/",
+      "properNouns": [
         "Buster"
       ],
-      keywords: [
+      "keywords": [
         "children",
         "a lot of fun",
         "together playing"
       ],
-      tokenCount: 11
+      "explanationAi": "Cụm 'have a lot of fun together playing' thể hiện sự gắn kết vui tươi giữa chú cún và những đứa trẻ trong gia đình.",
+      "tokenCount": 11,
+      "wordTimings": [{"word":"Buster","start":21.81,"end":23.52},{"word":"and","start":23.52,"end":23.68},{"word":"our","start":23.68,"end":23.84},{"word":"children","start":23.84,"end":24.32},{"word":"have","start":24.32,"end":24.56},{"word":"a","start":24.56,"end":24.72},{"word":"lot","start":24.72,"end":24.96},{"word":"of","start":24.96,"end":25.2},{"word":"fun","start":25.2,"end":25.52},{"word":"together","start":25.52,"end":26.08},{"word":"playing.","start":26.08,"end":27.33}]
     },
     {
-      orderIndex: 4,
-      startTime: 29.0,
-      endTime: 34.0,
-      text: "Sometimes they play indoors, but most of the time they play outdoors.",
-      ipaUs: "/ˈsʌmˌtaɪmz ðeɪ pleɪ ˈɪnˌdɔrz bʌt moʊst ʌv ðə taɪm ðeɪ pleɪ ˌaʊtˈdɔrz/",
-      translationVi: "Đôi khi chúng chơi trong nhà, nhưng phần lớn thời gian chúng chơi ngoài trời.",
-      explanationAi: "Cặp trạng từ tương phản 'indoors' (trong nhà) và 'outdoors' (ngoài trời); 'most of the time' nghĩa là phần lớn thời gian.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 4,
+      "startTime": 27.45,
+      "endTime": 33.31,
+      "text": "Sometimes they play indoors, but most of the time they play outdoors.",
+      "translationVi": "Đôi khi chúng chơi trong nhà, nhưng phần lớn thời gian chúng chơi ngoài trời.",
+      "ipaUs": "/ˈsʌmˌtaɪmz ðeɪ pleɪ ˈɪnˌdɔrz bʌt moʊst ʌv ðə taɪm ðeɪ pleɪ ˌaʊtˈdɔrz/",
+      "properNouns": [],
+      "keywords": [
         "indoors",
         "most of the time",
         "outdoors"
       ],
-      tokenCount: 12
+      "explanationAi": "Cặp trạng từ tương phản 'indoors' (trong nhà) và 'outdoors' (ngoài trời); 'most of the time' nghĩa là phần lớn thời gian.",
+      "tokenCount": 12,
+      "wordTimings": [{"word":"Sometimes","start":27.45,"end":28.08},{"word":"they","start":28.08,"end":28.24},{"word":"play","start":28.24,"end":28.84},{"word":"indoors,","start":28.84,"end":30.32},{"word":"but","start":30.32,"end":30.56},{"word":"most","start":30.56,"end":30.8},{"word":"of","start":30.8,"end":30.88},{"word":"the","start":30.88,"end":31.12},{"word":"time","start":31.12,"end":31.44},{"word":"they","start":31.44,"end":31.6},{"word":"play","start":31.6,"end":31.92},{"word":"outdoors.","start":31.92,"end":33.31}]
     },
     {
-      orderIndex: 5,
-      startTime: 34.5,
-      endTime: 37.5,
-      text: "We love being outdoors as much as we can be.",
-      ipaUs: "/wi lʌv ˈbiɪŋ ˌaʊtˈdɔrz æz mʌtʃ æz wi kæn bi/",
-      translationVi: "Chúng tôi thích ở ngoài trời nhiều nhất có thể.",
-      explanationAi: "Cấu trúc 'as much as we can be' (nhiều nhất có thể) nhấn mạnh lối sống gần gũi với thiên nhiên của gia đình.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 5,
+      "startTime": 33.46,
+      "endTime": 36.94,
+      "text": "We love being outdoors as much as we can be.",
+      "translationVi": "Chúng tôi thích ở ngoài trời nhiều nhất có thể.",
+      "ipaUs": "/wi lʌv ˈbiɪŋ ˌaʊtˈdɔrz æz mʌtʃ æz wi kæn bi/",
+      "properNouns": [],
+      "keywords": [
         "love being outdoors",
         "as much as we can"
       ],
-      tokenCount: 10
+      "explanationAi": "Cấu trúc 'as much as we can be' (nhiều nhất có thể) nhấn mạnh lối sống gần gũi với thiên nhiên của gia đình.",
+      "tokenCount": 10,
+      "wordTimings": [{"word":"We","start":33.46,"end":34.08},{"word":"love","start":34.08,"end":34.48},{"word":"being","start":34.48,"end":34.8},{"word":"outdoors","start":34.8,"end":35.44},{"word":"as","start":35.44,"end":35.68},{"word":"much","start":35.68,"end":35.92},{"word":"as","start":35.92,"end":36.08},{"word":"we","start":36.08,"end":36.32},{"word":"can","start":36.32,"end":36.64},{"word":"be.","start":36.64,"end":36.94}]
     },
     {
-      orderIndex: 6,
-      startTime: 38.5,
-      endTime: 44.0,
-      text: "Sometimes we go to the local zoo to see other animals.",
-      ipaUs: "/ˈsʌmˌtaɪmz wi ɡoʊ tu ðə ˈloʊkəl zu tu si ˈʌðər ˈænəməlz/",
-      translationVi: "Đôi khi chúng tôi đến sở thú địa phương để ngắm nhìn những loài động vật khác.",
-      explanationAi: "'Local zoo' là sở thú địa phương gần nơi sinh sống; 'other animals' là các loài động vật hoang dã khác ngoài thú nuôi trong nhà.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 6,
+      "startTime": 38.38,
+      "endTime": 42.67,
+      "text": "Sometimes we go to the local zoo to see other animals.",
+      "translationVi": "Đôi khi chúng tôi đến sở thú địa phương để ngắm nhìn những loài động vật khác.",
+      "ipaUs": "/ˈsʌmˌtaɪmz wi ɡoʊ tu ðə ˈloʊkəl zu tu si ˈʌðər ˈænəməlz/",
+      "properNouns": [],
+      "keywords": [
         "local zoo",
         "see",
         "animals"
       ],
-      tokenCount: 11
+      "explanationAi": "'Local zoo' là sở thú địa phương gần nơi sinh sống; 'other animals' là các loài động vật hoang dã khác ngoài thú nuôi trong nhà.",
+      "tokenCount": 11,
+      "wordTimings": [{"word":"Sometimes","start":38.38,"end":38.96},{"word":"we","start":38.96,"end":39.12},{"word":"go","start":39.12,"end":39.36},{"word":"to","start":39.36,"end":39.52},{"word":"the","start":39.52,"end":39.6},{"word":"local","start":39.6,"end":40.08},{"word":"zoo","start":40.08,"end":41.12},{"word":"to","start":41.12,"end":41.28},{"word":"see","start":41.28,"end":41.6},{"word":"other","start":41.6,"end":41.84},{"word":"animals.","start":41.84,"end":42.67}]
     },
     {
-      orderIndex: 7,
-      startTime: 44.5,
-      endTime: 50.5,
-      text: "My daughter's favorite animal is the giraffe because it is tall and has a long neck.",
-      ipaUs: "/maɪ ˈdɔtərz ˈfeɪvərɪt ˈænəməl ɪz ðə dʒəˈræf bɪˈkɔz ɪt ɪz tɔl ænd hæz ə lɔŋ nɛk/",
-      translationVi: "Con vật yêu thích của con gái tôi là hươu cao cổ vì nó cao và có chiếc cổ dài.",
-      explanationAi: "'Giraffe' /dʒəˈræf/ (hươu cao cổ), đặc trưng với tính từ 'tall' và bộ phận cơ thể 'long neck'.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 7,
+      "startTime": 42.82,
+      "endTime": 49.81,
+      "text": "My daughter's favorite animal is the giraffe because it is tall and has a long neck.",
+      "translationVi": "Con vật yêu thích của con gái tôi là hươu cao cổ vì nó cao và có chiếc cổ dài.",
+      "ipaUs": "/maɪ ˈdɔtərz ˈfeɪvərɪt ˈænəməl ɪz ðə dʒəˈræf bɪˈkɔz ɪt ɪz tɔl ænd hæz ə lɔŋ nɛk/",
+      "properNouns": [],
+      "keywords": [
         "favorite animal",
         "giraffe",
         "tall",
         "long neck"
       ],
-      tokenCount: 17
+      "explanationAi": "'Giraffe' /dʒəˈræf/ (hươu cao cổ), đặc trưng với tính từ 'tall' và bộ phận cơ thể 'long neck'.",
+      "tokenCount": 16,
+      "wordTimings": [{"word":"My","start":42.82,"end":44},{"word":"daughter's","start":44,"end":44.48},{"word":"favorite","start":44.48,"end":44.96},{"word":"animal","start":44.96,"end":45.44},{"word":"is","start":45.44,"end":45.6},{"word":"the","start":45.6,"end":45.76},{"word":"giraffe","start":45.76,"end":47.28},{"word":"because","start":47.28,"end":47.68},{"word":"it","start":47.68,"end":47.84},{"word":"is","start":47.84,"end":48},{"word":"tall","start":48,"end":48.56},{"word":"and","start":48.56,"end":48.72},{"word":"has","start":48.72,"end":48.96},{"word":"a","start":48.96,"end":49.04},{"word":"long","start":49.04,"end":49.36},{"word":"neck.","start":49.36,"end":49.81}]
     },
     {
-      orderIndex: 8,
-      startTime: 51.0,
-      endTime: 53.5,
-      text: "We also like watching the elephants.",
-      ipaUs: "/wi ˈɔlsoʊ laɪk ˈwɑtʃɪŋ ði ˈɛləfənts/",
-      translationVi: "Chúng tôi cũng rất thích ngắm nhìn những chú voi.",
-      explanationAi: "Mạo từ 'the' trước nguyên âm 'elephants' phát âm là /ði/, động từ 'watch' dùng khi quan sát động vật chuyển động hoặc sinh hoạt.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 8,
+      "startTime": 49.93,
+      "endTime": 53.1,
+      "text": "We also like watching the elephants.",
+      "translationVi": "Chúng tôi cũng rất thích ngắm nhìn những chú voi.",
+      "ipaUs": "/wi ˈɔlsoʊ laɪk ˈwɑtʃɪŋ ði ˈɛləfənts/",
+      "properNouns": [],
+      "keywords": [
         "also like",
         "watching",
         "elephants"
       ],
-      tokenCount: 6
+      "explanationAi": "Mạo từ 'the' trước nguyên âm 'elephants' phát âm là /ði/, động từ 'watch' dùng khi quan sát động vật chuyển động hoặc sinh hoạt.",
+      "tokenCount": 6,
+      "wordTimings": [{"word":"We","start":49.93,"end":51.2},{"word":"also","start":51.2,"end":51.52},{"word":"like","start":51.52,"end":51.76},{"word":"watching","start":51.76,"end":52.16},{"word":"the","start":52.16,"end":52.32},{"word":"elephants.","start":52.32,"end":53.1}]
     },
     {
-      orderIndex: 9,
-      startTime: 54.4,
-      endTime: 58.0,
-      text: "Another thing we like to do is take walks in the woods.",
-      ipaUs: "/əˈnʌðər θɪŋ wi laɪk tu du ɪz teɪk wɔks ɪn ðə wʊdz/",
-      translationVi: "Một điều khác mà chúng tôi thích làm là đi dạo trong rừng.",
-      explanationAi: "'The woods' trong tiếng Anh chỉ khu rừng nhỏ hoặc vùng cây cối rậm rạp; 'take walks' là đi bộ dạo mát thư giãn.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 9,
+      "startTime": 54.3,
+      "endTime": 57.98,
+      "text": "Another thing we like to do is take walks in the woods.",
+      "translationVi": "Một điều khác mà chúng tôi thích làm là đi dạo trong rừng.",
+      "ipaUs": "/əˈnʌðər θɪŋ wi laɪk tu du ɪz teɪk wɔks ɪn ðə wʊdz/",
+      "properNouns": [],
+      "keywords": [
         "another thing",
         "take walks",
         "woods"
       ],
-      tokenCount: 12
+      "explanationAi": "'The woods' trong tiếng Anh chỉ khu rừng nhỏ hoặc vùng cây cối rậm rạp; 'take walks' là đi bộ dạo mát thư giãn.",
+      "tokenCount": 12,
+      "wordTimings": [{"word":"Another","start":54.3,"end":54.88},{"word":"thing","start":54.88,"end":55.12},{"word":"we","start":55.12,"end":55.28},{"word":"like","start":55.28,"end":55.52},{"word":"to","start":55.52,"end":55.76},{"word":"do","start":55.76,"end":56.16},{"word":"is","start":56.16,"end":56.4},{"word":"take","start":56.4,"end":56.64},{"word":"walks","start":56.64,"end":57.12},{"word":"in","start":57.12,"end":57.2},{"word":"the","start":57.2,"end":57.36},{"word":"woods.","start":57.36,"end":57.98}]
     },
     {
-      orderIndex: 10,
-      startTime: 59.2,
-      endTime: 65.0,
-      text: "There are many kinds of trees, wild flowers and birds.",
-      ipaUs: "/ðɛr ɑr ˈmɛni kaɪndz ʌv triz waɪld ˈflaʊərz ænd bɜrdz/",
-      translationVi: "Ở đó có rất nhiều loài cây, hoa dại và các loài chim.",
-      explanationAi: "'Kinds of' (các loại / các loài); 'wild flowers' là hoa dại mọc tự nhiên trong rừng.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 10,
+      "startTime": 59.18,
+      "endTime": 65.54,
+      "text": "There are many kinds of trees, wild flowers and birds.",
+      "translationVi": "Ở đó có rất nhiều loài cây, hoa dại và các loài chim.",
+      "ipaUs": "/ðɛr ɑr ˈmɛni kaɪndz ʌv triz waɪld ˈflaʊərz ænd bɜrdz/",
+      "properNouns": [],
+      "keywords": [
         "many kinds of",
         "trees",
         "wild flowers",
         "birds"
       ],
-      tokenCount: 10
+      "explanationAi": "'Kinds of' (các loại / các loài); 'wild flowers' là hoa dại mọc tự nhiên trong rừng.",
+      "tokenCount": 10,
+      "wordTimings": [{"word":"There","start":59.18,"end":59.6},{"word":"are","start":59.6,"end":59.84},{"word":"many","start":59.84,"end":60.24},{"word":"kinds","start":60.24,"end":60.64},{"word":"of","start":60.64,"end":60.88},{"word":"trees,","start":60.88,"end":61.73},{"word":"wild","start":61.73,"end":62.59},{"word":"flowers","start":62.59,"end":63.44},{"word":"and","start":63.44,"end":63.68},{"word":"birds.","start":63.68,"end":65.54}]
     },
     {
-      orderIndex: 11,
-      startTime: 65.5,
-      endTime: 71.5,
-      text: "Sometimes we see squirrels and rabbits too.",
-      ipaUs: "/ˈsʌmˌtaɪmz wi si ˈskwɜrəlz ænd ˈræbɪts tu/",
-      translationVi: "Thỉnh thoảng chúng tôi cũng nhìn thấy sóc và thỏ nữa.",
-      explanationAi: "'Squirrels' /ˈskwɜːrəlz/ (những chú sóc) và 'rabbits' (những chú thỏ); 'too' đặt cuối câu mang nghĩa 'cũng vậy / nữa'.",
-      properNouns: [],
-      keywords: [
+      "orderIndex": 11,
+      "startTime": 65.66,
+      "endTime": 71.83,
+      "text": "Sometimes we see squirrels and rabbits too.",
+      "translationVi": "Thỉnh thoảng chúng tôi cũng nhìn thấy sóc và thỏ nữa.",
+      "ipaUs": "/ˈsʌmˌtaɪmz wi si ˈskwɜrəlz ænd ˈræbɪts tu/",
+      "properNouns": [],
+      "keywords": [
         "squirrels",
         "rabbits",
         "too"
       ],
-      tokenCount: 7
+      "explanationAi": "'Squirrels' /ˈskwɜːrəlz/ (những chú sóc) và 'rabbits' (những chú thỏ); 'too' đặt cuối câu mang nghĩa 'cũng vậy / nữa'.",
+      "tokenCount": 7,
+      "wordTimings": [{"word":"Sometimes","start":65.66,"end":66.24},{"word":"we","start":66.24,"end":66.4},{"word":"see","start":66.4,"end":66.64},{"word":"squirrels","start":66.64,"end":67.2},{"word":"and","start":67.2,"end":67.36},{"word":"rabbits","start":67.36,"end":67.92},{"word":"too.","start":67.92,"end":71.83}]
     }
   ],
 };

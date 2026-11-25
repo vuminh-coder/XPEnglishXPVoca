@@ -1,8 +1,8 @@
 [
   {
     "orderIndex": 1,
-    "startTime": 235.45,
-    "endTime": 241.77,
+    "startTime": 235.26,
+    "endTime": 241.61,
     "text": "Now that you've introduced yourself, the meeting will begin.",
     "translationVi": "Bây giờ sau khi bạn đã giới thiệu bản thân, cuộc họp sẽ chính thức bắt đầu.",
     "ipaUs": "/naʊ ðæt juːv ˌɪntrəˈdjuːst jʊərˈsɛlf ðə ˈmiːtɪŋ wɪl bɪˈɡɪn/",
@@ -12,12 +12,12 @@
       "meeting will begin"
     ],
     "explanationAi": "Cụm 'now that' dùng để liên kết sự việc vừa hoàn thành mở ra bước tiếp theo (Bây giờ khi mà / Sau khi...).",
-    "tokenCount": 10
+    "tokenCount": 9
   },
   {
     "orderIndex": 2,
-    "startTime": 241.77,
-    "endTime": 249.88,
+    "startTime": 241.73,
+    "endTime": 249.7,
     "text": "During the meeting, you might need to give your opinion on the different agenda items which you are discussing.",
     "translationVi": "Trong suốt cuộc họp, bạn có thể cần phải đưa ra ý kiến của mình về các hạng mục nghị trình khác nhau mà bạn đang thảo luận.",
     "ipaUs": "/ˈdjʊərɪŋ ðə ˈmiːtɪŋ juː maɪt niːd tuː ɡɪv jʊər əˈpɪnjən ɒn ðə ˈdɪfrənt əˈdʒɛndə ˈaɪtəmz wɪtʃ juː ɑːr dɪˈskʌsɪŋ/",
@@ -32,8 +32,8 @@
   },
   {
     "orderIndex": 3,
-    "startTime": 249.88,
-    "endTime": 256.35,
+    "startTime": 249.82,
+    "endTime": 256.29,
     "text": "You might also need to react to other people's suggestions.",
     "translationVi": "Bạn cũng có thể cần phải phản hồi lại các đề xuất của những người khác.",
     "ipaUs": "/juː maɪt ˈɔːlsəʊ niːd tuː riˈækt tuː ˈʌðər ˈpiːplz səˈdʒɛstʃənz/",
@@ -43,12 +43,12 @@
       "suggestions"
     ],
     "explanationAi": "'React to' có nghĩa là phản hồi, đưa ra ý kiến phản biện hoặc đồng tình với lời đề xuất của đồng nghiệp.",
-    "tokenCount": 11
+    "tokenCount": 10
   },
   {
     "orderIndex": 4,
-    "startTime": 256.35,
-    "endTime": 262.45,
+    "startTime": 256.41,
+    "endTime": 260.89,
     "text": "How can you do this?",
     "translationVi": "Làm thế nào bạn có thể thực hiện điều này?",
     "ipaUs": "/haʊ kæn juː duː ðɪs/",
@@ -61,8 +61,8 @@
   },
   {
     "orderIndex": 5,
-    "startTime": 262.45,
-    "endTime": 267.24,
+    "startTime": 262.26,
+    "endTime": 267.18,
     "text": "When making suggestions, modal verbs can be very useful.",
     "translationVi": "Khi đưa ra đề xuất, các động từ khuyết thiếu có thể rất hữu ích.",
     "ipaUs": "/wɛn ˈmeɪkɪŋ səˈdʒɛstʃənz ˈmoʊdəl vɜːrbz kæn biː ˈvɛri ˈjuːsfəl/",
@@ -77,8 +77,8 @@
   },
   {
     "orderIndex": 6,
-    "startTime": 267.24,
-    "endTime": 278.95,
+    "startTime": 267.3,
+    "endTime": 278.78,
     "text": "'Should', 'ought to' or 'might want to' can express something you think is a good idea, but not an obligation:",
     "translationVi": "'Should', 'ought to' hoặc 'might want to' có thể diễn đạt điều gì đó bạn cho là một ý tưởng hay, nhưng không phải là nghĩa vụ bắt buộc:",
     "ipaUs": "/ʃʊd ɔːt tuː ɔːr maɪt wɒnt tuː kæn ɪkˈsprɛs ˈsʌmθɪŋ juː θɪŋk ɪz ə ɡʊd aɪˈdɪə bʌt nɒt ən ˌɒblɪˈɡeɪʃən/",
@@ -94,8 +94,8 @@
   },
   {
     "orderIndex": 7,
-    "startTime": 278.95,
-    "endTime": 283.98,
+    "startTime": 278.9,
+    "endTime": 283.82,
     "text": "We ought to give new clients a gift from the company.",
     "translationVi": "Chúng ta nên gửi tặng các khách hàng mới một món quà từ công ty.",
     "ipaUs": "/wiː ɔːt tuː ɡɪv njuː ˈklaɪənts ə ɡɪft frɒm ðə ˈkʌmpəni/",
@@ -110,8 +110,8 @@
   },
   {
     "orderIndex": 8,
-    "startTime": 283.98,
-    "endTime": 289.9,
+    "startTime": 283.94,
+    "endTime": 289.84,
     "text": "We might want to consider looking for another engineer to help with this.",
     "translationVi": "Chúng ta có thể muốn cân nhắc việc tìm kiếm một kỹ sư khác để hỗ trợ việc này.",
     "ipaUs": "/wiː maɪt wɒnt tuː kənˈsɪdər ˈlʊkɪŋ fɔːr əˈnʌðər ˌɛndʒɪˈnɪər tuː hɛlp wɪð ðɪs/",
@@ -125,8 +125,8 @@
   },
   {
     "orderIndex": 9,
-    "startTime": 289.9,
-    "endTime": 298.22,
+    "startTime": 289.96,
+    "endTime": 298.16,
     "text": "Or: I think we should make this a priority for this month.",
     "translationVi": "Hoặc: Tôi nghĩ chúng ta nên đặt việc này làm ưu tiên hàng đầu trong tháng này.",
     "ipaUs": "/ɔːr aɪ θɪŋk wiː ʃʊd meɪk ðɪs ə praɪˈɒrəti fɔːr ðɪs mʌnθ/",
@@ -140,8 +140,8 @@
   },
   {
     "orderIndex": 10,
-    "startTime": 298.22,
-    "endTime": 305.86,
+    "startTime": 298.28,
+    "endTime": 305.74,
     "text": "'Have to' and 'need to' can express something that is an obligation:",
     "translationVi": "'Have to' và 'need to' có thể diễn tả điều gì đó mang tính nghĩa vụ bắt buộc:",
     "ipaUs": "/hæv tuː ænd niːd tuː kæn ɪkˈsprɛs ˈsʌmθɪŋ ðæt ɪz ən ˌɒblɪˈɡeɪʃən/",
@@ -157,7 +157,7 @@
   {
     "orderIndex": 11,
     "startTime": 305.86,
-    "endTime": 311.11,
+    "endTime": 311.05,
     "text": "We have to improve the way we collect and record sales data.",
     "translationVi": "Chúng ta phải cải thiện cách thu thập và ghi chép dữ liệu bán hàng.",
     "ipaUs": "/wiː hæv tuː ɪmˈpruːv ðə weɪ wiː kəˈlɛkt ænd rɪˈkɔːrd seɪlz ˈdeɪtə/",
@@ -172,8 +172,8 @@
   },
   {
     "orderIndex": 12,
-    "startTime": 311.11,
-    "endTime": 318.74,
+    "startTime": 311.17,
+    "endTime": 318.68,
     "text": "Or: We need to find a cheaper solution—our budget is very tight.",
     "translationVi": "Hoặc: Chúng ta cần tìm một giải pháp rẻ hơn—ngân sách của chúng ta đang rất hạn hẹp.",
     "ipaUs": "/ɔːr wiː niːd tuː faɪnd ə ˈtʃiːpər səˈluːʃən ˈaʊər ˈbʌdʒɪt ɪz ˈvɛri taɪt/",
@@ -183,12 +183,12 @@
       "budget is very tight"
     ],
     "explanationAi": "'Tight budget' là thành ngữ kinh doanh quen thuộc chỉ ngân sách eo hẹp, không dư dả.",
-    "tokenCount": 13
+    "tokenCount": 12
   },
   {
     "orderIndex": 13,
-    "startTime": 318.74,
-    "endTime": 326.24,
+    "startTime": 318.8,
+    "endTime": 326.1,
     "text": "Remember, you can also use these to make negative suggestions:",
     "translationVi": "Hãy nhớ rằng, bạn cũng có thể sử dụng những từ này để đưa ra đề xuất phủ định:",
     "ipaUs": "/rɪˈmɛmbər juː kæn ˈɔːlsəʊ juːz ðiːz tuː meɪk ˈnɛɡətɪv səˈdʒɛstʃənz/",
@@ -202,8 +202,8 @@
   },
   {
     "orderIndex": 14,
-    "startTime": 326.24,
-    "endTime": 331.36,
+    "startTime": 326.22,
+    "endTime": 331.3,
     "text": "We shouldn't rush this—we need to think it through carefully.",
     "translationVi": "Chúng ta không nên vội vã việc này—chúng ta cần suy nghĩ kỹ lưỡng.",
     "ipaUs": "/wiː ʃʊdnt rʌʃ ðɪs wiː niːd tuː θɪŋk ɪt θruː ˈkɛərfəli/",
@@ -213,12 +213,12 @@
       "think it through carefully"
     ],
     "explanationAi": "'Think something through' có nghĩa là cân nhắc kỹ mọi khía cạnh trước khi hành động. 'Rush' nghĩa là hành động quá hấp tấp.",
-    "tokenCount": 12
+    "tokenCount": 10
   },
   {
     "orderIndex": 15,
-    "startTime": 331.36,
-    "endTime": 337.66,
+    "startTime": 331.42,
+    "endTime": 337.8,
     "text": "Or: We don't need to hire new staff at the moment.",
     "translationVi": "Hoặc: Chúng ta không cần phải tuyển thêm nhân viên mới vào thời điểm này.",
     "ipaUs": "/ɔːr wiː doʊnt niːd tuː ˈhaɪər njuː stæf æt ðə ˈmoʊmənt/",
@@ -229,6 +229,6 @@
       "at the moment"
     ],
     "explanationAi": "'At the moment' tương đương 'currently/right now', diễn tả quyết định nhân sự áp dụng cho thời điểm hiện tại.",
-    "tokenCount": 12
+    "tokenCount": 11
   }
 ]

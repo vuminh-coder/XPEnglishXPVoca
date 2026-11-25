@@ -139,8 +139,8 @@ describe("English for Dining: Ordering Food at a Restaurant (vid_travel_restaura
 
     expect(segments[41].text).toBe("I'll have ice cream.");
 
-    expect(segments[42].text).toBe("I'll have the cheese cake please.");
-    expect(segments[42].keywords).toContain("cheese cake");
+    expect(segments[42].text).toBe("I'll have the cheesecake, please.");
+    expect(segments[42].keywords).toContain("cheesecake");
 
     expect(segments[43].text).toBe("Everything looks great! Let's eat the desserts!");
     expect(segments[43].keywords).toContain("desserts");

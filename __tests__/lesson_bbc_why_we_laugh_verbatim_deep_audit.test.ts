@@ -93,12 +93,12 @@ describe("BBC 6 Minute English: Why Laughter is the Best Medicine - Verbatim Dee
     expect(LESSON_BBC_WHY_WE_LAUGH.segments[68].text).toBe("Goodbye!");
   });
 
-  it("should ensure accurate time boundaries spanning from 02.78s to 368.66s", () => {
+  it("should ensure accurate time boundaries spanning from 02.68s to 368.80s", () => {
     const firstSeg = LESSON_BBC_WHY_WE_LAUGH.segments[0];
     const lastSeg = LESSON_BBC_WHY_WE_LAUGH.segments[68];
 
-    expect(firstSeg.startTime).toBe(2.78);
-    expect(lastSeg.endTime).toBe(368.66);
+    expect(firstSeg.startTime).toBe(2.68);
+    expect(lastSeg.endTime).toBe(368.8);
   });
 
   it("should verify accurate bilingual quiz answers against corresponding master segments", () => {

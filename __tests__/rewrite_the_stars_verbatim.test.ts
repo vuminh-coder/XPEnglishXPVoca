@@ -20,10 +20,10 @@ describe("Anne-Marie & James Arthur: Rewrite The Stars 100% Verbatim Calibration
     expect(rtsLesson?.segments?.length).toBe(18);
   });
 
-  it("should verify Sentence 1 starts with James Arthur vocals at 0.80s and exact lyrics", () => {
+  it("should verify Sentence 1 starts with James Arthur vocals at 1.30s and exact lyrics", () => {
     const firstSegment = rtsLesson?.segments?.[0];
     expect(firstSegment).toBeDefined();
-    expect(firstSegment?.startTime).toBe(0.80);
+    expect(firstSegment?.startTime).toBe(1.3);
     expect(firstSegment?.text).toBe("You know I want you, it's not a secret I try to hide.");
     expect(firstSegment?.tokenCount).toBe(13);
   });

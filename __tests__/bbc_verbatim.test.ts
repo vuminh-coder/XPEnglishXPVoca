@@ -23,7 +23,7 @@ describe("BBC Learning English: 100% Verbatim Subtitles Calibration Test Suite",
   it("should start with BBC Learning English intro accurately from 0.0s unclipped", () => {
     const first = bbcLesson?.segments?.[0];
     expect(first).toBeDefined();
-    expect(first?.startTime).toBe(0.0);
+    expect(first?.startTime).toBe(0.02);
     expect(first?.text).toBe(
       "From BBC Learning English, This is Learning English from the News, our podcast about the news headlines."
     );

@@ -10,6 +10,7 @@ export interface MockVideoSegment {
   properNouns?: string[];
   keywords?: string[];
   tokenCount?: number;
+  wordTimings?: { word: string; start: number; end: number }[];
 }
 
 export interface MockVideoCategory {

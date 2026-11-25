@@ -4,6 +4,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import { resolveCanonicalLessonId, isSameLessonId } from "@/features/listening/utils/lessonIdHelper";
 
 export async function GET(
@@ -21,7 +22,7 @@ export async function GET(
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
 
-    const cacheKey = `listening_lesson_detail:${id}:${userId || "guest"}`;
+    const cacheKey = `listening_lesson_detail_v3:${id}:${userId || "guest"}`;
     const cached = memoryCache.get<any>(cacheKey);
     const canonicalId = resolveCanonicalLessonId(id);
     if (cached && (isSameLessonId(cached.id, id) || (canonicalId && isSameLessonId(cached.id, canonicalId)))) {
@@ -40,63 +41,33 @@ export async function GET(
     }
 
     let lessonData: any = await safeDbExecute(async () => {
-      // 1. Try finding by direct ID (UUID or custom ID)
-      let lesson = await prisma.listeningLesson.findUnique({
-        where: { id },
-        include: userId
-          ? {
-              progresses: {
-                where: { userId },
-                take: 1,
-              },
-              notes: {
-                where: { userId },
-                take: 1,
-              },
-            }
-          : undefined,
-      });
+      const curatedPriority = findVideoLessonByKey(id);
+      let lesson: any = null;
 
-      // 1b. If not found by direct ID, try canonical ID (e.g. "51" -> "listen_toeic_q3_051")
-      if (!lesson) {
-        const canonicalId = resolveCanonicalLessonId(id);
-        if (canonicalId && canonicalId !== id) {
-          lesson = await prisma.listeningLesson.findUnique({
-            where: { id: canonicalId },
-            include: userId
-              ? {
-                  progresses: {
-                    where: { userId },
-                    take: 1,
-                  },
-                  notes: {
-                    where: { userId },
-                    take: 1,
-                  },
-                }
-              : undefined,
-          });
-        }
-      }
+      // 1. Curated video lessons prioritize VideoLesson + LessonSegment (never stale legacy ListeningLesson JSON clones)
+      if (!curatedPriority) {
+        lesson = await prisma.listeningLesson.findUnique({
+          where: { id },
+          include: userId
+            ? {
+                progresses: {
+                  where: { userId },
+                  take: 1,
+                },
+                notes: {
+                  where: { userId },
+                  take: 1,
+                },
+              }
+            : undefined,
+        });
 
-      // 2. Fallback: if not found, try finding by formatted id (listen_XXX, listen_toeic_XXX) or pad3
-      if (!lesson) {
-        const isNumericOrPrefix = /^\d+$/.test(id) || /^(?:listen|lesson|toeic)[\w-]*?_?(\d+)$/i.test(id);
-        if (isNumericOrPrefix) {
-          const numMatch = id.match(/_?(\d+)$/);
-          const num = numMatch ? parseInt(numMatch[1], 10) : NaN;
-          if (!isNaN(num)) {
-            const pad3 = String(num).padStart(3, "0");
-            const formatted = `listen_${pad3}`;
-
-            lesson = await prisma.listeningLesson.findFirst({
-              where: {
-                OR: [
-                  { id: formatted },
-                  { id: { contains: `_${pad3}` } },
-                  { id: { contains: pad3 } },
-                ],
-              },
+        // 1b. If not found by direct ID, try canonical ID (e.g. "51" -> "listen_toeic_q3_051")
+        if (!lesson) {
+          const canonicalId = resolveCanonicalLessonId(id);
+          if (canonicalId && canonicalId !== id) {
+            lesson = await prisma.listeningLesson.findUnique({
+              where: { id: canonicalId },
               include: userId
                 ? {
                     progresses: {
@@ -112,15 +83,50 @@ export async function GET(
             });
           }
         }
+
+        // 2. Fallback: if not found, try finding by formatted id (listen_XXX, listen_toeic_XXX) or pad3
+        if (!lesson) {
+          const isNumericOrPrefix = /^\d+$/.test(id) || /^(?:listen|lesson|toeic)[\w-]*?_?(\d+)$/i.test(id);
+          if (isNumericOrPrefix) {
+            const numMatch = id.match(/_?(\d+)$/);
+            const num = numMatch ? parseInt(numMatch[1], 10) : NaN;
+            if (!isNaN(num)) {
+              const pad3 = String(num).padStart(3, "0");
+              const formatted = `listen_${pad3}`;
+
+              lesson = await prisma.listeningLesson.findFirst({
+                where: {
+                  OR: [
+                    { id: formatted },
+                    { id: { contains: `_${pad3}` } },
+                    { id: { contains: pad3 } },
+                  ],
+                },
+                include: userId
+                  ? {
+                      progresses: {
+                        where: { userId },
+                        take: 1,
+                      },
+                      notes: {
+                        where: { userId },
+                        take: 1,
+                      },
+                    }
+                  : undefined,
+              });
+            }
+          }
+        }
       }
 
-      // If not found in listeningLesson, check videoLesson table
+      // If curated video OR not found in listeningLesson, check videoLesson table
       if (!lesson) {
         try {
           const videoLesson = await prisma.videoLesson.findFirst({
             where: {
               OR: [
-                { id },
+                { id: curatedPriority?.id || id },
                 { slug: id },
                 { externalId: id },
               ],
@@ -162,6 +168,7 @@ export async function GET(
               userNote = n;
             }
 
+            const curatedMatch = findVideoLessonByKey(videoLesson.id) || findVideoLessonByKey(videoLesson.externalId);
             const totalSentences = videoLesson.segments.length;
             const completedCount = Array.isArray(userProgress?.completedSentences)
               ? userProgress.completedSentences.length
@@ -180,21 +187,31 @@ export async function GET(
               category: videoLesson.category?.name || "Video Catalog",
               imageUrl: videoLesson.thumbnailUrl,
               totalSentences,
-              transcript: videoLesson.segments.map((seg, idx) => ({
-                id: seg.id || `seg_${idx + 1}`,
-                startTime: Number(seg.startTime),
-                endTime: Number(seg.endTime),
-                text: seg.text,
-                translation: seg.translationVi,
-                vietnamese: seg.translationVi,
-                translationVi: seg.translationVi,
-                ipa: seg.ipaUs || seg.ipaUk || "",
-                ipaUs: seg.ipaUs || "",
-                ipaUk: seg.ipaUk || "",
-                explanationVi: seg.explanationAi || "",
-                properNouns: seg.properNouns || [],
-                keywords: seg.keywords || [],
-              })),
+              transcript: videoLesson.segments.map((seg, idx) => {
+                const curatedSeg = curatedMatch?.segments?.[idx];
+                const alignedWordTimings =
+                  curatedSeg &&
+                  curatedSeg.text.trim() === seg.text.trim() &&
+                  Array.isArray(curatedSeg.wordTimings)
+                    ? curatedSeg.wordTimings
+                    : undefined;
+                return {
+                  id: seg.id || `seg_${idx + 1}`,
+                  startTime: Number(seg.startTime),
+                  endTime: Number(seg.endTime),
+                  text: seg.text,
+                  translation: seg.translationVi,
+                  vietnamese: seg.translationVi,
+                  translationVi: seg.translationVi,
+                  ipa: seg.ipaUs || seg.ipaUk || "",
+                  ipaUs: seg.ipaUs || "",
+                  ipaUk: seg.ipaUk || "",
+                  explanationVi: seg.explanationAi || "",
+                  properNouns: seg.properNouns || [],
+                  keywords: seg.keywords || [],
+                  wordTimings: alignedWordTimings,
+                };
+              }),
               userProgress: userProgress
                 ? {
                     status: isCompleted ? "COMPLETED" : userProgress.status,
@@ -303,6 +320,7 @@ export async function GET(
               explanationVi: seg.explanationAi || "",
               properNouns: seg.properNouns || [],
               keywords: seg.keywords || [],
+              wordTimings: seg.wordTimings,
             })),
             videoMetadata: {
               sourceType: mockVideo.sourceType,

@@ -12,8 +12,8 @@ describe("TED-Ed: The Benefits of a Bilingual Brain - 100% Verbatim Audit", () =
 
   it("should have exactly 39 calibrated segments covering 00:06 to 04:48", () => {
     expect(calibratedSegments.length).toBe(39);
-    expect(calibratedSegments[0].startTime).toBe(6.63);
-    expect(calibratedSegments[38].endTime).toBe(288.08);
+    expect(calibratedSegments[0].startTime).toBe(6.54);
+    expect(calibratedSegments[38].endTime).toBe(288.22);
   });
 
   it("should have strictly ordered, non-overlapping timestamps with positive durations", () => {
@@ -52,7 +52,7 @@ describe("TED-Ed: The Benefits of a Bilingual Brain - 100% Verbatim Audit", () =
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalWordCount).toBe(715);
+    expect(totalWordCount).toBe(712);
   });
 
   it("should support diacritic tolerance and English-only contraction equivalences without non-English mappings", () => {

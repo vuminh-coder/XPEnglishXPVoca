@@ -34,9 +34,9 @@ describe("Senior 50-Year QA Deep Audit: 500 Days of Summer - Top 10 Iconic Momen
     expect(segments[11].text).toContain("Summer, everyone. Everyone, Summer");
     expect(segments[12].text).toContain("in black and white");
     expect(segments[13].text).toContain("empirically attractive and magnetic");
-    expect(segments[17].text).toContain("challenges Tom to a daring shouting game");
+    expect(segments[17].text).toContain("challenges Tom to play the penis game,");
     expect(segments[18].text).toContain("say the word progressively louder");
-    expect(segments[19].text).toContain("shouting at the top of her lungs");
+    expect(segments[19].text).toContain("shouting it at the top of her lungs");
     expect(segments[20].text).toContain("Number seven: Autumn");
     expect(segments[23].text).toContain("Do you go to Angel's Plaza?");
     expect(segments[24].text).toContain("Yes, that's like my favorite spot");
@@ -46,17 +46,18 @@ describe("Senior 50-Year QA Deep Audit: 500 Days of Summer - Top 10 Iconic Momen
     expect(segments[29].text).toContain("heart-shaped birthmark");
     expect(segments[31].text).toContain("I hate her crooked teeth");
     expect(segments[34].text).toContain("I love The Smiths");
-    expect(segments[37].text).toContain("To die by your side is such a heavenly way to die");
+    expect(segments[37].text).toContain("loves The Smiths whom Tom is listening to");
+    expect(segments[38].text).toContain("To die by your side is such a heavenly way to die");
     expect(segments[41].text).toContain("game of pretend");
     expect(segments[43].text).toContain("I'm not really looking for anything serious");
     expect(segments[49].text).toContain("Number two: Day 488");
     expect(segments[52].text).toContain("I just woke up one day and I knew");
     expect(segments[53].text).toContain("Knew what?");
     expect(segments[56].text).toContain("Number one: Expectations versus Reality");
-    expect(segments[58].text).toContain("depicted on a brilliant split screen");
-    expect(segments[59].text).toContain("In Expectations, Tom grows closer to Summer; in Reality");
+    expect(segments[58].text).toContain("depicted in split screen");
+    expect(segments[59].text).toContain("In one version, titled Expectations, Tom is able to grow closer to Summer");
     expect(segments[60].text).toContain("engagement ring");
-    expect(segments[61].text).toContain("real life rarely works out");
+    expect(segments[61].text).toContain("reality often doesn't work out");
 
     let prevStart = -1;
     for (let i = 0; i < segments.length; i++) {

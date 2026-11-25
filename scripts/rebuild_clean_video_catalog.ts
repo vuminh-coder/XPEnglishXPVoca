@@ -136,7 +136,7 @@ async function main() {
       explanationAi: seg.explanationAi || null,
       properNouns: seg.properNouns || [],
       keywords: seg.keywords || [],
-      tokenCount: seg.text.trim().split(/\s+/).filter(Boolean).length,
+      tokenCount: seg.tokenCount ?? seg.text.trim().split(/\s+/).filter(Boolean).length,
     }))
   );
 
