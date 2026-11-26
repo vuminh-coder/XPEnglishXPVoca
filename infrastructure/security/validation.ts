@@ -13,6 +13,99 @@ export function sanitizeInput(input: string): string {
 }
 
 /**
+ * Sanitize free-form display names without HTML-entity mangling legitimate punctuation
+ * like apostrophes (e.g. "O'Connor"), while stripping markup and control characters.
+ */
+export function sanitizeDisplayName(input: string, maxLength = 60): string {
+  if (!input || typeof input !== "string") return "";
+
+  return input
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/[<>]/g, "")
+    .replace(/javascript:/gi, "")
+    .replace(/\bon\w+\s*=/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
+/**
+ * Validate redirect targets so only safe relative internal routes are allowed.
+ * Blocks protocol-relative (`//`), backslash bypass (`/\evil`), encoded backslashes, and control chars.
+ */
+export function sanitizeRedirectPath(
+  rawRedirect: string | null | undefined,
+  fallback = "/dashboard"
+): string {
+  if (!rawRedirect || typeof rawRedirect !== "string") return fallback;
+
+  const trimmed = rawRedirect.trim();
+  if (!trimmed || !trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return fallback;
+  }
+  if (/[\u0000-\u001f\u007f\\]/.test(trimmed)) {
+    return fallback;
+  }
+
+  // Decode path segment before query/hash to catch `/%5cevil.com` backslash tricks
+  const [pathAndQuery] = trimmed.split("#");
+  const [pathnamePart] = pathAndQuery.split("?");
+  try {
+    const decodedPath = decodeURIComponent(pathnamePart);
+    if (decodedPath.includes("\\") || decodedPath.startsWith("//")) {
+      return fallback;
+    }
+  } catch {
+    return fallback;
+  }
+
+  try {
+    const parsed = new URL(trimmed, "https://xpenglish.local");
+    if (parsed.origin !== "https://xpenglish.local") {
+      return fallback;
+    }
+    if (!parsed.pathname.startsWith("/") || parsed.pathname.startsWith("//")) {
+      return fallback;
+    }
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
+export const MIN_PASSWORD_LENGTH = 6;
+export const MAX_PASSWORD_LENGTH = 128;
+
+export type PasswordValidationResult =
+  | { valid: true }
+  | { valid: false; error: string };
+
+/**
+ * Validate raw password policy before hashing or persisting.
+ */
+export function validatePasswordPolicy(password: unknown): PasswordValidationResult {
+  if (typeof password !== "string" || password.length === 0) {
+    return { valid: false, error: "Vui lòng nhập mật khẩu." };
+  }
+  if (password.trim().length === 0) {
+    return { valid: false, error: "Mật khẩu không được chỉ gồm khoảng trắng." };
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      valid: false,
+      error: `Mật khẩu cần tối thiểu ${MIN_PASSWORD_LENGTH} ký tự.`,
+    };
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return {
+      valid: false,
+      error: `Mật khẩu không được vượt quá ${MAX_PASSWORD_LENGTH} ký tự.`,
+    };
+  }
+  return { valid: true };
+}
+
+/**
  * Validate email format using standard RFC 5322 regex
  */
 export function isValidEmail(email: string): boolean {
@@ -22,20 +115,31 @@ export function isValidEmail(email: string): boolean {
 }
 
 /**
- * Extract client IP preferring edge-injected headers over spoofable x-forwarded-for.
+ * Extract client IP preferring edge-injected headers, gating proxy forwarding headers
+ * behind `TRUST_PROXY=true` in production to prevent X-Forwarded-For spoofing.
  */
 export function getTrustedClientIp(req: Request): string {
+  const reqIp = (req as { ip?: unknown }).ip;
+  if (typeof reqIp === "string" && reqIp.trim()) {
+    return reqIp.trim();
+  }
+
   const vercelIp = req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
   if (vercelIp) return vercelIp;
 
   const cfIp = req.headers.get("cf-connecting-ip")?.trim();
   if (cfIp) return cfIp;
 
-  const realIp = req.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
+  const allowProxyHeaders =
+    process.env.TRUST_PROXY === "true" || process.env.NODE_ENV !== "production";
 
-  const xff = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (xff) return xff;
+  if (allowProxyHeaders) {
+    const realIp = req.headers.get("x-real-ip")?.trim();
+    if (realIp) return realIp;
+
+    const xff = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    if (xff) return xff;
+  }
 
   return "127.0.0.1";
 }

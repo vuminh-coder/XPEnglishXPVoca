@@ -10,19 +10,18 @@
   - Bắt buộc kiểm tra JWT hợp lệ và `role === "ADMIN"` cho cả `/admin` và `/api/admin/*`.
   - Điều hướng người dùng đã đăng nhập khỏi `/login`, `/register` về `/dashboard`.
 - **Sliding Window Rate Limiter (`infrastructure/security/rateLimiter.ts` & `rateLimit.ts`):**
-  - Auth routes (`/api/auth/*`): giới hạn **5 requests / 15 phút** theo IP/User ID.
-  - API chung & AI routes (`/api/ai/*`): giới hạn **100 requests / phút** (ủy quyền tới `memoryRateLimiter` / `sharedStore`).
+  - Edge anti-flood (`proxy.ts`) + route rate limiting: khóa brute-force **5 lần sai / 15 phút** theo `IP + account` cho `/api/auth/login` (tự reset khi đăng nhập thành công), chống spam đăng ký & khôi phục mật khẩu; `getTrustedClientIp` khóa `x-forwarded-for`/`x-real-ip` sau `TRUST_PROXY=true` trên production.
 - **Edge Security Headers & Payload Validation (`infrastructure/security/validation.ts`):**
   - Gắn `CSP`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`.
   - Từ chối request kích thước **`> 1MB`** với mã **`413 Payload Too Large`**.
-  - Sanitize XSS toàn bộ chuỗi nhập vào, kiểm tra email theo chuẩn **RFC 5322**.
+  - Sanitize XSS (`sanitizeInput`, `sanitizeDisplayName`), kiểm tra email (**RFC 5322**), mật khẩu (`6–128` ký tự, không khoảng trắng), và chặn open redirect (`/\\`, `%5c`, `//`, control chars) qua `sanitizeRedirectPath`.
 
 ---
 
 ## 2. Mật Mã, OAuth 2.0 & Phiên Đăng Nhập
-- **Password Hashing (`infrastructure/auth/password.ts`):** PBKDF2 với SHA-512, **10.000 iterations**.
-- **Session JWT (`infrastructure/auth/jwt.ts`):** Ký HMAC-SHA256, lưu trong HTTP-Only cookie `xp_voca_session` (thời hạn 30 ngày).
-- **OAuth 2.0 CSRF Protection (`infrastructure/auth/oauthState.ts`):** Tạo `state` nonce ngẫu nhiên 32-byte lưu trong HTTP-Only cookie, đối chiếu hằng số thời gian **`timingSafeEqual`** khi callback, không truyền PII qua URL query params.
+- **Password Hashing (`infrastructure/auth/password.ts`):** PBKDF2 v2 với SHA-512, **100.000 iterations** (tự động rehash từ legacy 10k/SHA-256 khi đăng nhập thành công).
+- **Session JWT & Revocation (`infrastructure/auth/jwt.ts`, `edgeJwt.ts`, `sessionHelpers.ts`):** Ký HMAC-SHA256 đồng bộ giữa Edge Proxy & Node API (`xp_voca_session` 30 ngày khi `rememberMe=true` hoặc session cookie khi `false`), mang claim `pwdSig` tự thu hồi phiên trên `/api/auth/me`, `/api/auth/refresh`, và `requireAdminUser` khi đổi/đặt lại mật khẩu.
+- **OAuth 2.0 CSRF & Identity Protection (`infrastructure/auth/oauthState.ts`, `oauthProfileHelper.ts`):** Tạo `state` nonce 32-byte (`timingSafeEqual`), lưu `redirect` qua cookie bảo vệ, Google yêu cầu `verified_email === true`, Facebook phone-only ánh xạ xác định `usr_fb_<id>`, giữ nguyên `avatarUrl` tùy chỉnh, và vô hiệu hóa `passwordHash` tài khoản squat chưa dùng (`totalXp === 0 && minutesStudied === 0`).
 - **Zero PasswordHash Leakage:** Mọi câu lệnh Prisma trên `Profile` (`/api/auth/register`, `/api/auth/me`, `/api/user/profile`) phải dùng `select` loại bỏ `passwordHash`, `passwordResetToken`. Chống Mass-Assignment các cột `totalXp`, `level`, `coins`, `streakFreezes`, `role`.
 
 ---

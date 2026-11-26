@@ -1,0 +1,115 @@
+/**
+ * Lightweight transactional auth mailer adapter.
+ * Uses Resend HTTP API when `RESEND_API_KEY` is configured;
+ * falls back cleanly to non-blocking development/test logging otherwise.
+ */
+
+export interface SendPasswordResetEmailParams {
+  to: string;
+  displayName?: string | null;
+  resetUrl: string;
+  expiresMinutes: number;
+}
+
+export interface MailDeliveryResult {
+  delivered: boolean;
+  provider: "resend" | "dev-log" | "unconfigured";
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export async function sendPasswordResetEmail(
+  params: SendPasswordResetEmailParams
+): Promise<MailDeliveryResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const fromEmail =
+    process.env.RESEND_FROM_EMAIL?.trim() || "XP English <noreply@xpenglish.app>";
+
+  const safeName = escapeHtml(params.displayName?.trim() || "bạn");
+  const safeUrl = escapeHtml(params.resetUrl);
+  const subject = "[XP English] Khôi phục mật khẩu tài khoản của bạn";
+
+  const text = [
+    `Xin chào ${params.displayName?.trim() || "bạn"},`,
+    "",
+    "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản XP English của bạn.",
+    `Vui lòng truy cập liên kết sau (hết hạn sau ${params.expiresMinutes} phút):`,
+    params.resetUrl,
+    "",
+    "Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.",
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #0f172a;">
+      <h2 style="margin: 0 0 12px; color: #0059bb;">Khôi phục mật khẩu XP English</h2>
+      <p style="margin: 0 0 16px; line-height: 1.6;">Xin chào <strong>${safeName}</strong>,</p>
+      <p style="margin: 0 0 20px; line-height: 1.6;">
+        Chúng tôi nhận được yêu cầu đặt lại mật khẩu. Liên kết bên dưới có hiệu lực trong
+        <strong>${params.expiresMinutes} phút</strong>:
+      </p>
+      <p style="margin: 0 0 24px;">
+        <a href="${safeUrl}" style="display: inline-block; background: #0059bb; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 10px; font-weight: 600;">
+          Đặt lại mật khẩu ngay
+        </a>
+      </p>
+      <p style="margin: 0 0 12px; font-size: 13px; color: #475569; word-break: break-all;">
+        Hoặc sao chép liên kết: ${safeUrl}
+      </p>
+      <p style="margin: 20px 0 0; font-size: 12px; color: #64748b;">
+        Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. Tài khoản của bạn vẫn an toàn.
+      </p>
+    </div>
+  `.trim();
+
+  if (apiKey) {
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [params.to],
+          subject,
+          html,
+          text,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text().catch(() => "");
+        console.error(
+          `[AuthMailer] Resend API rejected delivery (${response.status}):`,
+          errorText.slice(0, 300)
+        );
+        return { delivered: false, provider: "resend" };
+      }
+
+      return { delivered: true, provider: "resend" };
+    } catch (error) {
+      console.error("[AuthMailer] Failed to reach Resend API:", error);
+      return { delivered: false, provider: "resend" };
+    }
+  }
+
+  if (process.env.NODE_ENV !== "production") {
+    console.info(
+      `[AuthMailer Dev Preview] To=${params.to} | Expires=${params.expiresMinutes}m | ResetURL=${params.resetUrl}`
+    );
+    return { delivered: true, provider: "dev-log" };
+  }
+
+  console.warn(
+    "[AuthMailer] RESEND_API_KEY is missing in production; password reset email could not be dispatched."
+  );
+  return { delivered: false, provider: "unconfigured" };
+}

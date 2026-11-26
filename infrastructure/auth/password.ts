@@ -2,6 +2,48 @@ import crypto from "crypto";
 
 const PBKDF2_V2_ITERATIONS = 100_000;
 const PBKDF2_LEGACY_ITERATIONS = 10_000;
+export const MIN_PASSWORD_LENGTH = 6;
+export const MAX_PASSWORD_LENGTH = 128;
+
+export type PasswordValidationResult =
+  | { valid: true }
+  | { valid: false; error: string };
+
+/**
+ * Validates raw password constraints cleanly before hashing or persisting.
+ */
+export function validatePasswordPolicy(password: unknown): PasswordValidationResult {
+  if (typeof password !== "string" || password.length === 0) {
+    return { valid: false, error: "Vui lòng nhập mật khẩu." };
+  }
+  if (password.trim().length === 0) {
+    return { valid: false, error: "Mật khẩu không được chỉ gồm khoảng trắng." };
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return {
+      valid: false,
+      error: `Mật khẩu cần tối thiểu ${MIN_PASSWORD_LENGTH} ký tự.`,
+    };
+  }
+  if (password.length > MAX_PASSWORD_LENGTH) {
+    return {
+      valid: false,
+      error: `Mật khẩu không được vượt quá ${MAX_PASSWORD_LENGTH} ký tự.`,
+    };
+  }
+  return { valid: true };
+}
+
+/**
+ * Derives a short cryptographic digest of the active passwordHash for JWT revocation.
+ * Changing or resetting a password automatically invalidates older active sessions without a DB token table.
+ */
+export function computePasswordSignature(passwordHash: string | null | undefined): string {
+  if (!passwordHash || typeof passwordHash !== "string") {
+    return "none";
+  }
+  return crypto.createHash("sha256").update(passwordHash).digest("hex").slice(0, 16);
+}
 
 function getLegacySaltKey(): string {
   const envKey = process.env.PASSWORD_SALT_KEY?.trim();
@@ -48,7 +90,15 @@ export function needsPasswordRehash(storedHash: string): boolean {
  * 4. Ancient sha256 fallback format: <hex_sha256>
  */
 export function comparePassword(password: string, storedHash: string): boolean {
-  if (!storedHash || typeof storedHash !== "string") return false;
+  if (
+    !password ||
+    typeof password !== "string" ||
+    password.length > MAX_PASSWORD_LENGTH ||
+    !storedHash ||
+    typeof storedHash !== "string"
+  ) {
+    return false;
+  }
 
   if (storedHash.startsWith("pbkdf2v2:") || storedHash.startsWith("pbkdf2:")) {
     const parts = storedHash.split(":");

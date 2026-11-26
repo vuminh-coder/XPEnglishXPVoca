@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { verifyAuthToken, SessionPayload } from "@/infrastructure/auth/jwt";
+import { resolvePasswordSignature } from "@/infrastructure/auth/sessionHelpers";
 import { prisma } from "@/infrastructure/database/prisma";
 
 function parseCookieFromHeader(cookieHeader: string | null, name: string): string | null {
@@ -32,9 +33,7 @@ async function resolveSessionPayload(req?: Request): Promise<SessionPayload | nu
 
       // 2. Check raw Cookie header on Request (supports unit tests & standard Request objects)
       const rawCookieHeader = req.headers.get("cookie");
-      const headerSessionToken =
-        parseCookieFromHeader(rawCookieHeader, "xp_voca_session") ||
-        parseCookieFromHeader(rawCookieHeader, "auth-token");
+      const headerSessionToken = parseCookieFromHeader(rawCookieHeader, "xp_voca_session");
       if (headerSessionToken) {
         const jwtPayload = verifyAuthToken(headerSessionToken);
         if (jwtPayload?.userId) {
@@ -46,9 +45,7 @@ async function resolveSessionPayload(req?: Request): Promise<SessionPayload | nu
     // 3. Fallback to Next.js server request cookie store (safe outside request scope)
     try {
       const cookieStore = await cookies();
-      const sessionToken =
-        cookieStore.get("xp_voca_session")?.value ||
-        cookieStore.get("auth-token")?.value;
+      const sessionToken = cookieStore.get("xp_voca_session")?.value;
 
       if (sessionToken) {
         const jwtPayload = verifyAuthToken(sessionToken);
@@ -94,8 +91,22 @@ export async function requireAdminUser(req?: Request): Promise<
 
   const profile = await prisma.profile.findUnique({
     where: { id: payload.userId },
-    select: { id: true, role: true },
+    select: { id: true, role: true, passwordHash: true },
   });
+
+  if (
+    profile &&
+    payload.pwdSig &&
+    payload.pwdSig !== resolvePasswordSignature(profile.passwordHash)
+  ) {
+    return {
+      authorized: false,
+      response: NextResponse.json(
+        { success: false, error: "Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại." },
+        { status: 401 }
+      ),
+    };
+  }
 
   if (!profile || profile.role !== "ADMIN") {
     return {

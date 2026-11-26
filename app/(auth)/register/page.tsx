@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
@@ -10,6 +10,13 @@ import {
 } from "@/features/auth/components/AuthSplitShell";
 import { AuthSocialButtons } from "@/features/auth/components/AuthSocialButtons";
 import { AUTH_CHROME_COPY, AUTH_SHARED_LABELS } from "@/features/auth/components/authCopy";
+import {
+  buildOAuthStartUrl,
+  CLIENT_MAX_PASSWORD_LENGTH,
+  mapOAuthErrorMessage,
+  sanitizeClientRedirectPath,
+  useClientLocationSearch,
+} from "@/features/auth/lib/authHelpers";
 import {
   BookOpen,
   Gamepad2,
@@ -142,6 +149,8 @@ const REGISTER_FORM_COPY = {
       emptyName: "Vui lòng nhập Họ và tên.",
       invalidEmail: "Vui lòng nhập địa chỉ Email hợp lệ.",
       shortPassword: "Mật khẩu phải chứa ít nhất 6 ký tự.",
+      longPassword: "Mật khẩu không được vượt quá 128 ký tự.",
+      whitespacePassword: "Mật khẩu không được chỉ gồm khoảng trắng.",
       mismatchPassword: "Mật khẩu xác nhận không trùng khớp.",
       acceptTerms: "Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách bảo mật.",
       registerFailed: "Đăng ký thất bại. Email có thể đã được sử dụng.",
@@ -179,6 +188,8 @@ const REGISTER_FORM_COPY = {
       emptyName: "Please enter your full name.",
       invalidEmail: "Please enter a valid Email address.",
       shortPassword: "Password must be at least 6 characters.",
+      longPassword: "Password must not exceed 128 characters.",
+      whitespacePassword: "Password cannot consist solely of whitespace.",
       mismatchPassword: "Confirmation password does not match.",
       acceptTerms: "Please accept the Terms of Service and Privacy Policy.",
       registerFailed: "Registration failed. This email may already be in use.",
@@ -199,21 +210,29 @@ export default function RegisterPage() {
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [dismissedOAuthError, setDismissedOAuthError] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [currentLang, setCurrentLang] = useState<AuthLang>("vi");
-  const [redirectTarget] = useState(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const target = params.get("redirect");
-      if (target && target.startsWith("/") && !target.startsWith("//")) {
-        return target;
+  const locationSearch = useClientLocationSearch();
+  const urlParams = new URLSearchParams(locationSearch);
+  const oauthErrorCode = dismissedOAuthError ? null : urlParams.get("error");
+  const explicitRedirect = sanitizeClientRedirectPath(urlParams.get("redirect"), "") || null;
+  const redirectTarget = sanitizeClientRedirectPath(explicitRedirect, "/onboarding");
+
+  // Clear stuck loading state if restored from browser bfcache
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsLoading(false);
       }
-    }
-    return "/onboarding";
-  });
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
 
   const t = REGISTER_FORM_COPY[currentLang];
   const shared = AUTH_SHARED_LABELS[currentLang];
+  const activeErrorMessage = errorMsg || mapOAuthErrorMessage(oauthErrorCode, currentLang);
 
   // Password Strength Calculation
   const getPasswordStrength = () => {
@@ -247,6 +266,7 @@ export default function RegisterPage() {
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+    setDismissedOAuthError(true);
 
     if (!fullName.trim()) {
       setErrorMsg(t.errors.emptyName);
@@ -256,8 +276,16 @@ export default function RegisterPage() {
       setErrorMsg(t.errors.invalidEmail);
       return;
     }
-    if (!password || password.length < 6) {
+    if (!password || password.trim().length === 0) {
+      setErrorMsg(t.errors.whitespacePassword);
+      return;
+    }
+    if (password.length < 6) {
       setErrorMsg(t.errors.shortPassword);
+      return;
+    }
+    if (password.length > CLIENT_MAX_PASSWORD_LENGTH) {
+      setErrorMsg(t.errors.longPassword);
       return;
     }
     if (password !== confirmPassword) {
@@ -301,12 +329,12 @@ export default function RegisterPage() {
 
   const handleGoogleAuth = () => {
     setIsLoading(true);
-    window.location.href = "/api/auth/google";
+    window.location.href = buildOAuthStartUrl("google", explicitRedirect);
   };
 
   const handleFacebookAuth = () => {
     setIsLoading(true);
-    window.location.href = "/api/auth/facebook";
+    window.location.href = buildOAuthStartUrl("facebook", explicitRedirect);
   };
 
   return (
@@ -327,18 +355,21 @@ export default function RegisterPage() {
       </div>
 
       {/* Error Banner */}
-      {errorMsg && (
+      {activeErrorMessage && (
         <div
           role="alert"
           className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 flex items-center justify-between gap-2 text-xs font-bold text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-1"
         >
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
+            <span>{activeErrorMessage}</span>
           </div>
           <button
             type="button"
-            onClick={() => setErrorMsg("")}
+            onClick={() => {
+              setErrorMsg("");
+              setDismissedOAuthError(true);
+            }}
             className="p-1 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors cursor-pointer shrink-0"
             aria-label={shared.dismissErrorAria}
           >
@@ -612,8 +643,8 @@ export default function RegisterPage() {
         {t.hasAccount}{" "}
         <Link
           href={
-            redirectTarget !== "/dashboard"
-              ? `/login?redirect=${encodeURIComponent(redirectTarget)}`
+            explicitRedirect
+              ? `/login?redirect=${encodeURIComponent(explicitRedirect)}`
               : "/login"
           }
           className="font-bold text-[#0059bb] dark:text-sky-400 hover:underline ml-1"

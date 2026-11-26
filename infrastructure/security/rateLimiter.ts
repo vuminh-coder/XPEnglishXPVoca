@@ -78,6 +78,47 @@ class MemoryRateLimiter {
       resetSeconds: Math.max(1, resetSeconds),
     };
   }
+
+  /**
+   * Checks whether a key is currently locked without incrementing its attempt counter.
+   */
+  public peek(key: string, limit: number): RateLimitResult {
+    this.cleanupExpired();
+    const now = Date.now();
+    const record = this.store.get(key);
+
+    if (!record || record.resetTime <= now) {
+      return {
+        allowed: true,
+        limit,
+        remaining: limit,
+        resetSeconds: 0,
+      };
+    }
+
+    if (record.count >= limit) {
+      return {
+        allowed: false,
+        limit,
+        remaining: 0,
+        resetSeconds: Math.max(1, Math.ceil((record.resetTime - now) / 1000)),
+      };
+    }
+
+    return {
+      allowed: true,
+      limit,
+      remaining: Math.max(0, limit - record.count),
+      resetSeconds: Math.max(1, Math.ceil((record.resetTime - now) / 1000)),
+    };
+  }
+
+  /**
+   * Clears recorded attempts for a key (e.g. after successful authentication).
+   */
+  public reset(key: string): void {
+    this.store.delete(key);
+  }
 }
 
 // Singleton rate limiter instance

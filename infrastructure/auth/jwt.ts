@@ -1,8 +1,5 @@
 import crypto from "crypto";
-
-declare global {
-  var __xpVocaDevJwtSecret: string | undefined;
-}
+import { getDevFallbackJwtSecret } from "./devSecret";
 
 export function getJwtSecret(): string {
   const envSecret = process.env.JWT_SECRET?.trim();
@@ -14,11 +11,7 @@ export function getJwtSecret(): string {
     throw new Error("CRITICAL SECURITY ERROR: JWT_SECRET environment variable must be defined in production!");
   }
 
-  if (!globalThis.__xpVocaDevJwtSecret) {
-    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
-    globalThis.__xpVocaDevJwtSecret = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  }
-  return globalThis.__xpVocaDevJwtSecret;
+  return getDevFallbackJwtSecret();
 }
 
 export interface SessionPayload {
@@ -26,6 +19,7 @@ export interface SessionPayload {
   email?: string | null;
   username?: string | null;
   role?: "USER" | "ADMIN" | string;
+  pwdSig?: string | null;
   iat?: number;
   exp?: number;
 }

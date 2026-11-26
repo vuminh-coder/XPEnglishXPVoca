@@ -2,12 +2,12 @@
 import React from "react";
 
 interface AuthSplitSkeletonProps {
-  fieldCount: 2 | 4;
+  fieldCount: 1 | 2 | 4;
   titleWidthClass?: string;
 }
 
 /**
- * Shared 1:1 loading skeleton for unboxed Login (2 fields) and Register (4 fields) pages.
+ * Shared 1:1 loading skeleton for unboxed Forgot Password (1 field), Login (2 fields), and Register (4 fields) pages.
  */
 export function AuthSplitSkeleton({
   fieldCount,

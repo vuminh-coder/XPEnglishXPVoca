@@ -2,18 +2,16 @@
  * Edge & Node Runtime compatible HS256 JWT verifier using Web Crypto API.
  * Never imports Node-only modules so proxy.ts can execute on Vercel Edge Runtime.
  */
+import { getDevFallbackJwtSecret } from "./devSecret";
 
 export interface EdgeSessionPayload {
   userId: string;
   email?: string | null;
   username?: string | null;
   role?: "USER" | "ADMIN" | string;
+  pwdSig?: string | null;
   iat?: number;
   exp?: number;
-}
-
-declare global {
-  var __xpVocaDevJwtSecret: string | undefined;
 }
 
 function getEdgeJwtSecret(): string | null {
@@ -21,11 +19,7 @@ function getEdgeJwtSecret(): string | null {
   if (envSecret) return envSecret;
   if (process.env.NODE_ENV === "production") return null;
 
-  if (!globalThis.__xpVocaDevJwtSecret) {
-    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
-    globalThis.__xpVocaDevJwtSecret = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  }
-  return globalThis.__xpVocaDevJwtSecret;
+  return getDevFallbackJwtSecret();
 }
 
 function base64UrlToUint8Array(base64Url: string): Uint8Array {

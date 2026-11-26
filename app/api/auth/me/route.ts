@@ -1,10 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { verifyAuthToken } from "@/infrastructure/auth/jwt";
+import {
+  clearAuthSessionCookies,
+  resolvePasswordSignature,
+  resolvePremiumStatus,
+  serializeProfileToAuthUser,
+  SESSION_COOKIE_NAME,
+} from "@/infrastructure/auth/sessionHelpers";
 
 export async function GET(req: NextRequest) {
   try {
-    const sessionCookie = req.cookies.get("xp_voca_session")?.value;
+    const sessionCookie = req.cookies.get(SESSION_COOKIE_NAME)?.value;
     if (!sessionCookie) {
       return NextResponse.json({ success: false, data: null });
     }
@@ -21,6 +28,7 @@ export async function GET(req: NextRequest) {
         username: true,
         fullName: true,
         email: true,
+        passwordHash: true,
         level: true,
         totalXp: true,
         currentStreak: true,
@@ -49,54 +57,37 @@ export async function GET(req: NextRequest) {
 
     if (!profile) {
       const res = NextResponse.json({ success: false, data: null });
-      res.cookies.delete("xp_voca_session");
+      clearAuthSessionCookies(res);
       return res;
     }
 
-    let isPremium = profile.isPremium || false;
-    let premiumTier = profile.premiumTier || null;
+    // Revoke session if password was changed/reset after JWT issuance
+    if (
+      payload.pwdSig &&
+      payload.pwdSig !== resolvePasswordSignature(profile.passwordHash)
+    ) {
+      const revokedRes = NextResponse.json(
+        { success: false, error: "Phiên đăng nhập đã hết hiệu lực.", data: null },
+        { status: 401 }
+      );
+      clearAuthSessionCookies(revokedRes);
+      return revokedRes;
+    }
 
-    if (isPremium && profile.premiumExpiresAt && profile.premiumExpiresAt < new Date()) {
-      isPremium = false;
-      premiumTier = null;
+    const { expiredJustNow } = resolvePremiumStatus(profile);
+    if (expiredJustNow) {
       prisma.profile
         .update({
           where: { id: profile.id },
           data: { isPremium: false, premiumTier: null },
+          select: { id: true },
         })
         .catch(() => {});
     }
 
     return NextResponse.json({
       success: true,
-      data: {
-        id: profile.id,
-        username: profile.username || profile.id,
-        fullName: profile.fullName || "Học viên XP Voca",
-        email: profile.email || `${profile.id}@xpvoca.com`,
-        role: profile.role === "ADMIN" ? "ADMIN" : "USER",
-        level: profile.level,
-        totalXp: profile.totalXp,
-        currentStreak: profile.currentStreak,
-        longestStreak: profile.longestStreak,
-        minutesStudied: profile.minutesStudied,
-        avatarEmoji: profile.avatarEmoji || "🦉",
-        bio: "Học viên xuất sắc của XP English | XP Voca! 🚀",
-        title: profile.title,
-        coins: profile.coins,
-        streakFreezes: profile.streakFreezes,
-        isPremium,
-        premiumTier,
-        premiumStartedAt: profile.premiumStartedAt ? profile.premiumStartedAt.toISOString() : null,
-        premiumExpiresAt: profile.premiumExpiresAt ? profile.premiumExpiresAt.toISOString() : null,
-        doubleXpUntil: profile.doubleXpUntil ? profile.doubleXpUntil.toISOString() : null,
-        imageUrl: profile.avatarUrl || null,
-        avatar: profile.avatarUrl || null,
-        avatarUrl: profile.avatarUrl || null,
-        activeAvatarFrame: profile.activeAvatarFrame ?? null,
-        activeChatBubble: profile.activeChatBubble ?? null,
-        wordsLearned: profile._count?.vocabularies ?? 0,
-      },
+      data: serializeProfileToAuthUser(profile),
     });
   } catch (_error) {
     return NextResponse.json(

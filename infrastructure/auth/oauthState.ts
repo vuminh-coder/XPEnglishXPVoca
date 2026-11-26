@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from "crypto";
 import type { NextRequest, NextResponse } from "next/server";
+import { sanitizeRedirectPath } from "@/infrastructure/security/validation";
 
 export type OAuthProvider = "google" | "facebook";
 
@@ -7,6 +8,10 @@ const STATE_TTL_SECONDS = 10 * 60;
 
 function cookieName(provider: OAuthProvider) {
   return `xp_voca_oauth_state_${provider}`;
+}
+
+function redirectCookieName(provider: OAuthProvider) {
+  return `xp_voca_oauth_redirect_${provider}`;
 }
 
 export function createOAuthState(): string {
@@ -48,4 +53,38 @@ export function hasValidOAuthState(
   const expected = Buffer.from(expectedState);
   const received = Buffer.from(receivedState);
   return expected.length === received.length && timingSafeEqual(expected, received);
+}
+
+export function setOAuthRedirectCookie(
+  response: NextResponse,
+  provider: OAuthProvider,
+  rawRedirect: string | null | undefined
+) {
+  const safePath = sanitizeRedirectPath(rawRedirect, "");
+  if (!safePath) return;
+
+  response.cookies.set(redirectCookieName(provider), safePath, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: STATE_TTL_SECONDS,
+    path: `/api/auth/${provider}`,
+  });
+}
+
+export function consumeOAuthRedirectCookie(
+  request: NextRequest,
+  response: NextResponse,
+  provider: OAuthProvider,
+  fallback = "/dashboard"
+): string {
+  const raw = request.cookies.get(redirectCookieName(provider))?.value;
+  response.cookies.set(redirectCookieName(provider), "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 0,
+    path: `/api/auth/${provider}`,
+  });
+  return sanitizeRedirectPath(raw, fallback);
 }

@@ -546,19 +546,29 @@ export const useUserStore = create<UserState>((set, get) => ({
       );
     };
 
-    const candidates = [
-      userPayload.imageUrl,
-      (userPayload as any).avatar,
-      (userPayload as any).avatarUrl,
-      existingUser?.imageUrl,
-      existingUser?.avatar,
-      existingUser?.avatarUrl,
-      cachedImageUrl,
-    ];
+    const isSameAccount = existingUser?.id === userPayload.id;
+    const candidates = isSameAccount
+      ? [
+          userPayload.imageUrl,
+          (userPayload as any).avatar,
+          (userPayload as any).avatarUrl,
+          existingUser?.imageUrl,
+          existingUser?.avatar,
+          existingUser?.avatarUrl,
+          cachedImageUrl,
+        ]
+      : [
+          userPayload.imageUrl,
+          (userPayload as any).avatar,
+          (userPayload as any).avatarUrl,
+          cachedImageUrl,
+        ];
     const finalAvatar = candidates.find(isValidAvatarUrl) || "";
     const resolvedBio =
       cachedBio ||
-      (existingUser?.bio && existingUser.bio !== "Học viên xuất sắc của XP English | XP Voca! 🚀"
+      (isSameAccount &&
+      existingUser?.bio &&
+      existingUser.bio !== "Học viên xuất sắc của XP English | XP Voca! 🚀"
         ? existingUser.bio
         : userPayload.bio);
 
@@ -588,6 +598,13 @@ export const useUserStore = create<UserState>((set, get) => ({
     inFlightSessionPromise = (async () => {
       try {
         const res = await fetch("/api/auth/me");
+        if (res.status >= 500) {
+          // Transient backend outage: preserve existing authenticated user in memory instead of wiping to guest
+          if (!isRealAuthenticatedId(get().user?.id)) {
+            get().setLocalUser();
+          }
+          return;
+        }
         const json = await res.json();
         if (json.success && json.data) {
           get().setUserPayload(json.data);
@@ -601,11 +618,12 @@ export const useUserStore = create<UserState>((set, get) => ({
           get().setLocalUser();
         }
       } catch {
-        get().setLocalUser();
+        // Network error / abort: preserve active authenticated user if already hydrated
+        if (!isRealAuthenticatedId(get().user?.id)) {
+          get().setLocalUser();
+        }
       } finally {
-        setTimeout(() => {
-          inFlightSessionPromise = null;
-        }, 1500);
+        inFlightSessionPromise = null;
       }
     })();
     return inFlightSessionPromise;

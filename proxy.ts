@@ -5,6 +5,7 @@ import {
   getTrustedClientIp,
   isPayloadTooLarge,
   isStreamPayloadTooLarge,
+  sanitizeRedirectPath,
 } from "@/infrastructure/security/validation";
 import { verifyEdgeAuthToken } from "@/infrastructure/auth/edgeJwt";
 
@@ -17,12 +18,14 @@ const ADMIN_ROUTES = ["/admin", "/api/admin"];
 // Authentication flow routes where logged-in users should be redirected
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
-// Sensitive authentication API endpoints requiring strict rate limiting (max 5 requests per 15 mins)
-const AUTH_RATE_LIMITED_PATHS = [
-  "/api/auth/login",
-  "/api/auth/register",
-  "/api/auth/forgot-password",
-  "/api/auth/reset-password",
+// Sensitive authentication API endpoints with edge flood protection
+// Note: login/register enforce fine-grained per-account failure & signup limits in route handlers
+// so shared-IP learners logging in cleanly never suffer false lockouts.
+const AUTH_EDGE_SHIELD_CONFIG: Array<{ prefix: string; limit: number; windowMs: number }> = [
+  { prefix: "/api/auth/forgot-password", limit: 5, windowMs: 15 * 60 * 1000 },
+  { prefix: "/api/auth/reset-password", limit: 8, windowMs: 15 * 60 * 1000 },
+  { prefix: "/api/auth/login", limit: 30, windowMs: 15 * 60 * 1000 },
+  { prefix: "/api/auth/register", limit: 20, windowMs: 15 * 60 * 1000 },
 ];
 
 // Max payload sizes in bytes
@@ -68,16 +71,17 @@ export async function proxy(request: NextRequest) {
       return applySecurityHeaders(errorResponse);
     }
 
-    // ─── 2. STRICT AUTH RATE LIMITING (Max 5 attempts per 15 mins) ───
-    if (AUTH_RATE_LIMITED_PATHS.some((p) => pathname.startsWith(p))) {
-      const rateKey = `auth_limit_${ip}_${pathname}`;
-      const rateCheck = memoryRateLimiter.check(rateKey, 5, 15 * 60 * 1000);
+    // ─── 2. AUTH EDGE FLOOD PROTECTION ───
+    const edgeRule = AUTH_EDGE_SHIELD_CONFIG.find((r) => pathname.startsWith(r.prefix));
+    if (edgeRule) {
+      const rateKey = `auth_edge_${ip}_${edgeRule.prefix}`;
+      const rateCheck = memoryRateLimiter.check(rateKey, edgeRule.limit, edgeRule.windowMs);
 
       if (!rateCheck.allowed) {
         const errorResponse = NextResponse.json(
           {
             error: "Too Many Requests",
-            message: `Bạn đã thử quá 5 lần. Vui lòng thử lại sau ${Math.ceil(rateCheck.resetSeconds / 60)} phút.`,
+            message: `Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ${Math.ceil(rateCheck.resetSeconds / 60)} phút.`,
             retryAfterSeconds: rateCheck.resetSeconds,
           },
           { status: 429 }
@@ -155,11 +159,10 @@ export async function proxy(request: NextRequest) {
   );
 
   if (isAuthRoute && sessionPayload) {
-    const rawRedirect = request.nextUrl.searchParams.get("redirect");
-    const safeTarget =
-      rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
-        ? rawRedirect
-        : "/dashboard";
+    const safeTarget = sanitizeRedirectPath(
+      request.nextUrl.searchParams.get("redirect"),
+      "/dashboard"
+    );
     return applySecurityHeaders(NextResponse.redirect(new URL(safeTarget, request.url)));
   }
 

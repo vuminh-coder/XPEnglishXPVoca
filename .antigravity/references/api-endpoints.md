@@ -5,11 +5,11 @@
 ---
 
 ## 1. Xác Thực & OAuth 2.0 (`/api/auth/*`)
-*Giới hạn Sliding Window Rate Limiter: **5 requests / 15 phút** (`infrastructure/security/rateLimiter.ts`).*
-- `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout` — Quản lý phiên qua HTTP-Only Cookie JWT (`xp_voca_session` 30 ngày), PBKDF2 SHA-512 (10.000 vòng), `select` loại bỏ tuyệt đối `passwordHash`.
-- `GET /api/auth/me`, `POST /api/auth/refresh` — Truy vấn & làm mới phiên hiện tại.
-- `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — Đặt lại mật khẩu kiểm tra `passwordResetExpires > now`.
-- `GET /api/auth/google`, `/api/auth/google/callback`, `/api/auth/facebook`, `/api/auth/facebook/callback` — OAuth 2.0 chuẩn OWASP dùng CSRF 32-byte nonce (`timingSafeEqual`).
+*Chống brute-force theo `IP + account` (**5 lần sai / 15 phút** tại `/api/auth/login`), edge shield & rate limiter tại `proxy.ts` và `infrastructure/security/rateLimiter.ts`.*
+- `POST /api/auth/login`, `POST /api/auth/register`, `POST /api/auth/logout` — Phiên HTTP-Only Cookie JWT (`xp_voca_session`, hỗ trợ `rememberMe`), PBKDF2 v2 SHA-512 (`100.000` vòng), sinh username không trùng, thống nhất `serializeProfileToAuthUser`, loại bỏ tuyệt đối `passwordHash`.
+- `GET /api/auth/me`, `POST /api/auth/refresh` — Truy vấn, làm mới phiên & kiểm tra `pwdSig` tự động thu hồi JWT cũ khi đổi mật khẩu.
+- `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` — Phản hồi đồng nhất chống email enumeration, gửi mail qua `authMailer` (Resend API / dev fallback), đối chiếu token băm SHA-256 (`passwordResetExpires > now`) không dùng plaintext fallback.
+- `GET /api/auth/google`, `/api/auth/google/callback`, `/api/auth/facebook`, `/api/auth/facebook/callback` — OAuth 2.0 chuẩn OWASP (`state` 32-byte `timingSafeEqual`, lưu `redirect` an toàn qua cookie, kiểm tra `verified_email === true` cho Google, hỗ trợ Facebook không email qua `usr_fb_<id>`).
 
 ## 2. Dashboard, Tiến Độ Học Tập & Mùa Giải
 - `GET /api/dashboard/overview` — Single Root Query + `inFlightOverviewMap` coalescing + Contiguous Index Range Scan + MemoryCache TTL `30s`.

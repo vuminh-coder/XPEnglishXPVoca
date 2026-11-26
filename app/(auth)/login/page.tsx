@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
@@ -10,6 +10,12 @@ import {
 } from "@/features/auth/components/AuthSplitShell";
 import { AuthSocialButtons } from "@/features/auth/components/AuthSocialButtons";
 import { AUTH_CHROME_COPY, AUTH_SHARED_LABELS } from "@/features/auth/components/authCopy";
+import {
+  buildOAuthStartUrl,
+  mapOAuthErrorMessage,
+  sanitizeClientRedirectPath,
+  useClientLocationSearch,
+} from "@/features/auth/lib/authHelpers";
 import {
   BookOpen,
   Gamepad2,
@@ -165,40 +171,33 @@ export default function LoginPage() {
   const [isCapsLockOn, setIsCapsLockOn] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [currentLang, setCurrentLang] = useState<AuthLang>("vi");
-  const [errorMsg, setErrorMsg] = useState(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const errorParam = params.get("error");
-      if (errorParam === "google_denied") {
-        return "Bạn đã hủy yêu cầu đăng nhập bằng Google.";
-      } else if (errorParam === "google_token_failed") {
-        return "Không thể xác thực token Google. Vui lòng thử lại.";
-      } else if (errorParam === "google_no_email") {
-        return "Tài khoản Google không cung cấp thông tin Email.";
-      } else if (errorParam) {
-        return `Lỗi đăng nhập Google (${errorParam}). Vui lòng thử lại sau.`;
-      }
-    }
-    return "";
-  });
+  const [dismissedOAuthError, setDismissedOAuthError] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const locationSearch = useClientLocationSearch();
+  const urlParams = new URLSearchParams(locationSearch);
+  const oauthErrorCode = dismissedOAuthError ? null : urlParams.get("error");
+  const explicitRedirect = sanitizeClientRedirectPath(urlParams.get("redirect"), "") || null;
+  const redirectTarget = sanitizeClientRedirectPath(explicitRedirect, "/dashboard");
 
-  const [redirectTarget] = useState(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const target = params.get("redirect");
-      if (target && target.startsWith("/") && !target.startsWith("//")) {
-        return target;
+  // Clear stuck loading state if browser restores /login from bfcache on Back navigation
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setIsLoading(false);
       }
-    }
-    return "/dashboard";
-  });
+    };
+    window.addEventListener("pageshow", handlePageShow);
+    return () => window.removeEventListener("pageshow", handlePageShow);
+  }, []);
 
   const t = LOGIN_FORM_COPY[currentLang];
   const shared = AUTH_SHARED_LABELS[currentLang];
+  const activeErrorMessage = errorMsg || mapOAuthErrorMessage(oauthErrorCode, currentLang);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
+    setDismissedOAuthError(true);
 
     if (!emailOrUsername.trim()) {
       setErrorMsg(t.errors.emptyIdentity);
@@ -215,7 +214,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ emailOrUsername, password }),
+        body: JSON.stringify({ emailOrUsername, password, rememberMe }),
       });
 
       const data = await res.json();
@@ -241,12 +240,12 @@ export default function LoginPage() {
 
   const handleGoogleAuth = () => {
     setIsLoading(true);
-    window.location.href = "/api/auth/google";
+    window.location.href = buildOAuthStartUrl("google", explicitRedirect);
   };
 
   const handleFacebookAuth = () => {
     setIsLoading(true);
-    window.location.href = "/api/auth/facebook";
+    window.location.href = buildOAuthStartUrl("facebook", explicitRedirect);
   };
 
   return (
@@ -267,18 +266,21 @@ export default function LoginPage() {
       </div>
 
       {/* Error Banner */}
-      {errorMsg && (
+      {activeErrorMessage && (
         <div
           role="alert"
           className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 flex items-center justify-between gap-2 text-xs font-bold text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-1"
         >
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
+            <span>{activeErrorMessage}</span>
           </div>
           <button
             type="button"
-            onClick={() => setErrorMsg("")}
+            onClick={() => {
+              setErrorMsg("");
+              setDismissedOAuthError(true);
+            }}
             className="p-1 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors cursor-pointer shrink-0"
             aria-label={shared.dismissErrorAria}
           >
@@ -423,7 +425,7 @@ export default function LoginPage() {
       <div className="mt-5 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
         {t.noAccount}{" "}
         <Link
-          href={redirectTarget !== "/dashboard" ? `/register?redirect=${encodeURIComponent(redirectTarget)}` : "/register"}
+          href={explicitRedirect ? `/register?redirect=${encodeURIComponent(explicitRedirect)}` : "/register"}
           className="font-bold text-[#0059bb] dark:text-sky-400 hover:underline ml-1"
         >
           {t.registerNow}

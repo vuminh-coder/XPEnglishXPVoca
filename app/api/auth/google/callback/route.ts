@@ -1,14 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
-import { signAuthToken } from "@/infrastructure/auth/jwt";
+import {
+  buildOAuthSuccessResponse,
+  resolveOrCreateOAuthProfile,
+} from "@/infrastructure/auth/oauthProfileHelper";
 import {
   clearOAuthStateCookie,
+  consumeOAuthRedirectCookie,
   hasValidOAuthState,
 } from "@/infrastructure/auth/oauthState";
 
 function redirectToLogin(req: NextRequest, error: string) {
   const response = NextResponse.redirect(new URL(`/login?error=${error}`, req.url));
   clearOAuthStateCookie(response, "google");
+  consumeOAuthRedirectCookie(req, response, "google", "/dashboard");
   return response;
 }
 
@@ -61,51 +65,27 @@ export async function GET(req: NextRequest) {
       return redirectToLogin(req, "google_profile_failed");
     }
 
-    const email = String(googleUser.email).toLowerCase();
-    const fullName = googleUser.name || googleUser.given_name || email.split("@")[0];
-    const avatarUrl = googleUser.picture || "";
-    let profile = await prisma.profile.findFirst({ where: { email } });
-
-    if (!profile) {
-      const baseUsername = email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "") || "user";
-      profile = await prisma.profile.create({
-        data: {
-          id: `usr_gg_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-          email,
-          fullName,
-          username: `${baseUsername}_${Math.floor(1000 + Math.random() * 9000)}`,
-          avatarEmoji: "🚀",
-          avatarUrl: avatarUrl || undefined,
-          level: 1,
-          totalXp: 0,
-          currentStreak: 1,
-          longestStreak: 1,
-          minutesStudied: 0,
-          title: "Newbie",
-          coins: 100,
-          streakFreezes: 0,
-        },
-      });
-    } else if (avatarUrl && avatarUrl !== profile.avatarUrl) {
-      profile = await prisma.profile.update({ where: { id: profile.id }, data: { avatarUrl } });
+    if (googleUser.verified_email !== true) {
+      return redirectToLogin(req, "google_email_unverified");
     }
 
-    const token = signAuthToken({
-      userId: profile.id,
-      email: profile.email,
-      username: profile.username,
-      role: (profile.role as "USER" | "ADMIN") || "USER",
+    const email = String(googleUser.email).trim().toLowerCase();
+    const { profile, isNewUser } = await resolveOrCreateOAuthProfile({
+      provider: "google",
+      providerUserId: googleUser.id ? String(googleUser.id) : null,
+      email,
+      hasVerifiedEmail: true,
+      displayName: googleUser.name || googleUser.given_name || email.split("@")[0],
+      avatarUrl: typeof googleUser.picture === "string" ? googleUser.picture : "",
     });
-    const response = NextResponse.redirect(new URL("/dashboard", req.url));
-    response.cookies.set("xp_voca_session", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 30,
-      path: "/",
+
+    return buildOAuthSuccessResponse({
+      req,
+      provider: "google",
+      profile,
+      isNewUser,
+      useCookieRedirect: true,
     });
-    clearOAuthStateCookie(response, "google");
-    return response;
   } catch (error) {
     console.error("Google OAuth callback error:", error);
     return redirectToLogin(req, "google_server_error");

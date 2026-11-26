@@ -1,33 +1,45 @@
-import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { hashPassword } from "@/infrastructure/auth/password";
+import { clearAuthSessionCookies } from "@/infrastructure/auth/sessionHelpers";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { getTrustedClientIp, validatePasswordPolicy } from "@/infrastructure/security/validation";
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = getTrustedClientIp(req);
+    if (isRateLimited(`auth_reset_${clientIp}`, 10, 15 * 60 * 1000)) {
+      return NextResponse.json(
+        { success: false, error: "Quá nhiều lần thử đặt lại mật khẩu. Vui lòng thử lại sau." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const { token, newPassword } = body;
 
-    if (!token || !newPassword) {
+    if (!token || typeof token !== "string" || !token.trim() || !newPassword) {
       return NextResponse.json(
         { success: false, error: "Thiếu mã xác nhận hoặc mật khẩu mới." },
         { status: 400 }
       );
     }
 
-    if (String(newPassword).length < 6) {
+    const passwordCheck = validatePasswordPolicy(newPassword);
+    if (!passwordCheck.valid) {
       return NextResponse.json(
-        { success: false, error: "Mật khẩu mới phải chứa ít nhất 6 ký tự." },
+        { success: false, error: passwordCheck.error },
         { status: 400 }
       );
     }
 
-    const tokenHash = crypto.createHash("sha256").update(String(token)).digest("hex");
+    const tokenHash = crypto.createHash("sha256").update(token.trim()).digest("hex");
 
-    // Find profile by hashed reset token (with legacy fallback during transition) and verify expiry
+    // Strictly match hashed reset token only (no plaintext fallback) and verify active expiry
     const profile = await prisma.profile.findFirst({
       where: {
-        OR: [{ passwordResetToken: tokenHash }, { passwordResetToken: String(token) }],
+        passwordResetToken: tokenHash,
         passwordResetExpires: {
           gt: new Date(),
         },
@@ -42,7 +54,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Hash new password and reset token fields
+    // Hash new password and burn reset token atomically (updating passwordHash also rotates pwdSig)
     const hashedPassword = hashPassword(String(newPassword));
 
     await prisma.profile.update({
@@ -55,10 +67,13 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay bây giờ.",
     });
+
+    clearAuthSessionCookies(response);
+    return response;
   } catch (error: any) {
     console.error("Reset Password API Error:", error);
     return NextResponse.json(
