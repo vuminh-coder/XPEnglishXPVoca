@@ -293,6 +293,13 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(convLink).toHaveTextContent("Hội thoại AI");
     // No separate pill badge ("AI") inside the Hội thoại AI link
     expect(convLink.querySelector(".rounded-full")).toBeNull();
+
+    const roadmapLink = await screen.findByRole("link", { name: /Lộ trình AI/i });
+    expect(roadmapLink).toHaveAttribute("href", "/roadmap");
+    expect(roadmapLink).toHaveTextContent("Lộ trình AI");
+    // Match Hội thoại AI styling: gradient AI typography with no rounded-full pill badge
+    expect(roadmapLink.querySelector(".rounded-full")).toBeNull();
+    expect(roadmapLink.querySelector(".bg-clip-text.text-transparent")).not.toBeNull();
     expect(screen.queryByText("Luyện nói")).not.toBeInTheDocument();
     expect(screen.queryByText("Luyện viết")).not.toBeInTheDocument();
     const brandContainer = screen.getAllByText(/XP Voca/i)[0].closest("div");
@@ -354,11 +361,13 @@ describe("Core UI Components & Navigation (DOM)", () => {
     render(<SettingsPage />);
 
     const onboardingLink = await screen.findByRole("link", {
-      name: /Làm lại bài kiểm tra trình độ/i,
+      name: /Làm lại bài kiểm tra đầu vào/i,
     });
     expect(onboardingLink).toHaveAttribute("href", "/onboarding");
 
-    const toggleDarkBtn = screen.getByRole("button", { name: "Toggle Dark Mode" });
+    const toggleDarkBtn = screen.getByRole("switch", {
+      name: /Chuyển đổi giao diện sáng\/tối/i,
+    });
     fireEvent.click(toggleDarkBtn);
 
     expect(useUiStore.getState().theme).toBe("dark");
@@ -673,8 +682,12 @@ describe("Core UI Components & Navigation (DOM)", () => {
       />
     );
 
-    // 6 lessons paginated at 5 per row -> 1/2
+    // 6 lessons paginated at 5 per row -> 1/2 (without redundant "Đổi bài" button or boxed pill level)
     expect(screen.getByText("1/2")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Đổi bài/i })).toBeNull();
+    const listeningLevelLabel = screen.getByText("A1 - A2");
+    expect(listeningLevelLabel.className).not.toContain("rounded-full");
+    expect(listeningLevelLabel.className).not.toContain("bg-blue-50");
     expect(screen.queryByText("Luyện nghe")).not.toBeInTheDocument();
     const listeningThumb = screen.getAllByTestId("editorial-card-thumb")[0];
     expect(listeningThumb.className).toContain("aspect-[16/10]");
@@ -703,6 +716,10 @@ describe("Core UI Components & Navigation (DOM)", () => {
     );
 
     expect(screen.getByText("1/2")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Đổi bài/i })).toBeNull();
+    const shadowingLevelLabel = screen.getByText("A1 - A2");
+    expect(shadowingLevelLabel.className).not.toContain("rounded-full");
+    expect(shadowingLevelLabel.className).not.toContain("bg-blue-50");
     expect(screen.queryByText("Luyện nói")).not.toBeInTheDocument();
     const shadowingThumb = screen.getAllByTestId("editorial-card-thumb")[0];
     expect(shadowingThumb.className).toContain("aspect-[16/10]");
@@ -721,7 +738,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(videoArticle?.className).toContain("border-0");
     expect(videoArticle?.parentElement?.parentElement?.className).toContain("lg:grid-cols-5");
     expect(screen.getAllByText("Đọc hiểu AI").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Học Ngay").length).toBeGreaterThan(0);
+    expect(screen.queryAllByText("Học Ngay")).toHaveLength(0);
 
     fetchSpy.mockRestore();
   });

@@ -5,19 +5,13 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
-  RefreshCw,
-  Video,
-  Plus,
-  PlusCircle,
   BookOpen,
   Play,
   SlidersHorizontal,
-  ArrowRight,
   X,
   Film,
+  Video,
 } from "lucide-react";
-import { VideoRequestModal } from "./VideoRequestModal";
-import { VideoYouTubeImportModal } from "./VideoYouTubeImportModal";
 import { VideoCategoryIcon } from "./VideoCategoryIcon";
 import {
   useVideoCatalogStore,
@@ -194,17 +188,12 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
     isLessonsLoading,
     fetchCategories,
     fetchLessons,
-    invalidateCache,
   } = useVideoCatalogStore();
 
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedLevel, setSelectedLevel] = useState<string>("Tất cả");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("popular");
-
-  const [isRequestModalOpen, setIsRequestModalOpen] = useState(false);
-  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Instant 0ms curated fallback categories for active mode
   const categories = useMemo<VideoCatalogCategory[]>(() => {
@@ -305,21 +294,17 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
     }
   }, [categories, selectedCategory]);
 
-  const handleManualRefresh = async () => {
-    setIsRefreshing(true);
-    invalidateCache("all");
-    await Promise.all([
-      fetchCategories({ forceRefresh: true, mode: practiceMode }),
-      fetchLessons(activeQueryFilters, { forceRefresh: true }),
-    ]);
-    setIsRefreshing(false);
-  };
-
   const isBrowsingAll =
     selectedCategory === "all" &&
     selectedLevel === "Tất cả" &&
     !searchQuery.trim() &&
     sortBy === "popular";
+
+  const hasActiveFilters =
+    selectedCategory !== "all" ||
+    selectedLevel !== "Tất cả" ||
+    searchQuery.trim() !== "" ||
+    sortBy !== "popular";
 
   // Non-overlapping sections: each lesson appears in ONLY its own category section (zero duplicates!)
   const orderedSections = useMemo(() => {
@@ -343,12 +328,6 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
       .filter((s): s is { category: VideoCatalogCategory; items: VideoCatalogLessonItem[] } => Boolean(s));
   }, [categories, lessons, practiceMode]);
 
-  // Any custom / uncategorized user-imported lessons outside the 5 curated categories
-  const extraCustomLessons = useMemo(() => {
-    const curatedSlugs = new Set(DICTATION_CATEGORY_ORDER);
-    return lessons.filter((l) => !l.category?.slug || !curatedSlugs.has(l.category.slug));
-  }, [lessons]);
-
   const totalCategoryLessonCount = useMemo(
     () => categories.reduce((sum, c) => sum + (c.lessonsCount || 0), 0) || lessons.length,
     [categories, lessons.length]
@@ -360,37 +339,38 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
 
   return (
     <div className="space-y-6 select-none font-sans">
-      {/* 1. CLEAN TOP SEARCH / FILTERS / ACTIONS BAR + FULL-WIDTH CATEGORY CHIPS */}
+      {/* 1. CLEAN SEARCH & FILTERS TOOLBAR + UNIFIED CATEGORY TABS */}
       <div className="space-y-3">
-        {/* ROW 1: Search + CEFR Level + Sort + Right Actions (zero clipping at 1280px+) */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
-            <div className="relative flex-1 sm:max-w-[290px] xl:max-w-[320px] min-w-[200px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm video theo chủ đề, phim, diễn giả..."
-                className="w-full h-9 pl-9 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  aria-label="Xóa từ khóa tìm kiếm"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+        {/* ROW 1: Spacious Search + CEFR Level + Sort (3 clean grouped filter controls) */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div className="relative flex-1 md:max-w-md min-w-0">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Tìm video theo chủ đề, phim, diễn giả..."
+              aria-label="Tìm video theo chủ đề, phim, diễn giả"
+              className="w-full h-9 pl-9 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Xóa từ khóa tìm kiếm"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
 
+          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
             {/* Compact CEFR Selector */}
             <div
               role="group"
               aria-label="Lọc theo trình độ CEFR"
-              className="inline-flex items-center gap-0.5 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/60 self-start sm:self-auto shrink-0"
+              className="inline-flex items-center gap-0.5 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shrink-0"
             >
               {CEFR_LEVELS.map((lvl) => {
                 const isActive = selectedLevel === lvl;
@@ -412,7 +392,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             </div>
 
             {/* Clean Sort Selector */}
-            <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300 self-start sm:self-auto shrink-0">
+            <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300 shrink-0">
               <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
               <select
                 aria-label="Sắp xếp video"
@@ -427,44 +407,25 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 ))}
               </select>
             </div>
-          </div>
 
-          {/* Right Actions: Refresh (Icon) + Suggest Video (Secondary) + Import YouTube (Single Primary CTA - Rule 18) */}
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <button
-              type="button"
-              onClick={handleManualRefresh}
-              disabled={isRefreshing}
-              title="Làm mới danh sách video"
-              aria-label="Làm mới danh sách video"
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <RefreshCw
-                className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#0059bb]" : ""}`}
-              />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsRequestModalOpen(true)}
-              className="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <PlusCircle className="w-3.5 h-3.5 text-slate-500" />
-              <span>Đề xuất video</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setIsImportModalOpen(true)}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0059bb] hover:bg-[#004696] text-white transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shadow-xs active:scale-[0.98]"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Thêm Video YouTube</span>
-            </button>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory("all");
+                  setSelectedLevel("Tất cả");
+                  setSearchQuery("");
+                  setSortBy("popular");
+                }}
+                className="h-9 px-2.5 rounded-xl text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:bg-blue-50/70 dark:hover:bg-sky-950/40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Đặt lại
+              </button>
+            )}
           </div>
         </div>
 
-        {/* ROW 2: Unclipped Full-Width 5+1 Category Chips */}
+        {/* ROW 2: Unified Category Tabs (Consistent rounded-xl & tabular count format matching Row 1 + Audio) */}
         <div
           role="tablist"
           aria-label="Chủ đề video"
@@ -473,13 +434,22 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           <button
             type="button"
             onClick={() => setSelectedCategory("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               selectedCategory === "all"
                 ? "bg-[#0059bb] text-white"
                 : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80"
             }`}
           >
-            Tất cả ({totalCategoryLessonCount})
+            <span>Tất cả</span>
+            <span
+              className={`font-mono text-[11px] tabular-nums ${
+                selectedCategory === "all"
+                  ? "text-white/80"
+                  : "text-slate-400 dark:text-slate-500"
+              }`}
+            >
+              {totalCategoryLessonCount}
+            </span>
           </button>
 
           {categories.map((cat) => {
@@ -490,7 +460,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 key={cat.id || cat.slug}
                 type="button"
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   isActive
                     ? "bg-[#0059bb] text-white font-bold"
                     : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80"
@@ -582,17 +552,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
 
               return (
                 <section key={category.slug} className="space-y-3.5 min-w-0">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 min-w-0">{headerLeft}</div>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCategory(category.slug)}
-                      className="text-xs font-semibold text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-400 inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
-                    >
-                      <span>Xem mục này</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  <div className="flex items-center gap-2 min-w-0">{headerLeft}</div>
 
                   <div className={EDITORIAL_GRID_5_CLASS}>
                     {items.map((video) => (
@@ -607,30 +567,6 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 </section>
               );
             })}
-
-            {extraCustomLessons.length > 0 && (
-              <section className="space-y-3.5 min-w-0">
-                <div className="flex items-center gap-2">
-                  <Video className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                    Video đã thêm của bạn
-                  </h2>
-                  <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums">
-                    ({extraCustomLessons.length})
-                  </span>
-                </div>
-                <div className={EDITORIAL_GRID_5_CLASS}>
-                  {extraCustomLessons.map((video) => (
-                    <VideoCardItem
-                      key={video.id}
-                      lesson={video}
-                      practiceMode={practiceMode}
-                      onSelectVideoLesson={onSelectVideoLesson}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
           </motion.div>
         ) : lessons.length === 0 ? (
           <motion.div
@@ -645,7 +581,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 Không tìm thấy video phù hợp bộ lọc hiện tại
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Hãy xóa bộ lọc hoặc nhập liên kết YouTube có phụ đề để tạo bài học mới.
+                Hãy xóa bộ lọc hoặc thử từ khóa khác để xem toàn bộ kho video tuyển chọn.
               </p>
             </div>
             <button
@@ -685,22 +621,6 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                   ({lessons.length})
                 </span>
               </div>
-
-              {(selectedCategory !== "all" ||
-                selectedLevel !== "Tất cả" ||
-                searchQuery.trim() !== "") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory("all");
-                    setSelectedLevel("Tất cả");
-                    setSearchQuery("");
-                  }}
-                  className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer shrink-0"
-                >
-                  Đặt lại bộ lọc
-                </button>
-              )}
             </div>
 
             <div className={EDITORIAL_GRID_5_CLASS}>
@@ -716,44 +636,6 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           </motion.section>
         )}
       </AnimatePresence>
-
-      {/* Modals */}
-      <VideoRequestModal
-        isOpen={isRequestModalOpen}
-        onClose={() => setIsRequestModalOpen(false)}
-        onSuccess={() => {
-          invalidateCache("lessons");
-          void fetchLessons(activeQueryFilters, { forceRefresh: true });
-        }}
-      />
-
-      <VideoYouTubeImportModal
-        isOpen={isImportModalOpen}
-        onClose={() => setIsImportModalOpen(false)}
-        practiceMode={practiceMode}
-        onImportedLesson={(lessonId) => {
-          setIsImportModalOpen(false);
-          invalidateCache("all");
-          void fetchLessons(activeQueryFilters, { forceRefresh: true });
-          const targetLesson = lessons.find((l) => l.id === lessonId) || {
-            id: lessonId,
-            slug: lessonId,
-            title: "Video YouTube",
-            description: null,
-            externalId: lessonId.replace(/^yt_/, ""),
-            thumbnailUrl: "",
-            durationSeconds: 180,
-            durationFormatted: "3:00",
-            cefrLevel: "B1",
-            supportedTypes: practiceMode === "shadowing" ? "SHADOWING" : "DICTATION",
-            accent: "en-US",
-            category: null,
-            totalSentences: 0,
-            viewCount: 0,
-          };
-          onSelectVideoLesson?.(targetLesson);
-        }}
-      />
     </div>
   );
 };
@@ -787,25 +669,14 @@ const VideoCardItem: React.FC<{
       onSelect={() => onSelectVideoLesson?.(lesson)}
       className={className}
       footerActions={
-        <div className="flex items-center justify-between gap-2 w-full pt-0.5">
-          <Link
-            href={`/study/comprehension/${lesson.id}`}
-            title="Làm bài Đọc hiểu AI +25 XP"
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline py-0.5 shrink-0"
-          >
-            <BookOpen className="w-3 h-3 shrink-0" />
-            <span>Đọc hiểu AI</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => onSelectVideoLesson?.(lesson)}
-            className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer py-0.5 shrink-0"
-          >
-            <span>Học Ngay</span>
-            <Play className="w-2.5 h-2.5 fill-current" />
-          </button>
-        </div>
+        <Link
+          href={`/study/comprehension/${lesson.id}`}
+          title="Làm bài Đọc hiểu AI +25 XP"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline py-0.5 shrink-0"
+        >
+          <BookOpen className="w-3 h-3 shrink-0" />
+          <span>Đọc hiểu AI</span>
+        </Link>
       }
     />
   );

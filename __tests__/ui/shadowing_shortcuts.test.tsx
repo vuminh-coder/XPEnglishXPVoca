@@ -168,15 +168,18 @@ describe("Shadowing Studio Keyboard Shortcuts (Space = Play/Pause, W = Record/St
 
     const { rerender } = render(<ShadowingStudioWorkspace {...baseProps} />);
     const recBtn = screen.getByRole("button", { name: /Thu âm & Chấm điểm/i });
-    expect(recBtn).toHaveTextContent("W");
+    expect(recBtn).toHaveAttribute("title", expect.stringContaining("W"));
     expect(recBtn.textContent).not.toContain("Alt+S");
+    // Top meta bar displays W and Space shortcuts cleanly outside button pills
+    expect(screen.getByText("W")).toBeInTheDocument();
+    expect(screen.getByText("Space")).toBeInTheDocument();
 
     const sampleBtn = screen.getByRole("button", { name: /Nghe câu mẫu/i });
-    expect(sampleBtn).toHaveTextContent("Space");
+    expect(sampleBtn).toHaveAttribute("title", expect.stringContaining("Space"));
 
     rerender(<ShadowingStudioWorkspace {...baseProps} isRecording={true} recordingTime={3} />);
     const stopBtn = screen.getByRole("button", { name: /Dừng thu/i });
-    expect(stopBtn).toHaveTextContent("W");
+    expect(stopBtn).toHaveAttribute("title", expect.stringContaining("W"));
   });
 
   it("displays Space and W shortcuts inside portaled StudioTopHeader shadowing dialog and closes on Escape", () => {
@@ -231,10 +234,16 @@ describe("Shadowing Studio Keyboard Shortcuts (Space = Play/Pause, W = Record/St
       }
     );
 
-    render(<ShadowingPageContent initialMode="video" basePath="/study/shadowing/video" />);
+    const { container } = render(
+      <ShadowingPageContent initialMode="video" basePath="/study/shadowing/video" />
+    );
 
     const recBtn = await screen.findByRole("button", { name: /Thu âm & Chấm điểm/i });
     expect(recBtn).toBeInTheDocument();
+
+    // Word track must render single-row flex-nowrap overflow-x-auto (zero flex-wrap fallback)
+    expect(container.querySelector(".flex-nowrap.overflow-x-auto")).not.toBeNull();
+    expect(container.querySelector(".flex-wrap.overflow-y-auto")).toBeNull();
 
     // Press Space while focus is on another button -> toggles video play state cleanly
     const bookmarkBtn = screen.getAllByRole("button", { name: /Lưu/i })[0];

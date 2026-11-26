@@ -43,7 +43,20 @@ import {
 } from "@/shared/components/feedback/ShimmerSkeleton";
 import { prefetchRouteData } from "@/shared/utils/prefetchEngine";
 
-const sections = [
+interface SidebarLinkItem {
+  name: string;
+  path: string;
+  icon: React.ReactNode;
+  page: string;
+  badge?: string;
+}
+
+interface SidebarSection {
+  title: string;
+  links: SidebarLinkItem[];
+}
+
+const sections: SidebarSection[] = [
   {
     title: "TỔNG QUAN",
     links: [
@@ -141,11 +154,10 @@ const sections = [
     title: "TIẾN ĐỘ",
     links: [
       {
-        name: "Lộ trình",
+        name: "Lộ trình AI",
         path: "/roadmap",
         icon: <Compass className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "roadmap",
-        badge: "AI",
       },
       {
         name: "Xếp hạng",
@@ -344,9 +356,9 @@ function SidebarNavInner({
                               sidebarCollapsed ? "lg:hidden" : "lg:inline-block"
                             }`}
                           >
-                            {link.name === "Hội thoại AI" ? (
+                            {link.name === "Hội thoại AI" || link.name === "Lộ trình AI" ? (
                               <>
-                                Hội thoại{" "}
+                                {link.name.slice(0, -3)}{" "}
                                 <span className="ml-4 bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent text-[16.5px] leading-none font-black tracking-wide">
                                   AI
                                 </span>
@@ -769,7 +781,7 @@ const LINK_WIDTH_MAP: Record<string, string> = {
   "Video của tôi": "w-[94px]",
   "Danh sách từ": "w-[92px]",
   "Ngữ pháp AI": "w-[86px]",
-  "Lộ trình": "w-[56px]",
+  "Lộ trình AI": "w-[82px]",
   "Thống kê": "w-[62px]",
   "Xếp hạng": "w-[70px]",
 };

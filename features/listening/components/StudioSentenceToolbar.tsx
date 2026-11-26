@@ -13,6 +13,7 @@ export interface StudioSentenceToolbarProps {
   onToggleAutoNext: (enabled: boolean) => void;
   hideTranslation: boolean;
   onToggleHideTranslation: (hidden: boolean) => void;
+  showTranslationToggle?: boolean;
   canMergeNext?: boolean;
   isMergedWithNext?: boolean;
   onToggleMergeNext?: () => void;
@@ -36,6 +37,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
     onToggleAutoNext,
     hideTranslation,
     onToggleHideTranslation,
+    showTranslationToggle = true,
     canMergeNext = false,
     isMergedWithNext = false,
     onToggleMergeNext,
@@ -152,35 +154,37 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
           </label>
 
           {/* Hide/Show Translation Switch */}
-          <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-300">
-            <input
-              type="checkbox"
-              checked={hideTranslation}
-              onChange={(e) => onToggleHideTranslation(e.target.checked)}
-              className="sr-only"
-            />
-            <div
-              className={`w-8 h-4 rounded-full transition-colors relative ${
-                hideTranslation
-                  ? "bg-[#0059bb] dark:bg-sky-500"
-                  : "bg-slate-200 dark:bg-slate-700"
-              }`}
-            >
-              <div
-                className={`w-3 h-3 rounded-full transition-transform absolute top-0.5 left-0.5 bg-white ${
-                  hideTranslation ? "translate-x-4" : "translate-x-0"
-                }`}
+          {showTranslationToggle && (
+            <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={hideTranslation}
+                onChange={(e) => onToggleHideTranslation(e.target.checked)}
+                className="sr-only"
               />
-            </div>
-            <span className="flex items-center gap-1">
-              {hideTranslation ? (
-                <EyeOff className="w-3.5 h-3.5 text-slate-400" />
-              ) : (
-                <Eye className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
-              )}
-              <span>Ẩn dịch</span>
-            </span>
-          </label>
+              <div
+                className={`w-8 h-4 rounded-full transition-colors relative ${
+                  hideTranslation
+                    ? "bg-[#0059bb] dark:bg-sky-500"
+                    : "bg-slate-200 dark:bg-slate-700"
+                }`}
+              >
+                <div
+                  className={`w-3 h-3 rounded-full transition-transform absolute top-0.5 left-0.5 bg-white ${
+                    hideTranslation ? "translate-x-4" : "translate-x-0"
+                  }`}
+                />
+              </div>
+              <span className="flex items-center gap-1">
+                {hideTranslation ? (
+                  <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                ) : (
+                  <Eye className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
+                )}
+                <span>Ẩn dịch</span>
+              </span>
+            </label>
+          )}
         </div>
       </div>
     );

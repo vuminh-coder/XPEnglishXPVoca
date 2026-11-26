@@ -273,6 +273,8 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
                 onToast={onToast}
                 showMetaBar={true}
                 repeatKey="Space"
+                recordKey="W"
+                recordLabel="để viết"
                 showToolbar={true}
                 isBookmarked={isCurrentSentenceBookmarked}
                 onToggleBookmark={onToggleBookmark}
@@ -283,6 +285,7 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
                 onToggleAutoNext={setAutoNextSentence}
                 hideTranslation={hideTranslation}
                 onToggleHideTranslation={setHideTranslation}
+                showTranslationToggle={false}
               />
 
               {/* 2. MAIN DICTATION WORKSPACE (INPUT & WORD TOKENS) */}

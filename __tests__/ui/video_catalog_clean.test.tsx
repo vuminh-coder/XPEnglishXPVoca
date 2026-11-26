@@ -157,9 +157,15 @@ describe("Clean Curated Video Catalog (Data + UI Separation)", () => {
 
     expect(screen.getByText(/500 Days of Summer/i)).toBeInTheDocument();
     expect(screen.getAllByText("Đọc hiểu AI").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Học Ngay").length).toBeGreaterThan(0);
-    expect(screen.getByPlaceholderText(/Tìm video/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "B2" })).toBeInTheDocument();
+    expect(screen.queryAllByText("Học Ngay")).toHaveLength(0);
+    expect(screen.queryByText(/Thêm Video YouTube/i)).toBeNull();
+    expect(screen.queryByText(/Đề xuất video/i)).toBeNull();
+    expect(screen.queryByLabelText(/Làm mới danh sách video/i)).toBeNull();
+    expect(
+      screen.getByPlaceholderText(/Tìm video theo chủ đề, phim, diễn giả/i)
+    ).toBeInTheDocument();
+    const b2Btn = screen.getByRole("button", { name: "B2" });
+    expect(b2Btn).toBeInTheDocument();
 
     // Must not nest interactive links/buttons
     expect(container.querySelectorAll("a button, button a").length).toBe(0);
@@ -173,6 +179,16 @@ describe("Clean Curated Video Catalog (Data + UI Separation)", () => {
 
     // Shadowing-only clip must not pollute Dictation list
     expect(screen.queryByText(/Anton Ego/i)).toBeNull();
+
+    // Conditional reset control only appears when filters are active, and restores all clips
+    expect(screen.queryByRole("button", { name: /Đặt lại/i })).toBeNull();
+    fireEvent.click(b2Btn);
+    const resetBtn = screen.getByRole("button", { name: /Đặt lại/i });
+    expect(resetBtn).toBeInTheDocument();
+    fireEvent.click(resetBtn);
+    expect(container.querySelectorAll("article h3").length).toBe(
+      getCuratedLessonsForMode("dictation").length
+    );
   });
 
   it("prioritizes Cinema Shorts first in Shadowing mode and exposes Shadowing-only clips", () => {

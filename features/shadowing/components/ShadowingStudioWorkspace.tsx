@@ -1,29 +1,13 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic,
-  RotateCcw,
-  Volume2,
-  Square,
-  Clock,
-  Eye,
-  EyeOff,
-  BookmarkPlus,
-  Flag,
-  ListOrdered,
   Info,
-  Activity,
-  Headphones,
-  ChevronLeft,
-  ChevronRight,
-  Combine,
   Check,
-  AlertCircle,
   Sparkles,
-  CheckCircle2,
   Languages,
   Speech,
   Copy,
@@ -50,7 +34,9 @@ import {
   ShadowingSentenceLoadingSkeleton,
   ShimmerBox,
 } from "./LoadingSkeletons";
-import { formatElapsedTime } from "./ShadowingCompletionScreen";
+import { ShadowingActionDeck } from "./ShadowingActionDeck";
+import { ShadowingEvaluationStrip } from "./ShadowingEvaluationStrip";
+import { useSmartHorizontalWordTrack } from "@/shared/hooks/useSmartHorizontalWordTrack";
 
 interface ShadowingStudioWorkspaceProps {
   currentLesson: any;
@@ -148,7 +134,6 @@ function ShadowingStudioWorkspaceComponent({
   liveAudioEnergy = 0,
   sentenceScores,
   aiAnalysisResult,
-  liveRecognizedWords,
   liveWordStatuses,
   activeSpeechWordIndex,
   activePlaybackWordIndex,
@@ -198,42 +183,14 @@ function ShadowingStudioWorkspaceComponent({
   const mediaInfo = resolveLessonMedia(currentLesson);
   const isVideoLesson = mediaInfo.isVideoLesson;
 
-  const [internalMerged, setInternalMerged] = React.useState(false);
-  const isMergedWithNext = controlledMerged !== undefined ? controlledMerged : internalMerged;
-  const toggleMerge = onToggleMergeNext || (() => setInternalMerged((prev) => !prev));
-
-  // Auto-reset merge state & word track scroll position whenever active sentence changes
-  React.useEffect(() => {
-    setInternalMerged(false);
-    wordTrackContainerRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-  }, [currentSentenceIndex, currentLesson?.id, wordTrackContainerRef]);
-
-  // Single-row horizontal auto-scroll following the active word (recording speech cursor or playback cursor)
-  // Scoped strictly to container.scrollLeft to prevent any vertical window or page scrolling
-  React.useEffect(() => {
-    const container = wordTrackContainerRef.current;
-    if (!container) return;
-
-    const targetIdx = isRecording
-      ? (activeSpeechWordIndex !== null && activeSpeechWordIndex !== undefined ? activeSpeechWordIndex : -1)
-      : (activePlaybackWordIndex !== null && activePlaybackWordIndex !== undefined ? activePlaybackWordIndex : -1);
-
-    if (targetIdx < 0) return;
-
-    const targetEl = wordTokenRefs.current?.[targetIdx];
-    if (targetEl) {
-      const containerRect = container.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-      const currentScrollLeft = container.scrollLeft;
-      const wordContentLeft = targetRect.left - containerRect.left + currentScrollLeft;
-      const targetScrollLeft = wordContentLeft - (container.clientWidth / 2) + (targetRect.width / 2);
-
-      container.scrollTo({
-        left: Math.max(0, targetScrollLeft),
-        behavior: "smooth",
-      });
-    }
-  }, [isRecording, activeSpeechWordIndex, activePlaybackWordIndex, wordTrackContainerRef, wordTokenRefs]);
+  const mergeScopeKey = `${currentLesson?.id ?? ""}_${currentSentenceIndex}`;
+  const [internalMergedScope, setInternalMergedScope] = React.useState<string | null>(null);
+  const isMergedWithNext =
+    controlledMerged !== undefined ? controlledMerged : internalMergedScope === mergeScopeKey;
+  const toggleMerge =
+    onToggleMergeNext ||
+    (() =>
+      setInternalMergedScope((prev) => (prev === mergeScopeKey ? null : mergeScopeKey)));
 
   const rawSentence =
     currentLesson?.transcript?.[currentSentenceIndex] ||
@@ -246,6 +203,22 @@ function ShadowingStudioWorkspaceComponent({
   const currentSentence = React.useMemo(() => {
     return buildEffectiveSentence(rawSentence, nextSentence, isMergedWithNext);
   }, [rawSentence, nextSentence, isMergedWithNext]);
+
+  const shadowingActiveWordIndex = isRecording
+    ? (activeSpeechWordIndex !== null && activeSpeechWordIndex !== undefined ? activeSpeechWordIndex : -1)
+    : (activePlaybackWordIndex !== null && activePlaybackWordIndex !== undefined ? activePlaybackWordIndex : -1);
+
+  const {
+    resetScrollToStart: resetShadowingScrollToStart,
+    handleTrackScroll: handleShadowingTrackScroll,
+    edgeMaskStyle: shadowingEdgeMaskStyle,
+  } = useSmartHorizontalWordTrack({
+    containerRef: wordTrackContainerRef,
+    itemRefs: wordTokenRefs,
+    activeIndex: shadowingActiveWordIndex,
+    resetKey: `${currentLesson?.id ?? ""}_${currentSentenceIndex}`,
+    layoutDeps: [fontSizeLevel, isMergedWithNext, currentSentence?.text ?? ""],
+  });
 
   const leftColRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
@@ -264,15 +237,20 @@ function ShadowingStudioWorkspaceComponent({
           Math.ceil((currentSentence?.text || "").trim().split(/\s+/).filter(Boolean).length / (2.2 * playbackSpeed))
         );
 
-  const handleRewind5s = React.useCallback(() => {
-    setSentencePlaybackTime((prev) => Math.max(0, prev - 5));
-    onToast?.({ type: "info", title: "Tua lùi 5s" });
-  }, [setSentencePlaybackTime, onToast]);
+  const activeSentenceScore =
+    sentenceScores?.[currentSentenceIndex] !== undefined
+      ? sentenceScores[currentSentenceIndex]
+      : typeof aiAnalysisResult?.overallScore === "number"
+        ? aiAnalysisResult.overallScore
+        : undefined;
 
-  const handleForward5s = React.useCallback(() => {
-    setSentencePlaybackTime((prev) => Math.min(sentenceDuration, prev + 5));
-    onToast?.({ type: "info", title: "Tua nhanh 5s" });
-  }, [sentenceDuration, setSentencePlaybackTime, onToast]);
+  const handlePracticeWord = React.useCallback(
+    (word: string) => {
+      onSpeakWord?.(word);
+      handleWordClick(word);
+    },
+    [onSpeakWord, handleWordClick]
+  );
 
   // Active Tab for Helper Card: "translation" | "ipa" (with persistent user preference)
   const [activeHelperTab, setActiveHelperTab] = React.useState<"translation" | "ipa">(() => {
@@ -416,21 +394,12 @@ function ShadowingStudioWorkspaceComponent({
                 wordCount={
                   currentSentence.text.trim().split(/\s+/).filter(Boolean).length
                 }
-                scoreText={
-                  sentenceScores?.[currentSentenceIndex] !== undefined
-                    ? sentenceScores[currentSentenceIndex] >= 80
-                      ? `Đã đạt - ${sentenceScores[currentSentenceIndex]} điểm`
-                      : `Chưa đạt - ${sentenceScores[currentSentenceIndex]} điểm`
-                    : aiAnalysisResult?.overallScore
-                    ? aiAnalysisResult.overallScore >= 80
-                      ? `Đã đạt - ${aiAnalysisResult.overallScore} điểm`
-                      : `Chưa đạt - ${aiAnalysisResult.overallScore} điểm`
-                    : null
-                }
+                scoreValue={activeSentenceScore ?? null}
                 repeatKey="Space"
+                recordKey="W"
               />
 
-              {/* 3.3 SENTENCE UTILITY TOOLBAR */}
+              {/* 3.3 SENTENCE UTILITY TOOLBAR (Translation toggle deduplicated into ActionDeck below) */}
               <StudioSentenceToolbar
                 isBookmarked={isCurrentSentenceBookmarked}
                 onToggleBookmark={handleToggleBookmark}
@@ -441,6 +410,7 @@ function ShadowingStudioWorkspaceComponent({
                 onToggleAutoNext={setAutoNextSentence}
                 hideTranslation={hideTranslation}
                 onToggleHideTranslation={setHideTranslation}
+                showTranslationToggle={false}
                 canMergeNext={!!nextSentence}
                 isMergedWithNext={isMergedWithNext}
                 onToggleMergeNext={toggleMerge}
@@ -472,8 +442,9 @@ function ShadowingStudioWorkspaceComponent({
                   <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70 overflow-hidden">
                     <div
                       ref={wordTrackContainerRef}
-                      style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-                      className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-h-[132px] sm:max-h-none overflow-y-auto scroll-smooth hide-scrollbar [&::-webkit-scrollbar]:hidden py-1 px-1 w-full min-w-0"
+                      onScroll={handleShadowingTrackScroll}
+                      style={{ scrollbarWidth: "none", msOverflowStyle: "none", ...shadowingEdgeMaskStyle }}
+                      className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-1.5 px-1.5 w-full min-w-0 touch-pan-x"
                     >
                       {currentSentence.text.split(" ").map((word: string, wIdx: number) => {
                         const clean = word.replace(/[.,/#!$%^&*;:{}=\-_`~()?]/g, "").toLowerCase();
@@ -508,7 +479,10 @@ function ShadowingStudioWorkspaceComponent({
                           } else {
                             wordState = "unspoken";
                           }
-                        } else if (aiWordEval) {
+                        } else if (
+                          aiWordEval &&
+                          (activeSentenceScore ?? aiAnalysisResult?.overallScore ?? 0) > 0
+                        ) {
                           if (aiWordEval.status === "perfect") wordState = "perfect";
                           else if (aiWordEval.status === "good") wordState = "good";
                           else if (aiWordEval.status === "needs_work") wordState = "needs_work";
@@ -549,108 +523,31 @@ function ShadowingStudioWorkspaceComponent({
                     </div>
                   </div>
 
-                  {/* Action Shortcut Buttons Bar (Matching Dictation's exact sizing & responsive layout) */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-0.5">
-                    <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto flex-wrap">
-                      {/* Nút Thu Âm & Chấm Điểm */}
-                      {!isRecording ? (
-                        <button
-                          type="button"
-                          onClick={startRecording}
-                          title="Bắt đầu thu âm & chấm điểm AI (Phím W)"
-                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#0059bb] hover:bg-[#004696] transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
-                        >
-                          <Mic className="w-3.5 h-3.5 shrink-0" />
-                          <span>Thu âm & Chấm điểm</span>
-                          <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-blue-100/90">
-                            W
-                          </span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={stopRecording}
-                          title="Dừng thu âm & chấm điểm (Phím W)"
-                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors cursor-pointer active:scale-[0.98] animate-pulse whitespace-nowrap"
-                        >
-                          <Square className="w-3.5 h-3.5 fill-white text-white shrink-0" />
-                          <span>Dừng thu ({recordingTime}s)</span>
-                          <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-rose-100/90">
-                            W
-                          </span>
-                        </button>
-                      )}
-
-                      {/* Nút Nghe Câu Mẫu */}
-                      <button
-                        type="button"
-                        onClick={handlePlaySampleAudio}
-                        title="Phát / Tạm dừng câu mẫu (Phím Space)"
-                        className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
-                      >
-                        <Volume2 className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                        <span>Nghe câu mẫu</span>
-                        <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">
-                          Space
-                        </span>
-                      </button>
-
-                      {/* Nút Nghe Lại Giọng Bạn (khi đã thu âm) */}
-                      {userAudioUrl && !isRecording && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (userAudioPlayerRef.current) {
-                              userAudioPlayerRef.current.currentTime = 0;
-                              userAudioPlayerRef.current.play();
-                              setIsPlayingUserAudio(true);
-                            }
-                          }}
-                          className="inline-flex items-center justify-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/18 border border-emerald-500/25 transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap"
-                        >
-                          <Headphones className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>Nghe lại giọng bạn</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {/* Nhóm nút bên phải: Dịch / IPA & Làm lại câu */}
-                    <div className="flex items-center justify-end gap-2 w-full sm:w-auto">
-                      {(currentSentence.translation || currentSentence.vietnamese || currentSentence.ipa) && (
-                        <button
-                          type="button"
-                          onClick={() => setHideTranslation((prev) => !prev)}
-                          className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
-                            !hideTranslation
-                              ? "bg-[#0059bb]/10 text-[#0059bb] dark:bg-sky-500/15 dark:text-sky-300 border border-[#0059bb]/25 dark:border-sky-400/30"
-                              : "text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800"
-                          }`}
-                        >
-                          {!hideTranslation ? (
-                            <>
-                              <EyeOff className="w-3.5 h-3.5 shrink-0 text-[#0059bb] dark:text-sky-400" />
-                              <span>Ẩn gợi ý</span>
-                            </>
-                          ) : (
-                            <>
-                              <Eye className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
-                              <span>Dịch / IPA</span>
-                            </>
-                          )}
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={handleResetCurrentSentence}
-                        title="Làm lại câu này"
-                        aria-label="Làm lại câu này"
-                        className="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer flex items-center justify-center active:scale-95"
-                      >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
+                  {/* 3.4b STREAMLINED VOICE STUDIO ACTION DECK */}
+                  <ShadowingActionDeck
+                    isRecording={isRecording}
+                    recordingTime={recordingTime}
+                    isPlayingSample={playingSentenceText === currentSentence.text}
+                    userAudioUrl={userAudioUrl}
+                    isPlayingUserAudio={isPlayingUserAudio}
+                    setIsPlayingUserAudio={setIsPlayingUserAudio}
+                    userAudioPlayerRef={userAudioPlayerRef}
+                    hasHelperContent={Boolean(
+                      currentSentence.translation ||
+                        currentSentence.vietnamese ||
+                        currentSentence.ipa
+                    )}
+                    hideTranslation={hideTranslation}
+                    onToggleHideTranslation={() => setHideTranslation((prev) => !prev)}
+                    canReset={Boolean(userAudioUrl || activeSentenceScore !== undefined)}
+                    onStartRecording={startRecording}
+                    onStopRecording={stopRecording}
+                    onToggleSampleAudio={handlePlaySampleAudio}
+                    onResetSentence={() => {
+                      resetShadowingScrollToStart("auto");
+                      handleResetCurrentSentence();
+                    }}
+                  />
 
                   {/* 3.5 DUAL-TAB UNBOXED HELPER ACCORDION */}
                   <AnimatePresence>
@@ -741,79 +638,16 @@ function ShadowingStudioWorkspaceComponent({
                     )}
                   </AnimatePresence>
 
-                  {/* AI Analysis Loading Status */}
-                  {isAnalyzing && (
-                    <div className="py-2.5 px-3.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center gap-2.5">
-                      <div className="w-3.5 h-3.5 rounded-full border-2 border-emerald-600 border-t-transparent animate-spin" />
-                      <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        AI đang phân tích và chấm điểm giọng nói...
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Celebratory Completion & Evaluation Result Banner */}
-                  <AnimatePresence>
-                    {sentenceScores?.[currentSentenceIndex] !== undefined && !isRecording && !isAnalyzing && (
-                      <motion.div
-                        initial={{ opacity: 0, scale: 0.98, y: 3 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 ${
-                          sentenceScores[currentSentenceIndex] >= 80
-                            ? "bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/25 text-emerald-900 dark:text-emerald-200"
-                            : "bg-rose-500/10 dark:bg-rose-500/15 border-rose-500/25 text-rose-900 dark:text-rose-200"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                              sentenceScores[currentSentenceIndex] >= 80
-                                ? "bg-emerald-600 text-white"
-                                : "bg-rose-600 text-white"
-                            }`}
-                          >
-                            {sentenceScores[currentSentenceIndex] >= 80 ? (
-                              <CheckCircle2 className="w-5 h-5 stroke-[2.2]" />
-                            ) : (
-                              <RotateCcw className="w-5 h-5 stroke-[2.2]" />
-                            )}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <p className="text-xs sm:text-sm font-bold">
-                                {sentenceScores[currentSentenceIndex] >= 80
-                                  ? `🎉 Xuất sắc! Phát âm đạt ${sentenceScores[currentSentenceIndex]} điểm!`
-                                  : `Chưa đạt (${sentenceScores[currentSentenceIndex]} điểm)`}
-                              </p>
-                              {sentenceScores[currentSentenceIndex] >= 80 && (
-                                <span className="text-amber-600 dark:text-amber-400 font-mono font-bold text-xs">
-                                  · +15 XP
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-xs font-semibold mt-0.5 opacity-90">
-                              {sentenceScores[currentSentenceIndex] >= 80
-                                ? "Phát âm chuẩn xác! Tự động chuyển câu tiếp theo..."
-                                : "Cần từ 80 điểm trở lên để qua câu. Hãy thu âm lại nhé!"}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="shrink-0">
-                          {sentenceScores[currentSentenceIndex] >= 80 ? (
-                            <Sparkles className="w-4 h-4 text-amber-500 animate-bounce" />
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={startRecording}
-                              className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors active:scale-95 cursor-pointer"
-                            >
-                              Thử lại
-                            </button>
-                          )}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {/* 3.6 SKELETON EVALUATION & DIAGNOSTIC PRONUNCIATION COACHING STRIP */}
+                  <ShadowingEvaluationStrip
+                    isAnalyzing={isAnalyzing}
+                    isRecording={isRecording}
+                    score={activeSentenceScore}
+                    aiAnalysisResult={aiAnalysisResult}
+                    autoNextSentence={autoNextSentence}
+                    onRetryRecord={startRecording}
+                    onPracticeWord={handlePracticeWord}
+                  />
 
                   {/* Unboxed Inline Word Dictionary Section */}
                   {onCloseWordLookup && onSpeakWord && (
@@ -831,6 +665,8 @@ function ShadowingStudioWorkspaceComponent({
                 <audio
                   ref={userAudioPlayerRef}
                   src={userAudioUrl}
+                  onPlay={() => setIsPlayingUserAudio(true)}
+                  onPause={() => setIsPlayingUserAudio(false)}
                   onEnded={() => setIsPlayingUserAudio(false)}
                   className="hidden"
                 />

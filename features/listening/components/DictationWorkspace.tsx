@@ -17,6 +17,7 @@ import {
   Speech,
 } from "lucide-react";
 import { useUiStore } from "@/stores/uiStore";
+import { useSmartHorizontalWordTrack } from "@/shared/hooks/useSmartHorizontalWordTrack";
 import {
   analyzeNearMissFeedback,
   checkEquivalenceMatch,
@@ -346,6 +347,25 @@ export function DictationWorkspace({
   }, [sentenceText, sentenceIndex, lessonId, properNouns]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  // Tự động xác định từ mục tiêu đang giải quyết để làm nổi bật tâm điểm (Rule 20 Royal Blue)
+  const activeUnsolvedIndex = tokens.findIndex(
+    (t) => t.status === "masked" || t.status === "first-letter"
+  );
+
+  // Điều phối dải từ 1 dòng trượt ngang thông minh: Lookahead 30%, Snap-Back và Edge Fade Mask
+  const {
+    scrollActiveIntoView,
+    resetScrollToStart,
+    handleTrackScroll,
+    edgeMaskStyle,
+  } = useSmartHorizontalWordTrack({
+    containerRef: tokenContainerRef,
+    itemRefs: tokenItemRefs,
+    activeIndex: activeUnsolvedIndex,
+    resetKey: `${lessonId ?? ""}_${sentenceIndex ?? ""}_${sentenceId}_${sentenceText}`,
+    layoutDeps: [fontSizeLevel, isCollapsed, tokens.length],
+  });
+
   // Auto-focus dictation input whenever sentence changes or mounts
   useEffect(() => {
     if (isActive && inputRef.current) {
@@ -477,6 +497,7 @@ export function DictationWorkspace({
         saveSentenceDraft(lessonId, sentenceIndex, remainingVal);
       }
       setInputStatus(failedStatus);
+      scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
 
       if (isSoundFeedbackEnabled) {
         playSyntheticAudioFeedback(failedStatus === "near-miss" ? "near_miss" : "incorrect");
@@ -490,7 +511,15 @@ export function DictationWorkspace({
 
       return matchedCountThisCall > 0;
     },
-    [tokens, onWordMatched, checkCompletion, isSoundFeedbackEnabled, lessonId, sentenceIndex]
+    [
+      tokens,
+      onWordMatched,
+      checkCompletion,
+      isSoundFeedbackEnabled,
+      lessonId,
+      sentenceIndex,
+      scrollActiveIntoView,
+    ]
   );
 
   // Input key bindings: Space = Play/Pause audio or video, Enter = Check current word, Escape = Blur
@@ -614,8 +643,9 @@ export function DictationWorkspace({
     if (inputRef.current) {
       inputRef.current.focus();
     }
+    scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
 
-  }, [tokens, checkCompletion]);
+  }, [tokens, checkCompletion, scrollActiveIntoView]);
 
   // Action: Reveal next word (Alt + R) - Mở từ ngay lập tức, dọn sạch ô nhập liệu, kích hoạt hoàn thành
   const handleRevealNextWord = useCallback(() => {
@@ -672,7 +702,8 @@ export function DictationWorkspace({
     }
     setInputStatus("idle");
     setIsCompleted(false);
-  }, [sentenceText, properNouns, lessonId, sentenceIndex]);
+    resetScrollToStart("auto");
+  }, [sentenceText, properNouns, lessonId, sentenceIndex, resetScrollToStart]);
 
   // Global Keyboard Shortcuts: W -> focus Input, Alt+H/R/A, Alt+P / Ctrl+Space
   useEffect(() => {
@@ -716,6 +747,7 @@ export function DictationWorkspace({
           } catch {}
           setFocusPulse(true);
           setTimeout(() => setFocusPulse(false), 600);
+          scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
         };
         if (typeof window !== "undefined") {
           window.setTimeout(focusInputCleanly, 0);
@@ -753,6 +785,7 @@ export function DictationWorkspace({
     handleRevealNextWord,
     handleRevealAll,
     onPlayAudio,
+    scrollActiveIntoView,
   ]);
 
   // Single word click handler (reveal or pronunciation)
@@ -792,59 +825,30 @@ export function DictationWorkspace({
     if (inputRef.current) {
       inputRef.current.focus();
     }
+    scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
   };
-
-  // Tự động xác định từ mục tiêu đang giải quyết để làm nổi bật tâm điểm (Rule 20 Royal Blue)
-  const activeUnsolvedIndex = tokens.findIndex(
-    (t) => t.status === "masked" || t.status === "first-letter"
-  );
-
-  // Tự động trượt ngang theo dõi từ đang giải quyết (chỉ tác động thanh ngang container.scrollLeft, tuyệt đối 0px cuộn dọc trang/window)
-  useEffect(() => {
-    const container = tokenContainerRef.current;
-    if (!container) return;
-
-    if (activeUnsolvedIndex < 0) return;
-
-    const targetEl = tokenItemRefs.current?.[activeUnsolvedIndex];
-    if (targetEl) {
-      const containerRect = container.getBoundingClientRect();
-      const targetRect = targetEl.getBoundingClientRect();
-      const currentScrollLeft = container.scrollLeft;
-      const wordContentLeft = targetRect.left - containerRect.left + currentScrollLeft;
-      const targetScrollLeft = wordContentLeft - (container.clientWidth / 2) + (targetRect.width / 2);
-
-      container.scrollTo({
-        left: Math.max(0, targetScrollLeft),
-        behavior: "smooth",
-      });
-    }
-  }, [activeUnsolvedIndex, sentenceIndex]);
-
-  // Reset thanh trượt ngang về đầu khi chuyển câu mới
-  useEffect(() => {
-    if (tokenContainerRef.current) {
-      tokenContainerRef.current.scrollTo({ left: 0, behavior: "smooth" });
-    }
-  }, [sentenceIndex]);
 
   const solvedCount = tokens.filter(
     (t) => t.status === "matched" || t.status === "revealed"
   ).length;
-  const progressPercent =
-    tokens.length > 0 ? Math.round((solvedCount / tokens.length) * 100) : 0;
+  const matchedCount = tokens.filter((t) => t.status === "matched").length;
+  const canResetSentence =
+    Boolean(inputValue.trim()) || tokens.some((t) => t.status !== "masked");
 
   return (
     <div className="w-full space-y-2 font-sans transition-all">
-      {/* 2. WORD MASK TOKENS SECTION (Đưa lên trên theo yêu cầu) */}
+      {/* 2. WORD MASK TOKENS SECTION */}
       <div className="space-y-1.5 pt-0">
-        {/* Sub-bar: [ⓘ Nhấn để xem từ] + [✨ Tên riêng: Buster] on left and [👁 Hiện tất cả] on right */}
+        {/* Sub-bar: [ⓘ Nhấn để xem từ · 0/18] + [✨ Tên riêng] on left and [👁 Hiện tất cả] on right */}
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1 gap-2 flex-wrap">
           <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs font-medium flex-wrap">
             <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span>Nhấn để xem từ</span>
-            <span className="text-slate-400 dark:text-slate-500">
-              ({solvedCount}/{tokens.length} - {progressPercent}%)
+            <span>Nhấn ô để mở từ</span>
+            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              ·
+            </span>
+            <span className="font-sans font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+              {solvedCount}/{tokens.length} từ
             </span>
 
             {/* Smart Proper Nouns Unboxed Inline Shortcut */}
@@ -859,7 +863,7 @@ export function DictationWorkspace({
                       type="button"
                       onClick={() => handleInsertProperNoun(noun)}
                       title={`Nhấp để điền "${noun}" vào ô chính tả`}
-                      className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#0059bb]/8 hover:bg-[#0059bb] text-[#0059bb] hover:text-white dark:bg-sky-500/12 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-white font-bold text-xs transition-colors cursor-pointer select-none active:scale-95"
+                      className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#0059bb]/8 hover:bg-[#0059bb] text-[#0059bb] hover:text-white dark:bg-sky-500/12 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-white font-semibold text-xs transition-colors cursor-pointer select-none active:scale-95"
                     >
                       {noun}
                     </button>
@@ -869,15 +873,17 @@ export function DictationWorkspace({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleRevealAll}
-            className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer select-none group shrink-0"
-            title="Hiện tất cả các từ trong câu"
-          >
-            <EyeOff className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" />
-            <span className="font-semibold">Hiện tất cả</span>
-          </button>
+          {!isCompleted && (
+            <button
+              type="button"
+              onClick={handleRevealAll}
+              className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer select-none group shrink-0"
+              title="Hiện tất cả các từ trong câu (Alt+A)"
+            >
+              <Eye className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" />
+              <span className="font-semibold">Hiện tất cả</span>
+            </button>
+          )}
         </div>
 
         {/* Masked / Revealed Token Row (Clean unboxed surface — shifts color cleanly with typing status) */}
@@ -895,8 +901,9 @@ export function DictationWorkspace({
         >
           <div
             ref={tokenContainerRef}
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-            className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-h-[132px] sm:max-h-none overflow-y-auto scroll-smooth hide-scrollbar [&::-webkit-scrollbar]:hidden py-1 px-1 w-full min-w-0"
+            onScroll={handleTrackScroll}
+            style={{ scrollbarWidth: "none", msOverflowStyle: "none", ...edgeMaskStyle }}
+            className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-1.5 px-1.5 w-full min-w-0 touch-pan-x"
           >
               {tokens.map((token, idx) => {
                 const isMatched = token.status === "matched";
@@ -994,8 +1001,10 @@ export function DictationWorkspace({
               <PenLine className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
               <span>Nội dung nghe chép chính tả</span>
             </label>
-            <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 hidden sm:inline">
-              Space để phát · W để viết · Enter kiểm tra
+            <span className="text-[11.5px] font-medium text-slate-400 dark:text-slate-500 hidden sm:inline">
+              <strong className="font-semibold text-slate-600 dark:text-slate-300">Enter</strong> kiểm tra ·{" "}
+              <strong className="font-semibold text-slate-600 dark:text-slate-300">Alt+H</strong> chữ đầu ·{" "}
+              <strong className="font-semibold text-slate-600 dark:text-slate-300">Alt+R</strong> mở từ
             </span>
           </div>
 
@@ -1047,6 +1056,7 @@ export function DictationWorkspace({
                 }
 
                 setInputValue(rawVal);
+                scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
                 if (inputStatus === "shake") {
                   setInputStatus("idle");
                 }
@@ -1113,40 +1123,36 @@ export function DictationWorkspace({
           </AnimatePresence>
         </div>
 
-        {/* 4. ACTION SHORTCUT BUTTONS BAR (Dashboard Flat Button Grammar) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-          <div className="flex items-center gap-2 flex-1 sm:flex-initial">
-            {/* First letter hint */}
+        {/* 4. STREAMLINED ACTION CAPSULE DECK (Unified with ShadowingActionDeck: Soft Tonal Left + Weightless Ghost Right) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+            {/* Soft Tonal Pill: First Letter Hint */}
             <button
               type="button"
+              disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleHintFirstLetter}
-              className="inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
-              title="Gợi ý chữ cái đầu tiên (hoặc chữ cái kế tiếp) của từ đang làm (Alt+H)"
+              title="Gợi ý chữ cái đầu tiên của từ đang làm (Alt+H)"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200/75 dark:bg-slate-800/85 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]/35 disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>Xem chữ đầu</span>
-              <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">
-                Alt+H
-              </span>
             </button>
 
-            {/* Reveal next word */}
+            {/* Soft Tonal Pill: Reveal Current Word */}
             <button
               type="button"
+              disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleRevealNextWord}
-              className="inline-flex items-center justify-center gap-1.5 flex-1 sm:flex-initial px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
-              title="Xem toàn bộ từ đang làm và chuyển sang từ tiếp theo (Alt+R)"
+              title="Mở toàn bộ từ đang làm và chuyển sang từ kế tiếp (Alt+R)"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200/75 dark:bg-slate-800/85 dark:hover:bg-slate-800 transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]/35 disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
               <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
               <span>Xem từ</span>
-              <span className="hidden sm:inline font-mono text-[10.5px] font-semibold text-slate-400 dark:text-slate-500">
-                Alt+R
-              </span>
             </button>
           </div>
 
-          {/* Right side utilities: Toggle translation / IPA & Reset */}
-          <div className="flex items-center gap-2">
+          {/* Right Weightless Ghost Utilities (Zero Sky-Blue Box, Contextual Reset Only) */}
+          <div className="flex items-center justify-end gap-1 ml-auto">
             {(translation || ipa) && (
               <button
                 type="button"
@@ -1158,35 +1164,33 @@ export function DictationWorkspace({
                     setShowTranslation((prev) => !prev);
                   }
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
-                  showTranslation
-                    ? "bg-[#0059bb]/10 text-[#0059bb] dark:bg-sky-500/15 dark:text-sky-300 border border-[#0059bb]/25 dark:border-sky-400/30"
-                    : "text-slate-700 dark:text-slate-200 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800"
-                }`}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]/35"
               >
                 {showTranslation ? (
                   <>
-                    <EyeOff className="w-3.5 h-3.5 shrink-0 text-[#0059bb] dark:text-sky-400" />
+                    <EyeOff className="w-3.5 h-3.5 shrink-0" />
                     <span>Ẩn gợi ý</span>
                   </>
                 ) : (
                   <>
-                    <Eye className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" />
-                    <span>Dịch / IPA</span>
+                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                    <span>Dịch · IPA</span>
                   </>
                 )}
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={handleResetSentence}
-              title="Làm lại câu này"
-              aria-label="Làm lại câu này"
-              className="w-9 h-9 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
+            {canResetSentence && (
+              <button
+                type="button"
+                onClick={handleResetSentence}
+                title="Xóa nháp & làm lại câu này"
+                aria-label="Làm lại câu này"
+                className="h-9 w-9 rounded-full text-slate-400 hover:text-slate-800 dark:text-slate-500 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]/35"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -1280,29 +1284,63 @@ export function DictationWorkspace({
           )}
         </AnimatePresence>
 
-      {/* Celebratory Completion Banner */}
-      <AnimatePresence>
+      {/* Unboxed Single-Row Completion Strip (Matching ShadowingEvaluationStrip & AudioSectionHeader) */}
+      <AnimatePresence mode="wait">
         {isCompleted && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.98, y: 3 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            className="p-3.5 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-between gap-3 text-emerald-900 dark:text-emerald-200"
+            key="dictation-completed-strip"
+            initial={{ opacity: 0, y: 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="pt-2.5 mt-1 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-2.5 flex-wrap"
           >
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <div>
-                <p className="text-xs sm:text-sm font-bold">
-                  🎉 Xuất sắc! Bạn đã hoàn thành chính xác câu này!
-                </p>
-                <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                  +15 XP thưởng hoàn thành câu
-                </p>
-              </div>
+            <div className="flex items-center gap-2 flex-wrap min-w-0 text-xs">
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold font-sans tabular-nums border shrink-0 ${
+                  matchedCount > 0
+                    ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700"
+                }`}
+              >
+                {matchedCount > 0 && <Check className="w-3 h-3 stroke-[2.6]" />}
+                <span>
+                  {matchedCount === tokens.length
+                    ? `${matchedCount}/${tokens.length} từ`
+                    : matchedCount > 0
+                      ? `${matchedCount}/${tokens.length} từ đúng`
+                      : `Đã mở ${tokens.length} từ`}
+                </span>
+              </span>
+
+              <span className="font-bold text-slate-900 dark:text-white">
+                {matchedCount === tokens.length
+                  ? "Hoàn thành chính xác"
+                  : matchedCount > 0
+                    ? "Hoàn thành câu"
+                    : "Đã hiển thị đáp án"}
+              </span>
+
+              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                ·
+              </span>
+
+              <span className="text-slate-500 dark:text-slate-400 font-medium">
+                <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                  +15 XP
+                </span>
+                {" · Bấm Enter sang câu tiếp theo"}
+              </span>
             </div>
-            <div className="shrink-0">
-              <Sparkles className="w-4 h-4 text-amber-500 animate-bounce" />
-            </div>
+
+            <button
+              type="button"
+              onClick={handleResetSentence}
+              className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto"
+            >
+              <RotateCcw className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />
+              <span>Làm lại</span>
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

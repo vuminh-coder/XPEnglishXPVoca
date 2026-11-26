@@ -22,9 +22,12 @@ import {
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { StudySuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
-import { useAudioCatalogStore, useVideoCatalogStore, type AudioCategoryTab } from "@/stores";
+import { useAudioCatalogStore, type AudioCategoryTab } from "@/stores";
 
 export type ShadowingCategoryTab = "all" | "basic" | "intermediate" | "advanced" | "completed";
+
+const SECTION_LEVEL_LABEL_CLASS =
+  "font-mono font-extrabold text-xs sm:text-[13px] tracking-tight pr-2.5 border-r border-slate-200/90 dark:border-slate-800 leading-none shrink-0 whitespace-nowrap";
 
 export interface ShadowingStats {
   sentencesPracticed: number;
@@ -43,8 +46,8 @@ interface ShadowingListingViewProps {
   onOpenExplorerModal: () => void;
   displayedBasicLessons: any[];
   displayedAdvancedLessons: any[];
-  handleShuffleBasic: () => void;
-  handleShuffleAdvanced: () => void;
+  handleShuffleBasic?: () => void;
+  handleShuffleAdvanced?: () => void;
   stats?: ShadowingStats;
   isLoadingStats?: boolean;
   activeHubMode?: "audio" | "video";
@@ -91,8 +94,8 @@ export function ShadowingListingView({
   onOpenExplorerModal,
   displayedBasicLessons,
   displayedAdvancedLessons,
-  handleShuffleBasic,
-  handleShuffleAdvanced,
+  handleShuffleBasic: _handleShuffleBasic,
+  handleShuffleAdvanced: _handleShuffleAdvanced,
   activeHubMode,
   basePath = "/study/shadowing/audio",
 }: ShadowingListingViewProps) {
@@ -102,7 +105,6 @@ export function ShadowingListingView({
   const setActiveCategoryTab = useAudioCatalogStore((s) => s.setActiveCategoryTab);
   const [isSwitchingCategory, setIsSwitchingCategory] = useState(false);
   const [mainHubMode, setMainHubMode] = useState<"standard" | "video_catalog">("standard");
-  const videoSearchQuery = useVideoCatalogStore((s) => s.filters.searchQuery);
 
   const effectiveHubMode =
     activeHubMode ||
@@ -169,44 +171,6 @@ export function ShadowingListingView({
     });
   }, [lessonsList]);
 
-  const intermediateSeed = useAudioCatalogStore((s) => s.filters.shuffleSeedIntermediate);
-  const setIntermediateSeed = useAudioCatalogStore((s) => s.setShuffleSeedIntermediate);
-  const [isShufflingBasic, setIsShufflingBasic] = useState(false);
-  const [isShufflingIntermediate, setIsShufflingIntermediate] = useState(false);
-  const [isShufflingAdvanced, setIsShufflingAdvanced] = useState(false);
-
-  const displayedIntermediateLessons = useMemo(() => {
-    if (allIntermediateLessons.length === 0) return [];
-    const pool = allIntermediateLessons;
-    if (intermediateSeed === 0) return pool;
-    const offset = (intermediateSeed * EDITORIAL_PAGE_SIZE) % Math.max(1, pool.length);
-    return [...pool.slice(offset), ...pool.slice(0, offset)];
-  }, [allIntermediateLessons, intermediateSeed]);
-
-  const handleShuffleBasicClick = () => {
-    setIsShufflingBasic(true);
-    setTimeout(() => {
-      handleShuffleBasic();
-      setIsShufflingBasic(false);
-    }, 180);
-  };
-
-  const handleShuffleIntermediate = () => {
-    setIsShufflingIntermediate(true);
-    setTimeout(() => {
-      setIntermediateSeed((prev) => prev + 1);
-      setIsShufflingIntermediate(false);
-    }, 180);
-  };
-
-  const handleShuffleAdvancedClick = () => {
-    setIsShufflingAdvanced(true);
-    setTimeout(() => {
-      handleShuffleAdvanced();
-      setIsShufflingAdvanced(false);
-    }, 180);
-  };
-
   const filterTabs: { id: ShadowingCategoryTab; label: string }[] = [
     { id: "all", label: "Tất cả" },
     { id: "basic", label: "Cơ bản (A1-A2)" },
@@ -233,40 +197,27 @@ export function ShadowingListingView({
       <AppTopHeader
         className="lg:hidden"
         showGamificationStats={false}
-        hideMobileSearch={false}
+        hideMobileSearch={effectiveHubMode === "video"}
         searchProps={{
-          value: effectiveHubMode === "video" ? videoSearchQuery : listingSearch,
-          onChange: (val) => {
-            if (effectiveHubMode === "video") {
-              useVideoCatalogStore.getState().setFilter("searchQuery", val);
-            } else {
-              setListingSearch(val);
-            }
-          },
-          placeholder:
-            effectiveHubMode === "video"
-              ? "Tìm video YouTube..."
-              : "Tìm kiếm bài nói...",
-          onClear: () => {
-            if (effectiveHubMode === "video") {
-              useVideoCatalogStore.getState().setFilter("searchQuery", "");
-            } else {
-              setListingSearch("");
-            }
-          },
+          value: listingSearch,
+          onChange: (val) => setListingSearch(val),
+          placeholder: "Tìm kiếm bài nói...",
+          onClear: () => setListingSearch(""),
           hideDesktopInput: true,
         }}
         rightDesktopContent={
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenExplorerModal}
-              className="h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>Khám phá</span>
-            </button>
-          </div>
+          effectiveHubMode === "audio" ? (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenExplorerModal}
+                className="h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Khám phá</span>
+              </button>
+            </div>
+          ) : undefined
         }
       >
         <StudySuiteNavTabs showPracticeTab={true} />
@@ -426,7 +377,7 @@ export function ShadowingListingView({
                   className="space-y-4"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-mono font-bold text-xs border border-blue-200/60 dark:border-blue-800/40">
+                    <span className={`${SECTION_LEVEL_LABEL_CLASS} text-[#0059bb] dark:text-sky-400`}>
                       A1 - A2
                     </span>
                     <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -460,7 +411,7 @@ export function ShadowingListingView({
                   className="space-y-4"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs border border-amber-200/60 dark:border-amber-800/40">
+                    <span className={`${SECTION_LEVEL_LABEL_CLASS} text-amber-600 dark:text-amber-400`}>
                       B1 - B2
                     </span>
                     <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -494,7 +445,7 @@ export function ShadowingListingView({
                   className="space-y-4"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono font-bold text-xs border border-purple-200/60 dark:border-purple-800/40">
+                    <span className={`${SECTION_LEVEL_LABEL_CLASS} text-purple-600 dark:text-purple-400`}>
                       C1 - C2
                     </span>
                     <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -528,7 +479,7 @@ export function ShadowingListingView({
                   className="space-y-4"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs border border-emerald-200/60 dark:border-emerald-800/40">
+                    <span className={`${SECTION_LEVEL_LABEL_CLASS} text-emerald-600 dark:text-emerald-400`}>
                       HOÀN THÀNH
                     </span>
                     <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -583,46 +534,37 @@ export function ShadowingListingView({
                   {/* HÀNG 1: BÀI NÓI CƠ BẢN (A1 - A2) */}
                   <HorizontalShadowingRow
                     badge="A1 - A2"
-                    badgeStyle="bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border-blue-200/60 dark:border-blue-800/40"
+                    badgeStyle="text-[#0059bb] dark:text-sky-400"
                     title="Bài nói cơ bản"
                     subtitle="Mẫu câu ngắn, giao tiếp nền tảng"
                     lessons={displayedBasicLessons}
                     selectedLessonId={selectedLessonId}
                     completedLessonIds={completedLessonIds}
                     onSelectLesson={onSelectLesson}
-                    onShuffle={handleShuffleBasicClick}
-                    isShuffling={isShufflingBasic}
-                    shuffleIconColor="text-[#0059bb] dark:text-sky-400"
                   />
 
                   {/* HÀNG 2: BÀI NÓI TRUNG CẤP (B1 - B2) */}
                   <HorizontalShadowingRow
                     badge="B1 - B2"
-                    badgeStyle="bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/40"
+                    badgeStyle="text-amber-600 dark:text-amber-400"
                     title="Bài nói trung cấp"
                     subtitle="Giao tiếp công việc & đời sống hàng ngày"
-                    lessons={displayedIntermediateLessons}
+                    lessons={allIntermediateLessons}
                     selectedLessonId={selectedLessonId}
                     completedLessonIds={completedLessonIds}
                     onSelectLesson={onSelectLesson}
-                    onShuffle={handleShuffleIntermediate}
-                    isShuffling={isShufflingIntermediate}
-                    shuffleIconColor="text-amber-600 dark:text-amber-400"
                   />
 
                   {/* HÀNG 3: BÀI NÓI NÂNG CAO (C1 - C2) */}
                   <HorizontalShadowingRow
                     badge="C1 - C2"
-                    badgeStyle="bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/60 dark:border-purple-800/40"
+                    badgeStyle="text-purple-600 dark:text-purple-400"
                     title="Bài nói nâng cao"
                     subtitle="Phỏng vấn chuyên sâu & diễn thuyết học thuật"
                     lessons={displayedAdvancedLessons}
                     selectedLessonId={selectedLessonId}
                     completedLessonIds={completedLessonIds}
                     onSelectLesson={onSelectLesson}
-                    onShuffle={handleShuffleAdvancedClick}
-                    isShuffling={isShufflingAdvanced}
-                    shuffleIconColor="text-purple-600 dark:text-purple-400"
                   />
                 </motion.div>
               )}
@@ -643,9 +585,6 @@ function HorizontalShadowingRow({
   selectedLessonId,
   completedLessonIds,
   onSelectLesson,
-  onShuffle,
-  isShuffling,
-  shuffleIconColor,
 }: {
   badge: string;
   badgeStyle: string;
@@ -655,22 +594,14 @@ function HorizontalShadowingRow({
   selectedLessonId: string | null;
   completedLessonIds: (string | number)[];
   onSelectLesson: (id: string | number) => void;
-  onShuffle: () => void;
-  isShuffling: boolean;
-  shuffleIconColor: string;
 }) {
   return (
     <EditorialCarouselRow
       items={lessons}
       ariaLabelPrefix={title}
-      onShuffle={onShuffle}
-      isShuffling={isShuffling}
-      shuffleIconColorClass={shuffleIconColor}
       headerLeft={
         <>
-          <span
-            className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs border shrink-0 whitespace-nowrap ${badgeStyle}`}
-          >
+          <span className={`${SECTION_LEVEL_LABEL_CLASS} ${badgeStyle}`}>
             {badge}
           </span>
           <h2 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">

@@ -200,4 +200,135 @@ describe("Dictation Sequential Checking, Space/W Shortcuts & Visual Near-Miss Fe
       expect(input.value).toBe("");
     });
   });
+
+  describe("Smart Single-Row Horizontal Word Track (Lookahead 30%, Snap-Back, Reset & Wheel)", () => {
+    it("keeps mov_insp_11 sentence 1 on a single nowrap row, tracks with 30% lookahead, snaps back, resets auto, and supports vertical wheel horizontal scroll", async () => {
+      const sentence =
+        "I'm going to recommend to the disciplinary committee that you be expelled, Mr. Simms.";
+
+      const { container, rerender } = render(
+        <DictationWorkspace
+          sentenceText={sentence}
+          sentenceId={101}
+          lessonId="mov_insp_11"
+          sentenceIndex={0}
+        />
+      );
+
+      const rawStrip = container.querySelector(".flex-nowrap.overflow-x-auto") as HTMLDivElement | null;
+      expect(rawStrip).not.toBeNull();
+      const strip = rawStrip!;
+      expect(strip.className).toContain("overflow-y-hidden");
+      expect(container.querySelector(".flex-wrap.overflow-y-auto")).toBeNull();
+
+      // Mock realistic overflow geometry (500px viewport over 1400px strip = 900px maxScrollLeft)
+      let currentScrollLeft = 0;
+      Object.defineProperty(strip, "clientWidth", { configurable: true, get: () => 500 });
+      Object.defineProperty(strip, "scrollWidth", { configurable: true, get: () => 1400 });
+      Object.defineProperty(strip, "scrollLeft", {
+        configurable: true,
+        get: () => currentScrollLeft,
+        set: (val: number) => {
+          currentScrollLeft = val;
+        },
+      });
+      strip.getBoundingClientRect = () =>
+        ({ left: 0, right: 500, top: 0, bottom: 48, width: 500, height: 48 }) as DOMRect;
+
+      const tokenWrappers = Array.from(strip.children) as HTMLDivElement[];
+      expect(tokenWrappers).toHaveLength(14);
+      tokenWrappers.forEach((wrapper, idx) => {
+        wrapper.getBoundingClientRect = () =>
+          ({
+            left: idx * 100 - currentScrollLeft,
+            right: idx * 100 + 90 - currentScrollLeft,
+            top: 4,
+            bottom: 44,
+            width: 90,
+            height: 40,
+          }) as DOMRect;
+      });
+
+      const scrollToCalls: Array<ScrollToOptions> = [];
+      strip.scrollTo = ((arg: ScrollToOptions | number) => {
+        if (typeof arg === "object" && arg !== null) {
+          scrollToCalls.push(arg);
+          if (typeof arg.left === "number") {
+            currentScrollLeft = arg.left;
+          }
+        }
+      }) as typeof strip.scrollTo;
+
+      // Advance sequentially through first 4 words so word index 4 ("to" at x=400) becomes active
+      const input = screen.getByRole("textbox") as HTMLInputElement;
+      fireEvent.change(input, { target: { value: "I'm going to recommend" } });
+      fireEvent.keyDown(input, { key: "Enter" });
+
+      // 30% Lookahead Anchor: 500 * 0.30 = 150 -> wordLeft(400) - 150 = 250px
+      expect(currentScrollLeft).toBe(250);
+      expect(scrollToCalls.some((c) => c.left === 250 && c.behavior === "smooth")).toBe(true);
+
+      // Simulate user scrolling horizontally to the far right end (word #4 is now offscreen left!)
+      currentScrollLeft = 850;
+      fireEvent.scroll(strip);
+
+      // Typing or pressing Alt+H when target token is off-screen triggers Smart Snap-Back to ~250px
+      fireEvent.keyDown(window, { key: "h", altKey: true });
+      expect(currentScrollLeft).toBe(250);
+
+      // Simulate vertical mouse wheel over overflowing horizontal strip -> scrolls horizontally
+      const wheelEvt = new WheelEvent("wheel", { deltaY: 120, cancelable: true, bubbles: true });
+      strip.dispatchEvent(wheelEvt);
+      expect(wheelEvt.defaultPrevented).toBe(true);
+      expect(currentScrollLeft).toBe(370);
+
+      // Switching to next sentence triggers instant behavior: "auto" reset to 0px
+      scrollToCalls.length = 0;
+      rerender(
+        <DictationWorkspace
+          sentenceText="You are a cover-up artist, and you are a liar."
+          sentenceId={102}
+          lessonId="mov_insp_11"
+          sentenceIndex={1}
+        />
+      );
+      expect(currentScrollLeft).toBe(0);
+      expect(scrollToCalls.some((c) => c.left === 0 && c.behavior === "auto")).toBe(true);
+    });
+  });
+
+  describe("Dictation Action Deck & Unboxed Completion Strip Polish", () => {
+    it("hides orphan reset button when idle, keeps capsule pills free of inner Alt+H/Alt+R clutter, and shows unboxed completion strip", () => {
+      render(
+        <DictationWorkspace
+          sentenceText="Good morning."
+          sentenceId={201}
+          translation="Chào buổi sáng."
+          ipa="/ɡʊd ˈmɔːrnɪŋ/"
+        />
+      );
+
+      const firstLetterBtn = screen.getByRole("button", { name: /^Xem chữ đầu$/i });
+      const revealWordBtn = screen.getByRole("button", { name: /^Xem từ$/i });
+      expect(firstLetterBtn).toBeInTheDocument();
+      expect(revealWordBtn).toBeInTheDocument();
+
+      // Orphan reset button hidden before typing or opening words
+      expect(screen.queryByRole("button", { name: /Làm lại câu này/i })).not.toBeInTheDocument();
+
+      // Typing reveals contextual reset button
+      const input = screen.getByRole("textbox") as HTMLInputElement;
+      fireEvent.change(input, { target: { value: "Good" } });
+      expect(screen.getByRole("button", { name: /Làm lại câu này/i })).toBeInTheDocument();
+
+      // Completing sentence renders unboxed single-row completion strip & disables hint pills
+      fireEvent.change(input, { target: { value: "Good morning" } });
+      fireEvent.keyDown(input, { key: "Enter" });
+
+      expect(screen.getByText("Hoàn thành chính xác")).toBeInTheDocument();
+      expect(screen.getByText("+15 XP")).toBeInTheDocument();
+      expect(firstLetterBtn).toBeDisabled();
+      expect(revealWordBtn).toBeDisabled();
+    });
+  });
 });

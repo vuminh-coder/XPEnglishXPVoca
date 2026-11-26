@@ -37,6 +37,8 @@ export interface DictationVideoBlockProps {
   showMetaBar?: boolean;
   scoreText?: string | null;
   repeatKey?: string;
+  recordKey?: string;
+  recordLabel?: string;
   metaRightExtra?: React.ReactNode;
   // Sentence toolbar props
   showToolbar?: boolean;
@@ -49,6 +51,7 @@ export interface DictationVideoBlockProps {
   onToggleAutoNext?: (enabled: boolean) => void;
   hideTranslation?: boolean;
   onToggleHideTranslation?: (hidden: boolean) => void;
+  showTranslationToggle?: boolean;
   canMergeNext?: boolean;
   isMergedWithNext?: boolean;
   onToggleMergeNext?: () => void;
@@ -88,6 +91,8 @@ export const DictationVideoBlock: React.FC<DictationVideoBlockProps> = React.mem
     showMetaBar = true,
     scoreText,
     repeatKey = "Ctrl",
+    recordKey,
+    recordLabel,
     metaRightExtra,
     showToolbar = true,
     isBookmarked = false,
@@ -99,6 +104,7 @@ export const DictationVideoBlock: React.FC<DictationVideoBlockProps> = React.mem
     onToggleAutoNext,
     hideTranslation = false,
     onToggleHideTranslation,
+    showTranslationToggle = true,
     canMergeNext = false,
     isMergedWithNext = false,
     onToggleMergeNext,
@@ -148,6 +154,8 @@ export const DictationVideoBlock: React.FC<DictationVideoBlockProps> = React.mem
             wordCount={wordCount}
             scoreText={scoreText}
             repeatKey={repeatKey}
+            recordKey={recordKey}
+            recordLabel={recordLabel}
             rightExtra={metaRightExtra}
           />
         )}
@@ -164,6 +172,7 @@ export const DictationVideoBlock: React.FC<DictationVideoBlockProps> = React.mem
             onToggleAutoNext={onToggleAutoNext || (() => {})}
             hideTranslation={hideTranslation}
             onToggleHideTranslation={onToggleHideTranslation || (() => {})}
+            showTranslationToggle={showTranslationToggle}
             canMergeNext={canMergeNext}
             isMergedWithNext={isMergedWithNext}
             onToggleMergeNext={onToggleMergeNext}

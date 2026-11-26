@@ -579,28 +579,14 @@ export function useShadowingAudioRecorder({
           audioContextRef.current = null;
         }
 
-        // Voice Activity Detection Check: Reject pure silence or background noise
+        // Voice Activity Detection Check: Reject pure silence without staining all sentence words red
         if (vadMaxVolumeRef.current < 0.012 && !capturedSpeechTextRef.current.trim()) {
           addToast({
             type: "warning",
             title: "Chưa phát hiện giọng nói",
             message: "Micro chưa thu được âm thanh rõ ràng. Hãy thử đọc to và dứt khoát hơn nhé!",
           });
-          setAiAnalysisResult({
-            overallScore: 0,
-            fluencyScore: 0,
-            intonationScore: 0,
-            pronunciationScore: 0,
-            completenessScore: 0,
-            speedWpm: 0,
-            stressScore: 0,
-            feedback: "Chưa phát hiện giọng nói rõ ràng. Hãy bấm ghi âm và đọc to theo câu mẫu nhé!",
-            wordAccuracy: (currentSentence?.text || "").split(/\s+/).map((w: string) => ({
-              word: w,
-              score: 0,
-              status: "needs_work" as const,
-            })),
-          });
+          setAiAnalysisResult(null);
           return;
         }
 

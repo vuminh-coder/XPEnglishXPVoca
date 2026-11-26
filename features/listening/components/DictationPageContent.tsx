@@ -80,6 +80,33 @@ function parseCompletedSentencesMap(arr: any[]): { [idx: number]: boolean } {
   return compMap;
 }
 
+function isExplicitVideoLessonId(id?: string | null): boolean {
+  if (!id) return false;
+  return (
+    id.startsWith("mov_") ||
+    id.startsWith("vid_") ||
+    id.startsWith("yt_") ||
+    id.startsWith("video_") ||
+    MOCK_VIDEO_LESSONS.some(
+      (v) => v.id === id || v.externalId === id || v.slug === id
+    )
+  );
+}
+
+function shouldUseVideoStudioSkeleton(params: {
+  initialMode?: "audio" | "video";
+  isCurrentLessonVideo: boolean;
+  rawIdParam?: string | null;
+  selectedLessonId?: string | null;
+}): boolean {
+  return (
+    params.initialMode === "video" ||
+    params.isCurrentLessonVideo ||
+    isExplicitVideoLessonId(params.rawIdParam) ||
+    isExplicitVideoLessonId(params.selectedLessonId)
+  );
+}
+
 export interface DictationPageContentProps {
   basePath?: string;
   initialMode?: "audio" | "video";
@@ -1076,7 +1103,7 @@ export function DictationPageContent({
         title: "Không trích xuất được phụ đề tự động",
         message:
           err?.message ||
-          "Video chưa có CC tiếng Anh. Bạn có thể chuyển sang tab Video YouTube -> Thêm Video YouTube để dán .SRT hoặc Transcript thật.",
+          "Video chưa có CC tiếng Anh. Bạn có thể chuyển sang trang Video cá nhân (/myvideo) để dán .SRT hoặc transcript thật.",
       });
     } finally {
       setIsExtractingYoutube(false);
@@ -1494,24 +1521,12 @@ export function DictationPageContent({
   // Loading Fallbacks (0px CLS Geometric Skeletons tailored specifically to Audio vs Video)
   if (!hasMounted) {
     if (rawIdParam || selectedLessonId) {
-      const isVideoStudio =
-        initialMode === "video" ||
-        (!basePath.includes("/audio") &&
-          (isCurrentLessonVideo ||
-            rawIdParam?.startsWith("vid_") ||
-            rawIdParam?.startsWith("yt_") ||
-            rawIdParam?.startsWith("video_") ||
-            selectedLessonId?.startsWith("vid_") ||
-            selectedLessonId?.startsWith("yt_") ||
-            selectedLessonId?.startsWith("video_") ||
-            MOCK_VIDEO_LESSONS.some(
-              (v) =>
-                v.id === rawIdParam ||
-                v.externalId === rawIdParam ||
-                v.id === selectedLessonId ||
-                v.externalId === selectedLessonId
-            )));
-
+      const isVideoStudio = shouldUseVideoStudioSkeleton({
+        initialMode,
+        isCurrentLessonVideo,
+        rawIdParam,
+        selectedLessonId,
+      });
       return isVideoStudio ? <VideoStudioSkeleton /> : <ListeningStudioSkeleton />;
     }
     return initialMode === "video" ? <VideoListingSkeleton /> : <ListeningListingSkeleton />;
@@ -1519,24 +1534,12 @@ export function DictationPageContent({
 
   if ((rawIdParam || selectedLessonId) && !isInPlaceSwitchingLesson) {
     if (!currentLesson && (isLoadingLessonDetail || isLoadingLessons)) {
-      const isVideoStudio =
-        initialMode === "video" ||
-        (!basePath.includes("/audio") &&
-          (isCurrentLessonVideo ||
-            rawIdParam?.startsWith("vid_") ||
-            rawIdParam?.startsWith("yt_") ||
-            rawIdParam?.startsWith("video_") ||
-            selectedLessonId?.startsWith("vid_") ||
-            selectedLessonId?.startsWith("yt_") ||
-            selectedLessonId?.startsWith("video_") ||
-            MOCK_VIDEO_LESSONS.some(
-              (v) =>
-                v.id === rawIdParam ||
-                v.externalId === rawIdParam ||
-                v.id === selectedLessonId ||
-                v.externalId === selectedLessonId
-            )));
-
+      const isVideoStudio = shouldUseVideoStudioSkeleton({
+        initialMode,
+        isCurrentLessonVideo,
+        rawIdParam,
+        selectedLessonId,
+      });
       return isVideoStudio ? <VideoStudioSkeleton /> : <ListeningStudioSkeleton />;
     }
     // Chỉ hiển thị màn hình thông báo khi đã tải xong cả detail lẫn catalog mà vẫn không xác định được bài học

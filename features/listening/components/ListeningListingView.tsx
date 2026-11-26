@@ -25,9 +25,11 @@ import {
   EDITORIAL_PAGE_SIZE,
 } from "./EditorialMediaCatalog";
 import { useAudioCatalogStore, AudioCategoryTab } from "@/stores/audioCatalogStore";
-import { useVideoCatalogStore } from "@/stores";
 
 export type ListeningCategoryTab = AudioCategoryTab;
+
+const SECTION_LEVEL_LABEL_CLASS =
+  "font-mono font-extrabold text-xs sm:text-[13px] tracking-tight pr-2.5 border-r border-slate-200/90 dark:border-slate-800 leading-none shrink-0 whitespace-nowrap";
 
 function translateCategoryLabel(cat?: string): string {
   if (!cat) return "Giao tiếp hàng ngày";
@@ -72,10 +74,10 @@ interface ListeningListingViewProps {
   setListingSearch: (s: string) => void;
   showCreateForm: boolean;
   setShowCreateForm: React.Dispatch<React.SetStateAction<boolean>>;
-  createModeTab: "text" | "youtube";
-  setCreateModeTab: (tab: "text" | "youtube") => void;
-  youtubeUrl: string;
-  setYoutubeUrl: (url: string) => void;
+  createModeTab?: "text" | "youtube";
+  setCreateModeTab?: (tab: "text" | "youtube") => void;
+  youtubeUrl?: string;
+  setYoutubeUrl?: (url: string) => void;
   newTitle: string;
   setNewTitle: (title: string) => void;
   newThumbnail: string;
@@ -86,13 +88,13 @@ interface ListeningListingViewProps {
   setNewAccent: (acc: string) => void;
   newLevel: string;
   setNewLevel: (lvl: string) => void;
-  isExtractingYoutube: boolean;
+  isExtractingYoutube?: boolean;
   isCreatingLesson: boolean;
   handleCreateArticle: (e: React.FormEvent) => Promise<void>;
-  handleShuffleBasic: () => void;
-  handleShuffleAdvanced: () => void;
-  isShufflingBasic: boolean;
-  isShufflingAdvanced: boolean;
+  handleShuffleBasic?: () => void;
+  handleShuffleAdvanced?: () => void;
+  isShufflingBasic?: boolean;
+  isShufflingAdvanced?: boolean;
   displayedBasicLessons: any[];
   displayedAdvancedLessons: any[];
   activeHubMode?: "audio" | "video";
@@ -108,10 +110,10 @@ export function ListeningListingView({
   setListingSearch,
   showCreateForm,
   setShowCreateForm,
-  createModeTab,
-  setCreateModeTab,
-  youtubeUrl,
-  setYoutubeUrl,
+  createModeTab: _createModeTab,
+  setCreateModeTab: _setCreateModeTab,
+  youtubeUrl: _youtubeUrl,
+  setYoutubeUrl: _setYoutubeUrl,
   newTitle,
   setNewTitle,
   newThumbnail,
@@ -122,13 +124,13 @@ export function ListeningListingView({
   setNewAccent,
   newLevel,
   setNewLevel,
-  isExtractingYoutube,
+  isExtractingYoutube: _isExtractingYoutube,
   isCreatingLesson,
   handleCreateArticle,
-  handleShuffleBasic,
-  handleShuffleAdvanced,
-  isShufflingBasic,
-  isShufflingAdvanced,
+  handleShuffleBasic: _handleShuffleBasic,
+  handleShuffleAdvanced: _handleShuffleAdvanced,
+  isShufflingBasic: _isShufflingBasic,
+  isShufflingAdvanced: _isShufflingAdvanced,
   displayedBasicLessons,
   displayedAdvancedLessons,
   activeHubMode,
@@ -136,9 +138,6 @@ export function ListeningListingView({
 }: ListeningListingViewProps) {
   const activeCategoryTab = useAudioCatalogStore((s) => s.filters.activeCategoryTab);
   const setActiveCategoryTab = useAudioCatalogStore((s) => s.setActiveCategoryTab);
-  const intermediateSeed = useAudioCatalogStore((s) => s.filters.shuffleSeedIntermediate);
-  const setIntermediateSeed = useAudioCatalogStore((s) => s.setShuffleSeedIntermediate);
-  const videoSearchQuery = useVideoCatalogStore((s) => s.filters.searchQuery);
   const [isSwitchingCategory, setIsSwitchingCategory] = useState(false);
   const [mainHubMode, setMainHubMode] = useState<"standard" | "video_catalog">("standard");
 
@@ -200,24 +199,6 @@ export function ListeningListingView({
     });
   }, [lessonsList]);
 
-  const [isShufflingIntermediate, setIsShufflingIntermediate] = useState(false);
-
-  const displayedIntermediateLessons = useMemo(() => {
-    if (allIntermediateLessons.length === 0) return [];
-    const pool = allIntermediateLessons;
-    if (intermediateSeed === 0) return pool;
-    const offset = (intermediateSeed * EDITORIAL_PAGE_SIZE) % Math.max(1, pool.length);
-    return [...pool.slice(offset), ...pool.slice(0, offset)];
-  }, [allIntermediateLessons, intermediateSeed]);
-
-  const handleShuffleIntermediate = () => {
-    setIsShufflingIntermediate(true);
-    setTimeout(() => {
-      setIntermediateSeed((prev) => prev + 1);
-      setIsShufflingIntermediate(false);
-    }, 180);
-  };
-
   const filterTabs: { id: ListeningCategoryTab; label: string }[] = [
     { id: "all", label: "Tất cả" },
     { id: "basic", label: "Cơ bản (A1-A2)" },
@@ -244,40 +225,27 @@ export function ListeningListingView({
       <AppTopHeader
         className="lg:hidden"
         showGamificationStats={false}
-        hideMobileSearch={false}
+        hideMobileSearch={effectiveHubMode === "video"}
         searchProps={{
-          value: effectiveHubMode === "video" ? videoSearchQuery : listingSearch,
-          onChange: (val) => {
-            if (effectiveHubMode === "video") {
-              useVideoCatalogStore.getState().setFilter("searchQuery", val);
-            } else {
-              setListingSearch(val);
-            }
-          },
-          placeholder:
-            effectiveHubMode === "video"
-              ? "Tìm video YouTube..."
-              : "Tìm kiếm bài nghe...",
-          onClear: () => {
-            if (effectiveHubMode === "video") {
-              useVideoCatalogStore.getState().setFilter("searchQuery", "");
-            } else {
-              setListingSearch("");
-            }
-          },
+          value: listingSearch,
+          onChange: (val) => setListingSearch(val),
+          placeholder: "Tìm kiếm bài nghe...",
+          onClear: () => setListingSearch(""),
           hideDesktopInput: true,
         }}
         rightDesktopContent={
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setShowCreateForm((prev) => !prev)}
-              className="h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>{showCreateForm ? "Đóng" : "Tạo bài"}</span>
-            </button>
-          </div>
+          effectiveHubMode === "audio" ? (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowCreateForm((prev) => !prev)}
+                className="h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+              >
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <span>{showCreateForm ? "Đóng" : "Tạo bài"}</span>
+              </button>
+            </div>
+          ) : undefined
         }
       >
         <StudySuiteNavTabs />
@@ -383,151 +351,17 @@ export function ListeningListingView({
                   className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-3.5 overflow-hidden"
                 >
                   <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                    <div className="p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 inline-flex items-center gap-1 relative">
-                      <button
-                        type="button"
-                        onClick={() => setCreateModeTab("text")}
-                        className={`relative px-3 py-1 rounded-lg text-xs font-bold uppercase font-display flex items-center gap-1.5 transition-colors cursor-pointer select-none z-10 ${
-                          createModeTab === "text"
-                            ? "text-[#0059bb] dark:text-sky-400 font-extrabold"
-                            : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                        }`}
-                      >
-                        {createModeTab === "text" && (
-                          <motion.div
-                            layoutId="listeningCreateModeTabIndicator"
-                            className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-xs"
-                            transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                          />
-                        )}
-                        <Sparkles className="w-3.5 h-3.5 text-amber-500 relative z-10" />
-                        <span className="relative z-10">Tạo từ văn bản AI</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setCreateModeTab("youtube")}
-                        className={`relative px-3 py-1 rounded-lg text-xs font-bold uppercase font-display flex items-center gap-1.5 transition-colors cursor-pointer select-none z-10 ${
-                          createModeTab === "youtube"
-                            ? "text-rose-600 dark:text-rose-400 font-extrabold"
-                            : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-                        }`}
-                      >
-                        {createModeTab === "youtube" && (
-                          <motion.div
-                            layoutId="listeningCreateModeTabIndicator"
-                            className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-xs"
-                            transition={{ type: "spring", stiffness: 450, damping: 32 }}
-                          />
-                        )}
-                        <span className="w-2 h-2 rounded-full bg-rose-500 relative z-10" />
-                        <span className="relative z-10">Nhập từ YouTube Subtitles</span>
-                      </button>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0059bb] dark:text-sky-400">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                      <span>Tạo bài nghe AI từ văn bản</span>
                     </div>
 
                     <span className="text-xs font-medium text-slate-400 hidden sm:inline">
-                      {createModeTab === "text"
-                        ? "Tự động tách câu và sinh audio AI"
-                        : "Bóc tách phụ đề CC có sẵn từ link YouTube"}
+                      Tự động tách câu và sinh audio AI
                     </span>
                   </div>
 
-                  {createModeTab === "youtube" ? (
-                    <div className="space-y-3.5 py-1">
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="youtube-url-input"
-                          className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5"
-                        >
-                          <span className="text-rose-600">▶</span> Đường dẫn Video YouTube (YouTube Video URL):
-                        </label>
-                        <input
-                          id="youtube-url-input"
-                          type="url"
-                          required
-                          className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 transition-all"
-                          placeholder="https://www.youtube.com/watch?v=... hoặc https://youtu.be/..."
-                          value={youtubeUrl}
-                          onChange={(e) => setYoutubeUrl(e.target.value)}
-                        />
-                        <p className="text-[11px] text-slate-500">
-                          Hệ thống sẽ tự động bóc tách toàn bộ phụ đề tiếng Anh và chia thành từng câu Dictation kèm thời gian chuẩn.
-                        </p>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        <div className="space-y-1">
-                          <label
-                            htmlFor="youtube-custom-title-input"
-                            className="text-xs font-bold text-slate-700 dark:text-slate-300"
-                          >
-                            Tiêu đề bài học (Tùy chọn):
-                          </label>
-                          <input
-                            id="youtube-custom-title-input"
-                            type="text"
-                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-rose-500 transition-all"
-                            placeholder="Để trống để dùng tiêu đề tự động..."
-                            value={newTitle}
-                            onChange={(e) => setNewTitle(e.target.value)}
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label
-                            htmlFor="youtube-level-select"
-                            className="text-xs font-bold text-slate-700 dark:text-slate-300"
-                          >
-                            Độ khó bài học:
-                          </label>
-                          <select
-                            id="youtube-level-select"
-                            value={newLevel}
-                            onChange={(e) => setNewLevel(e.target.value)}
-                            className="w-full h-10 px-3 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                          >
-                            <option value="A1">Level A1 (Cơ bản)</option>
-                            <option value="A2">Level A2 (Sơ cấp)</option>
-                            <option value="B1">Level B1 (Trung cấp)</option>
-                            <option value="B2">Level B2 (Trung cấp khá)</option>
-                            <option value="C1">Level C1 (Nâng cao)</option>
-                          </select>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-2 pt-1">
-                        {isExtractingYoutube && (
-                          <div className="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 space-y-2 select-none">
-                            <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-300">
-                              <span className="flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                                Đang bóc tách phụ đề & mốc thời gian YouTube...
-                              </span>
-                              <span className="font-mono text-[11px] font-bold">3 Bước CSDL</span>
-                            </div>
-                            <div className="w-full h-1.5 rounded-full bg-rose-200 dark:bg-rose-900 overflow-hidden relative">
-                              <div className="absolute inset-0 bg-gradient-to-r from-rose-500 via-amber-400 to-rose-600 animate-[shimmer_1.5s_infinite]" />
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="flex justify-end">
-                          <Button
-                            variant="primary"
-                            type="submit"
-                            disabled={isExtractingYoutube}
-                            className="h-9 px-5 text-xs font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
-                          >
-                            {isExtractingYoutube
-                              ? "⏳ ĐANG BÓC TÁCH PHỤ ĐỀ..."
-                              : "Bóc tách & Tạo bài YouTube"}
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                         <div className="space-y-1">
                           <label
                             htmlFor="new-article-title-input"
@@ -618,8 +452,6 @@ export function ListeningListingView({
                           {isCreatingLesson ? "⏳ Đang tạo..." : "Tạo bài nghe AI"}
                         </Button>
                       </div>
-                    </>
-                  )}
                 </motion.form>
               )}
             </AnimatePresence>
@@ -689,7 +521,9 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-mono font-bold text-xs border border-blue-200/60 dark:border-blue-800/40">
+                      <span
+                        className={`${SECTION_LEVEL_LABEL_CLASS} text-[#0059bb] dark:text-sky-400`}
+                      >
                         A1 - A2
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -724,7 +558,9 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono font-bold text-xs border border-amber-200/60 dark:border-amber-800/40">
+                      <span
+                        className={`${SECTION_LEVEL_LABEL_CLASS} text-amber-600 dark:text-amber-400`}
+                      >
                         B1 - B2
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -759,7 +595,9 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono font-bold text-xs border border-purple-200/60 dark:border-purple-800/40">
+                      <span
+                        className={`${SECTION_LEVEL_LABEL_CLASS} text-purple-600 dark:text-purple-400`}
+                      >
                         C1 - C2
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -794,7 +632,9 @@ export function ListeningListingView({
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
                     <div className="flex items-center gap-2.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs border border-emerald-200/60 dark:border-emerald-800/40">
+                      <span
+                        className={`${SECTION_LEVEL_LABEL_CLASS} text-emerald-600 dark:text-emerald-400`}
+                      >
                         ĐÃ HỌC
                       </span>
                       <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
@@ -843,43 +683,37 @@ export function ListeningListingView({
                   {/* ROW 1: BÀI HỌC CƠ BẢN (A1 - A2) */}
                   <HorizontalLessonRow
                     badge="A1 - A2"
-                    badgeClassName="bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border-blue-200/60 dark:border-blue-800/40"
+                    badgeClassName="text-[#0059bb] dark:text-sky-400"
                     title="Bài nghe cơ bản"
                     subtitle="Mẫu câu ngắn, giao tiếp nền tảng"
                     lessons={displayedBasicLessons}
                     selectedLessonId={selectedLessonId}
                     completedLessonIds={completedLessonIds}
                     onSelectLesson={onSelectLesson}
-                    onShuffle={handleShuffleBasic}
-                    isShuffling={isShufflingBasic}
                   />
 
                   {/* ROW 2: BÀI HỌC TRUNG CẤP (B1 - B2) */}
                   <HorizontalLessonRow
                     badge="B1 - B2"
-                    badgeClassName="bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-800/40"
+                    badgeClassName="text-amber-600 dark:text-amber-400"
                     title="Bài nghe trung cấp"
                     subtitle="Giao tiếp công việc & đời sống hàng ngày"
-                    lessons={displayedIntermediateLessons}
+                    lessons={allIntermediateLessons}
                     selectedLessonId={selectedLessonId}
                     completedLessonIds={completedLessonIds}
                     onSelectLesson={onSelectLesson}
-                    onShuffle={handleShuffleIntermediate}
-                    isShuffling={isShufflingIntermediate}
                   />
 
                   {/* ROW 3: BÀI HỌC NÂNG CAO (C1 - C2) */}
                   <HorizontalLessonRow
                     badge="C1 - C2"
-                    badgeClassName="bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/60 dark:border-purple-800/40"
+                    badgeClassName="text-purple-600 dark:text-purple-400"
                     title="Bài nghe nâng cao"
                     subtitle="Học thuật, phỏng vấn & thuyết trình"
                     lessons={displayedAdvancedLessons}
                     selectedLessonId={selectedLessonId}
                     completedLessonIds={completedLessonIds}
                     onSelectLesson={onSelectLesson}
-                    onShuffle={handleShuffleAdvanced}
-                    isShuffling={isShufflingAdvanced}
                   />
                 </motion.div>
               )}
@@ -900,8 +734,6 @@ interface HorizontalLessonRowProps {
   selectedLessonId: string | null;
   completedLessonIds: string[];
   onSelectLesson: (lessonId: string) => void;
-  onShuffle?: () => void;
-  isShuffling?: boolean;
 }
 
 function HorizontalLessonRow({
@@ -913,20 +745,14 @@ function HorizontalLessonRow({
   selectedLessonId,
   completedLessonIds,
   onSelectLesson,
-  onShuffle,
-  isShuffling = false,
 }: HorizontalLessonRowProps) {
   return (
     <EditorialCarouselRow
       items={lessons}
       ariaLabelPrefix={title}
-      onShuffle={onShuffle}
-      isShuffling={isShuffling}
       headerLeft={
         <>
-          <span
-            className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs border shrink-0 whitespace-nowrap ${badgeClassName}`}
-          >
+          <span className={`${SECTION_LEVEL_LABEL_CLASS} ${badgeClassName}`}>
             {badge}
           </span>
           <h2 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">

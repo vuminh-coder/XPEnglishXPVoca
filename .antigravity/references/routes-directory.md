@@ -31,7 +31,7 @@
 | `/study` | Trung tâm tổng hợp phân hệ Luyện tập | Hub điều hướng nhanh các phòng học + `loading.tsx`. |
 | `/study/dictation` | Trang gốc Chép chính tả (2 nhánh Audio/Video) | Phân giải `?id=` đồng bộ qua `lessonIdHelper.ts`, ẩn `BottomNav` khi vào Studio. |
 | `/study/dictation/audio` | Kho & Phòng Audio Dictation (122 bài / 1.285+ câu) | Carousel 4 bài/hàng, Single-Row Track `scrollTo({ left })`, `0px window.scrollY`, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
-| `/study/dictation/video` | Kho & Phòng Video Dictation (21 video tuyển chọn, 5 chủ đề) | `curatedVideoCatalog.ts`, tách riêng theo `supportedTypes`, `+ Đề xuất video`, `Thêm Video YouTube`, `VideoCinemaFrame` 16:9. |
+| `/study/dictation/video` | Kho & Phòng Video Dictation (21 video tuyển chọn, 5 chủ đề) | `curatedVideoCatalog.ts`, tách riêng theo `supportedTypes`, thanh lọc tinh gọn (`Tìm kiếm` + `CEFR` + `Sắp xếp`), thẻ 16:9 tối giản, `VideoCinemaFrame` 16:9 (nhập video YouTube riêng qua `/myvideo`). |
 | `/study/dictation/video/comprehension/[id]` | Phòng đọc hiểu ngữ cảnh video song ngữ | Tách riêng phòng câu hỏi theo ngữ cảnh từng video + `loading.tsx`. |
 | `/study/shadowing` | Phòng Luyện Nói Nhại Âm Shadowing | WebRTC VAD mic, ma trận AI 6 tiêu chí, ẩn `Accent` switcher cho Studio Nói. |
 | `/study/shadowing/audio` | Kho & Phòng Audio Shadowing | Đồng bộ câu mẫu & từ vựng `wordTimings` theo thời gian thực. |
