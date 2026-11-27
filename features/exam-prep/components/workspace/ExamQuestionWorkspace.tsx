@@ -97,7 +97,7 @@ export function ExamQuestionWorkspace({
                 className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border font-sans ${
                   isFlagged
                     ? "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700"
-                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    : "bg-surface text-sub border-theme hover:bg-surface-hover hover:text-main"
                 }`}
               >
                 <Star className={`w-3.5 h-3.5 ${isFlagged ? "fill-amber-400 text-amber-500" : ""}`} />
@@ -108,7 +108,7 @@ export function ExamQuestionWorkspace({
                 type="button"
                 disabled={currentQuestionIndex === totalQuestions - 1}
                 onClick={onNextQuestion}
-                className="px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 font-display transition-colors bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 border border-[#0059bb]/35 hover:bg-blue-50/50 dark:hover:bg-blue-950/40"
+                className="px-4 py-2 rounded-xl text-xs font-semibold disabled:opacity-40 cursor-pointer flex items-center gap-1.5 font-display transition-colors bg-surface text-brand-text border border-brand-subtle hover:bg-brand-tint"
               >
                 Câu tiếp <ChevronRight className="w-4 h-4" />
               </button>
@@ -118,7 +118,7 @@ export function ExamQuestionWorkspace({
               type="button"
               onClick={onRequestSubmit}
               data-testid="workspace-submit-btn"
-              className="w-full h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all tabular-nums font-display"
+              className="w-full h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all tabular-nums font-display"
             >
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Nộp bài ({answeredCount}/{totalQuestions})</span>

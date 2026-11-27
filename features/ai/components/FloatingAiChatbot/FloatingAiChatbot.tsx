@@ -279,7 +279,7 @@ export default function FloatingAiChatbot() {
               toggleOpen();
             }
           }}
-          className={`relative w-12 h-12 rounded-full bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 shadow-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] hover:border-[#0059bb]/50 dark:hover:border-sky-400/50 ${
+          className={`relative w-12 h-12 rounded-full bg-surface border border-theme shadow-lg flex items-center justify-center transition-all cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-brand hover:border-brand/50 ${
             isOpen ? "opacity-0 scale-75 pointer-events-none" : "opacity-100 scale-100"
           }`}
           title="XP Mentor (Ctrl + /)"
@@ -288,7 +288,7 @@ export default function FloatingAiChatbot() {
 
           {/* Single Clean Quest Counter Dot */}
           {questCount > 0 && !isOpen && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-amber-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 tabular-nums">
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-amber-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[var(--color-surface)] tabular-nums">
               {questCount}
             </span>
           )}
@@ -313,7 +313,7 @@ export default function FloatingAiChatbot() {
               className={`w-12 h-12 rounded-full flex items-center justify-center shadow-xl transition-all duration-200 ${
                 isOverDismiss
                   ? "bg-rose-500 text-white ring-4 ring-rose-500/25 shadow-rose-500/30 scale-105"
-                  : "bg-white/95 dark:bg-slate-800/95 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 shadow-slate-900/10 backdrop-blur-xl"
+                  : "bg-surface/95 text-sub border border-theme shadow-slate-900/10 backdrop-blur-xl"
               }`}
             >
               <X className="w-5 h-5 stroke-[2]" />
@@ -322,7 +322,7 @@ export default function FloatingAiChatbot() {
               className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-xs transition-colors duration-200 ${
                 isOverDismiss
                   ? "bg-rose-500 text-white shadow-rose-500/20"
-                  : "bg-white/90 dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700"
+                  : "bg-surface/95 text-main border border-theme"
               }`}
             >
               {isOverDismiss ? "Thả để ẩn" : "Kéo vào đây để ẩn"}
@@ -351,7 +351,7 @@ export default function FloatingAiChatbot() {
               zIndex: 100,
               height: "min(560px, calc(100dvh - 48px))",
             }}
-            className="w-[94vw] sm:w-[392px] max-w-[calc(100vw-24px)] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/15 border border-slate-200/90 dark:border-slate-800 flex flex-col overflow-hidden"
+            className="w-[94vw] sm:w-[392px] max-w-[calc(100vw-24px)] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
           >
             {/* Minimalist Agency Header */}
             <ChatbotHeader />

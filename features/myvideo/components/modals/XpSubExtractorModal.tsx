@@ -29,6 +29,7 @@ import { isAllowedYouTubeTimedTextUrl } from "@/infrastructure/security/youtubeS
 import { SubtitleSentence, YouTubeVideoItem } from "@/stores/videoStore";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { Toast } from "@/stores/notificationStore";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 
 interface XpSubExtractorModalProps {
   isOpen: boolean;
@@ -295,13 +296,13 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
           {/* Modal Body */}
           <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0 text-xs">
             {/* Stage 1: Track & Translation Selection Controls */}
-            <div className="p-4 rounded-xl bg-slate-50/90 dark:bg-slate-950/90 border border-slate-200/80 dark:border-slate-800/80 space-y-3.5 shadow-2xs">
-              <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/80 pb-2.5">
+            <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-3.5 shadow-2xs">
+              <div className="flex items-center justify-between border-b border-theme pb-2.5">
                 <span className="font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 text-[11px] flex items-center gap-1.5 font-display">
                   <Settings2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> BƯỚC 1: CHỌN NGUỒN PHỤ ĐỀ & NGÔN NGỮ DỊCH
                 </span>
                 {isFetchingTracks && (
-                  <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 animate-pulse">
+                  <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" /> Đang tải dữ liệu từ YouTube...
                   </span>
                 )}
@@ -310,7 +311,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {/* Track Selection */}
                 <div className="space-y-1.5">
-                  <label className="font-bold text-slate-700 dark:text-slate-200 block text-[11px]">
+                  <label className="font-bold text-main block text-[11px]">
                     1. Phụ đề gốc từ YouTube ({xpSubTracks.length} bản khả dụng):
                   </label>
                   <select
@@ -320,7 +321,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                       fetchPreviewSubtitles(e.target.value, selectedTargetLang, isBilingual);
                     }}
                     disabled={isFetchingTracks || xpSubTracks.length === 0}
-                    className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-xs shadow-2xs focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:outline-hidden transition-all"
+                    className="w-full p-2.5 rounded-xl bg-surface-input border border-theme text-main font-bold text-xs shadow-2xs focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:outline-hidden transition-all"
                   >
                     {xpSubTracks.length === 0 ? (
                       <option value="">-- Đang tìm phụ đề khả dụng --</option>
@@ -337,7 +338,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 {/* Translation Controls */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="font-bold text-slate-700 dark:text-slate-200 block text-[11px]">
+                    <label className="font-bold text-main block text-[11px]">
                       2. Tự động dịch sang Tiếng Việt:
                     </label>
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
@@ -399,14 +400,14 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
               </div>
 
               {/* Preview Container */}
-              <div className="border border-slate-200/90 dark:border-slate-800 rounded-xl min-h-[240px] max-h-80 overflow-y-auto bg-slate-50/70 dark:bg-slate-950/70 p-3 font-sans text-xs space-y-2">
+              <div className="border border-theme rounded-xl min-h-[240px] max-h-80 overflow-y-auto bg-canvas-subtle p-3 font-sans text-xs space-y-2">
                 {isExtractingPreview ? (
                   <div className="space-y-2.5">
                     {[1, 2, 3].map((n) => (
-                      <div key={n} className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2 animate-pulse">
-                        <div className="h-3.5 bg-slate-200 dark:bg-slate-800 rounded-md w-20" />
-                        <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded-md w-3/4" />
-                        <div className="h-3.5 bg-slate-100 dark:bg-slate-800 rounded-md w-1/2" />
+                      <div key={n} className="p-3 rounded-xl bg-surface border border-theme space-y-2">
+                        <ShimmerBox className="h-3.5 rounded-md w-20" />
+                        <ShimmerBox className="h-4 rounded-md w-3/4" />
+                        <ShimmerBox className="h-3.5 rounded-md w-1/2" />
                       </div>
                     ))}
                   </div>
@@ -508,7 +509,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 type="button"
                 onClick={handleApply}
                 disabled={xpSubPreviewSentences.length === 0}
-                className="h-9 px-5 rounded-xl bg-[#0059bb] hover:bg-[#004899] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
                 <Sparkles className="w-4 h-4 text-sky-200 fill-sky-200/40" />
                 <span>1-Click Nạp Vào Video (0ms)</span>

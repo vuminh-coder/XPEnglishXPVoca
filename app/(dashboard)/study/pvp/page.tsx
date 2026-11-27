@@ -83,7 +83,7 @@ export default function PvpQuizArenaPage() {
   const currentPackage = questions[currentQuestionIndex] || questions[0];
 
   return (
-    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] text-slate-900 dark:text-slate-100 pb-24 sm:pb-14 font-sans antialiased">
+    <PageEntranceWrapper className="min-h-screen bg-canvas text-main pb-24 sm:pb-14 font-sans antialiased">
       <AppTopHeader
         showGamificationStats={false}
         hideMobileSearch={true}
@@ -92,16 +92,16 @@ export default function PvpQuizArenaPage() {
             type="button"
             onClick={toggleSound}
             aria-label={soundEnabled ? "Tắt âm thanh đấu trường" : "Bật âm thanh đấu trường"}
-            className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-8 px-3 rounded-lg text-xs font-semibold text-sub hover:text-brand-text hover:bg-surface-hover inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {soundEnabled ? (
               <>
-                <Volume2 className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                <Volume2 className="w-3.5 h-3.5 text-brand-text" />
                 <span>Âm thanh: Bật</span>
               </>
             ) : (
               <>
-                <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+                <VolumeX className="w-3.5 h-3.5 text-muted-theme" />
                 <span>Âm thanh: Tắt</span>
               </>
             )}

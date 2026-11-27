@@ -239,33 +239,33 @@ export function PracticeMatchPairsArena({
           <div className="w-24 h-24 rounded-3xl bg-amber-100 dark:bg-amber-950/60 border-2 border-amber-400 flex items-center justify-center text-5xl shadow-lg">
             🏆
           </div>
-          <div className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full bg-[#0059bb] text-white text-xs font-black shadow-md flex items-center gap-1">
+          <div className="absolute -top-2 -right-2 px-2.5 py-1 rounded-full bg-brand text-white text-xs font-black shadow-md flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span>+{totalXpEarned} XP</span>
           </div>
         </div>
 
         <div className="space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-800 dark:text-slate-100">
+          <h2 className="text-2xl sm:text-3xl font-black text-main">
             Xuất Sắc! Nối Từ Hoàn Tất
           </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-sub">
             Bạn đã phản xạ thành công trọn vẹn <span className="font-bold text-emerald-600 dark:text-emerald-400">{currentMatchedCount} cặp từ vựng</span> song ngữ Anh - Việt.
           </p>
         </div>
 
         {/* Stats Pills */}
         <div className="grid grid-cols-2 gap-3 w-full">
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col items-center">
-            <span className="text-xs text-slate-500 font-medium">Chuỗi Combo dài nhất</span>
+          <div className="p-3.5 rounded-2xl bg-surface border border-theme shadow-2xs flex flex-col items-center">
+            <span className="text-xs text-sub font-medium">Chuỗi Combo dài nhất</span>
             <span className="text-xl font-black text-amber-500 flex items-center gap-1 mt-1">
               <Flame className="w-5 h-5 fill-amber-500" />
               <span>{maxCombo}x</span>
             </span>
           </div>
-          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-col items-center">
-            <span className="text-xs text-slate-500 font-medium">Kinh nghiệm đạt được</span>
-            <span className="text-xl font-black text-[#0059bb] dark:text-blue-400 flex items-center gap-1 mt-1">
+          <div className="p-3.5 rounded-2xl bg-surface border border-theme shadow-2xs flex flex-col items-center">
+            <span className="text-xs text-sub font-medium">Kinh nghiệm đạt được</span>
+            <span className="text-xl font-black text-brand-text flex items-center gap-1 mt-1">
               <Zap className="w-5 h-5 fill-current" />
               <span>+{totalXpEarned} XP</span>
             </span>
@@ -277,7 +277,7 @@ export function PracticeMatchPairsArena({
           <button
             type="button"
             onClick={handleRestart}
-            className="w-full sm:w-1/2 h-12 rounded-2xl border-2 border-b-4 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 text-slate-700 dark:text-slate-200 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer active:border-b-2 active:translate-y-0.5 transition-all shadow-xs"
+            className="w-full sm:w-1/2 h-12 rounded-2xl border-2 border-b-4 border-theme-strong bg-surface hover:bg-surface-hover text-main text-sm font-bold flex items-center justify-center gap-2 cursor-pointer active:border-b-2 active:translate-y-0.5 transition-all shadow-xs"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Luyện Lại</span>
@@ -296,7 +296,7 @@ export function PracticeMatchPairsArena({
             <button
               type="button"
               onClick={handleRestart}
-              className="w-full sm:w-1/2 h-12 rounded-2xl border-2 border-b-4 border-[#004899] bg-[#0059bb] hover:bg-[#004899] text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer active:border-b-2 active:translate-y-0.5 transition-all shadow-md shadow-blue-500/20"
+              className="w-full sm:w-1/2 h-12 rounded-2xl border-2 border-b-4 border-brand-lip bg-brand hover:bg-brand-hover text-white text-sm font-bold flex items-center justify-center gap-2 cursor-pointer active:border-b-2 active:translate-y-0.5 transition-all shadow-md"
             >
               <span>Tiếp Tục Luyện Tập</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -310,10 +310,10 @@ export function PracticeMatchPairsArena({
   return (
     <div className="flex-1 flex flex-col justify-between min-h-0 space-y-3 sm:space-y-4">
       {/* 1. ARENA TOP HUD (DUOLINGO PROGRESS & STREAK COMBO) */}
-      <div className="p-2 sm:p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+      <div className="p-2 sm:p-2.5 rounded-xl bg-canvas-subtle border border-theme flex items-center justify-between gap-3 shrink-0">
         {/* Progress Bar */}
         <div className="flex-1 flex items-center gap-2.5 min-w-0">
-          <div className="flex-1 h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden relative shadow-inner">
+          <div className="flex-1 h-3 rounded-full bg-surface-hover overflow-hidden relative shadow-inner">
             <motion.div
               className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400"
               initial={{ width: 0 }}
@@ -321,7 +321,7 @@ export function PracticeMatchPairsArena({
               transition={{ duration: 0.35, ease: "easeOut" }}
             />
           </div>
-          <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 tabular-nums shrink-0">
+          <span className="text-xs font-mono font-bold text-sub tabular-nums shrink-0">
             {currentMatchedCount}/{totalTargetCount}
           </span>
         </div>
@@ -342,7 +342,7 @@ export function PracticeMatchPairsArena({
         <button
           type="button"
           onClick={handleRestart}
-          className="w-8 h-8 rounded-lg hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer transition-colors shrink-0"
+          className="w-8 h-8 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center cursor-pointer transition-colors shrink-0"
           title="Bắt đầu lại bộ từ này"
         >
           <RotateCcw className="w-4 h-4" />
@@ -353,9 +353,9 @@ export function PracticeMatchPairsArena({
       <div className="flex-1 grid grid-cols-2 gap-2 sm:gap-3.5 items-stretch min-h-0 overflow-y-auto pr-0.5">
         {/* CỘT TRÁI: TIẾNG ANH (ENGLISH) */}
         <div className="flex flex-col gap-2 sm:gap-2.5 min-h-0">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 px-1 flex items-center gap-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-sub px-1 flex items-center gap-1">
             <span>Tiếng Anh</span>
-            <Volume2 className="w-3 h-3 text-[#0059bb]" />
+            <Volume2 className="w-3 h-3 text-brand-text" />
           </div>
 
           {enCards.map((card) => {
@@ -386,13 +386,13 @@ export function PracticeMatchPairsArena({
                       : isWrong
                       ? "border-2 border-b-4 border-rose-500 border-b-rose-600 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
                       : isSelected
-                      ? "border-2 border-b-4 border-[#0059bb] border-b-[#004899] bg-blue-50/90 dark:bg-blue-950/50 text-[#0059bb] dark:text-blue-300 shadow-md ring-2 ring-blue-500/20"
-                      : "border-2 border-b-4 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 hover:bg-slate-50/80 active:border-b-2 active:translate-y-0.5"
+                      ? "border-2 border-b-4 border-brand border-b-[var(--color-primary-lip)] bg-brand-tint text-brand-text shadow-md ring-2 ring-[var(--color-primary-ring)]"
+                      : "border-2 border-b-4 border-theme hover:border-theme-strong bg-surface text-main hover:bg-surface-hover active:border-b-2 active:translate-y-0.5"
                   }
                 `}
               >
                 <span className="truncate pr-1">{card.text}</span>
-                <Volume2 className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-[#0059bb]" : "text-slate-500"}`} />
+                <Volume2 className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-brand-text" : "text-muted-theme"}`} />
               </motion.button>
             );
           })}
@@ -400,7 +400,7 @@ export function PracticeMatchPairsArena({
 
         {/* CỘT PHẢI: NGHĨA TIẾNG VIỆT (VIETNAMESE) */}
         <div className="flex flex-col gap-2 sm:gap-2.5 min-h-0">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 px-1">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-sub px-1">
             <span>Tiếng Việt</span>
           </div>
 
@@ -432,8 +432,8 @@ export function PracticeMatchPairsArena({
                       : isWrong
                       ? "border-2 border-b-4 border-rose-500 border-b-rose-600 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
                       : isSelected
-                      ? "border-2 border-b-4 border-[#0059bb] border-b-[#004899] bg-blue-50/90 dark:bg-blue-950/50 text-[#0059bb] dark:text-blue-300 shadow-md ring-2 ring-blue-500/20"
-                      : "border-2 border-b-4 border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 hover:bg-slate-50/80 active:border-b-2 active:translate-y-0.5"
+                      ? "border-2 border-b-4 border-brand border-b-[var(--color-primary-lip)] bg-brand-tint text-brand-text shadow-md ring-2 ring-[var(--color-primary-ring)]"
+                      : "border-2 border-b-4 border-theme hover:border-theme-strong bg-surface text-main hover:bg-surface-hover active:border-b-2 active:translate-y-0.5"
                   }
                 `}
               >
@@ -445,7 +445,7 @@ export function PracticeMatchPairsArena({
       </div>
 
       {/* 3. INSTRUCTION HINT FOOTER */}
-      <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+      <div className="pt-2 border-t border-theme flex items-center justify-between text-xs text-sub">
         <span>💡 Chạm 1 từ tiếng Anh và 1 nghĩa tiếng Việt để ghép cặp.</span>
         <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
           +{5 + Math.min(combo, 5)} XP/cặp

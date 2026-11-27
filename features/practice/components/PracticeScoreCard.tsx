@@ -129,12 +129,12 @@ export function PracticeScoreCard({
         </div>
 
         {/* Elapsed Time */}
-        <div className="p-3 sm:p-4 rounded-2xl bg-blue-50/75 dark:bg-blue-950/35 border border-blue-200/80 dark:border-blue-800/70 text-center space-y-1">
-          <div className="flex items-center justify-center gap-1 text-[#0059bb] dark:text-sky-300 text-xs font-bold">
+        <div className="p-3 sm:p-4 rounded-2xl bg-brand-tint border border-brand-subtle text-center space-y-1">
+          <div className="flex items-center justify-center gap-1 text-brand-text text-xs font-bold">
             <Clock className="w-4 h-4" />
             <span>Thời gian</span>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono text-slate-900 dark:text-white tabular-nums">
+          <p className="text-xl sm:text-2xl font-black font-mono text-main tabular-nums">
             {formatElapsedTime(elapsedTime)}
           </p>
         </div>
@@ -146,7 +146,7 @@ export function PracticeScoreCard({
           <>
             <Link
               href={roadmapReturnUrl}
-              className="w-full sm:flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+              className="w-full sm:flex-1 h-11 rounded-xl border border-theme bg-transparent hover:bg-surface-hover text-main text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
             >
               <span>Quay về Lộ trình</span>
             </Link>
@@ -164,7 +164,7 @@ export function PracticeScoreCard({
             <button
               type="button"
               onClick={onRestartSession}
-              className="w-full sm:flex-1 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-transparent hover:bg-slate-100/70 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-200 text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+              className="w-full sm:flex-1 h-11 rounded-xl border border-theme bg-transparent hover:bg-surface-hover text-main text-sm font-bold font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
             >
               <RotateCcw className="w-4 h-4 stroke-[2.2]" />
               <span>{totalParts && totalParts > 1 ? "Luyện lại phần này" : "Luyện lại bài này"}</span>
@@ -174,7 +174,7 @@ export function PracticeScoreCard({
               <button
                 type="button"
                 onClick={onNextPart}
-                className="w-full sm:flex-1 h-11 rounded-xl bg-[#0059bb] hover:bg-[#004ea4] text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>Sang Phần {nextPartNumber}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -182,7 +182,7 @@ export function PracticeScoreCard({
             ) : (
               <Link
                 href={roadmapReturnUrl}
-                className="w-full sm:flex-1 h-11 rounded-xl bg-[#0059bb] hover:bg-[#004ea4] text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
+                className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
               >
                 <span>Tiếp tục Lộ trình</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />

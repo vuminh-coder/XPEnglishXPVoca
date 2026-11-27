@@ -65,7 +65,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
                 ? "Bạn vừa học được từ vựng hay mẹo nhớ nào hôm nay? (Thêm #hashtag để phân loại)"
                 : "Đăng nhập để chia sẻ bài viết và nhận +20 XP..."
             }
-            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 resize-y min-h-[70px] transition-colors"
+            className="w-full rounded-xl border border-theme bg-surface-input px-3 py-2 text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[70px] transition-colors"
           />
         </div>
       </div>
@@ -77,7 +77,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
               key={tag}
               type="button"
               onClick={() => handleAppendTag(tag)}
-              className="text-xs font-semibold text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-400 cursor-pointer transition-colors"
+              className="text-xs font-semibold text-sub hover:text-brand-text cursor-pointer transition-colors"
             >
               {tag}
             </button>
@@ -87,7 +87,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
         {!isAuthenticatedUser ? (
           <Link
             href="/login"
-            className="h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 text-xs font-semibold inline-flex items-center transition-colors"
+            className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center transition-colors"
           >
             Đăng nhập để đăng bài
           </Link>
@@ -98,8 +98,8 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
             disabled={!canSubmit}
             className={`h-8 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed ${
               canSubmit
-                ? "bg-[#0059bb] hover:bg-[#004696] text-white"
-                : "bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-400 dark:text-slate-500"
+                ? "bg-brand hover:bg-brand-hover text-white"
+                : "bg-canvas-subtle border border-theme text-muted-theme"
             }`}
           >
             <Send className="w-3.5 h-3.5" />

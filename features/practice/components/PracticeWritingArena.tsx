@@ -127,25 +127,25 @@ export function PracticeWritingArena({
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className={`w-full px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl border-2 text-xl sm:text-2xl font-mono font-bold tracking-wider outline-none transition-colors placeholder:text-slate-300 dark:placeholder:text-slate-600 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
+        className={`w-full px-4 py-3.5 sm:px-5 sm:py-4 rounded-2xl border-2 text-xl sm:text-2xl font-mono font-bold tracking-wider outline-none transition-colors placeholder:text-muted-theme/50 placeholder:font-sans placeholder:font-medium placeholder:text-sm sm:placeholder:text-base ${
           wIsAnswered
             ? wIsCorrect
               ? "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300"
               : "border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300"
-            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:border-[#0059bb] dark:focus:border-sky-400 focus:ring-4 focus:ring-[#0059bb]/10"
+            : "border-theme-strong bg-surface-input text-main focus:border-brand focus:ring-4 focus:ring-[var(--color-primary-ring)]"
         }`}
       />
 
       {/* Character Mask Hint (when toggled on) */}
       {wShowHint && !wIsAnswered && (
-        <div className="flex items-center gap-2 px-1 text-xs sm:text-sm font-mono text-slate-600 dark:text-slate-300 flex-wrap">
+        <div className="flex items-center gap-2 px-1 text-xs sm:text-sm font-mono text-sub flex-wrap">
           <span className="font-bold text-amber-600 dark:text-amber-400 text-base tracking-widest">
             {currentWord.word[0]}
           </span>
-          <span className="tracking-widest text-slate-400 font-bold whitespace-pre">
+          <span className="tracking-widest text-muted-theme font-bold whitespace-pre">
             {hintMaskChars}
           </span>
-          <span className="text-xs text-slate-400 font-sans">
+          <span className="text-xs text-muted-theme font-sans">
             ({currentWord.word.replace(/\s+/g, "").length} chữ cái)
           </span>
         </div>

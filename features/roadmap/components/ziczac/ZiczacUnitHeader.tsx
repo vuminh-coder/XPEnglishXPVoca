@@ -46,12 +46,12 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
     switch (resolvedColor) {
       case "blue":
         return {
-          bg: "bg-[#0059bb] dark:bg-[#004899]",
-          border: "border-b-4 border-[#003d82] dark:border-[#003366]",
+          bg: "bg-brand",
+          border: "border-b-4 border-brand-lip",
           badge: "bg-amber-300 text-amber-950 font-black",
-          subtitle: "text-blue-100 dark:text-blue-200/90",
+          subtitle: "text-white/90",
           buttonBg:
-            "bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-[#0059bb] dark:text-sky-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
+            "bg-surface hover:bg-surface-hover text-brand-text border-b-2 border-theme-strong shadow-sm",
         };
       case "emerald":
         return {
@@ -73,28 +73,31 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
         };
       case "amber":
         return {
-          bg: "bg-amber-600 dark:bg-amber-700",
-          border: "border-b-4 border-amber-800",
-          badge: "bg-white text-amber-950 font-black",
-          subtitle: "text-amber-100",
-          buttonBg: "bg-white hover:bg-amber-50 text-amber-800 border-b-2 border-slate-300 shadow-sm",
+          bg: "bg-amber-600 dark:bg-amber-700/85",
+          border: "border-b-4 border-amber-800 dark:border-amber-950",
+          badge: "bg-white/95 dark:bg-amber-100 text-amber-950 font-black",
+          subtitle: "text-amber-100 dark:text-amber-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700 text-amber-800 dark:text-amber-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "teal":
       default:
         return {
-          bg: "bg-teal-600 dark:bg-teal-700",
-          border: "border-b-4 border-teal-800",
+          bg: "bg-teal-600 dark:bg-teal-700/85",
+          border: "border-b-4 border-teal-800 dark:border-teal-950",
           badge: "bg-amber-300 text-amber-950 font-black",
-          subtitle: "text-teal-100",
-          buttonBg: "bg-white hover:bg-teal-50 text-teal-700 border-b-2 border-slate-300 shadow-sm",
+          subtitle: "text-teal-100 dark:text-teal-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-slate-700 text-teal-700 dark:text-teal-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
       case "rose":
         return {
-          bg: "bg-rose-600 dark:bg-rose-700",
-          border: "border-b-4 border-rose-800",
+          bg: "bg-rose-600 dark:bg-rose-700/85",
+          border: "border-b-4 border-rose-800 dark:border-rose-950",
           badge: "bg-amber-300 text-amber-950 font-black",
-          subtitle: "text-rose-100",
-          buttonBg: "bg-white hover:bg-rose-50 text-rose-700 border-b-2 border-slate-300 shadow-sm",
+          subtitle: "text-rose-100 dark:text-rose-200/90",
+          buttonBg:
+            "bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-rose-700 dark:text-rose-300 border-b-2 border-slate-300 dark:border-slate-700 shadow-sm",
         };
     }
   };
@@ -111,7 +114,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
       <div
         className={
           sticky
-            ? "sticky top-[50px] sm:top-[56px] lg:top-0 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-1 sm:pt-2.5 lg:pt-4 pb-1.5 sm:pb-2 bg-gradient-to-b from-[var(--bg-secondary)] from-80% via-[var(--bg-secondary)]/95 to-transparent select-none"
+            ? "sticky top-[50px] sm:top-[56px] lg:top-0 z-20 -mx-4 px-4 sm:-mx-6 sm:px-6 pt-1 sm:pt-2.5 lg:pt-4 pb-1.5 sm:pb-2 bg-gradient-to-b from-[var(--color-background)] from-80% via-[var(--color-background)]/95 to-transparent select-none"
             : "relative w-full my-6 sm:my-8 select-none"
         }
       >
@@ -166,34 +169,34 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
             role="dialog"
             aria-modal="true"
             aria-label={`Hướng dẫn ${unitTag}: ${cleanTitle}`}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto"
+            className="bg-surface border border-theme rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2 text-sm font-bold font-display text-slate-900 dark:text-white">
-                <Sparkles className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+            <div className="flex items-center justify-between pb-2 border-b border-theme">
+              <div className="flex items-center gap-2 text-sm font-bold font-display text-main">
+                <Sparkles className="w-4 h-4 text-brand-text" />
                 <span>Sổ Tay Hướng Dẫn: {unit.unitTitle}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuidebook(false)}
                 aria-label="Đóng hướng dẫn"
-                className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-white cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-surface-hover flex items-center justify-center text-sub hover:text-main cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+            <p className="text-xs text-sub leading-relaxed font-sans">
               {unit.unitSubtitle}
             </p>
 
             {/* 1. Mục tiêu năng lực */}
-            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider font-mono">
+            <div className="space-y-2 pt-2 border-t border-theme">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-main uppercase tracking-wider font-mono">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                 <span>Mục tiêu năng lực:</span>
               </div>
-              <ul className="text-xs text-slate-600 dark:text-slate-400 space-y-1.5 list-disc pl-4 font-sans">
+              <ul className="text-xs text-sub space-y-1.5 list-disc pl-4 font-sans">
                 {unit.guidebookObjectives && unit.guidebookObjectives.length > 0 ? (
                   unit.guidebookObjectives.map((obj, idx) => (
                     <li key={`obj-${idx}`}>{obj}</li>
@@ -215,7 +218,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
                   <Lightbulb className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
                   <span>Bí quyết ngữ pháp & phát âm:</span>
                 </div>
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans">
+                <p className="text-xs text-sub leading-relaxed font-sans">
                   {unit.guidebookGrammarTip}
                 </p>
               </div>
@@ -223,22 +226,22 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
 
             {/* 3. Cụm từ then chốt (Key Phrases) */}
             {unit.guidebookKeyPhrases && unit.guidebookKeyPhrases.length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider font-mono">
-                  <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <div className="space-y-2 pt-2 border-t border-theme">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-main uppercase tracking-wider font-mono">
+                  <Languages className="w-3.5 h-3.5 text-brand-text" />
                   <span>Cụm từ then chốt (Key Phrases):</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {unit.guidebookKeyPhrases.map((item, idx) => (
                     <div
                       key={`phrase-${idx}`}
-                      className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/60 text-xs flex items-start justify-between gap-2"
+                      className="p-2.5 rounded-xl bg-canvas-subtle border border-theme text-xs flex items-start justify-between gap-2"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <p className="font-bold text-[#0059bb] dark:text-sky-400 font-display break-words">
+                        <p className="font-bold text-brand-text font-display break-words">
                           {item.phrase}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 font-sans">
+                        <p className="text-xs text-sub font-sans">
                           {item.translation}
                         </p>
                       </div>
@@ -249,7 +252,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
                         }
                         aria-label={`Nghe phát âm ${item.phrase}`}
                         title="Nghe phát âm mẫu"
-                        className="shrink-0 w-7 h-7 rounded-lg bg-[#0059bb]/10 hover:bg-[#0059bb]/20 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-[#0059bb] dark:text-sky-400 flex items-center justify-center transition-colors cursor-pointer"
+                        className="shrink-0 w-7 h-7 rounded-lg bg-brand-tint hover:bg-brand/20 text-brand-text flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
                       </button>
@@ -262,7 +265,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
             <button
               type="button"
               onClick={() => setShowGuidebook(false)}
-              className="w-full h-10 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white font-bold text-xs font-display cursor-pointer transition-colors"
+              className="w-full h-10 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs font-display cursor-pointer transition-colors"
             >
               ĐÃ HIỂU
             </button>

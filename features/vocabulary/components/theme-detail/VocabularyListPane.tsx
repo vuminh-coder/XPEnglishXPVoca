@@ -76,8 +76,8 @@ export function VocabularyListPane({
                 onClick={() => setFilterStatus(f.id)}
                 className={`relative px-3 py-2 text-[13px] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   active
-                    ? "font-bold text-[#0059bb] dark:text-sky-400"
-                    : "font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                    ? "font-bold text-brand-text"
+                    : "font-medium text-sub hover:text-main"
                 }`}
               >
                 <span>
@@ -87,7 +87,7 @@ export function VocabularyListPane({
                 {active && (
                   <motion.span
                     layoutId="vocab-list-filter-underline"
-                    className="absolute left-2 right-2 bottom-0 h-0.5 rounded-full bg-[#0059bb] dark:bg-sky-400"
+                    className="absolute left-2 right-2 bottom-0 h-0.5 rounded-full bg-brand"
                   />
                 )}
               </button>
@@ -99,21 +99,21 @@ export function VocabularyListPane({
           <label htmlFor="vocab-list-search" className="sr-only">
             Tìm từ vựng trong chủ đề
           </label>
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id="vocab-list-search"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm từ vựng, phiên âm hoặc nghĩa..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[13px] font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 transition-colors"
+            className="w-full pl-9 pr-8 py-2 rounded-xl border border-theme bg-surface-input text-[13px] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 p-0.5 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main p-0.5 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -123,10 +123,10 @@ export function VocabularyListPane({
 
       {filteredVocabs.length === 0 ? (
         <div className="py-16 text-center max-w-md mx-auto space-y-2.5">
-          <p className="text-[15px] font-bold text-slate-800 dark:text-slate-100">
+          <p className="text-[15px] font-bold text-main">
             Không tìm thấy từ vựng phù hợp
           </p>
-          <p className="text-[13px] text-slate-500 dark:text-slate-400">
+          <p className="text-[13px] text-sub">
             Thử đổi từ khóa tìm kiếm hoặc chuyển sang tab trạng thái khác.
           </p>
           {hasActiveFilter && (
@@ -136,14 +136,14 @@ export function VocabularyListPane({
                 setSearchQuery("");
                 setFilterStatus("all");
               }}
-              className="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[12.5px] font-semibold text-[#0059bb] dark:text-sky-400 hover:border-[#0059bb]/40 transition-colors cursor-pointer"
+              className="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-lg border border-theme text-[12.5px] font-semibold text-brand-text hover:border-brand/40 transition-colors cursor-pointer"
             >
               Xóa bộ lọc
             </button>
           )}
         </div>
       ) : (
-        <div className="divide-y divide-slate-200/75 dark:divide-slate-800/80">
+        <div className="divide-y divide-[var(--xp-border)]">
           {filteredVocabs.map((v) => {
             const state = learnedState.find((l) => l.vocabId === v.id);
             return (

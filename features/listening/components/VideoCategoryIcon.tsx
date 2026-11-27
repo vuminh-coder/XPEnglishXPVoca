@@ -39,7 +39,7 @@ interface CategoryMeta {
 
 const CATEGORY_ICON_MAP: Record<string, CategoryMeta> = {
   // Curated v2 Categories
-  "daily-conversations": { Icon: MessagesSquare, colorClass: "text-[#0059bb] dark:text-sky-400" },
+  "daily-conversations": { Icon: MessagesSquare, colorClass: "text-brand-text" },
   "bbc-6-minute": { Icon: Radio, colorClass: "text-teal-600 dark:text-teal-400" },
   "ted-ed": { Icon: Brain, colorClass: "text-emerald-600 dark:text-emerald-400" },
   "career-tech": { Icon: Briefcase, colorClass: "text-indigo-600 dark:text-indigo-400" },

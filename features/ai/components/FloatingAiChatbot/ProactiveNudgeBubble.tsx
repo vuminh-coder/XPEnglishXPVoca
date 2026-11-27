@@ -70,11 +70,11 @@ export default function ProactiveNudgeBubble() {
           isTopHalf ? "top-14" : "bottom-14"
         } ${
           effectiveSide === "left" ? "left-0" : "right-0"
-        } w-[calc(100vw-40px)] max-w-[275px] p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg space-y-2.5 z-50 pointer-events-auto select-none`}
+        } w-[calc(100vw-40px)] max-w-[275px] p-3.5 rounded-xl bg-surface border border-theme shadow-lg space-y-2.5 z-50 pointer-events-auto select-none`}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-main">
             <AiSparkleAvatar label="XP Mentor" size="sm" className="w-5 h-5" />
             <span>XP Mentor gợi ý</span>
           </div>
@@ -85,7 +85,7 @@ export default function ProactiveNudgeBubble() {
               e.stopPropagation();
               dismissNudge();
             }}
-            className="w-7 h-7 -mr-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 -mr-1 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Đóng gợi ý"
             title="Đóng gợi ý"
           >
@@ -94,7 +94,7 @@ export default function ProactiveNudgeBubble() {
         </div>
 
         {/* Text */}
-        <p className="text-xs text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
+        <p className="text-xs text-sub font-medium leading-relaxed">
           {nudge.text}
         </p>
 
@@ -103,7 +103,7 @@ export default function ProactiveNudgeBubble() {
           <button
             type="button"
             onClick={handleClick}
-            className="w-full h-8 px-3.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full h-8 px-3.5 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <span>{nudge.actionText}</span>
             <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />

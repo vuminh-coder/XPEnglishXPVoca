@@ -14,27 +14,32 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const [profile, latestOrder] = await Promise.all([
+    const [profile, orders] = await Promise.all([
       prisma.profile.findUnique({
         where: { id: userId },
         select: {
           isPremium: true,
           premiumTier: true,
+          premiumStartedAt: true,
           premiumExpiresAt: true,
           streakFreezes: true,
         },
       }),
-      prisma.subscriptionOrder.findFirst({
+      prisma.subscriptionOrder.findMany({
         where: { userId },
         orderBy: { createdAt: "desc" },
+        take: 10,
         select: {
           id: true,
           planKey: true,
           amount: true,
           transferSyntax: true,
           status: true,
+          paymentMethod: true,
+          durationMonths: true,
           activatedAt: true,
           expiresAt: true,
+          createdAt: true,
         },
       }),
     ]);
@@ -43,7 +48,8 @@ export async function GET(req: NextRequest) {
       success: true,
       isPremium: Boolean(profile?.isPremium),
       profile,
-      order: latestOrder,
+      order: orders[0] || null,
+      orders,
     });
   } catch (error: any) {
     console.error("[Subscription Checkout Status Error]:", error);

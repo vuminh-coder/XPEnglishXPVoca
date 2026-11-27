@@ -120,7 +120,7 @@ export const UserAvatar = ({
       <div
         role="status"
         aria-label="Đang tải ảnh đại diện"
-        className={`${sizeClass} rounded-full bg-slate-200/85 dark:bg-slate-800 animate-pulse shrink-0 aspect-square border border-slate-200/70 dark:border-slate-700/60 ${className}`}
+        className={`${sizeClass} rounded-full bg-canvas-subtle animate-pulse shrink-0 aspect-square border border-theme ${className}`}
       />
     );
   }
@@ -129,12 +129,12 @@ export const UserAvatar = ({
   if (isValidSrc && !hasError) {
     return (
       <div
-        className={`relative ${sizeClass} rounded-full shrink-0 aspect-square overflow-hidden border border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-slate-800 ${className}`}
+        className={`relative ${sizeClass} rounded-full shrink-0 aspect-square overflow-hidden border border-theme bg-canvas-subtle ${className}`}
       >
         {!isLoaded && (
           <span
             aria-hidden="true"
-            className="absolute inset-0 rounded-full bg-slate-200/90 dark:bg-slate-800 animate-pulse"
+            className="absolute inset-0 rounded-full bg-canvas-subtle animate-pulse"
           />
         )}
         <img

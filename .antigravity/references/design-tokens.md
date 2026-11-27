@@ -21,19 +21,25 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 
 ---
 
-## 2. Hệ Màu Thương Hiệu & Tokens
+## 2. Hệ Màu Thương Hiệu & 8-Theme Engine (`stores/uiStore.ts` + `tokens.css`)
 
-| Token / Vai Trò | Light Mode | Dark Mode (Desaturated - Rule 17) | Ghi Chú |
-|:---|:---|:---|:---|
-| **Warm Paper Canvas (60%)** | `#fffefb` / `bg-slate-50/60` | `#020617` (`bg-slate-950`) | Nền giấy ấm bảo vệ mắt |
-| **Card Surface** | `#ffffff` + `border-slate-200/90` | `bg-slate-900` + `border-slate-800` | Bóng đổ `shadow-sm` / `shadow-md` |
-| **Brand Primary (30%)** | `#0059bb` (`--primary-500`) | `--primary-400: #72a4dc`, `--primary-500: #558cc9`, `--primary-600: #4173ab` | Nút Primary, Active Tabs |
-| **Neutral Text** | `--neutral-650: #3d4b5f` / `slate-900` | `slate-100` / `slate-300` | Tương phản WCAG AA `>= 4.5:1` |
-| **Amber Gold (Streak/Top)** | `#f59e0b` | `dark:text-amber-400` | Điểm Streak, Vàng, Podium |
-| **Emerald (Success/Check-in)**| `#10b981` | `dark:text-emerald-400` | Đáp án đúng, XP, Từ thuộc, Nút Điểm danh |
-| **Purple / Indigo (AI)** | `#8b5cf6` | `dark:text-purple-400` | AI Tutor, AI Grammar, AI Chat |
-| **Sky (Activity/Comments)** | `#0284c7` | `dark:text-sky-400` | Thời lượng học, Tương tác |
-| **Cherry / Rose (Selective)**| `#f43f5e` / `#e11d48` | `dark:text-rose-400` | Chỉ dùng ở Exam Prep, PvP, Timer gấp, Error |
+- **8 Bảng Màu Chủ Đề (`THEME_OPTIONS`, mặc định `DEFAULT_THEME_ID = "blue-light"` / `xp_theme_preference`):**
+  - Sáng/Tối cơ bản: `light` (`Sáng`), `dark` (`Tối`)
+  - Tím: `purple-light` (`Tím Sáng`), `purple-dark` (`Tím Tối`)
+  - Hồng: `pink-light` (`Hồng Sáng`), `pink-dark` (`Hồng Tối`)
+  - Xanh (Mặc định): `blue-light` (`Xanh Sáng`), `blue-dark` (`Xanh Tối`)
+- **DOM Attributes & State:** `applyThemeAttributesToDocument` gắn đồng thời `data-theme="light|dark"` (cực sáng/tối cho `@variant dark` & rule CSS chung) và `data-theme-id="<ThemeId>"` (bảng màu trong `tokens.css`). Đảo cực qua `getOppositeModeTheme(theme)` và `isDarkTheme(theme)`.
+- **Semantic Tailwind `@theme inline` Bridges (`app/globals.css`):**
+  - **Nền (60%):** `bg-canvas` (`--color-background`), `bg-canvas-subtle` (`--color-background-subtle`), `bg-surface` (`--xp-surface`), `bg-surface-hover`, `bg-surface-input`, `bg-sidebar`, `bg-navbar`.
+  - **Viền & Chữ:** `border-theme`, `border-theme-strong`, `divide-[var(--xp-border)]`, `text-main`, `text-sub`, `text-muted-theme`.
+  - **Thương hiệu (30%):** `bg-brand`, `hover:bg-brand-hover`, `border-brand`, `border-brand-lip`, `border-brand-subtle`, `bg-brand-tint`, `text-brand-text`, `ring-[var(--color-primary-ring)]`, banner `var(--gradient-hero)`.
+- **Điểm nhấn ngữ nghĩa (10%):**
+  - **Amber Gold (Streak/Top):** `#f59e0b` / `dark:text-amber-400` — Điểm Streak, Vàng, Podium.
+  - **Emerald (Success/Check-in):** `#10b981` / `dark:text-emerald-400` — Đáp án đúng, XP, Từ thuộc, Nút Điểm danh.
+  - **Purple / Indigo (AI):** `#8b5cf6` / `dark:text-purple-400` — AI Tutor, AI Grammar, AI Chat.
+  - **Sky (Activity/Comments):** `#0284c7` / `dark:text-sky-400` — Thời lượng học, Tương tác.
+  - **Cherry / Rose (Selective):** `#f43f5e` / `#e11d48` / `dark:text-rose-400` — Chỉ dùng ở Exam Prep, PvP, Timer gấp, Error.
+- **Bộ Chọn Giao Diện (`shared/components/feedback/ThemeSelector.tsx`):** `ThemeMenuSublist` (Sidebar / Footer), `ThemePopoverButton` (Public / Auth / Onboarding / Focus Studios), `ThemeVisualCardsGrid` (`/settings`).
 
 ---
 
@@ -45,7 +51,7 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 ---
 
 ## 4. Layout Container, Top Header & Suite Nav Tabs
-- **Fluid Ultra-Wide Canvas:** `w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 sm:py-6 pb-24 sm:pb-8`. *(Một số studio đọc/nghe/nói chuẩn hóa `max-w-6xl xl:max-w-7xl mx-auto` + nền `#fffefb` và ẩn `AppTopHeader` trên Desktop bằng `lg:hidden` để hợp nhất header ngay vào khối Studio).*
+- **Fluid Ultra-Wide Canvas:** `w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 sm:py-6 pb-24 sm:pb-8`. *(Một số studio đọc/nghe/nói chuẩn hóa `max-w-6xl xl:max-w-7xl mx-auto` + nền `bg-canvas` và ẩn `AppTopHeader` trên Desktop bằng `lg:hidden` để hợp nhất header ngay vào khối Studio).*
 - **`AppTopHeader` (`h-[50px] sm:h-14`):** Đồng bộ chiều cao với Mobile `BottomNav` (`h-[50px]`), `hideThemeAndAvatarOnDesktop = true` tránh lặp User Card với `Sidebar.tsx`; Mobile Sidebar Drawer giữ cố định chiều rộng `min(85vw, 290px)` và ẩn Footer Card (`hidden lg:block`).
 - **Quy Tắc Tối Đa 4 Tab (`<= 4 tabs`):** Toàn bộ các cụm tab trong `shared/components/layout/nav-tabs/` dùng chung `layoutId` chuẩn Spring (`stiffness: 450, damping: 32, mass: 0.8`) + `prefetch={true}`:
   - `StudySuiteNavTabs` (`studySuiteNavActiveTab`): Dictation, Shadowing, Luyện từ vựng, Thi thử đề.
@@ -53,9 +59,9 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
   - `VocabSuiteNavTabs` (`vocabSuiteNavActiveTab`): Danh sách từ, Sổ từ của tôi, Lịch ôn tập, Video của tôi.
   - `ProgressSuiteNavTabs` (`progressSuiteNavActiveTab`): Lộ trình, Thống kê, Xếp hạng.
   - `ProfileSuiteNavTabs` (`profileSuiteNavActiveTab`): Hồ sơ, Thành tích, Cài đặt.
-  - `ShopSuiteNavTabs` (`shopSuiteNavActiveTab`): Cửa hàng, Nâng cấp Premium, Hồ sơ.
+  - `ShopSuiteNavTabs`: Gạch chân tinh gọn (`Cửa hàng`, `Nâng cấp Premium`, `Hồ sơ`).
 - **Bảng Màu Icon Đa Sắc Ngữ Nghĩa (`HeaderPillItem` & `Sidebar.tsx`):**
-  - `Trang chủ` / `Hồ sơ` / `Video của tôi` / `Hội thoại AI`: `text-[#0059bb] dark:text-sky-400`
+  - `Trang chủ` / `Hồ sơ` / `Video của tôi` / `Hội thoại AI`: `text-brand-text`
   - `Lộ trình` / `Xếp hạng` / `Premium`: `text-amber-500`
   - `Từ vựng` / `Sổ từ` / `Luyện đọc`: `text-emerald-500`
   - `Dictation` / `Cài đặt` / `Phòng học`: `text-indigo-500`
@@ -71,4 +77,4 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 - **Toast Dynamic Island:** Mobile (`< 640px`) neo góc phải dưới Avatar (`top-[52px] right-3`), `max-w-[205px] xs:max-w-[225px]`, `px-2 py-1.5`, icon `w-5 h-5 rounded-md`; Desktop giữ `max-w-sm top-20 right-5`.
 - **Biểu Đồ Đường Bezier (Line Chart):** Nét vẽ siêu mảnh `1.3px` (`strokeWidth="1.3"`), trục Y co giãn động (`Math.max(maxVal, defaultMax)`), canvas `700x210` (Dashboard, `padLeft = 64`) & `700x254` (Analytics, `CHART_PAD_LEFT = 56`, 6 mốc Oy chia đều `44px`), nội suy tọa độ `useInterpolatedYPoints` (`320ms`).
 - **Audio Spectrum (`StudioWaveformCard`):** 95 cột (`JAGGED_ACOUSTIC_SPEECH_SPIKES_95`), phát sự kiện năng lượng mic qua CustomEvent `xp:audio-energy` -> CSS variable `--live-audio-energy` (GPU `scaleY`, 0 React re-render).
-- **Zero-CLS Skeleton (`loading.tsx`):** Dùng `<ShimmerBox>`, `<ShimmerCircle>`, `<ShimmerText>` với `before:animate-shimmer`; nút bấm UI chuẩn `Button.tsx` (`rounded-xl focus-visible:ring-[#0059bb]`).
+- **Zero-CLS Skeleton (`loading.tsx`):** Dùng `<ShimmerBox>`, `<ShimmerCircle>`, `<ShimmerText>` với `before:animate-shimmer`; nút bấm UI chuẩn `Button.tsx` (`rounded-xl focus-visible:ring-brand`).

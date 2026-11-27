@@ -6,12 +6,9 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Menu,
-  Sun,
-  Moon,
   ArrowLeft,
   User,
   LogOut,
-  Check,
   ChevronRight,
   Bot,
   Search,
@@ -19,10 +16,14 @@ import {
   Coins,
   Settings,
 } from "lucide-react";
-import { useUiStore } from "@/stores/uiStore";
+import { getThemeMeta, resolveThemeId, useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
+import {
+  ThemeMenuSublist,
+  ThemeModeIcon,
+} from "@/shared/components/feedback/ThemeSelector";
 
 /* =========================================================================
    1. REUSABLE PILL HELPER SUB-COMPONENTS
@@ -36,7 +37,7 @@ export interface HeaderPillContainerProps {
 export function HeaderPillContainer({ children, className = "" }: HeaderPillContainerProps) {
   return (
     <div
-      className={`p-0.5 sm:p-1 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 hidden sm:inline-flex items-center gap-0.5 shrink-0 max-w-full overflow-x-auto scrollbar-none ${className}`}
+      className={`p-0.5 sm:p-1 rounded-xl bg-canvas-subtle border border-theme hidden sm:inline-flex items-center gap-0.5 shrink-0 max-w-full overflow-x-auto scrollbar-none ${className}`}
     >
       {children}
     </div>
@@ -94,16 +95,16 @@ export function HeaderPillItem({
     return (
       <span
         title={label}
-        className={`${baseClasses} font-bold text-slate-900 dark:text-white cursor-default relative`}
+        className={`${baseClasses} font-bold text-main cursor-default relative`}
       >
         {layoutId ? (
           <motion.span
             layoutId={layoutId}
             transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
-            className="absolute inset-0 bg-white dark:bg-slate-900 rounded-lg shadow-2xs z-0"
+            className="absolute inset-0 bg-surface rounded-lg shadow-2xs z-0"
           />
         ) : (
-          <span className="absolute inset-0 bg-white dark:bg-slate-900 rounded-lg shadow-2xs z-0" />
+          <span className="absolute inset-0 bg-surface rounded-lg shadow-2xs z-0" />
         )}
         <span className="relative z-10 flex items-center justify-center gap-1.5">{content}</span>
       </span>
@@ -117,7 +118,7 @@ export function HeaderPillItem({
         prefetch={true}
         onClick={onClick}
         title={label}
-        className={`${baseClasses} font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-900/50`}
+        className={`${baseClasses} font-semibold text-sub hover:text-main hover:bg-surface/60`}
       >
         {content}
       </Link>
@@ -129,7 +130,7 @@ export function HeaderPillItem({
       type="button"
       onClick={onClick}
       title={label}
-      className={`${baseClasses} font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-900/50`}
+      className={`${baseClasses} font-semibold text-sub hover:text-main hover:bg-surface/60`}
     >
       {content}
     </button>
@@ -188,7 +189,8 @@ export function AppTopHeader({
   className = "",
 }: AppTopHeaderProps) {
   const pathname = usePathname();
-  const { toggleSidebar, theme, setTheme } = useUiStore();
+  const { toggleSidebar, theme } = useUiStore();
+  const activeThemeMeta = getThemeMeta(resolveThemeId(theme));
   const user = useUserStore((s) => s.user);
   const hasCheckedSession = useUserStore((s) => s.hasCheckedSession);
   const logout = useUserStore((s) => s.logout);
@@ -255,7 +257,7 @@ export function AppTopHeader({
 
   return (
     <div
-      className={`w-full h-[50px] sm:h-14 bg-[#fffefb]/95 dark:bg-slate-950/95 backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-slate-200/80 dark:border-slate-800 shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] sticky top-0 z-30 ${className}`}
+      className={`w-full h-[50px] sm:h-14 bg-navbar backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-theme shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] sticky top-0 z-30 ${className}`}
     >
       {/* ─── LEFT SECTION: Hamburger Toggle / Back + Custom Page Mode Switcher ─── */}
       <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
@@ -263,7 +265,7 @@ export function AppTopHeader({
           <button
             type="button"
             onClick={onBack}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-[#f5f7fa] hover:bg-transparent sm:hover:bg-slate-200/80 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/70 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-canvas-subtle hover:bg-transparent sm:hover:bg-surface-hover text-main border-0 sm:border sm:border-theme shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
             aria-label="Quay lại"
             title="Quay lại"
           >
@@ -273,7 +275,7 @@ export function AppTopHeader({
           <button
             type="button"
             onClick={toggleSidebar}
-            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-[#f5f7fa] hover:bg-transparent sm:hover:bg-slate-200/80 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/70 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
+            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-canvas-subtle hover:bg-transparent sm:hover:bg-surface-hover text-main border-0 sm:border sm:border-theme shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
             aria-label="Mở danh mục thanh bên"
             title="Mở thanh bên"
           >
@@ -288,8 +290,8 @@ export function AppTopHeader({
             className="sm:hidden flex items-center gap-1 shrink-0 select-none group"
             title="Trang chủ XP English"
           >
-            <span className="text-[13px] sm:text-[15px] font-black text-slate-900 dark:text-white flex items-center gap-1 font-display tracking-tight whitespace-nowrap">
-              <span className="text-[#0059bb]">XP</span> English
+            <span className="text-[13px] sm:text-[15px] font-black text-main flex items-center gap-1 font-display tracking-tight whitespace-nowrap">
+              <span className="text-brand-text">XP</span> English
               <span className="text-amber-500 font-normal">|</span>
               <span className="text-amber-500">XP Voca</span>
             </span>
@@ -307,13 +309,13 @@ export function AppTopHeader({
         {/* 1. Integrated Desktop Search Input */}
         {searchProps && !searchProps.hideDesktopInput && (
           <div className="relative w-44 sm:w-56 lg:w-64 xl:w-72 hidden lg:flex items-center">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-theme pointer-events-none" />
             <input
               type="text"
               value={searchProps.value}
               onChange={(e) => searchProps.onChange(e.target.value)}
               placeholder={searchProps.placeholder || "Tìm kiếm bài học..."}
-              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-xl bg-[#f7f9fc] dark:bg-slate-800/90 border-[1.5px] border-slate-200/90 dark:border-slate-700/80 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
+              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-xl bg-surface-input border-[1.5px] border-theme text-main placeholder:text-muted-theme focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all"
             />
             {searchProps.value && (
               <button
@@ -341,7 +343,7 @@ export function AppTopHeader({
               onClick={() => setIsMobileSearchOpen(true)}
               className={`${
                 searchProps.hideDesktopInput ? "flex" : "lg:hidden"
-              } w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-slate-100/90 hover:bg-transparent sm:hover:bg-slate-200/90 dark:bg-transparent dark:sm:bg-slate-800/90 dark:sm:hover:bg-slate-700/90 text-slate-800 dark:text-slate-200 border-0 sm:border sm:border-slate-200/60 dark:border-0 dark:sm:border-slate-700/60 shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0`}
+              } w-9 h-9 sm:w-10 sm:h-10 rounded-full sm:rounded-xl bg-transparent sm:bg-canvas-subtle hover:bg-transparent sm:hover:bg-surface-hover text-main border-0 sm:border sm:border-theme shadow-none sm:shadow-2xs flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0`}
               title="Mở tìm kiếm"
               aria-label="Mở tìm kiếm"
             >
@@ -404,8 +406,8 @@ export function AppTopHeader({
               setShowUserMenu(!showUserMenu);
               setShowThemeSubmenu(false);
             }}
-            className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:ring-2 hover:ring-[#0059bb]/30 transition-all cursor-pointer active:scale-95 shrink-0 ${
-              showUserMenu ? "ring-2 ring-[#0059bb]" : ""
+            className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer active:scale-95 shrink-0 ${
+              showUserMenu ? "ring-2 ring-brand" : ""
             }`}
             title="Menu tài khoản"
             aria-expanded={showUserMenu}
@@ -418,7 +420,7 @@ export function AppTopHeader({
               emoji={user?.avatarEmoji}
               name={userName}
               size="w-7 h-7 sm:w-8.5 sm:h-8.5"
-              className="ring-1.5 ring-slate-200/90 dark:ring-slate-700"
+              className="ring-1.5 ring-theme"
               loading={isSessionLoading}
             />
           </button>
@@ -431,7 +433,7 @@ export function AppTopHeader({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.15, ease: "easeOut" }}
-                className="absolute right-0 top-full mt-2 w-64 sm:w-[270px] p-1.5 sm:p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xl shadow-slate-300/40 dark:shadow-black/70 space-y-1 select-none z-[9999]"
+                className="absolute right-0 top-full mt-2 w-64 sm:w-[270px] p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-xl shadow-slate-300/40 dark:shadow-black/70 space-y-1 select-none z-[9999]"
               >
                 {/* 0. Mini User Profile Summary Header */}
                 {(() => {
@@ -444,7 +446,7 @@ export function AppTopHeader({
                     : (user?.username || emailPrefix || "learner");
 
                   return (
-                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 flex items-center gap-2.5">
+                    <div className="p-2.5 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-2.5">
                       <UserAvatar
                         avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
                         imageUrl={user?.imageUrl}
@@ -452,18 +454,18 @@ export function AppTopHeader({
                         emoji={user?.avatarEmoji}
                         name={userName}
                         size="w-9 h-9"
-                        className="ring-2 ring-slate-200 dark:ring-slate-700 shadow-2xs"
+                        className="ring-2 ring-theme shadow-2xs"
                         loading={isSessionLoading}
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                        <p className="text-xs font-bold text-main truncate">
                           {userName}
                         </p>
-                        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 font-sans truncate tracking-tight">
+                        <p className="text-[11px] font-medium text-sub font-sans truncate tracking-tight">
                           @{displayHandle}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold font-mono bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/60 dark:border-blue-800/50 shrink-0 shadow-2xs">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold font-mono bg-brand-tint text-brand-text border border-brand-subtle shrink-0 shadow-2xs">
                         Lv.{user?.level || 1}
                       </span>
                     </div>
@@ -474,9 +476,9 @@ export function AppTopHeader({
                 <Link
                   href="/profile"
                   onClick={() => setShowUserMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[13px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer"
                 >
-                  <User className="w-4 h-4 text-slate-600 dark:text-slate-300 stroke-[1.8]" />
+                  <User className="w-4 h-4 text-sub stroke-[1.8]" />
                   <span>Hồ sơ cá nhân</span>
                 </Link>
 
@@ -484,38 +486,38 @@ export function AppTopHeader({
                 <Link
                   href="/settings"
                   onClick={() => setShowUserMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[13px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer"
                 >
-                  <Settings className="w-4 h-4 text-slate-600 dark:text-slate-300 stroke-[1.8]" />
+                  <Settings className="w-4 h-4 text-sub stroke-[1.8]" />
                   <span>Cài đặt tài khoản</span>
                 </Link>
 
                 {/* Divider */}
-                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                <div className="my-1 border-t border-theme" />
 
-                {/* 3. Giao diện Sáng/Tối */}
+                {/* 3. Giao diện 8 sắc thái */}
                 <div className="relative">
                   <button
                     type="button"
                     onClick={() => setShowThemeSubmenu(!showThemeSubmenu)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[13px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
-                      {theme === "dark" ? (
-                        <Moon className="w-4 h-4 text-slate-600 dark:text-slate-300 stroke-[1.8]" />
-                      ) : (
-                        <Sun className="w-4 h-4 text-slate-600 dark:text-slate-300 stroke-[1.8]" />
-                      )}
+                      <ThemeModeIcon
+                        option={activeThemeMeta}
+                        className="w-4 h-4"
+                        strokeWidth={1.9}
+                      />
                       <span>Giao diện</span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        {theme === "dark" ? "Tối" : "Sáng"}
+                      <span className="text-[11px] font-semibold text-sub">
+                        {activeThemeMeta.label}
                       </span>
                       <ChevronRight
-                        className={`w-4 h-4 text-slate-400 stroke-[1.8] transition-transform duration-200 ${
-                          showThemeSubmenu ? "rotate-90 text-[#0059bb]" : ""
+                        className={`w-4 h-4 text-muted-theme stroke-[1.8] transition-transform duration-200 ${
+                          showThemeSubmenu ? "rotate-90 text-brand-text" : ""
                         }`}
                       />
                     </div>
@@ -528,49 +530,12 @@ export function AppTopHeader({
                         animate={{ opacity: 1, height: "auto", y: 0 }}
                         exit={{ opacity: 0, height: 0, y: -2 }}
                         transition={{ duration: 0.15 }}
-                        className="my-1 ml-3 pl-2 border-l-2 border-slate-200 dark:border-slate-800 space-y-0.5 overflow-hidden"
+                        className="my-1 ml-3 pl-2 border-l-2 border-theme overflow-hidden"
                       >
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setTheme("light");
-                          }}
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                            theme === "light"
-                              ? "bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400 font-bold"
-                              : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <Sun className="w-3.5 h-3.5 text-slate-700 dark:text-slate-200 stroke-[1.8]" />
-                            <span>Sáng</span>
-                          </div>
-                          {theme === "light" && (
-                            <Check className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-                          )}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setTheme("dark");
-                          }}
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                            theme === "dark"
-                              ? "bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400 font-bold"
-                              : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2">
-                            <Moon className="w-3.5 h-3.5 text-slate-700 dark:text-slate-200 stroke-[1.8]" />
-                            <span>Tối</span>
-                          </div>
-                          {theme === "dark" && (
-                            <Check className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-                          )}
-                        </button>
+                        <ThemeMenuSublist
+                          compact
+                          className="max-h-60 overflow-y-auto pr-0.5"
+                        />
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -589,10 +554,10 @@ export function AppTopHeader({
                       useAiChatbotStore.getState().setIsDismissed(!isAiDismissed);
                     }
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[13px] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer select-none group"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer select-none group"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Bot className="w-4 h-4 text-[#0059bb] dark:text-sky-400 stroke-[1.8] shrink-0" />
+                    <Bot className="w-4 h-4 text-brand-text stroke-[1.8] shrink-0" />
                     <span className="whitespace-nowrap">Trợ lý XP Mentor</span>
                   </div>
 
@@ -600,8 +565,8 @@ export function AppTopHeader({
                     <span
                       className={`text-xs font-semibold transition-colors ${
                         isAiActive
-                          ? "text-[#0059bb] dark:text-sky-400 font-bold"
-                          : "text-slate-400 dark:text-slate-500"
+                          ? "text-brand-text font-bold"
+                          : "text-muted-theme"
                       }`}
                     >
                       {isAiActive ? "Bật" : "Tắt"}
@@ -613,8 +578,8 @@ export function AppTopHeader({
                       aria-checked={isAiActive}
                       className={`relative w-8 h-4.5 rounded-full p-0.5 transition-colors duration-200 ease-in-out shrink-0 ${
                         isAiActive
-                          ? "bg-[#0059bb]"
-                          : "bg-slate-300 dark:bg-slate-700"
+                          ? "bg-brand"
+                          : "bg-theme-strong"
                       }`}
                     >
                       <div
@@ -627,7 +592,7 @@ export function AppTopHeader({
                 </div>
 
                 {/* Divider */}
-                <div className="my-1 border-t border-slate-100 dark:border-slate-800" />
+                <div className="my-1 border-t border-theme" />
 
                 {/* 5. Logout Action */}
                 <button
@@ -655,16 +620,16 @@ export function AppTopHeader({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute inset-0 z-50 bg-white/98 dark:bg-slate-900/98 backdrop-blur-md px-3 sm:px-4 flex items-center gap-2 border-b border-slate-200/90 dark:border-slate-800"
+            className="absolute inset-0 z-50 bg-surface/98 backdrop-blur-md px-3 sm:px-4 flex items-center gap-2 border-b border-theme"
           >
-            <Search className="w-5 h-5 sm:w-4.5 sm:h-4.5 stroke-[2.2] sm:stroke-[2] text-slate-800 dark:text-slate-200 shrink-0" />
+            <Search className="w-5 h-5 sm:w-4.5 sm:h-4.5 stroke-[2.2] sm:stroke-[2] text-main shrink-0" />
             <input
               ref={mobileSearchInputRef}
               type="text"
               value={searchProps.value}
               onChange={(e) => searchProps.onChange(e.target.value)}
               placeholder={searchProps.placeholder || "Tìm kiếm bài học, chủ đề..."}
-              className="flex-1 h-9 px-1 text-xs sm:text-sm font-medium bg-transparent text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none"
+              className="flex-1 h-9 px-1 text-xs sm:text-sm font-medium bg-transparent text-main placeholder:text-muted-theme focus:outline-none"
             />
             <button
               type="button"
@@ -675,7 +640,7 @@ export function AppTopHeader({
                 }
                 setIsMobileSearchOpen(false);
               }}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0 active:scale-90"
               title="Đóng tìm kiếm"
               aria-label="Đóng tìm kiếm"
             >

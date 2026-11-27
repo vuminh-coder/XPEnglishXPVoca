@@ -164,7 +164,7 @@ export function SpeakingStudioWorkspace({
       <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
           <Mic className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" strokeWidth={2} />
-          <h3 className="text-xs sm:text-sm font-bold uppercase font-display text-slate-900 dark:text-white truncate">
+          <h3 className="text-xs sm:text-sm font-bold uppercase font-display text-main truncate">
             Speaking AI Studio — {question.partTitle}
           </h3>
         </div>
@@ -185,7 +185,7 @@ export function SpeakingStudioWorkspace({
       {/* Unboxed Task Prompt + Native Guide */}
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-sm sm:text-base text-slate-900 dark:text-white font-bold leading-relaxed">
+          <p className="text-sm sm:text-base text-main font-bold leading-relaxed">
             {question.speakingPrompt || question.questionText}
           </p>
 
@@ -195,8 +195,8 @@ export function SpeakingStudioWorkspace({
             title={isPlayingGuide ? "Dừng đọc" : "Nghe phát âm mẫu bản xứ"}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors shrink-0 flex items-center gap-1.5 border ${
               isPlayingGuide
-                ? "bg-rose-50 border-rose-300 text-rose-600 dark:bg-rose-950/50"
-                : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-700 text-[#0059bb] hover:border-[#0059bb]"
+                ? "bg-rose-50 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-600 dark:text-rose-400"
+                : "bg-surface border-theme text-brand-text hover:border-brand"
             }`}
           >
             {isPlayingGuide ? (
@@ -214,7 +214,7 @@ export function SpeakingStudioWorkspace({
         </div>
 
         {question.imageUrl && (
-          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[240px] sm:max-h-[280px] rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center">
+          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[240px] sm:max-h-[280px] rounded-xl overflow-hidden border border-theme bg-canvas-subtle relative flex items-center justify-center">
             <Image
               src={question.imageUrl}
               alt={`Speaking Task Picture ${currentQuestionIndex + 1}`}

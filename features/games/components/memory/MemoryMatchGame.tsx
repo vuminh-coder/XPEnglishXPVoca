@@ -254,7 +254,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
   const progressPct = difficulty ? (matchedPairs / difficulty) * 100 : 0;
 
   const circleBtn =
-    "w-11 h-11 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center cursor-pointer transition-colors hover:border-[#0059bb]/60 hover:bg-slate-50 dark:hover:bg-slate-800";
+    "w-11 h-11 shrink-0 rounded-xl border border-theme bg-surface flex items-center justify-center cursor-pointer transition-colors hover:border-brand/60 hover:bg-surface-hover";
 
   return (
     <div className="select-none w-full max-w-4xl flex flex-col gap-4 sm:gap-5">
@@ -269,11 +269,11 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
           {isMuted ? (
             <VolumeX className="w-4 h-4 text-rose-500" />
           ) : (
-            <Volume2 className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+            <Volume2 className="w-4 h-4 text-brand-text" />
           )}
         </button>
 
-        <div className="relative flex-1 h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <div className="relative flex-1 h-4 rounded-full bg-surface-hover overflow-hidden">
           <motion.div
             className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
             initial={{ width: 0 }}
@@ -295,16 +295,16 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
           title="Làm mới bàn chơi"
           className={circleBtn}
         >
-          <RotateCcw className="w-4 h-4 text-slate-500 stroke-[2.4]" />
+          <RotateCcw className="w-4 h-4 text-sub stroke-[2.4]" />
         </button>
       </div>
 
       {/* 2. Heading + stats */}
       <div className="flex items-center justify-between gap-2 px-1">
-        <h2 className="text-base sm:text-lg font-black font-display text-slate-900 dark:text-white">
+        <h2 className="text-base sm:text-lg font-black font-display text-main">
           Chạm các cặp từ trùng nghĩa
         </h2>
-        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-black font-display uppercase tracking-wider text-slate-400 tabular-nums">
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-black font-display uppercase tracking-wider text-muted-theme tabular-nums">
           <span>{moves} lượt</span>
           <span className="inline-flex items-center gap-1">
             <Timer className="w-3.5 h-3.5" />
@@ -324,8 +324,8 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
               onClick={() => setDifficulty(mode)}
               className={`h-11 rounded-xl border text-xs sm:text-sm font-bold font-display tracking-wide cursor-pointer transition-colors ${
                 active
-                  ? "bg-[#0059bb]/8 border-[#0059bb] text-[#0059bb] dark:bg-[#0059bb]/20 dark:text-sky-300"
-                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700"
+                  ? "bg-brand-tint border-brand text-brand-text"
+                  : "bg-surface border-theme text-sub hover:border-theme-strong"
               }`}
             >
               {mode === 4 ? "Dễ · 4 cặp" : mode === 6 ? "Vừa · 6 cặp" : "Khó · 8 cặp"}
@@ -368,7 +368,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
                 className="w-full h-full relative [transform-style:preserve-3d]"
               >
                 {/* BACK FACE (úp): 3D tile màu thương hiệu */}
-                <div className="absolute inset-0 w-full h-full rounded-2xl bg-[#0059bb] hover:bg-blue-600 border-b-[6px] border-[#003d82] shadow-md shadow-[#0059bb]/20 flex flex-col items-center justify-center [backface-visibility:hidden] transition-colors active:translate-y-[3px] active:border-b-[3px]">
+                <div className="absolute inset-0 w-full h-full rounded-2xl bg-brand hover:bg-brand-hover border-b-[6px] border-brand-lip shadow-md flex flex-col items-center justify-center [backface-visibility:hidden] transition-colors active:translate-y-[3px] active:border-b-[3px]">
                   <div className="absolute inset-x-3 top-1.5 h-5 bg-white/20 rounded-t-full pointer-events-none" />
                   <span className="relative text-2xl sm:text-3xl font-black font-display text-white/90">
                     XP
@@ -380,13 +380,13 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
                   className={`absolute inset-0 w-full h-full rounded-2xl p-2.5 flex flex-col items-center justify-center text-center [transform:rotateY(180deg)] [backface-visibility:hidden] border-2 border-b-[6px] ${
                     card.matched
                       ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-700 dark:text-emerald-300"
-                      : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100"
+                      : "bg-surface border-theme text-main"
                   }`}
                 >
                   <span
                     className={`absolute top-1.5 left-2 px-1.5 rounded text-[9px] font-black uppercase tracking-wider ${
                       card.type === "word"
-                        ? "bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-300"
+                        ? "bg-brand-tint text-brand-text"
                         : "bg-amber-400/20 text-amber-700 dark:text-amber-300"
                     }`}
                   >

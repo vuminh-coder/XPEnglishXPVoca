@@ -58,7 +58,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "8 lượt · 30s/từ",
     rewardText: "+15–45 XP",
     icon: Shuffle,
-    accentClass: "bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400",
+    accentClass: "bg-brand-tint text-brand-text",
   },
   {
     id: "blitz",
@@ -82,7 +82,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "4 / 6 / 8 cặp",
     rewardText: "+20–50 XP",
     icon: Layers,
-    accentClass: "bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400",
+    accentClass: "bg-brand-tint text-brand-text",
   },
   {
     id: "wordle",
@@ -130,7 +130,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "8 câu nghe · 25s",
     rewardText: "+20–55 XP",
     icon: Headphones,
-    accentClass: "bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400",
+    accentClass: "bg-brand-tint text-brand-text",
   },
   {
     id: "pvp",
@@ -237,8 +237,8 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
                 onClick={() => setFilter(tab.id)}
                 className={`py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? "border-[#0059bb] text-[#0059bb]"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "border-brand text-brand-text"
+                    : "border-transparent text-sub hover:text-main"
                 }`}
               >
                 {tab.label}
@@ -251,21 +251,21 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
           <label htmlFor="games-search-input" className="sr-only">
             Tìm trò chơi theo tên hoặc kỹ năng
           </label>
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id="games-search-input"
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm trò chơi, chính tả, nghe..."
-            className="w-full h-9 pl-9 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] transition-colors"
+            className="w-full h-9 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -275,8 +275,8 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
 
       {/* Balanced 3-Column Editorial Grid */}
       {filteredGames.length === 0 ? (
-        <div className="py-12 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl space-y-3">
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+        <div className="py-12 text-center border border-dashed border-theme rounded-2xl space-y-3">
+          <p className="text-sm font-medium text-sub">
             Không tìm thấy trò chơi phù hợp với từ khóa &ldquo;{searchQuery}&rdquo;.
           </p>
           <button
@@ -285,7 +285,7 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
               setFilter("all");
               setSearchQuery("");
             }}
-            className="h-9 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb] cursor-pointer"
+            className="h-9 px-4 rounded-xl border border-theme bg-surface text-xs font-semibold text-main hover:border-brand cursor-pointer"
           >
             Xem lại toàn bộ trò chơi
           </button>
@@ -311,7 +311,7 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
                       className={`text-[11px] font-semibold tabular-nums ${
                         record && record.bestScore > 0
                           ? "text-emerald-600 dark:text-emerald-400"
-                          : "text-slate-400 dark:text-slate-500"
+                          : "text-muted-theme"
                       }`}
                     >
                       {rightMeta}
@@ -319,23 +319,23 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
                   </div>
 
                   <div className="space-y-1">
-                    <h2 className="text-base font-bold font-display text-slate-900 dark:text-white group-hover:text-[#0059bb] transition-colors">
+                    <h2 className="text-base font-bold font-display text-main group-hover:text-brand-text transition-colors">
                       {game.title}
                     </h2>
-                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <p className="text-xs font-medium text-sub">
                       {game.subtitle}
                     </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 pt-0.5">
+                    <p className="text-xs text-sub leading-relaxed line-clamp-2 pt-0.5">
                       {game.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-3 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                <div className="pt-3 mt-4 border-t border-theme flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                     {game.rewardText}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#0059bb] group-hover:translate-x-0.5 transition-transform">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text group-hover:translate-x-0.5 transition-transform">
                     <span>{game.href ? "Vào đấu trường" : "Chơi ngay"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
@@ -344,7 +344,7 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
             );
 
             const baseClass =
-              "group text-left w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb]/60 dark:hover:border-sky-500/60 p-5 flex flex-col justify-between transition-colors cursor-pointer";
+              "group text-left w-full rounded-2xl bg-surface border border-theme hover:border-brand p-5 flex flex-col justify-between transition-colors cursor-pointer";
 
             if (game.href) {
               return (

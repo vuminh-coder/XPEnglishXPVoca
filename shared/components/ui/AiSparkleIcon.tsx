@@ -46,7 +46,7 @@ export function AiSparkleAvatar({
           >
             <stop
               offset="0%"
-              className="text-[#0059bb] dark:text-sky-400"
+              className="text-brand-text"
               stopColor="currentColor"
             />
             <stop

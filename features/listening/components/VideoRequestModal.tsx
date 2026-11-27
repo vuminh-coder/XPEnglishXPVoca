@@ -162,19 +162,19 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="relative w-full max-w-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="relative w-full max-w-xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-theme bg-canvas-subtle">
             <div className="flex items-center gap-2.5">
-              <div className="w-8.5 h-8.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-[#0059bb] dark:text-sky-400">
-                <Video className="w-4.5 h-4.5 text-[#0059bb] dark:text-sky-400" />
+              <div className="w-8.5 h-8.5 rounded-xl bg-brand-tint border border-brand-subtle flex items-center justify-center text-brand-text">
+                <Video className="w-4.5 h-4.5 text-brand-text" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-main">
                   Đề Xuất Video Học Mới
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-sub">
                   Cùng xây dựng kho học liệu video tiếng Anh phong phú nhất
                 </p>
               </div>
@@ -182,21 +182,21 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             >
               <X className="w-4.5 h-4.5" />
             </button>
           </div>
 
           {/* Sub-Tabs Switcher */}
-          <div className="flex border-b border-slate-200 dark:border-slate-800 px-5 bg-white dark:bg-slate-900">
+          <div className="flex border-b border-theme px-5 bg-surface">
             <button
               type="button"
               onClick={() => setActiveTab("submit")}
-              className={`pb-3 pt-3 text-xs sm:text-sm font-semibold flex items-center gap-1.5 relative transition-colors ${
+              className={`pb-3 pt-3 text-xs sm:text-sm font-semibold flex items-center gap-1.5 relative transition-colors cursor-pointer ${
                 activeTab === "submit"
-                  ? "text-[#0059bb] dark:text-sky-400"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                  ? "text-brand-text"
+                  : "text-sub hover:text-main"
               }`}
             >
               <PlusCircle className="w-4 h-4" />
@@ -204,7 +204,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
               {activeTab === "submit" && (
                 <motion.div
                   layoutId="videoRequestTabIndicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0059bb] dark:bg-sky-400 rounded-full"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand rounded-full"
                 />
               )}
             </button>
@@ -212,10 +212,10 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab("community")}
-              className={`ml-6 pb-3 pt-3 text-xs sm:text-sm font-semibold flex items-center gap-1.5 relative transition-colors ${
+              className={`ml-6 pb-3 pt-3 text-xs sm:text-sm font-semibold flex items-center gap-1.5 relative transition-colors cursor-pointer ${
                 activeTab === "community"
-                  ? "text-[#0059bb] dark:text-sky-400"
-                  : "text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                  ? "text-brand-text"
+                  : "text-sub hover:text-main"
               }`}
             >
               <ThumbsUp className="w-4 h-4" />
@@ -223,7 +223,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
               {activeTab === "community" && (
                 <motion.div
                   layoutId="videoRequestTabIndicator"
-                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#0059bb] dark:bg-sky-400 rounded-full"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand rounded-full"
                 />
               )}
             </button>
@@ -237,7 +237,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                 <div>
                   <label
                     htmlFor="youtubeUrlInput"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                    className="block text-xs font-semibold text-main mb-1.5"
                   >
                     Đường dẫn YouTube (URL hoặc Shorts) *
                   </label>
@@ -248,7 +248,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                     onChange={(e) => setYoutubeUrl(e.target.value)}
                     placeholder="https://www.youtube.com/watch?v=UF8uR6Z6KLc"
                     required
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]/20 focus:border-[#0059bb] transition-all"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-surface-input text-main text-xs sm:text-sm placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:bg-surface transition-all"
                   />
                 </div>
 
@@ -257,15 +257,15 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                   <motion.div
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center gap-3"
+                    className="p-3 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-3"
                   >
                     <img
                       src={`https://img.youtube.com/vi/${previewVideoId}/hqdefault.jpg`}
                       alt="YouTube Preview"
-                      className="w-20 h-12 object-cover rounded-lg border border-slate-200 dark:border-slate-800 shrink-0"
+                      className="w-20 h-12 object-cover rounded-lg border border-theme shrink-0"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      <p className="text-xs font-bold text-main truncate">
                         Mã Video: {previewVideoId}
                       </p>
                       <p className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium mt-0.5">
@@ -278,7 +278,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
 
                 {/* Category Selection Chips (Rule 14) */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                  <label className="block text-xs font-semibold text-main mb-2">
                     Chủ đề đề xuất
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -289,8 +289,8 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                         onClick={() => setSelectedCategory(cat.slug)}
                         className={`px-2.5 py-2 rounded-xl text-xs font-medium text-center border transition-all cursor-pointer ${
                           selectedCategory === cat.slug
-                            ? "bg-[#0059bb]/10 border-[#0059bb] text-[#0059bb] dark:text-sky-400 font-bold shadow-2xs"
-                            : "bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-400 hover:border-slate-300"
+                            ? "bg-brand-tint border-brand text-brand-text font-bold shadow-2xs"
+                            : "bg-canvas-subtle border-theme text-sub hover:text-main hover:border-theme-strong"
                         }`}
                       >
                         {cat.name}
@@ -303,7 +303,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                 <div>
                   <label
                     htmlFor="notesInput"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
+                    className="block text-xs font-semibold text-main mb-1.5"
                   >
                     Ghi chú thêm (Tuỳ chọn)
                   </label>
@@ -313,7 +313,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Ví dụ: Giọng đọc hay, phù hợp luyện Shadowing Part 4..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb]/20 focus:border-[#0059bb] transition-all resize-none"
+                    className="w-full px-3.5 py-2 rounded-xl border border-theme bg-surface-input text-main text-xs sm:text-sm placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:bg-surface transition-all resize-none"
                   />
                 </div>
 
@@ -337,14 +337,14 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
                   >
                     Đóng
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting || !previewVideoId}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#0059bb] hover:bg-[#004ba0] text-white shadow-sm hover:shadow transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-white shadow-sm hover:shadow transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <>
@@ -368,7 +368,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                     {[1, 2, 3].map((i) => (
                       <div
                         key={i}
-                        className="p-3 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 flex items-center gap-3 select-none"
+                        className="p-3 rounded-xl border border-theme bg-canvas-subtle flex items-center gap-3 select-none"
                       >
                         <ShimmerBox className="w-16 h-10 rounded-lg shrink-0" />
                         <div className="min-w-0 flex-1 space-y-1.5">
@@ -383,8 +383,8 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                     ))}
                   </div>
                 ) : communityRequests.length === 0 ? (
-                  <div className="py-12 text-center text-slate-400 text-xs">
-                    <Video className="w-8 h-8 mx-auto mb-2 text-slate-300 dark:text-slate-700" />
+                  <div className="py-12 text-center text-muted-theme text-xs">
+                    <Video className="w-8 h-8 mx-auto mb-2 opacity-40" />
                     <p>Chưa có đề xuất nào từ cộng đồng. Hãy là người đầu tiên gửi link!</p>
                   </div>
                 ) : (
@@ -395,25 +395,25 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                     return (
                       <div
                         key={reqItem.id}
-                        className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 flex items-center gap-3 transition-colors hover:border-slate-300 dark:hover:border-slate-700"
+                        className="p-3 rounded-xl border border-theme bg-canvas-subtle flex items-center gap-3 transition-colors hover:border-theme-strong"
                       >
                         {videoId && (
                           <img
                             src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
                             alt="Video Thumbnail"
-                            className="w-16 h-10 object-cover rounded-lg border border-slate-200 dark:border-slate-800 shrink-0"
+                            className="w-16 h-10 object-cover rounded-lg border border-theme shrink-0"
                           />
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 text-[10px] font-bold uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-full bg-brand-tint text-brand-text text-[10px] font-bold uppercase tracking-wider">
                               {reqItem.topicCategory || "General"}
                             </span>
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[10px] text-muted-theme font-mono">
                               {new Date(reqItem.createdAt).toLocaleDateString("vi-VN")}
                             </span>
                           </div>
-                          <p className="text-xs font-semibold text-slate-900 dark:text-white truncate mt-1">
+                          <p className="text-xs font-semibold text-main truncate mt-1">
                             {reqItem.notes || reqItem.youtubeUrl}
                           </p>
                         </div>
@@ -424,7 +424,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                           className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                             isVoted
                               ? "bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400"
-                              : "bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#0059bb] hover:text-[#0059bb]"
+                              : "bg-surface border border-theme text-main hover:border-brand hover:text-brand-text"
                           }`}
                         >
                           <ThumbsUp className={`w-3.5 h-3.5 ${isVoted ? "fill-current" : ""}`} />

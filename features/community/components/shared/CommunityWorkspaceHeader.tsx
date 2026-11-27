@@ -28,7 +28,7 @@ const COMMUNITY_TABS: {
   Icon: typeof Trophy;
   accentClass: string;
 }[] = [
-  { id: "FEED", label: "Bảng Tin", Icon: MessageSquare, accentClass: "text-[#0059bb] dark:text-sky-400" },
+  { id: "FEED", label: "Bảng Tin", Icon: MessageSquare, accentClass: "text-brand-text" },
   { id: "LEADERBOARD", label: "Xếp Hạng", Icon: Trophy, accentClass: "text-amber-500" },
   { id: "FRIENDS", label: "Bạn Bè", Icon: UserPlus, accentClass: "text-sky-600 dark:text-sky-400" },
   { id: "GROUPS", label: "Nhóm Học", Icon: Users, accentClass: "text-indigo-500 dark:text-indigo-400" },
@@ -54,7 +54,7 @@ const TAB_HEADINGS: Record<CommunityTab, { title: string; subtitle: string }> = 
 };
 
 const HEADER_BTN_CLASS =
-  "h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]";
+  "h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors active:scale-95 cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]";
 
 /**
  * Editorial Workspace Header đồng bộ chuẩn Analytics & Dashboard:
@@ -144,10 +144,10 @@ export const CommunityWorkspaceHeader: React.FC<CommunityWorkspaceHeaderProps> =
               role="tab"
               aria-selected={isActive}
               onClick={() => onChangeTab(id)}
-              className={`relative pb-2.5 pt-1 text-xs sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              className={`relative pb-2.5 pt-1 text-xs sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 isActive
-                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                  ? "border-brand text-brand-text font-extrabold"
+                  : "border-transparent text-sub hover:text-main font-semibold"
               }`}
             >
               <Icon className={`w-4 h-4 shrink-0 ${isActive ? "" : accentClass}`} />

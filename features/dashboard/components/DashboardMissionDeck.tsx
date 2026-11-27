@@ -71,7 +71,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
     <div id="dashboard-mission-deck" className="space-y-3.5 relative">
       {/* Header Badge & Progress */}
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[#0059bb] dark:text-sky-400 font-mono font-bold text-xs tracking-wide whitespace-nowrap shrink-0">
+        <span className="inline-flex items-center gap-1.5 text-brand-text font-mono font-bold text-xs tracking-wide whitespace-nowrap shrink-0">
           <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0" />
           <span>{badgeText}</span>
         </span>
@@ -110,7 +110,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
                     type="button"
                     aria-expanded={isDescExpanded}
                     onClick={() => setIsDescExpanded((prev) => !prev)}
-                    className="mt-1 text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] rounded-md"
+                    className="mt-1 text-xs font-bold text-brand-text hover:underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-md"
                   >
                     {isDescExpanded ? "Thu gọn" : "Xem thêm"}
                   </button>
@@ -153,7 +153,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
               <span className="sm:hidden">Mục tiêu ngày</span>
               <span className="hidden sm:inline">Tiến độ mục tiêu ngày</span>
             </span>
-            <span className="text-[#0059bb] dark:text-sky-400 font-bold tabular-nums">{progressPercent}%</span>
+            <span className="text-brand-text font-bold tabular-nums">{progressPercent}%</span>
           </div>
           <div
             role="progressbar"
@@ -164,7 +164,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
             className="h-2 rounded-full bg-blue-200/70 dark:bg-slate-800 overflow-hidden"
           >
             <div
-              className="h-full rounded-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-500"
+              className="h-full rounded-full bg-brand transition-all duration-500"
               style={{
                 width: `${progressPercent}%`,
               }}
@@ -174,7 +174,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
 
         <Link
           href={targetHref}
-          className="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2 font-display"
+          className="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 font-display"
         >
           <span>Bắt đầu ngay</span>
           <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:translate-x-0.5 transition-transform stroke-[2.5]" />

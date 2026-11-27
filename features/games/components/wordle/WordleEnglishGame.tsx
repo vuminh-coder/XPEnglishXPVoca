@@ -417,7 +417,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
               type="button"
               onClick={handleRevealLetter}
               title="Mở 1 ký tự gợi ý"
-              className="py-1.5 px-2.5 rounded-full bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400 border border-blue-200/80 dark:border-blue-800/60 text-xs font-bold min-h-[44px] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+              className="py-1.5 px-2.5 rounded-full bg-brand-tint hover:bg-brand/15 text-brand-text border border-brand-subtle text-xs font-bold min-h-[44px] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
             >
               <Lightbulb className="w-3.5 h-3.5 stroke-[2.2]" />
               <span>Gợi ký tự</span>
@@ -428,7 +428,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
             type="button"
             onClick={initGame}
             title="Làm mới từ khác"
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub hover:text-main transition-all cursor-pointer active:scale-90"
           >
             <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
@@ -445,7 +445,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
           <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
             Nghĩa từ vựng
           </span>
-          <p className="text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 font-semibold">
+          <p className="text-xs sm:text-[13px] text-main font-semibold">
             {targetPackage.definitionVn}
           </p>
         </motion.div>
@@ -482,7 +482,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
                 }
 
                 let tileBg =
-                  "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white";
+                  "bg-surface border-theme text-main";
 
                 if (status === "correct") {
                   tileBg =
@@ -495,7 +495,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
                     "bg-slate-400 dark:bg-slate-700 border-slate-400 dark:border-slate-600 text-white opacity-85";
                 } else if (char) {
                   tileBg =
-                    "bg-blue-50/60 dark:bg-slate-800 border-[#0059bb] text-[#0059bb] dark:text-sky-400 scale-105";
+                    "bg-brand-tint border-brand text-brand-text scale-105";
                 }
 
                 return (

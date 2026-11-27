@@ -69,22 +69,22 @@ export function GameSuiteNavTabs({ className = "" }: GameSuiteNavTabsProps) {
             hideOnSmall ? "hidden md:inline-flex" : "inline-flex"
           } items-center gap-1.5 px-1 text-xs sm:text-sm transition-colors whitespace-nowrap ${
             active
-              ? "font-bold text-[#0059bb] dark:text-sky-400"
-              : "font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+              ? "font-bold text-brand-text"
+              : "font-medium text-sub hover:text-main"
           }`}
         >
           <Icon
             className={`w-3.5 h-3.5 shrink-0 ${
               active
-                ? "text-[#0059bb] dark:text-sky-400"
-                : "text-slate-400 dark:text-slate-500"
+                ? "text-brand-text"
+                : "text-muted-theme"
             }`}
           />
           <span>{label}</span>
           {active && (
             <span
               aria-hidden="true"
-              className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-[#0059bb] dark:bg-sky-400"
+              className="absolute bottom-0 left-0 right-0 h-[2px] rounded-full bg-brand"
             />
           )}
         </Link>

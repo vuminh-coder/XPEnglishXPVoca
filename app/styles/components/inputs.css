@@ -28,7 +28,7 @@
   .input-field:focus {
     background: var(--bg-card);
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(0, 89, 187, 0.14);
+    box-shadow: 0 0 0 3px var(--color-primary-ring);
   }
   .input-field:hover:not(:focus) {
     border-color: var(--border-medium);

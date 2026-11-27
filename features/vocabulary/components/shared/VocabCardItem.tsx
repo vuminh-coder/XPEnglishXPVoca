@@ -39,16 +39,16 @@ export function VocabCardItem({
     <article className="py-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-5 group transition-colors">
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-          <h3 className="text-[16px] sm:text-[17px] font-bold tracking-tight text-slate-900 dark:text-slate-100 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+          <h3 className="text-[16px] sm:text-[17px] font-bold tracking-tight text-main group-hover:text-brand-text transition-colors">
             {vocab.word}
           </h3>
           {vocab.pos && (
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-brand-text">
               {vocab.pos}
             </span>
           )}
           {vocab.phonetic && (
-            <span className="font-mono text-[13px] text-slate-500 dark:text-slate-400">
+            <span className="font-mono text-[13px] text-sub">
               {vocab.phonetic}
             </span>
           )}
@@ -65,18 +65,18 @@ export function VocabCardItem({
           ) : null}
         </div>
 
-        <p className="text-[14px] font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+        <p className="text-[14px] font-semibold text-main leading-snug">
           {vocab.definitionVn}
         </p>
 
         {vocab.definition && (
-          <p className="text-[12.5px] text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2">
+          <p className="text-[12.5px] text-sub leading-relaxed line-clamp-2">
             {vocab.definition}
           </p>
         )}
 
         {vocab.examples && vocab.examples.length > 0 && (
-          <p className="mt-1.5 pl-3 border-l-2 border-slate-200 dark:border-slate-800 text-[12.5px] italic text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="mt-1.5 pl-3 border-l-2 border-theme text-[12.5px] italic text-sub leading-relaxed">
             “{vocab.examples[0]}”
           </p>
         )}
@@ -88,7 +88,7 @@ export function VocabCardItem({
           onClick={() => onSpeak(vocab.word)}
           aria-label={`Nghe phát âm ${vocab.word}`}
           title="Nghe phát âm"
-          className="w-8 h-8 rounded-full border border-slate-200/90 dark:border-slate-800 text-slate-500 dark:text-slate-400 hover:border-[#0059bb]/50 dark:hover:border-sky-400/50 hover:text-[#0059bb] dark:hover:text-sky-400 flex items-center justify-center transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-full border border-theme text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center transition-colors cursor-pointer"
         >
           <Volume2 className="w-4 h-4" />
         </button>
@@ -101,7 +101,7 @@ export function VocabCardItem({
           className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
             isFavorite
               ? "border-amber-300 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/30 text-amber-500 dark:text-amber-400"
-              : "border-slate-200/90 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:border-amber-300/70 hover:text-amber-500"
+              : "border-theme text-muted-theme hover:border-amber-300/70 hover:text-amber-500"
           }`}
         >
           <Bookmark className={`w-4 h-4 ${isFavorite ? "fill-amber-400" : ""}`} />
@@ -113,7 +113,7 @@ export function VocabCardItem({
           className={`h-8 px-3 rounded-lg border text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
             isLearned
               ? "border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 hover:border-emerald-300"
-              : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/50 dark:hover:border-sky-400/50 hover:text-[#0059bb] dark:hover:text-sky-400"
+              : "border-theme bg-surface text-main hover:border-brand/50 hover:text-brand-text"
           }`}
         >
           {isLearned ? (
@@ -123,7 +123,7 @@ export function VocabCardItem({
             </>
           ) : (
             <>
-              <Zap className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <Zap className="w-3.5 h-3.5 text-brand-text" />
               <span>Đánh dấu thuộc</span>
             </>
           )}

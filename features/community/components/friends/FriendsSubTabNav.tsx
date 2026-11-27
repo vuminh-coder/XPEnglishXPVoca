@@ -32,7 +32,7 @@ export const FriendsSubTabNav: React.FC<FriendsSubTabNavProps> = ({
     <div
       role="tablist"
       aria-label="Phân mục bạn bè"
-      className="flex items-center gap-5 border-b border-slate-200/80 dark:border-slate-800/80 overflow-x-auto no-scrollbar"
+      className="flex items-center gap-5 border-b border-theme overflow-x-auto no-scrollbar"
     >
       {tabs.map((tab) => {
         const active = activeSubTab === tab.id;
@@ -43,10 +43,10 @@ export const FriendsSubTabNav: React.FC<FriendsSubTabNavProps> = ({
             role="tab"
             aria-selected={active}
             onClick={() => setActiveSubTab(tab.id)}
-            className={`relative pb-2.5 pt-1 -mb-px text-xs sm:text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+            className={`relative pb-2.5 pt-1 -mb-px text-xs sm:text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
               active
-                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                ? "border-brand text-brand-text font-extrabold"
+                : "border-transparent text-sub hover:text-main font-semibold"
             }`}
           >
             <span>{tab.label}</span>
@@ -55,8 +55,8 @@ export const FriendsSubTabNav: React.FC<FriendsSubTabNavProps> = ({
                 tab.highlight
                   ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
                   : active
-                  ? "bg-sky-50 text-[#0059bb] dark:bg-sky-950/60 dark:text-sky-300"
-                  : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  ? "bg-brand-tint text-brand-text"
+                  : "bg-canvas-subtle text-sub"
               }`}
             >
               {tab.count}

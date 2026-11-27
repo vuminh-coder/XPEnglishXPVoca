@@ -56,17 +56,17 @@ export function CreatePostBox({
                 : "Đăng nhập để chia sẻ cùng cộng đồng..."
             }
             disabled={!user}
-            className="w-full resize-none bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/80 rounded-xl p-3 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb] disabled:opacity-60 transition-all"
+            className="w-full resize-none bg-surface-input border border-theme rounded-xl p-3 text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-ring)] disabled:opacity-60 transition-all"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-slate-400 hidden sm:inline-flex items-center gap-1">
+            <span className="text-[11px] font-medium text-muted-theme hidden sm:inline-flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-amber-500" />
               Đăng bài nhận ngay <strong className="text-emerald-500 font-bold">+20 XP</strong>
             </span>
             <button
               onClick={onSubmitPost}
               disabled={!postText.trim() || !user}
-              className="px-4 py-2 bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ml-auto"
+              className="px-4 py-2 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ml-auto"
             >
               <Send className="w-3.5 h-3.5" />
               <span>Đăng Bài</span>

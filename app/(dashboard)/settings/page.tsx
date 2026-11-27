@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/authStore";
-import { useUiStore } from "@/stores/uiStore";
+import { useUiStore, isDarkTheme, getOppositeModeTheme } from "@/stores/uiStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import { ThemeVisualCardsGrid } from "@/shared/components/feedback/ThemeSelector";
 import {
   AlertCircle,
   Bell,
@@ -74,7 +76,7 @@ export default function SettingsPage() {
     const s = getSettings();
     setSettings({
       ...s,
-      darkMode: theme === "dark",
+      darkMode: isDarkTheme(theme),
     });
   }, [checkSession, theme]);
 
@@ -87,25 +89,28 @@ export default function SettingsPage() {
 
   if (!isMounted || !user) {
     return (
-      <div className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] pb-20 animate-pulse">
-        <div className="h-14 border-b border-slate-200/80 dark:border-slate-800 px-6 flex items-center justify-between">
+      <div className="min-h-screen bg-canvas pb-20">
+        <div className="h-14 border-b border-theme px-6 flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <div className="h-4 w-16 rounded bg-slate-200/70 dark:bg-slate-800" />
-            <div className="h-4 w-20 rounded bg-slate-200/70 dark:bg-slate-800" />
-            <div className="h-4 w-16 rounded bg-slate-200/70 dark:bg-slate-800" />
+            <ShimmerBox className="h-4 w-16 rounded" />
+            <ShimmerBox className="h-4 w-20 rounded" />
+            <ShimmerBox className="h-4 w-16 rounded" />
           </div>
-          <div className="h-8 w-28 rounded-xl bg-slate-200/70 dark:bg-slate-800 hidden sm:block" />
+          <ShimmerBox className="h-8 w-28 rounded-xl hidden sm:block" />
         </div>
         <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
-          <div className="h-16 border-b border-slate-200/80 dark:border-slate-800" />
+          <div className="h-16 border-b border-theme flex flex-col justify-center gap-2">
+            <ShimmerBox className="h-7 w-64 rounded-lg" />
+            <ShimmerBox className="h-4 w-80 rounded" />
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-7 space-y-6">
-              <div className="h-56 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
-              <div className="h-44 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
+              <ShimmerBox className="h-56 rounded-xl" />
+              <ShimmerBox className="h-44 rounded-xl" />
             </div>
             <div className="lg:col-span-5 space-y-6">
-              <div className="h-52 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
-              <div className="h-40 rounded-xl bg-slate-100/70 dark:bg-slate-900/40" />
+              <ShimmerBox className="h-52 rounded-xl" />
+              <ShimmerBox className="h-40 rounded-xl" />
             </div>
           </div>
         </main>
@@ -118,7 +123,10 @@ export default function SettingsPage() {
     setSettings(updated);
     saveSettings(updated);
     if (key === "darkMode") {
-      setTheme(value ? "dark" : "light");
+      const targetDark = Boolean(value);
+      if (targetDark !== isDarkTheme(theme)) {
+        setTheme(getOppositeModeTheme(theme));
+      }
     }
   };
 
@@ -173,11 +181,11 @@ export default function SettingsPage() {
   };
 
   const inputClass =
-    "w-full h-11 px-3.5 text-sm font-medium rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-3 focus:ring-[#0059bb]/15 transition-all";
+    "w-full h-11 px-3.5 text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all";
 
   return (
     <div
-      className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] pb-20 font-sans antialiased text-slate-800 dark:text-slate-200"
+      className="min-h-screen bg-canvas pb-20 font-sans antialiased text-main"
       suppressHydrationWarning
     >
       <AppTopHeader
@@ -185,7 +193,7 @@ export default function SettingsPage() {
         rightDesktopContent={
           <Link
             href="/profile"
-            className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 inline-flex items-center gap-1.5 transition-colors"
+            className="h-8 px-3 rounded-lg text-xs font-semibold text-sub hover:text-brand-text hover:bg-surface-hover inline-flex items-center gap-1.5 transition-colors"
           >
             Xem hồ sơ →
           </Link>
@@ -196,11 +204,11 @@ export default function SettingsPage() {
 
       <PageEntranceWrapper>
         <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
-          <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <div className="pb-5 border-b border-theme">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-main">
               Cài đặt Tài khoản & Học tập
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-sm text-sub mt-1">
               Tùy chỉnh hồ sơ hiển thị, mục tiêu học mỗi ngày, thông báo và giao diện sáng/tối.
             </p>
           </div>
@@ -210,11 +218,11 @@ export default function SettingsPage() {
             <div className="lg:col-span-7 space-y-8">
               <section
                 aria-label="Hồ sơ cá nhân"
-                className="pb-8 border-b border-slate-200/80 dark:border-slate-800 space-y-4"
+                className="pb-8 border-b border-theme space-y-4"
               >
                 <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <User className="w-4 h-4 text-brand-text" />
+                  <h2 className="text-base font-bold text-main">
                     Thông tin hiển thị
                   </h2>
                 </div>
@@ -233,7 +241,7 @@ export default function SettingsPage() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="settings-fullname"
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-semibold text-sub"
                     >
                       Họ và tên
                     </label>
@@ -249,13 +257,13 @@ export default function SettingsPage() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="settings-bio"
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-semibold text-sub"
                     >
                       Khẩu hiệu học tập (lưu trên trình duyệt hiện tại)
                     </label>
                     <textarea
                       id="settings-bio"
-                      className="w-full p-3.5 text-sm font-medium rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-3 focus:ring-[#0059bb]/15 transition-all resize-none min-h-[88px]"
+                      className="w-full p-3.5 text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all resize-none min-h-[88px]"
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       placeholder="Viết vài dòng giới thiệu về bản thân và mục tiêu học tiếng Anh..."
@@ -265,7 +273,7 @@ export default function SettingsPage() {
                   <button
                     type="submit"
                     disabled={isSavingProfile}
-                    className="h-10 px-5 rounded-xl bg-[#0059bb] hover:bg-[#004a9f] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                    className="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     {isSavingProfile ? (
                       <>
@@ -284,8 +292,8 @@ export default function SettingsPage() {
 
               <section aria-label="Mục tiêu học tập" className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <Target className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <Target className="w-4 h-4 text-brand-text" />
+                  <h2 className="text-base font-bold text-main">
                     Mục tiêu học tập hàng ngày
                   </h2>
                 </div>
@@ -294,7 +302,7 @@ export default function SettingsPage() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="settings-daily-goal"
-                      className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      className="block text-xs font-semibold text-sub"
                     >
                       Số từ vựng mục tiêu
                     </label>
@@ -314,9 +322,9 @@ export default function SettingsPage() {
                   <div className="space-y-1.5">
                     <label
                       htmlFor="settings-daily-minutes"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      className="flex items-center gap-1.5 text-xs font-semibold text-sub"
                     >
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <Clock className="w-3.5 h-3.5 text-muted-theme" />
                       Thời gian luyện tập
                     </label>
                     <select
@@ -337,7 +345,7 @@ export default function SettingsPage() {
                 <div>
                   <Link
                     href="/onboarding"
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-brand-text hover:underline"
                   >
                     <GraduationCap className="w-4 h-4" />
                     Làm lại bài kiểm tra đầu vào & thiết lập lộ trình AI →
@@ -350,16 +358,16 @@ export default function SettingsPage() {
             <div className="lg:col-span-5 space-y-8">
               <section
                 aria-label="Cài đặt thông báo"
-                className="pb-6 border-b border-slate-200/80 dark:border-slate-800 space-y-3"
+                className="pb-6 border-b border-theme space-y-3"
               >
                 <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <Bell className="w-4 h-4 text-brand-text" />
+                  <h2 className="text-base font-bold text-main">
                     Thông báo & Nhắc nhở
                   </h2>
                 </div>
 
-                <div className="divide-y divide-slate-200/70 dark:divide-slate-800">
+                <div className="divide-y divide-[var(--xp-border)]">
                   {[
                     {
                       key: "notifyXp" as const,
@@ -382,10 +390,10 @@ export default function SettingsPage() {
                       className="py-3.5 flex items-center justify-between gap-4"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                        <div className="text-xs sm:text-sm font-semibold text-main">
                           {item.label}
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <div className="text-xs text-sub mt-0.5">
                           {item.desc}
                         </div>
                       </div>
@@ -396,7 +404,7 @@ export default function SettingsPage() {
                         aria-label={`Bật/tắt ${item.label}`}
                         onClick={() => updateSetting(item.key, !settings[item.key])}
                         className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                          settings[item.key] ? "bg-[#0059bb]" : "bg-slate-300 dark:bg-slate-700"
+                          settings[item.key] ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
                         }`}
                       >
                         <span
@@ -412,11 +420,11 @@ export default function SettingsPage() {
 
               <section
                 aria-label="Chế độ hiển thị"
-                className="pb-6 border-b border-slate-200/80 dark:border-slate-800 space-y-3"
+                className="pb-6 border-b border-theme space-y-4"
               >
                 <div className="flex items-center gap-2">
-                  <Palette className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <Palette className="w-4 h-4 text-brand-text" />
+                  <h2 className="text-base font-bold text-main">
                     Chế độ hiển thị
                   </h2>
                 </div>
@@ -424,15 +432,15 @@ export default function SettingsPage() {
                 <div className="py-2 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-2.5 min-w-0">
                     {settings.darkMode ? (
-                      <Moon className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                      <Moon className="w-4 h-4 text-brand-text shrink-0" />
                     ) : (
-                      <Sun className="w-4 h-4 text-slate-500 shrink-0" />
+                      <Sun className="w-4 h-4 text-sub shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">
+                      <div className="text-xs sm:text-sm font-semibold text-main">
                         {settings.darkMode ? "Giao diện tối (Dark Mode)" : "Giao diện sáng (Light Mode)"}
                       </div>
-                      <div className="text-xs text-slate-500 dark:text-slate-400">
+                      <div className="text-xs text-sub">
                         Đồng bộ màu nền dễ đọc ban đêm hoặc ban ngày
                       </div>
                     </div>
@@ -444,7 +452,7 @@ export default function SettingsPage() {
                     aria-label="Chuyển đổi giao diện sáng/tối"
                     onClick={() => updateSetting("darkMode", !settings.darkMode)}
                     className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                      settings.darkMode ? "bg-[#0059bb]" : "bg-slate-300 dark:bg-slate-700"
+                      settings.darkMode ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
                     }`}
                   >
                     <span
@@ -454,12 +462,24 @@ export default function SettingsPage() {
                     />
                   </button>
                 </div>
+
+                <div className="space-y-2.5 pt-2">
+                  <div>
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-sub">
+                      Bảng màu & Giao diện (8 kiểu hiển thị)
+                    </h3>
+                    <p className="text-xs text-sub mt-0.5">
+                      Chọn bảng màu yêu thích — tự động đồng bộ trên toàn bộ ứng dụng.
+                    </p>
+                  </div>
+                  <ThemeVisualCardsGrid />
+                </div>
               </section>
 
               <section aria-label="Tài khoản và dữ liệu" className="space-y-3.5">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-                  <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  <Shield className="w-4 h-4 text-sub" />
+                  <h2 className="text-base font-bold text-main">
                     Tài khoản & Bộ nhớ tạm
                   </h2>
                 </div>
@@ -468,9 +488,9 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={handleClearCache}
-                    className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                    className="h-10 px-4 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-slate-400" />
+                    <Trash2 className="w-3.5 h-3.5 text-muted-theme" />
                     Xóa bộ nhớ tạm
                   </button>
 

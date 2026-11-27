@@ -20,7 +20,7 @@ const SHORTCUTS: ShortcutItem[] = [
     keys: ["Space"],
     description: "Phát hoặc Tạm dừng video (Play / Pause)",
     category: "playback",
-    icon: <Play className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />,
+    icon: <Play className="w-3.5 h-3.5 text-brand-text" />,
   },
   {
     keys: ["R"],
@@ -95,7 +95,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
             {/* Header */}
             <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-slate-900">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border border-[#0059bb]/20 flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-10 h-10 rounded-xl bg-brand-tint text-brand-text border border-brand-subtle flex items-center justify-center shrink-0 shadow-2xs">
                   <Keyboard className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
@@ -103,7 +103,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                     <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">
                       Bảng Phím Tắt Tiện Ích
                     </h3>
-                    <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 text-[10px] font-mono font-bold border border-blue-200/60 dark:border-blue-800/40">
+                    <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[10px] font-mono font-bold border border-brand-subtle">
                       PRO SHORTCUTS
                     </span>
                   </div>
@@ -169,7 +169,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="h-8.5 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold transition-all shadow-md shadow-[#0059bb]/20 cursor-pointer active:scale-95"
+                className="h-8.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-all shadow-md cursor-pointer active:scale-95"
               >
                 Đã Hiểu (Đóng)
               </button>

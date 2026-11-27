@@ -7,6 +7,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useStudyPlanStore } from "@/stores/studyPlanStore";
 import { useDashboardStore } from "@/stores/dashboardStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import {
   ONBOARDING_EXAM_CONFIGS,
@@ -229,51 +230,54 @@ export default function OnboardingPage() {
   const stepIndex = stage === "quiz" ? 1 : stage === "goal" ? 2 : 3;
 
   return (
-    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] w-full pb-24 sm:pb-12">
+    <PageEntranceWrapper className="min-h-screen bg-canvas w-full pb-24 sm:pb-12">
       <div className="w-full max-w-[1440px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-5 sm:pt-6 space-y-6">
         {/* Top Unboxed Header + 3-Step Hairline Indicator */}
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-theme">
           <div className="space-y-1.5">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-sub hover:text-brand-text transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Quay lại Dashboard</span>
             </Link>
-            <h1 className="text-xl sm:text-2xl font-display font-black tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-xl sm:text-2xl font-display font-black tracking-tight text-main">
               Đánh Giá Năng Lực &amp; Lộ Trình Học
             </h1>
           </div>
 
-          <ol
-            aria-label="Tiến trình thiết lập lộ trình"
-            className="flex items-center gap-4 text-xs font-bold shrink-0"
-          >
-            {[
-              { num: 1, label: "Trình độ" },
-              { num: 2, label: "Mục tiêu" },
-              { num: 3, label: "Kết quả" },
-            ].map((s) => {
-              const isActive = s.num === stepIndex;
-              const isDone = s.num < stepIndex;
-              return (
-                <li
-                  key={s.num}
-                  className={`inline-flex items-center gap-1.5 pb-1 border-b-2 transition-colors ${
-                    isActive
-                      ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
-                      : isDone
-                      ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
-                      : "border-transparent text-slate-400 dark:text-slate-500"
-                  }`}
-                >
-                  <span className="font-mono">{s.num}.</span>
-                  <span>{s.label}</span>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 shrink-0">
+            <ol
+              aria-label="Tiến trình thiết lập lộ trình"
+              className="flex items-center gap-4 text-xs font-bold shrink-0"
+            >
+              {[
+                { num: 1, label: "Trình độ" },
+                { num: 2, label: "Mục tiêu" },
+                { num: 3, label: "Kết quả" },
+              ].map((s) => {
+                const isActive = s.num === stepIndex;
+                const isDone = s.num < stepIndex;
+                return (
+                  <li
+                    key={s.num}
+                    className={`inline-flex items-center gap-1.5 pb-1 border-b-2 transition-colors ${
+                      isActive
+                        ? "border-brand text-brand-text"
+                        : isDone
+                        ? "border-emerald-500 text-emerald-600 dark:text-emerald-400"
+                        : "border-transparent text-muted-theme"
+                    }`}
+                  >
+                    <span className="font-mono">{s.num}.</span>
+                    <span>{s.label}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            <ThemePopoverButton size="sm" />
+          </div>
         </header>
 
         {stage === "quiz" && (

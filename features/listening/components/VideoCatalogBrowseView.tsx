@@ -145,9 +145,9 @@ const VideoThumbnail: React.FC<{
       )}
 
       {hasFailed ? (
-        <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-slate-100 to-blue-50/70 dark:from-slate-800 dark:to-slate-900 px-3 text-center">
-          <Film className="w-6 h-6 text-[#0059bb]/60 dark:text-sky-400/60" />
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 line-clamp-1">
+        <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-canvas-subtle px-3 text-center">
+          <Film className="w-6 h-6 text-brand-text opacity-60" />
+          <span className="text-[11px] font-semibold text-sub line-clamp-1">
             {title}
           </span>
         </div>
@@ -170,7 +170,7 @@ const VideoThumbnail: React.FC<{
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-slate-950/0 lg:group-hover:bg-slate-950/20 transition-colors duration-200 flex items-center justify-center"
       >
-        <div className="w-10 h-10 rounded-full bg-white/95 dark:bg-slate-900/95 text-[#0059bb] dark:text-sky-400 shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-all duration-200">
+        <div className="w-10 h-10 rounded-full bg-surface/95 text-brand-text shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-all duration-200">
           <Play className="w-4 h-4 fill-current ml-0.5" />
         </div>
       </div>
@@ -344,21 +344,21 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
         {/* ROW 1: Spacious Search + CEFR Level + Sort (3 clean grouped filter controls) */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
           <div className="relative flex-1 md:max-w-md min-w-0">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm video theo chủ đề, phim, diễn giả..."
               aria-label="Tìm video theo chủ đề, phim, diễn giả"
-              className="w-full h-9 pl-9 pr-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs sm:text-[13px] text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
+              className="w-full h-9 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-xs sm:text-[13px] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -370,7 +370,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             <div
               role="group"
               aria-label="Lọc theo trình độ CEFR"
-              className="inline-flex items-center gap-0.5 bg-slate-100/90 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shrink-0"
+              className="inline-flex items-center gap-0.5 bg-canvas-subtle p-1 rounded-xl border border-theme shrink-0"
             >
               {CEFR_LEVELS.map((lvl) => {
                 const isActive = selectedLevel === lvl;
@@ -381,8 +381,8 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                     onClick={() => setSelectedLevel(lvl)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                       isActive
-                        ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-2xs"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-surface text-brand-text shadow-2xs"
+                        : "text-sub hover:text-main"
                     }`}
                   >
                     {lvl}
@@ -392,16 +392,16 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             </div>
 
             {/* Clean Sort Selector */}
-            <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-600 dark:text-slate-300 shrink-0">
-              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-theme bg-surface text-xs text-sub shrink-0">
+              <SlidersHorizontal className="w-3.5 h-3.5 text-muted-theme shrink-0" />
               <select
                 aria-label="Sắp xếp video"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-transparent font-semibold text-xs text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-1"
+                className="bg-transparent font-semibold text-xs text-main focus:outline-none cursor-pointer pr-1"
               >
                 {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id} className="dark:bg-slate-900">
+                  <option key={opt.id} value={opt.id} className="bg-[var(--xp-surface)] text-[var(--xp-text)]">
                     {opt.label}
                   </option>
                 ))}
@@ -417,7 +417,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                   setSearchQuery("");
                   setSortBy("popular");
                 }}
-                className="h-9 px-2.5 rounded-xl text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:bg-blue-50/70 dark:hover:bg-sky-950/40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="h-9 px-2.5 rounded-xl text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 Đặt lại
               </button>
@@ -436,8 +436,8 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             onClick={() => setSelectedCategory("all")}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               selectedCategory === "all"
-                ? "bg-[#0059bb] text-white"
-                : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                ? "bg-brand text-white"
+                : "text-sub hover:bg-surface-hover hover:text-main"
             }`}
           >
             <span>Tất cả</span>
@@ -445,7 +445,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
               className={`font-mono text-[11px] tabular-nums ${
                 selectedCategory === "all"
                   ? "text-white/80"
-                  : "text-slate-400 dark:text-slate-500"
+                  : "text-muted-theme"
               }`}
             >
               {totalCategoryLessonCount}
@@ -462,14 +462,14 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 onClick={() => setSelectedCategory(cat.slug)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   isActive
-                    ? "bg-[#0059bb] text-white font-bold"
-                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80"
+                    ? "bg-brand text-white font-bold"
+                    : "text-sub hover:bg-surface-hover hover:text-main"
                 }`}
               >
                 <VideoCategoryIcon
                   slug={cat.slug}
                   className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive ? "text-white" : "text-slate-400 dark:text-slate-500"
+                    isActive ? "text-white" : "text-muted-theme"
                   }`}
                 />
                 <span>{cat.name}</span>
@@ -520,12 +520,12 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 <>
                   <VideoCategoryIcon
                     slug={category.slug}
-                    className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#0059bb] dark:text-sky-400 shrink-0"
+                    className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-brand-text shrink-0"
                   />
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                  <h2 className="text-base sm:text-lg font-bold text-main tracking-tight truncate">
                     {category.name}
                   </h2>
-                  <span className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+                  <span className="text-xs font-mono font-semibold text-muted-theme tabular-nums shrink-0">
                     ({items.length})
                   </span>
                 </>
@@ -573,14 +573,14 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
             key="video-empty"
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            className="py-16 px-4 text-center rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/40 space-y-3"
+            className="py-16 px-4 text-center rounded-2xl border border-theme bg-surface space-y-3"
           >
-            <Video className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+            <Video className="w-8 h-8 text-muted-theme mx-auto opacity-50" />
             <div className="space-y-1">
-              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+              <p className="text-sm font-bold text-main">
                 Không tìm thấy video phù hợp bộ lọc hiện tại
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-sub">
                 Hãy xóa bộ lọc hoặc thử từ khóa khác để xem toàn bộ kho video tuyển chọn.
               </p>
             </div>
@@ -592,7 +592,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 setSearchQuery("");
                 setSortBy("popular");
               }}
-              className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-bold transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors cursor-pointer"
             >
               Xem toàn bộ video
             </button>
@@ -611,10 +611,10 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 {selectedCategoryObj && (
                   <VideoCategoryIcon
                     slug={selectedCategoryObj.slug}
-                    className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0"
+                    className="w-4 h-4 text-brand-text shrink-0"
                   />
                 )}
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                <h2 className="text-base sm:text-lg font-bold text-main tracking-tight truncate">
                   {selectedCategoryObj ? selectedCategoryObj.name : "Kết quả lọc video"}
                 </h2>
                 <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums">
@@ -670,7 +670,7 @@ const VideoCardItem: React.FC<{
       className={className}
       footerActions={
         <Link
-          href={`/study/comprehension/${lesson.id}`}
+          href={`/study/dictation/video/comprehension/${lesson.id}`}
           title="Làm bài Đọc hiểu AI +25 XP"
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline py-0.5 shrink-0"
         >

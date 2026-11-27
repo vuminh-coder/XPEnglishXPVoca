@@ -51,12 +51,12 @@ export default function GrammarCatalogPage() {
   };
 
   return (
-    <div className="min-h-full bg-[#fffefb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-full bg-canvas text-main flex flex-col">
       {/* Mobile-only Global Navigation & Search Header */}
       <AppTopHeader
         className="lg:hidden"
         leftContent={
-          <span className="sm:hidden text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+          <span className="sm:hidden text-sm font-bold text-main tracking-tight">
             Ngữ pháp AI
           </span>
         }
@@ -76,15 +76,15 @@ export default function GrammarCatalogPage() {
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
           <div className="min-w-0">
             <div className="flex items-baseline gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-main font-display tracking-tight">
                 Cẩm Nang Ngữ Pháp
               </h1>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="text-xs font-medium text-sub tabular-nums">
                 {stats.completed}/{stats.total} đã thuộc
                 {stats.accuracy > 0 ? ` · TB ${stats.accuracy}%` : ""}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-sub mt-1">
               60 chuyên đề TOEIC trọng tâm — công thức ngắn gọn, lỗi hay sai và luyện tập phản xạ cùng AI Tutor.
             </p>
           </div>
@@ -92,7 +92,7 @@ export default function GrammarCatalogPage() {
           {nextRecommendedTopic && (
             <Link
               href={`/study/grammar/${nextRecommendedTopic.id}`}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
               <span className="truncate max-w-[210px] sm:max-w-[260px]">
                 Tiếp tục: {nextRecommendedTopic.name}

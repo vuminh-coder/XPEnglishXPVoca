@@ -159,8 +159,8 @@ export function AiConversationChatStream({
                 title="Nhấp tra nghĩa & nghe phát âm"
                 className={`cursor-pointer transition-colors ${
                   isTarget
-                    ? "font-bold text-[#0059bb] dark:text-sky-400 hover:opacity-80"
-                    : "hover:text-[#0059bb] dark:hover:text-sky-400"
+                    ? "font-bold text-brand-text hover:opacity-80"
+                    : "hover:text-brand-text"
                 }`}
               >
                 {coreWord}
@@ -177,18 +177,18 @@ export function AiConversationChatStream({
   return (
     <div className="flex flex-col flex-1 min-h-0 min-w-0">
       {/* Mobile Sub-Header Strip (< lg) */}
-      <div className="lg:hidden flex flex-col border-b border-slate-200/80 dark:border-slate-800 px-3 py-2 gap-1.5 shrink-0 select-none bg-white dark:bg-slate-900">
+      <div className="lg:hidden flex flex-col border-b border-theme px-3 py-2 gap-1.5 shrink-0 select-none bg-surface">
         <div className="flex items-center justify-between gap-2 min-w-0">
           {headerLeftMobileContent ? (
             headerLeftMobileContent
           ) : (
-            <span className="text-xs font-bold text-slate-900 dark:text-white">
+            <span className="text-xs font-bold text-main">
               {currentTopic.name}
             </span>
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100/80 dark:border-slate-800/60">
+        <div className="flex items-center justify-between gap-2 pt-1 border-t border-theme">
           <div className="flex items-center gap-1.5">{headerRightMobileContent}</div>
 
           <button
@@ -196,7 +196,7 @@ export function AiConversationChatStream({
             onClick={onToggleSound}
             className={`h-7 px-2.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
               soundEnabled
-                ? "text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-blue-950/40"
+                ? "text-brand-text hover:bg-brand-tint"
                 : "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
             }`}
             title={soundEnabled ? "Tắt âm thanh phát" : "Bật âm thanh phát"}
@@ -219,9 +219,9 @@ export function AiConversationChatStream({
           }`}
         >
           {messages.length <= 1 && (
-            <div className="mb-5 pb-4 border-b border-slate-200/75 dark:border-slate-800/80 flex items-center justify-between gap-3">
+            <div className="mb-5 pb-4 border-b border-theme flex items-center justify-between gap-3">
               <div className="space-y-1 min-w-0">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-text">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>
                     {currentTopic.id === "free_talk"
@@ -240,14 +240,14 @@ export function AiConversationChatStream({
                       : ""}
                   </span>
                 </div>
-                <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+                <h1 className="text-lg sm:text-2xl font-extrabold text-main font-display tracking-tight">
                   {currentTopic.name}
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                <p className="text-xs sm:text-sm text-sub font-medium">
                   {currentTopic.description}
                 </p>
               </div>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-theme text-xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 Sẵn sàng hội thoại
               </span>
@@ -279,8 +279,8 @@ export function AiConversationChatStream({
                   <div
                     className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm leading-relaxed transition-all w-fit ${
                       isAi
-                        ? "bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 text-slate-900 dark:text-white rounded-tl-xs shadow-2xs"
-                        : "bg-[#0059bb] text-white shadow-xs rounded-tr-xs"
+                        ? "bg-surface border border-theme text-main rounded-tl-xs shadow-2xs"
+                        : "bg-brand text-white shadow-xs rounded-tr-xs"
                     }`}
                   >
                     {isAi ? (
@@ -294,12 +294,12 @@ export function AiConversationChatStream({
                     <motion.div
                       initial={{ opacity: 0, y: -2 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="text-xs text-slate-600 dark:text-slate-300 flex items-start gap-1.5 px-1 pt-0.5 leading-relaxed"
+                      className="text-xs text-sub flex items-start gap-1.5 px-1 pt-0.5 leading-relaxed"
                     >
-                      <span className="font-semibold text-[#0059bb] dark:text-sky-400 shrink-0">
+                      <span className="font-semibold text-brand-text shrink-0">
                         Dịch:
                       </span>
-                      <span className="font-normal text-slate-700 dark:text-slate-300">
+                      <span className="font-normal text-main">
                         {msg.vietnameseTranslation}
                       </span>
                     </motion.div>
@@ -363,14 +363,14 @@ export function AiConversationChatStream({
                             </>
                           )}
                           <ChevronDown
-                            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 shrink-0 ${
-                              isOpen ? "rotate-180 text-[#0059bb]" : ""
+                            className={`w-3.5 h-3.5 text-muted-theme transition-transform duration-150 shrink-0 ${
+                              isOpen ? "rotate-180 text-brand-text" : ""
                             }`}
                           />
                         </button>
 
                         {isOpen && (
-                          <div className="w-full text-left border-r-2 border-slate-200 dark:border-slate-700 pr-3 py-0.5 text-xs space-y-2 text-slate-700 dark:text-slate-300">
+                          <div className="w-full text-left border-r-2 border-theme pr-3 py-0.5 text-xs space-y-2 text-sub">
                             {analysis?.focusTopic && (
                               <p className="leading-relaxed">
                                 <span className="font-bold text-slate-900 dark:text-white">
@@ -416,10 +416,10 @@ export function AiConversationChatStream({
                             {hasBetter && msg.betterPhrasing && (
                               <div className="flex items-start justify-between gap-2 pt-0.5">
                                 <p className="text-xs leading-relaxed select-text">
-                                  <span className="font-bold text-[#0059bb] dark:text-sky-400">
+                                  <span className="font-bold text-brand-text">
                                     Gợi ý tự nhiên hơn:{" "}
                                   </span>
-                                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                                  <span className="font-semibold text-main">
                                     {cleanBetterPhrasingText(msg.betterPhrasing)}
                                   </span>
                                 </p>
@@ -429,7 +429,7 @@ export function AiConversationChatStream({
                                     const cleanText = cleanBetterPhrasingText(msg.betterPhrasing);
                                     if (cleanText) onSpeakText(cleanText);
                                   }}
-                                  className="text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-1 text-xs font-bold cursor-pointer shrink-0"
+                                  className="text-brand-text hover:underline flex items-center gap-1 text-xs font-bold cursor-pointer shrink-0"
                                   title="Nghe phát âm câu mẫu"
                                 >
                                   <Volume2 className="w-3.5 h-3.5" />
@@ -450,13 +450,13 @@ export function AiConversationChatStream({
                         onClick={() => handlePlayMessage(msg.id, msg.text)}
                         className={`font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                           isCurrentSpeaking
-                            ? "text-[#0059bb] dark:text-sky-400 font-bold"
-                            : "text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-300"
+                            ? "text-brand-text font-bold"
+                            : "text-sub hover:text-brand-text"
                         }`}
                         title="Nghe AI phát âm lại câu này"
                       >
                         <Volume2
-                          className={`w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 ${
+                          className={`w-3.5 h-3.5 text-brand-text ${
                             isCurrentSpeaking ? "animate-pulse" : ""
                           }`}
                           strokeWidth={2}
@@ -470,12 +470,12 @@ export function AiConversationChatStream({
                           onClick={() => onToggleTranslation(msg.id)}
                           className={`font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                             isTranslated
-                              ? "text-[#0059bb] dark:text-sky-400 font-bold"
-                              : "text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-300"
+                              ? "text-brand-text font-bold"
+                              : "text-sub hover:text-brand-text"
                           }`}
                           title={isTranslated ? "Ẩn bản dịch tiếng Việt" : "Xem bản dịch tiếng Việt"}
                         >
-                          <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
+                          <Languages className="w-3.5 h-3.5 text-brand-text" strokeWidth={2} />
                           <span>{isTranslated ? "Ẩn dịch" : "Xem bản dịch"}</span>
                         </button>
                       )}

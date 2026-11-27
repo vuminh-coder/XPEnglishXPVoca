@@ -59,9 +59,9 @@ export const LessonCoverImage: React.FC<LessonCoverImageProps> = ({
         />
       ) : (
         /* Fallback Clean Canvas */
-        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-slate-200 dark:from-slate-800 dark:to-slate-900 select-none">
-          <div className="w-11 h-11 rounded-2xl bg-white/40 dark:bg-slate-800/60 backdrop-blur-sm border border-white/40 dark:border-slate-700/50 flex items-center justify-center shadow-2xs">
-            <BookOpen className="w-5 h-5 text-[#0059bb] dark:text-sky-400" />
+        <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-brand-tint via-canvas-subtle to-surface select-none">
+          <div className="w-11 h-11 rounded-2xl bg-surface/70 backdrop-blur-sm border border-theme flex items-center justify-center shadow-2xs">
+            <BookOpen className="w-5 h-5 text-brand-text" />
           </div>
         </div>
       )}

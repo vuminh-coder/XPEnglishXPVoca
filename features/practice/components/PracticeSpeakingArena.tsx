@@ -115,10 +115,10 @@ export function PracticeSpeakingArena({
           disabled={isListening || isPassed}
           className={`relative z-10 w-20 h-20 sm:w-22 sm:h-22 rounded-full flex flex-col items-center justify-center gap-0.5 sm:gap-1 transition-all active:scale-95 disabled:cursor-default ${
             isListening
-              ? "bg-[#003d82] text-white ring-4 ring-sky-400/40"
+              ? "bg-[var(--color-primary-lip)] text-white ring-4 ring-[var(--color-primary-ring)]"
               : isPassed
               ? "bg-emerald-600 text-white ring-4 ring-emerald-500/30"
-              : "bg-[#0059bb] hover:bg-[#0a66cc] text-white shadow-md shadow-blue-900/15 cursor-pointer"
+              : "bg-brand hover:bg-brand-hover text-white shadow-md cursor-pointer"
           }`}
           title={isListening ? "Đang lắng nghe bạn..." : isFailed ? "Nhấn để nói lại" : "Nhấn để phát âm"}
           aria-label={micLabel}
@@ -137,17 +137,17 @@ export function PracticeSpeakingArena({
         <div
           role="status"
           aria-live="polite"
-          className="w-full max-w-md px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1 shadow-2xs"
+          className="w-full max-w-md px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-2xl bg-surface border border-theme space-y-1 shadow-2xs"
         >
-          <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">{instruction}</p>
+          <p className="text-xs sm:text-sm font-bold text-sub">{instruction}</p>
 
           {transcript ? (
             <div className="space-y-1">
-              <p className="text-base sm:text-lg font-extrabold font-display text-slate-900 dark:text-white">
+              <p className="text-base sm:text-lg font-extrabold font-display text-main">
                 &ldquo;{transcript}&rdquo;
               </p>
               <div className="flex items-center justify-center gap-2">
-                <span className="text-xs font-bold text-slate-600 dark:text-slate-400">Độ giống:</span>
+                <span className="text-xs font-bold text-sub">Độ giống:</span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-xs font-display tabular-nums font-black ${
                     accuracy >= 80

@@ -24,7 +24,7 @@ interface ProfileEditDrawerProps {
 }
 
 const INPUT_CLASS =
-  "w-full h-11 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-3 focus:ring-[#0059bb]/15 transition-all";
+  "w-full h-11 px-3.5 rounded-xl border border-theme bg-surface-input text-sm font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all";
 
 export function ProfileEditDrawer({
   isEditing,
@@ -49,14 +49,14 @@ export function ProfileEditDrawer({
   return (
     <section
       aria-label="Chỉnh sửa thông tin hồ sơ"
-      className="pb-6 border-b border-slate-200/80 dark:border-slate-800"
+      className="pb-6 border-b border-theme"
     >
-      <div className="flex items-center justify-between gap-4 pb-4 border-b border-slate-200/70 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-4 pb-4 border-b border-theme">
         <div>
-          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          <h2 className="text-base font-bold text-main">
             Chỉnh sửa thông tin cá nhân
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-sub mt-0.5">
             Tên hiển thị, username và biểu tượng đại diện sẽ được lưu trực tiếp lên tài khoản.
           </p>
         </div>
@@ -64,7 +64,7 @@ export function ProfileEditDrawer({
           type="button"
           onClick={onCancel}
           aria-label="Đóng biểu mẫu chỉnh sửa"
-          className="p-2 rounded-xl text-slate-500 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="p-2 rounded-xl text-sub hover:text-main hover:bg-surface-hover transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -85,7 +85,7 @@ export function ProfileEditDrawer({
           <div className="space-y-1.5">
             <label
               htmlFor="profile-fullname"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-semibold text-sub"
             >
               Tên hiển thị <span className="text-rose-500">*</span>
             </label>
@@ -104,7 +104,7 @@ export function ProfileEditDrawer({
           <div className="space-y-1.5">
             <label
               htmlFor="profile-username"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-semibold text-sub"
             >
               Username định danh
             </label>
@@ -119,7 +119,7 @@ export function ProfileEditDrawer({
               maxLength={30}
               className={INPUT_CLASS}
             />
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="text-[11px] text-sub">
               Từ 3 ký tự trở lên (chữ thường không dấu, số hoặc dấu gạch dưới _).
             </p>
           </div>
@@ -128,7 +128,7 @@ export function ProfileEditDrawer({
         <div className="space-y-1.5">
           <label
             htmlFor="profile-bio"
-            className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            className="block text-xs font-semibold text-sub"
           >
             Khẩu hiệu học tập (lưu trên trình duyệt hiện tại)
           </label>
@@ -145,14 +145,14 @@ export function ProfileEditDrawer({
 
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-semibold text-sub">
               Biểu tượng đại diện
             </span>
             {hasPhotoAvatar && setUseEmojiAvatar && (
               <button
                 type="button"
                 onClick={() => setUseEmojiAvatar(!useEmojiAvatar)}
-                className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                className="text-xs font-semibold text-brand-text hover:underline"
               >
                 {useEmojiAvatar ? "Giữ nguyên ảnh đại diện hiện có" : "Chuyển sang dùng biểu tượng Emoji"}
               </button>
@@ -170,8 +170,8 @@ export function ProfileEditDrawer({
                   aria-pressed={active}
                   className={`w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition-all ${
                     active
-                      ? "border-[#0059bb] bg-[#0059bb]/10 ring-2 ring-[#0059bb]/20"
-                      : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-slate-300 dark:hover:border-slate-600"
+                      ? "border-brand bg-brand-tint ring-2 ring-[var(--color-primary-ring)]"
+                      : "border-theme bg-surface hover:border-theme-strong"
                   }`}
                 >
                   {emoji}
@@ -186,14 +186,14 @@ export function ProfileEditDrawer({
             type="button"
             onClick={onCancel}
             disabled={isSaving}
-            className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors"
+            className="h-10 px-4 rounded-xl border border-theme bg-surface text-xs font-semibold text-sub hover:bg-surface-hover transition-colors"
           >
             Hủy
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="h-10 px-5 rounded-xl bg-[#0059bb] hover:bg-[#004a9f] disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+            className="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
           >
             {isSaving ? (
               <>

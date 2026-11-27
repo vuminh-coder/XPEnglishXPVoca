@@ -35,7 +35,7 @@ const TIER_TEXT_ACCENT: Record<RankTier["id"], string> = {
   silver: "text-slate-700 dark:text-slate-200",
   gold: "text-amber-600 dark:text-amber-400",
   platinum: "text-sky-700 dark:text-sky-300",
-  diamond: "text-[#0059bb] dark:text-sky-300",
+  diamond: "text-brand-text",
 };
 
 export const SeasonRankCard: React.FC = () => {
@@ -168,7 +168,7 @@ export const SeasonRankCard: React.FC = () => {
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-500"
+              className="h-full rounded-full bg-brand transition-all duration-500"
               style={{ width: `${progress?.percent ?? 0}%` }}
             />
           </div>
@@ -215,8 +215,8 @@ export const SeasonRankCard: React.FC = () => {
                 key={t.id}
                 className={`py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
                   isCurrent
-                    ? "border-l-2 border-l-[#0059bb] dark:border-l-sky-400 pl-2.5 bg-sky-50/40 dark:bg-sky-950/20 -mx-1 pr-1"
-                    : "px-0.5 text-slate-500 dark:text-slate-400"
+                    ? "border-l-2 border-l-brand pl-2.5 bg-brand-tint -mx-1 pr-1"
+                    : "px-0.5 text-sub"
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -229,7 +229,7 @@ export const SeasonRankCard: React.FC = () => {
                     {t.name}
                   </span>
                   {isCurrent && (
-                    <span className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                    <span className="text-[11px] font-bold text-brand-text shrink-0">
                       · Hiện tại
                     </span>
                   )}
@@ -274,7 +274,7 @@ export const SeasonRankCard: React.FC = () => {
               id="season-claim-reward"
               onClick={handleClaim}
               disabled={claiming}
-              className="w-full h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/60 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300/70 dark:border-amber-800/60 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               {claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins thưởng`}
             </button>

@@ -25,19 +25,19 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
 
     const variants = {
       default:
-        "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_1px_2px_-1px_rgba(15,23,42,0.03)]",
+        "bg-surface border border-theme shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05),0_1px_2px_-1px_rgba(15,23,42,0.03)]",
       subtle:
-        "bg-[#f5f7fa] dark:bg-slate-900/70 border border-transparent",
+        "bg-canvas-subtle border border-transparent",
       panel:
-        "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs",
+        "bg-surface border border-theme shadow-xs",
       bezel:
-        "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)]",
+        "bg-surface border border-theme shadow-[0_2px_8px_-2px_rgba(15,23,42,0.05)]",
       glass:
-        "bg-white/85 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-800 shadow-xs",
+        "bg-surface/85 backdrop-blur-xl border border-theme shadow-xs",
     };
 
     const hoverStyles = hoverable
-      ? "hover:-translate-y-0.5 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.09)] cursor-pointer"
+      ? "hover:-translate-y-0.5 hover:border-theme-strong hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.09)] cursor-pointer"
       : "";
 
     const bodyPadding = noPadding ? "h-full w-full" : "p-5 h-full w-full";

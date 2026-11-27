@@ -229,7 +229,7 @@ export default function GamesPage() {
 
   return (
     <PageEntranceWrapper
-      className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] pb-24 sm:pb-16 font-sans antialiased"
+      className="min-h-screen bg-canvas pb-24 sm:pb-16 font-sans antialiased"
       suppressHydrationWarning
     >
       <AppTopHeader
@@ -241,9 +241,9 @@ export default function GamesPage() {
             <button
               type="button"
               onClick={() => setActiveGame(null)}
-              className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0059bb] text-xs font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="h-9 px-3 rounded-xl border border-theme bg-surface hover:border-brand text-xs font-semibold text-main inline-flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[#0059bb]" />
+              <ArrowLeft className="w-3.5 h-3.5 text-brand-text" />
               <span>Về danh mục game</span>
             </button>
           ) : undefined
@@ -267,7 +267,7 @@ export default function GamesPage() {
               activePoolCount={activePool.length}
             />
             {fallbackMessage && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 border-l-2 border-amber-400 pl-3">
+              <p className="text-xs text-sub border-l-2 border-amber-400 pl-3">
                 {fallbackMessage}
               </p>
             )}
@@ -318,32 +318,32 @@ export default function GamesPage() {
             {/* Right Companion & Session Context Rail (4 cols on Desktop) */}
             <aside
               aria-label="Thông tin ván chơi hiện tại"
-              className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800 lg:pl-7 space-y-6"
+              className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-6"
             >
               {activeMeta && ActiveIcon && (
-                <div className="space-y-2 pb-5 border-b border-slate-200/80 dark:border-slate-800">
-                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#0059bb]">
+                <div className="space-y-2 pb-5 border-b border-theme">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-text">
                     <ActiveIcon className="w-4 h-4" />
                     <span>Đang chơi</span>
                   </div>
-                  <h1 className="text-xl font-bold font-display text-slate-900 dark:text-white">
+                  <h1 className="text-xl font-bold font-display text-main">
                     {activeMeta.title}
                   </h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                  <p className="text-xs text-sub">
                     {activeMeta.subtitle}
                   </p>
-                  <div className="pt-2 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <Keyboard className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                  <div className="pt-2 flex items-start gap-2 text-xs text-sub leading-relaxed">
+                    <Keyboard className="w-4 h-4 text-muted-theme shrink-0 mt-0.5" />
                     <span>{activeMeta.tips}</span>
                   </div>
                 </div>
               )}
 
               {/* Live Session Stats & Deck */}
-              <div className="space-y-4 pb-5 border-b border-slate-200/80 dark:border-slate-800">
+              <div className="space-y-4 pb-5 border-b border-theme">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
-                    <div className="text-[11px] font-medium text-slate-500 flex items-center gap-1">
+                  <div className="p-3 rounded-xl border border-theme bg-surface">
+                    <div className="text-[11px] font-medium text-sub flex items-center gap-1">
                       <Award className="w-3.5 h-3.5 text-emerald-500" />
                       <span>Kỷ lục trò này</span>
                     </div>
@@ -351,12 +351,12 @@ export default function GamesPage() {
                       {activeBestScore > 0 ? `${activeBestScore} điểm` : "Chưa có"}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900">
-                    <div className="text-[11px] font-medium text-slate-500 flex items-center gap-1">
+                  <div className="p-3 rounded-xl border border-theme bg-surface">
+                    <div className="text-[11px] font-medium text-sub flex items-center gap-1">
                       <Coins className="w-3.5 h-3.5 text-amber-500" />
                       <span>Vàng / XP hiện có</span>
                     </div>
-                    <div className="mt-0.5 text-sm font-bold font-display text-slate-900 dark:text-white tabular-nums">
+                    <div className="mt-0.5 text-sm font-bold font-display text-main tabular-nums">
                       {(user?.totalXp || 0).toLocaleString()} XP · {user?.coins ?? 100} Vàng
                     </div>
                   </div>
@@ -368,7 +368,7 @@ export default function GamesPage() {
                     onSelectDeck={handleSelectDeck}
                     poolCount={activePool.length}
                   />
-                  <span className="text-xs font-medium text-slate-500 tabular-nums">
+                  <span className="text-xs font-medium text-sub tabular-nums">
                     {activePool.length} từ
                   </span>
                 </div>
@@ -376,10 +376,10 @@ export default function GamesPage() {
 
               {/* Quick Game Switcher */}
               <div className="space-y-2.5">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-theme">
                   Chuyển nhanh trò chơi khác
                 </h2>
-                <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                <div className="divide-y divide-[var(--xp-border)]">
                   {QUICK_SWITCH_ORDER.filter((m) => m !== activeGame).map((mode) => {
                     const meta = GAME_META_MAP[mode];
                     const Icon = meta.icon;
@@ -388,15 +388,15 @@ export default function GamesPage() {
                         key={mode}
                         type="button"
                         onClick={() => setActiveGame(mode)}
-                        className="w-full py-2.5 px-2 -mx-2 rounded-xl hover:bg-slate-100/70 dark:hover:bg-slate-800/60 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
+                        className="w-full py-2.5 px-2 -mx-2 rounded-xl hover:bg-surface-hover flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Icon className="w-4 h-4 text-[#0059bb] shrink-0" />
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate">
+                          <Icon className="w-4 h-4 text-brand-text shrink-0" />
+                          <span className="text-xs font-semibold text-main truncate">
                             {meta.title}
                           </span>
                         </div>
-                        <span className="text-[11px] text-slate-400 truncate max-w-[140px]">
+                        <span className="text-[11px] text-muted-theme truncate max-w-[140px]">
                           {meta.subtitle}
                         </span>
                       </button>

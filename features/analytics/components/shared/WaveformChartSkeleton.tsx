@@ -30,14 +30,14 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
   const ySteps = unit === "phút" ? [25, 20, 15, 10, 5, 0] : [250, 200, 150, 100, 50, 0];
   const isXpChart = chartType === "XP" || unit === "XP";
   const canvasTintClass = isXpChart
-    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-slate-900/10"
-    : "bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15";
+    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-canvas-subtle/20"
+    : "bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20";
 
   return (
     <div className="flex-1 space-y-2.5 min-w-0">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <div className="space-y-1 min-w-0">
-          <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2 min-w-0">
+          <div className="text-sm font-bold text-main font-display flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: themeColor }} />
             <span className="truncate">{title}</span>
           </div>

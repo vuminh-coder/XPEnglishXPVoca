@@ -51,12 +51,12 @@ export function OnboardingGoalStage({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
       {/* Left 8 Columns: Unboxed Configuration Controls */}
       <div className="lg:col-span-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3.5 border-b border-theme">
           <div>
-            <h2 className="text-lg sm:text-xl font-display font-bold text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-display font-bold text-main">
               Thiết lập mục tiêu &amp; nhịp độ học tập
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-sub mt-0.5">
               {mode === "placement"
                 ? "Hệ thống kết hợp kết quả bài kiểm tra 10 câu với mục tiêu dưới đây để sinh lộ trình 30 ngày."
                 : "Chọn trình độ hiện tại và mục tiêu của bạn để khởi tạo lộ trình 30 ngày."}
@@ -65,7 +65,7 @@ export function OnboardingGoalStage({
           <button
             type="button"
             onClick={onBackToQuiz}
-            className="text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="text-xs font-bold text-sub hover:text-brand-text inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{mode === "placement" ? "Xem lại câu trả lời" : "Làm bài test 10 câu"}</span>
@@ -75,7 +75,7 @@ export function OnboardingGoalStage({
         {/* Direct Self-Selected Level (Only when skipping quiz - Rule 14 visible inline) */}
         {mode === "quick_goal" && (
           <div className="space-y-2.5">
-            <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            <span className="block text-xs font-bold text-main">
               Trình độ hiện tại của bạn
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Trình độ hiện tại">
@@ -91,17 +91,17 @@ export function OnboardingGoalStage({
                     onClick={() => setSelectedLevel(lvl)}
                     className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                       isActive
-                        ? "border-[#0059bb] bg-blue-50/70 dark:bg-sky-950/40 text-[#0059bb] dark:text-sky-300"
-                        : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-brand bg-brand-tint text-brand-text"
+                        : "border-theme bg-surface hover:border-theme-strong"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 dark:text-white">
+                      <span className="text-xs font-bold text-main">
                         {meta.labelVn}
                       </span>
-                      {isActive && <Check className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />}
+                      {isActive && <Check className="w-3.5 h-3.5 text-brand-text shrink-0" />}
                     </div>
-                    <span className="block text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    <span className="block text-xs text-sub mt-1">
                       Chuẩn {meta.cefrRange}
                     </span>
                   </button>
@@ -113,7 +113,7 @@ export function OnboardingGoalStage({
 
         {/* 1. Target Exam / Focus Track */}
         <div className="space-y-2.5">
-          <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+          <span className="block text-xs font-bold text-main">
             1. Chọn trọng tâm học tập
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" role="radiogroup" aria-label="Trọng tâm học tập">
@@ -128,23 +128,23 @@ export function OnboardingGoalStage({
                   onClick={() => onChangeExam(cfg.id)}
                   className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                     isActive
-                      ? "border-[#0059bb] bg-blue-50/70 dark:bg-sky-950/40"
-                      : "border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-slate-300 dark:hover:border-slate-700"
+                      ? "border-brand bg-brand-tint"
+                      : "border-theme bg-surface hover:border-theme-strong"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`text-xs font-bold ${
                         isActive
-                          ? "text-[#0059bb] dark:text-sky-300"
-                          : "text-slate-900 dark:text-white"
+                          ? "text-brand-text"
+                          : "text-main"
                       }`}
                     >
                       {cfg.label}
                     </span>
-                    {isActive && <Check className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />}
+                    {isActive && <Check className="w-3.5 h-3.5 text-brand-text shrink-0" />}
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-snug">
+                  <p className="text-xs text-sub mt-1 leading-snug">
                     {cfg.shortDesc}
                   </p>
                 </button>
@@ -156,7 +156,7 @@ export function OnboardingGoalStage({
         {/* 2 & 3. Target Score & Weekly Pace in Two Columns */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
           <div className="space-y-2.5">
-            <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            <span className="block text-xs font-bold text-main">
               2. {activeExamConfig.scoreLabel}
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -170,8 +170,8 @@ export function OnboardingGoalStage({
                     onClick={() => setTargetScore(item.value)}
                     className={`h-9.5 px-3 rounded-xl border text-xs font-bold font-mono tabular-nums transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-[#0059bb] border-[#0059bb] text-white"
-                        : "bg-white dark:bg-slate-900/70 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                        ? "bg-brand border-brand text-white"
+                        : "bg-surface border-theme text-sub hover:border-theme-strong"
                     }`}
                   >
                     {item.label}
@@ -182,7 +182,7 @@ export function OnboardingGoalStage({
           </div>
 
           <div className="space-y-2.5">
-            <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+            <span className="block text-xs font-bold text-main">
               3. Thời lượng luyện tập mỗi tuần
             </span>
             <div className="grid grid-cols-2 gap-2">
@@ -196,8 +196,8 @@ export function OnboardingGoalStage({
                     onClick={() => setWeeklyHours(opt.value)}
                     className={`h-9.5 px-3 rounded-xl border text-xs font-bold transition-colors cursor-pointer tabular-nums ${
                       isActive
-                        ? "bg-blue-50 dark:bg-sky-950/50 border-[#0059bb] text-[#0059bb] dark:text-sky-300"
-                        : "bg-white dark:bg-slate-900/70 border-slate-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300"
+                        ? "bg-brand-tint border-brand text-brand-text"
+                        : "bg-surface border-theme text-sub hover:border-theme-strong"
                     }`}
                   >
                     {opt.label}
@@ -210,23 +210,23 @@ export function OnboardingGoalStage({
       </div>
 
       {/* Right 4 Columns: Unboxed Summary & Single Primary Submit CTA */}
-      <aside className="lg:col-span-4 lg:border-l lg:border-slate-200/80 dark:lg:border-slate-800 lg:pl-7 space-y-4">
+      <aside className="lg:col-span-4 lg:border-l lg:border-theme lg:pl-7 space-y-4">
         <div className="space-y-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-sub">
             Tóm tắt kế hoạch
           </h3>
-          <dl className="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs">
+          <dl className="divide-y divide-[var(--xp-border)] text-xs">
             <div className="py-2 flex items-center justify-between gap-2">
-              <dt className="text-slate-500 dark:text-slate-400">Trọng tâm</dt>
-              <dd className="font-bold text-slate-900 dark:text-white">{activeExamConfig.label}</dd>
+              <dt className="text-sub">Trọng tâm</dt>
+              <dd className="font-bold text-main">{activeExamConfig.label}</dd>
             </div>
             <div className="py-2 flex items-center justify-between gap-2">
-              <dt className="text-slate-500 dark:text-slate-400">Mục tiêu</dt>
-              <dd className="font-mono font-bold text-[#0059bb] dark:text-sky-400">{activeScoreLabel}</dd>
+              <dt className="text-sub">Mục tiêu</dt>
+              <dd className="font-mono font-bold text-brand-text">{activeScoreLabel}</dd>
             </div>
             <div className="py-2 flex items-center justify-between gap-2">
-              <dt className="text-slate-500 dark:text-slate-400">Nhịp độ gợi ý</dt>
-              <dd className="font-bold text-slate-900 dark:text-white tabular-nums">
+              <dt className="text-sub">Nhịp độ gợi ý</dt>
+              <dd className="font-bold text-main tabular-nums">
                 {activePace.dailyMinutes} phút/ngày
               </dd>
             </div>
@@ -247,7 +247,7 @@ export function OnboardingGoalStage({
           type="button"
           disabled={isSubmitting}
           onClick={onSubmit}
-          className="w-full h-11 px-5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+          className="w-full h-11 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <>
@@ -266,7 +266,7 @@ export function OnboardingGoalStage({
           )}
         </button>
 
-        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        <p className="text-xs text-sub leading-relaxed">
           {mode === "placement"
             ? "Bài kiểm tra được chấm trực tiếp ở máy chủ và sinh giáo trình 30 ngày phù hợp."
             : "Giáo trình 30 ngày mới sẽ thay thế kế hoạch học tập cũ của bạn."}

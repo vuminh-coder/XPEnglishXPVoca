@@ -58,15 +58,15 @@ export function GrammarResultReview({
           </div>
 
           <div className="flex items-baseline gap-3 flex-wrap">
-            <span className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white tabular-nums">
+            <span className="text-3xl sm:text-4xl font-extrabold font-display tracking-tight text-main tabular-nums">
               {score}%
             </span>
-            <span className="text-sm text-slate-600 dark:text-slate-400 tabular-nums">
+            <span className="text-sm text-sub tabular-nums">
               ({correctCount}/{exercises.length} câu đúng · {topicName})
             </span>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-sub">
             {isMastered
               ? "Chủ điểm này đã được ghi nhận hoàn thành. Bạn có thể tạo bộ câu hỏi mới để luyện phản xạ sâu hơn."
               : "Đạt từ 60% trở lên để đánh dấu hoàn thành chủ điểm. Xem giải thích bên dưới trước khi làm lại nhé."}
@@ -77,9 +77,9 @@ export function GrammarResultReview({
           <button
             type="button"
             onClick={onReviewTheory}
-            className="h-9 px-3.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="h-9 px-3.5 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+            <BookOpen className="w-3.5 h-3.5 text-brand-text" />
             <span>Xem lại lý thuyết</span>
           </button>
 
@@ -87,7 +87,7 @@ export function GrammarResultReview({
             type="button"
             onClick={onRetry}
             disabled={loading}
-            className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+            className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             <span>Làm bộ đề mới</span>
@@ -97,11 +97,11 @@ export function GrammarResultReview({
 
       {/* Item-by-Item Answer Review */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+        <h3 className="text-sm font-bold text-main">
           Chi tiết từng câu hỏi
         </h3>
 
-        <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/75 dark:divide-slate-800/80">
+        <div className="border-t border-theme divide-y divide-[var(--xp-border)]">
           {exercises.map((ex, idx) => {
             const picked = answers[ex.id] || "";
             const isCorrect = picked === ex.correctAnswer;
@@ -109,8 +109,8 @@ export function GrammarResultReview({
             return (
               <div key={`${ex.id}-${idx}`} className="py-4 space-y-2">
                 <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-bold text-slate-900 dark:text-white leading-relaxed">
-                    <span className="text-slate-400 dark:text-slate-500 font-mono mr-2">
+                  <p className="text-sm font-bold text-main leading-relaxed">
+                    <span className="text-muted-theme font-mono mr-2">
                       {idx + 1}.
                     </span>
                     {ex.sentence}

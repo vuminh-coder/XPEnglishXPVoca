@@ -24,7 +24,7 @@ import {
 
 const accentBorderMap: Record<ToastType, string> = {
   success: "border-l-emerald-500",
-  info: "border-l-[#0059bb] dark:border-l-sky-400",
+  info: "border-l-[var(--color-primary)]",
   warning: "border-l-amber-500",
   error: "border-l-rose-500",
   xp: "border-l-amber-500",
@@ -107,14 +107,14 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
 
   if (combined.includes("tua lùi") || combined.includes("lùi 5s")) {
     return {
-      color: "text-[#0059bb] dark:text-sky-400",
+      color: "text-brand-text",
       icon: <RotateCcw className="w-4 h-4 stroke-[2.2]" />,
     };
   }
 
   if (combined.includes("tua nhanh") || combined.includes("tiến 5s")) {
     return {
-      color: "text-[#0059bb] dark:text-sky-400",
+      color: "text-brand-text",
       icon: <RotateCw className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -125,7 +125,7 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
     combined.includes("unbookmark")
   ) {
     return {
-      color: "text-slate-600 dark:text-slate-400",
+      color: "text-sub",
       icon: <BookmarkX className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -137,21 +137,21 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
     combined.includes("bookmark")
   ) {
     return {
-      color: "text-[#0059bb] dark:text-sky-400",
+      color: "text-brand-text",
       icon: <BookmarkCheck className="w-4 h-4 stroke-[2.2]" />,
     };
   }
 
   if (combined.includes("ngẫu nhiên") || combined.includes("đổi bài") || combined.includes("shuffle")) {
     return {
-      color: "text-[#0059bb] dark:text-sky-400",
+      color: "text-brand-text",
       icon: <Shuffle className="w-4 h-4 stroke-[2.2]" />,
     };
   }
 
   if (combined.includes("báo cáo") || combined.includes("report")) {
     return {
-      color: "text-[#0059bb] dark:text-sky-400",
+      color: "text-brand-text",
       icon: <Flag className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -176,14 +176,14 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
       };
     }
     return {
-      color: "text-[#0059bb] dark:text-sky-400",
+      color: "text-brand-text",
       icon: <Mic className="w-4 h-4 stroke-[2.2]" />,
     };
   }
 
   if (combined.includes("nghe") || combined.includes("audio") || combined.includes("âm thanh")) {
     return {
-      color: "text-[#0059bb] dark:text-sky-400",
+      color: "text-brand-text",
       icon: <Headphones className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -212,7 +212,7 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
     case "info":
     default:
       return {
-        color: "text-[#0059bb] dark:text-sky-400",
+        color: "text-brand-text",
         icon: <Info className="w-4 h-4 stroke-[2.2]" />,
       };
   }
@@ -314,17 +314,17 @@ export function ToastContainer() {
             style={{ animationDelay: `${index * 40}ms` }}
           >
             <div
-              className={`w-auto max-w-[300px] sm:max-w-sm flex items-start gap-2.5 border-l-2 ${accentClass} pl-3 pr-2 py-2 bg-[#fffefb]/95 dark:bg-slate-950/95 backdrop-blur-md transition-colors`}
+              className={`w-auto max-w-[300px] sm:max-w-sm flex items-start gap-2.5 border border-theme border-l-2 ${accentClass} rounded-xl pl-3 pr-2.5 py-2.5 bg-surface/95 backdrop-blur-md shadow-lg transition-colors`}
             >
               <span className={`shrink-0 mt-0.5 ${visual.color}`} aria-hidden="true">
                 {visual.icon}
               </span>
               <div className="flex-1 min-w-0">
-                <h4 className="text-xs sm:text-[13px] font-bold font-sans tracking-tight text-slate-900 dark:text-white leading-snug">
+                <h4 className="text-xs sm:text-[13px] font-bold font-sans tracking-tight text-main leading-snug">
                   {renderToastTitle(toast.title)}
                 </h4>
                 {toast.message && (
-                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-snug font-normal font-sans line-clamp-2 sm:line-clamp-none sm:whitespace-normal">
+                  <p className="text-[11px] sm:text-xs text-sub mt-0.5 leading-snug font-normal font-sans line-clamp-2 sm:line-clamp-none sm:whitespace-normal">
                     {cleanEmoji(toast.message)}
                   </p>
                 )}
@@ -332,7 +332,7 @@ export function ToastContainer() {
               <button
                 type="button"
                 onClick={() => removeToast(toast.id)}
-                className="p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors flex items-center justify-center cursor-pointer shrink-0 mt-0.5"
+                className="p-0.5 text-muted-theme hover:text-main transition-colors flex items-center justify-center cursor-pointer shrink-0 mt-0.5"
                 title="Đóng thông báo"
                 aria-label="Đóng thông báo"
               >

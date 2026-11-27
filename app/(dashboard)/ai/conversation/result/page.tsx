@@ -138,7 +138,7 @@ function AiConversationResultContent() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] dark:bg-slate-950 flex flex-col font-sans pb-20 lg:pb-8">
+    <div className="min-h-screen w-full bg-canvas flex flex-col font-sans pb-20 lg:pb-8">
       <AppTopHeader
         className="lg:hidden"
         showGamificationStats={false}
@@ -146,11 +146,11 @@ function AiConversationResultContent() {
           <button
             type="button"
             onClick={handleOpenHistoryDrawer}
-            className="lg:hidden h-8 px-2.5 rounded-lg text-slate-700 hover:text-[#0059bb] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="lg:hidden h-8 px-2.5 rounded-lg text-main hover:text-brand-text hover:bg-surface-hover text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
             title="Lịch sử buổi hội thoại"
             aria-label="Lịch sử buổi hội thoại"
           >
-            <History className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+            <History className="w-3.5 h-3.5 text-brand-text shrink-0" />
             <span>Lịch sử</span>
           </button>
         }
@@ -208,22 +208,22 @@ function AiConversationResultContent() {
         })()
       ) : (
         <div className="flex-1 flex items-center justify-center p-4 sm:p-6">
-          <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/70 dark:border-blue-800/50 flex items-center justify-center mx-auto">
+          <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface border border-theme shadow-xs text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-brand-tint text-brand-text border border-brand-subtle flex items-center justify-center mx-auto">
               <Award className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-lg font-extrabold text-slate-900 dark:text-white font-display">
+              <h1 className="text-lg font-extrabold text-main font-display">
                 Chưa có kết quả buổi hội thoại
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs sm:text-sm text-sub leading-relaxed">
                 Hãy trò chuyện cùng AI theo tình huống và bấm Chấm điểm để xem đánh giá chi tiết tại đây.
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <Link
                 href="/ai/conversation"
-                className="flex-1 py-2.5 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004899] border-b-[3px] border-[#003b7e] active:translate-y-[1px] active:border-b-[2px] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 <span>Vào Hội Thoại AI</span>
@@ -231,9 +231,9 @@ function AiConversationResultContent() {
               <button
                 type="button"
                 onClick={handleOpenHistoryDrawer}
-                className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200/70 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                className="py-2.5 px-4 rounded-xl bg-canvas-subtle hover:bg-surface-hover text-main text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
-                <History className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                <History className="w-4 h-4 text-brand-text shrink-0" />
                 <span>Lịch sử</span>
               </button>
             </div>

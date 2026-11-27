@@ -50,7 +50,7 @@ export function GrammarTheoryStudio({
         <button
           type="button"
           onClick={onStartPractice}
-          className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+          className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
         >
           Luyện tập trắc nghiệm ngay
         </button>
@@ -63,14 +63,14 @@ export function GrammarTheoryStudio({
       {/* 1. Editorial Memory Tip Pull-Quote */}
       {lessonData.memoryTip && (
         <section aria-labelledby="grammar-tip-heading">
-          <div className="border-l-2 border-[#0059bb] dark:border-sky-400 pl-4 py-0.5 space-y-1">
+          <div className="border-l-2 border-brand pl-4 py-0.5 space-y-1">
             <h2
               id="grammar-tip-heading"
-              className="text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400"
+              className="text-[11px] font-bold uppercase tracking-wider text-brand-text"
             >
               Mẹo ghi nhớ nhanh
             </h2>
-            <p className="text-sm sm:text-[15px] text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
+            <p className="text-sm sm:text-[15px] text-main leading-relaxed font-medium">
               {lessonData.memoryTip}
             </p>
           </div>
@@ -82,11 +82,11 @@ export function GrammarTheoryStudio({
         <section aria-labelledby="grammar-formula-heading" className="space-y-3">
           <h2
             id="grammar-formula-heading"
-            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+            className="text-base sm:text-lg font-bold text-main font-display tracking-tight"
           >
             Công thức cốt lõi
           </h2>
-          <div className="border-y border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-900">
+          <div className="border-y border-theme divide-y divide-[var(--xp-border)]">
             {lessonData.formulas.map((formulaStr, idx) => {
               const isPos = formulaStr.includes("(+)");
               const isNeg = formulaStr.includes("(-)");
@@ -102,7 +102,7 @@ export function GrammarTheoryStudio({
                 ? "text-emerald-700 dark:text-emerald-300"
                 : isNeg
                 ? "text-rose-700 dark:text-rose-300"
-                : "text-[#0059bb] dark:text-sky-400";
+                : "text-brand-text";
 
               return (
                 <div
@@ -112,7 +112,7 @@ export function GrammarTheoryStudio({
                   <span className={`text-xs font-bold w-28 shrink-0 ${tagClass}`}>
                     {tagLabel}
                   </span>
-                  <code className="text-sm sm:text-[15px] font-mono font-semibold text-slate-900 dark:text-slate-100 break-words">
+                  <code className="text-sm sm:text-[15px] font-mono font-semibold text-main break-words">
                     {formulaStr.replace(/^\(\+\)|^\(-\)|^\(\?\)\s*/i, "").trim()}
                   </code>
                 </div>
@@ -127,7 +127,7 @@ export function GrammarTheoryStudio({
         <section aria-labelledby="grammar-signals-heading" className="space-y-3">
           <h2
             id="grammar-signals-heading"
-            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+            className="text-base sm:text-lg font-bold text-main font-display tracking-tight"
           >
             Dấu hiệu nhận biết nhanh
           </h2>
@@ -135,7 +135,7 @@ export function GrammarTheoryStudio({
             {lessonData.signalWords.map((sig, idx) => (
               <span
                 key={`${sig}-${idx}`}
-                className="px-2.5 py-1 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-mono font-semibold text-slate-800 dark:text-slate-200"
+                className="px-2.5 py-1 rounded-lg bg-canvas-subtle border border-theme text-xs font-mono font-semibold text-main"
               >
                 {sig}
               </span>
@@ -185,8 +185,8 @@ export function GrammarTheoryStudio({
                         title="Nghe phát âm mẫu"
                         className={`shrink-0 h-7 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors ${
                           isPlaying
-                            ? "bg-[#0059bb] border-[#0059bb] text-white"
-                            : "bg-[#f5f7fa] dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/40"
+                            ? "bg-brand border-brand text-white"
+                            : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
                         }`}
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -206,11 +206,11 @@ export function GrammarTheoryStudio({
         <section aria-labelledby="grammar-examples-heading" className="space-y-3">
           <h2
             id="grammar-examples-heading"
-            className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight"
+            className="text-base sm:text-lg font-bold text-main font-display tracking-tight"
           >
             Ví dụ song ngữ thực tế
           </h2>
-          <div className="border-t border-slate-200/80 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800/80">
+          <div className="border-t border-theme divide-y divide-[var(--xp-border)]">
             {lessonData.examples.map((ex, idx) => {
               const isPlaying = playingText === ex.en;
               return (
@@ -220,16 +220,16 @@ export function GrammarTheoryStudio({
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm sm:text-[15px] font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="text-sm sm:text-[15px] font-semibold text-main">
                         {ex.en}
                       </p>
                       {ex.highlight && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[11px] font-mono font-semibold text-[#0059bb] dark:text-sky-400">
+                        <span className="px-1.5 py-0.5 rounded bg-canvas-subtle border border-theme text-[11px] font-mono font-semibold text-brand-text">
                           {ex.highlight}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    <p className="text-xs sm:text-sm text-sub">
                       {ex.vi}
                     </p>
                   </div>
@@ -241,8 +241,8 @@ export function GrammarTheoryStudio({
                     title="Nghe câu tiếng Anh"
                     className={`shrink-0 w-8 h-8 rounded-lg border flex items-center justify-center cursor-pointer transition-colors ${
                       isPlaying
-                        ? "bg-[#0059bb] border-[#0059bb] text-white"
-                        : "bg-[#f5f7fa] dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/40"
+                        ? "bg-brand border-brand text-white"
+                        : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
                     }`}
                   >
                     <Volume2 className="w-3.5 h-3.5" />

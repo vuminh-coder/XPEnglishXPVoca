@@ -15,6 +15,7 @@ import {
 import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
 import { useUserStore } from "@/stores/userStore";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 
 interface StudioTopHeaderProps {
   title: string;
@@ -86,13 +87,13 @@ export function StudioTopHeader({
   }, [showKeyboardModal]);
 
   return (
-    <div className="relative z-30 w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-[#fffefb]/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-2 sm:gap-4 min-w-0 select-none">
+    <div className="relative z-30 w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-navbar/95 backdrop-blur-md border-b border-theme flex items-center justify-between gap-2 sm:gap-4 min-w-0 select-none">
       {/* 1. Left side: Back button, Level Badge, Title, Bookmark, Mode Switcher & Accent Switcher */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full overflow-hidden">
         <button
           type="button"
           onClick={onBack}
-          className="h-8 px-2 -ml-1 rounded-xl text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0 active:scale-95 flex items-center gap-1.5 font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+          className="h-8 px-2 -ml-1 rounded-xl text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer shrink-0 active:scale-95 flex items-center gap-1.5 font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           title="Quay lại danh sách bài học"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
@@ -100,13 +101,13 @@ export function StudioTopHeader({
         </button>
 
         {level && (
-          <span className="text-xs font-bold font-mono text-[#0059bb] dark:text-sky-400 shrink-0 pl-2 sm:pl-2.5 border-l border-slate-200/80 dark:border-slate-800 leading-none">
+          <span className="text-xs font-bold font-mono text-brand-text shrink-0 pl-2 sm:pl-2.5 border-l border-theme leading-none">
             {formatLevelBadge(level)}
           </span>
         )}
 
         <h2
-          className="text-sm sm:text-base lg:text-[15px] font-bold font-display text-slate-900 dark:text-white truncate min-w-0 max-w-[170px] xs:max-w-[240px] sm:max-w-none"
+          className="text-sm sm:text-base lg:text-[15px] font-bold font-display text-main truncate min-w-0 max-w-[170px] xs:max-w-[240px] sm:max-w-none"
           title={title}
         >
           {title}
@@ -116,7 +117,7 @@ export function StudioTopHeader({
           <button
             type="button"
             onClick={onToggleBookmark}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-amber-500 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors shrink-0 cursor-pointer hidden xs:inline-flex"
+            className="p-1.5 rounded-xl text-muted-theme hover:text-amber-500 hover:bg-surface-hover transition-colors shrink-0 cursor-pointer hidden xs:inline-flex"
             title={isBookmarked ? "Bỏ lưu bài học" : "Lưu bài học yêu thích"}
             aria-label={isBookmarked ? "Bỏ lưu bài học" : "Lưu bài học yêu thích"}
           >
@@ -134,16 +135,16 @@ export function StudioTopHeader({
         <div
           role="navigation"
           aria-label="Chọn chế độ luyện tập"
-          className="hidden sm:inline-flex items-center gap-4 border-l border-slate-200/80 dark:border-slate-800 pl-3 ml-0.5 self-stretch shrink-0"
+          className="hidden sm:inline-flex items-center gap-4 border-l border-theme pl-3 ml-0.5 self-stretch shrink-0"
         >
           {/* Dictation Tab Link */}
           <Link
             href={dictationTargetUrl}
             aria-current={isListening ? "page" : undefined}
-            className={`h-full inline-flex items-center gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+            className={`h-full inline-flex items-center gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               isListening
-                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                ? "border-brand text-brand-text font-extrabold"
+                : "border-transparent text-sub hover:text-main font-semibold"
             }`}
             title="Phòng luyện nghe chép chính tả Dictation"
           >
@@ -155,10 +156,10 @@ export function StudioTopHeader({
           <Link
             href={shadowingTargetUrl}
             aria-current={!isListening ? "page" : undefined}
-            className={`h-full inline-flex items-center gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+            className={`h-full inline-flex items-center gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               !isListening
-                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                ? "border-brand text-brand-text font-extrabold"
+                : "border-transparent text-sub hover:text-main font-semibold"
             }`}
             title="Chuyển sang phòng luyện nói Shadowing"
           >
@@ -172,7 +173,7 @@ export function StudioTopHeader({
           <div
             role="group"
             aria-label="Chọn giọng đọc tiếng Anh"
-            className="hidden md:inline-flex items-center gap-1.5 lg:gap-2 border-l border-slate-200/80 dark:border-slate-800 pl-3.5 self-stretch shrink-0"
+            className="hidden md:inline-flex items-center gap-1.5 lg:gap-2 border-l border-theme pl-3.5 self-stretch shrink-0"
           >
             {(["en-US", "en-GB", "en-AU"] as const).map((acc) => {
               const label = acc === "en-US" ? "US" : acc === "en-GB" ? "UK" : "AU";
@@ -185,10 +186,10 @@ export function StudioTopHeader({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onAccentChange(acc)}
-                  className={`h-full inline-flex items-center justify-center px-2 text-sm tracking-wide border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+                  className={`h-full inline-flex items-center justify-center px-2 text-sm tracking-wide border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     isSelected
-                      ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-bold"
+                      ? "border-brand text-brand-text font-extrabold"
+                      : "border-transparent text-sub hover:text-main font-bold"
                   }`}
                   title={`Đổi giọng đọc tiếng Anh ${label === "US" ? "Mỹ" : label === "UK" ? "Anh" : "Úc"}`}
                 >
@@ -200,16 +201,16 @@ export function StudioTopHeader({
         )}
       </div>
 
-      {/* 2. Right side: Extra actions, Toolbar Icons & User Avatar */}
+      {/* 2. Right side: Extra actions, Toolbar Icons, Theme Switcher & User Avatar */}
       <div className="flex items-center gap-2 shrink-0">
         {rightExtraActions}
 
         {/* 3. Studio Toolbar Icons (Unboxed Clean Flat Controls) */}
-        <div className="hidden md:flex items-center gap-1 border-l border-slate-200/80 dark:border-slate-800 pl-2">
+        <div className="hidden md:flex items-center gap-1 border-l border-theme pl-2">
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="w-8 h-8 rounded-xl text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+            className="w-8 h-8 rounded-xl text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             title="Toàn màn hình"
             aria-label="Toàn màn hình"
           >
@@ -222,10 +223,10 @@ export function StudioTopHeader({
           <button
             type="button"
             onClick={() => setShowKeyboardModal((p) => !p)}
-            className={`w-8 h-8 rounded-xl transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+            className={`w-8 h-8 rounded-xl transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
               showKeyboardModal
-                ? "bg-[#0059bb]/10 text-[#0059bb] dark:bg-sky-500/15 dark:text-sky-400 font-bold"
-                : "text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70"
+                ? "bg-brand-tint text-brand-text font-bold"
+                : "text-sub hover:text-brand-text hover:bg-surface-hover"
             }`}
             title="Phím tắt luyện tập"
             aria-label="Phím tắt luyện tập"
@@ -234,10 +235,12 @@ export function StudioTopHeader({
           </button>
         </div>
 
+        <ThemePopoverButton size="sm" />
+
         {/* 4. User Profile Avatar Link */}
         <Link
           href="/profile"
-          className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:ring-2 hover:ring-[#0059bb]/30 transition-all cursor-pointer active:scale-95 shrink-0"
+          className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:ring-2 hover:ring-[var(--color-primary-ring)] transition-all cursor-pointer active:scale-95 shrink-0"
           title="Hồ sơ cá nhân"
         >
           <UserAvatar
@@ -247,7 +250,7 @@ export function StudioTopHeader({
             emoji={user?.avatarEmoji}
             name={userName}
             size="w-7 h-7 sm:w-8 sm:h-8"
-            className="ring-1.5 ring-slate-200/90 dark:ring-slate-700"
+            className="ring-1.5 ring-[var(--xp-border-strong)]"
           />
         </Link>
       </div>
@@ -268,27 +271,27 @@ export function StudioTopHeader({
               role="dialog"
               aria-modal="true"
               aria-labelledby="studio-keyboard-modal-title"
-              className="w-full max-w-md max-h-[90vh] overflow-y-auto p-5 rounded-2xl bg-[#fffefb] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl space-y-4 font-sans"
+              className="w-full max-w-md max-h-[90vh] overflow-y-auto p-5 rounded-2xl bg-surface border border-theme shadow-2xl space-y-4 font-sans"
             >
-              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
+              <div className="flex items-center justify-between border-b border-theme pb-3">
                 <h3
                   id="studio-keyboard-modal-title"
-                  className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm sm:text-base font-display"
+                  className="flex items-center gap-2 text-main font-bold text-sm sm:text-base font-display"
                 >
-                  <Keyboard className="w-4.5 h-4.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                  <Keyboard className="w-4.5 h-4.5 text-brand-text shrink-0" />
                   <span>Bảng Phím Tắt Luyện Tập Studio</span>
                 </h3>
                 <button
                   type="button"
                   aria-label="Đóng"
                   onClick={() => setShowKeyboardModal(false)}
-                  className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="p-1 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
 
-              <div className="divide-y divide-slate-200/70 dark:divide-slate-800 text-xs">
+              <div className="divide-y divide-[var(--xp-border)] text-xs">
                 {(currentMode === "shadowing"
                   ? [
                       { key: "Space", desc: "Phát / Tạm dừng âm thanh hoặc video mẫu" },
@@ -313,8 +316,8 @@ export function StudioTopHeader({
                     key={idx}
                     className="flex items-center justify-between py-2"
                   >
-                    <span className="text-slate-600 dark:text-slate-300 font-medium">{item.desc}</span>
-                    <kbd className="font-mono font-bold text-[#0059bb] dark:text-sky-400">
+                    <span className="text-sub font-medium">{item.desc}</span>
+                    <kbd className="font-mono font-bold text-brand-text">
                       {item.key}
                     </kbd>
                   </div>
@@ -324,7 +327,7 @@ export function StudioTopHeader({
               <button
                 type="button"
                 onClick={() => setShowKeyboardModal(false)}
-                className="w-full py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-xs transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors cursor-pointer"
               >
                 Đã hiểu & Đóng
               </button>

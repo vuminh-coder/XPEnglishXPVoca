@@ -3,6 +3,7 @@
 import React from "react";
 import { Check, X, Inbox } from "lucide-react";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
 import { FriendRequest } from "../../types";
 
 interface PendingRequestsListProps {
@@ -18,16 +19,16 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
 }) => {
   if (loading) {
     return (
-      <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+      <div className="divide-y divide-[var(--xp-border)]">
         {[0, 1].map((i) => (
-          <div key={i} className="py-3.5 flex items-center justify-between gap-3 animate-pulse">
+          <div key={i} className="py-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800" />
-              <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-slate-800" />
+              <ShimmerCircle className="w-10 h-10" />
+              <ShimmerBox className="h-3.5 w-32 rounded" />
             </div>
             <div className="flex gap-2">
-              <div className="h-8 w-20 rounded-xl bg-slate-200 dark:bg-slate-800" />
-              <div className="h-8 w-16 rounded-xl bg-slate-100 dark:bg-slate-800/70" />
+              <ShimmerBox className="h-8 w-20 rounded-xl" />
+              <ShimmerBox className="h-8 w-16 rounded-xl" />
             </div>
           </div>
         ))}
@@ -89,7 +90,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
                 type="button"
                 onClick={() => onProcessRequest(req.id, "DECLINE")}
                 aria-label={`Từ chối lời mời từ ${senderName}`}
-                className="h-8 px-2.5 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="h-8 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Từ chối</span>

@@ -8,6 +8,7 @@ import { FeedCategoryFilter } from "./FeedCategoryFilter";
 import { CreatePostBox } from "./CreatePostBox";
 import { PostCard } from "./PostCard";
 import { CommunitySidebar } from "./CommunitySidebar";
+import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
 
 export interface CommunityFeedViewProps {
   posts: Post[];
@@ -81,27 +82,27 @@ export const CommunityFeedView: React.FC<CommunityFeedViewProps> = ({
         />
 
         {loading ? (
-          <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+          <div className="divide-y divide-[var(--xp-border)]">
             {POST_SKELETONS.map((i) => (
-              <div key={i} className="py-5 space-y-3 animate-pulse">
+              <div key={i} className="py-5 space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800" />
+                  <ShimmerCircle className="w-9 h-9" />
                   <div className="space-y-1.5">
-                    <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-slate-800" />
-                    <div className="h-2.5 w-24 rounded bg-slate-100 dark:bg-slate-800/70" />
+                    <ShimmerBox className="h-3.5 w-32 rounded" />
+                    <ShimmerBox className="h-2.5 w-24 rounded" />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <div className="h-3.5 w-full rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-3.5 w-4/5 rounded bg-slate-200 dark:bg-slate-800" />
+                  <ShimmerBox className="h-3.5 w-full rounded" />
+                  <ShimmerBox className="h-3.5 w-4/5 rounded" />
                 </div>
               </div>
             ))}
           </div>
         ) : filteredPosts.length === 0 ? (
-          <div className="py-12 text-center space-y-2 border-t border-slate-200/70 dark:border-slate-800/70">
-            <MessageSquare className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
-            <h3 className="font-bold text-sm text-slate-700 dark:text-slate-300 font-display">
+          <div className="py-12 text-center space-y-2 border-t border-theme">
+            <MessageSquare className="w-8 h-8 text-muted-theme mx-auto" />
+            <h3 className="font-bold text-sm text-main font-display">
               {selectedCategory === "all"
                 ? "Chưa có bài viết nào"
                 : `Chưa có bài viết nào thuộc "${selectedCategory}"`}

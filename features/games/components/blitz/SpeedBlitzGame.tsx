@@ -314,10 +314,10 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
       </div>
 
       {/* 2. Visual Fever / Countdown Bar */}
-      <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+      <div className="h-2 rounded-full bg-surface-hover overflow-hidden">
         <motion.div
           className={`h-full rounded-full transition-colors ${
-            timeLeft <= 8 ? "bg-rose-500" : "bg-[#0059bb]"
+            timeLeft <= 8 ? "bg-rose-500" : "bg-brand"
           }`}
           style={{ width: `${(timeLeft / TOTAL_TIME) * 100}%` }}
         />
@@ -336,18 +336,18 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
           >
             {/* Spotlight Word Card */}
             <div
-              className={`p-6 sm:p-8 rounded-2xl text-center space-y-2 bg-white dark:bg-slate-900 border transition-all shadow-xs ${
+              className={`p-6 sm:p-8 rounded-2xl text-center space-y-2 bg-surface border transition-all shadow-xs ${
                 feedback === "correct"
                   ? "border-emerald-500 ring-4 ring-emerald-500/15"
                   : feedback === "wrong"
                   ? "border-rose-500 ring-4 ring-rose-500/15"
-                  : "border-slate-200/90 dark:border-slate-800"
+                  : "border-theme"
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
+              <div className="flex items-center justify-between text-xs font-bold text-muted-theme uppercase tracking-wider">
                 <span>Câu {currentIdx + 1}</span>
                 {currentQ.pos && (
-                  <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-extrabold">
+                  <span className="px-2 py-0.5 rounded-md bg-surface-hover text-sub font-extrabold">
                     {currentQ.pos}
                   </span>
                 )}
@@ -355,21 +355,21 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
 
               {/* Main Word + Audio */}
               <div className="flex items-center justify-center gap-2 pt-1">
-                <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-black text-main font-display tracking-tight">
                   {currentQ.word}
                 </h2>
                 <button
                   type="button"
                   onClick={() => speakWord(currentQ.word)}
                   title="Nghe phát âm"
-                  className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400 hover:bg-blue-100 transition-colors cursor-pointer active:scale-95"
+                  className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-brand-tint text-brand-text hover:bg-brand/15 transition-colors cursor-pointer active:scale-95"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
               </div>
 
               {currentQ.phonetic && (
-                <p className="text-xs sm:text-sm text-slate-400 font-mono">
+                <p className="text-xs sm:text-sm text-muted-theme font-mono">
                   {currentQ.phonetic}
                 </p>
               )}
@@ -382,7 +382,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
                 const isCorrectOption = opt === currentQ.correctDef;
 
                 let optStyle =
-                  "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-[#0059bb] hover:bg-blue-50/40 dark:hover:bg-slate-800";
+                  "bg-surface border-theme text-main hover:border-brand hover:bg-brand-tint/40";
 
                 if (feedback !== null) {
                   if (isCorrectOption) {

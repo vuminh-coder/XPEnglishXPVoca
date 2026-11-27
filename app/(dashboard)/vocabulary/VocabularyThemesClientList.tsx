@@ -178,12 +178,12 @@ export default function VocabularyThemesClientList({
   const activeTabKey = showStartedOnly ? "started" : levelMode;
 
   return (
-    <div className="min-h-full bg-[#fffefb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-full bg-canvas text-main flex flex-col">
       {/* Mobile-only Global Navigation & Search Header */}
       <AppTopHeader
         className="lg:hidden"
         leftContent={
-          <span className="sm:hidden text-sm font-bold text-slate-900 dark:text-white tracking-tight">
+          <span className="sm:hidden text-sm font-bold text-main tracking-tight">
             Kho từ vựng
           </span>
         }
@@ -203,17 +203,17 @@ export default function VocabularyThemesClientList({
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
           <div className="min-w-0">
             <div className="flex items-baseline gap-2.5 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-main font-display tracking-tight">
                 Kho Từ Vựng Theo Chủ Đề
               </h1>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+              <span className="text-xs font-medium text-sub tabular-nums">
                 {totalThemesCount} chủ đề
                 {totalLearnedWords > 0
                   ? ` · ${totalLearnedWords} từ đã thuộc`
                   : ""}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-sub mt-1">
               {activeTabKey === "basic"
                 ? "60 chủ đề giao tiếp nền tảng (A1–A2) kèm phiên âm IPA chuẩn và ví dụ song ngữ."
                 : activeTabKey === "advanced"
@@ -224,7 +224,7 @@ export default function VocabularyThemesClientList({
 
           <Link
             href="/study/practice"
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
           >
             <span>Ôn tập SRS</span>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -232,7 +232,7 @@ export default function VocabularyThemesClientList({
         </header>
 
         {/* Underline Filter Tabs + Always-Visible Bordered Inline Search */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme">
           <div
             role="tablist"
             aria-label="Phân loại kho từ vựng"
@@ -265,16 +265,16 @@ export default function VocabularyThemesClientList({
                   onClick={() => handleSelectTab(tab.id)}
                   className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
                     isActive
-                      ? "border-[#0059bb] dark:border-sky-400 text-slate-900 dark:text-white font-bold"
-                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold"
+                      ? "border-brand text-main font-bold"
+                      : "border-transparent text-sub hover:text-main font-semibold"
                   }`}
                 >
                   <span>{tab.label}</span>
                   <span
                     className={`text-[11px] tabular-nums ${
                       isActive
-                        ? "text-[#0059bb] dark:text-sky-400 font-bold"
-                        : "text-slate-400 dark:text-slate-500 font-medium"
+                        ? "text-brand-text font-bold"
+                        : "text-muted-theme font-medium"
                     }`}
                   >
                     {tab.count}
@@ -291,7 +291,7 @@ export default function VocabularyThemesClientList({
               </label>
               <Search
                 aria-hidden="true"
-                className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-3.5 h-3.5 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               />
               <input
                 ref={searchInputRef}
@@ -306,7 +306,7 @@ export default function VocabularyThemesClientList({
                     ? "Tìm tài chính, công nghệ, y tế..."
                     : "Tìm trong các chủ đề đang học..."
                 }
-                className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 transition-colors"
+                className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
               />
               {search && (
                 <button
@@ -314,7 +314,7 @@ export default function VocabularyThemesClientList({
                   onClick={() => setSearchQuery("")}
                   aria-label="Xóa tìm kiếm"
                   title="Xóa tìm kiếm"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -327,13 +327,13 @@ export default function VocabularyThemesClientList({
         {search.trim() !== "" &&
           filteredThemes.length === 0 &&
           oppositeMatchesCount > 0 && (
-            <div className="border-l-2 border-[#0059bb] dark:border-sky-400 pl-4 py-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="border-l-2 border-brand pl-4 py-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">
+                <p className="text-sm font-bold text-main">
                   Tìm thấy {oppositeMatchesCount} chủ đề phù hợp ở cấp độ{" "}
                   {levelMode === "basic" ? "Nâng cao (B1–C2)" : "Cơ bản (A1–A2)"}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                <p className="text-xs text-sub mt-0.5">
                   Từ khóa &ldquo;{search.trim()}&rdquo; không có trong tab hiện tại.
                 </p>
               </div>
@@ -342,7 +342,7 @@ export default function VocabularyThemesClientList({
                 onClick={() =>
                   handleSelectTab(levelMode === "basic" ? "advanced" : "basic")
                 }
-                className="h-8 px-3.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:border-[#0059bb]/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                className="h-8 px-3.5 rounded-lg bg-canvas-subtle border border-theme text-xs font-semibold text-brand-text hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               >
                 <span>
                   Chuyển sang{" "}
@@ -356,19 +356,19 @@ export default function VocabularyThemesClientList({
         {/* Unboxed 5-Column Editorial Themes Grid */}
         {filteredThemes.length === 0 ? (
           <div className="py-14 text-center max-w-md mx-auto space-y-3">
-            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400">
+            <div className="w-11 h-11 rounded-xl bg-surface-hover border border-theme flex items-center justify-center mx-auto text-sub">
               {showStartedOnly && !search.trim() ? (
-                <Sparkles className="w-5 h-5 text-[#0059bb] dark:text-sky-400" />
+                <Sparkles className="w-5 h-5 text-brand-text" />
               ) : (
                 <SearchX className="w-5 h-5" />
               )}
             </div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            <h2 className="text-sm sm:text-base font-bold text-main">
               {showStartedOnly && !search.trim()
                 ? "Bạn chưa học từ vựng nào trong các chủ đề"
                 : `Không tìm thấy chủ đề phù hợp cho “${search.trim()}”`}
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-sub leading-relaxed">
               {showStartedOnly && !search.trim()
                 ? "Chọn một chủ đề bất kỳ và luyện Flashcard hoặc Kiểm tra để lưu tiến độ học tại đây."
                 : "Thử tìm từ khóa ngắn hơn (ví dụ: Gia đình, Travel, Tài chính) hoặc xóa bộ lọc tìm kiếm."}
@@ -378,7 +378,7 @@ export default function VocabularyThemesClientList({
                 <button
                   type="button"
                   onClick={() => handleSelectTab("basic")}
-                  className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                  className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                 >
                   Khám phá Cơ bản (A1–A2)
                 </button>
@@ -386,7 +386,7 @@ export default function VocabularyThemesClientList({
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="h-9 px-4 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 cursor-pointer transition-colors"
+                  className="h-9 px-4 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
                 >
                   Xóa bộ lọc tìm kiếm
                 </button>
@@ -412,15 +412,15 @@ export default function VocabularyThemesClientList({
               <button
                 type="button"
                 onClick={handleLoadMore}
-                className="h-9 px-4 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 hover:border-[#0059bb]/40 dark:hover:border-sky-500/40 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 inline-flex items-center gap-2 cursor-pointer transition-colors"
+                className="h-9 px-4 rounded-lg bg-canvas-subtle border border-theme hover:border-brand/40 text-xs sm:text-sm font-semibold text-main inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
                 <span>Xem thêm chủ đề</span>
-                <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-xs font-mono text-sub tabular-nums">
                   +{currentThemesPool.length - effectiveVisibleCount}
                 </span>
               </button>
             ) : (
-              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-sub">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Đã hiển thị trọn bộ {currentThemesPool.length} chủ đề</span>
               </div>

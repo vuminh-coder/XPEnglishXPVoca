@@ -217,7 +217,7 @@ export default function DashboardPage() {
 
   return (
     <div
-      className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-24 md:pb-12"
+      className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12"
       suppressHydrationWarning
     >
       {/* 0. TOP ACTION & NAVIGATION HEADER BAR — Mobile/Tablet only (Desktop uses the left Sidebar + in-page CTAs) */}
@@ -228,9 +228,9 @@ export default function DashboardPage() {
             {/* Tonal Secondary Action per AGENTS.md Rule #18 so BẮT ĐẦU NGAY is the sole Primary CTA (M11); check-in lives solely in DashboardStreakStudio on Tablet to avoid duplicate CTAs */}
             <Link
               href="/study/dictation"
-              className="h-9 px-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-slate-700 text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+              className="h-9 px-3.5 rounded-xl bg-brand-tint hover:bg-brand-tint/80 text-brand-text border border-brand-subtle text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <Sparkles className="w-3.5 h-3.5 text-brand-text" />
               <span>Luyện Bài Mới</span>
             </Link>
           </div>
@@ -263,7 +263,7 @@ export default function DashboardPage() {
             ) : (
               <>
                 <CalendarCheck className="w-5 h-5 stroke-[2.2] text-emerald-700 dark:text-emerald-400" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900 animate-pulse motion-reduce:animate-none" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-[var(--color-surface)] animate-pulse motion-reduce:animate-none" />
               </>
             )}
           </button>
@@ -273,7 +273,7 @@ export default function DashboardPage() {
           <HeaderPillItem
             active
             layoutId="dashboardHeaderActiveTab"
-            icon={<Home className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />}
+            icon={<Home className="w-3.5 h-3.5 text-brand-text" />}
             label="Trang chủ"
           />
           <HeaderPillItem
@@ -305,11 +305,11 @@ export default function DashboardPage() {
         </DashboardWidgetErrorBoundary>
 
         {/* 2. READING-STYLE 2-COLUMN UNBOXED STUDIO SPLIT (Fixed 7/12 & 5/12 widths, semantic tinted bands + hairline dividers) */}
-        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-theme grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* ─── LEFT COLUMN (7/12): OPEN FLOW TINTED BANDS SEPARATED BY HORIZONTAL LINES ─── */}
-          <div className="lg:col-span-7 flex flex-col divide-y divide-slate-200/80 dark:divide-slate-800/80">
-            {/* 2.1. Today's Mission (Soft Royal Blue Brand Wash) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-[#eaf2ff] via-[#f4f8ff] to-[#ecf3ff] dark:from-[#0c1e3e]/80 dark:via-[#0e1930]/75 dark:to-[#102247]/70">
+          <div className="lg:col-span-7 flex flex-col divide-y divide-[var(--xp-border)]">
+            {/* 2.1. Today's Mission (Adaptive Theme Brand Wash) */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-brand-tint/90 via-brand-tint/45 to-canvas-subtle">
               <DashboardWidgetErrorBoundary widgetName="Lộ trình hôm nay">
                 <DashboardMissionDeck
                   currentTask={effectiveCustomTask}
@@ -323,7 +323,7 @@ export default function DashboardPage() {
             </div>
 
             {/* 2.2. Per-Skill 5-Tab Practice Chart (Warm Paper Breathable Zone) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-[#fffefb] dark:bg-slate-950/75">
+            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-canvas">
               <DashboardWidgetErrorBoundary widgetName="Biểu đồ kỹ năng">
                 <DashboardSkillChartCard
                   activeSkillTab={activeSkillTab}
@@ -340,16 +340,16 @@ export default function DashboardPage() {
             </div>
 
             {/* 2.3. AI Tutor Workspace (Soft AI Violet/Lavender Wash) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-[#f4effe] via-[#f8f5ff] to-[#f6f1ff] dark:from-violet-950/35 dark:via-purple-950/20 dark:to-slate-950/65">
+            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-violet-50/80 via-purple-50/55 to-canvas-subtle dark:from-violet-950/30 dark:via-purple-950/20 dark:to-canvas-subtle">
               <DashboardWidgetErrorBoundary widgetName="AI Tutor">
                 <DashboardAiTutorWidget onXpAwarded={handleAiXpAwarded} />
               </DashboardWidgetErrorBoundary>
             </div>
 
-            {/* 2.4. Quick Action Tiles — Desktop inline 2x2 (Warm Paper so Slate Tonal Tiles Pop) */}
+            {/* 2.4. Quick Action Tiles — Desktop inline 2x2 (Semantic Canvas so Slate Tonal Tiles Pop) */}
             <div
               id="dashboard-quick-actions-inline"
-              className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1 bg-[#fffefb] dark:bg-slate-950/75"
+              className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1 bg-canvas"
             >
               <DashboardWidgetErrorBoundary widgetName="Truy cập nhanh">
                 <DashboardQuickActionsGrid variant="inline" />
@@ -358,9 +358,9 @@ export default function DashboardPage() {
           </div>
 
           {/* ─── RIGHT COLUMN (5/12): READING-STYLE VERTICAL DIVIDER + SEMANTIC TINTED BANDS ─── */}
-          <div className="lg:col-span-5 flex flex-col lg:border-l border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80">
+          <div className="lg:col-span-5 flex flex-col lg:border-l border-t lg:border-t-0 border-theme divide-y divide-[var(--xp-border)]">
             {/* 2.5. Streak Attendance Studio (Warm Amber / Flame Wash) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-[#fff5e6] via-[#fffaf0] to-[#fff3df] dark:from-amber-950/30 dark:via-orange-950/15 dark:to-slate-950/65">
+            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-amber-50/85 via-amber-50/45 to-canvas-subtle dark:from-amber-950/25 dark:via-orange-950/15 dark:to-canvas-subtle">
               <DashboardWidgetErrorBoundary widgetName="Chuỗi Streak">
                 <DashboardStreakStudio
                   user={user}
@@ -377,36 +377,36 @@ export default function DashboardPage() {
             <div
               className={`lg:hidden px-4 sm:px-6 py-5 space-y-4 transition-colors duration-200 ${
                 mobileSideTab === "quests"
-                  ? "bg-gradient-to-br from-[#edfcf4] via-[#f4fdf8] to-[#ebfbf2] dark:from-emerald-950/25 dark:via-teal-950/15 dark:to-slate-950/65"
-                  : "bg-gradient-to-b from-[#f3f6fc] via-[#f7f9fd] to-[#f1f5fb] dark:from-slate-900/75 dark:via-slate-900/55 dark:to-indigo-950/25"
+                  ? "bg-gradient-to-br from-emerald-50/75 via-teal-50/45 to-canvas-subtle dark:from-emerald-950/20 dark:via-teal-950/15 dark:to-canvas-subtle"
+                  : "bg-canvas-subtle/85 dark:bg-canvas-subtle/60"
               }`}
             >
               <div
                 role="group"
                 aria-label="Chuyển đổi Nhiệm vụ và Bảng xếp hạng"
-                className="flex items-center p-1 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 gap-1 select-none"
+                className="flex items-center p-1 rounded-xl bg-surface/85 border border-theme gap-1 select-none"
               >
                 <button
                   type="button"
                   aria-pressed={mobileSideTab === "quests"}
                   onClick={() => setMobileSideTab("quests")}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     mobileSideTab === "quests"
-                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-extrabold shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-surface text-main font-extrabold shadow-xs"
+                      : "text-sub hover:text-main"
                   }`}
                 >
-                  <Target className="w-3.5 h-3.5 text-[#0059bb]" />
+                  <Target className="w-3.5 h-3.5 text-brand-text" />
                   <span>Nhiệm vụ hôm nay</span>
                 </button>
                 <button
                   type="button"
                   aria-pressed={mobileSideTab === "leaderboard"}
                   onClick={() => setMobileSideTab("leaderboard")}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     mobileSideTab === "leaderboard"
-                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-extrabold shadow-xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "bg-surface text-main font-extrabold shadow-xs"
+                      : "text-sub hover:text-main"
                   }`}
                 >
                   <Trophy className="w-3.5 h-3.5 text-amber-500" />
@@ -440,7 +440,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Desktop (>= lg): Cool Podium Mist Leaderboard Band */}
-            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-b from-[#f3f6fc] via-[#f7f9fd] to-[#f1f5fb] dark:from-slate-900/75 dark:via-slate-900/55 dark:to-indigo-950/25">
+            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 bg-canvas-subtle/85 dark:bg-canvas-subtle/60">
               <DashboardWidgetErrorBoundary widgetName="Bảng xếp hạng">
                 <DashboardLeaderboardCard
                   leaderboardTab={leaderboardTab}
@@ -456,7 +456,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Desktop (>= lg): Soft Emerald / Mint Daily Quests Band */}
-            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1 bg-gradient-to-br from-[#edfcf4] via-[#f4fdf8] to-[#ebfbf2] dark:from-emerald-950/25 dark:via-teal-950/15 dark:to-slate-950/65">
+            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1 bg-gradient-to-br from-emerald-50/75 via-teal-50/45 to-canvas-subtle dark:from-emerald-950/20 dark:via-teal-950/15 dark:to-canvas-subtle">
               <DashboardWidgetErrorBoundary widgetName="Nhiệm vụ hôm nay">
                 <DashboardDailyQuestsCard
                   displayChallenges={displayChallenges}
@@ -470,7 +470,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 3. FULL-WIDTH QUICK ACTION TILES — Mobile/Tablet only */}
-        <div className="!mt-0 lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-5 border-t border-b border-slate-200/80 dark:border-slate-800/80 bg-[#fffefb] dark:bg-slate-950/75">
+        <div className="!mt-0 lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-5 border-t border-b border-theme bg-canvas">
           <DashboardWidgetErrorBoundary widgetName="Truy cập nhanh">
             <DashboardQuickActionsGrid />
           </DashboardWidgetErrorBoundary>

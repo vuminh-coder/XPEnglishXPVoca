@@ -63,7 +63,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
   return (
     <div className="space-y-3 relative">
       {/* 1. Open Tagline */}
-      <p className="text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+      <p className="text-center text-xs font-medium text-sub">
         <span className="font-bold text-amber-600 dark:text-amber-400">Chuỗi streak rực lửa!</span>{" "}
         Học mỗi ngày để nối dài streak.
       </p>
@@ -116,10 +116,10 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                     isToday
                       ? "text-amber-600 dark:text-amber-400 font-black"
                       : isLearned
-                      ? "text-slate-800 dark:text-slate-200"
+                      ? "text-main"
                       : isMilestoneDay
                       ? "text-amber-600 dark:text-amber-400"
-                      : "text-slate-500 dark:text-slate-400 font-semibold"
+                      : "text-sub font-semibold"
                   }`}
                 >
                   {wd.day}
@@ -133,7 +133,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                       ? "bg-amber-500 text-white ring-2 ring-amber-400/40"
                       : isMilestoneDay
                       ? "bg-amber-100/80 dark:bg-amber-950/45 border border-dashed border-amber-400/75 dark:border-amber-700"
-                      : "bg-white/90 dark:bg-slate-800/80"
+                      : "bg-surface/90"
                   }`}
                 >
                   {isLearned ? (
@@ -159,7 +159,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
         {isLoadingCheckin ? (
           <div role="status" aria-label="Đang tải trạng thái điểm danh" className="flex items-center gap-2">
             <ShimmerBox className="h-9.5 sm:h-10.5 flex-1 rounded-xl bg-emerald-600/20 dark:bg-emerald-500/20" />
-            <ShimmerBox className="h-9.5 sm:h-10.5 w-28 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/70" />
+            <ShimmerBox className="h-9.5 sm:h-10.5 w-28 rounded-xl bg-surface/85 border border-theme" />
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -192,16 +192,16 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
               aria-pressed={notificationsEnabled}
               aria-label={notificationsEnabled ? "Tắt thông báo" : "Bật thông báo"}
               title={notificationsEnabled ? "Đang bật thông báo — bấm để tắt" : "Đang tắt thông báo — bấm để bật"}
-              className={`shrink-0 py-2 sm:py-2.5 px-3 sm:px-3.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              className={`shrink-0 py-2 sm:py-2.5 px-3 sm:px-3.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 notificationsEnabled
-                  ? "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
-                  : "bg-slate-100/75 dark:bg-slate-900/60 border-slate-200/70 dark:border-slate-800 hover:bg-slate-200/60 dark:hover:bg-slate-800 text-slate-400 dark:text-slate-500"
+                  ? "bg-surface border-theme hover:bg-surface-hover text-main"
+                  : "bg-surface/65 border-theme hover:bg-surface-hover text-muted-theme"
               }`}
             >
               {notificationsEnabled ? (
-                <Bell className="w-4 h-4 stroke-[2.2] text-[#0059bb] dark:text-sky-400 shrink-0" />
+                <Bell className="w-4 h-4 stroke-[2.2] text-brand-text shrink-0" />
               ) : (
-                <BellOff className="w-4 h-4 stroke-[2.2] text-slate-400 dark:text-slate-500 shrink-0" />
+                <BellOff className="w-4 h-4 stroke-[2.2] text-muted-theme shrink-0" />
               )}
               <span>{notificationsEnabled ? "Thông báo" : "Bật thông báo"}</span>
             </button>

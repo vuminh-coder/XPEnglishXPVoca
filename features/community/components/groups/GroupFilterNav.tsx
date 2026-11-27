@@ -24,7 +24,7 @@ export const GroupFilterNav: React.FC<GroupFilterNavProps> = ({
   onToggleCreate,
 }) => {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 border-b border-theme">
       <div
         role="tablist"
         aria-label="Lọc nhóm học tập"
@@ -39,10 +39,10 @@ export const GroupFilterNav: React.FC<GroupFilterNavProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(tab.id)}
-              className={`relative pb-2.5 pt-1 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              className={`relative pb-2.5 pt-1 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 active
-                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                  ? "border-brand text-brand-text font-extrabold"
+                  : "border-transparent text-sub hover:text-main font-semibold"
               }`}
             >
               {tab.label}
@@ -56,7 +56,7 @@ export const GroupFilterNav: React.FC<GroupFilterNavProps> = ({
           type="button"
           data-group-create-trigger
           onClick={onToggleCreate}
-          className="h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-[#0059bb] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           {isCreateOpen ? (
             <>

@@ -5,7 +5,7 @@ import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export default function WordLinkLoading() {
   return (
-    <div className="w-full min-h-dvh h-dvh flex flex-col bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden animate-pulse">
+    <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       {/* 1. Top Studio Header Skeleton */}
       <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-1 shrink-0">
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
@@ -29,7 +29,7 @@ export default function WordLinkLoading() {
             <div className="flex-1 flex items-center gap-3 px-0.5 py-1">
               <ShimmerBox className="w-8 h-8 rounded-xl shrink-0" />
               <ShimmerBox className="w-8 h-8 rounded-xl shrink-0" />
-              <div className="h-7 w-px bg-slate-200 dark:bg-slate-800 shrink-0" />
+              <div className="h-7 w-px bg-[var(--xp-border)] shrink-0" />
               <div className="flex-1 space-y-2">
                 <ShimmerBox className="w-48 h-4 rounded-md" />
                 <ShimmerBox className="hidden sm:block w-64 h-3 rounded-md" />
@@ -47,7 +47,7 @@ export default function WordLinkLoading() {
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="w-full h-14 sm:h-[60px] rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 flex items-center justify-center gap-2"
+                  className="w-full h-14 sm:h-[60px] rounded-2xl border border-theme bg-surface px-4 flex items-center justify-center gap-2"
                 >
                   <ShimmerBox className="w-20 h-4 rounded-md" />
                   {idx % 2 === 0 && <ShimmerBox className="w-12 h-3 rounded-sm" />}

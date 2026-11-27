@@ -570,7 +570,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                       setStartedYoutubeId(youtubeId);
                       onTogglePlay?.();
                     }}
-                    className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#0059bb]/90 hover:bg-[#0059bb] text-white flex items-center justify-center ring-2 ring-white/25 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-95 cursor-pointer"
+                    className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand/90 hover:bg-brand text-white flex items-center justify-center ring-2 ring-white/25 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-95 cursor-pointer"
                     title="Phát video (Space)"
                   >
                     {!isPlayerReady ? (
@@ -626,7 +626,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 <button
                   type="button"
                   onClick={onFallbackToAudio}
-                  className="mt-1 px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="mt-1 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Chuyển sang chế độ Audio
                 </button>
@@ -640,22 +640,22 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
       <div className="w-full shrink-0 pt-0.5 space-y-2 bg-transparent select-none">
         {/* Scrubber Progress Bar */}
         <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 tabular-nums shrink-0 font-bold">
+          <span className="text-[11px] font-mono text-sub tabular-nums shrink-0 font-bold">
             {formatTime(playbackTime)}
           </span>
           <div
             onClick={handleProgressBarClick}
-            className="relative flex-1 h-1.5 hover:h-2 bg-slate-200/80 dark:bg-slate-800 rounded-full cursor-pointer group transition-all"
+            className="relative flex-1 h-1.5 hover:h-2 bg-surface-hover rounded-full cursor-pointer group transition-all"
             title="Nhấp để tua thời gian trong câu"
           >
             <div
-              className="h-full bg-[#0059bb] dark:bg-sky-400 rounded-full transition-all duration-75 relative"
+              className="h-full bg-brand rounded-full transition-all duration-75 relative"
               style={{ width: `${progressPercent}%` }}
             >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white ring-2 ring-[#0059bb] dark:ring-sky-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white ring-2 ring-[var(--color-primary-ring)] opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </div>
-          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums shrink-0 font-semibold">
+          <span className="text-[11px] font-mono text-muted-theme tabular-nums shrink-0 font-semibold">
             {formatTime(effectiveDuration)}
           </span>
         </div>
@@ -664,7 +664,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
         <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-2 select-none">
           {/* Left Zone: Unboxed Segment Counter */}
           <div className="flex items-center gap-2 justify-start min-w-0">
-            <span className="font-mono text-xs font-bold text-[#0059bb] dark:text-sky-400 tabular-nums shrink-0">
+            <span className="font-mono text-xs font-bold text-brand-text tabular-nums shrink-0">
               #{segmentIndex + 1}/{totalSegments}
             </span>
 
@@ -683,7 +683,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 type="button"
                 onClick={onPrev}
                 disabled={isPrevDisabled}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
                 title="Câu trước đó (Ctrl + Left)"
               >
                 <SkipBack className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
@@ -694,18 +694,18 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={handleRewind5s}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer active:scale-95"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer active:scale-95"
                 title="Tua lùi 5s (←)"
               >
                 <Rewind5sIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
               </button>
             )}
 
-            {/* Dominant Primary Play Button (Flat Royal Blue #0059bb matching Dashboard CTA) */}
+            {/* Dominant Primary Play Button (Dynamic Theme Brand Button) */}
             <button
               type="button"
               onClick={onTogglePlay}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-[#0059bb] hover:bg-[#004696] text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               title={isPlaying ? "Tạm dừng video (Space)" : "Phát video (Space)"}
             >
               {isPlaying ? (
@@ -719,7 +719,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={handleForward5s}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer active:scale-95"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer active:scale-95"
                 title="Tua nhanh 5s (→)"
               >
                 <Forward5sIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
@@ -731,7 +731,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 type="button"
                 onClick={onNext}
                 disabled={isNextDisabled}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
+                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
                 title="Câu tiếp theo (Enter / Ctrl + Right)"
               >
                 <SkipForward className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
@@ -747,8 +747,8 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               onClick={() => setIsLoopSentence((prev) => !prev)}
               className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center border transition-colors cursor-pointer ${
                 isLoopSentence
-                  ? "bg-[#0059bb]/10 border-[#0059bb]/25 text-[#0059bb] dark:bg-sky-500/15 dark:border-sky-400/30 dark:text-sky-400"
-                  : "border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-slate-500 dark:text-slate-400"
+                  ? "bg-brand-tint border-brand-subtle text-brand-text"
+                  : "border-transparent hover:bg-surface-hover text-sub"
               }`}
               title={isLoopSentence ? "Đang bật lặp lại câu này (A-B Loop)" : "Bật lặp lại câu này tự động"}
             >
@@ -759,10 +759,10 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={cycleSpeed}
-                className="h-8 sm:h-9 px-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-800 text-xs font-mono font-bold text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                className="h-8 sm:h-9 px-2.5 rounded-xl bg-surface-hover/85 hover:bg-surface-hover border border-theme text-xs font-mono font-bold text-main transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 title="Thay đổi tốc độ phát (0.75x, 1x, 1.25x, 1.5x)"
               >
-                <Gauge className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                <Gauge className="w-3.5 h-3.5 text-brand-text" />
                 <span>{playbackSpeed}x</span>
               </button>
             )}
@@ -771,15 +771,15 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={toggleMute}
-                className="hidden sm:flex w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl items-center justify-center hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                className="hidden sm:flex w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl items-center justify-center hover:bg-surface-hover text-sub transition-colors cursor-pointer"
                 title={volume === 0 ? "Bật âm thanh" : "Tắt tiếng"}
               >
                 {volume === 0 ? (
                   <VolumeX className="w-4 h-4 text-rose-500" />
                 ) : volume < 0.5 ? (
-                  <Volume1 className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+                  <Volume1 className="w-4 h-4 text-brand-text" />
                 ) : (
-                  <Volume2 className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+                  <Volume2 className="w-4 h-4 text-brand-text" />
                 )}
               </button>
             )}
@@ -789,8 +789,8 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               onClick={() => setIsTheaterExpanded((prev) => !prev)}
               className={`hidden sm:flex w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl items-center justify-center border transition-colors cursor-pointer ${
                 isTheaterExpanded
-                  ? "bg-[#0059bb]/10 border-[#0059bb]/25 text-[#0059bb] dark:bg-sky-500/15 dark:border-sky-400/30 dark:text-sky-400"
-                  : "border-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-slate-500 dark:text-slate-400"
+                  ? "bg-brand-tint border-brand-subtle text-brand-text"
+                  : "border-transparent hover:bg-surface-hover text-sub"
               }`}
               title={isTheaterExpanded ? "Thu gọn khung video" : "Phóng to khung video"}
             >

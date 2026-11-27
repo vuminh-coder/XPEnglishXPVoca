@@ -83,10 +83,10 @@ export function GrammarAiCompanion({
                 type="button"
                 disabled={chatLoading}
                 onClick={() => onSendMessage(promptText)}
-                className="w-full py-2.5 flex items-center justify-between gap-2 text-left text-xs sm:text-[13px] font-medium text-slate-700 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 cursor-pointer transition-colors group disabled:opacity-50"
+                className="w-full py-2.5 flex items-center justify-between gap-2 text-left text-xs sm:text-[13px] font-medium text-sub hover:text-brand-text cursor-pointer transition-colors group disabled:opacity-50"
               >
                 <span className="leading-snug">{promptText}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
             ))}
           </div>
@@ -104,8 +104,8 @@ export function GrammarAiCompanion({
                 <div
                   className={`max-w-[90%] text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap ${
                     isUser
-                      ? "rounded-xl px-3.5 py-2 bg-[#0059bb] text-white font-medium"
-                      : "py-0.5 text-slate-800 dark:text-slate-200"
+                      ? "rounded-xl px-3.5 py-2 bg-brand text-white font-medium"
+                      : "py-0.5 text-main"
                   }`}
                 >
                   {msg.text}
@@ -115,9 +115,9 @@ export function GrammarAiCompanion({
           })}
 
           {chatLoading && (
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex items-center gap-2 text-xs text-sub">
               <AiSparkleAvatar label="AI Tutor" isActive size="sm" />
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0059bb] dark:text-sky-400" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-text" />
               <span>AI Tutor đang phân tích...</span>
             </div>
           )}
@@ -132,7 +132,7 @@ export function GrammarAiCompanion({
               key={`mini-${idx}`}
               type="button"
               onClick={() => onSendMessage(promptText)}
-              className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 underline underline-offset-4 cursor-pointer transition-colors"
+              className="text-[11px] font-semibold text-sub hover:text-brand-text underline underline-offset-4 cursor-pointer transition-colors"
             >
               {promptText}
             </button>
@@ -141,10 +141,10 @@ export function GrammarAiCompanion({
       )}
 
       {/* Accessible Bordered Composer */}
-      <div className="space-y-2 pt-3 border-t border-slate-200/80 dark:border-slate-800">
+      <div className="space-y-2 pt-3 border-t border-theme">
         <label
           htmlFor="grammar-ai-input"
-          className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+          className="block text-[11px] font-semibold text-sub"
         >
           Đặt câu hỏi ngữ pháp
         </label>
@@ -157,17 +157,17 @@ export function GrammarAiCompanion({
             onKeyDown={handleKeyDown}
             disabled={chatLoading}
             placeholder="Ví dụ: Khi nào dùng câu này trong Part 5 TOEIC?"
-            className="w-full rounded-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 px-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 resize-none transition-colors"
+            className="w-full rounded-lg bg-surface-input border border-theme px-3 py-2 text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-none transition-colors"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-400 dark:text-slate-500">
+            <span className="text-[11px] text-muted-theme">
               Nhấn Enter để gửi
             </span>
             <button
               type="button"
               onClick={() => onSendMessage(chatInput)}
               disabled={!chatInput.trim() || chatLoading}
-              className="h-8 px-3 rounded-lg bg-[#0059bb] hover:bg-[#004696] disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="h-8 px-3 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-surface-hover disabled:text-muted-theme text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               {chatLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

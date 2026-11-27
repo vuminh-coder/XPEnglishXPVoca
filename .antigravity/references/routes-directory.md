@@ -71,9 +71,9 @@
 | `/community/leaderboard`, `/friends`, `/groups` | Route trực tiếp delegate sang `CommunityHub` | Mở đúng `initialTab` tương ứng với `0ms` chuyển qua lại. |
 | `/profile` | Hồ sơ cá nhân, thống kê 5 kỹ năng, danh hiệu & kho vật phẩm | Unboxed Editorial hydrated qua `/api/user/profile/overview`, trang bị trực tiếp từ `PurchaseLog` & liên kết lộ trình `/onboarding`. |
 | `/profile/achievements` | Bộ sưu tập huy chương thành tích | Đồng bộ dữ liệu thật với `/profile`, lọc trạng thái & danh mục, liên kết trực tiếp tới bài luyện tập. |
-| `/settings` | Cài đặt tài khoản, mục tiêu ngày, thông báo & giao diện sáng/tối | Unboxed Editorial 2 cột đồng bộ Profile Suite, xác thực trực tiếp qua `/api/user/profile` & `useUiStore`. |
+| `/settings` | Cài đặt tài khoản, mục tiêu ngày, thông báo & 8 giao diện sáng/tối | Unboxed Editorial 2 cột đồng bộ Profile Suite, gạt Sáng/Tối (`getOppositeModeTheme`) + lưới 8 thẻ xem trước `ThemeVisualCardsGrid` qua `useUiStore` (`xp_theme_preference`), xác thực `/api/user/profile`. |
 | `/shop` | Cửa hàng vật phẩm XP Shop (Streak Freeze, Double XP, Avatar Frames...) | Mua & trang bị vật phẩm atomic transaction via Coins. |
-| `/premium`, `/premium/checkout` | Trang nâng cấp PRO VIP Pass & Cổng thanh toán | Mô phỏng tăng điểm TOEIC/IELTS, FAQ Accordion, bảo hiểm 7 ngày. |
+| `/premium`, `/premium/checkout` | Trang nâng cấp PRO VIP Pass & Cổng thanh toán | Unboxed Editorial 3 tab gạch chân (`Gói & Bảng giá`, `So sánh & Đặc quyền`, `Giao dịch & Hỏi đáp`), KPI strip 4 cột, bảng so sánh Free vs Pro, mô phỏng điểm TOEIC/IELTS, lịch sử đơn VietQR thực & FAQ. |
 | `/admin` | Trung tâm Quản trị hệ thống | Bảo vệ bắt buộc `role === "ADMIN"` tại `proxy.ts`. |
 
 ---

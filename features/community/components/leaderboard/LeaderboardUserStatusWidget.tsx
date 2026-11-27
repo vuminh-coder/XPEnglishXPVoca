@@ -46,8 +46,8 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
   return (
     <section aria-label="Thứ hạng hiện tại của bạn" className="space-y-3">
       <div className="flex items-center justify-between">
-        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          <Award className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-sub">
+          <Award className="w-4 h-4 text-brand-text" />
           <span>Vị trí của bạn</span>
         </div>
         {isAuthenticatedUser && currentUserItem && (
@@ -64,7 +64,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           </p>
           <Link
             href="/login"
-            className="w-full h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <span>Đăng nhập để lưu hạng</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
@@ -86,7 +86,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
               <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                 {metricLabel}
               </div>
-              <div className="mt-0.5 text-2xl font-black tabular-nums text-[#0059bb] dark:text-sky-400 leading-tight">
+              <div className="mt-0.5 text-2xl font-black tabular-nums text-brand-text leading-tight">
                 {metricValue.toLocaleString("vi-VN")}{" "}
                 <span className="text-xs font-bold">{metricUnit}</span>
               </div>
@@ -102,7 +102,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           {/* Mobile-only quick practice link */}
           <Link
             href="/study/practice"
-            className="sm:hidden w-full h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 hover:text-[#0059bb] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="sm:hidden w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <span>Vào luyện tập</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />

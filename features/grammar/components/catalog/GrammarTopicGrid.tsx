@@ -78,14 +78,14 @@ function CuratedLevelRow({
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <div className="flex items-baseline gap-2 flex-wrap">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
+            <h2 className="text-base sm:text-lg font-bold text-main font-display tracking-tight">
               {title}
             </h2>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="text-xs font-medium text-sub tabular-nums">
               {totalCount} chủ điểm
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-sub mt-0.5">
             {subtitle}
           </p>
         </div>
@@ -95,7 +95,7 @@ function CuratedLevelRow({
             <button
               type="button"
               onClick={onViewAll}
-              className="h-8 px-2.5 rounded-lg text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:bg-blue-50/70 dark:hover:bg-sky-950/40 cursor-pointer transition-colors"
+              className="h-8 px-2.5 rounded-lg text-xs font-semibold text-brand-text hover:bg-brand-tint cursor-pointer transition-colors"
             >
               Xem tất cả
             </button>
@@ -104,10 +104,10 @@ function CuratedLevelRow({
             type="button"
             onClick={onShuffle}
             disabled={isShuffling}
-            className="h-8 px-3 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 dark:hover:border-sky-500/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+            className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub hover:border-brand-subtle inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 ${
+              className={`w-3.5 h-3.5 text-brand-text ${
                 isShuffling ? "animate-spin" : ""
               }`}
             />
@@ -188,7 +188,7 @@ export function GrammarTopicGrid({
             <button
               type="button"
               onClick={onClearSearch}
-              className="h-8 px-3 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 cursor-pointer transition-colors"
+              className="h-8 px-3 rounded-lg bg-canvas-subtle border border-theme text-xs font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
             >
               Xóa bộ lọc
             </button>
@@ -197,19 +197,19 @@ export function GrammarTopicGrid({
 
         {filteredTopics.length === 0 ? (
           <div className="py-14 text-center max-w-md mx-auto space-y-3">
-            <div className="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center mx-auto text-slate-500 dark:text-slate-400">
+            <div className="w-11 h-11 rounded-xl bg-surface-hover border border-theme flex items-center justify-center mx-auto text-sub">
               {activeLevel === "completed" && !trimmedQuery ? (
-                <Sparkles className="w-5 h-5 text-[#0059bb] dark:text-sky-400" />
+                <Sparkles className="w-5 h-5 text-brand-text" />
               ) : (
                 <SearchX className="w-5 h-5" />
               )}
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            <h3 className="text-sm sm:text-base font-bold text-main">
               {activeLevel === "completed" && !trimmedQuery
                 ? "Chưa có chủ điểm nào được đánh dấu đã thuộc"
                 : "Không tìm thấy chủ điểm phù hợp"}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs sm:text-sm text-sub leading-relaxed">
               {activeLevel === "completed" && !trimmedQuery
                 ? "Hoàn thành bài luyện tập 5 câu với điểm từ 60% trở lên để lưu tiến độ làm chủ tại đây."
                 : "Thử tìm với từ khóa ngắn hơn (ví dụ: Present, Bị động, Đảo ngữ) hoặc xóa bộ lọc hiện tại."}
@@ -219,7 +219,7 @@ export function GrammarTopicGrid({
                 <button
                   type="button"
                   onClick={onSelectBasicTab}
-                  className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                  className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                 >
                   Khám phá Nền tảng 500+
                 </button>
@@ -227,7 +227,7 @@ export function GrammarTopicGrid({
                 <button
                   type="button"
                   onClick={onClearSearch}
-                  className="h-9 px-4 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 cursor-pointer transition-colors"
+                  className="h-9 px-4 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
                 >
                   Xem lại tất cả chủ điểm
                 </button>

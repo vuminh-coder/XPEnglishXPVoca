@@ -76,11 +76,11 @@ export function ExamFilterToolbar({
         {/* Left: Category Scroll Pills */}
         <div className="relative group/tabs min-w-0 flex-1">
           {canScrollLeft && (
-            <div className="absolute left-0 top-0 bottom-0 w-9 bg-gradient-to-r from-[#fffefb] dark:from-slate-950 via-[#fffefb]/90 dark:via-slate-950/90 to-transparent z-10 flex items-center justify-start pointer-events-none">
+            <div className="absolute left-0 top-0 bottom-0 w-9 bg-gradient-to-r from-[var(--xp-bg)] via-[var(--xp-bg)]/90 to-transparent z-10 flex items-center justify-start pointer-events-none">
               <button
                 type="button"
                 onClick={() => handleScroll("left")}
-                className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-transform"
+                className="pointer-events-auto w-6 h-6 rounded-full bg-surface border border-theme flex items-center justify-center text-sub hover:text-main cursor-pointer active:scale-95 transition-transform"
                 aria-label="Cuộn sang trái"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -89,11 +89,11 @@ export function ExamFilterToolbar({
           )}
 
           {canScrollRight && (
-            <div className="absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[#fffefb] dark:from-slate-950 via-[#fffefb]/90 dark:via-slate-950/90 to-transparent z-10 flex items-center justify-end pointer-events-none">
+            <div className="absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[var(--xp-bg)] via-[var(--xp-bg)]/90 to-transparent z-10 flex items-center justify-end pointer-events-none">
               <button
                 type="button"
                 onClick={() => handleScroll("right")}
-                className="pointer-events-auto w-6 h-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer active:scale-95 transition-transform"
+                className="pointer-events-auto w-6 h-6 rounded-full bg-surface border border-theme flex items-center justify-center text-sub hover:text-main cursor-pointer active:scale-95 transition-transform"
                 aria-label="Cuộn sang phải"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -116,8 +116,8 @@ export function ExamFilterToolbar({
                   onClick={() => setFilterType(tab.id)}
                   className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
                     isActive
-                      ? "bg-[#0059bb] text-white"
-                      : "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50 hover:text-[#0059bb] dark:hover:text-sky-400"
+                      ? "bg-brand text-white"
+                      : "bg-surface border border-theme text-sub hover:border-brand/50 hover:text-brand-text"
                   }`}
                 >
                   <span>{tab.label}</span>
@@ -131,7 +131,7 @@ export function ExamFilterToolbar({
         <div className="flex items-center gap-2 shrink-0 w-full lg:w-auto">
           <div className="relative flex-1 lg:w-64 xl:w-72">
             <Search
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               strokeWidth={2}
             />
             <input
@@ -140,14 +140,14 @@ export function ExamFilterToolbar({
               aria-label="Tìm kiếm tên đề thi"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-full bg-white dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 transition-all"
+              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -158,12 +158,12 @@ export function ExamFilterToolbar({
             type="button"
             onClick={handleRefreshClick}
             disabled={isRefreshing}
-            className="w-9 h-9 rounded-full border border-slate-200/85 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50 hover:text-[#0059bb] dark:hover:text-sky-400 flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95 disabled:opacity-60"
+            className="w-9 h-9 rounded-full border border-theme bg-surface text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95 disabled:opacity-60"
             title={`Làm mới (${totalCount ?? 0} đề thi)`}
             aria-label="Làm mới danh sách bộ đề"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-[#0059bb]" : ""}`}
+              className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-brand-text" : ""}`}
             />
           </button>
         </div>
@@ -171,14 +171,14 @@ export function ExamFilterToolbar({
 
       {/* Active Search Hint Row */}
       {searchQuery.trim() !== "" && (
-        <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 px-0.5">
+        <div className="flex items-center justify-between text-xs font-medium text-sub px-0.5">
           <span>
-            Tìm thấy <strong className="text-[#0059bb] dark:text-sky-400 tabular-nums">{filteredCount ?? 0}</strong>/{totalCount ?? 0} đề cho &ldquo;<span className="text-slate-800 dark:text-slate-200 font-semibold">{searchQuery}</span>&rdquo;
+            Tìm thấy <strong className="text-brand-text tabular-nums">{filteredCount ?? 0}</strong>/{totalCount ?? 0} đề cho &ldquo;<span className="text-main font-semibold">{searchQuery}</span>&rdquo;
           </span>
           <button
             type="button"
             onClick={() => setSearchQuery("")}
-            className="text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer font-semibold"
+            className="text-brand-text hover:underline cursor-pointer font-semibold"
           >
             Xóa tìm kiếm
           </button>

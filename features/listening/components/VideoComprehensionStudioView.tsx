@@ -405,7 +405,7 @@ export function VideoComprehensionStudioView({
   }
 
   return (
-    <div className="w-full h-screen min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none overflow-hidden">
+    <div className="w-full h-screen min-h-screen bg-canvas flex flex-col font-sans select-none overflow-hidden">
       {/* 1. STUDIO TOP HEADER (UNIFIED WITH DICTATION & SHADOWING) */}
       <StudioTopHeader
         title={effectiveTitle}
@@ -417,14 +417,14 @@ export function VideoComprehensionStudioView({
       />
 
       {/* MOBILE TAB SWITCHER (< lg — Dashboard Underline Style) */}
-      <div className="flex lg:hidden items-center border-b border-slate-200/80 dark:border-slate-800/80 bg-[#fffefb]/95 dark:bg-slate-950/95 px-4 gap-6 shrink-0 z-20 backdrop-blur-md">
+      <div className="flex lg:hidden items-center border-b border-theme bg-navbar/95 px-4 gap-6 shrink-0 z-20 backdrop-blur-md">
         <button
           type="button"
           onClick={() => setMobileTab("video_quiz")}
           className={`flex-1 py-2.5 text-xs border-b-2 -mb-px flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
             mobileTab === "video_quiz"
-              ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-              : "border-transparent font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400"
+              ? "border-brand text-brand-text font-extrabold"
+              : "border-transparent font-semibold text-sub hover:text-main"
           }`}
         >
           <BookOpen className="w-3.5 h-3.5 shrink-0" />
@@ -441,8 +441,8 @@ export function VideoComprehensionStudioView({
           onClick={() => setMobileTab("transcript")}
           className={`flex-1 py-2.5 text-xs border-b-2 -mb-px flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
             mobileTab === "transcript"
-              ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-              : "border-transparent font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400"
+              ? "border-brand text-brand-text font-extrabold"
+              : "border-transparent font-semibold text-sub hover:text-main"
           }`}
         >
           <ListOrdered className="w-3.5 h-3.5 shrink-0" />
@@ -454,7 +454,7 @@ export function VideoComprehensionStudioView({
       <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 items-stretch min-h-0 overflow-hidden">
         {/* CỘT TRÁI (8/12): KHỐI VIDEO SÁT 100% TỪ DICTATION + CÂU HỎI ĐỌC HIỂU */}
         <div
-          className={`lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-[#fffefb] dark:bg-slate-950/75 ${
+          className={`lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-canvas ${
             mobileTab === "video_quiz" ? "block" : "hidden lg:block"
           }`}
         >
@@ -494,7 +494,7 @@ export function VideoComprehensionStudioView({
               viewportVariant="cinema"
             />
           ) : (
-            <div className="p-8 text-center text-slate-400 text-sm">
+            <div className="p-8 text-center text-muted-theme text-sm">
               Không thể tải video từ danh mục
             </div>
           )}
@@ -504,18 +504,18 @@ export function VideoComprehensionStudioView({
             {isLoading ? (
               <QuestionBentoCardSkeleton />
             ) : error ? (
-              <div className="p-8 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 text-center shadow-2xs">
+              <div className="p-8 rounded-2xl bg-surface border border-rose-200 dark:border-rose-900/60 text-center shadow-2xs">
                 <div className="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-500 mx-auto flex items-center justify-center mb-3">
                   <XCircle className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+                <h3 className="text-base font-bold text-main mb-1">
                   Không thể tải bài đọc hiểu
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">{error}</p>
+                <p className="text-xs text-sub mb-4">{error}</p>
                 <button
                   type="button"
                   onClick={() => fetchAllData({ forceRefresh: true })}
-                  className="px-4 py-2 rounded-xl bg-[#0059bb] text-white text-xs font-bold hover:bg-blue-700 transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Thử tải lại
                 </button>
@@ -525,19 +525,19 @@ export function VideoComprehensionStudioView({
               <motion.div
                 initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs text-center space-y-6"
+                className="p-6 sm:p-8 rounded-2xl bg-surface border border-theme shadow-2xs text-center space-y-6"
               >
                 <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-500 mx-auto flex items-center justify-center shadow-2xs">
                   <Award className="w-8 h-8" />
                 </div>
 
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-display">
+                  <h2 className="text-xl sm:text-2xl font-black text-main font-display">
                     {quizLang === "en"
                       ? "Comprehension Quiz Completed!"
                       : "Hoàn thành xuất sắc bài đọc hiểu!"}
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+                  <p className="text-xs sm:text-sm text-sub mt-1 max-w-md mx-auto">
                     {quizLang === "en"
                       ? "You have completed all contextual multiple-choice questions for this talk."
                       : "Bạn đã giải đáp trọn vẹn các câu hỏi trắc nghiệm ngữ cảnh xoay quanh bài diễn thuyết này."}
@@ -545,8 +545,8 @@ export function VideoComprehensionStudioView({
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <div className="text-xs text-slate-500 font-medium mb-1">
+                  <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme">
+                    <div className="text-xs text-sub font-medium mb-1">
                       {quizLang === "en" ? "Correct" : "Đúng"}
                     </div>
                     <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
@@ -554,17 +554,17 @@ export function VideoComprehensionStudioView({
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <div className="text-xs text-slate-500 font-medium mb-1">
+                  <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme">
+                    <div className="text-xs text-sub font-medium mb-1">
                       {quizLang === "en" ? "Accuracy" : "Độ chính xác"}
                     </div>
-                    <div className="text-xl font-black text-[#0059bb] dark:text-sky-400 font-mono">
+                    <div className="text-xl font-black text-brand-text font-mono">
                       {summaryResult.scorePercentage}%
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60">
-                    <div className="text-xs text-slate-500 font-medium mb-1">
+                  <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme">
+                    <div className="text-xs text-sub font-medium mb-1">
                       {quizLang === "en" ? "Reward" : "Điểm thưởng"}
                     </div>
                     <div className="text-xl font-black text-amber-500 font-mono">
@@ -577,7 +577,7 @@ export function VideoComprehensionStudioView({
                   <button
                     type="button"
                     onClick={handleRestartQuiz}
-                    className="px-4 py-2.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-[#f5f7fa] dark:bg-slate-900 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2 cursor-pointer transition-colors"
+                    className="px-4 py-2.5 rounded-xl border border-theme bg-surface-hover hover:bg-surface text-xs font-bold text-main flex items-center gap-2 cursor-pointer transition-colors"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>{quizLang === "en" ? "Retake Quiz" : "Làm lại bài này"}</span>
@@ -585,7 +585,7 @@ export function VideoComprehensionStudioView({
 
                   <Link
                     href={`/study/dictation/video?lessonId=${lessonId}`}
-                    className="px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-bold flex items-center gap-2 transition-colors active:scale-95"
+                    className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-2 transition-colors active:scale-95"
                   >
                     <Headphones className="w-4 h-4" />
                     <span>
@@ -597,7 +597,7 @@ export function VideoComprehensionStudioView({
 
                   <Link
                     href={onBackUrl}
-                    className="px-3 py-2 rounded-xl hover:bg-slate-100/80 dark:hover:bg-slate-800/70 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 flex items-center gap-1.5 transition-colors"
+                    className="px-3 py-2 rounded-xl hover:bg-surface-hover text-xs font-bold text-sub hover:text-brand-text flex items-center gap-1.5 transition-colors"
                   >
                     <span>{quizLang === "en" ? "Back to Catalog" : "Quay lại danh mục"}</span>
                   </Link>
@@ -609,7 +609,7 @@ export function VideoComprehensionStudioView({
                 {/* 1. Header: Question Stepper & Translation Switcher */}
                 <div className="space-y-2 sm:space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
-                    <span className="text-[#0059bb] dark:text-sky-400 font-mono tracking-wider text-xs sm:text-[13px] font-extrabold uppercase">
+                    <span className="text-brand-text font-mono tracking-wider text-xs sm:text-[13px] font-extrabold uppercase">
                       {quizLang === "en"
                         ? `QUESTION ${currentQuestionIndex + 1} OF ${quizData?.questions.length}`
                         : `CÂU ${currentQuestionIndex + 1} TRÊN ${quizData?.questions.length}`}
@@ -621,8 +621,8 @@ export function VideoComprehensionStudioView({
                       title={showTranslation ? "Tắt bản dịch tiếng Việt phong cách phụ đề" : "Bật bản dịch tiếng Việt phong cách phụ đề"}
                     >
                       <div className="flex items-center gap-2">
-                        <Languages className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[2.5] text-[#0059bb] dark:text-sky-400 shrink-0" />
-                        <span className="text-[13.5px] sm:text-sm font-semibold text-slate-800 dark:text-slate-200 tracking-normal font-sans">
+                        <Languages className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[2.5] text-brand-text shrink-0" />
+                        <span className="text-[13.5px] sm:text-sm font-semibold text-main tracking-normal font-sans">
                           Dịch Anh - Việt
                         </span>
                       </div>
@@ -632,8 +632,8 @@ export function VideoComprehensionStudioView({
                         onClick={() => setShowTranslation((prev) => !prev)}
                         className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 ease-in-out flex items-center cursor-pointer ${
                           showTranslation
-                            ? "bg-[#0059bb] dark:bg-sky-500 justify-end"
-                            : "bg-slate-200 dark:bg-slate-700 justify-start"
+                            ? "bg-brand justify-end"
+                            : "bg-surface-hover border border-theme justify-start"
                         }`}
                         aria-label="Công tắc Dịch Anh - Việt"
                       >
@@ -647,9 +647,9 @@ export function VideoComprehensionStudioView({
                   </div>
 
                   {/* Clean Animated Progress Bar */}
-                  <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-surface-hover overflow-hidden">
                     <motion.div
-                      className="h-full bg-[#0059bb] rounded-full"
+                      className="h-full bg-brand rounded-full"
                       initial={false}
                       animate={{
                         width: `${
@@ -663,7 +663,7 @@ export function VideoComprehensionStudioView({
 
                 {/* 2. Question Headline */}
                 <div className="pt-0 pb-0.5 space-y-1.5">
-                  <h3 className="text-base sm:text-lg lg:text-xl font-bold text-slate-900 dark:text-white leading-relaxed font-sans tracking-tight">
+                  <h3 className="text-base sm:text-lg lg:text-xl font-bold text-main leading-relaxed font-sans tracking-tight">
                     {currentQ.questionEn || currentQ.question}
                   </h3>
 
@@ -674,7 +674,7 @@ export function VideoComprehensionStudioView({
                         initial={{ opacity: 0, height: 0, y: -4 }}
                         animate={{ opacity: 1, height: "auto", y: 0 }}
                         exit={{ opacity: 0, height: 0, y: -4 }}
-                        className="pl-4 pr-3 py-2 border-l-[3px] border-[#0059bb]/70 dark:border-sky-400/70 bg-blue-50/40 dark:bg-blue-950/20 rounded-r-xl text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed my-1.5 break-words"
+                        className="pl-4 pr-3 py-2 border-l-[3px] border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[13px] text-sub font-medium leading-relaxed my-1.5 break-words"
                       >
                         {currentQ.questionVi || currentSentence?.translation || currentSentence?.vietnamese}
                       </motion.div>
@@ -691,9 +691,9 @@ export function VideoComprehensionStudioView({
                     const optViText = currentQ.optionsVi?.[optIdx];
 
                     let borderClass =
-                      "border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 bg-white dark:bg-slate-900";
+                      "border-theme hover:border-theme-strong hover:bg-surface-hover bg-surface";
                     let badgeClass =
-                      "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80";
+                      "bg-surface-hover text-main border border-theme";
 
                     if (isAnswerSubmitted) {
                       if (isCorrectOpt) {
@@ -706,13 +706,13 @@ export function VideoComprehensionStudioView({
                         badgeClass = "bg-rose-500 text-white border-transparent";
                       } else {
                         borderClass =
-                          "border-slate-200/80 dark:border-slate-800 opacity-50 bg-white dark:bg-slate-900";
-                        badgeClass = "bg-slate-100 dark:bg-slate-800 text-slate-400 border-transparent";
+                          "border-theme opacity-50 bg-surface";
+                        badgeClass = "bg-surface-hover text-muted-theme border-transparent";
                       }
                     } else if (isOptSelected) {
                       borderClass =
-                        "border-[#0059bb] bg-[#0059bb]/8 dark:bg-sky-500/12 ring-1 ring-[#0059bb] dark:ring-sky-400";
-                      badgeClass = "bg-[#0059bb] text-white border-transparent";
+                        "border-brand bg-brand-tint ring-1 ring-[var(--color-primary-ring)]";
+                      badgeClass = "bg-brand text-white border-transparent";
                     }
 
                     const letter = String.fromCharCode(65 + optIdx);
@@ -737,12 +737,12 @@ export function VideoComprehensionStudioView({
                           )}
                         </div>
 
-                        <div className="flex-1 text-sm sm:text-[15.5px] font-bold text-slate-900 dark:text-white leading-snug pt-0.5">
+                        <div className="flex-1 text-sm sm:text-[15.5px] font-bold text-main leading-snug pt-0.5">
                           <div>{optEnText}</div>
 
                           {/* Phụ đề dịch tiếng Việt của từng đáp án */}
                           {showTranslation && optViText && (
-                            <div className="pl-3.5 pr-2.5 py-1.5 border-l-[3px] border-[#0059bb]/60 dark:border-sky-400/60 bg-blue-50/40 dark:bg-blue-950/20 rounded-r-lg text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed mt-1.5 break-words">
+                            <div className="pl-3.5 pr-2.5 py-1.5 border-l-[3px] border-brand/60 bg-brand-tint rounded-r-lg text-xs sm:text-[13px] text-sub font-medium leading-relaxed mt-1.5 break-words">
                               {optViText}
                             </div>
                           )}
@@ -777,13 +777,13 @@ export function VideoComprehensionStudioView({
                                 65 + currentQ.correctAnswer
                               )}`}
                         </h4>
-                        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                        <p className="text-xs leading-relaxed text-main">
                           {currentQ.explanationEn || currentQ.explanation}
                         </p>
 
                         {/* Phụ đề giải thích tiếng Việt */}
                         {showTranslation && currentQ.explanationVi && (
-                          <div className="pl-4 pr-3 py-2 border-l-[3px] border-[#0059bb]/70 dark:border-sky-400/70 bg-blue-50/40 dark:bg-blue-950/20 rounded-r-xl text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 font-medium leading-relaxed mt-2 break-words">
+                          <div className="pl-4 pr-3 py-2 border-l-[3px] border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[13px] text-sub font-medium leading-relaxed mt-2 break-words">
                             {currentQ.explanationVi}
                           </div>
                         )}
@@ -811,8 +811,8 @@ export function VideoComprehensionStudioView({
                       onClick={handleCheckAnswer}
                       className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-colors ${
                         isSelected
-                          ? "bg-[#0059bb] hover:bg-[#004696] text-white cursor-pointer active:scale-95"
-                          : "bg-slate-100 dark:bg-slate-800/80 text-slate-400 cursor-not-allowed border border-slate-200/60 dark:border-slate-700/60"
+                          ? "bg-brand hover:bg-brand-hover text-white cursor-pointer active:scale-95"
+                          : "bg-surface-hover text-muted-theme cursor-not-allowed border border-theme"
                       }`}
                     >
                       {quizLang === "en" ? "Check Answer" : "Kiểm tra đáp án"}
@@ -821,7 +821,7 @@ export function VideoComprehensionStudioView({
                     <button
                       type="button"
                       onClick={handleNextQuestion}
-                      className="px-6 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
+                      className="px-6 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 cursor-pointer active:scale-95"
                     >
                       <span>
                         {currentQuestionIndex < (quizData?.questions.length || 0) - 1
@@ -843,7 +843,7 @@ export function VideoComprehensionStudioView({
 
         {/* CỘT PHẢI (4/12): PHỤ ĐỀ TƯƠNG TÁC & GỢI Ý BÀI HỌC (InteractiveTranscriptSidebar) */}
         <div
-          className={`lg:col-span-4 shrink-0 border-t lg:border-t-0 lg:border-l border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f7f9fd]/70 to-[#f1f5fb]/85 dark:from-slate-900/75 dark:via-slate-900/55 dark:to-slate-950/80 flex flex-col min-h-0 ${
+          className={`lg:col-span-4 shrink-0 border-t lg:border-t-0 lg:border-l border-theme bg-canvas-subtle flex flex-col min-h-0 ${
             mobileTab === "transcript" ? "flex flex-1" : "hidden lg:flex"
           }`}
         >

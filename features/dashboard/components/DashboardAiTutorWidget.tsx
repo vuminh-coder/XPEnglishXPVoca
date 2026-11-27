@@ -102,7 +102,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
             <input
               id="ai-prompt-input"
               type="text"
-              className="flex-1 min-w-0 h-10 px-3.5 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-white focus:outline-none focus:border-purple-600 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-500/15 transition-all placeholder:text-slate-400"
+              className="flex-1 min-w-0 h-10 px-3.5 text-xs sm:text-sm font-medium rounded-xl bg-surface border border-theme text-main focus:outline-none focus:border-purple-600 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-500/15 transition-all placeholder:text-slate-400"
               placeholder="VD: Phân biệt 'affect' và 'effect'?"
               value={aiQuestion}
               onChange={(e) => setAiQuestion(e.target.value)}
@@ -114,7 +114,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               className={`h-10 px-3.5 sm:px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 ${
                 aiQuestion.trim()
                   ? "bg-purple-600 hover:bg-purple-700 text-white cursor-pointer"
-                  : "bg-white/85 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200/70 dark:border-slate-700/60 cursor-not-allowed"
+                  : "bg-surface/85 text-muted-theme border border-theme cursor-not-allowed"
               }`}
             >
               {isAiLoading ? (
@@ -135,7 +135,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
             data-testid="ai-suggestion-chips"
             className="flex flex-wrap items-center gap-1.5 max-w-full"
           >
-            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0 mr-0.5">
+            <span className="text-[11px] font-semibold text-sub shrink-0 mr-0.5">
               Gợi ý:
             </span>
             {[
@@ -147,7 +147,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 key={chip}
                 type="button"
                 onClick={() => setAiQuestion(chip)}
-                className="px-2.5 py-1 rounded-full bg-white/85 hover:bg-purple-100/90 border border-purple-200/70 dark:bg-purple-950/45 dark:hover:bg-purple-900/60 dark:border-purple-800/50 text-purple-700 dark:text-purple-300 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer max-w-full text-left leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                className="px-2.5 py-1 rounded-full bg-surface hover:bg-purple-100/90 border border-purple-200/80 dark:bg-surface dark:hover:bg-purple-900/60 dark:border-purple-700/60 text-purple-700 dark:text-purple-300 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer max-w-full text-left leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
               >
                 {chip}
               </button>
@@ -164,7 +164,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
-              className="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/70 space-y-2.5 flex-1 flex flex-col justify-center min-h-[160px]"
+              className="p-4 rounded-xl bg-canvas-subtle space-y-2.5 flex-1 flex flex-col justify-center min-h-[160px]"
             >
               <div className="flex items-center gap-2">
                 <Bot className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-pulse" />
@@ -173,9 +173,9 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 </span>
               </div>
               <div className="space-y-2 pt-1">
-                <div className="h-3.5 w-full rounded-md bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
-                <div className="h-3.5 w-4/5 rounded-md bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
-                <div className="h-3.5 w-2/3 rounded-md bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
+                <div className="h-3.5 w-full rounded-md bg-surface-hover animate-pulse" />
+                <div className="h-3.5 w-4/5 rounded-md bg-surface-hover animate-pulse" />
+                <div className="h-3.5 w-2/3 rounded-md bg-surface-hover animate-pulse" />
               </div>
             </motion.div>
           )}
@@ -185,9 +185,9 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
-              className="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/70 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed flex-1 min-h-0 max-h-[320px] flex flex-col overflow-hidden"
+              className="p-4 rounded-xl bg-canvas-subtle text-xs sm:text-sm font-medium text-main leading-relaxed flex-1 min-h-0 max-h-[320px] flex flex-col overflow-hidden"
             >
-              <div className="flex items-center justify-between border-b border-slate-200/60 dark:border-slate-800/70 pb-2 shrink-0 sticky top-0 bg-slate-50/80 dark:bg-slate-950/70 backdrop-blur-xs z-10 -mx-1 px-1">
+              <div className="flex items-center justify-between border-b border-theme pb-2 shrink-0 sticky top-0 bg-canvas-subtle backdrop-blur-xs z-10 -mx-1 px-1">
                 <span className="font-extrabold text-purple-600 dark:text-purple-400 flex items-center gap-1.5 text-xs font-display">
                   <Bot className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                   <span>Phản hồi từ AI</span>

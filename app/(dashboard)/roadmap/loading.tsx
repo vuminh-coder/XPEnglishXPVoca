@@ -34,13 +34,14 @@ export default function RoadmapLoading() {
   return (
     <div className="space-y-4 pb-16 md:pb-8 px-0 select-none font-sans">
       {/* 1. APP TOP HEADER SKELETON (Mobile/Tablet Only - matching page.tsx lg:hidden) */}
-      <header className="lg:hidden sticky top-0 z-40 w-full h-[50px] sm:h-14 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-3 shadow-2xs">
+      <header className="lg:hidden sticky top-0 z-40 w-full h-[50px] sm:h-14 bg-navbar/95 backdrop-blur-md border-b border-theme px-3 sm:px-6 flex items-center justify-between gap-3 shadow-2xs">
         {/* Left: Mobile Trigger + Header Tabs */}
         <div className="flex items-center gap-2">
           <ShimmerBox className="w-8 h-8 rounded-xl shrink-0" />
-          <div className="hidden sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60">
-            <ShimmerBox className="w-24 h-7 rounded-lg bg-[#0059bb]/20 dark:bg-sky-400/20" />
+          <div className="hidden sm:inline-flex items-center gap-1.5 p-1 rounded-xl bg-surface-hover border border-theme">
+            <ShimmerBox className="w-24 h-7 rounded-lg bg-brand/20" />
             <ShimmerBox className="w-20 h-7 rounded-lg" />
+            <ShimmerBox className="w-22 h-7 rounded-lg" />
           </div>
           <div className="sm:hidden flex items-center gap-1.5">
             <ShimmerBox className="w-4 h-4 rounded" />
@@ -50,9 +51,9 @@ export default function RoadmapLoading() {
 
         {/* Right: Tablet CTA / Mobile Search & Avatar */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <ShimmerBox className="h-9 w-40 rounded-xl bg-[#0059bb]/30 dark:bg-[#0059bb]/20 hidden sm:block" />
+          <ShimmerBox className="h-9 w-40 rounded-xl bg-brand/25 hidden sm:block" />
           <ShimmerBox className="w-8 h-8 rounded-xl sm:hidden" />
-          <ShimmerBox className="w-8 h-8 rounded-full ring-2 ring-slate-200 dark:ring-slate-700 shrink-0" />
+          <ShimmerBox className="w-8 h-8 rounded-full ring-2 ring-[var(--xp-border)] shrink-0" />
         </div>
       </header>
 
@@ -61,7 +62,7 @@ export default function RoadmapLoading() {
         {/* Desktop-only Inline Search & Primary Continue CTA Skeleton */}
         <div className="hidden lg:flex items-center justify-between gap-3">
           <ShimmerBox className="h-10 flex-1 max-w-md rounded-xl" />
-          <ShimmerBox className="h-10 w-44 rounded-xl bg-[#0059bb]/25 dark:bg-[#0059bb]/20 shrink-0" />
+          <ShimmerBox className="h-10 w-44 rounded-xl bg-brand/25 shrink-0" />
         </div>
 
         {/* 3. FULL WIDTH DUOLINGO PATHWAY SKELETON (0px CLS) */}
@@ -70,7 +71,7 @@ export default function RoadmapLoading() {
             <div className="w-full relative pt-0 pb-2 sm:py-2">
               {/* Unit Header Banner Skeleton (Matches responsive compact mobile banner & w-full desktop banner) */}
               <div className="-mx-4 px-4 sm:-mx-6 sm:px-6 pt-1 sm:pt-2.5 lg:pt-4 pb-1.5 sm:pb-2">
-                <div className="w-full h-[76px] sm:h-[98px] rounded-2xl sm:rounded-3xl bg-[#0059bb]/25 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-5 flex items-center justify-between">
+                <div className="w-full h-[76px] sm:h-[98px] rounded-2xl sm:rounded-3xl bg-brand/25 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-5 flex items-center justify-between">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <ShimmerBox className="h-5 sm:h-7 w-16 sm:w-20 rounded-lg sm:rounded-xl bg-amber-300/40" />

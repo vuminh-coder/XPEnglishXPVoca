@@ -10,6 +10,7 @@ import {
 import { GrammarQuizCard } from "./GrammarQuizCard";
 import { GrammarResultReview } from "./GrammarResultReview";
 import { GrammarAiCompanion } from "./GrammarAiCompanion";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/SkeletonLoaders";
 
 export interface GrammarPracticeStudioProps {
   topic: GrammarTopic;
@@ -37,33 +38,27 @@ export interface GrammarPracticeStudioProps {
 
 function QuizSkeleton() {
   return (
-    <div className="space-y-6 animate-pulse">
+    <div className="space-y-6">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <div className="h-4 w-36 rounded bg-slate-200/80 dark:bg-slate-800" />
+          <ShimmerText className="h-4 w-36" />
           <div className="flex items-center gap-1.5">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div
-                key={i}
-                className="w-7 h-7 rounded-lg bg-slate-200/80 dark:bg-slate-800"
-              />
+              <ShimmerBox key={i} className="w-7 h-7 rounded-lg" />
             ))}
           </div>
         </div>
-        <div className="h-1 w-full rounded-full bg-slate-200/80 dark:bg-slate-800" />
+        <ShimmerBox className="h-1 w-full rounded-full" />
       </div>
 
       <div className="space-y-2">
-        <div className="h-6 w-11/12 rounded bg-slate-200/85 dark:bg-slate-800" />
-        <div className="h-6 w-2/3 rounded bg-slate-200/75 dark:bg-slate-800" />
+        <ShimmerText className="h-6 w-11/12" />
+        <ShimmerText className="h-6 w-2/3 opacity-80" />
       </div>
 
       <div className="space-y-2.5">
         {[1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className="h-12 w-full rounded-xl bg-slate-200/70 dark:bg-slate-800/80"
-          />
+          <ShimmerBox key={i} className="h-12 w-full rounded-xl" />
         ))}
       </div>
     </div>
@@ -102,18 +97,18 @@ export function GrammarPracticeStudio({
   const mainPracticePane = loading ? (
     <QuizSkeleton />
   ) : exercises.length === 0 ? (
-    <div className="py-12 border-y border-slate-200/80 dark:border-slate-800 text-center space-y-3">
-      <p className="text-sm font-bold text-slate-900 dark:text-white">
+    <div className="py-12 border-y border-theme text-center space-y-3">
+      <p className="text-sm font-bold text-main">
         Sẵn sàng tạo bộ 5 câu luyện tập cho {topic.name}
       </p>
-      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <p className="text-xs sm:text-sm text-sub">
         Câu hỏi chuẩn cấu trúc TOEIC Part 5–6 kèm giải thích song ngữ chi tiết.
       </p>
       <div className="pt-1">
         <button
           type="button"
           onClick={onGenerateExercises}
-          className="h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Tạo bộ câu hỏi ngay</span>

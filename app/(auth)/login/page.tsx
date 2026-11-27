@@ -44,8 +44,8 @@ const LOGIN_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         title: "8,900+ Từ vựng",
         desc: "155 chủ đề chuẩn",
         icon: BookOpen,
-        iconBg: "bg-blue-500/10 dark:bg-sky-500/15",
-        iconColor: "text-[#0059bb] dark:text-sky-400",
+        iconBg: "bg-brand-tint",
+        iconColor: "text-brand-text",
       },
       {
         title: "Gamification & PvP",
@@ -83,8 +83,8 @@ const LOGIN_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         title: "8,900+ Vocabulary",
         desc: "155 curated topics",
         icon: BookOpen,
-        iconBg: "bg-blue-500/10 dark:bg-sky-500/15",
-        iconColor: "text-[#0059bb] dark:text-sky-400",
+        iconBg: "bg-brand-tint",
+        iconColor: "text-brand-text",
       },
       {
         title: "Gamification & PvP",
@@ -257,10 +257,10 @@ export default function LoginPage() {
     >
       {/* Form Header */}
       <div className="mb-6 text-left">
-        <h2 className="text-2xl sm:text-[28px] font-black text-slate-900 dark:text-white tracking-tight font-display">
+        <h2 className="text-2xl sm:text-[28px] font-black text-main tracking-tight font-display">
           {t.formTitle}
         </h2>
-        <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+        <p className="text-xs sm:text-sm font-medium text-sub mt-1">
           {t.formSubtitle}
         </p>
       </div>
@@ -305,12 +305,12 @@ export default function LoginPage() {
         <div>
           <label
             htmlFor="login-username-input"
-            className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5"
+            className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
           >
             {t.emailLabel}
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+            <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
             <input
               id="login-username-input"
               type="text"
@@ -321,7 +321,7 @@ export default function LoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="w-full h-11 pl-10 pr-9 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0c0e12] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 focus:outline-none transition-colors"
+              className="w-full h-11 pl-10 pr-9 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
               required
             />
             {emailOrUsername && (
@@ -329,7 +329,7 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => setEmailOrUsername("")}
                 aria-label={t.clearInputAria}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-0.5 rounded transition-colors cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main p-0.5 rounded transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -341,12 +341,12 @@ export default function LoginPage() {
         <div>
           <label
             htmlFor="login-password-input"
-            className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5"
+            className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
           >
             {t.passwordLabel}
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+            <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
             <input
               id="login-password-input"
               type={showPassword ? "text" : "password"}
@@ -356,7 +356,7 @@ export default function LoginPage() {
               onKeyUp={handleKeyEvent}
               placeholder="••••••••"
               autoComplete="current-password"
-              className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0c0e12] text-slate-900 dark:text-white placeholder:text-slate-400 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 focus:outline-none transition-colors"
+              className="w-full h-11 pl-10 pr-10 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
               required
             />
             <button
@@ -364,7 +364,7 @@ export default function LoginPage() {
               tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t.hidePwdAria : t.showPwdAria}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-0.5 cursor-pointer"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main transition-colors p-0.5 cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -387,25 +387,25 @@ export default function LoginPage() {
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-[#0059bb] focus:ring-[#0059bb]/20 focus:ring-2 accent-[#0059bb] cursor-pointer"
+              className="w-4 h-4 rounded border-theme-strong text-brand focus:ring-brand/20 focus:ring-2 accent-[var(--color-primary)] cursor-pointer"
             />
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <span className="text-xs font-semibold text-sub">
               {t.rememberMe}
             </span>
           </label>
           <Link
             href="/forgot-password"
-            className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline"
+            className="text-xs font-bold text-brand-text hover:underline"
           >
             {t.forgotPassword}
           </Link>
         </div>
 
-        {/* Single Primary Flat CTA Button */}
+        {/* Single Primary Tactile CTA Button */}
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full h-11 mt-2 bg-[#0059bb] hover:bg-[#004696] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0059bb]/35"
+          className="w-full h-11 mt-2 bg-brand hover:bg-brand-hover text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/35"
         >
           {isLoading ? (
             <div className="flex items-center gap-2">
@@ -422,18 +422,18 @@ export default function LoginPage() {
       </form>
 
       {/* Register Prompt */}
-      <div className="mt-5 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+      <div className="mt-5 text-center text-xs font-medium text-sub">
         {t.noAccount}{" "}
         <Link
           href={explicitRedirect ? `/register?redirect=${encodeURIComponent(explicitRedirect)}` : "/register"}
-          className="font-bold text-[#0059bb] dark:text-sky-400 hover:underline ml-1"
+          className="font-bold text-brand-text hover:underline ml-1"
         >
           {t.registerNow}
         </Link>
       </div>
 
       {/* Hairline Security Footnote */}
-      <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800/75 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+      <div className="mt-5 pt-4 border-t border-theme flex items-center justify-center gap-2 text-xs font-medium text-muted-theme">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
         <span>{shared.securityNote}</span>
       </div>

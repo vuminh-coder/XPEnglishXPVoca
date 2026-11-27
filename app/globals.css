@@ -2,7 +2,7 @@
 
 @variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-@theme {
+@theme inline {
   --font-sans: var(--font-be-vietnam-pro), "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-be-vietnam-pro), "Be Vietnam Pro", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -13,6 +13,26 @@
   --radius-xl: 10px;
   --radius-2xl: 14px;
   --radius-3xl: 18px;
+
+  /* Semantic 8-Theme Bridges (60% Surfaces, 30% Brand, Text & Borders) */
+  --color-canvas: var(--color-background);
+  --color-canvas-subtle: var(--color-background-subtle);
+  --color-surface: var(--xp-surface);
+  --color-surface-hover: var(--xp-surface-hover);
+  --color-surface-input: var(--xp-surface-input);
+  --color-sidebar: var(--bg-sidebar);
+  --color-navbar: var(--bg-navbar);
+  --color-theme: var(--color-border);
+  --color-theme-strong: var(--color-border-strong);
+  --color-brand: var(--color-primary);
+  --color-brand-hover: var(--color-primary-hover);
+  --color-brand-lip: var(--color-primary-lip);
+  --color-brand-tint: var(--color-primary-tint);
+  --color-brand-text: var(--color-primary-text);
+  --color-brand-subtle: var(--color-primary-border);
+  --color-main: var(--color-text-primary);
+  --color-sub: var(--color-text-secondary);
+  --color-muted-theme: var(--color-text-muted);
 }
 
 /* ============================================================

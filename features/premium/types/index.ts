@@ -44,6 +44,28 @@ export interface FaqItem {
 
 export type ExamType = "toeic" | "ielts";
 
+export type PremiumTab = "plans" | "comparison" | "orders";
+
+export interface SubscriptionOrderSummary {
+  id: string;
+  planKey: string;
+  amount: number;
+  transferSyntax: string;
+  status: string;
+  paymentMethod?: string;
+  durationMonths?: number;
+  activatedAt?: string | null;
+  expiresAt?: string | null;
+  createdAt?: string;
+}
+
+export interface ComparisonFeatureRow {
+  feature: string;
+  detail: string;
+  freeValue: string;
+  proValue: string;
+}
+
 export interface ScoreSimulatorResult {
   targetExam: ExamType;
   currentScore: number;

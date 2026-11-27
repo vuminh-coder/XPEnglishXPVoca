@@ -47,21 +47,21 @@ export const CommunityFriendsView: React.FC<CommunityFriendsViewProps> = ({ user
         {!isAuthenticatedUser ? (
           <section
             aria-label="Yêu cầu đăng nhập để kết bạn"
-            className="border-t border-slate-200/80 dark:border-slate-800/80 py-10 text-center space-y-3"
+            className="border-t border-theme py-10 text-center space-y-3"
           >
-            <div className="w-11 h-11 rounded-full bg-sky-50 dark:bg-sky-950/50 text-[#0059bb] dark:text-sky-400 flex items-center justify-center mx-auto">
+            <div className="w-11 h-11 rounded-full bg-brand-tint text-brand-text flex items-center justify-center mx-auto">
               <UserPlus className="w-5 h-5" />
             </div>
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white font-display">
+            <h2 className="text-base font-extrabold text-main font-display">
               Đăng nhập để kết nối bạn đồng hành
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-sub max-w-md mx-auto leading-relaxed">
               Tài khoản Khách chưa thể đồng bộ danh sách bạn bè hoặc gửi lời mời kết bạn. Hãy đăng nhập để kết nối và giữ streak đôi!
             </p>
             <div className="pt-1">
               <Link
                 href="/login"
-                className="h-8 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                className="h-8 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Đăng nhập ngay</span>

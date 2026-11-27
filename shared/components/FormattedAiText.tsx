@@ -22,7 +22,7 @@ function parseInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <strong
           key={index}
-          className="font-bold text-[#0059bb] dark:text-sky-400 not-italic"
+          className="font-bold text-brand-text not-italic"
         >
           {inner}
         </strong>
@@ -35,7 +35,7 @@ function parseInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <span
           key={index}
-          className="not-italic font-semibold text-slate-900 dark:text-slate-100 bg-slate-200/70 dark:bg-slate-800/90 px-1.5 py-0.5 rounded-md mx-0.5 border border-slate-300/60 dark:border-slate-700/60"
+          className="not-italic font-semibold text-main bg-canvas-subtle px-1.5 py-0.5 rounded-md mx-0.5 border border-theme"
         >
           {inner}
         </span>
@@ -48,7 +48,7 @@ function parseInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <code
           key={index}
-          className="not-italic px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/80 text-[#0059bb] dark:text-sky-300 font-mono text-[11px] font-bold border border-blue-200/60 dark:border-blue-800/60"
+          className="not-italic px-1.5 py-0.5 rounded-md bg-brand-tint text-brand-text font-mono text-[11px] font-bold border border-brand-subtle"
         >
           {inner}
         </code>
@@ -61,7 +61,7 @@ function parseInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <span
           key={index}
-          className="not-italic font-semibold text-[#0059bb] dark:text-sky-300 bg-blue-50/60 dark:bg-blue-950/40 px-1.5 py-0.5 rounded-md border border-blue-200/40 dark:border-blue-800/40"
+          className="not-italic font-semibold text-brand-text bg-brand-tint/60 px-1.5 py-0.5 rounded-md border border-brand-subtle"
         >
           &ldquo;{inner}&rdquo;
         </span>
@@ -104,10 +104,10 @@ export const FormattedAiText: React.FC<FormattedAiTextProps> = ({
               key={idx}
               className="flex items-start gap-2.5 pt-1.5 pb-0.5 font-medium not-italic"
             >
-              <span className="shrink-0 flex items-center justify-center w-5 h-5 rounded-md bg-[#0059bb]/10 dark:bg-blue-500/20 text-[#0059bb] dark:text-sky-400 font-mono font-black text-xs border border-[#0059bb]/20 dark:border-blue-500/30 shadow-2xs">
+              <span className="shrink-0 flex items-center justify-center w-5 h-5 rounded-md bg-brand-tint text-brand-text font-mono font-black text-xs border border-brand-subtle shadow-2xs">
                 {number}
               </span>
-              <div className="flex-1 text-slate-900 dark:text-white font-bold leading-tight pt-0.5 not-italic">
+              <div className="flex-1 text-main font-bold leading-tight pt-0.5 not-italic">
                 {parseInlineMarkdown(text)}
               </div>
             </div>
@@ -123,8 +123,8 @@ export const FormattedAiText: React.FC<FormattedAiTextProps> = ({
           const bulletText = trimmed.replace(/^[-*•]\s+/, "");
           return (
             <div key={idx} className="flex items-start gap-2.5 pl-3 not-italic">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0059bb] dark:bg-sky-400 mt-2 shrink-0" />
-              <div className="flex-1 text-slate-700 dark:text-slate-200 leading-normal not-italic">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand mt-2 shrink-0" />
+              <div className="flex-1 text-main/90 leading-normal not-italic">
                 {parseInlineMarkdown(bulletText)}
               </div>
             </div>
@@ -137,7 +137,7 @@ export const FormattedAiText: React.FC<FormattedAiTextProps> = ({
           return (
             <h4
               key={idx}
-              className="font-bold text-slate-900 dark:text-white pt-2 text-xs sm:text-sm tracking-tight not-italic"
+              className="font-bold text-main pt-2 text-xs sm:text-sm tracking-tight not-italic"
             >
               {parseInlineMarkdown(headerText)}
             </h4>
@@ -148,7 +148,7 @@ export const FormattedAiText: React.FC<FormattedAiTextProps> = ({
         return (
           <p
             key={idx}
-            className="text-slate-700 dark:text-slate-300 leading-normal not-italic"
+            className="text-sub leading-normal not-italic"
           >
             {parseInlineMarkdown(line)}
           </p>

@@ -76,7 +76,7 @@ function getPosBadge(pos?: string) {
   if (!pos) return null;
   const p = pos.toLowerCase().trim();
   if (p.includes('noun') || p === 'n' || p === 'n.') {
-    return { label: 'n.', color: 'bg-sky-500/10 text-[#0059bb] dark:text-sky-300 border-sky-500/20' };
+    return { label: 'n.', color: 'bg-brand-tint text-brand-text border-brand-subtle' };
   }
   if (p.includes('verb') || p === 'v' || p === 'v.') {
     return { label: 'v.', color: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' };
@@ -520,7 +520,7 @@ export function ReviewWorkspace() {
 
   return (
     <div
-      className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-28 md:pb-12 text-slate-800 dark:text-slate-200 antialiased"
+      className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-28 md:pb-12 text-main antialiased"
       suppressHydrationWarning
     >
       {/* ─── 0. UNIVERSAL APP TOP HEADER (56px Baseline) ─── */}
@@ -529,7 +529,7 @@ export function ReviewWorkspace() {
           <div className="flex items-center gap-2">
             <Link
               href="/study/practice?mode=review"
-              className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 font-display"
+              className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 font-display"
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
               <span>Bắt Đầu Ôn Tập</span>
@@ -546,11 +546,11 @@ export function ReviewWorkspace() {
         {/* ─── 1. SLIM SUMMARY & STATUS ROW (~36px) ─── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1 pt-1">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border border-[#0059bb]/20 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-brand-tint text-brand-text border border-brand-subtle flex items-center justify-center shrink-0 shadow-2xs">
               <CalendarClock className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white font-display">
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-main font-display">
                 Phòng Ôn Tập Ngắt Quãng • Spaced Repetition SRS
               </h1>
               <span
@@ -565,18 +565,18 @@ export function ReviewWorkspace() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 px-3 py-1.5 rounded-xl shadow-2xs">
-            <span className="text-slate-500 dark:text-slate-400 font-medium">Tỷ lệ nhớ:</span>
+          <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-surface border-[1.5px] border-theme px-3 py-1.5 rounded-xl shadow-2xs">
+            <span className="text-sub font-medium">Tỷ lệ nhớ:</span>
             <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">
               {retentionRate}%
             </span>
-            <div className="w-16 sm:w-20 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/60 dark:border-slate-700/60">
+            <div className="w-16 sm:w-20 h-2 bg-canvas-subtle rounded-full overflow-hidden border border-theme">
               <div
-                className="h-full bg-gradient-to-r from-[#0059bb] to-emerald-500 rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-[var(--xp-brand)] to-emerald-500 rounded-full transition-all duration-500"
                 style={{ width: `${retentionRate}%` }}
               />
             </div>
-            <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400 hidden sm:inline">
+            <span className="text-xs font-mono font-bold text-sub hidden sm:inline">
               ({masteredCount}/{learned.length} từ làm chủ)
             </span>
           </div>
@@ -587,19 +587,19 @@ export function ReviewWorkspace() {
           
           {/* Left: Interactive SM-2 Calendar (lg:col-span-7) */}
           <div className="lg:col-span-7 flex flex-col">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3 h-full flex flex-col justify-between">
+            <div className="p-4 sm:p-5 rounded-2xl bg-surface border-[1.5px] border-theme shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3 h-full flex flex-col justify-between">
               <div>
                 {/* Calendar Header with Quick Jump */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800/80">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-theme">
                   <div className="flex items-center gap-2.5 sm:gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center border border-blue-200/80 dark:border-blue-800/40 shadow-2xs shrink-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center border border-brand-subtle shadow-2xs shrink-0">
                       <CalendarIcon className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2]" />
                     </div>
                     <div>
-                      <h2 className="text-sm sm:text-base lg:text-lg font-bold text-slate-900 dark:text-white tracking-tight capitalize font-display">
+                      <h2 className="text-sm sm:text-base lg:text-lg font-bold text-main tracking-tight capitalize font-display">
                         {monthYearTitle}
                       </h2>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      <p className="text-xs text-sub font-medium">
                         Chu kỳ lặp lại ngắt quãng SuperMemo SM-2
                       </p>
                     </div>
@@ -610,12 +610,12 @@ export function ReviewWorkspace() {
                     <button
                       type="button"
                       onClick={handleJumpToToday}
-                      className="h-8 px-2.5 sm:px-3 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 bg-[#f5f7fa] hover:bg-blue-50 dark:bg-slate-800 dark:hover:bg-blue-950/40 border border-slate-200/80 dark:border-slate-700 rounded-xl cursor-pointer transition-all active:scale-95 flex items-center gap-1.5 shadow-2xs shrink-0"
+                      className="h-8 px-2.5 sm:px-3 text-xs font-bold text-main hover:text-brand-text bg-canvas-subtle hover:bg-brand-tint border border-theme rounded-xl cursor-pointer transition-all active:scale-95 flex items-center gap-1.5 shadow-2xs shrink-0"
                     >
                       <CalendarDays className="w-3.5 h-3.5 stroke-[2]" /> Hôm nay
                     </button>
 
-                    <div className="flex items-center gap-1 border border-slate-200/80 dark:border-slate-700 rounded-xl p-0.5 bg-[#f5f7fa] dark:bg-slate-950 shadow-2xs shrink-0">
+                    <div className="flex items-center gap-1 border border-theme rounded-xl p-0.5 bg-canvas-subtle shadow-2xs shrink-0">
                       <button
                         type="button"
                         className="h-7 w-7 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer transition-all active:scale-95"
@@ -662,19 +662,19 @@ export function ReviewWorkspace() {
 
                     if (isSelected) {
                       cellClass +=
-                        'bg-[#0059bb] text-white border-[#0059bb] shadow-md shadow-[#0059bb]/30 scale-[1.03] z-10 font-black';
+                        'bg-brand text-white border-brand shadow-md scale-[1.03] z-10 font-black';
                     } else if (isToday) {
                       cellClass +=
-                        'bg-blue-50/80 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-300 border-2 border-[#0059bb] ring-2 ring-[#0059bb]/20 font-black';
+                        'bg-brand-tint text-brand-text border-2 border-brand ring-2 ring-[var(--color-primary-ring)] font-black';
                     } else if (isCompleted) {
                       cellClass +=
                         'border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100/50';
                     } else if (isCurrentMonth) {
                       cellClass +=
-                        'border-slate-200/70 dark:border-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60 shadow-2xs';
+                        'border-theme text-main hover:bg-surface-hover shadow-2xs';
                     } else {
                       cellClass +=
-                        'border-slate-100 dark:border-slate-800/40 text-slate-350 dark:text-slate-600 opacity-40 hover:bg-slate-50 dark:hover:bg-slate-900';
+                        'border-theme/50 text-muted-theme opacity-40 hover:bg-surface-hover';
                     }
 
                     return (
@@ -694,7 +694,7 @@ export function ReviewWorkspace() {
                             <span
                               className={`px-1.5 h-3.5 min-w-3.5 rounded-full flex items-center justify-center text-[8px] sm:text-[9px] font-black leading-none shadow-2xs font-mono ${
                                 isSelected
-                                  ? 'bg-white/20 text-white border border-white/40 backdrop-blur-xs'
+                                  ? 'bg-white/20 dark:bg-white/20 text-white border border-white/40 backdrop-blur-xs'
                                   : 'bg-amber-500 text-white'
                               }`}
                             >
@@ -719,13 +719,13 @@ export function ReviewWorkspace() {
               </div>
 
               {/* Calendar Legend */}
-              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80 text-[10.5px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 pt-3 border-t border-theme text-[10.5px] sm:text-[11px] font-medium text-sub">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-md bg-[#0059bb]" />
+                  <span className="w-2.5 h-2.5 rounded-md bg-brand" />
                   <span>Đang chọn</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-md border-2 border-[#0059bb] bg-blue-100 dark:bg-blue-950" />
+                  <span className="w-2.5 h-2.5 rounded-md border-2 border-brand bg-brand-tint" />
                   <span>Hôm nay</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -742,24 +742,24 @@ export function ReviewWorkspace() {
 
           {/* Right: Spaced Repetition Analytics (lg:col-span-5) */}
           <div className="lg:col-span-5 flex flex-col">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] h-full flex flex-col justify-between gap-2.5 sm:gap-3">
+            <div className="p-4 sm:p-5 rounded-2xl bg-surface border-[1.5px] border-theme shadow-[0_2px_10px_rgba(15,23,42,0.03)] h-full flex flex-col justify-between gap-2.5 sm:gap-3">
               <div className="space-y-2 sm:space-y-2.5">
                 {/* Header */}
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800/80">
+                <div className="flex items-center justify-between pb-2 border-b border-theme">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center border border-blue-200/80 dark:border-blue-800/40 shadow-2xs shrink-0">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center border border-brand-subtle shadow-2xs shrink-0">
                       <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
                     </div>
                     <div>
-                      <h3 className="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-white uppercase tracking-wider font-display">
+                      <h3 className="text-xs sm:text-[13px] font-bold text-main uppercase tracking-wider font-display">
                         Phân Bố Cấp Độ Ghi Nhớ
                       </h3>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                      <span className="text-xs text-sub font-medium">
                         5 cấp độ thành thạo SM-2
                       </span>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold border border-slate-200/80 dark:border-slate-700/80">
+                  <span className="px-2 py-0.5 rounded-lg bg-canvas-subtle text-sub font-mono text-xs font-bold border border-theme">
                     {learned.length} từ
                   </span>
                 </div>
@@ -772,7 +772,7 @@ export function ReviewWorkspace() {
                   const isDueSelected = selectedProficiency === 'due_group';
 
                   return (
-                    <div className="p-2.5 sm:p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-950/60 space-y-2">
+                    <div className="p-2.5 sm:p-3 rounded-xl bg-canvas-subtle space-y-2">
                       <div className="grid grid-cols-2 gap-2">
                         {/* Left Metric: Đã Vững (4-5) */}
                         <button
@@ -781,7 +781,7 @@ export function ReviewWorkspace() {
                           className={`p-2 rounded-lg text-left transition-all cursor-pointer border ${
                             isMasteredSelected
                               ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-500/30 shadow-2xs'
-                              : 'bg-white dark:bg-slate-900 border-slate-200/70 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-800/60'
+                              : 'bg-surface border-theme hover:border-emerald-300 dark:hover:border-emerald-800/60'
                           }`}
                           title="Bấm để lọc từ Đã Vững (Cấp 4-5)"
                         >
@@ -795,7 +795,7 @@ export function ReviewWorkspace() {
                             </span>
                           </div>
                           <div className="mt-0.5 flex items-baseline gap-1">
-                            <span className="text-sm sm:text-base font-black font-mono tabular-nums text-slate-900 dark:text-white">
+                            <span className="text-sm sm:text-base font-black font-mono tabular-nums text-main">
                               {strongRetentionCount}
                             </span>
                             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">từ</span>
@@ -864,7 +864,7 @@ export function ReviewWorkspace() {
                 <div className="space-y-0.5 pt-0.5">
                   {[
                     { level: 5, label: 'Làm chủ (Cấp 5)', color: 'bg-emerald-500', barBg: 'bg-emerald-500' },
-                    { level: 4, label: 'Thành thạo (Cấp 4)', color: 'bg-[#0059bb]', barBg: 'bg-[#0059bb]' },
+                    { level: 4, label: 'Thành thạo (Cấp 4)', color: 'bg-brand', barBg: 'bg-brand' },
                     { level: 3, label: 'Nhớ tốt (Cấp 3)', color: 'bg-purple-500', barBg: 'bg-purple-500' },
                     { level: 2, label: 'Nhận biết (Cấp 2)', color: 'bg-amber-500', barBg: 'bg-amber-500' },
                     { level: 1, label: 'Bắt đầu (Cấp 1)', color: 'bg-orange-500', barBg: 'bg-orange-500' },
@@ -880,33 +880,33 @@ export function ReviewWorkspace() {
                         onClick={() => handleProficiencyChange(isSelectedLevel ? 'all' : String(item.level))}
                         className={`px-2 py-1 -mx-1 rounded-lg transition-all cursor-pointer group ${
                           isSelectedLevel
-                            ? 'bg-slate-100 dark:bg-slate-800/90 ring-1 ring-[#0059bb]/40 shadow-2xs'
+                            ? 'bg-surface-hover ring-1 ring-[var(--color-primary-ring)] shadow-2xs'
                             : count === 0
-                            ? 'opacity-45 hover:opacity-90 hover:bg-[#f5f7fa] dark:hover:bg-slate-800/40'
-                            : 'hover:bg-[#f5f7fa] dark:hover:bg-slate-800/60'
+                            ? 'opacity-45 hover:opacity-90 hover:bg-surface-hover'
+                            : 'hover:bg-surface-hover'
                         }`}
                         title={count > 0 ? `Bấm để lọc ${count} từ ${item.label}` : `${item.label}: Chưa có từ`}
                       >
-                        <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                        <div className="flex items-center justify-between text-xs font-bold text-sub">
                           <span className="flex items-center gap-1.5">
                             <span className={`w-1.5 h-1.5 rounded-full ${item.color} ${count === 0 ? 'opacity-60' : ''}`} />
-                            <span className={isSelectedLevel ? 'text-[#0059bb] dark:text-sky-300 font-black' : ''}>
+                            <span className={isSelectedLevel ? 'text-brand-text font-black' : ''}>
                               {item.label}
                             </span>
                             {isSelectedLevel && (
-                              <span className="text-xs px-1.5 py-0.2 rounded-md bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-300 font-mono font-bold">
+                              <span className="text-xs px-1.5 py-0.2 rounded-md bg-brand-tint text-brand-text font-mono font-bold">
                                 Đang lọc
                               </span>
                             )}
                           </span>
-                          <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400 text-xs">
-                            <span className={`font-bold ${count > 0 ? 'text-slate-900 dark:text-white' : ''}`}>
+                          <span className="font-mono tabular-nums text-sub text-xs">
+                            <span className={`font-bold ${count > 0 ? 'text-main' : ''}`}>
                               {count}
                             </span>{' '}
                             từ ({pct}%)
                           </span>
                         </div>
-                        <div className="h-1 mt-0.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div className="h-1 mt-0.5 bg-canvas-subtle rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${item.barBg}`}
                             style={{ width: `${pct}%` }}
@@ -919,10 +919,10 @@ export function ReviewWorkspace() {
               </div>
 
               {/* Compact Educational SRS Tip */}
-              <div className="p-2.5 sm:p-3 rounded-xl bg-[#f5f7fa] dark:bg-slate-950/60 flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
-                <Lightbulb className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0 mt-0.5" />
+              <div className="p-2.5 sm:p-3 rounded-xl bg-canvas-subtle flex items-start gap-2 text-xs text-sub">
+                <Lightbulb className="w-3.5 h-3.5 text-brand-text shrink-0 mt-0.5" />
                 <p className="leading-snug">
-                  <strong className="text-slate-900 dark:text-white font-bold">Mẹo SM-2:</strong> Ôn tập từ ở Cấp 1-2 trong vòng 24h giúp tăng 80% khả năng lưu giữ vào trí nhớ dài hạn.
+                  <strong className="text-main font-bold">Mẹo SM-2:</strong> Ôn tập từ ở Cấp 1-2 trong vòng 24h giúp tăng 80% khả năng lưu giữ vào trí nhớ dài hạn.
                 </p>
               </div>
             </div>
@@ -930,20 +930,20 @@ export function ReviewWorkspace() {
         </MotionItem>
 
         {/* ─── 3. SELECTED DATE VOCABULARY LIST & ACTION HUB ─── */}
-        <MotionItem className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
+        <MotionItem className="p-4 sm:p-5 rounded-2xl bg-surface border-[1.5px] border-theme shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
           
           {/* Header Panel inside card section */}
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center pb-3.5 border-b border-slate-100 dark:border-slate-800/80">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center pb-3.5 border-b border-theme">
             <div>
               <div className="flex items-center gap-2 mb-0.5">
-                <span className="px-2 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/40">
+                <span className="px-2 py-0.5 rounded-lg text-xs font-black uppercase tracking-wider bg-brand-tint text-brand-text border border-brand-subtle">
                   Lịch Ngày
                 </span>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight font-display">
+                <h3 className="text-sm sm:text-base font-bold text-main tracking-tight font-display">
                   {selectedDateFormatted}
                 </h3>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              <p className="text-xs text-sub font-medium">
                 {rawSelectedDateVocabs.length > 0
                   ? `Có ${rawSelectedDateVocabs.length} từ vựng đã lên lịch ôn tập cho ngày này.`
                   : 'Lịch ôn tập ngày này hoàn toàn thông thoáng.'}
@@ -955,7 +955,7 @@ export function ReviewWorkspace() {
               {rawSelectedDateVocabs.length > 0 ? (
                 <Link
                   href={`/study/practice?mode=review&date=${selectedDateQueryStr}`}
-                  className="h-9 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer font-display"
+                  className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer font-display"
                 >
                   <Sparkles className="w-4 h-4 text-amber-300 stroke-[2] fill-amber-300" />
                   <span>Ôn Tập Ngày Này (+15 XP/từ)</span>
@@ -982,13 +982,13 @@ export function ReviewWorkspace() {
                   value={searchTerm}
                   onChange={e => handleSearchChange(e.target.value)}
                   placeholder="Tìm theo từ vựng hoặc nghĩa tiếng Việt..."
-                  className="w-full pl-8 pr-8 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0059bb]/20 focus:border-[#0059bb] transition-all"
+                  className="w-full pl-8 pr-8 py-1.5 rounded-lg bg-surface-input border border-theme text-xs font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
                 />
                 {searchTerm && (
                   <button
                     type="button"
                     onClick={() => handleSearchChange('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5 rounded-md transition-colors"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer p-0.5 rounded-md transition-colors"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1003,8 +1003,8 @@ export function ReviewWorkspace() {
                   onClick={() => handleProficiencyChange('all')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     selectedProficiency === 'all'
-                      ? 'bg-[#0059bb] text-white shadow-2xs'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-brand text-white shadow-2xs'
+                      : 'bg-surface text-sub border border-theme hover:text-main'
                   }`}
                 >
                   Tất cả ({rawSelectedDateVocabs.length})
@@ -1016,7 +1016,7 @@ export function ReviewWorkspace() {
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     selectedProficiency === 'due_group'
                       ? 'bg-amber-500 text-white shadow-2xs'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-surface text-sub border border-theme hover:text-main'
                   }`}
                 >
                   Cần ôn ({selectedDateDueCount})
@@ -1028,7 +1028,7 @@ export function ReviewWorkspace() {
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     selectedProficiency === 'mastered_group'
                       ? 'bg-emerald-500 text-white shadow-2xs'
-                      : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
+                      : 'bg-surface text-sub border border-theme hover:text-main'
                   }`}
                 >
                   Đã vững ({selectedDateMasteredCount})
@@ -1039,7 +1039,7 @@ export function ReviewWorkspace() {
                   <button
                     type="button"
                     onClick={() => handleProficiencyChange('all')}
-                    className="px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-[#0059bb] text-white shadow-2xs flex items-center gap-1.5"
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-brand text-white shadow-2xs flex items-center gap-1.5"
                     title="Bấm để hủy lọc cấp độ này"
                   >
                     <span>Cấp {selectedProficiency}</span>
@@ -1099,38 +1099,38 @@ export function ReviewWorkspace() {
               /* Content-Rich 2-Column Action Hub */
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch pt-1">
                 {/* Left Col (5/12): Congratulatory Status Card */}
-                <div className="lg:col-span-5 p-4 rounded-xl bg-[#f5f7fa] dark:bg-slate-950/60 flex flex-col justify-between space-y-3">
+                <div className="lg:col-span-5 p-4 rounded-xl bg-canvas-subtle flex flex-col justify-between space-y-3">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/40">
                         ĐÃ HOÀN TẤT
                       </span>
-                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="text-xs font-semibold text-sub">
                         Tiến độ SM-2 tối ưu
                       </span>
                     </div>
 
-                    <h4 className="text-base font-bold text-slate-900 dark:text-white font-display">
+                    <h4 className="text-base font-bold text-main font-display">
                       Không có từ vựng tồn đọng!
                     </h4>
 
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <p className="text-xs text-sub leading-relaxed">
                       Lịch ôn tập ngày này hoàn toàn thông thoáng. Hãy tiếp tục duy trì đà học bằng các chế độ bổ trợ bên cạnh.
                     </p>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2 text-xs">
-                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                  <div className="p-3 rounded-xl bg-surface border border-theme space-y-2 text-xs">
+                    <div className="flex items-center justify-between text-sub">
                       <span>Từ cần ôn ngày này:</span>
                       <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">0 từ</span>
                     </div>
-                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300">
+                    <div className="flex items-center justify-between text-sub">
                       <span>Lịch ôn tiếp theo:</span>
-                      <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400">
+                      <span className="font-mono font-bold text-brand-text">
                         {nextUpcomingDue || 'Đang cập nhật'}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-slate-600 dark:text-slate-300 pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center justify-between text-sub pt-1.5 border-t border-theme">
                       <span>Trạng thái chuỗi học:</span>
                       <span className="font-bold text-amber-500 flex items-center gap-1">
                         <Flame className="w-3.5 h-3.5 stroke-[2]" /> Sẵn sàng
@@ -1144,31 +1144,31 @@ export function ReviewWorkspace() {
                   {/* Action 1: Early Review */}
                   <Link
                     href="/study/practice?mode=early-review"
-                    className="p-3.5 rounded-xl bg-[#f5f7fa] hover:bg-white dark:bg-slate-950/50 dark:hover:bg-slate-900 border-[1.5px] border-slate-200/80 hover:border-[#0059bb]/50 dark:border-slate-800 dark:hover:border-blue-500/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
+                    className="p-3.5 rounded-xl bg-canvas-subtle hover:bg-surface border-[1.5px] border-theme hover:border-brand/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center border border-blue-200/80 dark:border-blue-800/40">
+                        <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center border border-brand-subtle">
                           <Clock className="w-4 h-4 stroke-[2]" />
                         </div>
-                        <span className="px-2 py-0.5 rounded text-xs font-black uppercase tracking-wider bg-blue-100/80 dark:bg-blue-950 text-[#0059bb] dark:text-sky-300">
+                        <span className="px-2 py-0.5 rounded text-xs font-black uppercase tracking-wider bg-brand-tint text-brand-text">
                           +10 XP
                         </span>
                       </div>
                       <div>
-                        <h5 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+                        <h5 className="text-xs font-bold text-main group-hover:text-brand-text transition-colors">
                           Ôn tập trước hạn
                         </h5>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+                        <p className="text-xs text-sub leading-relaxed mt-1">
                           Ôn trước các từ sắp đến hạn trong 2-3 ngày tới để giảm tải áp lực.
                         </p>
                       </div>
-                      <div className="px-2 py-1 rounded-md bg-blue-50/60 dark:bg-blue-950/30 text-xs font-semibold text-[#0059bb] dark:text-sky-300 flex items-center gap-1">
+                      <div className="px-2 py-1 rounded-md bg-brand-tint text-xs font-semibold text-brand-text flex items-center gap-1">
                         <Clock className="w-3 h-3 stroke-[2]" /> Giảm tải ngày mai
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-200/60 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#0059bb] dark:text-sky-400">
+                    <div className="pt-2 border-t border-theme flex items-center justify-between text-xs font-bold text-brand-text">
                       <span>Bắt đầu ngay</span>
                       <ArrowRight className="w-3 h-3 stroke-[2] group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -1177,7 +1177,7 @@ export function ReviewWorkspace() {
                   {/* Action 2: Focus Review */}
                   <Link
                     href="/study/practice?mode=focus-review"
-                    className="p-3.5 rounded-xl bg-[#f5f7fa] hover:bg-white dark:bg-slate-950/50 dark:hover:bg-slate-900 border-[1.5px] border-slate-200/80 hover:border-amber-400/50 dark:border-slate-800 dark:hover:border-amber-500/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
+                    className="p-3.5 rounded-xl bg-canvas-subtle hover:bg-surface border-[1.5px] border-theme hover:border-amber-400/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -1189,10 +1189,10 @@ export function ReviewWorkspace() {
                         </span>
                       </div>
                       <div>
-                        <h5 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                        <h5 className="text-xs font-bold text-main group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
                           Luyện từ khó
                         </h5>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+                        <p className="text-xs text-sub leading-relaxed mt-1">
                           Củng cố phản xạ các từ ở Cấp 1-2 hoặc từ có tỷ lệ sai cao.
                         </p>
                       </div>
@@ -1210,7 +1210,7 @@ export function ReviewWorkspace() {
                   {/* Action 3: Learn New Vocabs */}
                   <Link
                     href="/vocabulary"
-                    className="p-3.5 rounded-xl bg-[#f5f7fa] hover:bg-white dark:bg-slate-950/50 dark:hover:bg-slate-900 border-[1.5px] border-slate-200/80 hover:border-emerald-400/50 dark:border-slate-800 dark:hover:border-emerald-500/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
+                    className="p-3.5 rounded-xl bg-canvas-subtle hover:bg-surface border-[1.5px] border-theme hover:border-emerald-400/50 transition-all flex flex-col justify-between space-y-2.5 group shadow-2xs hover:shadow-xs"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
@@ -1222,10 +1222,10 @@ export function ReviewWorkspace() {
                         </span>
                       </div>
                       <div>
-                        <h5 className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        <h5 className="text-xs font-bold text-main group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                           Khám phá từ mới
                         </h5>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+                        <p className="text-xs text-sub leading-relaxed mt-1">
                           Mở rộng vốn từ với 215+ chủ đề chuyên biệt đa dạng.
                         </p>
                       </div>
@@ -1247,16 +1247,16 @@ export function ReviewWorkspace() {
                 <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-center text-slate-400 mb-3 shadow-2xs">
                   <Search className="w-5 h-5 stroke-[2]" />
                 </div>
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
+                <h4 className="text-sm font-bold text-main mb-1">
                   Không tìm thấy từ vựng phù hợp
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+                <p className="text-xs text-sub mb-3">
                   Không có từ vựng nào khớp với bộ lọc hoặc từ khóa tìm kiếm của bạn.
                 </p>
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="flex items-center gap-1.5 text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer"
+                  className="flex items-center gap-1.5 text-xs font-bold text-brand-text hover:underline cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5 stroke-[2]" /> Đặt lại tất cả bộ lọc
                 </button>
@@ -1284,10 +1284,10 @@ export function ReviewWorkspace() {
                 return (
                   <div
                     key={v.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md hover:border-[#0059bb]/50 dark:hover:border-sky-500/40 transition-all flex flex-col justify-between space-y-3 group relative overflow-hidden"
+                    className="p-4 rounded-2xl bg-surface border border-theme shadow-2xs hover:shadow-md hover:border-brand/50 transition-all flex flex-col justify-between space-y-3 group relative overflow-hidden"
                   >
-                    {/* Top Ambient Royal Blue Line on Hover */}
-                    <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#0059bb]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    {/* Top Ambient Brand Line on Hover */}
+                    <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[var(--xp-brand)]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                     <div className="space-y-2.5">
                       {/* 1. Meta Row: POS Badge + Crown + Bookmark Toggle */}
@@ -1316,14 +1316,14 @@ export function ReviewWorkspace() {
                           className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
                             isBookmarked
                               ? 'border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/40 text-amber-500'
-                              : 'border-slate-200/80 dark:border-slate-800 bg-transparent text-slate-400 hover:text-amber-500 hover:bg-slate-100/70'
+                              : 'border-theme bg-transparent text-muted-theme hover:text-amber-500 hover:bg-surface-hover'
                           }`}
                           title={isBookmarked ? 'Bỏ lưu ghi nhớ' : 'Lưu ghi nhớ'}
                         >
                           {isBookmarked ? (
                             <BookmarkCheck className="w-3.5 h-3.5 fill-amber-500 text-amber-500 scale-110" />
                           ) : (
-                            <Bookmark className="w-3.5 h-3.5 text-slate-400" />
+                            <Bookmark className="w-3.5 h-3.5 text-muted-theme" />
                           )}
                         </button>
                       </div>
@@ -1331,7 +1331,7 @@ export function ReviewWorkspace() {
                       {/* 2. Word Line with Inline Audio Speaker */}
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors font-display tracking-tight leading-snug line-clamp-2 select-all">
+                          <h4 className="text-base sm:text-lg font-black text-main group-hover:text-brand-text transition-colors font-display tracking-tight leading-snug line-clamp-2 select-all">
                             {v.word}
                           </h4>
 
@@ -1340,8 +1340,8 @@ export function ReviewWorkspace() {
                             onClick={() => handleSpeak(v.word, `word_${v.id}`)}
                             className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                               isWordPlaying
-                                ? 'bg-[#0059bb] text-white border-[#0059bb] animate-pulse shadow-xs shadow-[#0059bb]/30'
-                                : 'border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 hover:text-[#0059bb] dark:hover:text-sky-400 hover:border-[#0059bb]/30 hover:bg-blue-50/50'
+                                ? 'bg-brand text-white border-brand animate-pulse shadow-xs'
+                                : 'border-theme bg-canvas-subtle text-sub hover:text-brand-text hover:border-brand/40 hover:bg-brand-tint'
                             }`}
                             title="Nghe phát âm"
                           >
@@ -1350,7 +1350,7 @@ export function ReviewWorkspace() {
                         </div>
 
                         {v.phonetic && (
-                          <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">
+                          <div className="text-xs text-muted-theme font-mono mt-0.5">
                             {v.phonetic}
                           </div>
                         )}
@@ -1358,11 +1358,11 @@ export function ReviewWorkspace() {
 
                       {/* 3. Meaning / Definition */}
                       <div className="space-y-0.5">
-                        <div className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug select-all">
+                        <div className="text-sm font-bold text-main leading-snug select-all">
                           {v.definitionVn}
                         </div>
                         {hasDistinctEnDef && (
-                          <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+                          <div className="text-xs text-sub leading-relaxed font-medium">
                             {v.definition}
                           </div>
                         )}
@@ -1370,19 +1370,19 @@ export function ReviewWorkspace() {
 
                       {/* 4. Subtle Example Quote */}
                       {isExampleMeaningful && (
-                        <div className="pt-2 border-t border-dashed border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-2 text-xs">
-                          <p className="text-slate-500 dark:text-slate-400 italic leading-relaxed line-clamp-2 flex-1">
-                            <span className="text-[#0059bb]/60 dark:text-sky-400/60 font-bold not-italic mr-1">&ldquo;</span>
+                        <div className="pt-2 border-t border-dashed border-theme flex items-start justify-between gap-2 text-xs">
+                          <p className="text-sub italic leading-relaxed line-clamp-2 flex-1">
+                            <span className="text-brand-text/60 font-bold not-italic mr-1">&ldquo;</span>
                             {firstExample}
-                            <span className="text-[#0059bb]/60 dark:text-sky-400/60 font-bold not-italic ml-0.5">&rdquo;</span>
+                            <span className="text-brand-text/60 font-bold not-italic ml-0.5">&rdquo;</span>
                           </p>
                           <button
                             type="button"
                             onClick={() => handleSpeak(firstExample, `ex_${v.id}`)}
                             className={`p-1 rounded-md transition-all cursor-pointer shrink-0 ${
                               isExamplePlaying
-                                ? 'text-[#0059bb] dark:text-sky-400 bg-blue-50 dark:bg-blue-950/50 animate-pulse'
-                                : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-300'
+                                ? 'text-brand-text bg-brand-tint animate-pulse'
+                                : 'text-muted-theme hover:text-main'
                             }`}
                             title="Nghe câu ví dụ"
                           >
@@ -1398,19 +1398,19 @@ export function ReviewWorkspace() {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: 'auto' }}
                             exit={{ opacity: 0, height: 0 }}
-                            className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs leading-relaxed font-sans overflow-hidden"
+                            className="pt-2 border-t border-theme space-y-1.5 text-xs leading-relaxed font-sans overflow-hidden"
                           >
                             {v.synonyms && v.synonyms.length > 0 && (
                               <div>
-                                <span className="font-bold text-slate-400 block text-[10.5px]">Đồng nghĩa:</span>
-                                <span className="text-[#0059bb] dark:text-sky-400 font-bold">
+                                <span className="font-bold text-muted-theme block text-[10.5px]">Đồng nghĩa:</span>
+                                <span className="text-brand-text font-bold">
                                   {v.synonyms.join(', ')}
                                 </span>
                               </div>
                             )}
                             {v.antonyms && v.antonyms.length > 0 && (
                               <div>
-                                <span className="font-bold text-slate-400 block text-[10.5px]">Trái nghĩa:</span>
+                                <span className="font-bold text-muted-theme block text-[10.5px]">Trái nghĩa:</span>
                                 <span className="text-rose-500 font-bold">
                                   {v.antonyms.join(', ')}
                                 </span>
@@ -1454,7 +1454,7 @@ export function ReviewWorkspace() {
                           <button
                             type="button"
                             onClick={() => toggleExpandWord(v.id)}
-                            className="text-xs font-bold text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-400 px-2 py-0.5 rounded-md bg-[#f5f7fa] dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/40 border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
+                            className="text-xs font-bold text-sub hover:text-brand-text px-2 py-0.5 rounded-md bg-canvas-subtle hover:bg-brand-tint border border-theme flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
                             title="Xem từ đồng nghĩa & trái nghĩa"
                           >
                             <span>{isExpanded ? 'Thu gọn' : 'Chi tiết'}</span>
@@ -1470,7 +1470,7 @@ export function ReviewWorkspace() {
                       {/* Right: Consistent Primary Practice CTA for ALL cards */}
                       <Link
                         href={`/study/practice?mode=review&date=${selectedDateQueryStr}&wordId=${v.id}`}
-                        className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:text-[#004ba0] dark:hover:text-sky-300 flex items-center gap-1 font-display group/link shrink-0 transition-colors"
+                        className="text-xs font-bold text-brand-text hover:opacity-80 flex items-center gap-1 font-display group/link shrink-0 transition-colors"
                         title="Luyện tập từ này"
                       >
                         <span>Luyện từ</span>
@@ -1490,22 +1490,22 @@ export function ReviewWorkspace() {
         {rawSelectedDateVocabs.length > 0 ? (
           <Link
             href={`/study/practice?mode=review&date=${selectedDateQueryStr}`}
-            className="w-full h-11 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold shadow-lg shadow-[#0059bb]/30 flex items-center justify-between transition-all font-display"
+            className="w-full h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold shadow-lg flex items-center justify-between transition-all font-display"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-6 h-6 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+              <div className="w-6 h-6 rounded-lg bg-white/20 dark:bg-white/20 flex items-center justify-center shrink-0">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
               </div>
               <span className="truncate">Ôn Tập Ngày Này ({rawSelectedDateVocabs.length} từ)</span>
             </div>
-            <span className="px-2 py-0.5 rounded-lg bg-white/20 text-xs font-black flex items-center gap-1 shrink-0 font-mono">
+            <span className="px-2 py-0.5 rounded-lg bg-white/20 dark:bg-white/20 text-xs font-black flex items-center gap-1 shrink-0 font-mono">
               +15 XP <ArrowRight className="w-3 h-3 stroke-[2]" />
             </span>
           </Link>
         ) : todayDueCount > 0 ? (
           <Link
             href="/study/practice?mode=review"
-            className="w-full h-11 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004696] border-b-[3px] border-[#003d82] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold shadow-lg shadow-[#0059bb]/30 flex items-center justify-between transition-all font-display"
+            className="w-full h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold shadow-lg flex items-center justify-between transition-all font-display"
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-6 h-6 rounded-lg bg-amber-400/30 flex items-center justify-center shrink-0">
@@ -1513,20 +1513,20 @@ export function ReviewWorkspace() {
               </div>
               <span className="truncate">Ôn Tập Hôm Nay ({todayDueCount} từ)</span>
             </div>
-            <span className="px-2 py-0.5 rounded-lg bg-white/20 text-xs font-black flex items-center gap-1 shrink-0">
+            <span className="px-2 py-0.5 rounded-lg bg-white/20 dark:bg-white/20 text-xs font-black flex items-center gap-1 shrink-0">
               Bắt đầu <ArrowRight className="w-3 h-3 stroke-[2]" />
             </span>
           </Link>
         ) : (
           <Link
             href="/study/practice?mode=early-review"
-            className="w-full h-10 px-4 rounded-xl bg-white/95 dark:bg-slate-900/95 border-[1.5px] border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold shadow-lg shadow-black/5 flex items-center justify-between transition-all active:scale-[0.98] backdrop-blur-md font-display"
+            className="w-full h-10 px-4 rounded-xl bg-surface/95 border-[1.5px] border-theme text-main text-xs font-bold shadow-lg shadow-black/5 flex items-center justify-between transition-all active:scale-[0.98] backdrop-blur-md font-display"
           >
-            <div className="flex items-center gap-2 text-[#0059bb] dark:text-sky-400 min-w-0">
+            <div className="flex items-center gap-2 text-brand-text min-w-0">
               <Clock className="w-4 h-4 shrink-0 stroke-[2]" />
               <span className="truncate">Ôn trước hạn giảm tải</span>
             </div>
-            <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 flex items-center gap-1 shrink-0 font-mono">
+            <span className="text-xs font-bold text-brand-text flex items-center gap-1 shrink-0 font-mono">
               +10 XP <ArrowRight className="w-3 h-3 stroke-[2]" />
             </span>
           </Link>

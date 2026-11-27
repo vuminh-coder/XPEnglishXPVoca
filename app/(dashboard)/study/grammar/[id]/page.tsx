@@ -88,22 +88,22 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
 
   if (!topic) {
     return (
-      <div className="min-h-full bg-[#fffefb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+      <div className="min-h-full bg-canvas text-main flex flex-col">
         <AppTopHeader
           className="lg:hidden"
           onBack={() => router.push("/study/grammar")}
           hideMobileSearch
         />
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-8 py-16 text-center space-y-4">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white font-display">
+          <h1 className="text-xl font-bold text-main font-display">
             Không tìm thấy chuyên đề ngữ pháp
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-sub">
             Chủ điểm bạn đang tìm có thể đã đổi tên hoặc không tồn tại trong hệ thống 60 chuyên đề.
           </p>
           <Link
             href="/study/grammar"
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Quay lại Kho ngữ pháp</span>
@@ -114,14 +114,14 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
   }
 
   return (
-    <div className="min-h-full bg-[#fffefb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-full bg-canvas text-main flex flex-col">
       {/* Mobile-only Compact Header */}
       <AppTopHeader
         className="lg:hidden"
         onBack={() => router.push("/study/grammar")}
         hideMobileSearch
         leftContent={
-          <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[180px]">
+          <span className="text-sm font-bold text-main truncate max-w-[180px]">
             {topic.name}
           </span>
         }
@@ -129,7 +129,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
           nextTopic ? (
             <Link
               href={`/study/grammar/${nextTopic.id}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -153,7 +153,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
             nextTopic ? (
               <Link
                 href={`/study/grammar/${nextTopic.id}`}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-sub hover:text-brand-text transition-colors"
               >
                 <span className="truncate max-w-[260px] xl:max-w-[340px]">
                   Bài tiếp: {nextTopic.name}
@@ -163,7 +163,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
             ) : (
               <Link
                 href="/study/grammar"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-sub hover:text-brand-text transition-colors"
               >
                 <span>Quay lại đầu lộ trình</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -210,7 +210,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
             )}
           </div>
 
-          <div className="lg:col-span-4 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-7 lg:sticky lg:top-6 lg:min-h-[calc(100dvh-235px)] flex flex-col justify-between gap-6 min-w-0 pt-5 lg:pt-0 border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800">
+          <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7 lg:sticky lg:top-6 lg:min-h-[calc(100dvh-235px)] flex flex-col justify-between gap-6 min-w-0 pt-5 lg:pt-0 border-t lg:border-t-0">
             <GrammarAiCompanion
               topicName={topic.name}
               chatMessages={chatMessages}
@@ -223,13 +223,13 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
             />
 
             {/* Bottom-docked Progression & Primary CTA Rail */}
-            <div className="mt-auto pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5 bg-[#fffefb] dark:bg-slate-950">
+            <div className="mt-auto pt-4 border-t border-theme space-y-2.5 bg-canvas">
               {activeTab === "lesson" ? (
                 <button
                   type="button"
                   onClick={() => handleTabChange("practice")}
                   disabled={loadingExercises}
-                  className="w-full h-9 px-4 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+                  className="w-full h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
                 >
                   {loadingExercises ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -242,9 +242,9 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
                 <button
                   type="button"
                   onClick={() => handleTabChange("lesson")}
-                  className="w-full h-9 px-3.5 rounded-lg bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb]/40 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="w-full h-9 px-3.5 rounded-lg bg-surface-hover border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                  <BookOpen className="w-3.5 h-3.5 text-brand-text" />
                   <span>Xem lại lý thuyết</span>
                 </button>
               )}

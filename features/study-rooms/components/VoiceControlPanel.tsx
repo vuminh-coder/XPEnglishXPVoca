@@ -69,7 +69,7 @@ export function VoiceControlPanel({
               : isSpeaking
               ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border-2 border-emerald-500 animate-pulse ring-4 ring-emerald-500/20"
               : "bg-emerald-50/80 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/30 hover:bg-emerald-100/50"
-            : "bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+            : "bg-surface-hover border border-theme text-main hover:bg-surface"
         }`}
         onClick={isConnected ? onToggleMute : onConnect}
         title={isConnected ? (isMuted ? "Đang tắt tiếng (Bấm để bật)" : "Đang phát tiếng (Bấm để Mute)") : "Vào Kênh Thoại"}
@@ -90,7 +90,7 @@ export function VoiceControlPanel({
           )
         ) : (
           <>
-            <Mic className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400 mr-1" />
+            <Mic className="h-3.5 w-3.5 text-sub mr-1" />
             <span className="hidden sm:inline">Vào Kênh Thoại</span>
             <span className="sm:hidden">Thoại</span>
           </>
@@ -107,23 +107,23 @@ export function VoiceControlPanel({
             className={`rounded-lg h-8 w-8 flex items-center justify-center border transition-all shrink-0 p-0 ${
               isDeaf
                 ? "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/30"
-                : "bg-slate-50 dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100"
+                : "bg-surface-hover border border-theme text-main hover:bg-surface"
             }`}
             onClick={onToggleDeaf}
             title={isDeaf ? "Mở tai nghe" : "Tắt tai nghe (Deaf)"}
           >
-            <Headphones className={`h-3.5 w-3.5 ${isDeaf ? "text-rose-500" : "text-slate-500 dark:text-slate-400"}`} />
+            <Headphones className={`h-3.5 w-3.5 ${isDeaf ? "text-rose-500" : "text-sub"}`} />
           </Button>
 
           {/* Quick Audio Settings Toggle */}
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-lg h-8 w-8 flex items-center justify-center border bg-slate-50 dark:bg-neutral-900 border-slate-200 dark:border-neutral-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 shrink-0 p-0"
+            className="rounded-lg h-8 w-8 flex items-center justify-center border bg-surface-hover border-theme text-main hover:bg-surface shrink-0 p-0"
             onClick={() => setShowSettings(!showSettings)}
             title="Cài đặt Audio & Mic"
           >
-            <Sliders className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />
+            <Sliders className="h-3.5 w-3.5 text-sub" />
           </Button>
 
           {/* Leave Audio Channel Button */}
@@ -141,14 +141,14 @@ export function VoiceControlPanel({
 
       {/* Audio Settings Modal / Popover */}
       {showSettings && (
-        <div className="absolute right-0 top-11 z-50 w-72 p-4 bg-white dark:bg-neutral-900 border border-slate-200 dark:border-neutral-800 rounded-2xl shadow-2xl space-y-3">
-          <div className="flex items-center justify-between border-b pb-2 border-slate-100 dark:border-neutral-800">
-            <h4 className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+        <div className="absolute right-0 top-11 z-50 w-72 p-4 bg-surface border border-theme rounded-2xl shadow-2xl space-y-3">
+          <div className="flex items-center justify-between border-b pb-2 border-theme">
+            <h4 className="text-xs font-black text-main flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Cài Đặt Âm Thanh Realtime
             </h4>
             <button
               onClick={() => setShowSettings(false)}
-              className="text-slate-400 hover:text-slate-600 text-xs font-bold"
+              className="text-muted-theme hover:text-main text-xs font-bold cursor-pointer"
             >
               ✕
             </button>
@@ -156,16 +156,16 @@ export function VoiceControlPanel({
 
           {/* Mic Meter Bar */}
           <div>
-            <div className="flex justify-between items-center text-[10px] font-bold text-slate-500 mb-1">
+            <div className="flex justify-between items-center text-[10px] font-bold text-sub mb-1">
               <span>Đo âm lượng Mic</span>
-              <span className={volumeLevel > noiseGateThreshold ? "text-emerald-500 font-extrabold" : "text-slate-400"}>
+              <span className={volumeLevel > noiseGateThreshold ? "text-emerald-500 font-extrabold" : "text-muted-theme"}>
                 {volumeLevel}%
               </span>
             </div>
-            <div className="h-2 w-full bg-slate-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+            <div className="h-2 w-full bg-surface-hover rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-75 ${
-                  volumeLevel > noiseGateThreshold ? "bg-emerald-500" : "bg-blue-400"
+                  volumeLevel > noiseGateThreshold ? "bg-emerald-500" : "bg-brand"
                 }`}
                 style={{ width: `${volumeLevel}%` }}
               />
@@ -174,7 +174,7 @@ export function VoiceControlPanel({
 
           {/* Noise Gate Slider */}
           <div>
-            <div className="flex justify-between items-center text-[10px] font-bold text-slate-500 mb-1">
+            <div className="flex justify-between items-center text-[10px] font-bold text-sub mb-1">
               <span>Lọc tiếng ồn (Noise Gate)</span>
               <span>{noiseGateThreshold}%</span>
             </div>
@@ -184,17 +184,17 @@ export function VoiceControlPanel({
               max="50"
               value={noiseGateThreshold}
               onChange={(e) => setNoiseGateThreshold(Number(e.target.value))}
-              className="w-full accent-blue-600 h-1.5 bg-slate-200 dark:bg-neutral-800 rounded-lg cursor-pointer"
+              className="w-full accent-[var(--color-primary)] h-1.5 bg-surface-hover rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Input Device Selector */}
           <div>
-            <label className="text-[10px] font-bold text-slate-500 block mb-1">Microphone đầu vào</label>
+            <label className="text-[10px] font-bold text-sub block mb-1">Microphone đầu vào</label>
             <select
               value={selectedInputId}
               onChange={(e) => setSelectedInputId(e.target.value)}
-              className="w-full py-1.5 px-2 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-neutral-950 border border-slate-200 dark:border-neutral-800 text-slate-800 dark:text-slate-200 focus:outline-none"
+              className="w-full py-1.5 px-2 text-xs font-semibold rounded-xl bg-surface-input border border-theme text-main focus:outline-none focus:border-brand"
             >
               {inputDevices.map((d) => (
                 <option key={d.deviceId} value={d.deviceId}>

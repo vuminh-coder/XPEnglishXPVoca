@@ -114,7 +114,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
               }}
               className="h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/60 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
-              <Download className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <Download className="w-3.5 h-3.5 text-brand-text" />
               <span>.SRT</span>
             </button>
             <button
@@ -135,7 +135,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <X className="w-4 h-4" />
               <span>Quay Lại (ESC)</span>
@@ -148,12 +148,12 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
           <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between shadow-2xs">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
               <span>Tổng thời lượng</span>
-              <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-[#0059bb] dark:text-sky-400">
+              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-brand-text">
                 {activeSubtitleResult.stats.totalDurationStr}
               </span>
               <span className="text-[10.5px] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Chuẩn ISO/LRC</span>
@@ -220,14 +220,14 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
         {/* Section B: Tab Navigation & Code Inspector Views */}
         <div className="space-y-4">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
-            <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center gap-1 overflow-x-auto">
+            <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-1 overflow-x-auto">
               <button
                 type="button"
                 onClick={() => setExportActiveTab("srt")}
                 className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                   exportActiveTab === "srt"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -238,8 +238,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 onClick={() => setExportActiveTab("webvtt")}
                 className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                   exportActiveTab === "webvtt"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 <Globe className="w-3.5 h-3.5" />
@@ -250,8 +250,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 onClick={() => setExportActiveTab("json")}
                 className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                   exportActiveTab === "json"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 <Code2 className="w-3.5 h-3.5" />
@@ -262,8 +262,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 onClick={() => setExportActiveTab("all")}
                 className={`h-8 px-3.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
                   exportActiveTab === "all"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -272,7 +272,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             </div>
 
             {/* Font Size Adjuster Toolbar */}
-            <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 flex items-center gap-1 self-start md:self-auto">
+            <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-1 self-start md:self-auto">
               <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 uppercase font-mono">
                 Cỡ chữ:
               </span>
@@ -317,11 +317,11 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             <div className="space-y-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 sm:p-5">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+                  <FileText className="w-4 h-4 text-brand-text" />
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-display">
                     NỘI DUNG FILE .SRT SONG NGỮ (SUBRIP FORMAT)
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950 text-[#0059bb] dark:text-sky-400 text-[10.5px] font-mono font-bold border border-blue-200/60 dark:border-blue-900/40">
+                  <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[10.5px] font-mono font-bold border border-brand-subtle">
                     {activeSubtitleResult.stats.totalEnglishSentences} CÂU
                   </span>
                 </div>
@@ -347,7 +347,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       );
                       addToast({ type: "success", title: "Đã tải SRT!", message: "Tải file .srt về máy thành công." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md shadow-[#0059bb]/20 transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải .SRT</span>

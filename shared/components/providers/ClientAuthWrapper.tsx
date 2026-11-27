@@ -2,7 +2,13 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import { useAuthStore } from "@/stores/authStore";
-import { useUiStore } from "@/stores/uiStore";
+import {
+  useUiStore,
+  THEME_STORAGE_KEY,
+  DEFAULT_THEME_ID,
+  isValidThemePreference,
+  applyThemeAttributesToDocument,
+} from "@/stores/uiStore";
 
 // Dynamically import FloatingAiChatbot (ssr: false) so it doesn't inflate the critical root layout chunk
 const FloatingAiChatbot = dynamic(
@@ -49,23 +55,42 @@ export default function ClientAuthWrapper({
       window.addEventListener("error", handleChunkError);
       window.addEventListener("unhandledrejection", handleChunkError);
 
-      // 2. Restore user theme preference (light, dark, system), migrating legacy settings key if needed
-      const savedTheme = localStorage.getItem("xp_theme_preference");
-      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system") {
+      // 2. Restore user theme preference (8 themes or 'system'), migrating legacy settings key if needed
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      if (isValidThemePreference(savedTheme)) {
         useUiStore.getState().setTheme(savedTheme);
       } else {
+        let migratedTheme: string | null = null;
         try {
           const legacySettings = localStorage.getItem("xp_user_settings");
           if (legacySettings) {
             const parsed = JSON.parse(legacySettings) as { darkMode?: boolean };
             if (typeof parsed.darkMode === "boolean") {
-              useUiStore.getState().setTheme(parsed.darkMode ? "dark" : "light");
+              migratedTheme = parsed.darkMode ? "dark" : "light";
             }
           }
         } catch {
           // Ignore malformed legacy settings
         }
+        if (migratedTheme === "dark" || migratedTheme === "light") {
+          useUiStore.getState().setTheme(migratedTheme);
+        } else {
+          useUiStore.setState({ theme: DEFAULT_THEME_ID });
+          applyThemeAttributesToDocument(DEFAULT_THEME_ID);
+        }
       }
+
+      // Listen for OS color-scheme changes when user explicitly tracks 'system'
+      const mediaQuery =
+        typeof window.matchMedia === "function"
+          ? window.matchMedia("(prefers-color-scheme: dark)")
+          : null;
+      const handleSystemThemeChange = () => {
+        if (useUiStore.getState().theme === "system") {
+          applyThemeAttributesToDocument("system");
+        }
+      };
+      mediaQuery?.addEventListener?.("change", handleSystemThemeChange);
 
       // 3. Service Worker registration: Only register in production.
       // In development mode, unregister any lingering service workers to avoid intercepting localhost dev chunks & causing timeouts.
@@ -87,6 +112,7 @@ export default function ClientAuthWrapper({
       return () => {
         window.removeEventListener("error", handleChunkError);
         window.removeEventListener("unhandledrejection", handleChunkError);
+        mediaQuery?.removeEventListener?.("change", handleSystemThemeChange);
       };
     }
   }, []);

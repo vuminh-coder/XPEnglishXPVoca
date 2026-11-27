@@ -6,6 +6,7 @@ import { MOCK_THEMES } from "@/features/vocabulary/data/mockThemes";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { Card, Button, Badge } from "@/shared/components/ui";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 import {
   Users,
   BookOpen,
@@ -136,8 +137,8 @@ export default function AdminPage() {
   }, [user, loadOverview]);
 
   const inputClass =
-    "w-full py-2.5 px-3.5 text-sm font-medium rounded-xl bg-[#f7f9fc] dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:border-[#0059bb] focus:ring-3 focus:ring-[#0059bb]/15 transition-all";
-  const labelClass = "block text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5";
+    "w-full py-2.5 px-3.5 text-sm font-medium rounded-xl bg-surface-input border-[1.5px] border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all";
+  const labelClass = "block text-xs font-bold text-sub mb-1.5";
 
   const handleAddWord = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,16 +243,16 @@ export default function AdminPage() {
           <div className="w-14 h-14 mx-auto rounded-xl bg-rose-50 dark:bg-rose-950/30 text-rose-500 flex items-center justify-center">
             <ShieldAlert className="w-7 h-7" />
           </div>
-          <h1 className="text-xl font-black text-slate-900 dark:text-white">
+          <h1 className="text-xl font-black text-main">
             Không có quyền truy cập
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-sub leading-relaxed">
             Khu vực Quản trị Hệ thống chỉ dành cho tài khoản có vai trò Quản trị viên (ADMIN).
           </p>
           <div className="pt-2">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0059bb] border-b-[3px] border-[#003d82] text-white text-xs font-extrabold hover:bg-[#004696] active:translate-y-[1px] active:border-b-[2px] transition-all"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand border-b-[3px] border-brand-lip text-white text-xs font-extrabold hover:bg-brand-hover active:translate-y-[1px] active:border-b-[2px] transition-all"
             >
               <ArrowLeft className="w-4 h-4" />
               Quay về Trang chủ
@@ -269,35 +270,35 @@ export default function AdminPage() {
       label: "Người dùng hệ thống",
       value: stats.totalUsers.toLocaleString("vi-VN"),
       icon: Users,
-      accent: "text-[#0059bb] bg-blue-50 dark:bg-blue-950/30",
+      accent: "text-brand-text bg-brand-tint",
     },
     {
       label: "Từ vựng trong DB",
       value: stats.totalVocabDb.toLocaleString("vi-VN"),
       icon: BookOpen,
-      accent: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30",
+      accent: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30",
     },
     {
       label: "Lượt thi đã nộp",
       value: stats.totalExamAttempts.toLocaleString("vi-VN"),
       icon: FileText,
-      accent: "text-violet-600 bg-violet-50 dark:bg-violet-950/30",
+      accent: "text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/30",
     },
     {
       label: "Tổng XP toàn nền tảng",
       value: stats.totalPlatformXp.toLocaleString("vi-VN"),
       icon: Zap,
-      accent: "text-amber-600 bg-amber-50 dark:bg-amber-950/30",
+      accent: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-4 pb-24 md:pb-10 font-sans antialiased" suppressHydrationWarning>
+    <div className="min-h-screen bg-canvas space-y-4 pb-24 md:pb-10 font-sans antialiased" suppressHydrationWarning>
       <AppTopHeader>
         <HeaderPillContainer>
           <HeaderPillItem
             active
-            icon={<Database className="w-3.5 h-3.5 text-[#0059bb]" />}
+            icon={<Database className="w-3.5 h-3.5 text-current" />}
             label="Bảng Quản Trị"
           />
           <HeaderPillItem
@@ -316,21 +317,24 @@ export default function AdminPage() {
 
       <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 sm:space-y-6 pt-1">
         {/* HERO STAGE */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-[#0059bb] text-white shadow-md shadow-[#0059bb]/15 relative overflow-hidden">
+        <div
+          className="p-5 sm:p-6 rounded-2xl text-white shadow-md relative overflow-hidden"
+          style={{ background: "var(--gradient-hero)" }}
+        >
           <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded-md text-xs font-black uppercase tracking-wider bg-white/20 text-white border border-white/30">
                   Administrator Portal
                 </span>
-                <span className="text-xs font-semibold text-blue-100">
+                <span className="text-xs font-semibold text-white/80">
                   Dữ liệu trực tiếp từ PostgreSQL
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white font-display">
                 Bảng Quản Trị Hệ Thống
               </h1>
-              <p className="text-xs sm:text-sm text-blue-100 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-normal">
                 Giám sát người dùng hoạt động thực tế, duyệt đơn nâng cấp VIP chuyển khoản thủ công và quản lý kho từ vựng.
               </p>
             </div>
@@ -341,7 +345,7 @@ export default function AdminPage() {
               </div>
               <div className="space-y-0.5">
                 <div className="text-xs font-bold text-white uppercase tracking-wider">RBAC Verified</div>
-                <div className="text-xs text-blue-100">{user?.email}</div>
+                <div className="text-xs text-white/80">{user?.email}</div>
               </div>
             </div>
           </div>
@@ -351,10 +355,10 @@ export default function AdminPage() {
         {isLoading ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((idx) => (
-              <Card key={idx} variant="bezel" className="animate-pulse space-y-3">
-                <div className="h-10 w-10 rounded-xl bg-slate-200 dark:bg-neutral-800" />
-                <div className="h-7 w-24 rounded-lg bg-slate-200 dark:bg-neutral-800" />
-                <div className="h-3 w-32 rounded bg-slate-200 dark:bg-neutral-800" />
+              <Card key={idx} variant="bezel" className="space-y-3">
+                <ShimmerBox className="h-10 w-10 rounded-xl" />
+                <ShimmerBox className="h-7 w-24 rounded-lg" />
+                <ShimmerBox className="h-3 w-32 rounded" />
               </Card>
             ))}
           </div>
@@ -397,7 +401,7 @@ export default function AdminPage() {
               </div>
 
               {pendingOrders.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-200 dark:border-white/10 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                <div className="rounded-xl border border-dashed border-theme p-6 text-center text-xs text-sub">
                   Hiện không có đơn nâng cấp VIP nào đang chờ đối soát.
                 </div>
               ) : (
@@ -405,19 +409,19 @@ export default function AdminPage() {
                   {pendingOrders.map((order) => (
                     <div
                       key={order.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-[#f5f7fa] dark:bg-neutral-900/40"
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-theme bg-canvas-subtle"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white">
+                          <span className="text-xs font-bold text-main">
                             {order.user.fullName || "Học viên"} (@{order.user.username || order.userId})
                           </span>
                           <Badge variant="warning">
                             {order.planKey.toUpperCase()} · {order.amount.toLocaleString("vi-VN")}₫
                           </Badge>
                         </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                          Nội dung CK: <strong className="text-slate-800 dark:text-slate-200">{order.transferSyntax}</strong> · {order.user.email}
+                        <div className="text-xs text-sub font-mono">
+                          Nội dung CK: <strong className="text-main">{order.transferSyntax}</strong> · {order.user.email}
                         </div>
                       </div>
                       <Button
@@ -426,7 +430,7 @@ export default function AdminPage() {
                         disabled={approvingOrderId === order.id}
                         onClick={() => handleApproveOrder(order)}
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-emerald-600" />
+                        <CheckCircle2 className="w-3.5 h-3.5 mr-1.5 text-emerald-600 dark:text-emerald-400" />
                         {approvingOrderId === order.id ? "Đang duyệt..." : "Duyệt kích hoạt VIP"}
                       </Button>
                     </div>
@@ -440,10 +444,10 @@ export default function AdminPage() {
               <Card variant="bezel" noPadding className="lg:col-span-2 p-5 sm:p-6">
                 <div className="flex items-center justify-between mb-5">
                   <div>
-                    <span className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <span className="text-xs font-black uppercase tracking-wider text-sub flex items-center gap-1.5">
                       <BarChart3 className="h-3.5 w-3.5" /> Người dùng hoạt động
                     </span>
-                    <h3 className="text-base font-black text-slate-900 dark:text-white mt-0.5">
+                    <h3 className="text-base font-black text-main mt-0.5">
                       DAU thực tế trong 7 ngày qua
                     </h3>
                   </div>
@@ -455,16 +459,16 @@ export default function AdminPage() {
                     const isMax = d.users > 0 && d.users === maxDau;
                     return (
                       <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5">
-                        <span className="text-xs font-black text-slate-500">{d.users}</span>
+                        <span className="text-xs font-black text-sub">{d.users}</span>
                         <div
                           className={`w-full rounded-t-xl transition-all duration-500 ${
                             isMax
-                              ? "bg-[#0059bb] shadow-sm shadow-[#0059bb]/20"
-                              : "bg-slate-200 dark:bg-neutral-700"
+                              ? "bg-brand shadow-sm"
+                              : "bg-canvas-subtle border border-theme"
                           }`}
                           style={{ height: `${heightPercent}%` }}
                         />
-                        <span className={`text-xs font-bold ${isMax ? "text-[#0059bb]" : "text-slate-400"}`}>
+                        <span className={`text-xs font-bold ${isMax ? "text-brand-text" : "text-muted-theme"}`}>
                           {d.day}
                         </span>
                       </div>
@@ -475,7 +479,7 @@ export default function AdminPage() {
 
               {/* Theme Content Overview */}
               <Card variant="bezel" noPadding className="p-5 sm:p-6">
-                <span className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                <span className="text-xs font-black uppercase tracking-wider text-sub flex items-center gap-1.5">
                   <Layers className="h-3.5 w-3.5" /> Nội dung theo chủ đề
                 </span>
                 <div className="space-y-3 mt-4 max-h-48 overflow-y-auto pr-1">
@@ -483,7 +487,7 @@ export default function AdminPage() {
                     <div key={theme.id} className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-sm">{theme.icon}</span>
-                        <span className="text-xs font-bold text-slate-700 dark:text-slate-300 truncate">
+                        <span className="text-xs font-bold text-sub truncate">
                           {theme.name}
                         </span>
                       </div>
@@ -499,7 +503,7 @@ export default function AdminPage() {
             {/* Add Word Form + Word List */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <Card variant="bezel">
-                <h3 className="text-xs font-extrabold text-slate-600 dark:text-slate-300 uppercase tracking-[0.12em] mb-4 flex items-center gap-1.5">
+                <h3 className="text-xs font-extrabold text-sub uppercase tracking-[0.12em] mb-4 flex items-center gap-1.5">
                   <Plus className="w-3.5 h-3.5" /> Thêm từ vựng vào DB
                 </h3>
                 <form onSubmit={handleAddWord} className="space-y-3.5">
@@ -593,33 +597,33 @@ export default function AdminPage() {
               </Card>
 
               <Card variant="bezel" noPadding className="lg:col-span-2 overflow-hidden">
-                <div className="p-4 border-b border-black/[0.04] dark:border-white/[0.04] flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-700 dark:text-slate-200">
+                <div className="p-4 border-b border-theme flex items-center justify-between">
+                  <span className="text-xs font-black text-main">
                     Từ vựng đã lưu trong DB ({vocabs.length})
                   </span>
                   <Badge variant="neutral">{MOCK_THEMES.length} chủ đề</Badge>
                 </div>
                 <div style={{ maxHeight: "480px", overflowY: "auto" }}>
                   <table className="w-full text-left border-collapse">
-                    <thead className="sticky top-0 bg-white dark:bg-neutral-900 z-10">
+                    <thead className="sticky top-0 bg-surface z-10">
                       <tr>
-                        <th className="p-3 text-xs font-black uppercase tracking-wider text-slate-500 border-b border-black/[0.04] dark:border-white/[0.04]">Từ</th>
-                        <th className="p-3 text-xs font-black uppercase tracking-wider text-slate-500 border-b border-black/[0.04] dark:border-white/[0.04] hidden sm:table-cell">Phiên âm</th>
-                        <th className="p-3 text-xs font-black uppercase tracking-wider text-slate-500 border-b border-black/[0.04] dark:border-white/[0.04]">Loại</th>
-                        <th className="p-3 text-xs font-black uppercase tracking-wider text-slate-500 border-b border-black/[0.04] dark:border-white/[0.04]">Nghĩa VN</th>
-                        <th className="p-3 text-xs font-black uppercase tracking-wider text-slate-500 border-b border-black/[0.04] dark:border-white/[0.04] hidden md:table-cell">Chủ đề</th>
+                        <th className="p-3 text-xs font-black uppercase tracking-wider text-sub border-b border-theme">Từ</th>
+                        <th className="p-3 text-xs font-black uppercase tracking-wider text-sub border-b border-theme hidden sm:table-cell">Phiên âm</th>
+                        <th className="p-3 text-xs font-black uppercase tracking-wider text-sub border-b border-theme">Loại</th>
+                        <th className="p-3 text-xs font-black uppercase tracking-wider text-sub border-b border-theme">Nghĩa VN</th>
+                        <th className="p-3 text-xs font-black uppercase tracking-wider text-sub border-b border-theme hidden md:table-cell">Chủ đề</th>
                       </tr>
                     </thead>
                     <tbody>
                       {vocabs.slice(0, 50).map((v) => (
-                        <tr key={v.id} className="hover:bg-[#f5f7fa] dark:hover:bg-neutral-800/30 transition-colors">
-                          <td className="p-3 border-b border-black/[0.02] dark:border-white/[0.02] text-xs font-bold text-slate-800 dark:text-slate-200">{v.word}</td>
-                          <td className="p-3 border-b border-black/[0.02] dark:border-white/[0.02] text-xs text-slate-500 hidden sm:table-cell">{v.phonetic || "—"}</td>
-                          <td className="p-3 border-b border-black/[0.02] dark:border-white/[0.02]">
+                        <tr key={v.id} className="hover:bg-surface-hover transition-colors">
+                          <td className="p-3 border-b border-theme text-xs font-bold text-main">{v.word}</td>
+                          <td className="p-3 border-b border-theme text-xs text-sub hidden sm:table-cell">{v.phonetic || "—"}</td>
+                          <td className="p-3 border-b border-theme">
                             <Badge variant="primary">{v.pos}</Badge>
                           </td>
-                          <td className="p-3 border-b border-black/[0.02] dark:border-white/[0.02] text-xs text-slate-600 dark:text-slate-400">{v.definitionVn}</td>
-                          <td className="p-3 border-b border-black/[0.02] dark:border-white/[0.02] text-xs text-slate-500 hidden md:table-cell">
+                          <td className="p-3 border-b border-theme text-xs text-sub">{v.definitionVn}</td>
+                          <td className="p-3 border-b border-theme text-xs text-sub hidden md:table-cell">
                             {MOCK_THEMES.find((t) => t.id === v.themeId)?.name || v.themeId}
                           </td>
                         </tr>

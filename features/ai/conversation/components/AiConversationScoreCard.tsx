@@ -98,7 +98,7 @@ export function AiConversationScoreCard({
       : sessionEvaluation.grade === "A"
       ? "text-emerald-700 dark:text-emerald-300"
       : sessionEvaluation.grade === "B"
-      ? "text-[#0059bb] dark:text-sky-300"
+      ? "text-brand-text"
       : "text-amber-700 dark:text-amber-300";
 
   const playAudio = (text: string) => {
@@ -131,7 +131,7 @@ export function AiConversationScoreCard({
       <div className="flex items-center justify-between gap-2">
         <Link
           href="/ai/conversation"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sub hover:text-brand-text transition-colors"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" />
           <span>Quay lại phòng hội thoại AI</span>
@@ -141,7 +141,7 @@ export function AiConversationScoreCard({
           <button
             type="button"
             onClick={() => setIsShareModalOpen(true)}
-            className="inline-flex h-8.5 px-2.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="inline-flex h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs sm:text-sm font-bold items-center gap-1.5 transition-colors cursor-pointer shrink-0"
             title="Chia sẻ bảng điểm buổi hội thoại"
           >
             <Share2 className="w-4 h-4 shrink-0" />
@@ -152,7 +152,7 @@ export function AiConversationScoreCard({
             <button
               type="button"
               onClick={onOpenHistoryDrawer}
-              className="hidden lg:inline-flex h-8.5 px-2.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+              className="hidden lg:inline-flex h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs sm:text-sm font-bold items-center gap-1.5 transition-colors cursor-pointer shrink-0"
               title="Xem lại lịch sử các buổi hội thoại"
             >
               <History className="w-4 h-4 shrink-0" />
@@ -163,7 +163,7 @@ export function AiConversationScoreCard({
       </div>
 
       {/* 2. Hero Scorecard & Flat 4-Axis Strip */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+      <section className="rounded-2xl bg-surface border border-theme shadow-xs overflow-hidden">
         <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Primary Focus: Score, Rank & XP (Inline Typography, Zero Pill Boxes) */}
           <div className="space-y-1.5 min-w-0">
@@ -172,7 +172,7 @@ export function AiConversationScoreCard({
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 Hoàn tất buổi hội thoại
               </span>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <span className="text-muted-theme">·</span>
               <span className={gradeTextColor}>
                 Hạng {sessionEvaluation.grade} · {sessionEvaluation.label}
               </span>
@@ -180,10 +180,10 @@ export function AiConversationScoreCard({
 
             <div className="flex items-baseline gap-3 flex-wrap pt-0.5">
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl sm:text-5xl font-black tracking-tight text-[#0059bb] dark:text-sky-400 font-display tabular-nums leading-none">
+                <span className="text-4xl sm:text-5xl font-black tracking-tight text-brand-text font-display tabular-nums leading-none">
                   {sessionEvaluation.overallScore}
                 </span>
-                <span className="text-sm sm:text-base font-bold text-slate-400 dark:text-slate-500 font-mono">
+                <span className="text-sm sm:text-base font-bold text-muted-theme font-mono">
                   /100 điểm
                 </span>
               </div>
@@ -195,15 +195,15 @@ export function AiConversationScoreCard({
           </div>
 
           {/* Compact Topic & Coach Summary */}
-          <div className="flex items-center gap-2.5 sm:text-right sm:flex-row-reverse shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
-            <div className="w-9 h-9 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800/60 flex items-center justify-center text-[#0059bb] dark:text-sky-400 shrink-0">
+          <div className="flex items-center gap-2.5 sm:text-right sm:flex-row-reverse shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-theme">
+            <div className="w-9 h-9 rounded-full bg-brand-tint border border-brand-subtle flex items-center justify-center text-brand-text shrink-0">
               {TOPIC_ICONS[currentTopic.id] || <MessageSquare className="w-4 h-4" />}
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+              <p className="text-xs sm:text-sm font-bold text-main leading-tight">
                 {currentTopic.name}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+              <p className="text-xs text-sub font-medium mt-0.5">
                 {currentPersona.name} - {diffLabel} · {formatElapsedTime(elapsedTime)}
               </p>
             </div>
@@ -211,13 +211,13 @@ export function AiConversationScoreCard({
         </div>
 
         {/* Hairline 4-Axis Metric Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-theme bg-canvas-subtle divide-y sm:divide-y-0 sm:divide-x divide-[var(--xp-border)]">
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
               <Target className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>{currentTopic.id === "free_talk" ? "Mạch hội thoại" : "Mục tiêu đạt"}</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-main font-mono tabular-nums">
               {currentTopic.id === "free_talk"
                 ? `${sessionEvaluation.goalsScore}%`
                 : `${completedGoalsCount}/${currentTopic.goals.length} (${sessionEvaluation.goalsScore}%)`}
@@ -225,7 +225,7 @@ export function AiConversationScoreCard({
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span>Chuẩn ngữ pháp</span>
             </span>
@@ -235,17 +235,17 @@ export function AiConversationScoreCard({
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-[#0059bb] shrink-0" />
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
+              <MessageSquare className="w-3.5 h-3.5 text-brand-text shrink-0" />
               <span>Lượt tương tác</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-main font-mono tabular-nums">
               {userTurnsCount} câu ({sessionEvaluation.interactionScore}%)
             </span>
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-purple-500 shrink-0" />
               <span>Vốn từ ngữ cảnh</span>
             </span>
@@ -257,9 +257,9 @@ export function AiConversationScoreCard({
       </section>
 
       {/* 3. Editorial Coach Tip & SM-2 Sync Note */}
-      <section className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-2.5">
+      <section className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-sub">
             Lời khuyên giao tiếp từ {currentPersona.name}
           </h2>
           {uniqueCorrections.length > 0 && (
@@ -272,25 +272,25 @@ export function AiConversationScoreCard({
             </Link>
           )}
         </div>
-        <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed border-l-[3px] border-[#0059bb] dark:border-sky-400 pl-3.5 py-0.5">
+        <p className="text-xs sm:text-sm font-medium text-main leading-relaxed border-l-[3px] border-brand pl-3.5 py-0.5">
           {currentTopic.advice}
         </p>
       </section>
 
       {/* 4. Actionable Grammar & Natural Phrasing + Collapsible Transcript */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="px-4 sm:px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+      <section className="rounded-2xl bg-surface border border-theme shadow-xs overflow-hidden">
+        <div className="px-4 sm:px-5 py-3 border-b border-theme flex items-center justify-between gap-2">
+          <h2 className="text-xs sm:text-sm font-bold text-main flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
             <span>Góp ý ngữ pháp & diễn đạt bản xứ</span>
           </h2>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 font-mono">
+          <span className="text-xs font-semibold text-sub font-mono">
             {uniqueCorrections.length} ghi chú
           </span>
         </div>
 
         {uniqueCorrections.length > 0 ? (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[300px] overflow-y-auto">
+          <div className="divide-y divide-[var(--xp-border)] max-h-[300px] overflow-y-auto">
             {uniqueCorrections.map((item, idx) => (
               <div
                 key={idx}
@@ -327,7 +327,7 @@ export function AiConversationScoreCard({
                       <button
                         type="button"
                         onClick={() => playAudio(item.betterPhrasing!)}
-                        className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                        className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
                         title="Nghe cách diễn đạt bản xứ"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -349,11 +349,11 @@ export function AiConversationScoreCard({
         )}
 
         {/* Collapsible Transcript Bar */}
-        <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 px-4 sm:px-5 py-2.5">
+        <div className="border-t border-theme bg-canvas-subtle px-4 sm:px-5 py-2.5">
           <button
             type="button"
             onClick={() => setShowChatHistory(!showChatHistory)}
-            className="w-full flex items-center justify-between text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:text-[#004899] cursor-pointer py-0.5"
+            className="w-full flex items-center justify-between text-xs font-bold text-brand-text hover:opacity-80 cursor-pointer py-0.5"
           >
             <span className="flex items-center gap-1.5">
               <History className="w-3.5 h-3.5 shrink-0" />
@@ -371,25 +371,25 @@ export function AiConversationScoreCard({
           </button>
 
           {showChatHistory && (
-            <div className="mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2 max-h-[260px] overflow-y-auto">
+            <div className="mt-2.5 pt-2.5 border-t border-theme space-y-2 max-h-[260px] overflow-y-auto">
               {messages.map((m, i) => (
                 <div key={`${m.id}_${i}`} className="text-xs leading-relaxed flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <span
                       className={`font-bold mr-1.5 ${
                         m.role === "ai"
-                          ? "text-[#0059bb] dark:text-sky-400"
-                          : "text-slate-900 dark:text-white"
+                          ? "text-brand-text"
+                          : "text-main"
                       }`}
                     >
                       {m.role === "ai" ? `${currentPersona.name}:` : "Bạn:"}
                     </span>
-                    <span className="text-slate-700 dark:text-slate-300">{m.text}</span>
+                    <span className="text-sub">{m.text}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => playAudio(m.text)}
-                    className="text-slate-400 hover:text-[#0059bb] shrink-0 p-0.5 cursor-pointer"
+                    className="text-muted-theme hover:text-brand-text shrink-0 p-0.5 cursor-pointer"
                     title="Nghe lại câu này"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
@@ -405,7 +405,7 @@ export function AiConversationScoreCard({
       <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
         <Link
           href="/dashboard"
-          className="h-9 px-3.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+          className="h-9 px-3.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
         >
           Về bảng điều khiển
         </Link>
@@ -414,7 +414,7 @@ export function AiConversationScoreCard({
           <button
             type="button"
             onClick={() => setIsTopicModalOpen(true)}
-            className="h-9 px-3.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+            className="h-9 px-3.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
           >
             <Compass className="w-4 h-4 shrink-0" />
             <span>Chủ đề khác</span>
@@ -424,7 +424,7 @@ export function AiConversationScoreCard({
         <button
           type="button"
           onClick={onRestartNewSession}
-          className="h-9 px-3.5 rounded-lg text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-blue-950/50 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+          className="h-9 px-3.5 rounded-lg text-brand-text hover:bg-brand-tint text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
         >
           <RotateCcw className="w-4 h-4 shrink-0" />
           <span>Luyện lại chủ đề này</span>
@@ -437,19 +437,19 @@ export function AiConversationScoreCard({
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-xl max-h-[85vh] rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-xl max-h-[85vh] rounded-2xl bg-surface border border-theme shadow-2xl flex flex-col overflow-hidden"
           >
-            <div className="p-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <div className="p-3.5 border-b border-theme flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Compass className="w-4 h-4 text-[#0059bb] dark:text-sky-400 stroke-[2.2]" />
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
+                <Compass className="w-4 h-4 text-brand-text stroke-[2.2]" />
+                <h3 className="text-sm font-bold text-main font-display">
                   Chọn Kịch Bản Hội Thoại Tiếp Theo
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsTopicModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer"
+                className="p-1 rounded-lg hover:bg-surface-hover text-muted-theme cursor-pointer"
                 title="Đóng modal"
               >
                 <X className="w-4 h-4" />

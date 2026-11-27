@@ -35,14 +35,14 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
   setSelectedDayIndex,
 }) => {
   return (
-    <div className="px-4 sm:px-6 py-5 sm:py-6 bg-[#fffefb] dark:bg-slate-950/75 space-y-4">
+    <div className="px-4 sm:px-6 py-5 sm:py-6 bg-canvas space-y-4">
       {/* TIÊU ĐỀ & BỘ CHỌN KỸ NĂNG Ở VỊ TRÍ GỐC BÊN PHẢI HEADER BIỂU ĐỒ */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme">
         <div className="min-w-0 pb-0.5 lg:pb-3">
-          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display leading-snug">
+          <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug">
             Phân tích thời lượng & XP theo kỹ năng
           </h3>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+          <p className="text-xs font-medium text-sub leading-tight mt-0.5">
             Theo dõi chi tiết 30 ngày gần nhất
           </p>
         </div>
@@ -72,10 +72,10 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
                     setModeFilter(ANALYTICS_SKILL_TABS[nextIdx].id);
                   }
                 }}
-                className={`relative pb-2.5 lg:pb-3 pt-1 text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+                className={`relative pb-2.5 lg:pb-3 pt-1 text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isActive
-                    ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                    ? "border-brand text-brand-text font-extrabold"
+                    : "border-transparent text-sub hover:text-main font-semibold"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -102,7 +102,7 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
       </div>
 
       {/* HAI BIỂU ĐỒ SONG SONG KHÔNG ĐÓNG KHUNG, NGĂN CÁCH BẰNG ĐƯỜNG KẺ DỌC */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-0 lg:divide-x lg:divide-slate-200/80 dark:lg:divide-slate-800/80 pt-1">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] pt-1">
         <div className="lg:pr-6 min-w-0">
           {isLoading ? (
             <WaveformChartSkeleton
@@ -128,7 +128,7 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
           )}
         </div>
 
-        <div className="lg:pl-6 pt-5 lg:pt-0 border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800/80 min-w-0">
+        <div className="lg:pl-6 pt-5 lg:pt-0 border-t lg:border-t-0 border-theme min-w-0">
           {isLoading ? (
             <WaveformChartSkeleton
               title="Điểm XP tích lũy"

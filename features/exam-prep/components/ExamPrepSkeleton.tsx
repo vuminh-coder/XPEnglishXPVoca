@@ -17,17 +17,17 @@ import { MOCK_EXAM_PAPERS, SkillType } from "../data/exam-papers";
 export function ExamHubSkeleton() {
   return (
     <div
-      className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-16 md:pb-8"
+      className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-16 md:pb-8"
       aria-label="Đang tải phòng thi thử chuẩn hóa..."
     >
       {/* ─── 0. MOBILE-ONLY TOP HEADER SKELETON (lg:hidden matching real layout) ─── */}
-      <header className="lg:hidden sticky top-0 z-30 w-full h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+      <header className="lg:hidden sticky top-0 z-30 w-full h-14 bg-navbar/95 backdrop-blur-md border-b border-theme px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Mobile Sidebar Trigger + Navigation Pill Items */}
         <div className="flex items-center gap-2 min-w-0">
           <ShimmerBox className="lg:hidden w-8 h-8 rounded-xl shrink-0" />
-          <div className="p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 flex items-center gap-1 shrink-0">
+          <div className="p-0.5 sm:p-1 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-1 shrink-0">
             {/* Active Pill: Thi thử đề */}
-            <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg bg-white dark:bg-slate-700" />
+            <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg bg-surface" />
             {/* Secondary Pills */}
             <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg hidden sm:block" />
             <ShimmerBox className="h-7 w-20 sm:w-24 rounded-lg hidden md:block" />
@@ -36,7 +36,7 @@ export function ExamHubSkeleton() {
 
         {/* Right: CTA Tạo AI */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          <ShimmerBox className="h-8 w-20 rounded-xl bg-[#0059bb]/30 dark:bg-[#0059bb]/20" />
+          <ShimmerBox className="h-8 w-20 rounded-xl bg-brand/25" />
           <ShimmerCircle className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
         </div>
       </header>
@@ -49,12 +49,12 @@ export function ExamHubSkeleton() {
             <ShimmerText className="h-7 w-40" />
             <ShimmerText className="h-4 w-44 hidden sm:block" />
           </div>
-          <ShimmerBox className="hidden lg:block h-9 w-36 rounded-xl bg-[#0059bb]/30" />
+          <ShimmerBox className="hidden lg:block h-9 w-36 rounded-xl bg-brand/25" />
         </div>
         {/* ─── 1. SINGLE-ROW SEARCH & FILTER PILLS SKELETON ─── */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-0.5">
           <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-0.5">
-            <ShimmerBox className="h-8 w-28 sm:w-32 rounded-full bg-[#0059bb]/25 dark:bg-[#0059bb]/30" />
+            <ShimmerBox className="h-8 w-28 sm:w-32 rounded-full bg-brand/25" />
             <ShimmerBox className="h-8 w-36 sm:w-40 rounded-full" />
             <ShimmerBox className="h-8 w-32 sm:w-36 rounded-full" />
             <ShimmerBox className="h-8 w-36 sm:w-40 rounded-full" />
@@ -72,7 +72,7 @@ export function ExamHubSkeleton() {
             <div key={rowIdx} className="space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <ShimmerBox className="h-5 w-20 rounded-full bg-[#0059bb]/20" />
+                  <ShimmerBox className="h-5 w-20 rounded-full bg-brand/20" />
                   <ShimmerText className="h-5 w-48 sm:w-64" />
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -113,10 +113,10 @@ export function ExamHubSkeleton() {
 export function ListeningWorkspaceSkeleton() {
   return (
     <div className="space-y-4">
-      <div className="pb-3.5 border-b border-slate-200/80 dark:border-slate-800 space-y-2.5">
+      <div className="pb-3.5 border-b border-theme space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
-            <ShimmerCircle className="w-10 h-10 bg-[#0059bb]/30" />
+            <ShimmerCircle className="w-10 h-10 bg-brand/25" />
             <div className="space-y-1.5">
               <ShimmerText className="h-4 w-44" />
               <ShimmerText className="h-3 w-36 hidden sm:block" />
@@ -139,7 +139,7 @@ export function ListeningWorkspaceSkeleton() {
         {["A", "B", "C", "D"].map((key) => (
           <div
             key={key}
-            className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex items-center gap-3"
+            className="p-3.5 rounded-xl bg-surface border border-theme flex items-center gap-3"
           >
             <ShimmerBox className="w-6 h-6 rounded-lg shrink-0" />
             <ShimmerText className="h-4 flex-1" />
@@ -216,7 +216,7 @@ export function ReadingWorkspaceSkeleton() {
         <div className="flex items-center justify-between pt-2">
           <ShimmerBox className="h-10 w-28 rounded-xl" />
           <ShimmerBox className="h-10 w-24 rounded-xl" />
-          <ShimmerBox className="h-10 w-28 rounded-xl bg-[#0059bb]/30" />
+          <ShimmerBox className="h-10 w-28 rounded-xl bg-brand/25" />
         </div>
       </div>
     </div>
@@ -231,8 +231,8 @@ export function SpeakingWorkspaceSkeleton() {
   return (
     <div className="space-y-3.5">
       {/* Top Speaking Studio Header with Prep countdown */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-3">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+      <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-sm space-y-3">
+        <div className="flex items-center justify-between border-b border-theme pb-2.5">
           <div className="flex items-center gap-2">
             <ShimmerBox className="w-6 h-6 rounded-lg bg-amber-500/20" />
             <ShimmerText className="h-4 w-44" />
@@ -241,7 +241,7 @@ export function SpeakingWorkspaceSkeleton() {
         </div>
 
         {/* Speaking Passage / Topic Prompt */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 space-y-2">
+        <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-2">
           <ShimmerText className="h-4 w-5/6" />
           <ShimmerText className="h-4 w-full" />
           <ShimmerText className="h-4 w-4/5" />
@@ -249,7 +249,7 @@ export function SpeakingWorkspaceSkeleton() {
       </div>
 
       {/* Recording Studio Center Stage: Big Mic Circle + Audio Waveform */}
-      <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col items-center justify-center space-y-4 text-center">
+      <div className="p-6 sm:p-8 rounded-2xl bg-surface border border-theme shadow-sm flex flex-col items-center justify-center space-y-4 text-center">
         {/* Big Circular Mic Button with Ripple Ring */}
         <div className="relative">
           <div className="w-20 h-20 rounded-full bg-amber-400/20 border-2 border-amber-400/40 animate-ping absolute inset-0" />
@@ -264,9 +264,9 @@ export function SpeakingWorkspaceSkeleton() {
         {/* Animated Soundwave */}
         <div className="flex items-center gap-1 pt-2">
           {Array.from({ length: 16 }).map((_, i) => (
-            <div
+            <ShimmerBox
               key={i}
-              className="w-1.5 rounded-full bg-amber-500/40 animate-pulse"
+              className="w-1.5 rounded-full bg-amber-500/35"
               style={{ height: `${12 + (i % 5) * 8}px` }}
             />
           ))}
@@ -274,9 +274,9 @@ export function SpeakingWorkspaceSkeleton() {
       </div>
 
       {/* Transcript Box */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-2">
+      <div className="p-4 rounded-2xl bg-surface border border-theme shadow-sm space-y-2">
         <ShimmerText className="h-4 w-36" />
-        <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800 space-y-1.5">
+        <div className="p-3 rounded-xl bg-canvas-subtle border border-theme space-y-1.5">
           <ShimmerText className="h-3.5 w-full opacity-60" />
           <ShimmerText className="h-3.5 w-3/4 opacity-60" />
         </div>
@@ -353,20 +353,20 @@ export function ExamWorkspaceSkeleton({
 }) {
   return (
     <div
-      className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:flex-row lg:overflow-hidden bg-[#fffefb] dark:bg-slate-950 font-sans select-none"
+      className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:flex-row lg:overflow-hidden bg-canvas font-sans select-none"
       aria-label="Đang tải phòng thi làm bài..."
     >
       {/* LEFT COLUMN: 52px TOPBAR + QUESTION WORKSPACE */}
       <section className="flex flex-col flex-1 min-w-0 h-full min-h-0">
-        <header className="w-full h-[52px] bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800/80 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        <header className="w-full h-[52px] bg-navbar/95 border-b border-theme px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg shrink-0" />
-            <ShimmerBox className="h-5 w-16 rounded-md shrink-0 bg-[#0059bb]/20" />
+            <ShimmerBox className="h-5 w-16 rounded-md shrink-0 bg-brand/20" />
             <ShimmerText className="h-4 w-32 sm:w-48 truncate" />
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <ShimmerBox className="h-7 w-20 rounded-lg hidden lg:block" />
-            <ShimmerBox className="h-8 w-24 rounded-xl bg-slate-100 dark:bg-slate-800" />
+            <ShimmerBox className="h-8 w-24 rounded-xl bg-surface-hover" />
           </div>
         </header>
 
@@ -381,9 +381,9 @@ export function ExamWorkspaceSkeleton({
       </section>
 
       {/* RIGHT COLUMN: FLUSH FULL-HEIGHT DOCK SKELETON */}
-      <aside className="hidden lg:flex lg:flex-col w-[320px] xl:w-[348px] shrink-0 lg:border-l border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 h-full">
-        <div className="h-[52px] px-4 border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between shrink-0">
-          <ShimmerText className="h-4 w-32 bg-[#0059bb]/20" />
+      <aside className="hidden lg:flex lg:flex-col w-[320px] xl:w-[348px] shrink-0 lg:border-l border-theme bg-surface h-full">
+        <div className="h-[52px] px-4 border-b border-theme flex items-center justify-between shrink-0">
+          <ShimmerText className="h-4 w-32 bg-brand/20" />
           <ShimmerText className="h-3.5 w-14" />
         </div>
 
@@ -414,8 +414,8 @@ export function ExamResultSkeleton() {
         {/* Left: Back button + 3 Report Tabs */}
         <div className="flex items-center gap-2 min-w-0">
           <ShimmerBox className="w-8 h-8 rounded-xl shrink-0" />
-          <div className="p-0.5 sm:p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 inline-flex items-center gap-1 shrink-0">
-            <ShimmerBox className="h-7 w-20 sm:w-24 rounded-lg bg-white dark:bg-slate-700" />
+          <div className="p-0.5 sm:p-1 rounded-xl bg-canvas-subtle border border-theme inline-flex items-center gap-1 shrink-0">
+            <ShimmerBox className="h-7 w-20 sm:w-24 rounded-lg bg-surface" />
             <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg hidden sm:block" />
             <ShimmerBox className="h-7 w-22 sm:w-26 rounded-lg hidden md:block" />
           </div>
@@ -432,7 +432,7 @@ export function ExamResultSkeleton() {
         {/* 1. Unified Micro Hero & Desktop Controls Skeleton */}
         <div className="px-0.5 py-1 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <ShimmerCircle className="w-5 h-5 bg-[#0059bb]/30 shrink-0" />
+            <ShimmerCircle className="w-5 h-5 bg-brand/25 shrink-0" />
             <div className="space-y-1.5 min-w-0">
               <ShimmerText className="h-3 w-44 sm:w-64" />
               <ShimmerText className="h-5 w-60 sm:w-80" />
@@ -441,15 +441,15 @@ export function ExamResultSkeleton() {
           <div className="hidden lg:flex items-center gap-3 shrink-0">
             <ShimmerBox className="h-9 w-72 rounded-xl" />
             <ShimmerBox className="h-9 w-28 rounded-xl" />
-            <ShimmerBox className="h-9 w-24 rounded-xl bg-[#0059bb]/30" />
+            <ShimmerBox className="h-9 w-24 rounded-xl bg-brand/25" />
           </div>
         </div>
 
         {/* 2. Hero Score Radial Gauge Card */}
-        <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-[#0059bb]/25 via-[#004799]/20 to-slate-950 border border-blue-400/20 shadow-md space-y-4">
+        <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/20 via-[var(--color-primary-hover)]/15 to-[var(--xp-surface)] border border-brand-subtle shadow-md space-y-4">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6">
             <div className="flex items-center gap-4 sm:gap-5">
-              <ShimmerCircle className="w-[92px] h-[92px] sm:w-24 sm:h-24 bg-[#0059bb]/20 border-4 border-[#0059bb]/40 shrink-0" />
+              <ShimmerCircle className="w-[92px] h-[92px] sm:w-24 sm:h-24 bg-brand/20 border-4 border-brand/40 shrink-0" />
               <div className="space-y-2">
                 <ShimmerBox className="h-4 w-36 rounded-md bg-amber-400/30" />
                 <ShimmerText className="h-8 w-36 sm:w-48" />
@@ -459,8 +459,8 @@ export function ExamResultSkeleton() {
 
             <div className="flex flex-col gap-2 shrink-0">
               <div className="grid grid-cols-2 gap-2">
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-white/10" />
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-white/10" />
+                <ShimmerBox className="h-8 w-32 rounded-xl bg-surface-hover" />
+                <ShimmerBox className="h-8 w-32 rounded-xl bg-surface-hover" />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <ShimmerBox className="h-8 w-32 rounded-xl bg-emerald-500/20" />
@@ -476,11 +476,11 @@ export function ExamResultSkeleton() {
             { accent: "bg-emerald-500/20" },
             { accent: "bg-rose-500/20" },
             { accent: "bg-slate-400/20" },
-            { accent: "bg-blue-500/20" },
+            { accent: "bg-brand/20" },
           ].map((item, i) => (
             <div
               key={i}
-              className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs flex items-center gap-3"
+              className="p-3.5 rounded-xl bg-surface border border-theme shadow-2xs flex items-center gap-3"
             >
               <ShimmerBox className={`w-9 h-9 rounded-xl shrink-0 ${item.accent}`} />
               <div className="space-y-1.5 flex-1 min-w-0">
@@ -492,9 +492,9 @@ export function ExamResultSkeleton() {
         </div>
 
         {/* 4. Part Analysis Breakdown Card (TrendingUp icon + 4 Part breakdown rows) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs space-y-3">
-          <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-            <ShimmerBox className="w-5 h-5 rounded-md bg-[#0059bb]/30" />
+        <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-2xs space-y-3">
+          <div className="flex items-center gap-2 border-b border-theme pb-3">
+            <ShimmerBox className="w-5 h-5 rounded-md bg-brand/25" />
             <ShimmerText className="h-4 w-48 sm:w-64" />
           </div>
 
@@ -502,10 +502,10 @@ export function ExamResultSkeleton() {
             {[1, 2, 3, 4].map((partNum) => (
               <div
                 key={partNum}
-                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-3"
+                className="p-3 rounded-xl bg-canvas-subtle border border-theme flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <ShimmerBox className="h-5 w-14 rounded-md bg-blue-500/20 shrink-0" />
+                  <ShimmerBox className="h-5 w-14 rounded-md bg-brand/20 shrink-0" />
                   <ShimmerText className="h-4 w-32 sm:w-48" />
                 </div>
                 <div className="flex items-center gap-3 shrink-0">

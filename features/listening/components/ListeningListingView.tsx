@@ -220,7 +220,7 @@ export function ListeningListingView({
   }, [lessonsList, listingSearch]);
 
   return (
-    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none">
+    <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none">
       {/* 1. MOBILE TOP HEADER (Hidden on Desktop >= 1024px per Rule) */}
       <AppTopHeader
         className="lg:hidden"
@@ -239,7 +239,7 @@ export function ListeningListingView({
               <button
                 type="button"
                 onClick={() => setShowCreateForm((prev) => !prev)}
-                className="h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+                className="h-9 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>{showCreateForm ? "Đóng" : "Tạo bài"}</span>
@@ -283,8 +283,8 @@ export function ListeningListingView({
                       onClick={() => handleSelectCategoryTab(tab.id)}
                       className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer active:scale-95 ${
                         isActive
-                          ? "bg-[#0059bb] text-white shadow-xs"
-                          : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+                          ? "bg-brand text-white shadow-xs"
+                          : "bg-surface text-sub border border-theme hover:bg-surface-hover"
                       }`}
                     >
                       {tab.label}
@@ -314,7 +314,7 @@ export function ListeningListingView({
                     onChange={(e) => setListingSearch(e.target.value)}
                     placeholder="Tìm chủ đề, tên bài nghe..."
                     aria-label="Tìm chủ đề, tên bài nghe"
-                    className="w-full h-9 pl-8.5 pr-7 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                    className="w-full h-9 pl-8.5 pr-7 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
                   />
                   {listingSearch && (
                     <button
@@ -332,7 +332,7 @@ export function ListeningListingView({
                 <button
                   type="button"
                   onClick={() => setShowCreateForm((prev) => !prev)}
-                  className="hidden lg:inline-flex h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+                  className="hidden lg:inline-flex h-9 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>{showCreateForm ? "Đóng tạo bài" : "Tạo bài AI"}</span>
@@ -348,15 +348,15 @@ export function ListeningListingView({
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   onSubmit={handleCreateArticle}
-                  className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-3.5 overflow-hidden"
+                  className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-3.5 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0059bb] dark:text-sky-400">
+                  <div className="flex items-center justify-between border-b border-theme pb-2.5">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text">
                       <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                       <span>Tạo bài nghe AI từ văn bản</span>
                     </div>
 
-                    <span className="text-xs font-medium text-slate-400 hidden sm:inline">
+                    <span className="text-xs font-medium text-muted-theme hidden sm:inline">
                       Tự động tách câu và sinh audio AI
                     </span>
                   </div>
@@ -365,7 +365,7 @@ export function ListeningListingView({
                         <div className="space-y-1">
                           <label
                             htmlFor="new-article-title-input"
-                            className="text-xs font-bold text-slate-700 dark:text-slate-300"
+                            className="text-xs font-bold text-main"
                           >
                             1. Tiêu đề bài đọc (Title):
                           </label>
@@ -373,7 +373,7 @@ export function ListeningListingView({
                             id="new-article-title-input"
                             type="text"
                             required
-                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#0059bb] focus:ring-4 focus:ring-blue-500/10 transition-all"
+                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
                             placeholder="VD: Daily Morning Routine in London..."
                             value={newTitle}
                             onChange={(e) => setNewTitle(e.target.value)}
@@ -383,14 +383,14 @@ export function ListeningListingView({
                         <div className="space-y-1">
                           <label
                             htmlFor="new-article-thumbnail-input"
-                            className="text-xs font-bold text-slate-700 dark:text-slate-300"
+                            className="text-xs font-bold text-main"
                           >
                             2. Link ảnh Thumbnail (Không bắt buộc):
                           </label>
                           <input
                             id="new-article-thumbnail-input"
                             type="url"
-                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#0059bb] focus:ring-4 focus:ring-blue-500/10 transition-all"
+                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
                             placeholder="https://images.unsplash.com/..."
                             value={newThumbnail}
                             onChange={(e) => setNewThumbnail(e.target.value)}
@@ -401,7 +401,7 @@ export function ListeningListingView({
                       <div className="space-y-1">
                         <label
                           htmlFor="new-article-text-textarea"
-                          className="text-xs font-bold text-slate-700 dark:text-slate-300"
+                          className="text-xs font-bold text-main"
                         >
                           3. Nội dung văn bản đoạn văn (English Text Content):
                         </label>
@@ -409,7 +409,7 @@ export function ListeningListingView({
                           id="new-article-text-textarea"
                           rows={3}
                           required
-                          className="w-full p-3.5 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white focus:outline-none focus:border-[#0059bb] focus:ring-4 focus:ring-blue-500/10 transition-all"
+                          className="w-full p-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
                           placeholder="Today is a beautiful day. I really love learning English with AI..."
                           value={newText}
                           onChange={(e) => setNewText(e.target.value)}
@@ -422,7 +422,7 @@ export function ListeningListingView({
                             aria-label="Chọn Accent"
                             value={newAccent}
                             onChange={(e) => setNewAccent(e.target.value)}
-                            className="h-8 px-3 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                            className="h-8 px-3 text-xs font-semibold rounded-lg bg-surface-hover border border-theme text-main"
                           >
                             <option value="en-US">US Accent</option>
                             <option value="en-GB">UK Accent</option>
@@ -433,7 +433,7 @@ export function ListeningListingView({
                             aria-label="Chọn Trình độ Level"
                             value={newLevel}
                             onChange={(e) => setNewLevel(e.target.value)}
-                            className="h-8 px-3 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                            className="h-8 px-3 text-xs font-semibold rounded-lg bg-surface-hover border border-theme text-main"
                           >
                             <option value="A1">Level A1</option>
                             <option value="A2">Level A2</option>
@@ -447,7 +447,7 @@ export function ListeningListingView({
                           variant="primary"
                           type="submit"
                           disabled={isCreatingLesson}
-                          className="h-9 px-5 text-xs font-bold rounded-xl bg-[#0059bb] hover:bg-blue-700 text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
+                          className="h-9 px-5 text-xs font-bold rounded-xl bg-brand hover:bg-brand-hover text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
                         >
                           {isCreatingLesson ? "⏳ Đang tạo..." : "Tạo bài nghe AI"}
                         </Button>
@@ -481,18 +481,18 @@ export function ListeningListingView({
                   transition={{ duration: 0.2 }}
                   className="space-y-4"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-theme">
+                    <h3 className="text-sm sm:text-base font-bold text-main">
                       Kết quả tìm kiếm cho: &ldquo;{listingSearch}&rdquo; ({searchFilteredLessons.length} bài)
                     </h3>
                   </div>
 
                   {searchFilteredLessons.length === 0 ? (
-                    <div className="py-16 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                      <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
+                    <div className="py-16 text-center rounded-2xl bg-surface border border-theme space-y-2">
+                      <p className="text-sm font-bold text-main">
                         Không tìm thấy bài nghe phù hợp
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-sub">
                         Hãy thử tìm kiếm với từ khóa khác hoặc xóa ô tìm kiếm.
                       </p>
                     </div>
@@ -519,18 +519,18 @@ export function ListeningListingView({
                   transition={{ duration: 0.2 }}
                   className="space-y-4"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-theme">
                     <div className="flex items-center gap-2.5">
                       <span
-                        className={`${SECTION_LEVEL_LABEL_CLASS} text-[#0059bb] dark:text-sky-400`}
+                        className={`${SECTION_LEVEL_LABEL_CLASS} text-brand-text`}
                       >
                         A1 - A2
                       </span>
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                      <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                         Tất cả bài nghe cơ bản
                       </h2>
                     </div>
-                    <span className="text-xs font-mono text-slate-400">
+                    <span className="text-xs font-mono text-muted-theme">
                       {allBasicLessons.length} bài
                     </span>
                   </div>
@@ -556,18 +556,18 @@ export function ListeningListingView({
                   transition={{ duration: 0.2 }}
                   className="space-y-4"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-theme">
                     <div className="flex items-center gap-2.5">
                       <span
                         className={`${SECTION_LEVEL_LABEL_CLASS} text-amber-600 dark:text-amber-400`}
                       >
                         B1 - B2
                       </span>
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                      <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                         Tất cả bài nghe trung cấp
                       </h2>
                     </div>
-                    <span className="text-xs font-mono text-slate-400">
+                    <span className="text-xs font-mono text-muted-theme">
                       {allIntermediateLessons.length} bài
                     </span>
                   </div>
@@ -593,18 +593,18 @@ export function ListeningListingView({
                   transition={{ duration: 0.2 }}
                   className="space-y-4"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-theme">
                     <div className="flex items-center gap-2.5">
                       <span
                         className={`${SECTION_LEVEL_LABEL_CLASS} text-purple-600 dark:text-purple-400`}
                       >
                         C1 - C2
                       </span>
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                      <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                         Tất cả bài nghe nâng cao
                       </h2>
                     </div>
-                    <span className="text-xs font-mono text-slate-400">
+                    <span className="text-xs font-mono text-muted-theme">
                       {allAdvancedLessons.length} bài
                     </span>
                   </div>
@@ -630,29 +630,29 @@ export function ListeningListingView({
                   transition={{ duration: 0.2 }}
                   className="space-y-4"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-theme">
                     <div className="flex items-center gap-2.5">
                       <span
                         className={`${SECTION_LEVEL_LABEL_CLASS} text-emerald-600 dark:text-emerald-400`}
                       >
                         ĐÃ HỌC
                       </span>
-                      <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                      <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                         Bài nghe bạn đã hoàn thành
                       </h2>
                     </div>
-                    <span className="text-xs font-mono text-slate-400">
+                    <span className="text-xs font-mono text-muted-theme">
                       {completedLessons.length} bài
                     </span>
                   </div>
 
                   {completedLessons.length === 0 ? (
-                    <div className="py-16 text-center rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                    <div className="py-16 text-center rounded-2xl bg-surface border border-theme space-y-2">
                       <CheckCircle2 className="w-10 h-10 mx-auto mb-2 text-emerald-500 opacity-40" />
-                      <p className="font-bold text-sm text-slate-700 dark:text-slate-300">
+                      <p className="font-bold text-sm text-main">
                         Bạn chưa hoàn thành bài nghe nào
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-sub">
                         Hãy chọn một bài học ở mục Cơ bản hoặc Trung cấp để bắt đầu luyện tập nhé!
                       </p>
                     </div>
@@ -683,7 +683,7 @@ export function ListeningListingView({
                   {/* ROW 1: BÀI HỌC CƠ BẢN (A1 - A2) */}
                   <HorizontalLessonRow
                     badge="A1 - A2"
-                    badgeClassName="text-[#0059bb] dark:text-sky-400"
+                    badgeClassName="text-brand-text"
                     title="Bài nghe cơ bản"
                     subtitle="Mẫu câu ngắn, giao tiếp nền tảng"
                     lessons={displayedBasicLessons}
@@ -755,10 +755,10 @@ function HorizontalLessonRow({
           <span className={`${SECTION_LEVEL_LABEL_CLASS} ${badgeClassName}`}>
             {badge}
           </span>
-          <h2 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+          <h2 className="text-[15px] sm:text-lg font-bold text-main tracking-tight truncate">
             {title}
           </h2>
-          <span className="text-xs text-slate-400 hidden md:inline truncate">
+          <span className="text-xs text-muted-theme hidden md:inline truncate">
             · {subtitle}
           </span>
         </>

@@ -45,7 +45,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
   }) {
     return (
       <div
-        className={`w-full py-2 border-y border-slate-200/75 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-medium select-none ${className}`}
+        className={`w-full py-2 border-y border-theme flex flex-wrap items-center justify-between gap-2 text-xs font-medium select-none ${className}`}
       >
         {/* Left Action Group: Bookmark, Report, Optional Merge (Flat Dashboard Toolbar Grammar) */}
         <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
@@ -56,7 +56,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer select-none active:scale-95 ${
               isBookmarked
                 ? "text-amber-600 dark:text-amber-400 bg-amber-500/12 border border-amber-400/30"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/70"
+                : "text-sub hover:text-main hover:bg-surface-hover"
             }`}
             title={
               isBookmarked
@@ -74,7 +74,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
           <button
             type="button"
             onClick={onReport}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer select-none active:scale-95"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-sub hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer select-none active:scale-95"
             title="Báo cáo lỗi câu này"
           >
             <Flag className="w-3.5 h-3.5" />
@@ -88,8 +88,8 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
               onClick={onToggleMergeNext}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer select-none active:scale-95 ${
                 isMergedWithNext
-                  ? "text-[#0059bb] dark:text-sky-300 bg-[#0059bb]/10 border border-[#0059bb]/25"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/70"
+                  ? "text-brand-text bg-brand-tint border border-brand-subtle"
+                  : "text-sub hover:text-main hover:bg-surface-hover"
               }`}
               title={
                 isMergedWithNext
@@ -108,12 +108,12 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
         {/* Right Settings Group: Unboxed Font Size, Auto-Next, Hide Translation */}
         <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
           {/* Font Scaling: -A / +A */}
-          <div className="flex items-center gap-0.5 pr-2 border-r border-slate-200/80 dark:border-slate-800">
+          <div className="flex items-center gap-0.5 pr-2 border-r border-theme">
             <button
               type="button"
               onClick={() => onAdjustFontSize(-1)}
               disabled={fontSizeLevel <= 0}
-              className="px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
+              className="px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
               title="Giảm cỡ chữ"
             >
               -A
@@ -122,15 +122,15 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
               type="button"
               onClick={() => onAdjustFontSize(1)}
               disabled={fontSizeLevel >= 3}
-              className="px-2 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
+              className="px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
               title="Tăng cỡ chữ"
             >
               +A
             </button>
           </div>
 
-          {/* Auto Next Switch (Royal Blue Brand Toggle) */}
-          <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-300">
+          {/* Auto Next Switch (Brand Toggle) */}
+          <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-main">
             <input
               type="checkbox"
               checked={autoNextSentence}
@@ -140,12 +140,12 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
             <div
               className={`w-8 h-4 rounded-full transition-colors relative ${
                 autoNextSentence
-                  ? "bg-[#0059bb] dark:bg-sky-500"
-                  : "bg-slate-200 dark:bg-slate-700"
+                  ? "bg-brand"
+                  : "bg-surface-hover border border-theme"
               }`}
             >
               <div
-                className={`w-3 h-3 rounded-full transition-transform absolute top-0.5 left-0.5 bg-white ${
+                className={`w-3 h-3 rounded-full transition-transform absolute top-0.5 left-0.5 bg-white shadow-2xs ${
                   autoNextSentence ? "translate-x-4" : "translate-x-0"
                 }`}
               />
@@ -155,7 +155,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
 
           {/* Hide/Show Translation Switch */}
           {showTranslationToggle && (
-            <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-main">
               <input
                 type="checkbox"
                 checked={hideTranslation}
@@ -165,21 +165,21 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
               <div
                 className={`w-8 h-4 rounded-full transition-colors relative ${
                   hideTranslation
-                    ? "bg-[#0059bb] dark:bg-sky-500"
-                    : "bg-slate-200 dark:bg-slate-700"
+                    ? "bg-brand"
+                    : "bg-surface-hover border border-theme"
                 }`}
               >
                 <div
-                  className={`w-3 h-3 rounded-full transition-transform absolute top-0.5 left-0.5 bg-white ${
+                  className={`w-3 h-3 rounded-full transition-transform absolute top-0.5 left-0.5 bg-white shadow-2xs ${
                     hideTranslation ? "translate-x-4" : "translate-x-0"
                   }`}
                 />
               </div>
               <span className="flex items-center gap-1">
                 {hideTranslation ? (
-                  <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                  <EyeOff className="w-3.5 h-3.5 text-muted-theme" />
                 ) : (
-                  <Eye className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
+                  <Eye className="w-3.5 h-3.5 text-sub" />
                 )}
                 <span>Ẩn dịch</span>
               </span>

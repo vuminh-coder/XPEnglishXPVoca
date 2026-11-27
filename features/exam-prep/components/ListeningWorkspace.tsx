@@ -150,8 +150,8 @@ export function ListeningWorkspace({
 
   return (
     <div className="space-y-4">
-      {/* UNBOXED EDITORIAL AUDIO CONTROL BAR (Direct on #fffefb canvas) */}
-      <div className="pb-3.5 border-b border-slate-200/80 dark:border-slate-800 space-y-2.5">
+      {/* UNBOXED EDITORIAL AUDIO CONTROL BAR (Direct on theme canvas) */}
+      <div className="pb-3.5 border-b border-theme space-y-2.5">
         <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
           {/* Play/Pause & Title */}
           <div className="flex items-center gap-3 min-w-0">
@@ -160,19 +160,19 @@ export function ListeningWorkspace({
               onClick={togglePlay}
               title="Phát / Tạm dừng • Phím Space"
               aria-label={isPlaying ? "Tạm dừng âm thanh" : "Phát âm thanh"}
-              className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 active:scale-95 bg-[#0059bb] hover:bg-[#004696] text-white ${
-                isPlaying ? "ring-2 ring-[#0059bb]/30" : ""
+              className={`w-10 h-10 rounded-full flex items-center justify-center cursor-pointer transition-all duration-200 shrink-0 active:scale-95 bg-brand hover:bg-brand-hover text-white ${
+                isPlaying ? "ring-2 ring-[var(--color-primary-ring)]" : ""
               }`}
             >
               {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
             </button>
 
             <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase font-display text-slate-900 dark:text-white">
-                <Headphones className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" strokeWidth={2} />
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold uppercase font-display text-main">
+                <Headphones className="w-4 h-4 text-brand-text shrink-0" strokeWidth={2} />
                 <span className="truncate">{question.partTitle} — Câu {currentQuestionIndex + 1}</span>
               </div>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">
+              <p className="text-[11px] font-medium text-sub hidden sm:block">
                 Nhấn phím Space để phát hoặc tạm dừng audio
               </p>
             </div>
@@ -188,8 +188,8 @@ export function ListeningWorkspace({
                   onClick={() => handleSpeedChange(speed)}
                   className={`px-2 py-1 rounded-lg font-semibold cursor-pointer transition-colors tabular-nums ${
                     playbackSpeed === speed
-                      ? "bg-[#0059bb] text-white"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      ? "bg-brand text-white"
+                      : "text-sub hover:bg-surface-hover hover:text-main"
                   }`}
                 >
                   {speed}x
@@ -197,15 +197,15 @@ export function ListeningWorkspace({
               ))}
             </div>
 
-            <span className="h-4 w-px bg-slate-200 dark:bg-slate-800" aria-hidden="true" />
+            <span className="h-4 w-px bg-[var(--xp-border)]" aria-hidden="true" />
 
             <button
               type="button"
               onClick={() => setShowTranscript(!showTranscript)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5 ${
                 showTranscript
-                  ? "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "bg-brand-tint text-brand-text"
+                  : "text-sub hover:bg-surface-hover hover:text-main"
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -215,9 +215,9 @@ export function ListeningWorkspace({
         </div>
 
         {/* Hairline Audio Progress Track */}
-        <div className="w-full h-1 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+        <div className="w-full h-1 rounded-full bg-surface-hover overflow-hidden">
           <div
-            className="h-full bg-[#0059bb] transition-all duration-150 rounded-full"
+            className="h-full bg-brand transition-all duration-150 rounded-full"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -231,7 +231,7 @@ export function ListeningWorkspace({
             <span className="font-medium opacity-80">Audio Tiêu Chuẩn</span>
           </div>
 
-          <div className="text-slate-900 dark:text-amber-100 font-sans font-medium whitespace-pre-line leading-relaxed text-xs sm:text-sm tracking-normal">
+          <div className="text-main font-sans font-medium whitespace-pre-line leading-relaxed text-xs sm:text-sm tracking-normal">
             {spokenScript}
           </div>
         </div>
@@ -242,22 +242,22 @@ export function ListeningWorkspace({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400 font-mono shrink-0">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-brand-text font-mono shrink-0">
                 Part 1 • Photo
               </span>
-              <span className="text-slate-300 dark:text-slate-700">·</span>
-              <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display leading-snug break-words">
+              <span className="text-muted-theme/50">·</span>
+              <span className="text-xs sm:text-sm font-bold text-main font-display leading-snug break-words">
                 {question.questionText || `Look at the picture marked No. ${currentQuestionIndex + 1} in your test book.`}
               </span>
             </div>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 font-sans shrink-0 hidden sm:inline">
+            <span className="text-xs font-medium text-sub font-sans shrink-0 hidden sm:inline">
               Chọn phát biểu mô tả đúng nhất
             </span>
           </div>
 
           {/* Side-by-side Photo & Bordered Option Tiles */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center md:items-stretch">
-            <div className="md:col-span-6 w-full max-w-md mx-auto md:max-w-none rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:h-full md:min-h-[250px] md:max-h-[300px] max-h-[240px] sm:max-h-[280px]">
+            <div className="md:col-span-6 w-full max-w-md mx-auto md:max-w-none rounded-xl overflow-hidden border border-theme bg-canvas-subtle relative flex items-center justify-center aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:h-full md:min-h-[250px] md:max-h-[300px] max-h-[240px] sm:max-h-[280px]">
               <Image
                 src={question.imageUrl || "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80"}
                 alt={`TOEIC Part 1 Photo Question ${currentQuestionIndex + 1}`}
@@ -278,21 +278,21 @@ export function ListeningWorkspace({
                     onClick={() => onSelectAnswer(opt.key)}
                     className={`w-full min-h-[48px] md:flex-1 p-3 rounded-xl border text-left text-xs sm:text-[13px] transition-colors cursor-pointer flex items-center justify-between group active:scale-[0.99] ${
                       isSelected
-                        ? "bg-blue-50/85 dark:bg-blue-950/55 text-[#0059bb] dark:text-sky-200 border-[#0059bb] ring-1 ring-[#0059bb]/25 font-semibold"
-                        : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb]/60 hover:bg-blue-50/30 dark:hover:bg-blue-950/30 font-medium"
+                        ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
+                        : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 pr-1">
                       <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 border transition-colors ${
                         isSelected
-                          ? "bg-[#0059bb] text-white border-[#0059bb]"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700 group-hover:border-[#0059bb]/60 group-hover:text-[#0059bb]"
+                          ? "bg-brand text-white border-brand"
+                          : "bg-canvas-subtle text-sub border-theme group-hover:border-brand/60 group-hover:text-brand-text"
                       }`}>
                         {opt.key}
                       </span>
                       <span className="leading-relaxed break-words">{opt.text}</span>
                     </div>
-                    {isSelected && <Check className="w-4 h-4 stroke-[2.5] shrink-0 ml-1.5 text-[#0059bb] dark:text-sky-400" />}
+                    {isSelected && <Check className="w-4 h-4 stroke-[2.5] shrink-0 ml-1.5 text-brand-text" />}
                   </button>
                 );
               })}
@@ -304,7 +304,7 @@ export function ListeningWorkspace({
       {/* PART 2: UNBOXED QUESTION-RESPONSE */}
       {question.partNumber === 2 && (
         <div className="py-3 space-y-3.5">
-          <p className="text-sm font-medium text-slate-600 dark:text-slate-400 text-center">
+          <p className="text-sm font-medium text-sub text-center">
             Nghe câu hỏi và chọn phản hồi phù hợp nhất
           </p>
           <div className="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
@@ -317,12 +317,12 @@ export function ListeningWorkspace({
                   onClick={() => onSelectAnswer(keyChoice)}
                   className={`h-11 rounded-xl border text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                     isSelected
-                      ? "bg-blue-50/85 dark:bg-blue-950/55 text-[#0059bb] dark:text-sky-200 border-[#0059bb] ring-1 ring-[#0059bb]/25 font-bold"
-                      : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb]/60 hover:bg-blue-50/30"
+                      ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-bold"
+                      : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40"
                   }`}
                 >
                   <span>Đáp án ({keyChoice})</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5] text-[#0059bb] dark:text-sky-400" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 stroke-[2.5] text-brand-text" />}
                 </button>
               );
             })}
@@ -333,7 +333,7 @@ export function ListeningWorkspace({
       {/* STANDARD LISTENING QUESTIONS (PART 3, 4 — Unboxed prompt + 2-col A/B/C/D grid like Practice) */}
       {question.partNumber > 2 && (
         <div className="py-1 space-y-4">
-          <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display leading-snug">
+          <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug">
             {question.questionText}
           </h3>
 
@@ -347,21 +347,21 @@ export function ListeningWorkspace({
                   onClick={() => onSelectAnswer(opt.key)}
                   className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-colors cursor-pointer flex items-center justify-between group ${
                     isSelected
-                      ? "bg-blue-50/85 dark:bg-blue-950/55 text-[#0059bb] dark:text-sky-200 border-[#0059bb] ring-1 ring-[#0059bb]/25 font-semibold"
-                      : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-800 hover:border-[#0059bb]/60 hover:bg-blue-50/30 dark:hover:bg-blue-950/30 font-medium"
+                      ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
+                      : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
                       isSelected
-                        ? "bg-[#0059bb] text-white border-[#0059bb]"
-                        : "bg-slate-100 dark:bg-slate-800 border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300 group-hover:border-[#0059bb]/60 group-hover:text-[#0059bb]"
+                        ? "bg-brand text-white border-brand"
+                        : "bg-canvas-subtle border-theme text-sub group-hover:border-brand/60 group-hover:text-brand-text"
                     }`}>
                       {opt.key}
                     </span>
                     <span className="leading-snug break-words">{opt.text}</span>
                   </div>
-                  {isSelected && <Check className="w-4 h-4 stroke-[2.5] shrink-0 ml-1.5 text-[#0059bb] dark:text-sky-400" />}
+                  {isSelected && <Check className="w-4 h-4 stroke-[2.5] shrink-0 ml-1.5 text-brand-text" />}
                 </button>
               );
             })}

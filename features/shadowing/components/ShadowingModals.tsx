@@ -122,17 +122,17 @@ export function LessonExplorerModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-[#fffefb] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg flex flex-col overflow-hidden font-sans"
+            className="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-surface border border-theme shadow-lg flex flex-col overflow-hidden font-sans"
           >
             {/* Modal Header */}
-            <div className="px-5 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+            <div className="px-5 py-4 border-b border-theme flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <BookOpen className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                <BookOpen className="w-4 h-4 text-brand-text shrink-0" />
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
+                  <h3 className="text-sm sm:text-base font-bold text-main font-display">
                     Tất Cả Bài Luyện Nói (Shadowing)
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-sub font-medium">
                     Tổng số: {lessonsList.length} bài nghe & nói chuẩn TOEIC Part 3 & Part 4
                   </p>
                 </div>
@@ -142,25 +142,25 @@ export function LessonExplorerModal({
                 onClick={onClose}
                 aria-label="Đóng"
                 title="Đóng"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Search within Modal */}
-            <div className="px-5 py-2.5 border-b border-slate-200/75 dark:border-slate-800">
+            <div className="px-5 py-2.5 border-b border-theme">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm nhanh bài học trong danh sách..."
-                className="w-full h-9 px-3 text-xs rounded-xl bg-white dark:bg-slate-800 border border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-[#0059bb]"
+                className="w-full h-9 px-3 text-xs rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme outline-none focus:border-brand focus:bg-surface"
               />
             </div>
 
             {/* Scrollable Flat Hairline List */}
-            <div className="overflow-y-auto max-h-[55vh] divide-y divide-slate-200/75 dark:divide-slate-800">
+            <div className="overflow-y-auto max-h-[55vh] divide-y divide-[var(--xp-border)]">
               {filteredLessons.map((lesson) => {
                 const isSelected = lesson.id === selectedLessonId;
                 return (
@@ -173,12 +173,12 @@ export function LessonExplorerModal({
                     }}
                     className={`w-full px-5 py-3 text-left transition-colors cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
-                        ? "bg-[#0059bb]/6 dark:bg-sky-500/10 border-l-2 border-l-[#0059bb] dark:border-l-sky-400"
-                        : "hover:bg-slate-50/90 dark:hover:bg-slate-800/40"
+                        ? "bg-brand-tint border-l-2 border-l-[var(--color-primary)]"
+                        : "hover:bg-surface-hover"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-slate-200/70 dark:border-slate-700">
+                      <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 border border-theme">
                         <LessonCoverImage
                           lesson={lesson}
                           className="w-full h-full object-cover"
@@ -187,23 +187,23 @@ export function LessonExplorerModal({
                       </div>
                       <div className="space-y-0.5 min-w-0">
                         <div className="flex items-center gap-2 text-xs">
-                          <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400">
+                          <span className="font-mono font-bold text-brand-text">
                             {getLevelLabel(lesson.level)}
                           </span>
-                          <span className="text-slate-300 dark:text-slate-600">·</span>
-                          <span className="font-mono text-slate-500 dark:text-slate-400">
+                          <span className="text-muted-theme">·</span>
+                          <span className="font-mono text-sub">
                             {lesson.totalSentences || lesson.transcript?.length || 10} câu ·{" "}
                             {lesson.duration || "5 min"}
                           </span>
                         </div>
-                        <h4 className="text-xs sm:text-sm font-bold font-sans truncate text-slate-900 dark:text-white">
+                        <h4 className="text-xs sm:text-sm font-bold font-sans truncate text-main">
                           {lesson.title}
                         </h4>
                       </div>
                     </div>
 
                     {isSelected && (
-                      <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 inline-flex items-center gap-1 shrink-0">
+                      <span className="text-xs font-bold text-brand-text inline-flex items-center gap-1 shrink-0">
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" /> Đang chọn
                       </span>
                     )}
@@ -212,11 +212,11 @@ export function LessonExplorerModal({
               })}
             </div>
 
-            <div className="px-5 py-3 border-t border-slate-200/80 dark:border-slate-800 flex justify-end">
+            <div className="px-5 py-3 border-t border-theme flex justify-end">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer transition-colors"
+                className="px-4 py-2 rounded-xl bg-surface-hover hover:bg-surface border border-theme text-main text-xs font-bold cursor-pointer transition-colors"
               >
                 Đóng
               </button>

@@ -6,7 +6,13 @@ import {
   Crown,
   Compass,
 } from "lucide-react";
-import { PlanKey, PlanConfig, SuccessStory, FaqItem } from "../types";
+import {
+  PlanKey,
+  PlanConfig,
+  SuccessStory,
+  FaqItem,
+  ComparisonFeatureRow,
+} from "../types";
 
 export const PLANS: Record<PlanKey, PlanConfig> = {
   yearly: {
@@ -30,8 +36,8 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
       { icon: GraduationCap, text: "Trang bị Nón Cử Nhân Cú Vàng độc quyền cho Avatar" },
     ],
     keyHighlights: [
-      "Mở khóa toàn bộ 100+ chủ đề từ vựng Oxford, TOEIC & IELTS",
-      "Ngân hàng 37+ đề thi thử có giải thích chi tiết đáp án và bẫy đề",
+      "Mở khóa toàn bộ 215 chủ đề từ vựng Oxford, TOEIC & IELTS",
+      "Ngân hàng 39 đề thi thử có giải thích chi tiết đáp án và bẫy đề",
       "Gia sư AI Speaking & Writing sửa phát âm IPA và ngữ điệu 24/7",
       "Thuật toán ghi nhớ ngắt quãng SM-2 không giới hạn số lượng từ",
       "Tự động kích hoạt khiên bảo vệ chuỗi học tập Streak vĩnh viễn",
@@ -58,7 +64,7 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
     keyHighlights: [
       "Mở khóa toàn bộ tính năng Pro trong 30 ngày",
       "Luyện tập Gia sư AI Speaking & Writing không giới hạn",
-      "Làm toàn bộ 37+ đề thi TOEIC/IELTS có giải thích",
+      "Làm toàn bộ 39 đề thi TOEIC/IELTS có giải thích",
       "Tự động bảo vệ chuỗi Streak trong tháng",
     ],
   },
@@ -96,7 +102,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     role: "Sinh viên ĐH Bách Khoa Hà Nội",
     badge: "Tăng 280 điểm TOEIC sau 2 tháng",
     initials: "HN",
-    quote: "Tính năng Dictation chép chính tả kết hợp 37+ đề thi chuẩn có AI giải thích chi tiết từng câu bẫy giúp mình đạt 890 TOEIC ngay lần thi đầu tiên.",
+    quote: "Tính năng Dictation chép chính tả kết hợp 39 đề thi chuẩn có AI giải thích chi tiết từng câu bẫy giúp mình đạt 890 TOEIC ngay lần thi đầu tiên.",
     rating: 5,
   },
   {
@@ -137,6 +143,51 @@ export const FAQS: FaqItem[] = [
   {
     q: "Tiến độ từ vựng và số Vàng hiện tại của tôi có được bảo lưu không?",
     a: "Toàn bộ chuỗi Streak, số điểm Vàng, danh sách từ vựng và lịch sử thi thử của bạn đều được giữ nguyên 100% và nhận thêm quà tặng khi kích hoạt gói VIP.",
+  },
+];
+
+export const FREE_VS_PRO_COMPARISON: ComparisonFeatureRow[] = [
+  {
+    feature: "Ngân hàng 39 đề thi TOEIC & IELTS",
+    detail: "Đề chuẩn ETS 200 câu & IELTS Academic 4 kỹ năng",
+    freeValue: "Đề mẫu giới hạn",
+    proValue: "Toàn bộ 39 đề + AI giải thích bẫy",
+  },
+  {
+    feature: "Gia sư AI Hội thoại & Phát âm IPA",
+    detail: "Sửa ngữ điệu bản xứ & 6 tiêu chí Shadowing",
+    freeValue: "Giới hạn lượt/ngày",
+    proValue: "Không giới hạn 24/7",
+  },
+  {
+    feature: "Dictation & Shadowing (122 Audio · 53 Video)",
+    detail: "Chép chính tả & nhại giọng từng câu chuẩn CC",
+    freeValue: "Truy cập cơ bản",
+    proValue: "Mở khóa 100% + Chấm AI từng từ",
+  },
+  {
+    feature: "Kho 215 chủ đề Từ vựng & Ôn tập SM-2",
+    detail: "60 chủ đề Cơ bản + 155 chủ đề Nâng cao",
+    freeValue: "Giới hạn lượt ôn",
+    proValue: "Không giới hạn từ + Nhắc SM-2 chuẩn",
+  },
+  {
+    feature: "Tốc độ tích lũy XP & Đấu trường 1v1 PvP",
+    detail: "Đua Top Bảng Xếp Hạng & leo hạng Mùa giải",
+    freeValue: "1X XP tiêu chuẩn",
+    proValue: "Nhân đôi X2 XP toàn bộ bài học",
+  },
+  {
+    feature: "Khiên bảo hộ Streak & Trang bị VIP",
+    detail: "Tránh đứt chuỗi khi bận & mở khóa huy hiệu",
+    freeValue: "Đổi bằng Vàng",
+    proValue: "Tặng Khiên Kim Cương + Nón Cú Vàng",
+  },
+  {
+    feature: "Cẩm nang 60 chuyên đề Ngữ pháp & Lộ trình AI",
+    detail: "S-Curve 24 Units & ưu tiên máy chủ AI tốc độ cao",
+    freeValue: "Tốc độ tiêu chuẩn",
+    proValue: "Mở khóa toàn diện + Ưu tiên AI",
   },
 ];
 

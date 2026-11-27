@@ -27,7 +27,7 @@ export function VideoSuiteNavTabs({ className }: VideoSuiteNavTabsProps) {
         active={isMyVideoActive}
         href="/myvideo"
         layoutId="videoSuiteNavActiveTab"
-        icon={<Video className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />}
+        icon={<Video className="w-3.5 h-3.5 text-brand-text" />}
         label="Video của tôi"
       />
       <HeaderPillItem

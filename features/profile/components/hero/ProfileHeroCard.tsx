@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Crown, Flame, Pencil, Sparkles, Target } from "lucide-react";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 import type { User } from "@/shared/types";
 import type { ProfileStudyGoalSummary } from "../../types";
 
@@ -23,7 +24,7 @@ interface ProfileHeroCardProps {
 const FRAME_BORDER_STYLES: Record<string, string> = {
   gold_frame: "ring-2 ring-amber-400 border-amber-300",
   cyber_frame: "ring-2 ring-cyan-400 border-cyan-300",
-  royal_frame: "ring-2 ring-[#0059bb] border-[#0059bb]/40",
+  royal_frame: "ring-2 ring-[var(--color-primary)] border-brand-subtle",
 };
 
 function getDisplayName(rawName?: string, fallbackUsername?: string): string {
@@ -55,8 +56,8 @@ export function ProfileHeroCard({
     rawPhotoUrl && rawPhotoUrl !== "/images/characters/minh.png" ? rawPhotoUrl : "";
   const activeEmoji = selectedEmoji || user?.avatarEmoji || "🦉";
   const frameClass = user?.activeAvatarFrame
-    ? FRAME_BORDER_STYLES[user.activeAvatarFrame] || "ring-2 ring-[#0059bb]/50 border-[#0059bb]/30"
-    : "border-[#0059bb]/20";
+    ? FRAME_BORDER_STYLES[user.activeAvatarFrame] || "ring-2 ring-[var(--color-primary-ring)] border-brand-subtle"
+    : "border-brand-subtle";
 
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [erroredUrl, setErroredUrl] = useState<string | null>(null);
@@ -73,20 +74,20 @@ export function ProfileHeroCard({
   return (
     <section
       aria-label="Tổng quan hồ sơ cá nhân"
-      className="pb-6 border-b border-slate-200/80 dark:border-slate-800"
+      className="pb-6 border-b border-theme"
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         {/* Left: Avatar & Identity */}
         <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
           <div
-            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-[#0059bb]/[0.06] dark:bg-[#0059bb]/20 border flex items-center justify-center overflow-hidden shrink-0 ${frameClass}`}
+            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-brand-tint border flex items-center justify-center overflow-hidden shrink-0 ${frameClass}`}
           >
             {avatarPhotoUrl && !hasPhotoError ? (
               <>
                 {!isPhotoReady && (
-                  <span
+                  <ShimmerBox
                     aria-hidden="true"
-                    className="absolute inset-0 bg-slate-200/85 dark:bg-slate-800 animate-pulse"
+                    className="absolute inset-0 rounded-[14px]"
                   />
                 )}
                 <img
@@ -111,7 +112,7 @@ export function ProfileHeroCard({
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-main truncate">
                   {displayName}
                 </h1>
                 {user?.isPremium && (
@@ -127,7 +128,7 @@ export function ProfileHeroCard({
                 type="button"
                 onClick={onEditClick}
                 aria-label="Chỉnh sửa hồ sơ"
-                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb] hover:text-[#0059bb] transition-colors shrink-0"
+                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand hover:text-brand-text transition-colors shrink-0"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 Sửa
@@ -136,31 +137,31 @@ export function ProfileHeroCard({
 
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm">
               {user?.username && (
-                <span className="font-medium text-slate-500 dark:text-slate-400">
+                <span className="font-medium text-sub">
                   @{user.username}
                 </span>
               )}
-              <span className="text-slate-300 dark:text-slate-700">·</span>
-              <span className="font-semibold text-[#0059bb] dark:text-sky-400">
+              <span className="text-muted-theme">·</span>
+              <span className="font-semibold text-brand-text">
                 Cấp {level} · {userTitle}
               </span>
-              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="text-muted-theme">·</span>
               <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
                 <Flame className="w-3.5 h-3.5" />
                 {user?.currentStreak ?? 0} ngày streak
               </span>
               {(equippedCosmeticName || equippedHat) && (
                 <>
-                  <span className="text-slate-300 dark:text-slate-700">·</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-slate-600 dark:text-slate-300">
-                    <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                  <span className="text-muted-theme">·</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-sub">
+                    <Sparkles className="w-3.5 h-3.5 text-brand-text" />
                     {equippedCosmeticName || "Mũ Cử Nhân Cú Vàng"}
                   </span>
                 </>
               )}
             </div>
 
-            <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
+            <p className="text-sm text-sub line-clamp-2">
               {user?.bio || "Học tiếng Anh đều đặn mỗi ngày cùng XP English."}
             </p>
 
@@ -168,15 +169,15 @@ export function ProfileHeroCard({
             <div className="pt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               {studyGoal ? (
                 <>
-                  <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
-                    <Target className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
-                    Lộ trình: <strong className="text-slate-900 dark:text-white">{studyGoal.targetExam}</strong>
+                  <span className="inline-flex items-center gap-1.5 text-sub font-medium">
+                    <Target className="w-3.5 h-3.5 text-brand-text" />
+                    Lộ trình: <strong className="text-main">{studyGoal.targetExam}</strong>
                     {studyGoal.targetScore ? ` (Mục tiêu ${studyGoal.targetScore})` : ""}
                     {` · ${studyGoal.dailyMinutesTarget} phút/ngày`}
                   </span>
                   <Link
                     href="/onboarding"
-                    className="inline-flex items-center gap-0.5 font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                    className="inline-flex items-center gap-0.5 font-semibold text-brand-text hover:underline"
                   >
                     Điều chỉnh
                     <ArrowUpRight className="w-3 h-3" />
@@ -185,7 +186,7 @@ export function ProfileHeroCard({
               ) : (
                 <Link
                   href="/onboarding"
-                  className="inline-flex items-center gap-1 font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-brand-text hover:underline"
                 >
                   <Target className="w-3.5 h-3.5" />
                   Thiết lập mục tiêu học tập cá nhân
@@ -197,12 +198,12 @@ export function ProfileHeroCard({
         </div>
 
         {/* Right: Clean Linear XP Level Progress */}
-        <div className="lg:w-72 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-200/80 dark:border-slate-800 lg:pl-6 space-y-2">
+        <div className="lg:w-72 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-theme lg:pl-6 space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-semibold uppercase tracking-wider text-sub">
               Tiến độ Cấp {level + 1}
             </span>
-            <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+            <span className="text-sm font-bold text-main tabular-nums">
               {totalXp.toLocaleString()} XP
             </span>
           </div>
@@ -213,19 +214,19 @@ export function ProfileHeroCard({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(xpProgress.percent)}
-            className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"
+            className="w-full h-2 rounded-full bg-canvas-subtle overflow-hidden"
           >
             <div
-              className="h-full rounded-full bg-[#0059bb] dark:bg-sky-500 transition-[width] duration-300"
+              className="h-full rounded-full bg-brand transition-[width] duration-300"
               style={{ width: `${Math.min(100, Math.max(0, xpProgress.percent))}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <div className="flex items-center justify-between text-xs text-sub tabular-nums">
             <span>
               {xpProgress.current.toLocaleString()} / {xpProgress.total.toLocaleString()} XP
             </span>
-            <span className="font-semibold text-[#0059bb] dark:text-sky-400">
+            <span className="font-semibold text-brand-text">
               {Math.round(xpProgress.percent)}%
             </span>
           </div>

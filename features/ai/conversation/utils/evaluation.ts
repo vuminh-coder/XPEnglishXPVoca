@@ -80,7 +80,7 @@ export function getConversationGradeMetadata(
     return {
       grade: "B",
       label: "Khá Tốt",
-      color: "text-[#0059bb] dark:text-sky-300 bg-[#0059bb]/10 border-[#0059bb]/30",
+      color: "text-brand-text bg-brand-tint border-brand-subtle",
       xpAward: 25,
     };
   }

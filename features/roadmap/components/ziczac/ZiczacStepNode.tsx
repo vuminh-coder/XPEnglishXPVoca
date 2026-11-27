@@ -134,10 +134,10 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
           onClick={handleNodeClick}
           className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
         >
-          <div className="px-3 py-1 rounded-xl bg-[#0059bb] text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[#0059bb]/30 whitespace-nowrap">
+          <div className="px-3 py-1 rounded-xl bg-brand text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[var(--color-primary-shadow)] whitespace-nowrap">
             BẮT ĐẦU!
           </div>
-          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-[#0059bb]" />
+          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-[var(--color-primary)]" />
         </Link>
       )}
 
@@ -151,7 +151,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
                 cx="50"
                 cy="50"
                 r="46"
-                className="stroke-slate-200 dark:stroke-slate-800"
+                className="stroke-[var(--xp-border)]"
                 strokeWidth="6"
                 fill="none"
               />
@@ -159,7 +159,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
                 cx="50"
                 cy="50"
                 r="46"
-                className="stroke-[#0059bb] dark:stroke-sky-400 transition-all duration-500 ease-out"
+                className="stroke-[var(--color-primary)] transition-all duration-500 ease-out"
                 strokeWidth="6"
                 strokeDasharray="289"
                 strokeDashoffset={Math.round(
@@ -184,7 +184,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             aria-disabled="true"
             title={`Chặng ${step.stepNumber} đang khóa — Hoàn thành chặng hiện tại để mở`}
             aria-label={`Chặng ${step.stepNumber}: ${step.title} (Đang khóa)`}
-            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border-b-[6px] border-slate-300 dark:border-slate-700 shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
+            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface-hover text-muted-theme border-b-[6px] border-theme-strong shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
           >
             <div className="absolute inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
             <div className="relative z-10 flex items-center justify-center">
@@ -197,10 +197,10 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             onClick={handleNodeClick}
             title={step.title}
             aria-label={`Chặng ${step.stepNumber}: ${step.title}`}
-            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0059bb]/40 ${
+            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 ${
               isCompleted
                 ? "bg-emerald-500 hover:bg-emerald-400 text-white border-b-[6px] border-emerald-700 shadow-md shadow-emerald-600/20 active:translate-y-[4px] active:border-b-[2px]"
-                : "bg-[#0059bb] hover:bg-blue-600 text-white border-b-[6px] border-[#003d82] shadow-lg shadow-[#0059bb]/30 active:translate-y-[4px] active:border-b-[2px] scale-105"
+                : "bg-brand hover:bg-brand-hover text-white border-b-[6px] border-brand-lip shadow-lg shadow-[var(--color-primary-shadow)] active:translate-y-[4px] active:border-b-[2px] scale-105"
             }`}
           >
             {/* Specular 3D Gloss Curve on Top Half */}
@@ -226,7 +226,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
                 : "left-[calc(100%+6px)] sm:left-[calc(100%+12px)] text-left"
             }`}
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-slate-400 dark:text-slate-500 leading-snug">
+            <p className="text-xs sm:text-[13px] font-bold font-display text-muted-theme leading-snug">
               {conciseLabel}
             </p>
           </button>
@@ -241,7 +241,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
                 : "left-[calc(100%+6px)] sm:left-[calc(100%+12px)] text-left"
             }`}
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-slate-800 dark:text-slate-200 group-hover/title:text-[#0059bb] dark:group-hover/title:text-sky-400 leading-snug transition-colors">
+            <p className="text-xs sm:text-[13px] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">
               {conciseLabel}
             </p>
           </Link>

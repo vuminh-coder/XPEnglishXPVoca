@@ -16,21 +16,21 @@ export const MyJoinedGroupsWidget: React.FC<MyJoinedGroupsWidgetProps> = ({
   return (
     <section aria-label="Nhóm bạn đang tham gia" className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted-theme">
           <Users className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
           <span>Nhóm Của Bạn</span>
         </div>
-        <span className="text-xs font-extrabold tabular-nums text-[#0059bb] dark:text-sky-400">
+        <span className="text-xs font-extrabold tabular-nums text-brand-text">
           {myJoinedGroups.length}
         </span>
       </div>
 
       {myJoinedGroups.length === 0 ? (
-        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        <p className="text-xs text-sub leading-relaxed">
           Bạn chưa tham gia câu lạc bộ nào. Chọn một nhóm phù hợp bên trái để đồng hành!
         </p>
       ) : (
-        <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+        <ul className="divide-y divide-[var(--xp-border)]">
           {myJoinedGroups.map((group) => (
             <li key={group.id} className="py-2">
               <button
@@ -39,14 +39,14 @@ export const MyJoinedGroupsWidget: React.FC<MyJoinedGroupsWidgetProps> = ({
                 className="w-full text-left flex items-center justify-between gap-2 group cursor-pointer"
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-[#0059bb] dark:group-hover:text-sky-400">
+                  <p className="text-xs font-bold text-main truncate group-hover:text-brand-text">
                     {group.name}
                   </p>
-                  <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                  <p className="text-[11px] font-medium text-muted-theme">
                     {group.memberCount} thành viên
                   </p>
                 </div>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0059bb] shrink-0" />
+                <ArrowRight className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0" />
               </button>
             </li>
           ))}

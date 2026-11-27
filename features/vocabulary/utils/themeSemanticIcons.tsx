@@ -49,7 +49,7 @@ export function getSemanticThemeIcon(
     text.includes("polite") ||
     text.includes("nói chuyện")
   ) {
-    return <MessageSquare className={`${sizeClass} text-[#0059bb] dark:text-sky-400`} />;
+    return <MessageSquare className={`${sizeClass} text-brand-text`} />;
   }
 
   // 2. Công nghệ thông tin & Lập trình (Strict word boundaries to prevent false positives like 'polite' or 'thương mại')
@@ -141,7 +141,7 @@ export function getSemanticThemeIcon(
   }
 
   const POOL = [
-    <BookMarked key="b1" className={`${sizeClass} text-[#0059bb] dark:text-sky-400`} />,
+    <BookMarked key="b1" className={`${sizeClass} text-brand-text`} />,
     <Sparkles key="b2" className={`${sizeClass} text-purple-500 dark:text-purple-400`} />,
     <Compass key="b3" className={`${sizeClass} text-amber-500 dark:text-amber-400`} />,
     <Award key="b4" className={`${sizeClass} text-emerald-500 dark:text-emerald-400`} />,

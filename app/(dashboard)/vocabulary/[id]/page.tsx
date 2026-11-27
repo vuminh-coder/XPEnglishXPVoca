@@ -398,7 +398,7 @@ export default function ThemeDetailPage({
 
   return (
     <div
-      className="min-h-full bg-[#fffefb] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans select-none"
+      className="min-h-full bg-canvas text-main flex flex-col font-sans select-none"
       suppressHydrationWarning
     >
       {/* Compact Toast Notice */}
@@ -411,11 +411,11 @@ export default function ThemeDetailPage({
             transition={{ duration: 0.18 }}
             className="fixed bottom-16 sm:bottom-6 right-4 sm:right-6 z-[600] pointer-events-none"
           >
-            <div className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-2.5 max-w-xs pointer-events-auto">
+            <div className="bg-surface text-main border border-theme px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-2.5 max-w-xs pointer-events-auto">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div className="min-w-0">
                 <div className="text-[12.5px] font-bold leading-tight">{toast.title}</div>
-                <div className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                <div className="text-[11.5px] text-sub truncate mt-0.5">
                   {toast.body}
                 </div>
               </div>
@@ -431,7 +431,7 @@ export default function ThemeDetailPage({
         hideMobileSearch={true}
         onBack={() => router.push("/vocabulary")}
         leftContent={
-          <span className="text-sm font-bold text-slate-900 dark:text-white truncate max-w-[180px]">
+          <span className="text-sm font-bold text-main truncate max-w-[180px]">
             {theme.name}
           </span>
         }
@@ -439,7 +439,7 @@ export default function ThemeDetailPage({
           nextTheme ? (
             <Link
               href={`/vocabulary/${nextTheme.id}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -462,7 +462,7 @@ export default function ThemeDetailPage({
             nextTheme ? (
               <Link
                 href={`/vocabulary/${nextTheme.id}`}
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-sub hover:text-brand-text transition-colors"
               >
                 <span className="truncate max-w-[260px] xl:max-w-[340px]">
                   Bài tiếp: {nextTheme.name}
@@ -498,15 +498,15 @@ export default function ThemeDetailPage({
             />
           ) : (
             <div className="py-16 text-center max-w-md mx-auto space-y-3">
-              <p className="text-[15px] font-bold text-slate-800 dark:text-slate-100">
+              <p className="text-[15px] font-bold text-main">
                 Chủ đề chưa có dữ liệu từ vựng
               </p>
-              <p className="text-[13px] text-slate-500 dark:text-slate-400">
+              <p className="text-[13px] text-sub">
                 Không tìm thấy danh sách từ vựng cho chủ đề này.
               </p>
               <Link
                 href="/vocabulary"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-text hover:underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Về kho từ vựng</span>

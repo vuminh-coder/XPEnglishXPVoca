@@ -19,6 +19,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 
 // ─── High-End Markdown Renderer with List, Blockquote, Link Support ───
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
@@ -36,7 +37,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     if (match[1]) {
       // **bold**
       nodes.push(
-        <strong key={`${keyPrefix}-b-${tokenIdx}`} className="font-bold text-slate-900 dark:text-white">
+        <strong key={`${keyPrefix}-b-${tokenIdx}`} className="font-bold text-main">
           {match[2]}
         </strong>
       );
@@ -52,7 +53,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       nodes.push(
         <code
           key={`${keyPrefix}-c-${tokenIdx}`}
-          className="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-300 text-[11.5px] font-mono border border-slate-200/60 dark:border-slate-700/60"
+          className="px-1 py-0.5 rounded bg-canvas-subtle text-brand-text text-[11.5px] font-mono border border-theme"
         >
           {match[6]}
         </code>
@@ -65,7 +66,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
           href={match[9]}
           target="_blank"
           rel="noreferrer"
-          className="text-[#0059bb] dark:text-sky-400 hover:underline font-semibold"
+          className="text-brand-text hover:underline font-semibold"
         >
           {match[8]}
         </a>
@@ -101,7 +102,7 @@ function renderMarkdown(text: string): React.ReactNode {
       elements.push(
         <div
           key={`q-${i}`}
-          className="my-1 pl-2.5 py-1 border-l-2 border-[#0059bb] dark:border-sky-400 text-slate-600 dark:text-slate-300 italic text-[12px] bg-blue-50/40 dark:bg-blue-950/20 rounded-r"
+          className="my-1 pl-2.5 py-1 border-l-2 border-brand text-sub italic text-[12px] bg-brand-tint/50 rounded-r"
         >
           {renderInline(trimmed.slice(2), `q-${i}`)}
         </div>
@@ -114,7 +115,7 @@ function renderMarkdown(text: string): React.ReactNode {
       const content = trimmed.replace(/^[-*]\s+/, "");
       elements.push(
         <div key={`li-${i}`} className="flex items-start gap-1.5 my-0.5 pl-0.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#0059bb] dark:bg-sky-400 shrink-0 mt-1.5" />
+          <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0 mt-1.5" />
           <div className="flex-1 text-[13px] leading-snug">{renderInline(content, `li-${i}`)}</div>
         </div>
       );
@@ -126,7 +127,7 @@ function renderMarkdown(text: string): React.ReactNode {
     if (numMatch) {
       elements.push(
         <div key={`nl-${i}`} className="flex items-start gap-1.5 my-0.5 pl-0.5">
-          <span className="font-bold text-[#0059bb] dark:text-sky-400 shrink-0 text-[12px]">
+          <span className="font-bold text-brand-text shrink-0 text-[12px]">
             {numMatch[1]}.
           </span>
           <div className="flex-1 text-[13px] leading-snug">{renderInline(numMatch[2], `nl-${i}`)}</div>
@@ -301,7 +302,7 @@ export default function SmartChatConversation() {
     {
       id: "roadmap",
       label: "Lộ trình hôm nay",
-      icon: <Compass className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />,
+      icon: <Compass className="w-3 h-3 text-brand-text" />,
     },
     {
       id: "recommendation",
@@ -311,17 +312,17 @@ export default function SmartChatConversation() {
     {
       id: "srs",
       label: "Ôn từ vựng SRS",
-      icon: <BookmarkCheck className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />,
+      icon: <BookmarkCheck className="w-3 h-3 text-brand-text" />,
     },
     {
       id: "grammar",
       label: "Hỏi ngữ pháp",
-      icon: <BookOpen className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />,
+      icon: <BookOpen className="w-3 h-3 text-brand-text" />,
     },
   ];
 
   return (
-    <div className="flex flex-col h-full bg-[#fffefb] dark:bg-slate-950">
+    <div className="flex flex-col h-full bg-surface">
       {/* 1. Flat Unboxed Conversational Stream (full drawer width, zero concentric card boxes) */}
       <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-4 hide-scrollbar">
         {messages.map((msg) => {
@@ -338,7 +339,7 @@ export default function SmartChatConversation() {
           if (!isAi) {
             return (
               <div key={msg.id} className="flex justify-end">
-                <div className="max-w-[85%] bg-[#0059bb] text-white px-3.5 py-2 rounded-xl text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
+                <div className="max-w-[85%] bg-brand text-white px-3.5 py-2 rounded-xl text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
                   {msg.text}
                 </div>
               </div>
@@ -346,7 +347,7 @@ export default function SmartChatConversation() {
           }
 
           return (
-            <div key={msg.id} className="space-y-1.5 text-slate-800 dark:text-slate-200">
+            <div key={msg.id} className="space-y-1.5 text-main">
               {/* Rich text rendered directly on warm canvas */}
               <div className="text-[13px] leading-relaxed font-medium">
                 {renderMarkdown(msg.text)}
@@ -376,7 +377,7 @@ export default function SmartChatConversation() {
                           router.push(act.path);
                         }
                       }}
-                      className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                      className="text-xs font-semibold text-brand-text hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                     >
                       <span>
                         {act.label
@@ -394,14 +395,14 @@ export default function SmartChatConversation() {
 
               {/* Subtle Audio & Copy utility strictly on text replies */}
               {!isCardMessage && (
-                <div className="pt-0.5 flex items-center gap-1 text-slate-400">
+                <div className="pt-0.5 flex items-center gap-1 text-muted-theme">
                   <button
                     type="button"
                     onClick={() => handleSpeak(msg.id, msg.text)}
                     aria-label="Nghe phát âm"
                     title="Nghe phát âm"
-                    className={`p-1 rounded-md hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer ${
-                      speakingId === msg.id ? "text-[#0059bb] animate-pulse" : ""
+                    className={`p-1 rounded-md hover:text-main transition-colors cursor-pointer ${
+                      speakingId === msg.id ? "text-brand-text animate-pulse" : ""
                     }`}
                   >
                     <Volume2 className="w-3.5 h-3.5 stroke-[1.8]" />
@@ -411,7 +412,7 @@ export default function SmartChatConversation() {
                     onClick={() => handleCopy(msg.id, msg.text)}
                     aria-label="Sao chép nội dung"
                     title="Sao chép"
-                    className="p-1 rounded-md hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
+                    className="p-1 rounded-md hover:text-main transition-colors cursor-pointer"
                   >
                     {copiedId === msg.id ? (
                       <Check className="w-3.5 h-3.5 text-emerald-500 stroke-[2]" />
@@ -430,8 +431,8 @@ export default function SmartChatConversation() {
           <div className="flex items-start gap-2.5 py-1">
             <AiSparkleAvatar label="XP Mentor" isActive size="sm" className="w-5 h-5 mt-0.5" />
             <div className="space-y-1.5 flex-1">
-              <div className="h-3 rounded-full bg-slate-200/80 dark:bg-slate-800 animate-pulse w-3/4" />
-              <div className="h-3 rounded-full bg-slate-200/70 dark:bg-slate-800 animate-pulse w-1/2" />
+              <ShimmerBox className="h-3 rounded-full w-3/4" />
+              <ShimmerBox className="h-3 rounded-full w-1/2" />
             </div>
           </div>
         )}
@@ -440,7 +441,7 @@ export default function SmartChatConversation() {
       </div>
 
       {/* 2. Unboxed Inline Quick Command Links + Single-Frame Unified Composer */}
-      <div className="px-3.5 pt-2 pb-3 bg-[#fffefb] dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+      <div className="px-3.5 pt-2 pb-3 bg-surface border-t border-theme space-y-2">
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
           {QUICK_COMMANDS.map((cmd, idx) => (
             <button
@@ -448,7 +449,7 @@ export default function SmartChatConversation() {
               type="button"
               onClick={() => handleQuickCommand(cmd.id)}
               disabled={isLoading}
-              className="text-[11.5px] font-semibold text-slate-600 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+              className="text-[11.5px] font-semibold text-sub hover:text-brand-text inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
             >
               {cmd.icon}
               <span>{cmd.label}</span>
@@ -459,7 +460,7 @@ export default function SmartChatConversation() {
         {/* Single Unified Composer Frame (1 box border total instead of 4 separate boxes) */}
         <form
           onSubmit={handleSend}
-          className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 focus-within:border-[#0059bb] dark:focus-within:border-sky-400 px-2.5 py-1.5 transition-colors space-y-1"
+          className="rounded-xl bg-surface-input border border-theme focus-within:bg-surface focus-within:border-brand px-2.5 py-1.5 transition-colors space-y-1"
         >
           <label htmlFor="ai-chat-input" className="sr-only">
             Nhập câu hỏi hoặc yêu cầu học tập cho trợ lý AI
@@ -482,7 +483,7 @@ export default function SmartChatConversation() {
                 ? `Đang lắng nghe tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}...`
                 : "Hỏi ngữ pháp, từ vựng hoặc lộ trình..."
             }
-            className="w-full min-h-[28px] max-h-[84px] px-1 py-0.5 text-[13px] leading-snug bg-transparent border-0 focus:outline-none resize-none text-slate-800 dark:text-slate-100 placeholder:text-slate-400 overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="w-full min-h-[28px] max-h-[84px] px-1 py-0.5 text-[13px] leading-snug bg-transparent border-0 focus:outline-none resize-none text-main placeholder:text-muted-theme overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           />
 
           <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -491,9 +492,9 @@ export default function SmartChatConversation() {
                 type="button"
                 onClick={toggleVoiceLang}
                 title={`Ngôn ngữ giọng nói: ${voiceLang === "en-US" ? "Tiếng Anh (en-US)" : "Tiếng Việt (vi-VN)"}`}
-                className="h-7 px-2 rounded-md text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                className="h-7 px-2 rounded-md text-[11px] font-semibold text-sub hover:text-main hover:bg-surface-hover inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
-                <Languages className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+                <Languages className="w-3.5 h-3.5 text-brand-text" />
                 <span>{voiceLang === "en-US" ? "EN" : "VI"}</span>
               </button>
 
@@ -505,7 +506,7 @@ export default function SmartChatConversation() {
                 className={`h-7 px-2 rounded-md inline-flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                   isRecording
                     ? "bg-rose-600 text-white animate-pulse"
-                    : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    : "text-sub hover:text-main hover:bg-surface-hover"
                 }`}
               >
                 {isRecording ? (
@@ -521,7 +522,7 @@ export default function SmartChatConversation() {
               disabled={!input.trim() || isLoading}
               aria-label="Gửi tin nhắn"
               title="Gửi"
-              className="h-7 px-2.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
+              className="h-7 px-2.5 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-canvas-subtle disabled:text-muted-theme text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
             >
               <Send className="w-3.5 h-3.5 stroke-[2]" />
             </button>

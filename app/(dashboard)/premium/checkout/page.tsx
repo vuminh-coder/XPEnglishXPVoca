@@ -2,12 +2,10 @@
 
 import React, { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Crown, Sparkles } from "lucide-react";
-import {
-  AppTopHeader,
-  HeaderPillContainer,
-  HeaderPillItem,
-} from "@/shared/components/layout/AppTopHeader";
+import { ArrowLeft } from "lucide-react";
+import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
+import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 import {
   PageEntranceWrapper,
   MotionItem,
@@ -38,68 +36,56 @@ function CheckoutContent() {
 
   return (
     <div
-      className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-6 pb-28 font-sans antialiased text-slate-800 dark:text-slate-200"
+      className="min-h-screen bg-canvas space-y-5 pb-28 font-sans antialiased text-main"
       suppressHydrationWarning
     >
-      {/* ─── 1. TOP HEADER (56px Baseline with Standard Gamification Stats) ─── */}
+      {/* Top header aligned with ShopSuiteNavTabs underline links */}
       <AppTopHeader
-        showGamificationStats={true}
-        leftContent={
+        showGamificationStats={false}
+        hideMobileSearch={true}
+        rightDesktopContent={
           <Link
             href="/premium"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 border-b-2 border-b-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all active:translate-y-[1px] shadow-2xs"
+            className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
-            <span>Quay lại gói cước</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Quay lại bảng giá</span>
           </Link>
         }
       >
-        <HeaderPillContainer>
-          <HeaderPillItem
-            label="Thanh toán VIP Pro"
-            icon={<Crown className="w-4 h-4 text-amber-500 stroke-[2.2]" />}
-            active
-          />
-          <HeaderPillItem
-            label="Bảng gói cước"
-            icon={<Sparkles className="w-4 h-4 text-slate-500 stroke-[2.2]" />}
-            href="/premium"
-          />
-        </HeaderPillContainer>
+        <ShopSuiteNavTabs />
       </AppTopHeader>
 
-      {/* ─── 2. MAIN ENTRANCE WRAPPER (Fluid Max 1760px Canvas matching Dashboard) ─── */}
-      <PageEntranceWrapper className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-6">
-        {/* Breadcrumbs Navigation */}
-        <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+      <PageEntranceWrapper className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-theme">
+          <div className="flex items-center gap-2 text-xs font-medium text-sub">
+            <Link href="/dashboard" className="hover:text-main transition-colors">
+              Trang chủ
+            </Link>
+            <span>/</span>
+            <Link href="/premium" className="hover:text-main transition-colors">
+              Gói hội viên XP Pro
+            </Link>
+            <span>/</span>
+            <span className="text-brand-text font-bold">
+              Thanh toán VietQR Napas
+            </span>
+          </div>
+
           <Link
-            href="/dashboard"
-            className="hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+            href="/premium?tab=orders"
+            className="text-xs font-semibold text-sub hover:text-brand-text transition-colors"
           >
-            Trang chủ
+            Xem lịch sử giao dịch →
           </Link>
-          <span>/</span>
-          <Link
-            href="/premium"
-            className="hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-          >
-            Nâng cấp Premium
-          </Link>
-          <span>/</span>
-          <span className="text-[#0059bb] dark:text-sky-400 font-bold">
-            Thanh toán VietQR Napas
-          </span>
         </div>
 
         {isSuccess ? (
-          /* ─── SUCCESS INVOICE & RECEIPT VIEW ─── */
           <MotionItem>
             <CheckoutSuccessReceipt plan={plan} receiptData={receiptData} />
           </MotionItem>
         ) : (
-          /* ─── FINTECH SPLIT VIEW (5/12 & 7/12) ─── */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            {/* ─── LEFT COLUMN (5/12): ORDER SUMMARY & GIFTS ─── */}
             <div className="lg:col-span-5">
               <MotionItem>
                 <CheckoutOrderSummary
@@ -110,7 +96,6 @@ function CheckoutContent() {
               </MotionItem>
             </div>
 
-            {/* ─── RIGHT COLUMN (7/12): SMART PAYMENT TERMINAL ─── */}
             <div className="lg:col-span-7">
               <MotionItem>
                 <CheckoutQrTerminal
@@ -137,8 +122,12 @@ export default function PremiumCheckoutPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-xs text-slate-400 font-medium">
-          Đang tải cổng thanh toán bảo mật VietQR...
+        <div className="min-h-screen bg-canvas w-full max-w-6xl xl:max-w-7xl mx-auto p-6 space-y-5">
+          <ShimmerBox className="h-14 w-full rounded-xl" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <ShimmerBox className="lg:col-span-5 h-80 rounded-2xl" />
+            <ShimmerBox className="lg:col-span-7 h-96 rounded-2xl" />
+          </div>
         </div>
       }
     >

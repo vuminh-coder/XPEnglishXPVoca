@@ -44,16 +44,16 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
       type="button"
       onClick={() => onStartExam(exam)}
       aria-label={`Vào thi ${exam.title}`}
-      className="w-full text-left flex flex-col gap-2.5 group cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] rounded-xl"
+      className="w-full text-left flex flex-col gap-2.5 group cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] rounded-xl"
     >
       {/* 1. CLEAN ARTWORK THUMBNAIL (Unboxed, zero text clutter on image) */}
       <ExamPaperCover exam={exam} />
 
       {/* 2. EDITORIAL TYPOGRAPHY (Direct on warm paper, matching Reading / Dictation) */}
       <div className="space-y-1 px-0.5 min-w-0">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between gap-2 text-xs font-medium text-sub">
           <div className="flex items-center gap-1.5 min-w-0 truncate">
-            <span className="font-semibold text-[#0059bb] dark:text-sky-400 shrink-0">
+            <span className="font-semibold text-brand-text shrink-0">
               {brandLabel}
             </span>
             <span aria-hidden="true">·</span>
@@ -62,7 +62,7 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
 
           <div className="flex items-center gap-1.5 shrink-0">
             {exam.supportedSkills.includes("LISTENING") && (
-              <Headphones className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
+              <Headphones className="w-3.5 h-3.5 text-brand-text" strokeWidth={2} />
             )}
             {exam.supportedSkills.includes("READING") && (
               <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
@@ -76,15 +76,15 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
           </div>
         </div>
 
-        <h3 className="text-[14.5px] sm:text-[15px] font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors font-display">
+        <h3 className="text-[14.5px] sm:text-[15px] font-bold text-main leading-snug line-clamp-2 group-hover:text-brand-text transition-colors font-display">
           {exam.title}
         </h3>
 
-        <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 tabular-nums pt-0.5">
+        <div className="flex items-center justify-between gap-2 text-xs text-sub tabular-nums pt-0.5">
           <span className="truncate">
             {exam.timeLimitMinutes} phút · {exam.totalQuestions} câu
           </span>
-          <span className="font-semibold text-amber-700 dark:text-amber-300 shrink-0 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+          <span className="font-semibold text-amber-700 dark:text-amber-300 shrink-0 group-hover:text-brand-text transition-colors">
             {maxScoreLabel}
           </span>
         </div>

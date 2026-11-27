@@ -80,8 +80,8 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
             onClick={() => setRightPanelTab("subtitles")}
             className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
               rightPanelTab === "subtitles"
-                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "border-brand text-brand-text"
+                : "border-transparent text-sub hover:text-main"
             }`}
           >
             <BookOpen className="w-4 h-4 shrink-0" />
@@ -94,8 +94,8 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
             onClick={() => setRightPanelTab("dictation")}
             className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
               rightPanelTab === "dictation"
-                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "border-brand text-brand-text"
+                : "border-transparent text-sub hover:text-main"
             }`}
           >
             <Brain className="w-4 h-4 text-purple-500 dark:text-violet-400 shrink-0" />

@@ -238,7 +238,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
 
     const homeLink = screen.getByRole("link", { name: /Về Bảng Điều Khiển/i });
     expect(homeLink).toHaveAttribute("href", "/dashboard");
-    expect(homeLink.className).toContain("bg-[#0059bb]");
+    expect(homeLink.className).toContain("bg-brand");
 
     const dictationLink = screen.getByRole("link", { name: /Luyện Nghe Dictation/i });
     expect(dictationLink).toHaveAttribute("href", "/study/dictation");
@@ -250,7 +250,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
 
     const btn = screen.getByRole("button", { name: /Xác nhận/i });
     expect(btn.className).toContain("rounded-xl");
-    expect(btn.className).toContain("focus-visible:ring-[#0059bb]");
+    expect(btn.className).toContain("focus-visible:ring-brand");
     expect(btn).not.toBeDisabled();
 
     fireEvent.click(btn);
@@ -605,9 +605,9 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(passageSheet.className).not.toContain("max-w-[65ch]");
 
     const q1Pill = screen.getByRole("button", { name: "Câu 1" });
-    expect(q1Pill.className).not.toContain("bg-[#0059bb]");
+    expect(q1Pill.className.split(/\s+/)).not.toContain("bg-brand");
     const submitBtn = screen.getByRole("button", { name: /Nộp bài/i });
-    expect(submitBtn.className).toContain("bg-[#0059bb]");
+    expect(submitBtn.className).toContain("bg-brand");
 
     // Clicking "reduced" (inflected stem) or "maintenance" extracts real passage sentences instead of Vietnamese boilerplate
     const reducedTokens = screen.getAllByText("reduced");
@@ -796,7 +796,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
       />
     );
     const quizOptionBtn = screen.getByRole("button", { name: /A\.\s*buổi tối/i });
-    expect(quizOptionBtn.className).toContain("border-slate-200");
+    expect(quizOptionBtn.className).toContain("border-theme");
     expect(quizOptionBtn.className).not.toContain("border-b-[5px]");
     expect(quizOptionBtn.className).not.toContain("border-2");
     expect(screen.getByRole("timer").className).not.toContain("rounded-full");
@@ -852,7 +852,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
         onStartSpeaking={vi.fn()}
       />
     );
-    expect(screen.getByRole("status").className).toContain("border-slate-200");
+    expect(screen.getByRole("status").className).toContain("border-theme");
     unmountSpeak();
 
     // Flashcard controls live directly inside full-bleed PracticeBottomBar
@@ -901,7 +901,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     const rightBtn = container.querySelector('button[data-pair-id="p0"][data-side="right"]');
     expect(leftBtn).not.toBeNull();
     expect(rightBtn).not.toBeNull();
-    expect(leftBtn!.className).toContain("border-slate-200");
+    expect(leftBtn!.className).toContain("border-theme");
     expect(leftBtn!.className).toContain("min-h-[56px]");
     expect(leftBtn!.innerHTML).toContain("items-baseline");
     expect(rightBtn!.innerHTML).toContain("leading-snug");
@@ -910,7 +910,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
 
     // Click left English tile -> companion shows Vietnamese prompt; click matching right tile -> matched count increments
     fireEvent.click(leftBtn!);
-    expect(leftBtn!.className).toContain("border-[#0059bb]");
+    expect(leftBtn!.className).toContain("border-brand");
     expect(screen.getByText("Chọn nghĩa tiếng Việt cho:")).toBeInTheDocument();
 
     fireEvent.click(rightBtn!);
@@ -1022,8 +1022,8 @@ describe("Core UI Components & Navigation (DOM)", () => {
     );
     expect(optionButtons.length).toBeGreaterThan(0);
     fireEvent.click(optionButtons[0]);
-    expect(optionButtons[0].className).toContain("bg-blue-50");
-    expect(optionButtons[0].className).toContain("border-[#0059bb]");
+    expect(optionButtons[0].className).toContain("bg-brand-tint");
+    expect(optionButtons[0].className).toContain("border-brand");
     expect(screen.getByText(/Phiếu Trả Lời \(1\/\d+\)/i)).toBeInTheDocument();
 
     // Workspace primary Submit CTA ("Nộp bài (X/Y)") sits directly beneath Flag & Next in Left panel, opening Confirm Modal
@@ -1484,7 +1484,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
       screen.queryByRole("button", { name: /Cài đặt âm thanh nền tập trung/i })
     ).not.toBeInTheDocument();
     const nextTopicLink = screen.getByRole("link", { name: /Bài tiếp: Thì Hiện tại tiếp diễn/i });
-    expect(nextTopicLink.className).toContain("text-slate-500");
+    expect(nextTopicLink.className).toContain("text-sub");
     expect(nextTopicLink.className).not.toContain("bg-[#f5f7fa]");
     expect(container.innerHTML).toContain("lg:col-span-8");
     expect(container.innerHTML).toContain("lg:col-span-4");

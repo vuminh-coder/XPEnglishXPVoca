@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowUpRight, CheckCircle2, Lock } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ProfileSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 import { AchievementIcon, useProfileManager } from "@/features/profile";
 import type { AchievementCategory } from "@/features/profile/types";
 
@@ -69,19 +70,22 @@ export default function AchievementsPage() {
 
   if (!isMounted || !user) {
     return (
-      <div className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] pb-20 animate-pulse">
-        <div className="h-14 border-b border-slate-200/80 dark:border-slate-800 px-6 flex items-center gap-6">
-          <div className="h-4 w-16 rounded bg-slate-200/70 dark:bg-slate-800" />
-          <div className="h-4 w-20 rounded bg-slate-200/70 dark:bg-slate-800" />
-          <div className="h-4 w-16 rounded bg-slate-200/70 dark:bg-slate-800" />
+      <div className="min-h-screen bg-canvas pb-20">
+        <div className="h-14 border-b border-theme px-6 flex items-center gap-6">
+          <ShimmerBox className="h-4 w-16 rounded" />
+          <ShimmerBox className="h-4 w-20 rounded" />
+          <ShimmerBox className="h-4 w-16 rounded" />
         </div>
         <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
-          <div className="h-24 border-b border-slate-200/80 dark:border-slate-800" />
+          <div className="h-24 border-b border-theme flex flex-col justify-center gap-2">
+            <ShimmerBox className="h-7 w-64 rounded-lg" />
+            <ShimmerBox className="h-4 w-96 rounded" />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div
+              <ShimmerBox
                 key={i}
-                className="h-32 border-b border-slate-200/70 dark:border-slate-800"
+                className="h-32 rounded-xl border border-theme"
               />
             ))}
           </div>
@@ -91,7 +95,7 @@ export default function AchievementsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] text-slate-800 dark:text-slate-200 font-sans antialiased">
+    <div className="min-h-screen bg-canvas text-main font-sans antialiased">
       <AppTopHeader hideMobileSearch={true}>
         <ProfileSuiteNavTabs />
       </AppTopHeader>
@@ -99,21 +103,21 @@ export default function AchievementsPage() {
       <PageEntranceWrapper>
         <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-7">
           {/* Editorial Header */}
-          <section className="pb-6 border-b border-slate-200/80 dark:border-slate-800 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <section className="pb-6 border-b border-theme flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-2">
               <Link
                 href="/profile"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0059bb] dark:text-slate-400 dark:hover:text-sky-400 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sub hover:text-brand-text transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Quay lại Hồ sơ
               </Link>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-main">
                 Bộ sưu tập Thành tích
               </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              <p className="text-sm text-sub max-w-2xl">
                 Toàn bộ huy hiệu được tính trực tiếp từ dữ liệu học tập thực tế của{" "}
-                <strong className="text-slate-900 dark:text-white">{user.fullName}</strong> (Cấp{" "}
+                <strong className="text-main">{user.fullName}</strong> (Cấp{" "}
                 {level} · {userTitle}).
               </p>
             </div>
@@ -121,28 +125,28 @@ export default function AchievementsPage() {
             {/* Compact Summary Metrics Strip */}
             <div className="flex flex-wrap items-center gap-6 sm:gap-8 tabular-nums">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">
                   Đã mở khóa
                 </p>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white">
+                <p className="text-2xl font-bold text-main">
                   {unlockedCount}{" "}
-                  <span className="text-sm font-medium text-slate-400">
+                  <span className="text-sm font-medium text-muted-theme">
                     / {achievements.length}
                   </span>
                 </p>
               </div>
-              <div className="h-9 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
+              <div className="h-9 w-px bg-[var(--xp-border)] hidden sm:block" />
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">
                   Hoàn thành
                 </p>
-                <p className="text-2xl font-bold text-[#0059bb] dark:text-sky-400">
+                <p className="text-2xl font-bold text-brand-text">
                   {completionPct}%
                 </p>
               </div>
-              <div className="h-9 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
+              <div className="h-9 w-px bg-[var(--xp-border)] hidden sm:block" />
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">
                   XP huy hiệu
                 </p>
                 <p className="text-2xl font-bold text-[#10b981] dark:text-emerald-400">
@@ -157,7 +161,7 @@ export default function AchievementsPage() {
             <div
               role="tablist"
               aria-label="Lọc theo trạng thái huy hiệu"
-              className="flex items-center gap-6 border-b border-slate-200/80 dark:border-slate-800"
+              className="flex items-center gap-6 border-b border-theme"
             >
               {[
                 { id: "all" as const, label: `Tất cả (${achievements.length})` },
@@ -177,8 +181,8 @@ export default function AchievementsPage() {
                     onClick={() => setStatusTab(tab.id)}
                     className={`pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
                       active
-                        ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
-                        : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                        ? "border-brand text-brand-text"
+                        : "border-transparent text-sub hover:text-main"
                     }`}
                   >
                     {tab.label}
@@ -197,8 +201,8 @@ export default function AchievementsPage() {
                     onClick={() => setCategoryFilter(cat.id)}
                     className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
                       active
-                        ? "border-[#0059bb] bg-[#0059bb]/8 text-[#0059bb] dark:border-sky-400 dark:bg-sky-950/40 dark:text-sky-300"
-                        : "border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-brand bg-brand-tint text-brand-text"
+                        : "border-theme text-sub hover:border-theme-strong"
                     }`}
                   >
                     {cat.label}
@@ -210,8 +214,8 @@ export default function AchievementsPage() {
 
           {/* Unboxed Editorial Achievement Grid */}
           {visibleAchievements.length === 0 ? (
-            <div className="py-10 text-center space-y-2 border-b border-slate-200/80 dark:border-slate-800">
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <div className="py-10 text-center space-y-2 border-b border-theme">
+              <p className="text-sm font-semibold text-sub">
                 Chưa có huy hiệu nào khớp với bộ lọc hiện tại.
               </p>
               <button
@@ -220,7 +224,7 @@ export default function AchievementsPage() {
                   setStatusTab("all");
                   setCategoryFilter("all");
                 }}
-                className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                className="text-xs font-semibold text-brand-text hover:underline"
               >
                 Đặt lại bộ lọc
               </button>
@@ -232,7 +236,7 @@ export default function AchievementsPage() {
                 return (
                   <article
                     key={ach.id}
-                    className="py-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-3.5"
+                    className="py-5 border-b border-theme flex flex-col justify-between gap-3.5"
                   >
                     <div className="flex items-start gap-3">
                       <div className="pt-0.5 shrink-0">
@@ -241,7 +245,7 @@ export default function AchievementsPage() {
 
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center justify-between gap-2">
-                          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                          <h2 className="text-sm font-bold text-main">
                             {ach.title}
                           </h2>
                           {ach.unlocked ? (
@@ -251,29 +255,29 @@ export default function AchievementsPage() {
                             />
                           ) : (
                             <Lock
-                              className="w-3.5 h-3.5 text-slate-400 shrink-0"
+                              className="w-3.5 h-3.5 text-muted-theme shrink-0"
                               aria-label="Chưa mở khóa"
                             />
                           )}
                         </div>
-                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        <p className="text-xs text-sub leading-relaxed">
                           {ach.description}
                         </p>
                       </div>
                     </div>
 
                     <div className="space-y-2 pt-1">
-                      <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div className="w-full h-1.5 rounded-full bg-canvas-subtle overflow-hidden">
                         <div
                           className={`h-full rounded-full ${
-                            ach.unlocked ? "bg-[#10b981]" : "bg-[#0059bb]/80 dark:bg-sky-500"
+                            ach.unlocked ? "bg-[#10b981]" : "bg-brand"
                           }`}
                           style={{ width: `${ach.progressPct}%` }}
                         />
                       </div>
 
                       <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-                        <span className="font-medium text-slate-500 dark:text-slate-400">
+                        <span className="font-medium text-sub">
                           {ach.progress}
                         </span>
                         {ach.unlocked ? (
@@ -283,13 +287,13 @@ export default function AchievementsPage() {
                         ) : actionLink ? (
                           <Link
                             href={actionLink.href}
-                            className="inline-flex items-center gap-0.5 font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                            className="inline-flex items-center gap-0.5 font-semibold text-brand-text hover:underline"
                           >
                             {actionLink.label}
                             <ArrowUpRight className="w-3 h-3" />
                           </Link>
                         ) : (
-                          <span className="font-semibold text-slate-500">+{ach.xpReward} XP</span>
+                          <span className="font-semibold text-sub">+{ach.xpReward} XP</span>
                         )}
                       </div>
                     </div>

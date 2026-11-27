@@ -63,7 +63,7 @@ export const PostCard: React.FC<PostCardProps> = ({
       </div>
 
       {/* Post Body */}
-      <div className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line">
+      <div className="text-sm text-main leading-relaxed whitespace-pre-line">
         {post.content}
       </div>
 
@@ -73,7 +73,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           {post.vocabTags.map((tag, i) => (
             <span
               key={i}
-              className="px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/40 text-[#0059bb] dark:text-sky-300 text-xs font-semibold"
+              className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-xs font-semibold"
             >
               {tag.startsWith("#") ? tag : `#${tag}`}
             </span>
@@ -89,7 +89,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           className={`inline-flex items-center gap-1.5 text-xs font-bold py-1 px-2 -ml-2 rounded-lg transition-colors cursor-pointer ${
             post.liked
               ? "text-rose-600 dark:text-rose-400 bg-rose-50/80 dark:bg-rose-950/30"
-              : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-800 dark:hover:text-slate-200"
+              : "text-sub hover:bg-surface-hover hover:text-main"
           }`}
         >
           <Heart className={`w-4 h-4 ${post.liked ? "fill-current" : ""}`} />
@@ -102,8 +102,8 @@ export const PostCard: React.FC<PostCardProps> = ({
           onClick={() => setActiveCommentId(isCommentsOpen ? null : post.id)}
           className={`inline-flex items-center gap-1.5 text-xs font-bold py-1 px-2 rounded-lg transition-colors cursor-pointer ${
             isCommentsOpen
-              ? "text-[#0059bb] dark:text-sky-400 bg-sky-50/80 dark:bg-sky-950/30"
-              : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-800 dark:hover:text-slate-200"
+              ? "text-brand-text bg-brand-tint"
+              : "text-sub hover:bg-surface-hover hover:text-main"
           }`}
         >
           <MessageCircle className="w-4 h-4" />
@@ -114,7 +114,7 @@ export const PostCard: React.FC<PostCardProps> = ({
 
       {/* Indented Hairline Comment Thread (Unboxed) */}
       {(isCommentsOpen || (post.comments && post.comments.length > 0)) && (
-        <div className="mt-2 ml-2 sm:ml-4 pl-3.5 border-l-2 border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div className="mt-2 ml-2 sm:ml-4 pl-3.5 border-l-2 border-theme space-y-3">
           {visibleComments.map((cmt) => {
             const cmtName = formatCleanName(cmt.author || "Học viên XP");
             return (
@@ -129,14 +129,14 @@ export const PostCard: React.FC<PostCardProps> = ({
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">
+                    <span className="text-xs font-bold text-main">
                       {cmtName}
                     </span>
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                    <span className="text-[11px] text-muted-theme">
                       {cmt.timeAgo || "Gần đây"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mt-0.5">
+                  <p className="text-xs text-sub leading-relaxed mt-0.5">
                     {cmt.content}
                   </p>
                 </div>
@@ -148,7 +148,7 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={onShowMoreComments}
-              className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer"
+              className="text-xs font-bold text-brand-text hover:underline cursor-pointer"
             >
               Xem thêm {remainingComments} bình luận
             </button>
@@ -176,7 +176,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                   }
                 }}
                 placeholder="Viết bình luận góp ý (+5 XP)..."
-                className="flex-1 h-8 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400"
+                className="flex-1 h-8 px-3 rounded-xl border border-theme bg-surface-input text-xs text-main placeholder:text-muted-theme focus:outline-none focus:border-brand"
               />
               <button
                 type="button"
@@ -185,8 +185,8 @@ export const PostCard: React.FC<PostCardProps> = ({
                 aria-label="Gửi bình luận"
                 className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                   canSendComment
-                    ? "bg-[#0059bb] hover:bg-[#004696] text-white"
-                    : "bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-400"
+                    ? "bg-brand hover:bg-brand-hover text-white"
+                    : "bg-canvas-subtle border border-theme text-muted-theme"
                 }`}
               >
                 <Send className="w-3.5 h-3.5" />

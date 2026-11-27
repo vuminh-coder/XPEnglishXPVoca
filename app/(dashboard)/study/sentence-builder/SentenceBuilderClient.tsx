@@ -96,7 +96,7 @@ export default function SentenceBuilderClient() {
   };
 
   return (
-    <div className="w-full min-h-dvh h-dvh flex flex-col bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden">
+    <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       <SentenceBuilderGame
         pool={partitionResult.items}
         themeId={resolvedContext.themeId}

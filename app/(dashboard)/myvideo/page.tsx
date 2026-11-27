@@ -596,7 +596,7 @@ export default function MyVideoPage() {
   }, [savedVideos, searchQuery, selectedCategory, selectedFilter]);
 
   return (
-    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-24 md:pb-12">
+    <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12">
       {/* 0. MOBILE-ONLY 56PX (h-14) TOP HEADER BAR (Hidden on Desktop lg:hidden) */}
       <AppTopHeader
         className="lg:hidden"
@@ -616,30 +616,30 @@ export default function MyVideoPage() {
         {/* DESKTOP INLINE EDITORIAL HEADER (Unified with /study/reading, /study/dictation, /study/exam-prep) */}
         <header className="hidden lg:flex items-baseline justify-between gap-4">
           <div className="flex items-baseline gap-3 min-w-0">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white font-display">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-main font-display">
               Video của tôi
             </h1>
-            <span className="text-xs font-medium text-slate-400 dark:text-slate-500 tabular-nums">
+            <span className="text-xs font-medium text-muted-theme tabular-nums">
               {savedVideos.length} video cá nhân
             </span>
           </div>
           {activeVideo && (
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate max-w-md">
-              Đang phát: <strong className="font-semibold text-slate-700 dark:text-slate-200">{activeVideo.title}</strong>
+            <span className="text-xs font-medium text-sub truncate max-w-md">
+              Đang phát: <strong className="font-semibold text-main">{activeVideo.title}</strong>
             </span>
           )}
         </header>
 
         {/* MOBILE VIEW MODE UNDERLINE TABS (lg:hidden) */}
         {activeVideo && (
-          <div className="lg:hidden border-b border-slate-200/80 dark:border-slate-800 grid grid-cols-2 select-none">
+          <div className="lg:hidden border-b border-theme grid grid-cols-2 select-none">
             <button
               type="button"
               onClick={() => setMobileViewMode("player")}
               className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                 mobileViewMode === "player"
-                  ? "border-[#0059bb] dark:border-sky-400 text-[#0059bb] dark:text-sky-400"
-                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-brand text-brand-text"
+                  : "border-transparent text-sub hover:text-main"
               }`}
             >
               <Video className="w-4 h-4" />
@@ -650,8 +650,8 @@ export default function MyVideoPage() {
               onClick={() => setMobileViewMode("library")}
               className={`py-2.5 px-3 text-xs font-bold font-display transition-colors flex items-center justify-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                 mobileViewMode === "library"
-                  ? "border-[#0059bb] dark:border-sky-400 text-[#0059bb] dark:text-sky-400"
-                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "border-brand text-brand-text"
+                  : "border-transparent text-sub hover:text-main"
               }`}
             >
               <Layers className="w-4 h-4" />
@@ -748,7 +748,7 @@ export default function MyVideoPage() {
                   setMobileViewMode("player");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="w-full py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-[#0059bb] dark:text-sky-400 text-xs font-bold flex items-center justify-between cursor-pointer active:scale-98 transition-all"
+                className="w-full py-2 px-3 rounded-xl bg-brand-tint border border-brand-subtle text-brand-text text-xs font-bold flex items-center justify-between cursor-pointer active:scale-98 transition-all"
               >
                 <div className="flex items-center gap-2 truncate">
                   <Play className="w-3.5 h-3.5 fill-current shrink-0" />

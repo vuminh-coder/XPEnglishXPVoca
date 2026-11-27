@@ -35,18 +35,18 @@ export function PvPResults({
           isWin
             ? "bg-amber-50 text-amber-500 dark:bg-amber-950/50"
             : isDraw
-            ? "bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400"
-            : "bg-slate-100 text-slate-500 dark:bg-slate-800"
+            ? "bg-brand-tint text-brand-text"
+            : "bg-surface-hover text-sub"
         }`}
       >
         {isWin ? <Trophy className="w-8 h-8" /> : <Swords className="w-8 h-8" />}
       </div>
 
       <div className="space-y-1">
-        <h2 className="text-2xl sm:text-3xl font-display font-bold text-slate-900 dark:text-white">
+        <h2 className="text-2xl sm:text-3xl font-display font-bold text-main">
           {isWin ? "Chiến thắng!" : isDraw ? "Hòa trận!" : "Kết thúc trận"}
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-sub">
           {isWin
             ? `Bạn đã vượt qua ${opponent?.name || "đối thủ"} trong trận đấu 1v1.`
             : isDraw
@@ -56,15 +56,15 @@ export function PvPResults({
       </div>
 
       {/* Hairline Score & Reward Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-slate-200/80 dark:border-slate-800 py-4 gap-4 tabular-nums">
+      <div className="grid grid-cols-2 sm:grid-cols-4 border-y border-theme py-4 gap-4 tabular-nums">
         <div>
-          <span className="block text-xs text-slate-500 dark:text-slate-400">Điểm của bạn</span>
-          <span className="text-2xl font-display font-bold text-[#0059bb] dark:text-sky-400 font-mono">
+          <span className="block text-xs text-sub">Điểm của bạn</span>
+          <span className="text-2xl font-display font-bold text-brand-text font-mono">
             {userScore}
           </span>
         </div>
         <div>
-          <span className="block text-xs text-slate-500 dark:text-slate-400 truncate">
+          <span className="block text-xs text-sub truncate">
             {opponent?.name || "Đối thủ"}
           </span>
           <span className="text-2xl font-display font-bold text-rose-500 font-mono">
@@ -72,13 +72,13 @@ export function PvPResults({
           </span>
         </div>
         <div>
-          <span className="block text-xs text-slate-500 dark:text-slate-400">XP thưởng</span>
+          <span className="block text-xs text-sub">XP thưởng</span>
           <span className="text-2xl font-display font-bold text-[#10b981] dark:text-emerald-400 font-mono">
             +{xpAwarded}
           </span>
         </div>
         <div>
-          <span className="block text-xs text-slate-500 dark:text-slate-400">Vàng thưởng</span>
+          <span className="block text-xs text-sub">Vàng thưởng</span>
           <span className="text-2xl font-display font-bold text-amber-500 font-mono">
             +{coinsAwarded}
           </span>
@@ -96,7 +96,7 @@ export function PvPResults({
         <button
           type="button"
           onClick={onRematch}
-          className="w-full sm:w-auto h-11 px-6 bg-[#0059bb] hover:bg-[#004a9f] text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          className="w-full sm:w-auto h-11 px-6 bg-brand hover:bg-brand-hover text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <RotateCcw className="w-4 h-4" />
           <span>Đấu lại trận mới</span>
@@ -104,7 +104,7 @@ export function PvPResults({
         <button
           type="button"
           onClick={onReturnLobby}
-          className="w-full sm:w-auto h-11 px-6 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="w-full sm:w-auto h-11 px-6 border border-theme text-main font-semibold text-sm rounded-xl hover:bg-surface-hover transition-colors cursor-pointer"
         >
           Về sảnh chờ
         </button>

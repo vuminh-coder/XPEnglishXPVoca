@@ -192,7 +192,7 @@ export function ShadowingListingView({
   }, [lessonsList, listingSearch]);
 
   return (
-    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none">
+    <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none">
       {/* 1. MOBILE TOP HEADER (Hidden on Desktop >= 1024px per Rule) */}
       <AppTopHeader
         className="lg:hidden"
@@ -211,7 +211,7 @@ export function ShadowingListingView({
               <button
                 type="button"
                 onClick={onOpenExplorerModal}
-                className="h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+                className="h-9 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
               >
                 <BookOpen className="w-4 h-4" />
                 <span>Khám phá</span>
@@ -255,8 +255,8 @@ export function ShadowingListingView({
                       onClick={() => handleSelectCategoryTab(tab.id)}
                       className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer active:scale-95 ${
                         isActive
-                          ? "bg-[#0059bb] text-white shadow-xs"
-                          : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 hover:bg-slate-100/70 dark:hover:bg-slate-800/60"
+                          ? "bg-brand text-white shadow-xs"
+                          : "bg-surface text-sub border border-theme hover:bg-surface-hover"
                       }`}
                     >
                       {tab.label}
@@ -286,7 +286,7 @@ export function ShadowingListingView({
                     onChange={(e) => setListingSearch(e.target.value)}
                     placeholder="Tìm chủ đề, tên bài nói..."
                     aria-label="Tìm chủ đề, tên bài nói"
-                    className="w-full h-9 pl-8.5 pr-7 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                    className="w-full h-9 pl-8.5 pr-7 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
                   />
                   {listingSearch && (
                     <button
@@ -304,7 +304,7 @@ export function ShadowingListingView({
                 <button
                   type="button"
                   onClick={onOpenExplorerModal}
-                  className="hidden lg:inline-flex h-9 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+                  className="hidden lg:inline-flex h-9 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>Khám phá bài học</span>
@@ -337,14 +337,14 @@ export function ShadowingListingView({
                   className="space-y-4"
                 >
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm sm:text-base font-bold text-main">
                       Kết quả tìm kiếm cho &ldquo;{listingSearch}&rdquo; ({searchFilteredLessons.length})
                     </h3>
                   </div>
 
                   {searchFilteredLessons.length === 0 ? (
-                    <div className="py-16 text-center text-slate-400 text-xs bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                      <p className="font-semibold text-sm text-slate-600 dark:text-slate-300">
+                    <div className="py-16 text-center text-muted-theme text-xs bg-surface rounded-2xl border border-theme">
+                      <p className="font-semibold text-sm text-main">
                         Không tìm thấy bài nói nào phù hợp
                       </p>
                       <p className="mt-1">Hãy thử tìm kiếm với từ khóa khác</p>
@@ -377,10 +377,10 @@ export function ShadowingListingView({
                   className="space-y-4"
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className={`${SECTION_LEVEL_LABEL_CLASS} text-[#0059bb] dark:text-sky-400`}>
+                    <span className={`${SECTION_LEVEL_LABEL_CLASS} text-brand-text`}>
                       A1 - A2
                     </span>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                       Bài nói cơ bản ({allBasicLessons.length})
                     </h2>
                   </div>
@@ -414,7 +414,7 @@ export function ShadowingListingView({
                     <span className={`${SECTION_LEVEL_LABEL_CLASS} text-amber-600 dark:text-amber-400`}>
                       B1 - B2
                     </span>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                       Bài nói trung cấp ({allIntermediateLessons.length})
                     </h2>
                   </div>
@@ -448,7 +448,7 @@ export function ShadowingListingView({
                     <span className={`${SECTION_LEVEL_LABEL_CLASS} text-purple-600 dark:text-purple-400`}>
                       C1 - C2
                     </span>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                       Bài nói nâng cao ({allAdvancedLessons.length})
                     </h2>
                   </div>
@@ -482,26 +482,26 @@ export function ShadowingListingView({
                     <span className={`${SECTION_LEVEL_LABEL_CLASS} text-emerald-600 dark:text-emerald-400`}>
                       HOÀN THÀNH
                     </span>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
                       Bài nói đã hoàn thành ({completedLessons.length})
                     </h2>
                   </div>
 
                   {completedLessons.length === 0 ? (
-                    <div className="py-16 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 space-y-3">
+                    <div className="py-16 text-center rounded-2xl border border-dashed border-theme-strong bg-surface p-8 space-y-3">
                       <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
                         <Sparkles className="w-5 h-5" />
                       </div>
-                      <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
+                      <h3 className="text-sm font-bold text-main">
                         Chưa có bài nói nào được hoàn thành
                       </h3>
-                      <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                      <p className="text-xs text-sub max-w-sm mx-auto">
                         Hãy chọn một bài nói trong mục Cơ bản hoặc Trung cấp để bắt đầu luyện phát âm Shadowing!
                       </p>
                       <button
                         type="button"
                         onClick={() => handleSelectCategoryTab("all")}
-                        className="mt-2 px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold shadow-xs cursor-pointer active:scale-95 transition-all inline-flex items-center gap-1.5"
+                        className="mt-2 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs cursor-pointer active:scale-95 transition-all inline-flex items-center gap-1.5"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span>Xem tất cả bài nói</span>
@@ -534,7 +534,7 @@ export function ShadowingListingView({
                   {/* HÀNG 1: BÀI NÓI CƠ BẢN (A1 - A2) */}
                   <HorizontalShadowingRow
                     badge="A1 - A2"
-                    badgeStyle="text-[#0059bb] dark:text-sky-400"
+                    badgeStyle="text-brand-text"
                     title="Bài nói cơ bản"
                     subtitle="Mẫu câu ngắn, giao tiếp nền tảng"
                     lessons={displayedBasicLessons}
@@ -604,10 +604,10 @@ function HorizontalShadowingRow({
           <span className={`${SECTION_LEVEL_LABEL_CLASS} ${badgeStyle}`}>
             {badge}
           </span>
-          <h2 className="text-[15px] sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight truncate">
+          <h2 className="text-[15px] sm:text-lg font-bold text-main tracking-tight truncate">
             {title}
           </h2>
-          <span className="text-slate-400 dark:text-slate-500 text-xs hidden md:inline truncate">
+          <span className="text-muted-theme text-xs hidden md:inline truncate">
             · {subtitle}
           </span>
         </>

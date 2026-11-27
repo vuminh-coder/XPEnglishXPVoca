@@ -260,7 +260,7 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
     const skeletonStatus = screen.getByRole("status", { name: /AI đang chấm điểm phát âm/i });
     expect(skeletonStatus).toBeInTheDocument();
     expect(skeletonStatus.querySelector(".animate-spin")).toBeNull();
-    expect(skeletonStatus.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(skeletonStatus.querySelectorAll('[class*="animate-shimmer"], .animate-pulse').length).toBeGreaterThan(0);
   });
 
   it("5. Evaluation Strip: replaces rose wall & solid red retry button with neutral coaching strip and clickable weak-word chips", () => {

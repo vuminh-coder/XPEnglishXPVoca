@@ -3,7 +3,7 @@ import React from "react";
 export const getCategoryBadgeStyle = (badge: string, type: string) => {
   const b = (badge + " " + type).toUpperCase();
   if (b.includes("IELTS ACADEMIC") || b.includes("IELTS_FULL")) {
-    return "bg-sky-50 dark:bg-sky-950/60 text-[#0059bb] dark:text-sky-300 border-sky-200/80 dark:border-sky-800/50";
+    return "bg-brand-tint text-brand-text border-brand-subtle";
   }
   if (b.includes("4-SKILLS") || b.includes("TOEIC_FULL")) {
     return "bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/80 dark:border-purple-800/50";

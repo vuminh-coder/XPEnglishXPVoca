@@ -4,17 +4,17 @@ import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerS
 export default function CommunityFeedLoading() {
   return (
     <div
-      className="min-h-screen bg-[#fffefb] dark:bg-slate-950 pb-20 sm:pb-12 px-0 font-sans"
+      className="min-h-screen bg-canvas pb-20 sm:pb-12 px-0 font-sans"
       aria-busy="true"
       aria-label="Đang tải bảng tin cộng đồng"
     >
-      <div className="lg:hidden h-14 border-b border-slate-200/70 dark:border-slate-800/70 px-4 flex items-center justify-between">
+      <div className="lg:hidden h-14 border-b border-theme px-4 flex items-center justify-between">
         <ShimmerBox className="h-5 w-28 rounded-lg" />
         <ShimmerCircle className="w-8 h-8" />
       </div>
 
       <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
-        <div className="space-y-3 border-b border-slate-200/80 dark:border-slate-800/80 pb-3">
+        <div className="space-y-3 border-b border-theme pb-3">
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-1.5">
               <ShimmerBox className="h-7 w-56 rounded-lg" />

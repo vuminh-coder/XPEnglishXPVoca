@@ -96,7 +96,7 @@ export function GameDeckSelector({
       <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
         <span
           id="game-deck-label"
-          className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500"
+          className="text-[11px] font-semibold uppercase tracking-wider text-muted-theme"
         >
           Kho từ
         </span>
@@ -107,12 +107,12 @@ export function GameDeckSelector({
           aria-labelledby="game-deck-label"
           aria-haspopup="listbox"
           aria-expanded={isOpen}
-          className="h-10 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#0059bb]/60 transition-colors cursor-pointer flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100"
+          className="h-10 px-3 rounded-xl bg-surface border border-theme hover:border-brand/60 transition-colors cursor-pointer flex items-center gap-2 text-xs font-semibold text-main"
         >
-          <ActiveIcon className="w-3.5 h-3.5 text-[#0059bb] shrink-0" />
+          <ActiveIcon className="w-3.5 h-3.5 text-brand-text shrink-0" />
           <span className="truncate max-w-[160px]">{activeDeckObj.label}</span>
           <ChevronDown
-            className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+            className={`w-3.5 h-3.5 text-muted-theme transition-transform ${
               isOpen ? "rotate-180" : ""
             }`}
           />
@@ -123,10 +123,10 @@ export function GameDeckSelector({
         <div
           role="listbox"
           aria-label="Danh sách kho từ vựng"
-          className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg z-50 p-1.5 space-y-0.5"
+          className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-surface border border-theme shadow-lg z-50 p-1.5 space-y-0.5"
         >
-          <div className="px-2.5 py-2 border-b border-slate-100 dark:border-slate-800/80 mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="px-2.5 py-2 border-b border-theme mb-1">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-theme">
               Chọn bộ từ đưa vào mini game
             </span>
           </div>
@@ -147,29 +147,29 @@ export function GameDeckSelector({
                 }}
                 className={`w-full px-2.5 py-2 rounded-xl text-left flex items-center justify-between gap-2.5 transition-colors cursor-pointer ${
                   isSelected
-                    ? "bg-[#0059bb]/8 dark:bg-[#0059bb]/20 text-[#0059bb] dark:text-sky-300"
-                    : "hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-200"
+                    ? "bg-brand-tint text-brand-text"
+                    : "hover:bg-surface-hover text-main"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
-                      isSelected ? "text-[#0059bb]" : "text-slate-400"
+                      isSelected ? "text-brand-text" : "text-muted-theme"
                     }`}
                   />
                   <div className="min-w-0">
                     <div className="text-xs font-semibold truncate">{deck.label}</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <div className="text-[11px] text-sub truncate">
                       {deck.subtitle}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-medium text-slate-400">
+                  <span className="text-[10px] font-medium text-muted-theme">
                     {deck.badge}
                   </span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-[#0059bb]" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-brand-text" />}
                 </div>
               </button>
             );

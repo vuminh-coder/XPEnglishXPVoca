@@ -39,13 +39,13 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 flex items-center justify-center shrink-0">
               <Trophy className="w-4 h-4" />
             </div>
-            <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white uppercase tracking-wider font-display">
+            <h3 className="font-bold text-xs sm:text-sm text-main uppercase tracking-wider font-display">
               Top Học Viên Tuần
             </h3>
           </div>
           <Link
             href="/community?tab=leaderboard"
-            className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline"
+            className="text-xs font-bold text-brand-text hover:underline"
           >
             Tất cả
           </Link>
@@ -57,7 +57,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             {[1, 2, 3].map((r) => (
               <div
                 key={r}
-                className="p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/60 flex items-center justify-between"
+                className="p-2.5 rounded-xl bg-canvas-subtle flex items-center justify-between"
               >
                 <div className="flex items-center gap-2">
                   <ShimmerCircle size="w-6 h-6" />
@@ -68,7 +68,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             ))}
           </div>
         ) : topLearners.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-2 font-medium">
+          <p className="text-xs text-sub text-center py-2 font-medium">
             Chưa có bảng xếp hạng tuần này.
           </p>
         ) : (
@@ -78,7 +78,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
               return (
                 <div
                   key={learner.id}
-                  className="flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-[#f5f7fa] dark:hover:bg-slate-800/50 transition-colors"
+                  className="flex items-center justify-between gap-2 p-1.5 rounded-xl hover:bg-surface-hover transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -94,7 +94,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
                       name={cleanName}
                       size="w-6 h-6"
                     />
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate max-w-[95px] sm:max-w-[110px] font-display">
+                    <span className="text-xs font-bold text-main truncate max-w-[95px] sm:max-w-[110px] font-display">
                       {cleanName}
                     </span>
                   </div>
@@ -116,19 +116,19 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
       </div>
 
       {/* Widget 2: Study Groups Card */}
-      <div className="bg-white dark:bg-slate-900 border-[1.5px] border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3.5">
-        <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div className="bg-surface border-[1.5px] border-theme rounded-2xl p-4 sm:p-5 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-3.5">
+        <div className="flex items-center justify-between border-b border-theme pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
               <Users className="w-4 h-4" />
             </div>
-            <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white uppercase tracking-wider font-display">
+            <h3 className="font-bold text-xs sm:text-sm text-main uppercase tracking-wider font-display">
               Nhóm Học Sôi Nổi
             </h3>
           </div>
           <Link
             href="/community?tab=groups"
-            className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline"
+            className="text-xs font-bold text-brand-text hover:underline"
           >
             Khám phá
           </Link>
@@ -140,7 +140,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             {[1, 2].map((g) => (
               <div
                 key={g}
-                className="p-2.5 rounded-xl bg-[#f5f7fa] dark:bg-slate-800/60 space-y-1.5"
+                className="p-2.5 rounded-xl bg-canvas-subtle space-y-1.5"
               >
                 <ShimmerBox className="h-3.5 w-36 rounded-md" />
                 <ShimmerBox className="h-3 w-48 rounded-md" />
@@ -148,7 +148,7 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
             ))}
           </div>
         ) : studyGroups.length === 0 ? (
-          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-2 font-medium">
+          <p className="text-xs text-sub text-center py-2 font-medium">
             Chưa có nhóm học nào.
           </p>
         ) : (
@@ -157,17 +157,17 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
               <Link
                 key={group.id}
                 href="/community?tab=groups"
-                className="block p-3 bg-[#f5f7fa] dark:bg-slate-800/40 hover:bg-slate-100 dark:hover:bg-slate-800/80 rounded-xl space-y-1 transition-all border border-transparent hover:border-slate-200/80 dark:hover:border-slate-700/80 group"
+                className="block p-3 bg-canvas-subtle hover:bg-surface-hover rounded-xl space-y-1 transition-all border border-transparent hover:border-theme group"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1 font-display group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+                  <span className="text-xs font-bold text-main line-clamp-1 font-display group-hover:text-brand-text transition-colors">
                     {group.name}
                   </span>
-                  <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 rounded-md font-mono shrink-0">
+                  <span className="text-xs font-bold text-brand-text bg-brand-tint px-2 py-0.5 rounded-md font-mono shrink-0">
                     {group.tag || "Cộng đồng"}
                   </span>
                 </div>
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium block">
+                <span className="text-xs text-sub font-medium block">
                   {group.memberCount} thành viên
                 </span>
               </Link>
@@ -177,19 +177,19 @@ export function CommunitySidebar({ user }: CommunitySidebarProps = {}) {
       </div>
 
       {/* Widget 3: Daily Study Tip Card (MATCHING loading.tsx 1:1 ZERO CLS) */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-blue-500/10 via-blue-500/5 to-transparent border-[1.5px] border-blue-200/80 dark:border-blue-800/60 space-y-2">
+      <div className="p-4 sm:p-5 rounded-2xl bg-brand-tint border-[1.5px] border-brand-subtle space-y-2">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
-          <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white font-display">
+          <Sparkles className="w-4 h-4 text-brand-text" />
+          <h4 className="font-bold text-xs sm:text-sm text-main font-display">
             Mẹo Học Tập Hôm Nay
           </h4>
         </div>
-        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+        <p className="text-xs text-sub leading-relaxed font-medium">
           Ôn tập ngắt quãng (Spaced Repetition) kết hợp Shadowing 15 phút mỗi ngày giúp tăng phản xạ và ghi nhớ từ vựng sâu hơn 300%!
         </p>
         <Link
           href="/study/practice"
-          className="inline-flex items-center gap-1 text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline pt-0.5"
+          className="inline-flex items-center gap-1 text-xs font-bold text-brand-text hover:underline pt-0.5"
         >
           <span>Luyện tập ngay</span>
           <ArrowRight className="w-3 h-3" />

@@ -24,7 +24,7 @@ export const FeedCategoryFilter: React.FC<FeedCategoryFilterProps> = ({
     <div
       role="tablist"
       aria-label="Lọc bài viết theo chủ đề"
-      className="flex items-center gap-5 border-b border-slate-200/80 dark:border-slate-800/80 overflow-x-auto no-scrollbar"
+      className="flex items-center gap-5 border-b border-theme overflow-x-auto no-scrollbar"
     >
       {CATEGORIES.map((cat) => {
         const isActive = selectedCategory === cat.id;
@@ -35,10 +35,10 @@ export const FeedCategoryFilter: React.FC<FeedCategoryFilterProps> = ({
             role="tab"
             aria-selected={isActive}
             onClick={() => onSelectCategory(cat.id)}
-            className={`relative pb-2.5 pt-1 -mb-px text-xs sm:text-[13px] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+            className={`relative pb-2.5 pt-1 -mb-px text-xs sm:text-[13px] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
               isActive
-                ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                ? "border-brand text-brand-text font-extrabold"
+                : "border-transparent text-sub hover:text-main font-semibold"
             }`}
           >
             {cat.id !== "all" && <Hash className="w-3 h-3 shrink-0" />}

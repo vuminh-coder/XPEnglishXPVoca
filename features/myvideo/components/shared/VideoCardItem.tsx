@@ -28,8 +28,8 @@ export function VideoCardItem({
         onClick={() => onSelectVideo(video)}
         className={`w-full p-2.5 rounded-xl border text-left flex items-center gap-3 transition-all cursor-pointer hover:-translate-y-0.5 ${
           isActive
-            ? "bg-blue-50/80 dark:bg-blue-950/40 border-[#0059bb] text-[#0059bb] dark:text-sky-400 shadow-sm"
-            : "bg-slate-50 dark:bg-slate-950 border-slate-200/70 dark:border-slate-800 hover:border-slate-300 text-slate-800 dark:text-slate-200"
+            ? "bg-brand-tint border-brand text-brand-text shadow-sm"
+            : "bg-canvas-subtle border-theme hover:border-theme-strong text-sub"
         }`}
       >
         <img
@@ -58,7 +58,7 @@ export function VideoCardItem({
           </div>
         </div>
         {isActive && (
-          <Play className="w-4 h-4 fill-current text-[#0059bb] dark:text-sky-400 shrink-0" />
+          <Play className="w-4 h-4 fill-current text-brand-text shrink-0" />
         )}
       </button>
     );
@@ -69,8 +69,8 @@ export function VideoCardItem({
     <div
       className={`rounded-xl bg-white dark:bg-slate-900 border transition-all duration-200 overflow-hidden flex flex-col group hover:shadow-lg ${
         isActive
-          ? "border-[#0059bb] ring-2 ring-[#0059bb]/20 shadow-md shadow-[#0059bb]/10"
-          : "border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm"
+          ? "border-brand ring-2 ring-[var(--color-primary-ring)] shadow-md"
+          : "border-theme hover:border-theme-strong shadow-sm"
       }`}
     >
       {/* Thumbnail & Badges */}
@@ -96,8 +96,8 @@ export function VideoCardItem({
           <div
             className={`w-11 h-11 rounded-full flex items-center justify-center text-white transition-all shadow-md ${
               isActive
-                ? "bg-[#0059bb] scale-110"
-                : "bg-black/60 group-hover:bg-[#0059bb] group-hover:scale-110"
+                ? "bg-brand scale-110"
+                : "bg-black/60 group-hover:bg-brand group-hover:scale-110"
             }`}
           >
             <Play className="w-5 h-5 fill-current ml-0.5" />
@@ -111,7 +111,7 @@ export function VideoCardItem({
 
         {/* Category & Level Badges */}
         <div className="absolute top-2 left-2 flex items-center gap-1.5 flex-wrap">
-          <span className="px-2 py-0.5 rounded-md bg-[#0059bb]/90 backdrop-blur-xs text-white text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-md bg-brand/90 backdrop-blur-xs text-white text-[10px] font-bold">
             {video.category}
           </span>
           <span
@@ -133,7 +133,7 @@ export function VideoCardItem({
         <div className="space-y-1.5">
           <h4
             onClick={() => onSelectVideo(video)}
-            className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white line-clamp-2 hover:text-[#0059bb] cursor-pointer font-display leading-snug"
+            className="text-xs sm:text-sm font-bold text-main line-clamp-2 hover:text-brand-text cursor-pointer font-display leading-snug"
           >
             {video.title}
           </h4>
@@ -149,8 +149,8 @@ export function VideoCardItem({
             <span
               className={
                 video.progressPercent === 100
-                  ? "text-emerald-600 font-bold"
-                  : "text-[#0059bb] font-bold"
+                  ? "text-emerald-600 dark:text-emerald-400 font-bold"
+                  : "text-brand-text font-bold"
               }
             >
               {video.progressPercent}%
@@ -162,7 +162,7 @@ export function VideoCardItem({
               className={`h-full rounded-full transition-all duration-300 ${
                 video.progressPercent === 100
                   ? "bg-emerald-500"
-                  : "bg-gradient-to-r from-[#0059bb] to-sky-400"
+                  : "bg-brand"
               }`}
               style={{ width: `${video.progressPercent}%` }}
             />

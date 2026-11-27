@@ -15,6 +15,7 @@ import {
   getStageMatchedVocab,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
+import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { XP_CHARACTERS } from "../../data/characterRoster";
 
 export interface WordLinkGameProps {
@@ -525,12 +526,12 @@ export function WordLinkGame({
       case "linked":
         return (
           base +
-          "border-slate-200/55 dark:border-slate-800/65 bg-slate-50/45 dark:bg-slate-900/30 text-slate-300 dark:text-slate-600 opacity-55 cursor-default pointer-events-none"
+          "border-theme bg-canvas-subtle text-muted-theme opacity-55 cursor-default pointer-events-none"
         );
       case "selected":
         return (
           base +
-          "border-[#0059bb] dark:border-sky-500 ring-1 ring-[#0059bb]/30 dark:ring-sky-500/30 bg-blue-50/75 dark:bg-blue-950/45 text-[#0059bb] dark:text-sky-300 active:scale-[0.985] cursor-pointer"
+          "border-brand ring-1 ring-[var(--color-primary-ring)] bg-brand-tint text-brand-text active:scale-[0.985] cursor-pointer"
         );
       case "wrong":
         return (
@@ -540,7 +541,7 @@ export function WordLinkGame({
       default:
         return (
           base +
-          "border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 active:scale-[0.985] cursor-pointer"
+          "border-theme bg-surface text-main hover:border-theme-strong hover:bg-surface-hover active:scale-[0.985] cursor-pointer"
         );
     }
   };
@@ -618,14 +619,14 @@ export function WordLinkGame({
               <div
                 data-testid="wordlink-topic-badge"
                 title={`${levelLabel ? `${levelLabel} · ` : ""}${topicLabel}`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 max-w-[210px] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[210px] shrink-0"
               >
                 {levelLabel && (
-                  <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                  <span className="font-mono font-bold text-brand-text shrink-0">
                     {levelLabel}
                   </span>
                 )}
-                {levelLabel && <span className="text-slate-300 dark:text-slate-700">·</span>}
+                {levelLabel && <span className="text-muted-theme/50">·</span>}
                 <span className="truncate">{topicLabel}</span>
               </div>
             )}
@@ -636,28 +637,30 @@ export function WordLinkGame({
               onClick={toggleAudio}
               title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
               aria-label={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               {isMuted ? (
-                <VolumeX className="w-5 h-5 text-slate-400" />
+                <VolumeX className="w-5 h-5 text-muted-theme" />
               ) : (
-                <Volume2 className="w-5 h-5 text-slate-600 dark:text-slate-300" />
+                <Volume2 className="w-5 h-5 text-sub" />
               )}
             </button>
 
             {/* Unboxed Part Indicator */}
             {currentPart && totalParts && totalParts > 1 && (
-              <span className="text-[#0059bb] dark:text-sky-400 font-bold text-xs tabular-nums shrink-0">
+              <span className="text-brand-text font-bold text-xs tabular-nums shrink-0">
                 Phần {currentPart}/{totalParts}
               </span>
             )}
 
             {/* Unboxed Progress Counter */}
-            <div className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
-              <span className="text-[#0059bb] dark:text-sky-400">{linked.length}</span>
-              <span className="text-slate-300 dark:text-slate-600 font-medium">/</span>
+            <div className="flex items-center gap-0.5 text-sub font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+              <span className="text-brand-text">{linked.length}</span>
+              <span className="text-muted-theme/60 font-medium">/</span>
               <span>{items.length}</span>
             </div>
+
+            <ThemePopoverButton size="sm" />
 
             {/* Reset button */}
             <button
@@ -665,9 +668,9 @@ export function WordLinkGame({
               onClick={initGame}
               title="Chơi lại ván mới"
               aria-label="Chơi lại ván mới"
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
-              <RotateCcw className="w-5 h-5 text-slate-500 dark:text-slate-300 stroke-[2.2]" />
+              <RotateCcw className="w-5 h-5 text-sub stroke-[2.2]" />
             </button>
           </div>
         </div>
@@ -805,8 +808,8 @@ export function WordLinkGame({
                         <span
                           className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-semibold tabular-nums ${
                             leftIsSelected
-                              ? "text-[#0059bb] dark:text-sky-400"
-                              : "text-slate-300 dark:text-slate-600"
+                              ? "text-brand-text"
+                              : "text-muted-theme/70"
                           }`}
                         >
                           {rowIdx + 1}
@@ -819,10 +822,10 @@ export function WordLinkGame({
                             <span
                               className={`text-[11px] sm:text-[13px] font-sans font-medium leading-snug py-0.5 truncate min-w-0 ${
                                 leftIsSelected
-                                  ? "text-[#0059bb]/80 dark:text-sky-300/80"
+                                  ? "text-brand-text/80"
                                   : leftIsLinked
-                                  ? "text-slate-300 dark:text-slate-700"
-                                  : "text-slate-400 dark:text-slate-500"
+                                  ? "text-muted-theme/50"
+                                  : "text-muted-theme"
                               }`}
                             >
                               {leftItem.phonetic}
@@ -847,8 +850,8 @@ export function WordLinkGame({
                         <span
                           className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-semibold tabular-nums ${
                             rightIsSelected
-                              ? "text-[#0059bb] dark:text-sky-400"
-                              : "text-slate-300 dark:text-slate-600"
+                              ? "text-brand-text"
+                              : "text-muted-theme/70"
                           }`}
                         >
                           {rowIdx + 5}

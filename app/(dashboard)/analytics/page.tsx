@@ -43,7 +43,7 @@ export default function AnalyticsPage() {
   } = useAnalyticsManager();
 
   return (
-    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 font-sans select-none">
+    <div className="w-full min-h-screen bg-canvas font-sans select-none">
       {/* 1. MOBILE TOP HEADER (lg:hidden - Hidden on Desktop to avoid redundant top bars) */}
       <AppTopHeader className="lg:hidden" />
 

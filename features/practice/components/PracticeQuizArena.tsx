@@ -80,15 +80,15 @@ export function PracticeQuizArena({
           const letter = String.fromCharCode(65 + idx);
 
           let btnStyle =
-            "border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 active:scale-[0.985]";
+            "border border-theme bg-surface text-main hover:border-theme-strong hover:bg-surface-hover active:scale-[0.985]";
 
           let letterStyle =
-            "text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300 font-extrabold";
+            "text-muted-theme group-hover:text-sub font-extrabold";
 
           if (isSelected && !qIsAnswered) {
             btnStyle =
-              "border border-[#0059bb] dark:border-sky-500 ring-1 ring-[#0059bb]/30 dark:ring-sky-500/30 bg-blue-50/75 dark:bg-blue-950/45 text-[#0059bb] dark:text-sky-300 active:scale-[0.985]";
-            letterStyle = "text-[#0059bb] dark:text-sky-400 font-black";
+              "border border-brand ring-1 ring-[var(--color-primary-ring)] bg-brand-tint text-brand-text active:scale-[0.985]";
+            letterStyle = "text-brand-text font-black";
           }
 
           if (qIsAnswered) {
@@ -102,8 +102,8 @@ export function PracticeQuizArena({
               letterStyle = "text-rose-600 dark:text-rose-400 font-black";
             } else {
               btnStyle =
-                "border border-slate-200/60 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/30 text-slate-400 dark:text-slate-600 opacity-50 cursor-default";
-              letterStyle = "text-slate-400 dark:text-slate-600 font-medium";
+                "border border-theme bg-canvas-subtle/50 text-muted-theme opacity-50 cursor-default";
+              letterStyle = "text-muted-theme font-medium";
             }
           }
 

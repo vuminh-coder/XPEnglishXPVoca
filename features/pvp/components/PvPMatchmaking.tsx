@@ -34,14 +34,14 @@ export function PvPMatchmaking({
   if (gameState === "starting_count") {
     return (
       <div className="max-w-lg mx-auto py-16 text-center space-y-6">
-        <div className="w-24 h-24 rounded-full bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border-2 border-[#0059bb] flex items-center justify-center text-5xl font-display font-black mx-auto tabular-nums">
+        <div className="w-24 h-24 rounded-full bg-brand-tint text-brand-text border-2 border-brand flex items-center justify-center text-5xl font-display font-black mx-auto tabular-nums">
           {countdown}
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-2xl font-display font-bold text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-display font-bold text-main">
             Chuẩn bị sẵn sàng
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-sub">
             {matchedOpponent
               ? `Đối thủ: ${matchedOpponent.name}. Trận đấu bắt đầu ngay...`
               : "Trận đấu PvP đang bắt đầu..."}
@@ -54,27 +54,27 @@ export function PvPMatchmaking({
   if (gameState === "room_created") {
     return (
       <div className="max-w-md mx-auto py-8 space-y-6 text-center">
-        <div className="w-12 h-12 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center mx-auto">
           <Swords className="w-6 h-6" />
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-display font-bold text-main">
             Phòng đấu 1v1 đã sẵn sàng
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-xs sm:text-sm text-sub">
             Chia sẻ mã PIN bên dưới cho bạn bè hoặc bắt đầu tập dượt ngay với AI.
           </p>
         </div>
 
-        <div className="py-4 px-5 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/50 flex items-center justify-between gap-4">
-          <span className="font-mono text-3xl font-black text-[#0059bb] dark:text-sky-400 tracking-widest">
+        <div className="py-4 px-5 rounded-2xl border border-dashed border-theme-strong bg-canvas-subtle flex items-center justify-between gap-4">
+          <span className="font-mono text-3xl font-black text-brand-text tracking-widest">
             {roomCode || "-----"}
           </span>
           <button
             type="button"
             onClick={onCopyRoomCode}
-            className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-[#0059bb] cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-surface border border-theme px-3 py-1.5 rounded-lg text-xs font-semibold text-main hover:border-brand cursor-pointer"
           >
             {copiedCode ? (
               <Check className="w-3.5 h-3.5 text-[#10b981]" />
@@ -85,8 +85,8 @@ export function PvPMatchmaking({
           </button>
         </div>
 
-        <div className="flex items-center justify-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-          <Users className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+        <div className="flex items-center justify-center gap-2 text-xs font-medium text-sub">
+          <Users className="w-4 h-4 text-brand-text" />
           {roomGuestName ? (
             <span className="text-[#10b981] dark:text-emerald-400 font-semibold">
               Đã kết nối đối thủ: {roomGuestName}
@@ -101,7 +101,7 @@ export function PvPMatchmaking({
             <button
               type="button"
               onClick={onHostStartGame}
-              className="w-full h-11 bg-[#0059bb] hover:bg-[#004a9f] text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-11 bg-brand hover:bg-brand-hover text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4" />
               <span>
@@ -113,7 +113,7 @@ export function PvPMatchmaking({
           <button
             type="button"
             onClick={onCancel}
-            className="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 inline-flex items-center gap-1.5 mx-auto cursor-pointer"
+            className="text-xs font-semibold text-sub hover:text-main inline-flex items-center gap-1.5 mx-auto cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Hủy &amp; Thoát phòng</span>
@@ -126,12 +126,12 @@ export function PvPMatchmaking({
   return (
     <div className="max-w-md mx-auto py-12 text-center space-y-6">
       <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
-        <div className="absolute inset-0 rounded-full border-3 border-slate-200 dark:border-slate-800 border-t-[#0059bb] animate-spin" />
-        <Bot className="w-7 h-7 text-[#0059bb] dark:text-sky-400" />
+        <div className="absolute inset-0 rounded-full border-3 border-theme border-t-[var(--color-primary)] animate-spin" />
+        <Bot className="w-7 h-7 text-brand-text" />
       </div>
 
       <div className="space-y-1">
-        <h2 className="text-xl font-display font-bold text-slate-900 dark:text-white">
+        <h2 className="text-xl font-display font-bold text-main">
           Đang tìm kiếm đối thủ...
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">

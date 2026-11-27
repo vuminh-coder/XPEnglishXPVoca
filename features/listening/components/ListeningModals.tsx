@@ -30,7 +30,7 @@ export const DeepDictionaryModal: React.FC<DeepDictionaryModalProps> = ({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
-          className="fixed bottom-[72px] sm:bottom-6 right-4 sm:right-6 z-50 w-[86vw] max-w-[300px] sm:w-[390px] sm:max-w-[390px] px-4 py-3.5 rounded-2xl bg-[#fffefb]/95 dark:bg-slate-950/95 backdrop-blur-md border border-slate-200/90 dark:border-slate-800 shadow-lg font-sans max-h-[55vh] sm:max-h-[75vh] overflow-y-auto"
+          className="fixed bottom-[72px] sm:bottom-6 right-4 sm:right-6 z-50 w-[86vw] max-w-[300px] sm:w-[390px] sm:max-w-[390px] px-4 py-3.5 rounded-2xl bg-surface/95 backdrop-blur-md border border-theme shadow-lg font-sans max-h-[55vh] sm:max-h-[75vh] overflow-y-auto"
         >
           <StudioWordDictionarySection
             selectedWord={selectedWord}
@@ -109,10 +109,10 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="w-full max-w-md p-5 rounded-2xl bg-[#fffefb] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-lg space-y-4 font-sans"
+            className="w-full max-w-md p-5 rounded-2xl bg-surface border border-theme shadow-lg space-y-4 font-sans"
           >
-            <div className="flex items-center justify-between border-b border-slate-200/75 dark:border-slate-800 pb-3">
-              <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm sm:text-base font-display">
+            <div className="flex items-center justify-between border-b border-theme pb-3">
+              <div className="flex items-center gap-2 text-main font-bold text-sm sm:text-base font-display">
                 <Flag className="w-4 h-4 text-rose-500" />
                 <span>Báo Cáo Lỗi Câu #{sentenceIndex + 1}</span>
               </div>
@@ -121,7 +121,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                 onClick={onClose}
                 aria-label="Đóng"
                 title="Đóng"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -131,7 +131,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
               <div>
                 <label
                   htmlFor="sentence-report-reason"
-                  className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5"
+                  className="block font-bold text-main mb-1.5"
                 >
                   1. Vấn đề bạn gặp phải:
                 </label>
@@ -139,7 +139,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                   id="sentence-report-reason"
                   value={reason}
                   onChange={(e) => handleReasonUpdate(e.target.value)}
-                  className="w-full h-10 px-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium outline-none focus:border-[#0059bb]"
+                  className="w-full h-10 px-3 rounded-xl bg-surface-input border border-theme text-main font-medium outline-none focus:border-brand focus:bg-surface"
                 >
                   <option value="spelling">Lỗi chính tả / dấu câu trong text</option>
                   <option value="audio">Lỗi phát âm / audio không khớp</option>
@@ -151,7 +151,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
               <div>
                 <label
                   htmlFor="sentence-report-description"
-                  className="block font-bold text-slate-700 dark:text-slate-300 mb-1.5"
+                  className="block font-bold text-main mb-1.5"
                 >
                   2. Mô tả chi tiết (Tùy chọn):
                 </label>
@@ -161,7 +161,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                   value={description}
                   onChange={(e) => handleDescriptionUpdate(e.target.value)}
                   placeholder="Mô tả cụ thể lỗi bạn thấy để ban biên tập sửa nhanh hơn..."
-                  className="w-full p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-medium outline-none focus:border-[#0059bb] placeholder:text-slate-400"
+                  className="w-full p-3 rounded-xl bg-surface-input border border-theme text-main font-medium outline-none focus:border-brand focus:bg-surface placeholder:text-muted-theme"
                 />
               </div>
 
@@ -169,7 +169,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-surface-hover hover:bg-surface border border-theme text-main font-semibold transition-colors cursor-pointer"
                 >
                   Hủy bỏ
                 </button>

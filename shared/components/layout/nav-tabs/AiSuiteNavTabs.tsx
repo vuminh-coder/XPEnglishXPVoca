@@ -34,7 +34,7 @@ export function AiSuiteNavTabs({ className }: AiSuiteNavTabsProps) {
         active={isConversationActive}
         href="/ai/conversation"
         layoutId="aiSuiteNavActiveTab"
-        icon={<MessageSquare className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />}
+        icon={<MessageSquare className="w-3.5 h-3.5 text-brand-text" />}
         label="Hội thoại AI"
       />
       <HeaderPillItem

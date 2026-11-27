@@ -87,15 +87,15 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                     onClick={() => setSelectedFilter(f.id)}
                     className={`relative px-2.5 py-2 text-xs sm:text-[13px] cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border-b-2 -mb-px ${
                       active
-                        ? "border-[#0059bb] dark:border-sky-400 text-[#0059bb] dark:text-sky-400 font-bold"
-                        : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                        ? "border-brand text-brand-text font-bold"
+                        : "border-transparent text-sub hover:text-main font-medium"
                     }`}
                   >
                     <span>{f.label}</span>
                     {f.isFav && (
                       <Star
                         className={`w-3 h-3 ${
-                          active ? "fill-amber-400 text-amber-500" : "text-slate-400"
+                          active ? "fill-amber-400 text-amber-500" : "text-muted-theme"
                         }`}
                       />
                     )}
@@ -110,14 +110,14 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
               Tìm kiếm video bài học
             </label>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-theme" />
               <input
                 id="video-search-input"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm video hoặc tên kênh..."
-                className="w-full h-9 pl-9 pr-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white focus:border-[#0059bb] focus:ring-1 focus:ring-[#0059bb] focus:outline-hidden transition-colors placeholder:text-slate-400"
+                className="w-full h-9 pl-9 pr-3.5 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
               />
             </div>
           </div>
@@ -132,8 +132,8 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
               onClick={() => setSelectedCategory(cat)}
               className={`py-1 text-xs transition-colors whitespace-nowrap cursor-pointer ${
                 selectedCategory === cat
-                  ? "font-bold text-[#0059bb] dark:text-sky-400"
-                  : "font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                  ? "font-bold text-brand-text"
+                  : "font-medium text-sub hover:text-main"
               }`}
             >
               {CATEGORY_LABELS[cat] || cat}
@@ -145,14 +145,14 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
       {/* Unboxed 5-Column Editorial Video Tiles */}
       {videos.length === 0 ? (
         <div className="py-12 text-center space-y-2.5 max-w-md mx-auto">
-          <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+          <div className="w-11 h-11 rounded-full bg-canvas-subtle text-muted-theme flex items-center justify-center mx-auto">
             <Video className="w-5 h-5" />
           </div>
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
+            <h3 className="text-sm font-bold text-main font-display">
               Không tìm thấy video nào
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-sub">
               Hãy thử đổi bộ lọc hoặc dán link YouTube mới ở thanh trên.
             </p>
           </div>
@@ -167,19 +167,19 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectVideo(video)}
-                  className="text-left flex flex-col flex-1 w-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0059bb] rounded-xl"
+                  className="text-left flex flex-col flex-1 w-full bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--xp-brand)] rounded-xl"
                 >
                   {/* Clean Unboxed Thumbnail (Zero permanent middle-face circles or top star overlays) */}
                   <div
                     data-testid="editorial-card-thumb"
                     className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-900 shrink-0 transition-all duration-300 ${
                       isActive
-                        ? "ring-2 ring-[#0059bb] dark:ring-sky-400"
-                        : "ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08] lg:group-hover:ring-[#0059bb]/40 dark:lg:group-hover:ring-sky-400/40"
+                        ? "ring-2 ring-brand"
+                        : "ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08] lg:group-hover:ring-brand/40"
                     }`}
                   >
                     {fallbackThumbs[video.id] ? (
-                      <div className="w-full h-full bg-gradient-to-br from-[#003b80] via-[#0059bb] to-slate-900 flex flex-col items-start justify-end p-3 text-left select-none">
+                      <div className="w-full h-full bg-gradient-to-br from-slate-800 via-[var(--xp-brand)] to-slate-950 flex flex-col items-start justify-end p-3 text-left select-none">
                         <span className="text-sky-200 text-[11px] font-semibold truncate max-w-full">
                           {video.authorName}
                         </span>
@@ -210,7 +210,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                         isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                       }`}
                     >
-                      <div className="w-10 h-10 rounded-full bg-[#0059bb]/90 text-white flex items-center justify-center backdrop-blur-xs">
+                      <div className="w-10 h-10 rounded-full bg-brand/90 text-white flex items-center justify-center backdrop-blur-xs">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </div>
                     </div>
@@ -222,7 +222,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                     {video.progressPercent > 0 && (
                       <div className="absolute inset-x-0 bottom-0 h-1 bg-slate-950/40 overflow-hidden">
                         <div
-                          className="h-full bg-[#0059bb]"
+                          className="h-full bg-brand"
                           style={{ width: `${video.progressPercent}%` }}
                         />
                       </div>
@@ -231,30 +231,30 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
 
                   {/* Open Editorial Metadata & Title */}
                   <div className="pt-2.5 space-y-1 w-full min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 min-w-0">
-                      <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-sub min-w-0">
+                      <span className="font-mono font-bold text-brand-text shrink-0">
                         {LEVEL_LABELS_VI[video.level] || video.level}
                       </span>
-                      <span className="text-slate-300 dark:text-slate-700">·</span>
+                      <span className="text-muted-theme">·</span>
                       <span className="truncate">{CATEGORY_LABELS[video.category] || video.category}</span>
                       {video.progressPercent > 0 && (
-                        <span className="ml-auto font-mono font-bold tabular-nums text-[#0059bb] dark:text-sky-400 shrink-0">
+                        <span className="ml-auto font-mono font-bold tabular-nums text-brand-text shrink-0">
                           {video.progressPercent}%
                         </span>
                       )}
                     </div>
 
-                    <h3 className="text-xs sm:text-[13.5px] font-bold text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-400 font-display line-clamp-2 leading-snug transition-colors">
+                    <h3 className="text-xs sm:text-[13.5px] font-bold text-main group-hover:text-brand-text font-display line-clamp-2 leading-snug transition-colors">
                       {video.title}
                     </h3>
                   </div>
                 </button>
 
                 {/* Subtle Sibling Footer Row (Channel + Quick Favorite/Delete) */}
-                <div className="pt-1 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <div className="pt-1 flex items-center justify-between gap-2 text-xs text-sub">
                   <span className="truncate">
                     {isActive ? (
-                      <span className="font-semibold text-[#0059bb] dark:text-sky-400">Đang phát</span>
+                      <span className="font-semibold text-brand-text">Đang phát</span>
                     ) : (
                       video.authorName
                     )}

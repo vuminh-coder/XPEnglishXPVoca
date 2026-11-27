@@ -45,7 +45,7 @@ export default function MatchPairsClient() {
   const themeIcon = currentTheme?.icon || "⚡";
 
   return (
-    <div className="w-full pb-16 md:pb-8 bg-slate-50/70 dark:bg-slate-950 font-sans select-none">
+    <div className="w-full pb-16 md:pb-8 bg-canvas font-sans select-none">
       {/* 1. TOP HEADER (56PX) */}
       <AppTopHeader
         showGamificationStats={true}
@@ -56,7 +56,7 @@ export default function MatchPairsClient() {
             {/* Back to Roadmap CTA */}
             <Link
               href="/roadmap"
-              className="h-9 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200/90 dark:bg-slate-800 dark:hover:bg-slate-700/90 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 text-xs sm:text-sm font-bold shadow-2xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+              className="h-9 px-3.5 rounded-xl bg-surface-hover hover:bg-surface text-main border border-theme text-xs sm:text-sm font-bold shadow-2xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
               title="Quay lại Bản đồ Lộ trình"
             >
               <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
@@ -68,7 +68,7 @@ export default function MatchPairsClient() {
           <div className="flex items-center gap-1.5 shrink-0">
             <Link
               href="/roadmap"
-              className="h-8 px-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 text-[11px] font-bold flex items-center gap-1 shadow-2xs"
+              className="h-8 px-2.5 rounded-lg bg-surface-hover text-main border border-theme text-[11px] font-bold flex items-center gap-1 shadow-2xs"
             >
               <ArrowLeft className="w-3.5 h-3.5 stroke-[2.2]" />
               <span>Lộ trình</span>

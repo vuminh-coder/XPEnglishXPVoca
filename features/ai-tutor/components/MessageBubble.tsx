@@ -12,8 +12,8 @@ export default function MessageBubble({ message, isUser, score }: MessageBubbleP
     <div
       className={`p-3 rounded-xl text-xs sm:text-sm font-medium leading-relaxed max-w-sm shadow-2xs ${
         isUser
-          ? "bg-gradient-to-r from-[#0059bb] to-blue-600 text-white self-end"
-          : "bg-slate-50/90 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800 text-slate-900 dark:text-white self-start"
+          ? "bg-brand text-white self-end"
+          : "bg-canvas-subtle border border-theme text-main self-start"
       }`}
     >
       <p>{message}</p>

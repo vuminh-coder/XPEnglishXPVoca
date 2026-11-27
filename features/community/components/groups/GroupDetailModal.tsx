@@ -110,20 +110,20 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden my-auto"
+        className="w-full max-w-2xl bg-surface rounded-2xl border border-theme shadow-2xl overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-theme flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center shrink-0 shadow-2xs">
               <Users className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2
                   id="group-modal-title"
-                  className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-display truncate"
+                  className="text-base sm:text-lg font-black text-main font-display truncate"
                 >
                   {group?.name || "Chi Tiết Nhóm Học"}
                 </h2>
@@ -131,7 +131,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                   {group?.themeName || "General"}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium truncate mt-0.5">
+              <p className="text-xs text-sub font-medium truncate mt-0.5">
                 {group?.description || "Phân tích biểu đồ phút học & bảng xếp hạng thành viên"}
               </p>
             </div>
@@ -141,7 +141,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             type="button"
             aria-label="Đóng cửa sổ"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -151,13 +151,13 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
         <div className="p-4 sm:p-5 space-y-4 max-h-[75vh] overflow-y-auto no-scrollbar">
           {loading ? (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 space-y-3">
+              <div className="p-4 rounded-xl bg-canvas-subtle space-y-3">
                 <ShimmerBox className="h-4 w-40 rounded" />
                 <ShimmerBox className="h-32 w-full rounded-lg" />
               </div>
               <div className="space-y-2">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40">
+                  <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-canvas-subtle">
                     <div className="flex items-center gap-2">
                       <ShimmerCircle className="w-7 h-7" />
                       <ShimmerBox className="w-28 h-4 rounded" />
@@ -170,23 +170,23 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
           ) : (
             <>
               {/* SECTION 1: 7-DAY GROUP MINUTES CHART */}
-              <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50/80 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 space-y-3 shadow-2xs">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-canvas-subtle border border-theme space-y-3 shadow-2xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-[#0059bb] dark:text-sky-400 stroke-[2.2]" />
-                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">
+                    <TrendingUp className="w-4 h-4 text-brand-text stroke-[2.2]" />
+                    <span className="text-xs sm:text-sm font-bold text-main font-display">
                       Biểu Đồ Phút Luyện Tập Cả Nhóm (7 Ngày)
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                    <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 font-bold border border-blue-200/60 dark:border-blue-800/40">
+                    <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold border border-brand-subtle">
                       Tổng: {totalMins}m
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-200/60 dark:border-emerald-800/40">
                       Đỉnh: {bestDay}m
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-surface text-sub border border-theme font-bold">
                       TB: {avgDay}m/ngày
                     </span>
                   </div>
@@ -197,9 +197,9 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                   <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto overflow-visible select-none">
                     <defs>
                       <linearGradient id="groupChartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#0059bb" stopOpacity="0.25" />
-                        <stop offset="60%" stopColor="#0059bb" stopOpacity="0.08" />
-                        <stop offset="100%" stopColor="#0059bb" stopOpacity="0.00" />
+                        <stop offset="0%" stopColor="var(--xp-brand)" stopOpacity="0.25" />
+                        <stop offset="60%" stopColor="var(--xp-brand)" stopOpacity="0.08" />
+                        <stop offset="100%" stopColor="var(--xp-brand)" stopOpacity="0.00" />
                       </linearGradient>
                     </defs>
 
@@ -210,7 +210,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                       x2={svgW - padRight}
                       y2={baselineY}
                       stroke="currentColor"
-                      className="text-slate-200/90 dark:text-slate-800"
+                      className="text-muted-theme/30"
                     />
 
                     {/* Gradient Fill */}
@@ -220,7 +220,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <path
                       d={pathD}
                       fill="none"
-                      stroke="#0059bb"
+                      stroke="var(--xp-brand)"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -233,14 +233,14 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                           cx={p.x}
                           cy={p.y}
                           r={p.val > 0 ? "3.5" : "2"}
-                          className="fill-[#0059bb] dark:fill-sky-400"
+                          className="fill-[var(--xp-brand-text)]"
                         />
                         {p.val > 0 && (
                           <text
                             x={p.x}
                             y={Math.max(14, p.y - 8)}
                             textAnchor="middle"
-                            className="fill-[#0059bb] dark:fill-sky-400 font-mono text-[11px] font-black"
+                            className="fill-[var(--xp-brand-text)] font-mono text-[11px] font-black"
                           >
                             {p.val}m
                           </text>
@@ -252,10 +252,10 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                   {/* Day Labels */}
                   <div
                     style={{ paddingLeft: `${(padLeft / svgW) * 100}%`, paddingRight: `${(padRight / svgW) * 100}%` }}
-                    className="grid grid-cols-7 text-center pt-1 border-t border-slate-100 dark:border-slate-800"
+                    className="grid grid-cols-7 text-center pt-1 border-t border-theme"
                   >
                     {dayLabels.map((lbl, i) => (
-                      <span key={i} className="text-[10px] sm:text-xs font-mono font-bold text-slate-400">
+                      <span key={i} className="text-[10px] sm:text-xs font-mono font-bold text-muted-theme">
                         {lbl}
                       </span>
                     ))}
@@ -268,20 +268,20 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Trophy className="w-4 h-4 text-amber-500 stroke-[2.2]" />
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display">
+                    <h3 className="text-xs sm:text-sm font-bold text-main font-display">
                       Bảng Xếp Hạng Thành Viên ({leaderboard.length})
                     </h3>
                   </div>
 
                   {/* Criterion Switcher */}
-                  <div className="flex items-center gap-4 border-b border-slate-200/80 dark:border-slate-800/80">
+                  <div className="flex items-center gap-4 border-b border-theme">
                     <button
                       type="button"
                       onClick={() => setCriterion("time")}
                       className={`pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
                         criterion === "time"
-                          ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                          : "border-transparent text-slate-500 dark:text-slate-400 font-semibold"
+                          ? "border-brand text-brand-text font-extrabold"
+                          : "border-transparent text-sub font-semibold"
                       }`}
                     >
                       <Clock className="w-3 h-3" />
@@ -292,8 +292,8 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                       onClick={() => setCriterion("xp")}
                       className={`pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
                         criterion === "xp"
-                          ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                          : "border-transparent text-slate-500 dark:text-slate-400 font-semibold"
+                          ? "border-brand text-brand-text font-extrabold"
+                          : "border-transparent text-sub font-semibold"
                       }`}
                     >
                       <Award className="w-3 h-3" />
@@ -315,7 +315,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                         className={`flex items-center justify-between p-2.5 sm:p-3 rounded-xl border transition-colors ${
                           isTop1
                             ? "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-900/50"
-                            : "bg-[#f5f7fa] dark:bg-slate-950/60 border-transparent"
+                            : "bg-canvas-subtle border-transparent"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -324,10 +324,10 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                               isTop1
                                 ? "bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/40"
                                 : isTop2
-                                ? "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-300"
+                                ? "bg-surface text-main border border-theme"
                                 : isTop3
                                 ? "bg-amber-600/15 text-amber-700 dark:text-amber-500 border border-amber-600/30"
-                                : "text-slate-400"
+                                : "text-muted-theme"
                             }`}
                           >
                             {member.rank}
@@ -342,7 +342,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
 
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              <span className="text-xs font-bold text-main truncate">
                                 {member.fullName}
                               </span>
                               {member.role === "ADMIN" && (
@@ -351,13 +351,13 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                                 </span>
                               )}
                             </div>
-                            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                            <span className="text-xs text-sub font-mono">
                               Cấp {member.level} • {member.title}
                             </span>
                           </div>
                         </div>
 
-                        <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-[#0059bb] dark:text-sky-400 shadow-2xs shrink-0">
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-surface border border-theme text-brand-text shadow-2xs shrink-0">
                           {criterion === "time"
                             ? `${member.weeklyMinutes || member.minutesStudied || 0}m`
                             : `${member.weeklyXp || member.totalXp || 0} XP`}
@@ -372,8 +372,8 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 bg-[#f5f7fa] dark:bg-slate-950/40">
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+        <div className="p-4 sm:p-5 border-t border-theme flex items-center justify-between gap-3 bg-canvas-subtle">
+          <span className="text-xs text-sub font-medium">
             Tối đa {group?.maxMembers || 50} thành viên
           </span>
 
@@ -384,8 +384,8 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             }}
             className={`h-8 px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               isJoined
-                ? "bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300"
-                : "bg-[#0059bb] hover:bg-[#004696] text-white"
+                ? "bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-300"
+                : "bg-brand hover:bg-brand-hover text-white"
             }`}
           >
             {isJoined ? (

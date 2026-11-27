@@ -391,7 +391,7 @@ function ExamPrepContent() {
     {
       id: "toeic-lr",
       badge: "TOEIC L&R",
-      badgeClass: "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border-blue-200/70 dark:border-blue-800/40",
+      badgeClass: "bg-brand-tint text-brand-text border-brand-subtle",
       title: "ETS TOEIC Nghe & Đọc",
       papers: examPapers.filter(
         (e) =>
@@ -439,7 +439,7 @@ function ExamPrepContent() {
 
   return (
     <PageEntranceWrapper
-      className={`min-h-screen bg-[#fffefb] dark:bg-slate-950 px-0 relative select-none font-sans ${
+      className={`min-h-screen bg-canvas px-0 relative select-none font-sans ${
         activeMode === "WORKSPACE" ? "pb-0" : "space-y-3.5 pb-16 md:pb-6"
       }`}
     >
@@ -459,8 +459,8 @@ function ExamPrepContent() {
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
                 className={`h-8 px-2.5 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
                   configMode === "AI_GEN"
-                    ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold"
-                    : "bg-[#0059bb] hover:bg-[#004696] font-semibold text-white"
+                    ? "bg-surface-hover text-main border border-theme font-semibold"
+                    : "bg-brand hover:bg-brand-hover font-semibold text-white"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -486,10 +486,10 @@ function ExamPrepContent() {
             {/* INLINE STUDIO HEADER (Replaces Desktop AppTopHeader for spacious distraction-free canvas) */}
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-main font-display tracking-tight">
                   Thi thử đề chuẩn
                 </h1>
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                <span className="text-xs font-medium text-sub tabular-nums">
                   {examPapers.length} bộ đề TOEIC & IELTS
                 </span>
               </div>
@@ -499,8 +499,8 @@ function ExamPrepContent() {
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
                 className={`hidden lg:flex h-9 px-4 rounded-xl text-xs sm:text-[13px] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
                   configMode === "AI_GEN"
-                    ? "bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
-                    : "bg-[#0059bb] hover:bg-[#004696] text-white"
+                    ? "bg-surface-hover hover:bg-canvas-subtle text-main border border-theme"
+                    : "bg-brand hover:bg-brand-hover text-white"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -547,11 +547,11 @@ function ExamPrepContent() {
             {/* 3. TOPIC CAROUSELS (Default 5-per-row swipeable) vs FILTERED GRID */}
             {filteredExams.length === 0 ? (
               <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-8">
-                <BookOpen className="w-10 h-10 mx-auto text-slate-300 dark:text-slate-600 mb-3" />
-                <p className="font-bold text-sm sm:text-base text-slate-700 dark:text-slate-300">
+                <BookOpen className="w-10 h-10 mx-auto text-muted-theme/50 mb-3" />
+                <p className="font-bold text-sm sm:text-base text-main">
                   Không tìm thấy bộ đề thi nào phù hợp
                 </p>
-                <p className="mt-1 text-slate-500">
+                <p className="mt-1 text-sub">
                   Hãy thử đổi từ khóa tìm kiếm, chọn lại kỹ năng hoặc đặt lại danh mục đề thi.
                 </p>
                 <button
@@ -560,7 +560,7 @@ function ExamPrepContent() {
                     setFilterType("ALL");
                     setSearchQuery("");
                   }}
-                  className="mt-4 px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] active:scale-95 text-white text-xs font-semibold cursor-pointer transition-all"
+                  className="mt-4 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-white text-xs font-semibold cursor-pointer transition-all"
                 >
                   Xem tất cả đề thi
                 </button>
@@ -579,7 +579,7 @@ function ExamPrepContent() {
                         >
                           {section.badge}
                         </span>
-                        <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-display truncate">
+                        <h2 className="text-base sm:text-lg font-extrabold text-main font-display truncate">
                           {section.title}
                         </h2>
                       </>
@@ -609,10 +609,10 @@ function ExamPrepContent() {
       {/* MODE 2: LIVE TEST WORKSPACE (BORDERLESS STUDIO + SLIM RIGHT DOCK LIKE /study/reading/[id]) */}
       {/* ========================================================================= */}
       {activeMode === "WORKSPACE" && selectedExam && (
-        <div className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:overflow-hidden bg-[#fffefb] dark:bg-slate-950">
+        <div className="w-full min-h-[100dvh] lg:h-[100dvh] lg:max-h-[100dvh] flex flex-col lg:overflow-hidden bg-canvas">
           <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 lg:overflow-hidden">
             {/* LEFT PANEL: STICKY 52PX TOPBAR + SCROLLABLE QUESTION STUDIO */}
-            <section className="flex flex-col flex-1 min-w-0 h-full min-h-0 bg-[#fffefb] dark:bg-slate-950 relative lg:overflow-hidden">
+            <section className="flex flex-col flex-1 min-w-0 h-full min-h-0 bg-canvas relative lg:overflow-hidden">
               <ExamWorkspaceTopBar
                 selectedExam={selectedExam}
                 secondsRemaining={secondsRemaining}

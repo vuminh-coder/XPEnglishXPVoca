@@ -245,20 +245,20 @@ function StudioWaveformCardComponent({
           <button
             type="button"
             onClick={toggleMute}
-            className="text-slate-600 dark:text-slate-300 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors cursor-pointer flex items-center"
+            className="text-sub hover:text-brand-text transition-colors cursor-pointer flex items-center"
             title={effectiveVolume === 0 ? "Bật âm thanh" : "Tắt tiếng"}
           >
             {effectiveVolume === 0 ? (
               <VolumeX className="w-4 h-4 text-rose-500" />
             ) : effectiveVolume < 0.5 ? (
-              <Volume1 className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+              <Volume1 className="w-4 h-4 text-brand-text" />
             ) : (
-              <Volume2 className="w-4 h-4 text-[#0059bb] dark:text-sky-400" />
+              <Volume2 className="w-4 h-4 text-brand-text" />
             )}
           </button>
 
           {/* Inline Smooth Volume Slider */}
-          <div className="hidden xs:flex items-center gap-1.5 pl-1.5 border-l border-slate-200/80 dark:border-slate-800">
+          <div className="hidden xs:flex items-center gap-1.5 pl-1.5 border-l border-theme">
             <input
               type="range"
               min="0"
@@ -266,10 +266,10 @@ function StudioWaveformCardComponent({
               step="0.05"
               value={effectiveVolume}
               onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-              className="w-14 sm:w-16 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-[#0059bb] dark:accent-sky-400"
+              className="w-14 sm:w-16 h-1.5 bg-surface-hover rounded-lg appearance-none cursor-pointer accent-[var(--color-primary)]"
               title={`Âm lượng: ${Math.round(effectiveVolume * 100)}%`}
             />
-            <span className="font-mono text-[10.5px] font-bold text-slate-500 dark:text-slate-400 w-7 text-right tabular-nums">
+            <span className="font-mono text-[10.5px] font-bold text-sub w-7 text-right tabular-nums">
               {Math.round(effectiveVolume * 100)}%
             </span>
           </div>
@@ -359,8 +359,8 @@ function StudioWaveformCardComponent({
                     isRecording
                       ? "bg-rose-500 dark:bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.5)]"
                       : isPlayed
-                      ? "bg-slate-900 dark:bg-white shadow-[0_0_4px_rgba(15,23,42,0.2)] dark:shadow-[0_0_4px_rgba(255,255,255,0.3)]"
-                      : "bg-slate-900/20 dark:bg-white/20 hover:bg-slate-900/35 dark:hover:bg-white/35"
+                      ? "bg-[var(--xp-text)] shadow-[0_0_4px_var(--color-primary-ring)]"
+                      : "bg-[var(--xp-text)]/20 hover:bg-[var(--xp-text)]/35"
                   }`}
                 />
               );
@@ -372,13 +372,13 @@ function StudioWaveformCardComponent({
             <>
               <div
                 style={{ left: `${hoverPercent * 100}%` }}
-                className="absolute top-1 bottom-1 w-[1px] bg-slate-400/80 dark:bg-slate-500/80 pointer-events-none z-20 border-r border-dashed border-slate-500 dark:border-slate-400"
+                className="absolute top-1 bottom-1 w-[1px] bg-[var(--xp-text-muted)] pointer-events-none z-20 border-r border-dashed border-[var(--xp-text-muted)]"
               />
               <div
                 style={{
                   left: `${Math.min(92, Math.max(8, hoverPercent * 100))}%`,
                 }}
-                className="absolute top-1 -translate-x-1/2 px-1.5 py-0.5 rounded-md bg-slate-900/90 dark:bg-white/90 text-white dark:text-slate-900 text-[10px] font-mono font-bold pointer-events-none shadow-md z-30 tabular-nums"
+                className="absolute top-1 -translate-x-1/2 px-1.5 py-0.5 rounded-md bg-[var(--xp-text)]/90 text-[var(--xp-surface)] text-[10px] font-mono font-bold pointer-events-none shadow-md z-30 tabular-nums"
               >
                 {formatTime(Math.round(hoverPercent * effectiveDuration))}
               </div>
@@ -406,7 +406,7 @@ function StudioWaveformCardComponent({
             onClick={onPrev}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
+            } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
             title="Câu trước (Shift + Left)"
           >
             <SkipBack className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
@@ -418,19 +418,19 @@ function StudioWaveformCardComponent({
             onClick={handleRewind}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 cursor-pointer transition-colors active:scale-95`}
+            } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover cursor-pointer transition-colors active:scale-95`}
             title="Tua lùi 5s (←)"
           >
             <Rewind5sIcon className={compact ? "w-4.5 h-4.5" : "w-5 h-5 sm:w-5.5 sm:h-5.5"} />
           </button>
 
-          {/* Center Master Play Button (Dashboard Royal Blue Flat Primary CTA) */}
+          {/* Center Master Play Button (Brand Flat Primary CTA) */}
           <button
             type="button"
             onClick={onTogglePlay}
             className={`${
               compact ? "w-10 h-10 sm:w-11 sm:h-11" : "w-11 h-11 sm:w-12 sm:h-12"
-            } rounded-full bg-[#0059bb] hover:bg-[#004696] text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2`}
+            } rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] focus-visible:ring-offset-2`}
             title={isPlaying ? "Tạm dừng phát câu (Space)" : "Phát âm thanh câu (Space)"}
           >
             {isPlaying ? (
@@ -446,7 +446,7 @@ function StudioWaveformCardComponent({
             onClick={handleForward}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 cursor-pointer transition-colors active:scale-95`}
+            } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover cursor-pointer transition-colors active:scale-95`}
             title="Tua nhanh 5s (→)"
           >
             <Forward5sIcon className={compact ? "w-4.5 h-4.5" : "w-5 h-5 sm:w-5.5 sm:h-5.5"} />
@@ -459,7 +459,7 @@ function StudioWaveformCardComponent({
             onClick={onNext}
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
-            } rounded-xl flex items-center justify-center text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800/70 disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
+            } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
             title="Câu tiếp theo (Shift + Right)"
           >
             <SkipForward className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
@@ -471,7 +471,7 @@ function StudioWaveformCardComponent({
           <div
             role="group"
             aria-label="Chọn tốc độ phát"
-            className="inline-flex items-center justify-center border-b border-slate-200/70 dark:border-slate-800 gap-3.5 sm:gap-5 text-xs"
+            className="inline-flex items-center justify-center border-b border-theme gap-3.5 sm:gap-5 text-xs"
           >
             {[0.5, 0.75, 1.0, 1.25, 1.5].map((spd) => {
               const isActive = playbackSpeed === spd;
@@ -485,8 +485,8 @@ function StudioWaveformCardComponent({
                     compact ? "pb-1 text-[11px]" : "pb-1.5 text-xs"
                   } px-1 font-mono border-b-2 -mb-px transition-colors cursor-pointer select-none ${
                     isActive
-                      ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                      : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                      ? "border-brand text-brand-text font-extrabold"
+                      : "border-transparent text-sub hover:text-main font-semibold"
                   }`}
                 >
                   <span>{spd === 1.0 ? "1x" : `${spd}x`}</span>

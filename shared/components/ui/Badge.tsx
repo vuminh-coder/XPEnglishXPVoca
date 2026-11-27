@@ -14,7 +14,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
 
     const variants = {
       primary:
-        "bg-blue-50 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/60",
+        "bg-brand-tint text-brand-text border border-brand-subtle",
       success:
         "bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50",
       warning:
@@ -22,7 +22,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
       danger:
         "bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50",
       neutral:
-        "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700",
+        "bg-canvas-subtle text-sub border border-theme",
       legendary:
         "bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/60",
     };

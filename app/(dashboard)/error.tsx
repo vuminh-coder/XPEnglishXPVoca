@@ -16,7 +16,7 @@ export default function GlobalDashboardError({ error, reset }: ErrorProps) {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 py-12 text-center select-none animate-fade-in">
-      <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800 shadow-xl flex flex-col items-center space-y-5 relative overflow-hidden">
+      <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface backdrop-blur-2xl border border-theme shadow-xl flex flex-col items-center space-y-5 relative overflow-hidden">
         {/* Top ambient glow line */}
         <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-rose-500/60 to-transparent" />
 
@@ -27,10 +27,10 @@ export default function GlobalDashboardError({ error, reset }: ErrorProps) {
 
         {/* Typography & Explanation */}
         <div className="space-y-2 max-w-sm">
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-display tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-black text-main font-display tracking-tight">
             Đã xảy ra sự cố!
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+          <p className="text-xs sm:text-sm text-sub leading-relaxed font-medium">
             Hệ thống gặp lỗi không mong muốn hoặc không thể tải dữ liệu. Vui lòng kiểm tra kết nối và thử lại.
           </p>
 
@@ -46,7 +46,7 @@ export default function GlobalDashboardError({ error, reset }: ErrorProps) {
           <button
             type="button"
             onClick={() => reset()}
-            className="flex-1 h-11 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs active:scale-95"
+            className="flex-1 h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs active:scale-95"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Thử lại</span>
@@ -54,7 +54,7 @@ export default function GlobalDashboardError({ error, reset }: ErrorProps) {
           <Link href="/dashboard" className="flex-1">
             <button
               type="button"
-              className="w-full h-11 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer border border-slate-200/80 dark:border-slate-700 transition-all active:scale-95"
+              className="w-full h-11 px-4 rounded-xl bg-canvas-subtle hover:bg-surface-hover text-sub text-xs sm:text-sm font-bold flex items-center justify-center gap-2 cursor-pointer border border-theme transition-all active:scale-95"
             >
               <Home className="w-4 h-4" />
               <span>Trang chủ</span>

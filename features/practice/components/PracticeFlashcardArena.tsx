@@ -37,8 +37,8 @@ export function PracticeFlashcardArena({
         <div
           className={`w-full h-[270px] sm:h-[310px] rounded-3xl border transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.3)] ${
             fIsFlipped
-              ? "[transform:rotateY(180deg)] bg-white dark:bg-slate-900 border-[#0059bb]/45 dark:border-blue-700/50"
-              : "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-700/80 hover:border-blue-400/60 dark:hover:border-blue-600/60"
+              ? "[transform:rotateY(180deg)] bg-surface border-brand/50"
+              : "bg-surface border-theme hover:border-brand/50"
           }`}
         >
           {/* FRONT SIDE (Word + IPA + Audio + Metadata) */}
@@ -47,17 +47,17 @@ export function PracticeFlashcardArena({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 {currentWord.level && (
-                  <span className="font-mono font-bold text-xs text-[#0059bb] dark:text-sky-400 shrink-0">
+                  <span className="font-mono font-bold text-xs text-brand-text shrink-0">
                     {currentWord.level}
                   </span>
                 )}
                 {currentWord.topic && (
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 truncate">
+                  <span className="text-xs font-semibold text-sub truncate">
                     {currentWord.topic}
                   </span>
                 )}
                 {currentWord.type && (
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                  <span className="text-xs font-semibold text-sub">
                     • {formatPartOfSpeechVi(currentWord.type)}
                   </span>
                 )}
@@ -72,7 +72,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Phát âm từ vựng (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-[#0059bb] hover:bg-blue-50 dark:hover:bg-slate-800 dark:hover:text-sky-300 transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -89,7 +89,7 @@ export function PracticeFlashcardArena({
                     className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                       isCurrentBookmarked
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
-                        : "text-slate-300 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"
                     }`}
                   >
                     <Star
@@ -104,28 +104,28 @@ export function PracticeFlashcardArena({
 
             {/* Word Centerpiece */}
             <div className="flex flex-col items-center justify-center space-y-2 py-1 text-center">
-              <h2 className="text-4xl sm:text-5xl font-black font-display text-slate-900 dark:text-white tracking-tight">
+              <h2 className="text-4xl sm:text-5xl font-black font-display text-main tracking-tight">
                 {currentWord.word}
               </h2>
 
               {currentWord.ipa && (
-                <p className="text-sm sm:text-base font-mono font-bold text-slate-600 dark:text-slate-300">
+                <p className="text-sm sm:text-base font-mono font-bold text-sub">
                   {currentWord.ipa}
                 </p>
               )}
             </div>
 
             {/* Subtle bottom hint */}
-            <div className="flex items-center justify-center text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+            <div className="flex items-center justify-center text-[11px] font-semibold text-muted-theme">
               <span>Chạm thẻ để lật</span>
             </div>
           </div>
 
           {/* BACK SIDE (Meaning + Context Example) */}
-          <div className="absolute inset-0 w-full h-full p-5 sm:p-7 flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)] bg-white dark:bg-slate-900 rounded-3xl">
+          <div className="absolute inset-0 w-full h-full p-5 sm:p-7 flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)] bg-surface rounded-3xl">
             {/* Top Ribbon on Back */}
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">
+              <span className="text-xs font-semibold text-muted-theme">
                 Giải nghĩa tiếng Việt
               </span>
 
@@ -138,7 +138,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Nghe lại phát âm (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-[#0059bb] hover:bg-blue-50 dark:hover:bg-slate-800 dark:hover:text-sky-300 transition-all cursor-pointer"
+                  className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -155,7 +155,7 @@ export function PracticeFlashcardArena({
                     className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                       isCurrentBookmarked
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
-                        : "text-slate-300 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                        : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"
                     }`}
                   >
                     <Star
@@ -170,11 +170,11 @@ export function PracticeFlashcardArena({
 
             {/* Meaning & Word Reminder Centerpiece */}
             <div className="flex flex-col items-center justify-center space-y-1.5 py-1 text-center">
-              <h3 className="text-3xl sm:text-4xl font-black font-display text-[#0059bb] dark:text-sky-300 leading-snug tracking-tight">
+              <h3 className="text-3xl sm:text-4xl font-black font-display text-brand-text leading-snug tracking-tight">
                 {currentWord.meaning}
               </h3>
 
-              <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300 font-mono">
+              <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-sub font-mono">
                 <span>{currentWord.word}</span>
                 {currentWord.ipa && (
                   <>
@@ -186,25 +186,25 @@ export function PracticeFlashcardArena({
 
               {/* Context example if present */}
               {currentWord.example && (
-                <div className="w-full max-w-md mt-2 p-2.5 sm:p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-left flex items-start gap-2.5">
+                <div className="w-full max-w-md mt-2 p-2.5 sm:p-3 rounded-2xl bg-canvas-subtle border border-theme text-left flex items-start gap-2.5">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onPlayAudio(currentWord.example);
                     }}
-                    className="w-6 h-6 rounded-md bg-blue-50 text-[#0059bb] dark:bg-blue-950/80 dark:text-sky-300 flex items-center justify-center shrink-0 mt-0.5 hover:bg-[#0059bb] hover:text-white transition-colors cursor-pointer"
+                    className="w-6 h-6 rounded-md bg-brand-tint text-brand-text flex items-center justify-center shrink-0 mt-0.5 hover:bg-brand hover:text-white transition-colors cursor-pointer"
                     title="Nghe câu ví dụ"
                     aria-label="Nghe câu ví dụ"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                    <p className="text-xs sm:text-sm font-semibold text-main leading-snug">
                       "{currentWord.example}"
                     </p>
                     {currentWord.exampleVi && (
-                      <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                      <p className="text-[11px] sm:text-xs text-sub mt-0.5 leading-snug">
                         {currentWord.exampleVi}
                       </p>
                     )}

@@ -121,7 +121,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
           {/* Modal Header */}
           <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-slate-900">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border border-[#0059bb]/20 flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-10 h-10 rounded-xl bg-brand-tint text-brand-text border border-brand-subtle flex items-center justify-center shrink-0 shadow-2xs">
                 <Upload className="w-5 h-5 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
@@ -129,7 +129,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                   <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">
                     Nhập Phụ Đề Song Ngữ
                   </h3>
-                  <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 text-[10px] font-mono font-bold border border-blue-200/60 dark:border-blue-800/40">
+                  <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[10px] font-mono font-bold border border-brand-subtle">
                     .SRT / .VTT / .TXT
                   </span>
                 </div>
@@ -156,7 +156,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
             {activeVideo && (
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-blue-600/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
                     <Video className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -181,8 +181,8 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 onClick={() => setSrtImportTab("file")}
                 className={`py-2 rounded-lg text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   srtImportTab === "file"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 shadow-2xs font-bold"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs font-bold"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -193,8 +193,8 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 onClick={() => setSrtImportTab("paste")}
                 className={`py-2 rounded-lg text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                   srtImportTab === "paste"
-                    ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 shadow-2xs font-bold"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs font-bold"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -244,32 +244,32 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                       }
                     }
                   }}
-                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-[#0059bb] dark:hover:border-sky-400 bg-slate-50/60 dark:bg-slate-950/40 hover:bg-blue-50/30 dark:hover:bg-blue-950/20 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all group"
+                  className="border-2 border-dashed border-theme hover:border-brand bg-canvas-subtle hover:bg-brand-tint rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all group"
                 >
-                  <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center group-hover:scale-110 transition-transform mb-3 shadow-2xs">
+                  <div className="w-12 h-12 rounded-2xl bg-brand-tint text-brand-text flex items-center justify-center group-hover:scale-110 transition-transform mb-3 shadow-2xs">
                     <Upload className="w-6 h-6 stroke-[2]" />
                   </div>
-                  <h4 className="text-sm font-bold font-display text-slate-900 dark:text-white">
+                  <h4 className="text-sm font-bold font-display text-main">
                     Kéo thả file .SRT hoặc .VTT vào đây
                   </h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+                  <p className="text-xs text-sub mt-1 max-w-sm">
                     Hoặc bấm vào khung để mở trình duyệt file trên máy tính của bạn
                   </p>
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 text-[#0059bb] dark:text-sky-300 text-xs font-bold border border-slate-200 dark:border-slate-700 shadow-2xs group-hover:bg-[#0059bb] group-hover:text-white transition-all">
+                  <div className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface text-brand-text text-xs font-bold border border-theme shadow-2xs group-hover:bg-[var(--xp-brand)] group-hover:text-white transition-all">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Chọn File từ máy tính</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 mt-2 font-mono">
+                  <span className="text-[10px] text-muted-theme mt-2 font-mono">
                     Định dạng hỗ trợ: .srt (SubRip), .vtt (WebVTT), .txt
                   </span>
                 </div>
 
                 {/* Selected File Badge */}
                 {srtFileName && (
-                  <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-brand-tint border border-brand-subtle flex items-center justify-between">
                     <div className="flex items-center gap-2 min-w-0">
-                      <FileText className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
+                      <FileText className="w-4 h-4 text-brand-text shrink-0" />
+                      <span className="text-xs font-bold text-main truncate">
                         {srtFileName}
                       </span>
                     </div>
@@ -326,7 +326,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                     }
                   }}
                   placeholder={`1\n00:00:01,000 --> 00:00:04,500\nWelcome to this English lesson.\n\n2\n00:00:05,000 --> 00:00:09,200\nToday we will learn key business vocabulary.`}
-                  className="w-full h-44 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 text-xs font-mono text-slate-800 dark:text-slate-200 resize-none focus:ring-2 focus:ring-[#0059bb]/20 focus:border-[#0059bb] focus:outline-hidden transition-all placeholder:text-slate-400"
+                  className="w-full h-44 p-3.5 rounded-xl bg-surface-input border border-theme text-xs font-mono text-main resize-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden transition-all placeholder:text-muted-theme"
                   spellCheck={false}
                 />
               </div>
@@ -394,7 +394,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
               type="button"
               onClick={handleImportSrt}
               disabled={srtPasteContent.trim().length < 20}
-              className="h-9 px-5 rounded-xl bg-[#0059bb] hover:bg-[#004899] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-[#0059bb]/20 flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+              className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
             >
               <Download className="w-4 h-4" />
               <span>

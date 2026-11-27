@@ -40,7 +40,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
 
     return (
       <div
-        className={`flex items-center justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 ${className}`}
+        className={`flex items-center justify-between gap-4 border-b border-theme ${className}`}
       >
         <nav
           aria-label={isDictation ? "Chế độ luyện nghe" : "Chế độ luyện nói"}
@@ -53,8 +53,8 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             aria-current={activeMode === "audio" ? "page" : undefined}
             className={`relative pb-3 pt-1 text-[13px] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
               activeMode === "audio"
-                ? "text-[#0059bb] dark:text-sky-400 font-bold"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                ? "text-brand-text font-bold"
+                : "text-sub hover:text-main font-semibold"
             }`}
           >
             {isDictation ? (
@@ -64,14 +64,14 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             )}
             <span>{isDictation ? "Bài Nghe Tiêu Chuẩn" : "Nhại Âm Tiêu Chuẩn"}</span>
             {audioCountBadge && (
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-surface-hover text-sub">
                 {audioCountBadge}
               </span>
             )}
             {activeMode === "audio" && (
               <motion.div
                 layoutId={layoutId}
-                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#0059bb] dark:bg-sky-400"
+                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand"
                 transition={{ type: "spring", stiffness: 450, damping: 32 }}
               />
             )}
@@ -84,28 +84,28 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             aria-current={activeMode === "video" ? "page" : undefined}
             className={`relative pb-3 pt-1 text-[13px] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
               activeMode === "video"
-                ? "text-[#0059bb] dark:text-sky-400 font-bold"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                ? "text-brand-text font-bold"
+                : "text-sub hover:text-main font-semibold"
             }`}
           >
             <Video className="w-4 h-4 shrink-0" />
             <span>{isDictation ? "Kho Video Tuyển Chọn" : "Nhại Âm Video"}</span>
             {videoCountBadge && (
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-brand-tint text-brand-text">
                 {videoCountBadge}
               </span>
             )}
             {activeMode === "video" && (
               <motion.div
                 layoutId={layoutId}
-                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-[#0059bb] dark:bg-sky-400"
+                className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand"
                 transition={{ type: "spring", stiffness: 450, damping: 32 }}
               />
             )}
           </Link>
         </nav>
 
-        <p className="hidden lg:block text-xs text-slate-500 dark:text-slate-400 font-medium truncate pb-2.5 max-w-md">
+        <p className="hidden lg:block text-xs text-sub font-medium truncate pb-2.5 max-w-md">
           {subtitleText || defaultSubtitle}
         </p>
       </div>

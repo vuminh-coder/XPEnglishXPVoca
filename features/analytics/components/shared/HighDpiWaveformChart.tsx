@@ -109,29 +109,29 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
 
   const isXpChart = chartType === "XP";
   const canvasTintClass = isXpChart
-    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-slate-900/10"
-    : "bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15";
+    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-canvas-subtle/20"
+    : "bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20";
 
   return (
     <div className="flex-1 space-y-2.5 min-w-0" style={accentStyle}>
       {/* Header Row: Clean Unboxed Typography + Highlighted Readout */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <div className="min-w-0 space-y-0.5">
-          <div className="text-sm font-bold text-slate-900 dark:text-white font-display flex items-center gap-2 min-w-0">
+          <div className="text-sm font-bold text-main font-display flex items-center gap-2 min-w-0">
             <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--chart-accent)] dark:bg-[var(--chart-accent-dark)]" />
             <span className="truncate">{title}</span>
           </div>
-          <div className="flex items-center gap-2.5 text-[11px] font-mono text-slate-500 dark:text-slate-400 pl-4.5 tabular-nums">
+          <div className="flex items-center gap-2.5 text-[11px] font-mono text-sub pl-4.5 tabular-nums">
             <span>
               Tổng:{" "}
-              <strong className="font-extrabold text-slate-800 dark:text-slate-200">
+              <strong className="font-extrabold text-main">
                 {totalDataVal.toLocaleString()} {unit}
               </strong>
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-muted-theme/50">·</span>
             <span>
               Đỉnh:{" "}
-              <strong className="font-extrabold text-slate-800 dark:text-slate-200">
+              <strong className="font-extrabold text-main">
                 {maxDataVal.toLocaleString()} {unit}
               </strong>
             </span>
@@ -139,7 +139,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
         </div>
 
         <div className="text-xs font-mono tabular-nums whitespace-nowrap flex items-center gap-1.5 shrink-0">
-          <span className="text-slate-500 dark:text-slate-400 font-semibold">
+          <span className="text-sub font-semibold">
             {activePoint ? `${activePoint.date}:` : "Hôm nay:"}
           </span>
           <span className="font-extrabold text-[var(--chart-accent)] dark:text-[var(--chart-accent-dark)]">
@@ -161,9 +161,24 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
           >
             <defs>
               <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor={themeColor} stopOpacity="0.28" />
-                <stop offset="65%" stopColor={themeColor} stopOpacity="0.08" />
-                <stop offset="100%" stopColor={themeColor} stopOpacity="0.00" />
+                <stop
+                  offset="0%"
+                  stopColor={themeColor}
+                  stopOpacity="0.28"
+                  className="dark:[stop-color:var(--chart-accent-dark)]"
+                />
+                <stop
+                  offset="65%"
+                  stopColor={themeColor}
+                  stopOpacity="0.08"
+                  className="dark:[stop-color:var(--chart-accent-dark)]"
+                />
+                <stop
+                  offset="100%"
+                  stopColor={themeColor}
+                  stopOpacity="0.00"
+                  className="dark:[stop-color:var(--chart-accent-dark)]"
+                />
               </linearGradient>
             </defs>
 
@@ -315,10 +330,10 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                   isSelected
                     ? isToday
                       ? "text-amber-600 dark:text-amber-400 font-extrabold border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
-                      : "text-[#0059bb] dark:text-sky-400 font-extrabold border-[#0059bb] dark:border-sky-400 bg-blue-50/60 dark:bg-blue-950/30"
+                      : "text-brand-text font-extrabold border-brand bg-brand-tint/60"
                     : isToday
-                    ? "text-amber-600 dark:text-amber-400 font-extrabold border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40"
-                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold border-transparent hover:bg-slate-100/60 dark:hover:bg-slate-800/40"
+                    ? "text-amber-600 dark:text-amber-400 font-extrabold border-transparent hover:bg-surface-hover/60"
+                    : "text-sub hover:text-main font-bold border-transparent hover:bg-surface-hover/60"
                 }`}
               >
                 {isToday ? (

@@ -121,24 +121,24 @@ export function VideoHeroMetricsBanner({
           </div>
         </div>
 
-        <div className="px-3 py-2 rounded-xl bg-slate-50/90 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800 flex items-center gap-2.5 transition-all hover:border-blue-300 dark:hover:border-blue-800/60 shadow-2xs group">
-          <div className="w-7 h-7 rounded-lg bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 border border-[#0059bb]/20 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+        <div className="px-3 py-2 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-2.5 transition-all hover:border-brand-subtle shadow-2xs group">
+          <div className="w-7 h-7 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
             <Star className="w-3.5 h-3.5 stroke-[2.2] fill-amber-400 text-amber-400" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-1 leading-tight">
               <div className="text-xs sm:text-sm font-black font-display text-slate-900 dark:text-white tabular-nums">
                 {favoriteCount}{" "}
-                <span className="text-[11px] font-semibold text-[#0059bb] dark:text-sky-400 font-sans">thích</span>
+                <span className="text-[11px] font-semibold text-brand-text font-sans">thích</span>
               </div>
-              <span className="px-1.5 py-0.2 rounded-md bg-blue-100 dark:bg-blue-950 text-[#0059bb] dark:text-sky-300 font-mono font-bold text-[9px] shrink-0">
+              <span className="px-1.5 py-0.2 rounded-md bg-brand-tint text-brand-text font-mono font-bold text-[9px] shrink-0">
                 {avgProgress}%
               </span>
             </div>
             <div className="w-full mt-1">
               <div className="h-1 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#0059bb] via-indigo-600 to-sky-400 transition-all duration-500"
+                  className="h-full rounded-full bg-brand transition-all duration-500"
                   style={{ width: `${avgProgress}%` }}
                 />
               </div>

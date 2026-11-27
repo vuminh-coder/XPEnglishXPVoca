@@ -28,7 +28,7 @@ export function VocabSuiteNavTabs({ className }: VocabSuiteNavTabsProps) {
         active={isVocabActive}
         href="/vocabulary"
         layoutId="vocabSuiteNavActiveTab"
-        icon={<ListOrdered className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />}
+        icon={<ListOrdered className="w-3.5 h-3.5 text-brand-text" />}
         label="Danh sách từ"
       />
       <HeaderPillItem

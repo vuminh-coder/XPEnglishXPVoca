@@ -1,100 +1,329 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shield, ChevronDown, Check } from "lucide-react";
-import { FAQS } from "../../constants";
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Clock,
+  Crown,
+  Flame,
+  RefreshCw,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
+import { FAQS, PLANS } from "../../constants";
+import { PlanKey, SubscriptionOrderSummary } from "../../types";
+import { useUserStore } from "@/stores/userStore";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export interface PremiumFaqSectionProps {
   openFaqIdx: number | null;
   onToggleFaq: (idx: number) => void;
+  selectedPlanKey?: PlanKey;
+  orders?: SubscriptionOrderSummary[];
+  isLoadingOrders?: boolean;
+  isAuthenticatedUser?: boolean;
+  onRefreshOrders?: () => void;
 }
+
+const GUARANTEE_POINTS = [
+  "Không thủ tục phức tạp, phản hồi trong ngày",
+  "Hoàn trực tiếp về tài khoản ngân hàng của bạn",
+  "Bảo lưu vĩnh viễn từ vựng, điểm XP và lịch sử học",
+];
+
+const ACTIVATION_STEPS = [
+  { num: "1", title: "Chọn gói cước phù hợp", desc: "Gói 1 tháng, 1 năm hoặc Trọn đời" },
+  { num: "2", title: "Quét mã VietQR Napas 24/7", desc: "Giữ đúng cú pháp XP PRO để đối soát tự động" },
+  { num: "3", title: "Mở khóa ngay trong 10–30 giây", desc: "Cập nhật đồng bộ VIP & tặng Khiên Streak tức thì" },
+];
 
 export function PremiumFaqSection({
   openFaqIdx,
   onToggleFaq,
+  selectedPlanKey = "yearly",
+  orders = [],
+  isLoadingOrders = false,
+  isAuthenticatedUser = false,
+  onRefreshOrders,
 }: PremiumFaqSectionProps) {
+  const user = useUserStore((s) => s.user);
+  const isPremium = Boolean(user?.isPremium);
+  const tierName =
+    user?.premiumTier && PLANS[user.premiumTier as PlanKey]
+      ? PLANS[user.premiumTier as PlanKey].name
+      : isPremium
+      ? "Gói Pro VIP"
+      : "Tài khoản Miễn phí";
+  const expiresLabel = user?.premiumExpiresAt
+    ? new Date(user.premiumExpiresAt).toLocaleDateString("vi-VN")
+    : isPremium && user?.premiumTier === "lifetime"
+    ? "Vĩnh viễn"
+    : "Chưa kích hoạt";
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-      {/* Left: 100% 7-day Money-back Guarantee Card (5/12) */}
-      <div className="lg:col-span-5 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col justify-between space-y-4">
-        <div className="space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/40 shrink-0">
-            <Shield className="w-5 h-5 stroke-[2.2]" />
-          </div>
-
-          <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
-            Cam Kết Hoàn Tiền 100% Trong 7 Ngày
-          </h3>
-
-          <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-            Nếu bạn trải nghiệm gói Pro trong 7 ngày đầu tiên mà không hoàn toàn hài lòng, bạn sẽ nhận lại 100% học phí nhanh chóng.
-          </p>
-
-          <div className="space-y-2 pt-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-              <span>Không thủ tục phức tạp, phản hồi nhanh chóng</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-              <span>Chuyển khoản trực tiếp về tài khoản ngân hàng của bạn</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
-              <span>Bảo lưu vĩnh viễn toàn bộ từ vựng và tiến độ học tập</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-          An tâm trải nghiệm 100% không rủi ro
-        </div>
-      </div>
-
-      {/* Right: FAQ Accordions (7/12) */}
-      <div className="lg:col-span-7 space-y-2">
-        <h3 className="text-base font-bold text-slate-900 dark:text-white font-display mb-2">
-          Câu Hỏi Thường Gặp
-        </h3>
-
-        {FAQS.map((faq, idx) => {
-          const isOpen = openFaqIdx === idx;
-          return (
-            <div
-              key={idx}
-              className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs"
+    <div className="space-y-7">
+      {/* 1. Top Row: Current Membership Status (5/12) + Live VietQR Order History (7/12) */}
+      <section
+        aria-label="Trạng thái hội viên và lịch sử giao dịch"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] pb-6 border-b border-theme"
+      >
+        {/* Left (5/12): Live Membership Summary */}
+        <div className="lg:col-span-5 lg:pr-8 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-main font-display flex items-center gap-2">
+              <Crown className={`w-4.5 h-4.5 ${isPremium ? "text-amber-500 fill-amber-500" : "text-muted-theme"}`} />
+              <span>Trạng thái hội viên của bạn</span>
+            </h2>
+            <span
+              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                isPremium
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : "bg-canvas-subtle text-sub border border-theme"
+              }`}
             >
+              {isPremium ? "Đang kích hoạt PRO" : "Miễn phí"}
+            </span>
+          </div>
+
+          <dl className="divide-y divide-[var(--xp-border)] border-y border-theme text-xs">
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <dt className="text-sub font-medium">Gói hiện tại</dt>
+              <dd className="font-bold text-main">{tierName}</dd>
+            </div>
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <dt className="text-sub font-medium">Hạn sử dụng</dt>
+              <dd className="font-bold text-main tabular-nums">{expiresLabel}</dd>
+            </div>
+            <div className="py-2.5 flex items-center justify-between gap-3">
+              <dt className="text-sub font-medium">Khiên bảo hộ Streak</dt>
+              <dd className="font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1 tabular-nums">
+                <Flame className="w-3.5 h-3.5 text-orange-500" />
+                <span>{user?.streakFreezes ?? 0} khiên</span>
+              </dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href={`/premium/checkout?plan=${selectedPlanKey}`}
+              className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán qua VietQR"}</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
+            </Link>
+            {!isAuthenticatedUser && (
+              <Link
+                href="/login?redirect=%2Fpremium%3Ftab%3Dorders"
+                className="h-9 px-3.5 rounded-xl bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-bold inline-flex items-center transition-colors"
+              >
+                Đăng nhập xem hóa đơn
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Right (7/12): Live Order History from /api/subscription/checkout */}
+        <div className="lg:col-span-7 lg:pl-8 space-y-3 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-bold text-main font-display">
+                Lịch sử giao dịch VietQR
+              </h2>
+              <p className="text-xs text-sub font-medium mt-0.5">
+                Theo dõi mã nội dung chuyển khoản XP PRO và trạng thái đối soát
+              </p>
+            </div>
+            {isAuthenticatedUser && onRefreshOrders && (
               <button
                 type="button"
-                onClick={() => onToggleFaq(idx)}
-                className="w-full py-3 px-4 text-left flex items-center justify-between gap-3 text-xs font-bold text-slate-800 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors cursor-pointer select-none"
+                onClick={onRefreshOrders}
+                disabled={isLoadingOrders}
+                className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <span>{faq.q}</span>
-                <ChevronDown
-                  className={`w-4 h-4 shrink-0 transition-transform duration-200 text-slate-400 stroke-[2.2] ${
-                    isOpen ? "rotate-180 text-[#0059bb] dark:text-sky-400" : ""
-                  }`}
-                />
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingOrders ? "animate-spin" : ""}`} />
+                <span>Làm mới</span>
               </button>
+            )}
+          </div>
 
-              <AnimatePresence>
-                {isOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.18 }}
-                    className="px-4 pb-3.5 pt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium border-t border-slate-100 dark:border-slate-800"
-                  >
-                    {faq.a}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+          {isLoadingOrders ? (
+            <div role="status" aria-label="Đang tải lịch sử giao dịch" className="space-y-2.5 pt-1">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="py-2.5 flex items-center justify-between gap-4 border-b border-theme"
+                >
+                  <ShimmerBox className="h-4 w-44 rounded" />
+                  <ShimmerBox className="h-4 w-24 rounded" />
+                </div>
+              ))}
             </div>
-          );
-        })}
-      </div>
+          ) : orders.length > 0 ? (
+            <div className="overflow-x-auto border-y border-theme">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-theme text-[11px] uppercase tracking-wider text-sub">
+                    <th scope="col" className="py-2 pr-3 font-bold">Mã giao dịch</th>
+                    <th scope="col" className="py-2 px-3 font-bold">Gói cước</th>
+                    <th scope="col" className="py-2 px-3 font-bold">Số tiền</th>
+                    <th scope="col" className="py-2 pl-3 font-bold text-right">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--xp-border)]">
+                  {orders.map((ord) => {
+                    const isCompleted = ord.status === "completed";
+                    const pName = PLANS[ord.planKey as PlanKey]?.name.split("(")[0].trim() || ord.planKey;
+                    return (
+                      <tr key={ord.id}>
+                        <td className="py-2.5 pr-3 font-mono font-bold text-main whitespace-nowrap">
+                          {ord.transferSyntax}
+                        </td>
+                        <td className="py-2.5 px-3 font-medium text-sub whitespace-nowrap">
+                          {pName}
+                        </td>
+                        <td className="py-2.5 px-3 font-bold text-main tabular-nums whitespace-nowrap">
+                          {ord.amount.toLocaleString("vi-VN")} đ
+                        </td>
+                        <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                          {isCompleted ? (
+                            <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                              <Check className="w-3.5 h-3.5 stroke-[2.6]" /> Hoàn tất
+                            </span>
+                          ) : (
+                            <Link
+                              href={`/premium/checkout?plan=${ord.planKey}`}
+                              className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                            >
+                              <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
+                            </Link>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="py-5 border-y border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <p className="font-bold text-main">
+                  {isAuthenticatedUser
+                    ? "Bạn chưa có giao dịch nâng cấp nào"
+                    : "Chưa đồng bộ hóa đơn tài khoản"}
+                </p>
+                <p className="text-sub font-medium">
+                  Khi tạo đơn thanh toán VietQR, mã đối soát và hóa đơn điện tử sẽ hiển thị tại đây.
+                </p>
+              </div>
+              <Link
+                href={`/premium/checkout?plan=${selectedPlanKey}`}
+                className="text-xs font-bold text-brand-text hover:underline shrink-0 inline-flex items-center gap-1"
+              >
+                <span>Tạo mã VietQR ngay</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 2. Bottom Row: Refund Guarantee + 3-Step Activation (5/12) + FAQ Accordion (7/12) */}
+      <section
+        aria-label="Hoàn tiền 7 ngày và câu hỏi thường gặp"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)]"
+      >
+        {/* Left (5/12): Refund Guarantee + 3-Step Activation Timeline (Balanced height) */}
+        <div className="lg:col-span-5 lg:pr-8 space-y-6">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-emerald-500 stroke-[2.2]" />
+              <h2 className="text-base font-bold text-main font-display">
+                Cam kết hoàn tiền 100% trong 7 ngày
+              </h2>
+            </div>
+            <p className="text-xs sm:text-sm text-sub leading-relaxed font-medium">
+              Nếu 7 ngày đầu trải nghiệm bạn chưa hài lòng với gói Pro, hệ thống hoàn lại toàn bộ học phí.
+            </p>
+            <ul className="space-y-2 text-xs font-medium text-sub">
+              {GUARANTEE_POINTS.map((point) => (
+                <li key={point} className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="pt-5 border-t border-theme space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-sub flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-amber-500" />
+              <span>Quy trình kích hoạt tự động 24/7</span>
+            </h3>
+            <ol className="space-y-2.5">
+              {ACTIVATION_STEPS.map((st) => (
+                <li key={st.num} className="flex items-start gap-2.5 text-xs">
+                  <span className="w-5 h-5 rounded-full bg-brand-tint text-brand-text font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                    {st.num}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-main">{st.title}</div>
+                    <div className="text-sub font-medium">{st.desc}</div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        {/* Right (7/12): FAQ Accordions */}
+        <div className="lg:col-span-7 lg:pl-8">
+          <h2 className="text-base font-bold text-main font-display mb-2">
+            Câu hỏi thường gặp
+          </h2>
+          <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div key={faq.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => onToggleFaq(idx)}
+                    className="w-full py-3.5 text-left flex items-center justify-between gap-4 text-xs sm:text-sm font-bold text-main hover:text-brand-text transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded"
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform duration-200 stroke-[2.2] ${
+                        isOpen ? "rotate-180 text-brand-text" : "text-muted-theme"
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pb-4 pr-8 text-xs sm:text-[13px] text-sub leading-relaxed font-medium">
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

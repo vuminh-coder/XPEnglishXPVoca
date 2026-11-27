@@ -29,15 +29,15 @@ export function AiConversationInspectorDock({
   onSendMessage,
 }: AiConversationInspectorDockProps) {
   return (
-    <aside className="hidden lg:flex lg:flex-col w-[288px] xl:w-[304px] shrink-0 border-l border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 h-full min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin select-none">
+    <aside className="hidden lg:flex lg:flex-col w-[288px] xl:w-[304px] shrink-0 border-l border-theme bg-surface h-full min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin select-none">
       {/* 1. MỤC TIÊU GIAO TIẾP (Flat Checklist, No Box-in-Box) */}
       <div className="space-y-2.5 shrink-0">
-        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-800">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 font-display flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+        <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-theme">
+          <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-sub font-display flex items-center gap-1.5">
+            <Target className="w-3.5 h-3.5 text-brand-text" />
             <span>Mục tiêu giao tiếp</span>
           </h2>
-          <span className="text-xs font-bold font-mono text-[#0059bb] dark:text-sky-400 tabular-nums">
+          <span className="text-xs font-bold font-mono text-brand-text tabular-nums">
             {completedGoalsCount}/{currentTopic.goals.length}
           </span>
         </div>
@@ -51,21 +51,21 @@ export function AiConversationInspectorDock({
                 className={`px-2 py-2 rounded-lg flex items-start gap-2.5 transition-colors ${
                   isDone
                     ? "bg-emerald-50/70 dark:bg-emerald-950/25 text-emerald-800 dark:text-emerald-200"
-                    : "text-slate-700 dark:text-slate-300"
+                    : "text-sub"
                 }`}
               >
                 <div className="shrink-0 mt-0.5">
                   {isDone ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[2.4]" />
                   ) : (
-                    <div className="w-3.5 h-3.5 rounded-full border-2 border-slate-300 dark:border-slate-600 mt-0.5" />
+                    <div className="w-3.5 h-3.5 rounded-full border-2 border-theme mt-0.5" />
                   )}
                 </div>
                 <span
                   className={`text-xs leading-snug ${
                     isDone
                       ? "font-bold text-emerald-900 dark:text-emerald-100"
-                      : "font-semibold text-slate-800 dark:text-slate-200"
+                      : "font-semibold text-main"
                   }`}
                 >
                   {goal.name}
@@ -78,12 +78,12 @@ export function AiConversationInspectorDock({
 
       {/* 2. TỪ VỰNG NGỮ CẢNH */}
       {currentSuggestions.words.length > 0 && (
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-2 shrink-0">
+        <div className="pt-4 border-t border-theme space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold text-slate-600 dark:text-slate-300 font-display uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#0059bb]" /> Từ vựng ngữ cảnh
+            <span className="text-[11px] font-extrabold text-sub font-display uppercase tracking-wider flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-brand-text" /> Từ vựng ngữ cảnh
             </span>
-            <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+            <span className="text-xs font-medium text-muted-theme">
               Click tra/nghe
             </span>
           </div>
@@ -94,20 +94,20 @@ export function AiConversationInspectorDock({
                 key={idx}
                 type="button"
                 onClick={() => onWordClick(w.word)}
-                className="w-full text-left px-2 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors flex items-center justify-between gap-2 cursor-pointer group"
+                className="w-full text-left px-2 py-2 rounded-lg hover:bg-surface-hover transition-colors flex items-center justify-between gap-2 cursor-pointer group"
                 title={`Nghe & tra từ "${w.word}"`}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-300 transition-colors truncate">
+                  <div className="text-xs font-bold text-main group-hover:text-brand-text transition-colors truncate">
                     {w.word}
                   </div>
                   {w.meaning && (
-                    <div className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                    <div className="text-xs text-sub truncate mt-0.5">
                       {w.meaning}
                     </div>
                   )}
                 </div>
-                <Volume2 className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 shrink-0 transition-colors" />
+                <Volume2 className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0 transition-colors" />
               </button>
             ))}
           </div>
@@ -148,12 +148,12 @@ export function AiConversationInspectorDock({
 
       {/* 4. MẸO GIAO TIẾP (Flat Left Accent Note) */}
       {currentTopic.advice && (
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-1.5 shrink-0">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+        <div className="pt-4 border-t border-theme space-y-1.5 shrink-0">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-sub flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-brand-text" />
             <span>Mẹo giao tiếp</span>
           </span>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-l-2 border-[#0059bb]/40 dark:border-sky-400/40 pl-2.5">
+          <p className="text-xs text-sub leading-relaxed border-l-2 border-brand/40 pl-2.5">
             {currentTopic.advice}
           </p>
         </div>

@@ -20,17 +20,17 @@ export default function ChatbotHeader() {
   };
 
   return (
-    <div className="px-4 py-3 bg-[#fffefb] dark:bg-slate-950 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between select-none shrink-0 gap-2">
+    <div className="px-4 py-3 bg-surface border-b border-theme flex items-center justify-between select-none shrink-0 gap-2">
       {/* Unboxed Identity with 4-point Diamond Mark */}
       <div className="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
         <AiSparkleAvatar label="XP Mentor" isActive={isLoading} size="sm" />
 
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-1.5">
-            <span className="font-bold text-sm text-slate-900 dark:text-white tracking-tight">
+            <span className="font-bold text-sm text-main tracking-tight">
               XP Mentor
             </span>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+            <span className="text-[11px] font-medium text-sub tabular-nums">
               · Lv.{user.level} · {user.currentStreak} ngày streak
             </span>
           </div>
@@ -41,7 +41,7 @@ export default function ChatbotHeader() {
       <div className="flex items-center gap-1 shrink-0">
         {!showConfirmReset && (
           <span
-            className="hidden sm:inline text-[11px] font-mono text-slate-400 dark:text-slate-500 pr-1 select-none"
+            className="hidden sm:inline text-[11px] font-mono text-muted-theme pr-1 select-none"
             title="Phím tắt đóng/mở nhanh: Ctrl + /"
           >
             Ctrl+/
@@ -64,7 +64,7 @@ export default function ChatbotHeader() {
             <button
               type="button"
               onClick={() => setShowConfirmReset(false)}
-              className="h-7 px-2 rounded-md text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-[11px] cursor-pointer transition-colors"
+              className="h-7 px-2 rounded-md text-sub hover:bg-surface-hover font-semibold text-[11px] cursor-pointer transition-colors"
               title="Hủy"
             >
               Hủy
@@ -76,7 +76,7 @@ export default function ChatbotHeader() {
             onClick={() => setShowConfirmReset(true)}
             aria-label="Làm mới cuộc trò chuyện"
             title="Làm mới cuộc trò chuyện"
-            className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-900 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
           >
             <RotateCcw className="w-4 h-4 stroke-[1.8]" />
           </button>
@@ -90,7 +90,7 @@ export default function ChatbotHeader() {
           }}
           aria-label="Đóng trợ lý (Ctrl + /)"
           title="Đóng trợ lý (Ctrl + /)"
-          className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100/80 dark:hover:bg-slate-900 flex items-center justify-center transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="w-4 h-4 stroke-[1.8]" />
         </button>

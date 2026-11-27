@@ -30,16 +30,16 @@ export function ExamDesktopAnswerSheet({
   return (
     <aside
       data-testid="exam-answer-sheet-dock"
-      className="hidden lg:flex lg:flex-col w-[320px] xl:w-[348px] shrink-0 lg:border-l border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 h-full min-h-0 overflow-hidden select-none"
+      className="hidden lg:flex lg:flex-col w-[320px] xl:w-[348px] shrink-0 lg:border-l border-theme bg-surface h-full min-h-0 overflow-hidden select-none"
     >
       {/* Top Header Aligned 1:1 With Left TopBar (52px) */}
-      <div className="flex items-center justify-between gap-2 px-4 h-[52px] border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
-        <div className="h-full flex items-center gap-1.5 text-xs font-bold border-b-2 -mb-px border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400">
+      <div className="flex items-center justify-between gap-2 px-4 h-[52px] border-b border-theme shrink-0">
+        <div className="h-full flex items-center gap-1.5 text-xs font-bold border-b-2 -mb-px border-brand text-brand-text">
           <FileText className="w-3.5 h-3.5" />
           <span>Phiếu Trả Lời ({answeredCount}/{questions.length})</span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-medium text-slate-400 dark:text-slate-500 tabular-nums shrink-0">
+        <div className="flex items-center gap-2 text-[11px] font-medium text-muted-theme tabular-nums shrink-0">
           {flaggedCount > 0 ? (
             <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
               <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
@@ -61,17 +61,17 @@ export function ExamDesktopAnswerSheet({
             const isFlagged = !!flaggedQuestions[q.id];
 
             let chipClass =
-              "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800";
+              "text-sub hover:bg-surface-hover";
 
             if (isFlagged) {
               chipClass =
                 "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300/80 dark:ring-amber-700/60";
             } else if (isCurrent) {
               chipClass =
-                "bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 ring-1 ring-[#0059bb]/40 dark:ring-sky-400/50";
+                "bg-brand-tint text-brand-text ring-1 ring-[var(--color-primary-ring)]";
             } else if (isAnswered) {
               chipClass =
-                "bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400";
+                "bg-surface-hover text-brand-text";
             }
 
             if (isFlagged && isCurrent) {
@@ -131,16 +131,16 @@ export function ExamMobileAnswerDrawer({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: "100%", opacity: 0 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="w-full max-w-lg max-h-[82vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl p-4 sm:p-5 space-y-3.5"
+            className="w-full max-w-lg max-h-[82vh] overflow-y-auto bg-surface rounded-t-2xl sm:rounded-2xl border border-theme shadow-2xl p-4 sm:p-5 space-y-3.5"
           >
-            <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-3">
+            <div className="flex items-center justify-between border-b border-theme pb-3">
               <div className="flex items-center gap-2 min-w-0">
-                <FileText className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
-                <h3 className="text-xs font-bold text-slate-900 dark:text-white font-display truncate">
+                <FileText className="w-4 h-4 text-brand-text shrink-0" />
+                <h3 className="text-xs font-bold text-main font-display truncate">
                   Phiếu Trả Lời ({answeredCount}/{questions.length})
                 </h3>
               </div>
-              <div className="flex items-center gap-2.5 text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums shrink-0">
+              <div className="flex items-center gap-2.5 text-[11px] font-medium text-sub tabular-nums shrink-0">
                 <span>Đã làm {answeredCount}</span>
                 <span>Còn {unansweredCount}</span>
                 {flaggedCount > 0 && (
@@ -153,7 +153,7 @@ export function ExamMobileAnswerDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Đóng phiếu trả lời"
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+                  className="p-1.5 rounded-lg text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -170,17 +170,17 @@ export function ExamMobileAnswerDrawer({
                   const isFlagged = !!flaggedQuestions[q.id];
 
                   let chipClass =
-                    "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800";
+                    "text-sub hover:bg-surface-hover";
 
                   if (isFlagged) {
                     chipClass =
                       "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300/80 dark:ring-amber-700/60";
                   } else if (isCurrent) {
                     chipClass =
-                      "bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 ring-1 ring-[#0059bb]/40 dark:ring-sky-400/50";
+                      "bg-brand-tint text-brand-text ring-1 ring-[var(--color-primary-ring)]";
                   } else if (isAnswered) {
                     chipClass =
-                      "bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400";
+                      "bg-surface-hover text-brand-text";
                   }
 
                   if (isFlagged && isCurrent) {

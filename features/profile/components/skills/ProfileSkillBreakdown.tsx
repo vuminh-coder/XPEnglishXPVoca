@@ -31,14 +31,14 @@ export function ProfileSkillBreakdown({
     <section aria-label="Phân bổ thời gian kỹ năng" className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-lg font-bold tracking-tight text-main">
             Phân bổ kỹ năng thực tế
           </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-sub mt-0.5">
             {totalFromSkills > 0 ? (
               <>
                 Tổng thời lượng ghi nhận:{" "}
-                <strong className="text-slate-700 dark:text-slate-200 tabular-nums">
+                <strong className="text-main tabular-nums">
                   {totalFromSkills} phút
                 </strong>
               </>
@@ -47,7 +47,7 @@ export function ProfileSkillBreakdown({
                 Bạn chưa có phút luyện tập nào được đồng bộ gần đây.{" "}
                 <Link
                   href="/vocabulary"
-                  className="font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+                  className="font-semibold text-brand-text hover:underline"
                 >
                   Học ngay →
                 </Link>
@@ -58,14 +58,14 @@ export function ProfileSkillBreakdown({
 
         <Link
           href="/analytics"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline"
         >
           Xem biểu đồ chi tiết
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
-      <div className="divide-y divide-slate-200/70 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
+      <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
         {SKILL_ROWS.map(({ key, label, href, Icon }) => {
           const mins = skillMinutes[key] || 0;
           const pct = totalFromSkills > 0 ? Math.round((mins / totalFromSkills) * 100) : 0;
@@ -80,36 +80,36 @@ export function ProfileSkillBreakdown({
                   <Icon
                     className={`w-4 h-4 shrink-0 ${
                       mins > 0
-                        ? "text-[#0059bb] dark:text-sky-400"
-                        : "text-slate-400 dark:text-slate-500"
+                        ? "text-brand-text"
+                        : "text-muted-theme"
                     }`}
                   />
                   <Link
                     href={href}
-                    className="text-sm font-medium text-slate-800 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-400 truncate transition-colors"
+                    className="text-sm font-medium text-main hover:text-brand-text truncate transition-colors"
                   >
                     {label}
                   </Link>
                 </div>
 
                 {/* Mobile duration badge inline on row 1 */}
-                <span className="sm:hidden text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums shrink-0">
+                <span className="sm:hidden text-xs font-semibold text-sub tabular-nums shrink-0">
                   {mins}p ({pct}%)
                 </span>
               </div>
 
-              <div className="w-full flex-none sm:w-auto sm:flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="w-full flex-none sm:w-auto sm:flex-1 h-2 rounded-full bg-canvas-subtle overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[#0059bb] dark:bg-sky-500 transition-[width] duration-300"
+                  className="h-full rounded-full bg-brand transition-[width] duration-300"
                   style={{ width: `${mins > 0 ? Math.max(4, pct) : 0}%` }}
                 />
               </div>
 
               <div className="hidden sm:block w-24 shrink-0 text-right tabular-nums">
-                <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                <span className="text-sm font-semibold text-main">
                   {mins}p
                 </span>
-                <span className="text-xs text-slate-400 dark:text-slate-500 ml-1.5">
+                <span className="text-xs text-muted-theme ml-1.5">
                   ({pct}%)
                 </span>
               </div>

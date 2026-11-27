@@ -402,16 +402,16 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
 
         <div className="flex items-center gap-2">
           {/* Mute toggle button */}
-          <button
+            <button
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle text-sub transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-500" />
             ) : (
-              <Volume2 className="w-3.5 h-3.5 text-[#0059bb]" />
+              <Volume2 className="w-3.5 h-3.5 text-brand-text" />
             )}
           </button>
 
@@ -435,9 +435,9 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
       </div>
 
       {/* 2. Progress Bar */}
-      <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+      <div className="h-2 rounded-full bg-surface-hover overflow-hidden">
         <motion.div
-          className="h-full rounded-full bg-[#0059bb]"
+          className="h-full rounded-full bg-brand"
           initial={{ width: 0 }}
           animate={{
             width: words.length ? `${((current + 1) / words.length) * 100}%` : 0,
@@ -457,12 +457,12 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
             transition={{ type: "spring", stiffness: 95, damping: 16 }}
           >
             <div
-              className={`p-6 sm:p-8 rounded-2xl text-center space-y-6 bg-white dark:bg-slate-900 border transition-all shadow-xs ${
+              className={`p-6 sm:p-8 rounded-2xl text-center space-y-6 bg-surface border transition-all shadow-xs ${
                 feedback === "correct"
                   ? "border-emerald-500 ring-4 ring-emerald-500/15"
                   : feedback === "wrong"
                   ? "border-rose-500 ring-4 ring-rose-500/15"
-                  : "border-slate-200/90 dark:border-slate-800"
+                  : "border-theme"
               }`}
             >
               {/* Question Index & Hint Button */}
@@ -510,7 +510,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                         key={`placed-${tile.id}-${idx}`}
                         whileTap={{ scale: 0.92 }}
                         onClick={() => handleRemovePlacedTile(tile, idx)}
-                        className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-white dark:bg-slate-800 border-2 border-[#0059bb] dark:border-sky-500 text-[#0059bb] dark:text-sky-300 flex items-center justify-center text-lg sm:text-xl font-black font-display shadow-md cursor-pointer hover:bg-rose-50 hover:border-rose-400 transition-colors"
+                        className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-surface border-2 border-brand text-brand-text flex items-center justify-center text-lg sm:text-xl font-black font-display shadow-sm cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-400 dark:hover:border-rose-500/70 transition-colors"
                         title="Chạm để gỡ ký tự này"
                       >
                         {tile.char}
@@ -534,8 +534,8 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                       disabled={tile.isUsed}
                       className={`h-11 w-11 sm:h-12 sm:w-12 rounded-xl flex items-center justify-center text-lg sm:text-xl font-black font-display transition-all duration-150 shadow-2xs ${
                         tile.isUsed
-                          ? "bg-slate-100 dark:bg-slate-800 border border-transparent text-slate-300 dark:text-slate-600 opacity-40 cursor-default"
-                          : "bg-blue-50 dark:bg-blue-950/40 border border-blue-200/80 dark:border-blue-800/60 text-[#0059bb] dark:text-sky-400 hover:bg-blue-100 cursor-pointer shadow-md shadow-blue-500/10 active:scale-95"
+                          ? "bg-surface-hover border border-transparent text-muted-theme/50 opacity-40 cursor-default"
+                          : "bg-brand-tint border border-brand-subtle text-brand-text hover:bg-brand/15 cursor-pointer shadow-sm active:scale-95"
                       }`}
                     >
                       {tile.char}
@@ -597,7 +597,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="py-2.5 px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub hover:text-main text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
                 >
                   <SkipForward className="w-3.5 h-3.5 stroke-[2.2]" />
                   <span>Bỏ qua</span>
@@ -607,7 +607,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                   type="button"
                   onClick={handleSubmit}
                   disabled={placedTiles.length === 0}
-                  className="py-2.5 px-6 rounded-xl bg-[#0059bb] hover:bg-[#004799] disabled:opacity-50 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-md shadow-blue-500/20"
+                  className="py-2.5 px-6 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-md"
                 >
                   <Check className="w-3.5 h-3.5 stroke-[2.8]" />
                   <span>Kiểm tra</span>

@@ -1,143 +1,202 @@
 "use client";
 
 import React from "react";
-import {
-  Bot,
-  FileText,
-  Sparkles,
-  Flame,
-  CheckCircle,
-} from "lucide-react";
-import { ExamType } from "../../types";
+import Link from "next/link";
+import { ArrowRight, Bot, Check, Crown, FileText, Flame, Sparkles } from "lucide-react";
+import { FREE_VS_PRO_COMPARISON, PLANS } from "../../constants";
+import { PlanKey } from "../../types";
+import { PremiumSuccessStories } from "../testimonials/PremiumSuccessStories";
 
 export interface PremiumBentoShowcaseProps {
-  targetExam?: ExamType;
-  currentScore?: number;
-  setCurrentScore?: (score: number) => void;
-  estimatedProScore?: number;
-  onSelectExam?: (exam: ExamType) => void;
+  selectedPlanKey?: PlanKey;
+  onSelectPlansTab?: () => void;
 }
 
+const PERKS = [
+  {
+    Icon: Bot,
+    iconClass: "bg-brand-tint text-brand-text",
+    title: "Gia sư AI chuẩn IPA",
+    desc: "Chấm phát âm từng âm tiết, phát hiện âm nuốt và gợi ý ngữ điệu tự nhiên theo ngữ cảnh.",
+    stat: "Độ chính xác ngữ âm 98.4%",
+    statClass: "text-brand-text",
+  },
+  {
+    Icon: FileText,
+    iconClass: "bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
+    title: "39 đề thi chuẩn ETS & IELTS",
+    desc: "Đủ 4 kỹ năng với bộ đếm thời gian thật, chấm điểm tức thì và phân tích bẫy từng câu.",
+    stat: "2.908 câu giải thích chi tiết",
+    statClass: "text-rose-600 dark:text-rose-400",
+  },
+  {
+    Icon: Sparkles,
+    iconClass: "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
+    title: "Ghi nhớ ngắt quãng SM-2",
+    desc: "Tính toán lịch ôn vàng theo từng từ bạn hay quên, đưa 215 chủ đề từ vào trí nhớ dài hạn.",
+    stat: "Lưu giữ 95% sau 6 tháng",
+    statClass: "text-emerald-600 dark:text-emerald-400",
+  },
+  {
+    Icon: Flame,
+    iconClass: "bg-amber-500/12 text-amber-600 dark:bg-amber-500/18 dark:text-amber-400",
+    title: "Khiên Streak & Nhân đôi X2 XP",
+    desc: "Bảo vệ ngọn lửa học tập tự động khi bận rộn và tăng tốc gấp đôi điểm xếp hạng mùa giải.",
+    stat: "Bảo hộ 24/7 + X2 mọi bài học",
+    statClass: "text-amber-600 dark:text-amber-400",
+  },
+];
+
+/**
+ * Tab 2 ("So sánh & Đặc quyền"):
+ * - Phía trên: Bảng so sánh Miễn phí vs XP Pro (7/12) + 4 Trụ cột công nghệ (5/12).
+ * - Phía dưới: Câu chuyện bứt phá của học viên (3 cột) + Thanh hành động chọn gói.
+ * Phủ kín tự nhiên, không đóng khung lồng nhau và không để khoảng trống trắng bên dưới.
+ */
 export function PremiumBentoShowcase({
-  targetExam = "toeic",
-  currentScore = 600,
-  setCurrentScore: _setCurrentScore,
-  estimatedProScore = 860,
-  onSelectExam,
+  selectedPlanKey = "yearly",
+  onSelectPlansTab,
 }: PremiumBentoShowcaseProps) {
+  const activePlan = PLANS[selectedPlanKey] || PLANS.yearly;
+
   return (
-    <div className="space-y-4">
-      <div className="text-center max-w-lg mx-auto space-y-1">
-        <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-display tracking-tight">
-          Đặc Quyền Công Nghệ XP Pro
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-          Trải nghiệm học tập thông minh với sự hỗ trợ của AI và thuật toán khoa học
-        </p>
-      </div>
-
-      {/* 4 Clean Minimalist Capability Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Feature 1: AI Speaking IPA (Royal Blue, NO PURPLE) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60">
-              <Bot className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-              Gia Sư AI Chuẩn IPA
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-              Chấm điểm phát âm từng âm tiết và sửa ngữ điệu câu trực tiếp theo chuẩn người bản xứ.
+    <div className="space-y-7">
+      {/* 1. Upper 12-Col Editorial Split: Free vs Pro Table (7/12) + 4 Pillars List (5/12) */}
+      <section
+        aria-label="So sánh quyền lợi và đặc quyền công nghệ"
+        className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] items-start"
+      >
+        {/* Left (7/12): Free vs XP Pro Comparison Table */}
+        <div className="lg:col-span-7 lg:pr-8 space-y-3 min-w-0">
+          <div>
+            <h2 className="text-base font-bold text-main font-display">
+              So sánh tài khoản Miễn phí và XP Pro
+            </h2>
+            <p className="text-xs text-sub font-medium mt-0.5">
+              Toàn bộ khác biệt khi kích hoạt gói hội viên trên hệ thống XP English
             </p>
           </div>
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-bold text-[#0059bb] dark:text-sky-400 flex items-center gap-1.5">
-            <CheckCircle className="w-3.5 h-3.5 stroke-[2.2]" />
-            <span>Độ chính xác ngữ âm 98.4%</span>
+
+          <div className="overflow-x-auto border-y border-theme">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-theme text-[11px] uppercase tracking-wider text-sub">
+                  <th scope="col" className="py-2.5 pr-4 font-bold">
+                    Tính năng
+                  </th>
+                  <th scope="col" className="py-2.5 px-3 font-bold whitespace-nowrap">
+                    Miễn phí
+                  </th>
+                  <th
+                    scope="col"
+                    className="py-2.5 pl-3 font-extrabold text-brand-text whitespace-nowrap"
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      <Crown className="w-3.5 h-3.5 text-amber-500" />
+                      <span>XP Pro VIP</span>
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--xp-border)]">
+                {FREE_VS_PRO_COMPARISON.map((row) => (
+                  <tr
+                    key={row.feature}
+                    className="hover:bg-surface-hover transition-colors"
+                  >
+                    <th scope="row" className="py-3 pr-4 font-semibold text-main align-top">
+                      <div>{row.feature}</div>
+                      <div className="text-[11px] font-medium text-sub mt-0.5">
+                        {row.detail}
+                      </div>
+                    </th>
+                    <td className="py-3 px-3 text-sub font-medium align-top whitespace-nowrap">
+                      {row.freeValue}
+                    </td>
+                    <td className="py-3 pl-3 font-bold text-emerald-700 dark:text-emerald-300 align-top">
+                      <span className="inline-flex items-start gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5 stroke-[2.8]" />
+                        <span>{row.proValue}</span>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
-        {/* Feature 2: 37+ Đề Thi Thử & Score Projection (Clean & Light) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center border border-blue-200/60 dark:border-blue-800/60">
-                <FileText className="w-5 h-5 stroke-[2.2]" />
-              </div>
-              {onSelectExam && (
-                <div className="flex gap-1 p-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-bold">
-                  <button
-                    type="button"
-                    onClick={() => onSelectExam("toeic")}
-                    className={`px-2 py-0.5 rounded-full transition-all ${
-                      targetExam === "toeic" ? "bg-[#0059bb] text-white shadow-2xs" : "text-slate-500"
-                    }`}
-                  >
-                    TOEIC
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectExam("ielts")}
-                    className={`px-2 py-0.5 rounded-full transition-all ${
-                      targetExam === "ielts" ? "bg-[#0059bb] text-white shadow-2xs" : "text-slate-500"
-                    }`}
-                  >
-                    IELTS
-                  </button>
+        {/* Right (5/12): 4 Core Technology Pillars */}
+        <div className="lg:col-span-5 lg:pl-8 space-y-3">
+          <div>
+            <h2 className="text-base font-bold text-main font-display">
+              4 Trụ cột công nghệ XP Pro
+            </h2>
+            <p className="text-xs text-sub font-medium mt-0.5">
+              Tối ưu tốc độ nhớ từ và độ chuẩn phát âm hàng ngày
+            </p>
+          </div>
+
+          <ul className="divide-y divide-[var(--xp-border)] border-y border-theme">
+            {PERKS.map(({ Icon, iconClass, title, desc, stat, statClass }) => (
+              <li key={title} className="py-3.5 flex items-start gap-3">
+                <span
+                  aria-hidden="true"
+                  className={`w-8.5 h-8.5 rounded-xl shrink-0 flex items-center justify-center mt-0.5 ${iconClass}`}
+                >
+                  <Icon className="w-4 h-4 stroke-[2.2]" />
+                </span>
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                    <h3 className="text-xs sm:text-sm font-bold text-main">
+                      {title}
+                    </h3>
+                    <span className={`text-[11px] font-bold ${statClass}`}>{stat}</span>
+                  </div>
+                  <p className="text-xs text-sub leading-relaxed font-medium">
+                    {desc}
+                  </p>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 2. Verified Student Testimonials + Single Primary Action Bar */}
+      <PremiumSuccessStories
+        footerSlot={
+          <div className="pt-4 border-t border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-sub font-medium">
+              Đang chọn:{" "}
+              <strong className="text-main font-bold">{activePlan.name}</strong>{" "}
+              <span className="text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
+                ({activePlan.totalPriceFormatted})
+              </span>
+              {" · Hoàn tiền 100% trong 7 ngày."}
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              {onSelectPlansTab && (
+                <button
+                  type="button"
+                  onClick={onSelectPlansTab}
+                  className="h-9 px-3.5 rounded-xl bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Xem bảng giá 3 gói
+                </button>
               )}
+              <Link
+                href={`/premium/checkout?plan=${selectedPlanKey}`}
+                className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>Kích hoạt ngay</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
+              </Link>
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-              37+ Đề Thi Chuẩn ETS
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-              Bấm giờ thực tế, chấm điểm tức thì và phân tích chi tiết các bẫy đề thi thường gặp.
-            </p>
           </div>
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center justify-between">
-            <span>Dự kiến bứt phá:</span>
-            <span>+{targetExam === "toeic" ? "260" : "1.5"} điểm Pro</span>
-          </div>
-        </div>
-
-        {/* Feature 3: Thuật Toán SM-2 (Emerald, Clean & Light) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800/60">
-              <Sparkles className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-              Ghi Nhớ Ngắt Quãng SM-2
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-              Nhắc nhở ôn tập thông minh đúng thời điểm vàng, đưa từ vựng vào trí nhớ dài hạn vĩnh viễn.
-            </p>
-          </div>
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-            <CheckCircle className="w-3.5 h-3.5 stroke-[2.2]" />
-            <span>Lưu giữ 95% sau 6 tháng</span>
-          </div>
-        </div>
-
-        {/* Feature 4: Bảo Hộ Streak & X2 XP (Amber, Clean & Light) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center border border-amber-200/60 dark:border-amber-800/60">
-              <Flame className="w-5 h-5 fill-amber-500 text-amber-500" />
-            </div>
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-              Khiên Streak & X2 XP
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-              Tự động bảo hộ ngọn lửa học tập khi bận rộn và nhân đôi toàn bộ kinh nghiệm tích lũy.
-            </p>
-          </div>
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-            <CheckCircle className="w-3.5 h-3.5 stroke-[2.2]" />
-            <span>Bảo hộ chuỗi 24/7 tự động</span>
-          </div>
-        </div>
-      </div>
+        }
+      />
     </div>
   );
 }

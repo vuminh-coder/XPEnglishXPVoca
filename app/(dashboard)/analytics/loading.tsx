@@ -16,28 +16,28 @@ export default function AnalyticsLoading() {
   const dates = ["26/7", "31/7", "5/8", "10/8", "Hôm nay", "17/8", "20/8", "24/8"];
 
   return (
-    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 font-sans select-none">
+    <div className="w-full min-h-screen bg-canvas font-sans select-none">
       {/* 1. MOBILE TOP HEADER (lg:hidden - matches page.tsx 1:1) */}
       <AppTopHeader className="lg:hidden" />
 
       <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-7 space-y-5 sm:space-y-6 pb-24 sm:pb-16">
         {/* 2. WORKSPACE HEADER SKELETON (1:1 with AnalyticsWorkspaceHeader underline tabs) */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-theme">
           <div className="min-w-0 pb-1 sm:pb-3">
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-display leading-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-main font-display leading-tight">
               Thống Kê Học Tập
             </h1>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight mt-0.5">
+            <p className="text-xs font-medium text-sub leading-tight mt-0.5">
               Theo dõi tiến độ, thời lượng luyện tập và thứ hạng của bạn
             </p>
           </div>
 
           <div className="flex items-center gap-6 sm:gap-7 shrink-0 -mb-px">
-            <div className="pb-2.5 sm:pb-3 pt-1 text-xs sm:text-sm font-extrabold text-[#0059bb] dark:text-sky-400 border-b-2 border-[#0059bb] dark:border-sky-400 flex items-center gap-1.5 whitespace-nowrap">
+            <div className="pb-2.5 sm:pb-3 pt-1 text-xs sm:text-sm font-extrabold text-brand-text border-b-2 border-brand flex items-center gap-1.5 whitespace-nowrap">
               <BarChart3 className="w-4 h-4 shrink-0" />
               <span>Hoạt Động Của Tôi</span>
             </div>
-            <div className="pb-2.5 sm:pb-3 pt-1 text-xs sm:text-sm font-semibold text-slate-500 border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap">
+            <div className="pb-2.5 sm:pb-3 pt-1 text-xs sm:text-sm font-semibold text-sub border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap">
               <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
               <span>Bảng Xếp Hạng XP</span>
             </div>
@@ -45,11 +45,11 @@ export default function AnalyticsLoading() {
         </div>
 
         {/* 3. HERO TOP 5 METRICS SKELETON (1:1 with AnalyticsMetricsBar tonal wells) */}
-        <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-slate-200/80 dark:xl:divide-slate-800">
+        <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-[var(--xp-border)]">
           {[
             { label: "Chuỗi dài nhất", bg: "bg-amber-500/12 dark:bg-amber-500/18", w: "w-14" },
             { label: "Vốn từ đã tích lũy", bg: "bg-emerald-500/12 dark:bg-emerald-500/18", w: "w-16" },
-            { label: "Thời gian học", bg: "bg-[#0059bb]/12 dark:bg-sky-500/18", w: "w-12" },
+            { label: "Thời gian học", bg: "bg-brand-tint", w: "w-12" },
             { label: "Tổng điểm tích lũy", bg: "bg-purple-500/12 dark:bg-purple-500/18", w: "w-20" },
             { label: "Hạng của bạn", bg: "bg-rose-500/12 dark:bg-rose-500/18", w: "w-16" },
           ].map((card, idx) => (
@@ -68,7 +68,7 @@ export default function AnalyticsLoading() {
               <div className={`w-10 h-10 rounded-xl ${card.bg} shrink-0 flex items-center justify-center`} />
               <div className="min-w-0 flex-1 space-y-1">
                 <ShimmerBox className={`h-6 ${card.w} rounded-lg`} />
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-bold leading-tight truncate">
+                <div className="text-xs text-sub font-bold leading-tight truncate">
                   {card.label}
                 </div>
               </div>
@@ -77,7 +77,7 @@ export default function AnalyticsLoading() {
         </div>
 
         {/* 4. UNBOXED EDITORIAL STUDIO CONTAINER SKELETON */}
-        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80">
+        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-theme divide-y divide-[var(--xp-border)]">
           {/* 4.1 6-MONTH HEATMAP MATRIX 1:1 SKELETON */}
           <HeatmapMatrixCard
             isLoading={true}

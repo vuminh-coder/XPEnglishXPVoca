@@ -112,7 +112,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
               <div className="space-y-1">
                 <label
                   htmlFor="group-name-input"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-sub"
                 >
                   Tên nhóm học tập
                 </label>
@@ -123,14 +123,14 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
                   placeholder="Ví dụ: CLB Luyện Nghe TOEIC 750+"
-                  className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400"
+                  className="w-full h-9 px-3 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand"
                 />
               </div>
 
               <div className="space-y-1">
                 <label
                   htmlFor="group-desc-input"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-sub"
                 >
                   Mô tả mục tiêu &amp; lịch sinh hoạt (tùy chọn)
                 </label>
@@ -140,7 +140,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
                   value={groupDesc}
                   onChange={(e) => setGroupDesc(e.target.value)}
                   placeholder="Mô tả ngắn gọn mục tiêu luyện tập cùng nhau..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 resize-y min-h-[60px]"
+                  className="w-full px-3 py-2 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[60px]"
                 />
               </div>
 
@@ -148,14 +148,14 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
+                  className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !groupName.trim()}
-                  className="h-8 px-3.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                  className="h-8 px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{submitting ? "Đang tạo..." : "Khởi tạo nhóm"}</span>

@@ -39,7 +39,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             className={cn(
               hideLabel
                 ? "sr-only"
-                : "text-xs font-bold text-slate-700 dark:text-slate-200 tracking-wide"
+                : "text-xs font-bold text-sub tracking-wide"
             )}
           >
             {label}
@@ -47,7 +47,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <span className="absolute left-3.5 text-slate-400 dark:text-slate-500 pointer-events-none flex items-center">
+            <span className="absolute left-3.5 text-muted-theme pointer-events-none flex items-center">
               {leftIcon}
             </span>
           )}
@@ -56,12 +56,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             aria-invalid={Boolean(error)}
             className={cn(
-              "w-full min-h-[44px] rounded-xl border-[1.5px] bg-[#f7f9fc] dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-[background-color,border-color,box-shadow] duration-150 focus:bg-white dark:focus:bg-slate-950 focus:outline-none focus:ring-3 disabled:opacity-50 disabled:cursor-not-allowed",
+              "w-full min-h-[44px] rounded-xl border-[1.5px] bg-surface-input text-sm font-medium text-main placeholder:text-muted-theme transition-[background-color,border-color,box-shadow] duration-150 focus:bg-surface focus:outline-none focus:ring-3 disabled:opacity-50 disabled:cursor-not-allowed",
               leftIcon ? "pl-10" : "pl-3.5",
               rightSlot ? "pr-10" : "pr-3.5",
               error
                 ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-                : "border-slate-200/90 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:border-[#0059bb] focus:ring-[#0059bb]/15",
+                : "border-theme hover:border-theme-strong focus:border-brand focus:ring-brand/15",
               className
             )}
             {...props}

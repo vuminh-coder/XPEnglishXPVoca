@@ -100,7 +100,7 @@ describe("Onboarding Workspace End-to-End UI & Store Sync", () => {
   it("exports proper route metadata title and renders matching Unboxed skeleton", () => {
     expect(onboardingMetadata.title).toBe("Đánh Giá Năng Lực & Lộ Trình Học");
     const { container } = render(<OnboardingLoading />);
-    expect(container.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[class*="animate-shimmer"], .animate-pulse').length).toBeGreaterThan(0);
   });
 
   it("completes 10 placement questions with jump navigation, goal configuration, server submission, and diagnostic explanations", async () => {

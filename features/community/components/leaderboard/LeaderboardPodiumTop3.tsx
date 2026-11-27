@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Flame } from "lucide-react";
+import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
 import { LeaderboardUser } from "../../types";
 import type { LeaderboardCriterion } from "../../hooks/useLeaderboardData";
@@ -27,19 +28,19 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
     return (
       <section aria-label="Đang tải Top 3 dẫn đầu" className="space-y-2">
         <div className="flex items-center justify-between">
-          <div className="h-3.5 w-36 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
-          <div className="h-3 w-24 rounded bg-slate-100 dark:bg-slate-800/70 animate-pulse" />
+          <ShimmerBox className="h-3.5 w-36 rounded" />
+          <ShimmerBox className="h-3 w-24 rounded" />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {SKELETON_ROWS.map((idx) => (
             <div
               key={idx}
-              className="py-4 px-3 border-b sm:border sm:border-slate-200/80 dark:border-slate-800 sm:rounded-xl flex items-center gap-3 animate-pulse"
+              className="py-4 px-3 border-b sm:border sm:border-theme sm:rounded-xl flex items-center gap-3 bg-surface"
             >
-              <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-800" />
+              <ShimmerCircle size="w-10 h-10" />
               <div className="space-y-1.5 flex-1">
-                <div className="h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-800" />
-                <div className="h-3 w-16 rounded bg-slate-100 dark:bg-slate-800/70" />
+                <ShimmerBox className="h-3.5 w-24 rounded" />
+                <ShimmerBox className="h-3 w-16 rounded" />
               </div>
             </div>
           ))}
@@ -96,8 +97,8 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
               className={`rounded-xl border px-3.5 py-3 flex items-center justify-between gap-3 transition-colors ${
                 rank === 1
                   ? "border-amber-200/90 dark:border-amber-800/60 bg-amber-50/40 dark:bg-amber-950/15"
-                  : "border-slate-200/85 dark:border-slate-800/90 bg-slate-50/50 dark:bg-slate-900/35"
-              } ${item.isCurrentUser ? "ring-1 ring-[#0059bb]/40 dark:ring-sky-400/40" : ""}`}
+                  : "border-theme bg-canvas-subtle"
+              } ${item.isCurrentUser ? "ring-1 ring-[var(--color-primary-ring)]" : ""}`}
             >
               <div className="flex items-center gap-3 min-w-0">
                 <UserAvatar
@@ -126,10 +127,10 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                     {label}
                   </span>
 
-                  <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                  <p className="text-sm font-bold text-main truncate">
                     {cleanName}
                     {item.isCurrentUser && (
-                      <span className="ml-1 text-[11px] font-extrabold text-[#0059bb] dark:text-sky-400">
+                      <span className="ml-1 text-[11px] font-extrabold text-brand-text">
                         (Bạn)
                       </span>
                     )}

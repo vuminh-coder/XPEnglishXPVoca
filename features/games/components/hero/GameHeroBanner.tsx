@@ -50,13 +50,13 @@ export function GameHeroBanner({
     <section aria-label="Tổng quan Mini Games" className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#0059bb]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-text">
             Phòng luyện phản xạ từ vựng
           </p>
-          <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold font-display text-main tracking-tight">
             Mini Games &amp; Thử thách tương tác
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+          <p className="text-sm text-sub max-w-2xl">
             Ôn tập từ vựng qua phản xạ tốc độ, giải mã chính tả, nghe phát âm và ghi nhớ hình ảnh từ chính kho từ bạn đang học.
           </p>
         </div>
@@ -71,27 +71,27 @@ export function GameHeroBanner({
       </div>
 
       {/* Hairline Editorial Summary Metrics */}
-      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-slate-200/80 dark:border-slate-800">
+      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-4 border-y border-theme">
         <div>
-          <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <dt className="text-xs font-medium text-sub">
             Kho từ đang nạp
           </dt>
-          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white truncate">
+          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-main truncate">
             {DECK_LABELS[selectedDeck] || "Tất cả từ vựng"}
           </dd>
         </div>
 
         <div>
-          <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <dt className="text-xs font-medium text-sub">
             Từ vựng khả dụng
           </dt>
-          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-[#0059bb] tabular-nums">
+          <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-brand-text tabular-nums">
             {activePoolCount} từ
           </dd>
         </div>
 
         <div>
-          <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">
+          <dt className="text-xs font-medium text-sub">
             Kỷ lục cá nhân cao nhất
           </dt>
           <dd className="mt-0.5 text-lg sm:text-xl font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums">

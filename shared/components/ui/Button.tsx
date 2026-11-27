@@ -27,23 +27,23 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     ref
   ) => {
     const baseStyles =
-      "relative inline-flex items-center justify-center font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0059bb] disabled:opacity-50 disabled:pointer-events-none rounded-xl cursor-pointer select-none";
+      "relative inline-flex items-center justify-center font-bold transition-[background-color,border-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface)] focus-visible:ring-brand disabled:opacity-50 disabled:pointer-events-none rounded-xl cursor-pointer select-none";
 
     const variants = {
       primary:
-        "bg-[#0059bb] hover:bg-[#004ba0] text-white border border-transparent border-b-[3px] border-b-[#003d82] dark:bg-[#4f86c6] dark:hover:bg-[#6497d3] dark:border-b-[#2f5a8f] shadow-xs hover:shadow-sm active:translate-y-[1px] active:border-b",
+        "bg-brand hover:bg-brand-hover text-white border border-transparent border-b-[3px] border-b-brand-lip shadow-xs hover:shadow-sm active:translate-y-[1px] active:border-b",
       secondary:
-        "bg-white dark:bg-slate-900 border border-slate-200 border-b-[3px] border-b-slate-300 dark:border-slate-700 dark:border-b-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 active:translate-y-[1px] active:border-b",
+        "bg-surface border border-theme border-b-[3px] border-b-theme-strong text-main hover:bg-surface-hover hover:border-theme-strong active:translate-y-[1px] active:border-b",
       tonal:
-        "bg-blue-50/90 dark:bg-blue-950/40 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/50 hover:bg-blue-100/80 dark:hover:bg-blue-900/50",
+        "bg-brand-tint text-brand-text border border-brand-subtle hover:opacity-90",
       success:
         "bg-emerald-600 hover:bg-emerald-700 text-white border border-transparent border-b-[3px] border-b-emerald-800 dark:bg-emerald-500 dark:hover:bg-emerald-600 dark:border-b-emerald-700 shadow-xs hover:shadow-sm active:translate-y-[1px] active:border-b",
       danger:
         "bg-rose-600 hover:bg-rose-700 text-white border border-transparent border-b-[3px] border-b-rose-800 dark:bg-rose-500 dark:hover:bg-rose-600 dark:border-b-rose-700 shadow-xs hover:shadow-sm active:translate-y-[1px] active:border-b",
       ghost:
-        "bg-transparent text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white",
+        "bg-transparent text-sub hover:bg-surface-hover hover:text-main",
       bezel:
-        "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 border-b-[3px] border-b-slate-300 dark:border-slate-700 dark:border-b-slate-800 shadow-xs hover:bg-slate-50 dark:hover:bg-slate-800",
+        "bg-surface text-main border border-theme border-b-[3px] border-b-theme-strong shadow-xs hover:bg-surface-hover",
     };
 
     const sizes = {

@@ -118,7 +118,7 @@
   }
 }
 
-@keyframes shimmer {
+@keyframes shimmerBg {
   0% {
     background-position: -200% 0;
   }

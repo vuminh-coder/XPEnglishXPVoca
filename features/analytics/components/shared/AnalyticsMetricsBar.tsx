@@ -42,7 +42,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       value: minutesStudied,
       suffix: "",
       Icon: Clock,
-      tile: "bg-[#0059bb]/12 dark:bg-sky-500/18 text-[#0059bb] dark:text-sky-400",
+      tile: "bg-brand-tint text-brand-text",
       skeleton: "w-12",
     },
     {
@@ -74,7 +74,7 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       : "sm:col-span-2 xl:col-span-1 xl:px-5";
 
   return (
-    <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-slate-200/80 dark:xl:divide-slate-800">
+    <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-[var(--xp-border)]">
       {cards.map((card, idx) => (
         <div
           key={card.label}
@@ -87,10 +87,10 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
             {isLoading ? (
               <ShimmerBox className={`h-6 ${card.skeleton} rounded-lg my-0.5`} />
             ) : (
-              <div className="text-xl font-black font-display text-slate-900 dark:text-white leading-tight tabular-nums">
+              <div className="text-xl font-black font-display text-main leading-tight tabular-nums">
                 {card.value}
                 {card.suffix && (
-                  <span className="ml-1 text-xs font-bold text-slate-500 dark:text-slate-400 font-sans">
+                  <span className="ml-1 text-xs font-bold text-sub font-sans">
                     {card.suffix}
                   </span>
                 )}

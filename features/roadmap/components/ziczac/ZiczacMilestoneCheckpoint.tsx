@@ -77,7 +77,7 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
                 cx="50"
                 cy="50"
                 r="46"
-                className="stroke-slate-200 dark:stroke-slate-800"
+                className="stroke-[var(--xp-border)]"
                 strokeWidth="6"
                 fill="none"
               />
@@ -110,14 +110,14 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             aria-disabled="true"
             title={`Cột Mốc ${step.stepNumber} đang khóa — Hoàn thành các chặng trước đó để mở khóa`}
             aria-label={`Chặng ${step.stepNumber}: ${step.title} (Đang khóa)`}
-            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border-b-[6px] border-slate-300 dark:border-slate-700 shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
+            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface-hover text-muted-theme border-b-[6px] border-theme-strong shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
           >
             <div className="absolute inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
             <div className="relative z-10 flex items-center justify-center">
               {step.stepNumber === 144 ? (
-                <Crown className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] text-slate-400 dark:text-slate-500 fill-transparent" />
+                <Crown className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] text-muted-theme fill-transparent" />
               ) : (
-                <Trophy className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] text-slate-400 dark:text-slate-500 fill-transparent" />
+                <Trophy className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] text-muted-theme fill-transparent" />
               )}
             </div>
           </button>
@@ -164,7 +164,7 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             title={`Cột Mốc ${step.stepNumber} đang khóa — Hoàn thành các chặng trước đó để mở khóa`}
             className="absolute top-1/2 -translate-y-1/2 left-[calc(100%+8px)] sm:left-[calc(100%+12px)] z-10 cursor-not-allowed w-[100px] sm:w-[176px] select-none text-left"
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-slate-400 dark:text-slate-500 leading-snug">
+            <p className="text-xs sm:text-[13px] font-bold font-display text-muted-theme leading-snug">
               {conciseTitle}
             </p>
           </button>
@@ -175,7 +175,7 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             title={step.title}
             className="absolute top-1/2 -translate-y-1/2 left-[calc(100%+8px)] sm:left-[calc(100%+12px)] z-10 cursor-pointer w-[100px] sm:w-[176px] select-none text-left group/title"
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-slate-800 dark:text-slate-200 group-hover/title:text-[#0059bb] dark:group-hover/title:text-sky-400 leading-snug transition-colors">
+            <p className="text-xs sm:text-[13px] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">
               {conciseTitle}
             </p>
           </Link>

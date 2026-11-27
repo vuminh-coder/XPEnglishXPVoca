@@ -46,18 +46,18 @@ export function EditorialTileSkeleton({
 }) {
   return (
     <div className={`flex flex-col select-none animate-pulse ${className}`}>
-      <div className="w-full aspect-[16/10] rounded-xl bg-slate-200/80 dark:bg-slate-800" />
+      <div className="w-full aspect-[16/10] rounded-xl bg-canvas-subtle" />
       <div className="pt-2.5 space-y-2">
-        <div className="h-3 w-28 rounded-full bg-slate-200 dark:bg-slate-800" />
+        <div className="h-3 w-28 rounded-full bg-canvas-subtle" />
         <div className="space-y-1.5">
-          <div className="h-3.5 w-full rounded-md bg-slate-200 dark:bg-slate-800" />
-          <div className="h-3.5 w-4/5 rounded-md bg-slate-100 dark:bg-slate-800" />
+          <div className="h-3.5 w-full rounded-md bg-canvas-subtle" />
+          <div className="h-3.5 w-4/5 rounded-md bg-surface-hover" />
         </div>
-        <div className="h-3 w-20 rounded-full bg-slate-100 dark:bg-slate-800" />
+        <div className="h-3 w-20 rounded-full bg-surface-hover" />
         {includeActionsRow && (
           <div className="pt-0.5 flex items-center justify-between gap-2">
-            <div className="h-3 w-16 rounded-full bg-slate-100 dark:bg-slate-800" />
-            <div className="h-3 w-14 rounded-full bg-blue-500/20 dark:bg-sky-500/20" />
+            <div className="h-3 w-16 rounded-full bg-surface-hover" />
+            <div className="h-3 w-14 rounded-full bg-brand/20" />
           </div>
         )}
       </div>
@@ -106,10 +106,10 @@ export function EditorialMediaTile({
       {/* 1. CLEAN UNBOXED LANDSCAPE PHOTO */}
       <div
         data-testid="editorial-card-thumb"
-        className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden shrink-0 bg-slate-100 dark:bg-slate-800 transition-all duration-300 ${
+        className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden shrink-0 bg-surface-hover transition-all duration-300 ${
           isSelected
-            ? "ring-2 ring-[#0059bb] dark:ring-sky-400"
-            : "ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08] lg:group-hover:ring-[#0059bb]/40 dark:lg:group-hover:ring-sky-400/40"
+            ? "ring-2 ring-[var(--color-primary-ring)]"
+            : "ring-1 ring-[var(--xp-border)] lg:group-hover:ring-[var(--color-primary-ring)]/55"
         }`}
       >
         {media}
@@ -118,20 +118,20 @@ export function EditorialMediaTile({
       {/* 2. OPEN EDITORIAL METADATA & TITLE DIRECTLY ON CANVAS */}
       <div className="pt-2.5 flex-1 flex flex-col justify-between gap-1.5 min-w-0">
         <div className="space-y-1 min-w-0">
-          <div className="flex items-center gap-1.5 text-[11.5px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium min-w-0">
-            <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+          <div className="flex items-center gap-1.5 text-[11.5px] sm:text-xs text-sub font-medium min-w-0">
+            <span className="font-mono font-bold text-brand-text shrink-0">
               {levelLabel}
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-muted-theme/50">·</span>
             <span className="truncate">{categoryLabel}</span>
             {durationLabel && (
               <>
-                <span className="text-slate-300 dark:text-slate-700">·</span>
+                <span className="text-muted-theme/50">·</span>
                 <span className="font-mono tabular-nums shrink-0">{durationLabel}</span>
               </>
             )}
             {isSelected ? (
-              <span className="ml-auto inline-flex items-center gap-0.5 text-[#0059bb] dark:text-sky-400 font-bold shrink-0">
+              <span className="ml-auto inline-flex items-center gap-0.5 text-brand-text font-bold shrink-0">
                 <Play className="w-2.5 h-2.5 fill-current" />
                 <span className="hidden sm:inline">Đang chọn</span>
               </span>
@@ -151,8 +151,8 @@ export function EditorialMediaTile({
           <HeadingTag
             className={`text-[13.5px] sm:text-sm font-bold font-sans line-clamp-2 leading-snug transition-colors ${
               isSelected
-                ? "text-[#0059bb] dark:text-sky-400"
-                : "text-slate-900 dark:text-white lg:group-hover:text-[#0059bb] dark:lg:group-hover:text-sky-400"
+                ? "text-brand-text"
+                : "text-main lg:group-hover:text-brand-text"
             }`}
             title={title}
           >
@@ -160,7 +160,7 @@ export function EditorialMediaTile({
           </HeadingTag>
         </div>
 
-        <div className="text-[11.5px] sm:text-xs text-slate-400 dark:text-slate-500 font-medium tabular-nums">
+        <div className="text-[11.5px] sm:text-xs text-muted-theme font-medium tabular-nums">
           {countLabel}
         </div>
       </div>
@@ -176,7 +176,7 @@ export function EditorialMediaTile({
         <button
           type="button"
           onClick={onSelect}
-          className="w-full flex-1 flex flex-col text-left cursor-pointer active:scale-[0.99] transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-[#0059bb] rounded-xl min-w-0"
+          className="w-full flex-1 flex flex-col text-left cursor-pointer active:scale-[0.99] transition-transform duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] rounded-xl min-w-0"
         >
           {content}
         </button>
@@ -191,7 +191,7 @@ export function EditorialMediaTile({
     <button
       type="button"
       onClick={onSelect}
-      className={`group flex flex-col w-full h-full text-left bg-transparent border-0 rounded-xl cursor-pointer select-none active:scale-[0.99] transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-[#0059bb] min-w-0 ${className}`}
+      className={`group flex flex-col w-full h-full text-left bg-transparent border-0 rounded-xl cursor-pointer select-none active:scale-[0.99] transition-opacity duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] min-w-0 ${className}`}
     >
       {content}
     </button>
@@ -221,7 +221,7 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
   onShuffle,
   isShuffling = false,
   shuffleLabel = "Đổi bài",
-  shuffleIconColorClass = "text-[#0059bb] dark:text-sky-400",
+  shuffleIconColorClass = "text-brand-text",
   ariaLabelPrefix,
   includeActionsRowSkeleton = false,
   padShortTail = false,
@@ -314,7 +314,7 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
             <button
               type="button"
               onClick={onShuffle}
-              className="h-8 px-2.5 sm:px-3 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:border-[#0059bb]/50 hover:text-[#0059bb] dark:hover:text-sky-400 flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs active:scale-95"
+              className="h-8 px-2.5 sm:px-3 rounded-full border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand/50 hover:text-brand-text flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs active:scale-95"
               title="Đổi bài ngẫu nhiên"
             >
               <RefreshCw
@@ -328,7 +328,7 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
 
           {totalPages > 1 && (
             <>
-              <span className="text-xs font-mono font-semibold text-slate-400 dark:text-slate-500 mx-0.5 tabular-nums">
+              <span className="text-xs font-mono font-semibold text-muted-theme mx-0.5 tabular-nums">
                 {Math.min(currentPage + 1, totalPages)}/{totalPages}
               </span>
 
@@ -337,7 +337,7 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
                 onClick={() => scrollToDirection("left")}
                 disabled={!canScrollLeft}
                 aria-label={`Lướt trái ${ariaLabelPrefix}`}
-                className="w-8 h-8 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 lg:hover:text-[#0059bb] dark:lg:hover:text-sky-400 lg:hover:border-[#0059bb]/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
               >
                 <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
               </button>
@@ -347,7 +347,7 @@ export function EditorialCarouselRow<T extends { id?: string | number }>({
                 onClick={() => scrollToDirection("right")}
                 disabled={!canScrollRight}
                 aria-label={`Lướt phải ${ariaLabelPrefix}`}
-                className="w-8 h-8 rounded-full border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 lg:hover:text-[#0059bb] dark:lg:hover:text-sky-400 lg:hover:border-[#0059bb]/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+                className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
               >
                 <ChevronRight className="w-4 h-4 stroke-[2.2]" />
               </button>

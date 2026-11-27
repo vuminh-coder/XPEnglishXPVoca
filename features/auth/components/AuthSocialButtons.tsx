@@ -30,7 +30,7 @@ export function AuthSocialButtons({
           disabled={disabled}
           title={googleLabel}
           aria-label={googleLabel}
-          className="h-11 border border-slate-200/90 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0c0e12] hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0059bb]/20"
+          className="h-11 border border-theme rounded-xl bg-surface hover:bg-surface-hover transition-colors text-xs font-bold text-main flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/25"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -59,7 +59,7 @@ export function AuthSocialButtons({
           disabled={disabled}
           title={facebookLabel}
           aria-label={facebookLabel}
-          className="h-11 border border-slate-200/90 dark:border-slate-800 rounded-xl bg-white dark:bg-[#0c0e12] hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0059bb]/20"
+          className="h-11 border border-theme rounded-xl bg-surface hover:bg-surface-hover transition-colors text-xs font-bold text-main flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/25"
         >
           <svg className="w-4 h-4 text-[#1877F2] shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -69,11 +69,11 @@ export function AuthSocialButtons({
       </div>
 
       <div className="flex items-center gap-3 my-4">
-        <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-800" />
-        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest">
+        <div className="h-px flex-1 bg-theme" />
+        <span className="text-[11px] font-bold text-sub uppercase tracking-wider">
           {orEmailLabel}
         </span>
-        <div className="h-px flex-1 bg-slate-200/80 dark:bg-slate-800" />
+        <div className="h-px flex-1 bg-theme" />
       </div>
     </>
   );

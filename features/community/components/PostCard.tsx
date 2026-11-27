@@ -62,7 +62,7 @@ export function PostCard({
       </div>
 
       {/* Post Content */}
-      <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed whitespace-pre-wrap">
+      <p className="text-xs sm:text-sm text-main font-medium leading-relaxed whitespace-pre-wrap">
         {post.content}
       </p>
 
@@ -72,7 +72,7 @@ export function PostCard({
           {post.vocabTags.map((tag, idx) => (
             <span
               key={`tag_${idx}`}
-              className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900/50 px-2.5 py-0.5 rounded-lg"
+              className="text-[11px] font-bold text-brand-text bg-brand-tint border border-brand-subtle px-2.5 py-0.5 rounded-lg"
             >
               {tag}
             </span>
@@ -81,11 +81,11 @@ export function PostCard({
       )}
 
       {/* Action Footer: Like and Comment Button */}
-      <div className="flex items-center gap-4 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-bold text-slate-500">
+      <div className="flex items-center gap-4 pt-2 border-t border-theme text-xs font-bold text-sub">
         <button
           onClick={onLikePost}
-          className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 ${
-            post.liked ? "text-rose-600 dark:text-rose-400" : "text-slate-600 dark:text-slate-400"
+          className={`flex items-center gap-1.5 transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-surface-hover ${
+            post.liked ? "text-rose-600 dark:text-rose-400" : "text-sub"
           }`}
         >
           <Heart className={`w-4 h-4 ${post.liked ? "fill-rose-500 text-rose-500" : ""}`} />
@@ -94,7 +94,7 @@ export function PostCard({
 
         <button
           onClick={() => setActiveCommentId(isCommentOpen ? null : post.id)}
-          className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+          className="flex items-center gap-1.5 text-sub hover:text-main transition-colors cursor-pointer py-1 px-2 rounded-lg hover:bg-surface-hover"
         >
           <MessageCircle className="w-4 h-4" />
           <span>{post.commentsCount || comments.length} Bình luận</span>
@@ -103,9 +103,9 @@ export function PostCard({
 
       {/* Comments Section */}
       {isCommentOpen && (
-        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div className="pt-3 border-t border-theme space-y-3">
           {shownComments.map((comment) => (
-            <div key={comment.id} className="flex items-start gap-2.5 bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl">
+            <div key={comment.id} className="flex items-start gap-2.5 bg-canvas-subtle p-3 rounded-xl">
               <UserAvatar
                 avatarUrl={comment.avatar}
                 emoji={comment.avatarEmoji || "🦉"}
@@ -114,14 +114,14 @@ export function PostCard({
               />
               <div className="flex-1 space-y-0.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-xs text-slate-900 dark:text-white">
+                  <span className="font-bold text-xs text-main">
                     {comment.author}
                   </span>
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-muted-theme">
                     {comment.timeAgo || "Vừa xong"}
                   </span>
                 </div>
-                <p className="text-xs text-slate-700 dark:text-slate-300 font-medium">
+                <p className="text-xs text-sub font-medium">
                   {comment.content}
                 </p>
               </div>
@@ -131,7 +131,7 @@ export function PostCard({
           {remainingCount > 0 && (
             <button
               onClick={onShowMoreComments}
-              className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-1 py-1 cursor-pointer"
+              className="text-xs font-bold text-brand-text hover:underline flex items-center gap-1 py-1 cursor-pointer"
             >
               <ChevronDown className="w-3.5 h-3.5" />
               <span>Xem thêm {remainingCount} bình luận...</span>
@@ -159,12 +159,12 @@ export function PostCard({
                   onAddComment();
                 }
               }}
-              className="flex-1 bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0059bb] disabled:opacity-60"
+              className="flex-1 bg-surface-input border border-theme rounded-xl px-3 py-2 text-xs text-main placeholder:text-muted-theme focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-ring)] disabled:opacity-60"
             />
             <button
               onClick={onAddComment}
               disabled={!commentText.trim() || !user}
-              className="h-8 px-3 bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs font-bold rounded-lg flex items-center gap-1 shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+              className="h-8 px-3 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-lg flex items-center gap-1 shadow-2xs transition-all cursor-pointer disabled:opacity-50"
             >
               <Send className="w-3 h-3" />
             </button>

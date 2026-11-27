@@ -7,6 +7,7 @@ import { getSemanticThemeIcon } from "../../utils/themeSemanticIcons";
 import { getThemeCoverImage } from "../../utils/themeImageMapper";
 import { getThemeLearnedCount } from "../../utils/themeProgressUtils";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
+import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/SkeletonLoaders";
 
 export interface ThemeCardItemData {
   id: string;
@@ -68,19 +69,19 @@ export function ThemeCardItem({
   return (
     <Link
       href={`/vocabulary/${theme.id}`}
-      className="group block min-w-0 select-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffefb] dark:focus-visible:ring-offset-slate-950"
+      className="group block min-w-0 select-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--xp-bg)]"
     >
       {/* Editorial 16:10 Cover */}
       <div
         className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br ${diffMeta.gradient} border transition-colors ${
           isCompleted
             ? "border-emerald-300/85 dark:border-emerald-800/70 group-hover:border-emerald-500/60"
-            : "border-slate-200/85 dark:border-slate-800 group-hover:border-[#0059bb]/45 dark:group-hover:border-sky-500/45"
+            : "border-theme group-hover:border-brand/50"
         }`}
       >
         {/* Clean fallback semantic icon visible before/if cover image fails */}
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-11 h-11 rounded-xl bg-white/95 dark:bg-slate-950/90 border border-slate-200/80 dark:border-slate-800 flex items-center justify-center shadow-2xs">
+          <div className="w-11 h-11 rounded-xl bg-surface/95 border border-theme flex items-center justify-center shadow-2xs">
             {getSemanticThemeIcon(theme)}
           </div>
         </div>
@@ -97,7 +98,7 @@ export function ThemeCardItem({
         )}
 
         {/* Minimal corner CEFR tag */}
-        <span className="absolute bottom-2 left-2 z-20 px-2 py-0.5 rounded-md bg-white/92 dark:bg-slate-950/88 border border-slate-200/80 dark:border-slate-800 text-[10px] font-bold tracking-wide text-slate-700 dark:text-slate-200 tabular-nums">
+        <span className="absolute bottom-2 left-2 z-20 px-2 py-0.5 rounded-md bg-surface/92 border border-theme text-[10px] font-bold tracking-wide text-sub tabular-nums">
           {diffMeta.cefr}
         </span>
 
@@ -107,7 +108,7 @@ export function ThemeCardItem({
             className={`absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold tabular-nums ${
               isCompleted
                 ? "bg-emerald-50/95 dark:bg-emerald-950/90 border-emerald-200 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300"
-                : "bg-white/92 dark:bg-slate-950/88 border-slate-200/80 dark:border-slate-800 text-[#0059bb] dark:text-sky-300"
+                : "bg-surface/92 border-theme text-brand-text"
             }`}
           >
             {isCompleted && <CheckCircle2 className="w-3 h-3" />}
@@ -120,14 +121,14 @@ export function ThemeCardItem({
 
       {/* Unboxed Typography directly on warm canvas */}
       <div className="pt-2.5 space-y-0.5">
-        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate tabular-nums">
+        <p className="text-[11px] font-semibold text-sub truncate tabular-nums">
           {theme.totalVocabs} từ vựng
           {resolvedLearnedCount > 0 ? ` · Đã thuộc ${percentage}%` : ""}
         </p>
-        <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-100 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors line-clamp-1 leading-snug">
+        <h3 className="text-sm sm:text-[15px] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-1 leading-snug">
           {theme.name}
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
+        <p className="text-xs text-sub line-clamp-1">
           {theme.nameEn || "Vocabulary Topic"}
         </p>
       </div>
@@ -137,12 +138,12 @@ export function ThemeCardItem({
 
 export function ThemeCardItemShimmer() {
   return (
-    <div className="select-none animate-pulse">
-      <div className="aspect-[16/10] w-full rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-slate-200/60 dark:border-slate-800" />
+    <div className="select-none">
+      <ShimmerBox className="aspect-[16/10] w-full rounded-xl" />
       <div className="pt-2.5 space-y-1.5">
-        <div className="h-3 w-24 rounded bg-slate-200/80 dark:bg-slate-800" />
-        <div className="h-4 w-4/5 rounded bg-slate-200/85 dark:bg-slate-800" />
-        <div className="h-3 w-2/3 rounded bg-slate-200/65 dark:bg-slate-800/70" />
+        <ShimmerText className="h-3 w-24 rounded" />
+        <ShimmerText className="h-4 w-4/5 rounded" />
+        <ShimmerText className="h-3 w-2/3 rounded opacity-75" />
       </div>
     </div>
   );

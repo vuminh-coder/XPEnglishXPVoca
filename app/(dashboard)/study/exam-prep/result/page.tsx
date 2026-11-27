@@ -318,7 +318,7 @@ Yêu cầu phân tích chi tiết:
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col font-sans select-none pb-24 md:pb-12">
+    <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12">
       {/* 0. MOBILE-ONLY TOP HEADER (Hidden on Desktop >= 1024px) */}
       <AppTopHeader
         className="lg:hidden"
@@ -411,11 +411,11 @@ Yêu cầu phân tích chi tiết:
         )}
 
         {/* Bottom Action Footer */}
-        <div className="flex items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-slate-200 dark:border-white/10 w-full">
+        <div className="flex items-center justify-between gap-2.5 sm:gap-3 pt-3 border-t border-theme w-full">
           <button
             type="button"
             onClick={handleReturnToHub}
-            className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold hover:bg-slate-300 cursor-pointer shadow-2xs text-center truncate font-sans"
+            className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-surface-hover border border-theme text-main text-xs font-bold hover:bg-surface cursor-pointer shadow-2xs text-center truncate font-sans transition-colors"
           >
             <span className="sm:hidden">← Danh Sách Đề</span>
             <span className="hidden sm:inline">← Quay Lại Danh Sách Đề</span>
@@ -425,7 +425,7 @@ Yêu cầu phân tích chi tiết:
             <button
               type="button"
               onClick={() => handleStartExam(selectedExam)}
-              className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004799] text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display text-center truncate"
+              className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display text-center truncate transition-colors"
             >
               <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.8} />
               <span className="sm:hidden">Thi Lại Đề Này</span>

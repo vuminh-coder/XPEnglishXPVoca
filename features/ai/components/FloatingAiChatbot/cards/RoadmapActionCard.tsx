@@ -47,34 +47,34 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
   const completedCount = dailyQuests.filter((q: any) => q.isCompleted).length;
 
   return (
-    <div className="pt-2.5 mt-1 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5 text-xs">
+    <div className="pt-2.5 mt-1 border-t border-theme space-y-2.5 text-xs">
       {/* 1. Target Goal & Progress Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Target className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
-          <span className="font-bold text-xs text-slate-900 dark:text-white">
+          <Target className="w-3.5 h-3.5 text-brand-text shrink-0" />
+          <span className="font-bold text-xs text-main">
             {targetGoal.exam} {targetGoal.score}+
           </span>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] text-sub">
             · {targetGoal.currentLevel} · {completedCount}/{dailyQuests.length || 3} xong
           </span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <div className="w-12 h-1.5 bg-slate-200/90 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div className="w-12 h-1.5 bg-canvas-subtle rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#0059bb] dark:bg-sky-400 rounded-full transition-all duration-500"
+              className="h-full bg-brand rounded-full transition-all duration-500"
               style={{ width: `${targetGoal.completionPercentage}%` }}
             />
           </div>
-          <span className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 tabular-nums">
+          <span className="text-[11px] font-bold text-brand-text tabular-nums">
             {targetGoal.completionPercentage}%
           </span>
         </div>
       </div>
 
       {/* 2. Pure Unboxed Hairline Quest Rows (Zero Nested Cards or Boxed Buttons) */}
-      <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80 border-y border-slate-200/75 dark:border-slate-800">
+      <div className="divide-y divide-theme border-y border-theme">
         {dailyQuests.map((quest: any) => (
           <div
             key={quest.id}
@@ -84,14 +84,14 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
               {quest.isCompleted ? (
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               ) : (
-                <Circle className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0 mt-0.5" />
+                <Circle className="w-3.5 h-3.5 text-muted-theme shrink-0 mt-0.5" />
               )}
               <div className="min-w-0 flex-1 leading-snug">
                 <span
                   className={`text-xs ${
                     quest.isCompleted
-                      ? "line-through text-slate-400 dark:text-slate-500"
-                      : "font-semibold text-slate-800 dark:text-slate-200"
+                      ? "line-through text-muted-theme"
+                      : "font-semibold text-main"
                   }`}
                 >
                   {quest.title}
@@ -99,7 +99,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
                 <span
                   className={`ml-1.5 text-[11px] font-semibold tabular-nums ${
                     quest.isCompleted
-                      ? "text-slate-400 dark:text-slate-500"
+                      ? "text-muted-theme"
                       : "text-amber-600 dark:text-amber-400"
                   }`}
                 >
@@ -117,7 +117,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
                 <Link
                   href={quest.link}
                   onClick={() => setIsOpen(false)}
-                  className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-0.5 shrink-0"
+                  className="text-xs font-semibold text-brand-text hover:underline inline-flex items-center gap-0.5 shrink-0"
                 >
                   <span>Luyện</span>
                   <ArrowRight className="w-3 h-3" />
@@ -130,14 +130,14 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
 
       {/* 3. Unboxed Reward Chest Line */}
       <div className="flex items-center justify-between gap-2 text-[11px]">
-        <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-1.5 text-sub">
           <Gift
             className={`w-3.5 h-3.5 shrink-0 ${
               rewardChest.isClaimed
                 ? "text-emerald-600 dark:text-emerald-400"
                 : rewardChest.canClaim
                 ? "text-amber-500"
-                : "text-slate-400"
+                : "text-muted-theme"
             }`}
           />
           <span>
@@ -152,7 +152,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
             type="button"
             onClick={handleClaim}
             disabled={isClaiming}
-            className="h-7 px-2.5 rounded-lg bg-[#0059bb] hover:bg-[#004696] text-white font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="h-7 px-2.5 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
           >
             <Sparkles className="w-3 h-3" />
             <span>{isClaiming ? "..." : "Nhận thưởng"}</span>

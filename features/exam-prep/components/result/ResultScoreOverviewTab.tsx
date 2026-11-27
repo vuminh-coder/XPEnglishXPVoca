@@ -31,7 +31,8 @@ export function ResultScoreOverviewTab({
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-[#0059bb] via-[#004799] to-slate-950 text-white shadow-lg relative overflow-hidden border border-blue-400/20"
+        style={{ background: "var(--gradient-hero)" }}
+        className="p-4 sm:p-6 rounded-2xl text-white shadow-lg relative overflow-hidden border border-white/15"
       >
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6">
           {/* Left: Score Gauge */}
@@ -201,14 +202,14 @@ export function ResultScoreOverviewTab({
         </div>
 
         <div className="flex items-center gap-3">
-          <Clock className="w-5 h-5 text-[#0059bb] dark:text-sky-400 shrink-0" strokeWidth={2} />
+          <Clock className="w-5 h-5 text-brand-text shrink-0" strokeWidth={2} />
           <div>
-            <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[10.5px] font-bold text-muted-theme uppercase tracking-wider block">
               Tốc Độ Trung Bình
             </span>
-            <div className="text-sm sm:text-base font-black text-[#0059bb] dark:text-sky-400 font-mono tabular-nums">
+            <div className="text-sm sm:text-base font-black text-brand-text font-mono tabular-nums">
               {examResult.avgTimePerQuestion}s{" "}
-              <span className="text-xs text-slate-400 font-normal font-sans">
+              <span className="text-xs text-muted-theme font-normal font-sans">
                 / câu
               </span>
             </div>
@@ -219,13 +220,13 @@ export function ResultScoreOverviewTab({
       {/* Unboxed Part Analysis Breakdown (hairline list without nested boxes) */}
       <div className="pt-1 space-y-2">
         <div className="flex items-center justify-between pb-2">
-          <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-900 dark:text-white font-display flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-[#0059bb] dark:text-sky-400" strokeWidth={2} />
+          <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-main font-display flex items-center gap-2">
+            <TrendingUp className="w-4 h-4 text-brand-text" strokeWidth={2} />
             <span>Phân Tích Độ Chính Xác Theo Từng Part</span>
           </h3>
         </div>
 
-        <div className="divide-y divide-slate-200/70 dark:divide-white/10 border-t border-slate-200/70 dark:border-white/10">
+        <div className="divide-y divide-[var(--xp-border)] border-t border-theme">
           {examResult.partAnalysis.map((part) => (
             <div
               key={part.partNumber}
@@ -238,7 +239,7 @@ export function ResultScoreOverviewTab({
                     part.grade === "A+" || part.grade === "A"
                       ? "text-emerald-600 dark:text-emerald-400"
                       : part.grade === "B"
-                        ? "text-[#0059bb] dark:text-sky-400"
+                        ? "text-brand-text"
                         : part.grade === "C"
                           ? "text-amber-600 dark:text-amber-400"
                           : "text-[#e11d48] dark:text-rose-400"
@@ -246,14 +247,14 @@ export function ResultScoreOverviewTab({
                 >
                   Grade {part.grade}
                 </span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate font-display">
+                <span className="text-xs font-bold text-main truncate font-display">
                   {part.partTitle}
                 </span>
               </div>
 
               {/* Column 2: Progress Bar */}
               <div className="md:col-span-5 w-full">
-                <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+                <div className="w-full h-1.5 rounded-full bg-surface-hover overflow-hidden">
                   <div
                     className={`h-full transition-all duration-700 ${
                       part.accuracyPercent >= 75
@@ -271,13 +272,13 @@ export function ResultScoreOverviewTab({
 
               {/* Column 3: Stats & Unboxed Link */}
               <div className="md:col-span-3 flex items-center justify-between md:justify-end gap-4 min-w-0">
-                <span className="font-mono text-xs font-bold text-slate-700 dark:text-slate-300 shrink-0 tabular-nums">
+                <span className="font-mono text-xs font-bold text-sub shrink-0 tabular-nums">
                   {part.correctCount}/{part.totalQuestions}
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateToReview(part.partNumber)}
-                  className="text-[#0059bb] dark:text-sky-400 hover:underline text-xs font-semibold transition-colors cursor-pointer flex items-center gap-0.5 shrink-0"
+                  className="text-brand-text hover:underline text-xs font-semibold transition-colors cursor-pointer flex items-center gap-0.5 shrink-0"
                 >
                   Xem Part này <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -292,7 +293,7 @@ export function ResultScoreOverviewTab({
         <button
           type="button"
           onClick={() => onNavigateToReview()}
-          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer font-display transition-all active:scale-95 group"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer font-display transition-all active:scale-95 group"
         >
           <span>Chuyển Sang Xem Lời Giải Từng Câu Chi Tiết</span>
           <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

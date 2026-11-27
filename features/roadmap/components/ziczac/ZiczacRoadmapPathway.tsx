@@ -398,7 +398,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
           <span>ĐÍCH ĐẾN: HOÀN THÀNH TOÀN DIỆN {steps.length} CHẶNG HỌC TẬP</span>
           <Sparkles className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
         </div>
-        <p className="hidden sm:block text-xs text-slate-500 dark:text-slate-400 font-sans">
+        <p className="hidden sm:block text-xs text-sub font-sans">
           Bạn sẽ sẵn sàng bước vào kỳ thi chuẩn hóa quốc tế hoặc giao tiếp công sở tự tin.
         </p>
       </div>

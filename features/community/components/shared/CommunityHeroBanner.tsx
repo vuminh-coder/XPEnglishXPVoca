@@ -13,7 +13,7 @@ interface CommunityHeroBannerProps {
 }
 
 export const CommunityHeroBanner: React.FC<CommunityHeroBannerProps> = ({
-  gradientClass = "from-[#0059bb] via-[#004fba] to-[#00388a]",
+  gradientClass,
   badgeLeft,
   badgeRight,
   mobileExtra,
@@ -23,7 +23,10 @@ export const CommunityHeroBanner: React.FC<CommunityHeroBannerProps> = ({
 }) => {
   return (
     <div
-      className={`p-4 sm:p-5 rounded-2xl bg-gradient-to-r ${gradientClass} text-white shadow-md shadow-blue-900/20 relative overflow-hidden`}
+      style={!gradientClass ? { background: "var(--gradient-hero)" } : undefined}
+      className={`p-4 sm:p-5 rounded-2xl ${
+        gradientClass ? `bg-gradient-to-r ${gradientClass}` : ""
+      } text-white shadow-md relative overflow-hidden`}
     >
       <div className="absolute -right-10 -bottom-10 w-56 h-56 bg-amber-400/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -left-10 -top-10 w-48 h-48 bg-indigo-400/10 rounded-full blur-3xl pointer-events-none" />
@@ -45,7 +48,7 @@ export const CommunityHeroBanner: React.FC<CommunityHeroBannerProps> = ({
             <h1 className="text-base sm:text-lg font-bold font-display tracking-tight text-white flex items-center gap-2">
               {title}
             </h1>
-            <p className="text-xs text-blue-100/90 max-w-2xl font-medium leading-relaxed">
+            <p className="text-xs text-white/85 max-w-2xl font-medium leading-relaxed">
               {description}
             </p>
           </div>

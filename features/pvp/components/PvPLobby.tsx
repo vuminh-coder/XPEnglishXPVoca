@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { PvPGameMode, PvPDifficulty, PvPMatchType } from "../types";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 
 interface MatchStatItem {
   totalMatches: number;
@@ -134,40 +135,40 @@ export function PvPLobby({
                 <button
                   type="button"
                   onClick={onToggleSound}
-                  className="sm:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300"
+                  className="sm:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-sub"
                 >
                   {soundEnabled ? (
                     <>
-                      <Volume2 className="w-3.5 h-3.5 text-[#0059bb]" />
+                      <Volume2 className="w-3.5 h-3.5 text-brand-text" />
                       <span>Âm thanh: Bật</span>
                     </>
                   ) : (
                     <>
-                      <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+                      <VolumeX className="w-3.5 h-3.5 text-muted-theme" />
                       <span>Âm thanh: Tắt</span>
                     </>
                   )}
                 </button>
               )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold tracking-tight text-main">
               Thách đấu từ vựng &amp; Bứt phá XP
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+            <p className="text-sm text-sub max-w-2xl">
               So tài phản xạ từ vựng theo thời gian thực cùng bạn bè qua mã PIN hoặc đấu nhanh với đối thủ AI.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-6 text-xs tabular-nums shrink-0">
             <div>
-              <span className="text-slate-500 dark:text-slate-400 block">Thắng trận</span>
+              <span className="text-sub block">Thắng trận</span>
               <strong className="text-sm font-bold text-[#10b981] dark:text-emerald-400">
                 +20–50 XP · +20 Vàng
               </strong>
             </div>
-            <div className="h-7 w-px bg-slate-200 dark:bg-slate-800 hidden sm:block" />
+            <div className="h-7 w-px bg-theme hidden sm:block" />
             <div>
-              <span className="text-slate-500 dark:text-slate-400 block">Hòa trận</span>
+              <span className="text-sub block">Hòa trận</span>
               <strong className="text-sm font-bold text-amber-600 dark:text-amber-400">
                 +10 XP · +10 Vàng
               </strong>
@@ -177,15 +178,15 @@ export function PvPLobby({
 
         {/* Unboxed 4-Column Combat Stats Strip */}
         {isLoadingHistory ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 animate-pulse">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-12 rounded-lg bg-slate-100 dark:bg-slate-800/60" />
+              <ShimmerBox key={i} className="h-12 rounded-lg" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-0 sm:divide-x divide-slate-200/80 dark:divide-slate-800 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-y-4 sm:gap-0 sm:divide-x divide-[var(--xp-border)] pt-2">
             <div className="sm:pr-6">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+              <span className="text-xs font-medium text-sub block">
                 Tỉ lệ thắng
               </span>
               <span className="text-2xl font-display font-bold text-[#10b981] dark:text-emerald-400 tabular-nums">
@@ -193,23 +194,23 @@ export function PvPLobby({
               </span>
             </div>
             <div className="sm:px-6">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+              <span className="text-xs font-medium text-sub block">
                 Tổng số trận
               </span>
-              <span className="text-2xl font-display font-bold text-slate-900 dark:text-white tabular-nums">
+              <span className="text-2xl font-display font-bold text-main tabular-nums">
                 {matchStats.totalMatches}
               </span>
             </div>
             <div className="sm:px-6">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+              <span className="text-xs font-medium text-sub block">
                 Số trận thắng
               </span>
-              <span className="text-2xl font-display font-bold text-[#0059bb] dark:text-sky-400 tabular-nums">
+              <span className="text-2xl font-display font-bold text-brand-text tabular-nums">
                 {matchStats.wins}
               </span>
             </div>
             <div className="sm:pl-6">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+              <span className="text-xs font-medium text-sub block">
                 Tổng XP đấu trường
               </span>
               <span className="text-2xl font-display font-bold text-amber-500 tabular-nums">
@@ -237,8 +238,8 @@ export function PvPLobby({
               onClick={() => setMatchType("quick")}
               className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 matchType === "quick"
-                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
-                  : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                  ? "border-brand text-brand-text"
+                  : "border-transparent text-sub hover:text-main"
               }`}
             >
               Ghép đấu nhanh (AI)
@@ -250,8 +251,8 @@ export function PvPLobby({
               onClick={() => setMatchType("room")}
               className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
                 matchType === "room"
-                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400"
-                  : "border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+                  ? "border-brand text-brand-text"
+                  : "border-transparent text-sub hover:text-main"
               }`}
             >
               Phòng riêng 1v1 (Mã PIN)
@@ -260,7 +261,7 @@ export function PvPLobby({
 
           {/* 1. Game Mode Selection */}
           <div className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sub">
               1. Chế độ thi đấu
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -274,21 +275,21 @@ export function PvPLobby({
                     aria-pressed={active}
                     className={`p-4 rounded-xl border text-left transition-all cursor-pointer space-y-2 ${
                       active
-                        ? "border-[#0059bb] bg-[#0059bb]/[0.04] dark:border-sky-400 dark:bg-sky-950/30 ring-1 ring-[#0059bb]/30"
-                        : "border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-brand bg-brand-tint ring-1 ring-[var(--color-primary-ring)]"
+                        : "border-theme bg-surface hover:border-theme-strong"
                     }`}
                   >
                     <Icon
                       className={`w-5 h-5 ${
                         active
-                          ? "text-[#0059bb] dark:text-sky-400"
-                          : "text-slate-400 dark:text-slate-500"
+                          ? "text-brand-text"
+                          : "text-muted-theme"
                       }`}
                     />
-                    <div className="font-bold text-sm text-slate-900 dark:text-white">
+                    <div className="font-bold text-sm text-main">
                       {label}
                     </div>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <p className="text-xs text-sub leading-relaxed">
                       {desc}
                     </p>
                   </button>
@@ -299,7 +300,7 @@ export function PvPLobby({
 
           {/* 2. Difficulty Selection */}
           <div className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sub">
               2. Cấp độ thử thách
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -313,20 +314,20 @@ export function PvPLobby({
                     aria-pressed={active}
                     className={`py-3 px-4 rounded-xl border text-left transition-all cursor-pointer ${
                       active
-                        ? "border-[#0059bb] bg-[#0059bb]/[0.04] dark:border-sky-400 dark:bg-sky-950/30"
-                        : "border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                        ? "border-brand bg-brand-tint"
+                        : "border-theme bg-surface hover:border-theme-strong"
                     }`}
                   >
                     <span
                       className={`block text-sm font-bold ${
                         active
-                          ? "text-[#0059bb] dark:text-sky-400"
-                          : "text-slate-900 dark:text-white"
+                          ? "text-brand-text"
+                          : "text-main"
                       }`}
                     >
                       {tier.label}
                     </span>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-sub">
                       {tier.detail}
                     </span>
                   </button>
@@ -341,7 +342,7 @@ export function PvPLobby({
               <button
                 type="button"
                 onClick={onStartMatch}
-                className="w-full sm:w-auto h-11 px-7 bg-[#0059bb] hover:bg-[#004a9f] text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full sm:w-auto h-11 px-7 bg-brand hover:bg-brand-hover text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Swords className="w-4 h-4" />
                 <span>Tìm trận đấu ngay</span>
@@ -362,14 +363,14 @@ export function PvPLobby({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="space-y-2">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
+                  <span className="text-xs font-semibold text-sub block">
                     Tạo phòng mới
                   </span>
                   <button
                     type="button"
                     onClick={onCreateRoom}
                     disabled={isRoomLoading}
-                    className="w-full h-11 px-4 rounded-xl border border-[#0059bb]/30 bg-[#0059bb]/[0.06] hover:bg-[#0059bb]/12 text-[#0059bb] dark:text-sky-400 font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    className="w-full h-11 px-4 rounded-xl border border-brand-subtle bg-brand-tint hover:opacity-90 text-brand-text font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <Users className="w-4 h-4" />
                     <span>{isRoomLoading ? "Đang tạo phòng..." : "Sinh mã PIN phòng 1v1"}</span>
@@ -379,7 +380,7 @@ export function PvPLobby({
                 <div className="space-y-2">
                   <label
                     htmlFor="pvp-room-pin"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 block"
+                    className="text-xs font-semibold text-sub block"
                   >
                     Tham gia bằng mã PIN (5 số)
                   </label>
@@ -391,13 +392,13 @@ export function PvPLobby({
                       maxLength={6}
                       value={roomCodeInput}
                       onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
-                      className="flex-1 h-11 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 text-sm font-mono font-bold text-center uppercase tracking-widest focus:outline-none focus:border-[#0059bb] focus:ring-3 focus:ring-[#0059bb]/15"
+                      className="flex-1 h-11 bg-surface-input border border-theme rounded-xl px-3.5 text-sm font-mono font-bold text-main text-center uppercase tracking-widest focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)]"
                     />
                     <button
                       type="button"
                       onClick={onJoinRoom}
                       disabled={!roomCodeInput.trim() || isRoomLoading}
-                      className="h-11 px-5 bg-[#0059bb] hover:bg-[#004a9f] text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                      className="h-11 px-5 bg-brand hover:bg-brand-hover text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                     >
                       Vào phòng
                     </button>
@@ -411,29 +412,29 @@ export function PvPLobby({
         {/* Right Match History Column (5/12) */}
         <section
           aria-label="Lịch sử đấu trường gần đây"
-          className="lg:col-span-5 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-8 space-y-4"
+          className="lg:col-span-5 lg:border-l lg:border-theme lg:pl-8 space-y-4"
         >
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold text-main">
               Lịch sử trận đấu gần đây
             </h2>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-sub">
               10 trận gần nhất
             </span>
           </div>
 
           {isLoadingHistory ? (
-            <div className="space-y-3 animate-pulse">
+            <div className="space-y-3">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-10 rounded bg-slate-100 dark:bg-slate-800/60" />
+                <ShimmerBox key={i} className="h-10 rounded" />
               ))}
             </div>
           ) : recentMatches.length === 0 ? (
-            <p className="py-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800">
+            <p className="py-4 text-xs sm:text-sm text-sub border-t border-theme">
               Chưa có trận đấu nào được ghi nhận. Bắt đầu trận đấu đầu tiên để lưu lịch sử đối kháng.
             </p>
           ) : (
-            <div className="divide-y divide-slate-200/70 dark:divide-slate-800 border-y border-slate-200/80 dark:border-slate-800">
+            <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
               {recentMatches.slice(0, 8).map((match) => {
                 const isWin = match.result === "WIN";
                 const isDraw = match.result === "DRAW";

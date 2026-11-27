@@ -291,7 +291,7 @@ function ShadowingStudioWorkspaceComponent({
   return (
     <div
       id="active-shadowing-workspace"
-      className="w-full h-full max-h-full flex flex-col overflow-hidden select-none font-sans min-h-0 bg-[#fffefb] dark:bg-slate-950"
+      className="w-full h-full max-h-full flex flex-col overflow-hidden select-none font-sans min-h-0 bg-canvas"
     >
       {/* 1. Top Unified Studio Navigation Bar */}
       <StudioTopHeader
@@ -310,7 +310,7 @@ function ShadowingStudioWorkspaceComponent({
             {isVideoLesson && currentLesson?.id && (
               <Link
                 href={`/study/dictation/video/comprehension/${currentLesson.id}`}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-slate-700 dark:text-slate-200 hover:bg-purple-500/10 dark:hover:bg-purple-500/15 transition-colors active:scale-95 whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-main hover:bg-purple-500/10 dark:hover:bg-purple-500/15 transition-colors active:scale-95 whitespace-nowrap"
                 title="Làm bài trắc nghiệm đọc hiểu AI • +40 XP"
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
@@ -352,7 +352,7 @@ function ShadowingStudioWorkspaceComponent({
         {/* CỘT TRÁI (8/12): SINGLE-SENTENCE FOCUS SHADOWING WORKSPACE */}
         <div
           ref={leftColRef}
-          className={`lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto overscroll-contain pb-28 lg:pb-5 hide-scrollbar bg-[#fffefb] dark:bg-slate-950/75 ${
+          className={`lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto overscroll-contain pb-28 lg:pb-5 hide-scrollbar bg-canvas ${
             mobileStudioTab === "practice" ? "block" : "hidden lg:block"
           }`}
         >
@@ -422,7 +422,7 @@ function ShadowingStudioWorkspaceComponent({
               ) : (
                 <div className="w-full space-y-1.5 sm:space-y-2 font-sans select-none">
                   {/* Header Row: Trạng thái */}
-                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-0.5">
+                  <div className="flex items-center justify-between text-xs text-sub px-0.5">
                     <div className="flex items-center gap-1.5 font-medium">
                       {isRecording ? (
                         <span className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-bold animate-pulse">
@@ -431,7 +431,7 @@ function ShadowingStudioWorkspaceComponent({
                         </span>
                       ) : (
                         <>
-                          <Info className="w-3.5 h-3.5 text-slate-400" />
+                          <Info className="w-3.5 h-3.5 text-muted-theme" />
                           <span>Bấm vào từ để tra từ điển & phát âm</span>
                         </>
                       )}
@@ -439,7 +439,7 @@ function ShadowingStudioWorkspaceComponent({
                   </div>
 
                   {/* Words Container Card */}
-                  <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-slate-100/55 dark:bg-slate-900/45 border border-slate-200/65 dark:border-slate-800/70 overflow-hidden">
+                  <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-canvas-subtle border border-theme overflow-hidden">
                     <div
                       ref={wordTrackContainerRef}
                       onScroll={handleShadowingTrackScroll}
@@ -509,10 +509,10 @@ function ShadowingStudioWorkspaceComponent({
                                   : wordState === "needs_work"
                                   ? "bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-400"
                                   : wordState === "active"
-                                  ? "bg-[#0059bb]/10 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400 scale-105 animate-pulse"
+                                  ? "bg-brand-tint text-brand-text font-extrabold border-2 border-brand scale-105 animate-pulse"
                                   : wordState === "playback"
-                                  ? "bg-[#0059bb]/10 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 font-extrabold border-2 border-[#0059bb] dark:border-sky-400 scale-105"
-                                  : "bg-white dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:border-[#0059bb] dark:hover:border-sky-400 hover:text-[#0059bb] dark:hover:text-sky-300"
+                                  ? "bg-brand-tint text-brand-text font-extrabold border-2 border-brand scale-105"
+                                  : "bg-surface border border-theme text-main hover:border-brand hover:text-brand-text"
                               }`}
                             >
                               {word}
@@ -567,8 +567,8 @@ function ShadowingStudioWorkspaceComponent({
                                 onClick={() => handleSelectHelperTab("translation")}
                                 className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                                   activeHelperTab === "translation"
-                                    ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
-                                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                                    ? "border-brand text-brand-text font-bold"
+                                    : "border-transparent text-sub hover:text-main font-semibold"
                                 }`}
                               >
                                 <Languages className="w-3.5 h-3.5 shrink-0" />
@@ -580,8 +580,8 @@ function ShadowingStudioWorkspaceComponent({
                                 onClick={() => handleSelectHelperTab("ipa")}
                                 className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
                                   activeHelperTab === "ipa"
-                                    ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-bold"
-                                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                                    ? "border-brand text-brand-text font-bold"
+                                    : "border-transparent text-sub hover:text-main font-semibold"
                                 }`}
                               >
                                 <Speech className="w-3.5 h-3.5 shrink-0" />
@@ -599,7 +599,7 @@ function ShadowingStudioWorkspaceComponent({
                                     : (currentSentence.translation || currentSentence.vietnamese || "").replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim();
                                 handleCopyHelperText(textToCopy);
                               }}
-                              className="pb-2 text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors text-xs flex items-center gap-1 cursor-pointer"
+                              className="pb-2 text-muted-theme hover:text-brand-text transition-colors text-xs flex items-center gap-1 cursor-pointer"
                               title="Sao chép nội dung"
                             >
                               {copiedHelperText ? (
@@ -617,7 +617,7 @@ function ShadowingStudioWorkspaceComponent({
 
                         {/* Tab 1: Bản dịch tiếng Việt */}
                         {((activeHelperTab === "translation" && (currentSentence.translation || currentSentence.vietnamese)) || (!currentSentence.ipa && (currentSentence.translation || currentSentence.vietnamese))) && (
-                          <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-[#0059bb]/70 dark:border-sky-400/70 bg-[#0059bb]/5 dark:bg-sky-500/10 rounded-r-xl text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 font-medium leading-relaxed break-words">
+                          <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[13px] text-main font-medium leading-relaxed break-words">
                             {(currentSentence.translation || currentSentence.vietnamese || "").replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim()}
                           </div>
                         )}
@@ -625,11 +625,11 @@ function ShadowingStudioWorkspaceComponent({
                         {/* Tab 2: Phiên âm IPA */}
                         {((activeHelperTab === "ipa" && currentSentence.ipa) || (!(currentSentence.translation || currentSentence.vietnamese) && currentSentence.ipa)) && (
                           <div className="flex items-start gap-2.5 text-xs sm:text-sm py-0">
-                            <div className="flex items-center gap-1 font-bold text-[#0059bb] dark:text-sky-400 shrink-0 mt-0.5">
-                              <Speech className="w-3.5 h-3.5 shrink-0 text-[#0059bb] dark:text-sky-400" />
+                            <div className="flex items-center gap-1 font-bold text-brand-text shrink-0 mt-0.5">
+                              <Speech className="w-3.5 h-3.5 shrink-0 text-brand-text" />
                               <span>IPA:</span>
                             </div>
-                            <p className="font-mono font-bold tracking-wide text-slate-900 dark:text-white leading-snug text-xs sm:text-[13.5px] selection:bg-blue-100 dark:selection:bg-blue-900/40 select-all">
+                            <p className="font-mono font-bold tracking-wide text-main leading-snug text-xs sm:text-[13.5px] selection:bg-brand-tint select-all">
                               {currentSentence.ipa.startsWith("/") ? currentSentence.ipa : `/${currentSentence.ipa}/`}
                             </p>
                           </div>
@@ -681,13 +681,13 @@ function ShadowingStudioWorkspaceComponent({
 
         {/* CỘT PHẢI (4/12): HAIRLINE-DIVIDED TRANSCRIPT & PROGRESS COLUMN */}
         <div
-          className={`lg:col-span-4 shrink-0 lg:border-l border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f7f9fd]/70 to-[#f1f5fb]/85 dark:from-slate-900/75 dark:via-slate-900/55 dark:to-slate-950/80 flex flex-col min-h-0 overflow-hidden mb-24 lg:mb-0 ${
+          className={`lg:col-span-4 shrink-0 lg:border-l border-t lg:border-t-0 border-theme bg-canvas-subtle flex flex-col min-h-0 overflow-hidden mb-24 lg:mb-0 ${
             mobileStudioTab === "transcript" ? "flex flex-1" : "hidden lg:flex"
           }`}
         >
           {isInPlaceSwitchingLesson ? (
             <div className="h-full flex flex-col p-2">
-              <div className="p-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <div className="p-3 border-b border-theme flex items-center justify-between">
                 <ShimmerBox className="h-5 w-32 rounded-lg" />
                 <ShimmerBox className="h-5 w-16 rounded-md" />
               </div>

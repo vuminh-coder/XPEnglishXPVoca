@@ -35,7 +35,7 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             id="friend-search-input"
             type="text"
@@ -47,14 +47,14 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
                 ? "Nhập tên học viên hoặc username để gửi lời mời..."
                 : "Đăng nhập để tìm kiếm bạn đồng hành..."
             }
-            className="w-full h-9 pl-9 pr-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb] dark:focus:border-sky-400 disabled:opacity-60 transition-colors"
+            className="w-full h-9 pl-9 pr-8 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand disabled:opacity-60 transition-colors"
           />
           {friendName.trim().length > 0 && (
             <button
               type="button"
               onClick={() => setFriendName("")}
               aria-label="Xóa từ khóa tìm bạn"
-              className="w-6 h-6 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+              className="w-6 h-6 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -66,8 +66,8 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
           disabled={!canSearch}
           className={`h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed ${
             canSearch
-              ? "bg-[#0059bb] hover:bg-[#004696] text-white"
-              : "bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-slate-400 dark:text-slate-500"
+              ? "bg-brand hover:bg-brand-hover text-white"
+              : "bg-canvas-subtle border border-theme text-muted-theme"
           }`}
         >
           <UserPlus className="w-3.5 h-3.5" />

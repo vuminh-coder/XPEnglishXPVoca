@@ -347,19 +347,19 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+          className="relative w-full max-w-2xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
         >
           {/* Modal Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 shrink-0">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-theme bg-canvas-subtle shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-[#0059bb] dark:text-sky-400 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-brand-tint border border-brand-subtle flex items-center justify-center text-brand-text shrink-0">
                 <Video className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-slate-900 dark:text-white truncate">
+                <h2 className="text-base font-bold text-main truncate">
                   Thêm Video YouTube ({practiceMode === "shadowing" ? "Shadowing" : "Dictation"})
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                <p className="text-xs text-sub truncate">
                   Bóc tách phụ đề tự động chuẩn câu &amp; hỗ trợ nạp cứu .SRT / Transcript thật
                 </p>
               </div>
@@ -368,7 +368,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
               type="button"
               onClick={onClose}
               aria-label="Đóng cửa sổ"
-              className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+              className="w-8 h-8 rounded-lg border border-theme bg-surface text-sub hover:text-main hover:bg-surface-hover flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -377,7 +377,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
           {/* Scrollable Body */}
           <div className="p-5 overflow-y-auto space-y-5 flex-1">
             {/* Direct Mode Tabs (Rule 14: direct 3-value picker, no hidden dropdown) */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-canvas-subtle border border-theme">
               {[
                 { id: "youtube" as const, label: "Auto CC YouTube", icon: Globe },
                 { id: "srt" as const, label: "Nhập .SRT / .VTT", icon: Upload },
@@ -395,8 +395,8 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     }}
                     className={`py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                       isSelected
-                        ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-400 shadow-2xs"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-surface text-brand-text shadow-2xs"
+                        : "text-sub hover:text-main"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -411,7 +411,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
               <div className="space-y-1.5">
                 <label
                   htmlFor="video-yt-url-input"
-                  className="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                  className="block text-xs font-bold text-main"
                 >
                   Đường dẫn Video YouTube <span className="text-rose-500">*</span>
                 </label>
@@ -426,7 +426,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                       setStatusError(null);
                     }}
                     placeholder="VD: https://www.youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/..."
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
                   />
                   {parsedVideoId && (
                     <span className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
@@ -441,7 +441,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                 <div className="space-y-1.5">
                   <label
                     htmlFor="video-yt-title-input"
-                    className="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-bold text-main"
                   >
                     Tiêu đề bài học (Tùy chọn)
                   </label>
@@ -451,14 +451,14 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     value={customTitle}
                     onChange={(e) => setCustomTitle(e.target.value)}
                     placeholder="Tự động điền từ YouTube nếu để trống..."
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="video-category-select"
-                    className="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-bold text-main"
                   >
                     Chủ đề bài học
                   </label>
@@ -466,7 +466,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     id="video-category-select"
                     value={categoryName}
                     onChange={(e) => setCategoryName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs sm:text-sm text-slate-900 dark:text-white focus:outline-none focus:border-[#0059bb]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main focus:outline-none focus:border-brand focus:bg-surface"
                   >
                     {CATEGORY_OPTIONS.map((cat) => (
                       <option key={cat} value={cat}>
@@ -479,7 +479,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
 
               {/* CEFR Level Direct Chips */}
               <div className="space-y-1.5">
-                <span className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                <span className="block text-xs font-bold text-main">
                   Trình độ CEFR mục tiêu
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -490,8 +490,8 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                       onClick={() => setCefrLevel(lvl)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold border transition-all cursor-pointer ${
                         cefrLevel === lvl
-                          ? "bg-[#0059bb] border-[#0059bb] text-white shadow-2xs"
-                          : "bg-white dark:bg-slate-950 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-[#0059bb]"
+                          ? "bg-brand border-brand text-white shadow-2xs"
+                          : "bg-surface border-theme text-sub hover:border-brand hover:text-brand-text"
                       }`}
                     >
                       {lvl}
@@ -503,11 +503,11 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
 
             {/* Tab Specific Inputs */}
             {activeTab === "srt" && (
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label
                     htmlFor="video-srt-paste-input"
-                    className="text-xs font-bold text-slate-700 dark:text-slate-300"
+                    className="text-xs font-bold text-main"
                   >
                     Nội dung tệp phụ đề (.SRT hoặc .VTT)
                   </label>
@@ -522,7 +522,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#0059bb] flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg border border-theme bg-surface text-xs font-bold text-main hover:border-brand flex items-center gap-1.5 cursor-pointer"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>{srtFileName ? `Đã chọn: ${srtFileName}` : "Tải tệp từ máy"}</span>
@@ -535,16 +535,16 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                   value={srtContent}
                   onChange={(e) => setSrtContent(e.target.value)}
                   placeholder={"1\n00:00:01,000 --> 00:00:04,500\nWelcome back to the channel.\nChào mừng bạn quay lại với kênh."}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-surface-input text-xs font-mono text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
                 />
               </div>
             )}
 
             {activeTab === "transcript" && (
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-2.5">
                 <label
                   htmlFor="video-transcript-input"
-                  className="block text-xs font-bold text-slate-700 dark:text-slate-300"
+                  className="block text-xs font-bold text-main"
                 >
                   Dán Transcript tiếng Anh thật của video (từ YouTube Description / Blog / PDF)
                 </label>
@@ -554,20 +554,20 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                   value={rawTranscript}
                   onChange={(e) => setRawTranscript(e.target.value)}
                   placeholder="Dán nguyên văn bài nói tiếng Anh tại đây. Hệ thống sẽ tách câu chuẩn xác, gắn mốc thời gian ước lượng và dịch song ngữ Anh - Việt..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-[#0059bb]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
                 />
               </div>
             )}
 
             {/* Skeleton Loader while Processing (Rule 1) */}
             {isProcessing && (
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-blue-200 dark:border-blue-900/50 space-y-3">
-                <div className="flex items-center justify-between text-xs font-bold text-[#0059bb] dark:text-sky-400">
+              <div className="p-4 rounded-xl bg-canvas-subtle border border-brand-subtle space-y-3">
+                <div className="flex items-center justify-between text-xs font-bold text-brand-text">
                   <span className="flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     Đang kết nối đa tầng &amp; chuẩn hóa phụ đề từng câu...
                   </span>
-                  <span className="font-mono text-[11px] text-slate-400">Đang xử lý</span>
+                  <span className="font-mono text-[11px] text-muted-theme">Đang xử lý</span>
                 </div>
                 <div className="space-y-2">
                   <ShimmerBox className="h-9 w-full rounded-lg" />
@@ -599,9 +599,9 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                         setActiveTab("srt");
                         setStatusError(null);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-xs font-bold text-slate-800 dark:text-slate-100 hover:border-[#0059bb] flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-surface border border-rose-200 dark:border-rose-800 text-xs font-bold text-main hover:border-brand flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#0059bb]" />
+                      <Upload className="w-3.5 h-3.5 text-brand-text" />
                       <span>Cứu bằng file .SRT / .VTT</span>
                     </button>
                     <button
@@ -610,9 +610,9 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                         setActiveTab("transcript");
                         setStatusError(null);
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 text-xs font-bold text-slate-800 dark:text-slate-100 hover:border-purple-500 flex items-center gap-1.5 cursor-pointer"
+                      className="px-3 py-1.5 rounded-lg bg-surface border border-rose-200 dark:border-rose-800 text-xs font-bold text-main hover:border-purple-500 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <FileText className="w-3.5 h-3.5 text-purple-600" />
+                      <FileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                       <span>Cứu bằng dán Transcript</span>
                     </button>
                   </div>
@@ -622,9 +622,9 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
 
             {/* Track Switcher when multiple CC languages exist */}
             {discoveredTracks.length > 0 && activeTab === "youtube" && (
-              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                  <Languages className="w-3.5 h-3.5 text-[#0059bb]" />
+              <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-main">
+                  <Languages className="w-3.5 h-3.5 text-brand-text" />
                   <span>Chọn Track Phụ Đề ({discoveredTracks.length} luồng khả dụng):</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -638,8 +638,8 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                         onClick={() => handleExtractYouTube(tr.lang)}
                         className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer disabled:opacity-50 ${
                           active
-                            ? "bg-[#0059bb] border-[#0059bb] text-white"
-                            : "bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-[#0059bb]"
+                            ? "bg-brand border-brand text-white"
+                            : "bg-surface border-theme text-sub hover:border-brand hover:text-main"
                         }`}
                       >
                         {tr.languageName || tr.lang}
@@ -663,31 +663,31 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     Đầu: {formatSecShort(previewSubtitles[0]?.startTime ?? 0)}
                   </span>
                 </div>
-                <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+              <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
                   {previewSubtitles.slice(0, 8).map((sub, i) => (
                     <div
                       key={sub.id || i}
-                      className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs space-y-0.5"
+                      className="p-2.5 rounded-lg bg-surface border border-theme text-xs space-y-0.5"
                     >
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-muted-theme">
                         <span>Câu #{i + 1}</span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
                           {formatSecShort(sub.startTime)} → {formatSecShort(sub.endTime)}
                         </span>
                       </div>
-                      <p className="font-semibold text-slate-900 dark:text-white leading-snug">
+                      <p className="font-semibold text-main leading-snug">
                         {sub.textEn}
                       </p>
                       {sub.textVn && (
-                        <p className="text-slate-500 dark:text-slate-400 text-[11px]">
+                        <p className="text-sub text-[11px]">
                           {sub.textVn}
                         </p>
                       )}
                     </div>
                   ))}
                   {previewSubtitles.length > 8 && (
-                    <p className="text-center text-[11px] text-slate-500 py-1">
+                    <p className="text-center text-[11px] text-sub py-1">
                       ...và còn {previewSubtitles.length - 8} câu nữa trong bài học
                     </p>
                   )}
@@ -697,11 +697,11 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
           </div>
 
           {/* Sticky Footer with Single Primary Action Button (Rule 13, 18, 19) */}
-          <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-5 py-3.5 border-t border-theme bg-canvas-subtle/80 flex items-center justify-between gap-2 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-theme-strong bg-surface text-xs font-bold text-main hover:bg-surface-hover cursor-pointer"
             >
               Hủy
             </button>
@@ -716,7 +716,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     else handleAlignRawTranscript();
                   }}
                   disabled={isProcessing || isSavingLesson}
-                  className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-[#0059bb] cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 rounded-xl border border-theme-strong bg-surface text-xs font-bold text-main hover:border-brand cursor-pointer disabled:opacity-50"
                 >
                   Cập nhật lại
                 </button>
@@ -727,7 +727,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                   type="button"
                   onClick={handleSaveAndOpenLesson}
                   disabled={isSavingLesson}
-                  className="px-4 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all disabled:opacity-50"
                 >
                   <span>
                     {isSavingLesson ? "Đang lưu bài học..." : "Lưu & Luyện tập ngay"}
@@ -743,7 +743,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     else if (activeTab === "srt") handleParseSrtRescue();
                     else handleAlignRawTranscript();
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all disabled:opacity-50"
+                  className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95 transition-all disabled:opacity-50"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>

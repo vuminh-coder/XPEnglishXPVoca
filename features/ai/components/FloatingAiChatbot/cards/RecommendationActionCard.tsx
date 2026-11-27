@@ -66,7 +66,7 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
   if (nextListening) {
     items.push({
       key: "listen",
-      icon: <Headphones className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />,
+      icon: <Headphones className="w-3.5 h-3.5 text-brand-text" />,
       title: `Dictation: ${nextListening.title}`,
       subtitle: `${nextListening.category} · ${nextListening.progressText}`,
       link: nextListening.link,
@@ -85,12 +85,12 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
   }
 
   return (
-    <div className="pt-2.5 mt-1 border-t border-slate-200/80 dark:border-slate-800 space-y-2 text-xs">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+    <div className="pt-2.5 mt-1 border-t border-theme space-y-2 text-xs">
+      <div className="text-[11px] font-bold uppercase tracking-wider text-muted-theme">
         Đề xuất ưu tiên
       </div>
 
-      <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80 border-y border-slate-200/75 dark:border-slate-800">
+      <div className="divide-y divide-theme border-y border-theme">
         {items.map((item) => (
           <div
             key={item.key}
@@ -99,10 +99,10 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
             <div className="flex items-start gap-2 min-w-0 flex-1">
               <span className="shrink-0 mt-0.5">{item.icon}</span>
               <div className="min-w-0 flex-1">
-                <div className="font-semibold text-xs text-slate-900 dark:text-white leading-snug">
+                <div className="font-semibold text-xs text-main leading-snug">
                   {item.title}
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                <div className="text-[11px] text-sub leading-snug">
                   {item.subtitle}
                 </div>
               </div>
@@ -111,7 +111,7 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
             <Link
               href={item.link}
               onClick={() => setIsOpen(false)}
-              className="text-xs font-semibold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-0.5 shrink-0"
+              className="text-xs font-semibold text-brand-text hover:underline inline-flex items-center gap-0.5 shrink-0"
             >
               <span>{item.cta}</span>
               <ArrowRight className="w-3 h-3" />
@@ -121,16 +121,16 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
       </div>
 
       {contextualTip && (
-        <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-sub">
           <div className="flex items-start gap-1.5 min-w-0">
-            <Compass className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0 mt-0.5" />
+            <Compass className="w-3.5 h-3.5 text-brand-text shrink-0 mt-0.5" />
             <span className="leading-snug">{contextualTip.description}</span>
           </div>
           {contextualTip.link && (
             <Link
               href={contextualTip.link}
               onClick={() => setIsOpen(false)}
-              className="shrink-0 font-semibold text-[#0059bb] dark:text-sky-400 hover:underline inline-flex items-center gap-0.5"
+              className="shrink-0 font-semibold text-brand-text hover:underline inline-flex items-center gap-0.5"
             >
               <span>{contextualTip.actionText}</span>
               <ArrowRight className="w-2.5 h-2.5" />

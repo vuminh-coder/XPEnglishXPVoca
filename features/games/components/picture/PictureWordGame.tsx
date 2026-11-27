@@ -484,7 +484,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                 const isCorrectOption = opt.isCorrect;
 
                 let btnStyle =
-                  "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-[#0059bb] hover:bg-blue-50/40 dark:hover:bg-slate-800";
+                  "bg-surface border-theme text-main hover:border-brand hover:bg-brand-tint/40";
 
                 if (feedback !== null) {
                   if (isCorrectOption) {
@@ -505,7 +505,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                     className={`p-3.5 sm:p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer shadow-2xs ${btnStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-surface-hover text-sub text-[11px] font-black flex items-center justify-center shrink-0">
                         {optIdx + 1}
                       </span>
                       <span className="font-display tracking-wide">{opt.word}</span>

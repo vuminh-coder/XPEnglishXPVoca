@@ -88,15 +88,15 @@
     position: relative;
   }
   .sidebar-link:hover {
-    background: rgba(78, 197, 241, 0.08);
-    color: var(--primary-500);
+    background: var(--color-primary-tint);
+    color: var(--color-primary-text);
   }
   .sidebar-link:hover .sidebar-link-icon {
     transform: translateX(3px);
   }
   .sidebar-link.active {
-    background: rgba(78, 197, 241, 0.12);
-    color: var(--primary-500);
+    background: var(--color-primary-tint);
+    color: var(--color-primary-text);
     font-weight: 600;
   }
   .sidebar-link.active::before {
@@ -107,7 +107,7 @@
     transform: translateY(-50%);
     width: 4px;
     height: 70%;
-    background: #0059bb;
+    background: var(--color-primary);
     border-radius: var(--radius-full);
   }
   .left-sidebar.collapsed .sidebar-link.active::before {

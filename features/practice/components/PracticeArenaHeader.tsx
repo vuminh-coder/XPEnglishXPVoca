@@ -87,18 +87,18 @@ export function PracticeArenaHeader({
   const meta = getSubModeMeta();
 
   return (
-    <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5 gap-2 shrink-0">
+    <div className="flex items-center justify-between border-b border-theme pb-2.5 gap-2 shrink-0">
       <div className="flex items-center gap-2 min-w-0">
-        <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-bold text-xs font-mono border border-blue-200/60 dark:border-blue-800/40 uppercase flex items-center gap-1 shrink-0">
+        <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold text-xs font-mono border border-brand-subtle uppercase flex items-center gap-1 shrink-0">
           {meta.icon}
           <span>{subMode.toUpperCase()}</span>
         </span>
-        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
+        <span className="text-xs sm:text-sm font-bold text-main font-display truncate">
           {meta.title}
         </span>
       </div>
 
-      <div className="text-[11px] font-mono text-slate-400 font-medium hidden sm:block">
+      <div className="text-[11px] font-mono text-muted-theme font-medium hidden sm:block">
         XP Practice Studio
       </div>
     </div>
@@ -120,20 +120,20 @@ export function PracticeWordMetadataRow({
   isCurrentBookmarked,
   onToggleBookmark,
   badgeLabel = "Từ vựng",
-  badgeIcon = <BookOpen className="w-3 h-3 text-[#0059bb] dark:text-sky-300" />,
+  badgeIcon = <BookOpen className="w-3 h-3 text-brand-text" />,
 }: PracticeWordMetadataRowProps) {
   const isFlashcard = badgeLabel.toLowerCase().includes("flashcard");
 
   return (
-    <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-2.5 shrink-0">
+    <div className="flex items-center justify-between gap-2 border-b border-theme pb-2.5 shrink-0">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 text-[11px] sm:text-xs font-bold font-mono border border-blue-200/60 dark:border-blue-800/40 shadow-2xs flex items-center gap-1">
+        <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[11px] sm:text-xs font-bold font-mono border border-brand-subtle shadow-2xs flex items-center gap-1">
           {badgeIcon}
           <span>{badgeLabel}</span>
         </span>
 
         {currentWord.type && (
-          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 text-[11px] sm:text-xs font-medium font-mono border border-slate-200/60 dark:border-slate-700/60">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-canvas-subtle text-sub text-[11px] sm:text-xs font-medium font-mono border border-theme">
             {currentWord.type === "noun" && "Danh từ"}
             {currentWord.type === "verb" && "Động từ"}
             {currentWord.type === "adjective" && "Tính từ"}
@@ -159,7 +159,7 @@ export function PracticeWordMetadataRow({
                 ? "bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 animate-pulse"
                 : questionTimeLeft <= 6
                 ? "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/60"
-                : "bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
+                : "bg-canvas-subtle text-sub border border-theme"
             }`}
             title={`Thời gian còn lại cho câu hỏi này: ${questionTimeLeft}s`}
           >

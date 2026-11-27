@@ -117,7 +117,7 @@ export default function BottomNav() {
         <SearchQuerySync onSearchChange={setSearchStr} />
       </Suspense>
       <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 h-[50px] pb-[env(safe-area-inset-bottom,0px)] bg-gradient-to-t from-white via-slate-50/90 to-slate-100/80 dark:from-slate-800/90 dark:via-slate-900/95 dark:to-slate-950/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800 z-[var(--z-navbar)] flex items-center justify-around px-1 shadow-[0_-2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.4)] select-none"
+      className="md:hidden fixed bottom-0 left-0 right-0 h-[50px] pb-[env(safe-area-inset-bottom,0px)] bg-navbar backdrop-blur-xl border-t border-theme z-[var(--z-navbar)] flex items-center justify-around px-1 shadow-[0_-2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.4)] select-none"
       aria-label="Mobile navigation"
     >
       {tabs.map((tab) => {
@@ -137,23 +137,22 @@ export default function BottomNav() {
             onTouchStart={() => prefetchRouteData(tab.path)}
             className="relative flex items-center justify-center flex-1 h-full cursor-pointer transition-transform duration-150 active:scale-90 group"
           >
-            {/* Top Active Indicator Bar: Deep Slate / Charcoal (Not pitch black) */}
+            {/* Top Active Indicator Bar */}
             {isActive && (
               <motion.div
                 layoutId="fbBottomNavActiveBar"
-                className="absolute top-0 inset-x-2.5 sm:inset-x-3.5 h-[2.5px] bg-slate-900 dark:bg-slate-100 rounded-b-full shadow-xs"
+                className="absolute top-0 inset-x-2.5 sm:inset-x-3.5 h-[2.5px] bg-brand rounded-b-full shadow-xs"
                 transition={{ type: "spring", stiffness: 450, damping: 35 }}
               />
             )}
 
             <div className="relative flex items-center justify-center">
               {tab.isProfile ? (
-                /* Profile Tab: Facebook-style Avatar with distinct circular outer ring & gap */
                 <div
-                  className={`rounded-full p-[2px] transition-all duration-200 flex items-center justify-center ${
+                  className={`rounded-full p-[2px] transition-all duration-200 flex items-center justify-center bg-surface ${
                     isActive
-                      ? "border-2 border-slate-900 dark:border-slate-100 ring-2 ring-slate-900/15 dark:ring-white/20 shadow-xs bg-white dark:bg-slate-900"
-                      : "border-2 border-slate-300 dark:border-slate-600 group-hover:border-slate-400 dark:group-hover:border-slate-500 bg-white dark:bg-slate-900 opacity-80 group-hover:opacity-100"
+                      ? "border-2 border-brand ring-2 ring-brand/20 shadow-xs"
+                      : "border-2 border-theme-strong group-hover:border-brand/60 opacity-85 group-hover:opacity-100"
                   }`}
                 >
                   <UserAvatar
@@ -167,19 +166,18 @@ export default function BottomNav() {
                   />
                 </div>
               ) : (
-                /* Icon Tabs: Inactive: Grey, Active: Deep Slate / Charcoal */
                 <Icon
                   className={`w-[22px] h-[22px] transition-all duration-200 ${
                     isActive
-                      ? "text-slate-900 dark:text-slate-100 stroke-[2.3] scale-105"
-                      : "text-slate-400 dark:text-slate-500 stroke-[1.8] group-hover:text-slate-600 dark:group-hover:text-slate-300"
+                      ? "text-brand-text stroke-[2.3] scale-105"
+                      : "text-muted-theme stroke-[1.8] group-hover:text-main"
                   }`}
                 />
               )}
 
               {/* Optional notification count badge */}
               {tab.badge && tab.badge > 0 ? (
-                <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#f43f5e] text-white text-[9px] font-bold font-mono flex items-center justify-center border border-white dark:border-slate-900 shadow-2xs pointer-events-none">
+                <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#f43f5e] text-white text-[9px] font-bold font-mono flex items-center justify-center border border-surface shadow-2xs pointer-events-none">
                   {tab.badge}
                 </span>
               ) : null}

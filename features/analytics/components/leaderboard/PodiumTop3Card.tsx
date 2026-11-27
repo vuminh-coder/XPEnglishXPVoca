@@ -14,22 +14,22 @@ const PILLAR = "flex-1 basis-0 min-w-0 max-w-[130px] sm:max-w-[150px] flex flex-
 
 export const PodiumTop3Card: React.FC<PodiumTop3CardProps> = ({ top1, top2, top3 }) => {
   return (
-    <div className="lg:col-span-5 flex flex-col justify-center gap-4 sm:gap-5 px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-[#fff5e6] via-[#fffaf0] to-[#fff3df] dark:from-amber-950/25 dark:via-orange-950/15 dark:to-slate-950/65">
+    <div className="lg:col-span-5 flex flex-col justify-center gap-4 sm:gap-5 px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-amber-50/85 via-amber-50/45 to-canvas-subtle dark:from-amber-950/25 dark:via-orange-950/15 dark:to-canvas-subtle">
       <div className="text-center text-xs font-black text-amber-700 dark:text-amber-400 uppercase tracking-wider font-display flex items-center justify-center gap-1.5">
         <Crown className="w-4 h-4 fill-amber-400 text-amber-500" />
         Top 3 Học Viên Dẫn Đầu
       </div>
 
       {!top1 && !top2 && !top3 ? (
-        <div className="py-8 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="py-8 text-center text-xs font-medium text-sub">
           Chưa có dữ liệu bảng xếp hạng tuần này.
         </div>
       ) : (
         <div className="flex items-end justify-center gap-2 sm:gap-3 pt-2 pb-1">
           {/* TOP 2: BẠC */}
           {top2 && (
-            <div className={`${PILLAR} p-2.5 sm:p-3 rounded-xl bg-white/95 dark:bg-slate-900/90 gap-2 border border-slate-200/90 dark:border-slate-700`}>
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300 px-2 sm:px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center gap-1">
+            <div className={`${PILLAR} p-2.5 sm:p-3 rounded-xl bg-surface/95 gap-2 border border-theme`}>
+              <span className="text-xs font-bold text-sub px-2 sm:px-2.5 py-0.5 rounded-full bg-surface-hover flex items-center gap-1">
                 <Medal className="w-3 h-3 text-slate-400 fill-slate-300" /> #2
               </span>
               <UserAvatar
@@ -38,7 +38,7 @@ export const PodiumTop3Card: React.FC<PodiumTop3CardProps> = ({ top1, top2, top3
                 name={top2.fullName}
                 size="w-10 h-10 sm:w-12 sm:h-12"
               />
-              <div className="w-full text-xs font-bold text-slate-800 dark:text-white font-display truncate px-0.5" title={top2.fullName}>
+              <div className="w-full text-xs font-bold text-main font-display truncate px-0.5" title={top2.fullName}>
                 {top2.fullName}
               </div>
               <div className="w-full py-1 rounded-lg bg-slate-700 dark:bg-slate-600 text-white font-bold text-xs tabular-nums truncate px-1">
@@ -49,7 +49,7 @@ export const PodiumTop3Card: React.FC<PodiumTop3CardProps> = ({ top1, top2, top3
 
           {/* TOP 1: VÀNG */}
           {top1 && (
-            <div className={`${PILLAR} p-3 sm:p-3.5 rounded-xl bg-gradient-to-b from-amber-50 to-white dark:from-amber-950/75 dark:to-slate-900/95 gap-2 border-2 border-amber-400/80 relative -top-2`}>
+            <div className={`${PILLAR} p-3 sm:p-3.5 rounded-xl bg-gradient-to-b from-amber-50 to-[var(--color-surface)] dark:from-amber-950/75 dark:to-[var(--color-surface)] gap-2 border-2 border-amber-400/80 relative -top-2`}>
               <span className="text-xs font-black text-amber-800 dark:text-amber-300 px-2.5 sm:px-3 py-0.5 rounded-full bg-amber-200/90 dark:bg-amber-900/90 flex items-center gap-1 whitespace-nowrap">
                 <Crown className="w-3.5 h-3.5 text-amber-600 fill-amber-400" /> TOP 1
               </span>
@@ -70,7 +70,7 @@ export const PodiumTop3Card: React.FC<PodiumTop3CardProps> = ({ top1, top2, top3
 
           {/* TOP 3: ĐỒNG */}
           {top3 && (
-            <div className={`${PILLAR} p-2.5 sm:p-3 rounded-xl bg-white/95 dark:bg-slate-900/90 gap-2 border border-amber-200/80 dark:border-amber-900/50`}>
+            <div className={`${PILLAR} p-2.5 sm:p-3 rounded-xl bg-surface/95 gap-2 border border-amber-200/80 dark:border-amber-900/50`}>
               <span className="text-xs font-bold text-amber-800 dark:text-amber-400 px-2 sm:px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 flex items-center gap-1">
                 <Award className="w-3 h-3 text-amber-700 fill-amber-600" /> #3
               </span>
@@ -80,7 +80,7 @@ export const PodiumTop3Card: React.FC<PodiumTop3CardProps> = ({ top1, top2, top3
                 name={top3.fullName}
                 size="w-10 h-10 sm:w-12 sm:h-12"
               />
-              <div className="w-full text-xs font-bold text-slate-800 dark:text-white font-display truncate px-0.5" title={top3.fullName}>
+              <div className="w-full text-xs font-bold text-main font-display truncate px-0.5" title={top3.fullName}>
                 {top3.fullName}
               </div>
               <div className="w-full py-1 rounded-lg bg-amber-800 text-amber-100 font-bold text-xs tabular-nums truncate px-1">

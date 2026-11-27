@@ -2,6 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { Globe, Smartphone, Star, type LucideIcon } from "lucide-react";
 
 export type AuthLang = "vi" | "en";
@@ -66,7 +67,7 @@ export function AuthSplitShell({
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden text-slate-800 dark:text-slate-200 flex flex-col justify-between bg-[#fffefb] dark:bg-[#05070b] relative w-full font-sans antialiased select-text"
+      className="min-h-screen overflow-x-hidden text-main flex flex-col justify-between bg-canvas relative w-full font-sans antialiased select-text"
       onClick={handleContainerClick}
       suppressHydrationWarning
     >
@@ -75,72 +76,75 @@ export function AuthSplitShell({
         className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none z-0"
         aria-hidden="true"
       >
-        <div className="absolute -top-32 -left-28 w-[520px] h-[520px] rounded-full bg-[#0059bb]/[0.05] dark:bg-[#0059bb]/12 blur-[110px]" />
+        <div className="absolute -top-32 -left-28 w-[520px] h-[520px] rounded-full bg-[var(--color-primary)]/[0.06] dark:bg-[var(--color-primary)]/14 blur-[110px]" />
         <div className="absolute -bottom-24 -right-24 w-[460px] h-[460px] rounded-full bg-amber-500/[0.045] dark:bg-amber-500/10 blur-[110px]" />
       </div>
 
       {/* Mobile Orientation Warning Overlay */}
       <div
-        className="hidden max-lg:landscape:flex fixed inset-0 bg-white dark:bg-[#070709] z-50 flex-col items-center justify-center p-6 text-center select-none"
+        className="hidden max-lg:landscape:flex fixed inset-0 bg-canvas z-50 flex-col items-center justify-center p-6 text-center select-none"
         aria-hidden="true"
       >
-        <Smartphone className="h-10 w-10 text-[#0059bb] dark:text-sky-400 animate-bounce mb-3 rotate-90" />
-        <h3 className="text-sm font-black text-slate-900 dark:text-white font-display">
+        <Smartphone className="h-10 w-10 text-brand-text animate-bounce mb-3 rotate-90" />
+        <h3 className="text-sm font-black text-main font-display">
           {chrome.rotateTitle}
         </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1">
+        <p className="text-xs text-sub font-bold mt-1">
           {chrome.rotateDesc}
         </p>
       </div>
 
       {/* Hairline Header Bar */}
-      <header className="w-full h-14 px-4 sm:px-6 lg:px-10 flex justify-between items-center gap-3 bg-[#fffefb]/90 dark:bg-[#05070b]/90 border-b border-slate-200/75 dark:border-slate-800/75 backdrop-blur-md sticky top-0 z-30 select-none">
+      <header className="w-full h-14 px-4 sm:px-6 lg:px-10 flex justify-between items-center gap-3 bg-navbar border-b border-theme backdrop-blur-md sticky top-0 z-30 select-none">
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/"
-            className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-1.5 font-display tracking-tight hover:opacity-85 transition-opacity whitespace-nowrap"
+            className="text-base sm:text-lg font-black text-main flex items-center gap-1.5 font-display tracking-tight hover:opacity-85 transition-opacity whitespace-nowrap"
             title={chrome.brandTitle}
           >
-            <span className="text-[#0059bb] dark:text-sky-400">XP</span> English
+            <span className="text-brand-text">XP</span> English
             <span className="text-amber-500 font-normal">|</span>
             <span className="text-amber-500">XP Voca</span>
           </Link>
         </div>
 
-        {/* Unboxed Inline Bilingual Switcher (Rule 14: direct 2-option control, zero box) */}
-        <div
-          role="group"
-          aria-label={chrome.langAria}
-          className="flex items-center gap-1.5 text-xs whitespace-nowrap"
-        >
-          <Globe className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 mr-0.5 shrink-0" aria-hidden="true" />
-          <button
-            type="button"
-            aria-pressed={lang === "vi"}
-            onClick={() => onLangChange("vi")}
-            className={`px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#0059bb]/25 ${
-              lang === "vi"
-                ? "font-bold text-[#0059bb] dark:text-sky-400"
-                : "font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-            }`}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          {/* Unboxed Inline Bilingual Switcher (Rule 14: direct 2-option control, zero box) */}
+          <div
+            role="group"
+            aria-label={chrome.langAria}
+            className="flex items-center gap-1.5 text-xs whitespace-nowrap"
           >
-            Tiếng Việt
-          </button>
-          <span className="text-slate-300 dark:text-slate-700 select-none" aria-hidden="true">
-            /
-          </span>
-          <button
-            type="button"
-            aria-pressed={lang === "en"}
-            onClick={() => onLangChange("en")}
-            className={`px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#0059bb]/25 ${
-              lang === "en"
-                ? "font-bold text-[#0059bb] dark:text-sky-400"
-                : "font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
-            }`}
-          >
-            English
-          </button>
+            <Globe className="w-3.5 h-3.5 text-muted-theme mr-0.5 shrink-0" aria-hidden="true" />
+            <button
+              type="button"
+              aria-pressed={lang === "vi"}
+              onClick={() => onLangChange("vi")}
+              className={`px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
+                lang === "vi"
+                  ? "font-bold text-brand-text"
+                  : "font-medium text-sub hover:text-main"
+              }`}
+            >
+              Tiếng Việt
+            </button>
+            <span className="text-theme-strong select-none" aria-hidden="true">
+              /
+            </span>
+            <button
+              type="button"
+              aria-pressed={lang === "en"}
+              onClick={() => onLangChange("en")}
+              className={`px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
+                lang === "en"
+                  ? "font-bold text-brand-text"
+                  : "font-medium text-sub hover:text-main"
+              }`}
+            >
+              English
+            </button>
+          </div>
+          <ThemePopoverButton size="sm" />
         </div>
       </header>
 
@@ -152,24 +156,24 @@ export function AuthSplitShell({
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-center">
           {/* Left Column: Unboxed Editorial Capabilities & Community Proof (Desktop) */}
           <div className="hidden lg:flex lg:col-span-6 flex-col items-start gap-7 pr-8 xl:pr-10 text-left select-none">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0059bb] dark:text-sky-400">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-text">
               {showcase.kicker}
             </span>
 
             <div className="space-y-3">
-              <h1 className="text-[30px] xl:text-[34px] font-black leading-[1.16] text-slate-900 dark:text-white tracking-tight font-display">
+              <h1 className="text-[30px] xl:text-[34px] font-black leading-[1.16] text-main tracking-tight font-display">
                 {showcase.heroTitleLead}
-                <span className="block mt-1 text-[#0059bb] dark:text-sky-400">
+                <span className="block mt-1 text-brand-text">
                   {showcase.heroTitleAccent}
                 </span>
               </h1>
-              <p className="text-sm xl:text-[15px] text-slate-600 dark:text-slate-400 max-w-md font-medium leading-relaxed">
+              <p className="text-sm xl:text-[15px] text-sub max-w-md font-medium leading-relaxed">
                 {showcase.heroDesc}
               </p>
             </div>
 
             {/* Unboxed 2x2 Capability Strip (Hairline-Anchored) */}
-            <div className="w-full max-w-lg pt-6 border-t border-slate-200/75 dark:border-slate-800/75 grid grid-cols-2 gap-x-8 gap-y-5">
+            <div className="w-full max-w-lg pt-6 border-t border-theme grid grid-cols-2 gap-x-8 gap-y-5">
               {showcase.features.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -180,10 +184,10 @@ export function AuthSplitShell({
                       <Icon className="w-4.5 h-4.5" strokeWidth={2.2} />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                      <h4 className="text-sm font-bold text-main leading-snug">
                         {item.title}
                       </h4>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="text-xs font-medium text-sub mt-0.5">
                         {item.desc}
                       </p>
                     </div>
@@ -193,30 +197,30 @@ export function AuthSplitShell({
             </div>
 
             {/* Unboxed Community Proof Row */}
-            <div className="w-full max-w-lg pt-5 border-t border-slate-200/75 dark:border-slate-800/75 flex items-center justify-between gap-4">
+            <div className="w-full max-w-lg pt-5 border-t border-theme flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-2 overflow-hidden shrink-0">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-900/80 dark:text-blue-200 font-black text-[11px] ring-2 ring-[#fffefb] dark:ring-[#05070b]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-tint text-brand-text font-black text-[11px] ring-2 ring-[var(--color-background)]">
                     M
                   </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/80 dark:text-amber-200 font-black text-[11px] ring-2 ring-[#fffefb] dark:ring-[#05070b]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/80 dark:text-amber-200 font-black text-[11px] ring-2 ring-[var(--color-background)]">
                     H
                   </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/80 dark:text-emerald-200 font-black text-[11px] ring-2 ring-[#fffefb] dark:ring-[#05070b]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/80 dark:text-emerald-200 font-black text-[11px] ring-2 ring-[var(--color-background)]">
                     L
                   </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/80 dark:text-violet-200 font-black text-[11px] ring-2 ring-[#fffefb] dark:ring-[#05070b]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/80 dark:text-violet-200 font-black text-[11px] ring-2 ring-[var(--color-background)]">
                     K
                   </span>
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-bold text-main">
                       {showcase.learnersCount}
                     </span>
                   </div>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <p className="text-[11px] font-medium text-sub">
                     {showcase.learnersDesc}
                   </p>
                 </div>
@@ -230,22 +234,22 @@ export function AuthSplitShell({
           </div>
 
           {/* Right Column: Clean Unboxed Auth Sheet separated by vertical desktop hairline */}
-          <div className="lg:col-span-6 w-full lg:border-l lg:border-slate-200/75 dark:lg:border-slate-800/75 lg:pl-12 xl:pl-16 flex justify-center items-center">
+          <div className="lg:col-span-6 w-full lg:border-l lg:border-theme lg:pl-12 xl:pl-16 flex justify-center items-center">
             <div className="w-full max-w-[400px]">{children}</div>
           </div>
         </div>
       </PageEntranceWrapper>
 
       {/* Hairline Footer */}
-      <footer className="w-full flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0 px-4 sm:px-8 lg:px-10 py-4 border-t border-slate-200/75 dark:border-slate-800/75 bg-[#fffefb]/90 dark:bg-[#05070b]/90 backdrop-blur-md z-10 text-center sm:text-left select-none">
+      <footer className="w-full flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0 px-4 sm:px-8 lg:px-10 py-4 border-t border-theme bg-navbar backdrop-blur-md z-10 text-center sm:text-left select-none">
         <div className="hidden sm:flex items-center gap-2">
-          <div className="text-xs sm:text-sm font-black text-slate-900 dark:text-white flex items-center gap-1 font-display tracking-tight">
-            <span className="text-[#0059bb] dark:text-sky-400">XP</span> English
+          <div className="text-xs sm:text-sm font-black text-main flex items-center gap-1 font-display tracking-tight">
+            <span className="text-brand-text">XP</span> English
             <span className="text-amber-500 font-normal">|</span>
             <span className="text-amber-500">XP Voca</span>
           </div>
         </div>
-        <p className="text-xs font-medium text-slate-500 dark:text-slate-400 w-full sm:w-auto text-center sm:text-right">
+        <p className="text-xs font-medium text-sub w-full sm:w-auto text-center sm:text-right">
           {chrome.copyright}
         </p>
       </footer>

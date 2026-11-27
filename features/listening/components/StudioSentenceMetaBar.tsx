@@ -35,15 +35,15 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
   }) {
     return (
       <div
-        className={`flex items-center justify-between gap-2 flex-wrap text-xs font-medium text-slate-500 dark:text-slate-400 select-none ${className}`}
+        className={`flex items-center justify-between gap-2 flex-wrap text-xs font-medium text-sub select-none ${className}`}
       >
         {/* Left: Unboxed Sentence Counter, Word Count & Accuracy Score */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-sans font-bold text-[#0059bb] dark:text-sky-400 tabular-nums">
+          <span className="font-sans font-bold text-brand-text tabular-nums">
             Câu {currentSentenceIndex + 1}/{totalSentencesCount}
           </span>
-          <span className="text-slate-300 dark:text-slate-700">·</span>
-          <span className="text-slate-600 dark:text-slate-300 font-semibold font-sans tabular-nums">
+          <span className="text-muted-theme">·</span>
+          <span className="text-main font-semibold font-sans tabular-nums">
             {wordCount} từ vựng
           </span>
 

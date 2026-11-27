@@ -181,27 +181,27 @@ export function ResultAiDiagnosticTab({
       {/* ========================================================= */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
         {/* 1.1 GRAND RADAR HERO STUDIO (8 CỘT) */}
-        <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-4 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-[#0059bb]/5 dark:bg-sky-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-surface border border-theme flex flex-col justify-between space-y-4 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-brand/5 rounded-full blur-3xl pointer-events-none" />
 
           {/* Header Khối Radar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5 relative z-10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-theme pb-3.5 relative z-10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
                 <BarChart3 className="w-5 h-5" strokeWidth={2} />
               </div>
               <div>
-                <div className="text-xs font-black text-[#0059bb] dark:text-sky-400 uppercase tracking-widest font-sans">
+                <div className="text-xs font-black text-brand-text uppercase tracking-widest font-sans">
                   Chỉ Số Phân Tích Chuyên Sâu
                 </div>
-                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white font-display">
+                <h3 className="text-base sm:text-lg font-black text-main font-display">
                   Radar Năng Lực 5 Trục Cốt Lõi
                 </h3>
               </div>
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-center">
-              <span className="px-3.5 py-1.5 rounded-xl bg-[#0059bb]/10 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-300 text-xs font-mono font-black border border-[#0059bb]/25 dark:border-sky-500/30 shadow-2xs">
+              <span className="px-3.5 py-1.5 rounded-xl bg-brand-tint text-brand-text text-xs font-mono font-black border border-brand-subtle shadow-2xs">
                 Sức Mạnh: {powerIndex}/100
               </span>
             </div>
@@ -216,13 +216,13 @@ export function ResultAiDiagnosticTab({
                   <defs>
                     {/* Rich Multi-Color Polygon Gradient */}
                     <radialGradient id="radarMultiColorGrad" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="#0059bb" stopOpacity="0.32" />
+                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.32" />
                       <stop offset="40%" stopColor="#8b5cf6" stopOpacity="0.25" />
                       <stop offset="75%" stopColor="#10b981" stopOpacity="0.22" />
                       <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.20" />
                     </radialGradient>
                     <linearGradient id="polygonStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#0059bb" />
+                      <stop offset="0%" stopColor="var(--color-primary)" />
                       <stop offset="25%" stopColor="#8b5cf6" />
                       <stop offset="55%" stopColor="#10b981" />
                       <stop offset="80%" stopColor="#f43f5e" />
@@ -289,7 +289,7 @@ export function ResultAiDiagnosticTab({
                   {/* Data Point Glow Rings & Dots với Màu Sắc Tương Ứng Từng Góc */}
                   {(() => {
                     const nodeThemeColors = [
-                      { pulse: "fill-[#0059bb]/35", stroke: "stroke-[#0059bb] dark:stroke-sky-400", dot: "fill-[#0059bb] dark:fill-sky-400" },
+                      { pulse: "fill-brand/35", stroke: "stroke-brand", dot: "fill-brand" },
                       { pulse: "fill-purple-500/35", stroke: "stroke-purple-600 dark:stroke-purple-400", dot: "fill-purple-600 dark:fill-purple-400" },
                       { pulse: "fill-emerald-500/35", stroke: "stroke-emerald-600 dark:stroke-emerald-400", dot: "fill-emerald-600 dark:fill-emerald-400" },
                       { pulse: "fill-rose-500/35", stroke: "stroke-rose-600 dark:stroke-rose-400", dot: "fill-rose-600 dark:fill-rose-400" },
@@ -330,7 +330,7 @@ export function ResultAiDiagnosticTab({
                   {/* 5 Tiêu Chí Bố Trí Trực Tiếp Tại 5 Góc */}
                   {(() => {
                     const cornerConfigs = [
-                      { text: "Từ vựng ETS", fill: "fill-[#0059bb] dark:fill-sky-400", anchor: "middle" as const, dx: 0, dy: -14 },
+                      { text: "Từ vựng ETS", fill: "fill-brand", anchor: "middle" as const, dx: 0, dy: -14 },
                       { text: "Ngữ pháp", fill: "fill-purple-600 dark:fill-purple-400", anchor: "start" as const, dx: 12, dy: 4 },
                       { text: "Phản xạ âm", fill: "fill-emerald-600 dark:fill-emerald-400", anchor: "start" as const, dx: 12, dy: 14 },
                       { text: "Bắt bẫy đề", fill: "fill-rose-600 dark:fill-rose-400", anchor: "end" as const, dx: -12, dy: 14 },
@@ -365,24 +365,24 @@ export function ResultAiDiagnosticTab({
                 return (
                   <div
                     key={idx}
-                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 hover:border-[#0059bb]/40 dark:hover:border-sky-500/40 transition-all space-y-1.5 shadow-2xs group"
+                    className="p-2.5 rounded-xl bg-canvas-subtle border border-theme hover:border-brand transition-all space-y-1.5 shadow-2xs group"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                      <span className="text-xs font-bold text-main flex items-center gap-1.5">
                         <IconComp className={`w-3.5 h-3.5 ${c.color}`} />
                         <span>{c.label}</span>
                       </span>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10.5px] font-medium text-slate-500 dark:text-slate-400 font-sans">
+                        <span className="text-[10.5px] font-medium text-sub font-sans">
                           {c.status}
                         </span>
-                        <span className="font-mono font-black text-slate-900 dark:text-white text-xs">
+                        <span className="font-mono font-black text-main text-xs">
                           {c.val}%
                         </span>
                       </div>
                     </div>
                     {/* Gradient Progress Bar */}
-                    <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-700 overflow-hidden">
+                    <div className="w-full h-1.5 rounded-full bg-surface-hover overflow-hidden">
                       <div
                         className={`h-full rounded-full ${c.bgColor} transition-all duration-1000`}
                         style={{ width: `${c.val}%` }}
@@ -395,8 +395,8 @@ export function ResultAiDiagnosticTab({
           </div>
 
           {/* Footer Radar Card */}
-          <div className="p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-900/40 text-xs text-slate-600 dark:text-slate-300 font-sans flex items-center gap-2 relative z-10">
-            <Sparkles className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0" />
+          <div className="p-3 rounded-xl bg-brand-tint border border-brand-subtle text-xs text-sub font-sans flex items-center gap-2 relative z-10">
+            <Sparkles className="w-4 h-4 text-brand-text shrink-0" />
             <span>Hệ thống phân tích tự động chuẩn hóa dựa trên tốc độ xử lý câu và độ chính xác từng Part.</span>
           </div>
         </div>
@@ -457,35 +457,35 @@ export function ResultAiDiagnosticTab({
           </div>
 
           {/* 3-Step Milestone Jump Plan (Đồng Bộ Màu Xanh Emerald Tăng Trưởng) */}
-          <div className="p-3 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60 space-y-2 text-xs font-sans">
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300">
+          <div className="p-3 rounded-xl bg-canvas-subtle border border-theme space-y-2 text-xs font-sans">
+            <div className="flex items-center justify-between text-[11px] font-bold text-sub">
               <span>Lộ trình gia tăng điểm số:</span>
-              <span className="text-[#0059bb] dark:text-sky-400 font-mono font-bold">+200đ Target</span>
+              <span className="text-brand-text font-mono font-bold">+200đ Target</span>
             </div>
 
             <div className="space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
-                <span className="text-slate-700 dark:text-slate-300 font-medium">Chặng 1: Sửa bẫy câu sai Part 1-2</span>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-surface border border-theme">
+                <span className="text-main font-medium">Chặng 1: Sửa bẫy câu sai Part 1-2</span>
                 <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900/50 font-mono font-bold text-[11px]">+60đ</span>
               </div>
-              <div className="flex items-center justify-between p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
-                <span className="text-slate-700 dark:text-slate-300 font-medium">Chặng 2: Luyện Dictation nghe chép</span>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-surface border border-theme">
+                <span className="text-main font-medium">Chặng 2: Luyện Dictation nghe chép</span>
                 <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900/50 font-mono font-bold text-[11px]">+110đ</span>
               </div>
-              <div className="flex items-center justify-between p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700">
-                <span className="text-slate-700 dark:text-slate-300 font-medium">Chặng 3: Ôn 50 từ vựng Flashcard SRS</span>
+              <div className="flex items-center justify-between p-1.5 rounded-lg bg-surface border border-theme">
+                <span className="text-main font-medium">Chặng 3: Ôn 50 từ vựng Flashcard SRS</span>
                 <span className="px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900/50 font-mono font-bold text-[11px]">+90đ</span>
               </div>
             </div>
           </div>
 
-          {/* Interactive AI Coach Button & Drawer (Chuẩn Primary Royal Blue) */}
+          {/* Interactive AI Coach Button & Drawer */}
           <div className="space-y-2">
             {!overallAiAdvice ? (
               <button
                 type="button"
                 onClick={onGetOverallAiAdvice}
-                className="w-full py-2.5 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98] font-sans"
+                className="w-full py-2.5 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-[0.98] font-sans"
               >
                 <Sparkles className="w-4 h-4 fill-amber-300 text-amber-300 shrink-0" />
                 <span>Nhận Lời Khuyên Chiến Lược Từ Gemini AI</span>
@@ -496,8 +496,8 @@ export function ResultAiDiagnosticTab({
                 <span>Gemini AI Tutor đang phân tích toàn diện 200 câu hỏi và lộ trình tối ưu...</span>
               </div>
             ) : (
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-purple-300/80 dark:border-purple-900/60 space-y-2 text-xs font-sans shadow-2xs">
-                <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-1.5">
+              <div className="p-3 rounded-xl bg-canvas-subtle border border-purple-300/80 dark:border-purple-900/60 space-y-2 text-xs font-sans shadow-2xs">
+                <div className="flex items-center justify-between border-b border-theme pb-1.5">
                   <span className="font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1.5 font-display">
                     <Sparkles className="w-3.5 h-3.5 text-purple-600" />
                     <span>Đánh Giá Từ AI Coach:</span>
@@ -505,7 +505,7 @@ export function ResultAiDiagnosticTab({
                   <button
                     type="button"
                     onClick={onGetOverallAiAdvice}
-                    className="text-xs text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-1 cursor-pointer font-bold"
+                    className="text-xs text-brand-text hover:underline flex items-center gap-1 cursor-pointer font-bold"
                   >
                     <RefreshCw className="w-3 h-3" /> Làm mới
                   </button>
@@ -549,7 +549,7 @@ export function ResultAiDiagnosticTab({
               return (
                 <div
                   key={idx}
-                  className="p-4.5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 hover:border-rose-300 dark:hover:border-rose-900/50 transition-all flex flex-col justify-between space-y-3 font-sans shadow-2xs group"
+                  className="p-4.5 rounded-2xl bg-canvas-subtle border border-theme hover:border-rose-300 dark:hover:border-rose-900/50 transition-all flex flex-col justify-between space-y-3 font-sans shadow-2xs group"
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
@@ -557,7 +557,7 @@ export function ResultAiDiagnosticTab({
                         <span className="w-7 h-7 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 text-xs font-black flex items-center justify-center shrink-0 font-mono">
                           P{w.partNumber || idx + 1}
                         </span>
-                        <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm truncate font-display">
+                        <span className="font-bold text-main text-xs sm:text-sm truncate font-display">
                           {w.partTitle}
                         </span>
                       </div>
@@ -575,14 +575,14 @@ export function ResultAiDiagnosticTab({
                       )}
                     </div>
 
-                    <p className="text-xs sm:text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed font-sans select-text">
+                    <p className="text-xs sm:text-[13px] text-sub leading-relaxed font-sans select-text">
                       {w.issue}
                     </p>
                   </div>
 
                   {/* Footer Action & Stat */}
-                  <div className="pt-2.5 flex items-center justify-between border-t border-slate-200/60 dark:border-slate-700/60 text-xs font-sans">
-                    <span className="text-xs text-slate-500 font-medium">
+                  <div className="pt-2.5 flex items-center justify-between border-t border-theme text-xs font-sans">
+                    <span className="text-xs text-sub font-medium">
                       Độ đúng:{" "}
                       <strong className="text-rose-600 dark:text-rose-400 font-mono font-bold">
                         {w.accuracyPercent || 0}%
@@ -594,7 +594,7 @@ export function ResultAiDiagnosticTab({
                       <button
                         type="button"
                         onClick={() => onNavigateToReviewPart(w.partNumber!)}
-                        className="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-[#0059bb] hover:text-white text-[#0059bb] dark:text-sky-400 text-xs font-bold border border-slate-200 dark:border-slate-700 shadow-2xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shrink-0"
+                        className="px-3 py-1.5 rounded-lg bg-surface hover:bg-brand hover:text-white text-brand-text text-xs font-bold border border-theme shadow-2xs flex items-center gap-1 cursor-pointer transition-all active:scale-95 shrink-0"
                       >
                         <span>Xem câu sai Part {w.partNumber}</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -608,8 +608,8 @@ export function ResultAiDiagnosticTab({
         </div>
 
         {/* 2.2 HÀNG 2: ĐIỂM MẠNH & KẾ HOẠCH PHÂN BỔ THỜI GIAN (FULL WIDTH) */}
-        <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+        <div className="p-5 sm:p-7 rounded-2xl bg-surface border border-theme shadow-2xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-theme pb-3.5">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-200/80 dark:border-emerald-900/50 shadow-2xs shrink-0">
                 <CheckCircle2 className="w-6 h-6" strokeWidth={2.2} />
@@ -649,28 +649,28 @@ export function ResultAiDiagnosticTab({
             </div>
 
             {/* Cột Phải (lg:col-span-5): Khung phân bổ thời lượng ôn luyện 45p */}
-            <div className="lg:col-span-5 p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900/50 flex flex-col justify-between space-y-3 text-xs font-sans">
-              <div className="flex items-center gap-2 text-[#0059bb] dark:text-sky-400 font-bold text-xs sm:text-sm">
+            <div className="lg:col-span-5 p-4 rounded-xl bg-brand-tint border border-brand-subtle flex flex-col justify-between space-y-3 text-xs font-sans">
+              <div className="flex items-center gap-2 text-brand-text font-bold text-xs sm:text-sm">
                 <Award className="w-4.5 h-4.5 shrink-0" />
                 <span>Khung Thời Lượng Ôn Luyện Mỗi Ngày • 45 Phút:</span>
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-blue-200/60 dark:border-blue-900/50 shadow-2xs">
-                  <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 text-sm sm:text-base block">20p</span>
-                  <span className="text-[11px] text-slate-500 font-medium">Dictation</span>
+                <div className="p-2.5 rounded-lg bg-surface border border-brand-subtle shadow-2xs">
+                  <span className="font-mono font-bold text-brand-text text-sm sm:text-base block">20p</span>
+                  <span className="text-[11px] text-sub font-medium">Dictation</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-blue-200/60 dark:border-blue-900/50 shadow-2xs">
+                <div className="p-2.5 rounded-lg bg-surface border border-brand-subtle shadow-2xs">
                   <span className="font-mono font-bold text-purple-600 dark:text-purple-400 text-sm sm:text-base block">15p</span>
-                  <span className="text-[11px] text-slate-500 font-medium">Sửa Bẫy Đề</span>
+                  <span className="text-[11px] text-sub font-medium">Sửa Bẫy Đề</span>
                 </div>
-                <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800 border border-blue-200/60 dark:border-blue-900/50 shadow-2xs">
+                <div className="p-2.5 rounded-lg bg-surface border border-brand-subtle shadow-2xs">
                   <span className="font-mono font-bold text-amber-600 dark:text-amber-400 text-sm sm:text-base block">10p</span>
-                  <span className="text-[11px] text-slate-500 font-medium">Flashcard SRS</span>
+                  <span className="text-[11px] text-sub font-medium">Flashcard SRS</span>
                 </div>
               </div>
 
-              <div className="text-[11.5px] text-slate-500 font-sans">
+              <div className="text-[11.5px] text-sub font-sans">
                 💡 Tuân thủ đều đặn 45 phút mỗi ngày theo lịch trình này sẽ tối ưu hóa trí nhớ dài hạn và cải thiện nhanh nhất.
               </div>
             </div>
@@ -681,22 +681,22 @@ export function ResultAiDiagnosticTab({
       {/* ========================================================= */}
       {/* TẦNG 3: LỘ TRÌNH HÀNH ĐỘNG 3 CHẶNG CÁ NHÂN HÓA (FULL WIDTH) */}
       {/* ========================================================= */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+      <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-theme shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-theme pb-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shadow-2xs shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-2xs shrink-0">
               <Layers className="w-5 h-5" strokeWidth={2} />
             </div>
             <div>
-              <div className="text-xs font-bold text-[#0059bb] dark:text-sky-400 uppercase tracking-wider font-sans">
+              <div className="text-xs font-bold text-brand-text uppercase tracking-wider font-sans">
                 Hành Động Cụ Thể
               </div>
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
+              <h3 className="text-sm sm:text-base font-bold text-main font-display">
                 Lộ Trình 3 Chặng Hành Động Bứt Phá Điểm Số
               </h3>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[#0059bb] dark:text-sky-400 text-xs font-bold border border-slate-200 dark:border-slate-700 shadow-2xs font-sans self-start sm:self-center">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-hover text-brand-text text-xs font-bold border border-theme shadow-2xs font-sans self-start sm:self-center">
             <Clock className="w-3.5 h-3.5" />
             <span>Lộ trình 14 ngày</span>
           </span>
@@ -705,18 +705,18 @@ export function ResultAiDiagnosticTab({
         {/* 3 Unified Milestone Cards with Direct CTAs */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
           {/* Stage 1 Card */}
-          <div className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 shadow-2xs flex flex-col justify-between space-y-4 hover:border-[#0059bb] dark:hover:border-sky-400 transition-all group">
+          <div className="p-5 rounded-2xl bg-canvas-subtle border border-theme shadow-2xs flex flex-col justify-between space-y-4 hover:border-brand transition-all group">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-8 h-8 rounded-xl bg-[#0059bb] text-white text-xs font-black font-mono flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+                  <span className="w-8 h-8 rounded-xl bg-brand text-white text-xs font-black font-mono flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
                     1
                   </span>
                   <div>
                     <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider block font-sans">
                       Chặng 1 • Ngày 1-3
                     </span>
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white font-display">
+                    <h4 className="text-sm font-bold text-main font-display">
                       Giải Mã Bẫy Câu Sai
                     </h4>
                   </div>
@@ -725,7 +725,7 @@ export function ResultAiDiagnosticTab({
                   Ưu tiên #1
                 </span>
               </div>
-              <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+              <p className="text-xs sm:text-[13px] text-sub leading-relaxed font-sans">
                 {examResult.recommendations[0] || "Đọc kỹ mục Lời Giải Chuyên Sâu ở Tab 2 để giải mã bẫy đề thi và từ vựng cốt lõi."}
               </p>
             </div>
@@ -733,7 +733,7 @@ export function ResultAiDiagnosticTab({
             <button
               type="button"
               onClick={onNavigateToReview}
-              className="w-full py-2.5 px-3 rounded-xl bg-[#0059bb] hover:bg-[#004799] text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95"
+              className="w-full py-2.5 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-sans transition-all active:scale-95"
             >
               <BookOpen className="w-4 h-4" />
               <span>Xem Lời Giải Tab 2</span>

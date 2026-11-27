@@ -58,7 +58,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                   <span>{displayName}!</span>
                 )}
               </h1>
-              <span className="text-xs font-bold font-mono text-[#0059bb] dark:text-sky-400 shrink-0 self-start sm:self-center sm:pl-2.5 sm:border-l sm:border-slate-200/80 dark:sm:border-slate-800 leading-none">
+              <span className="text-xs font-bold font-mono text-brand-text shrink-0 self-start sm:self-center sm:pl-2.5 sm:border-l sm:border-theme leading-none">
                 Lv.{user?.level || 1} • {userTitle}
               </span>
             </div>
@@ -72,16 +72,16 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
             href="/myvideo"
-            className="px-3 py-2 rounded-xl bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+            className="px-3 py-2 rounded-xl bg-surface-hover/85 border border-theme hover:bg-surface-hover text-main text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <Video className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+            <Video className="w-4 h-4 text-sub" />
             <span>Video/Audio</span>
           </Link>
           <Link
             href="/community"
-            className="px-3 py-2 rounded-xl bg-[#f5f7fa] dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+            className="px-3 py-2 rounded-xl bg-surface-hover/85 border border-theme hover:bg-surface-hover text-main text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <MessageSquare className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+            <MessageSquare className="w-4 h-4 text-sub" />
             <span>Cộng đồng</span>
           </Link>
         </div>
@@ -157,7 +157,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
 
         {/* Metric 4: Total XP & Level Bar (Royal Blue) */}
         <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:pl-5 flex items-center gap-2 sm:gap-3 group">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0059bb] dark:bg-blue-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
             <Target className="w-4.5 h-4.5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">
@@ -166,7 +166,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
             ) : (
               <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
                 {user?.totalXp || 0}{" "}
-                <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 font-sans">
+                <span className="text-xs font-bold text-brand-text font-sans">
                   XP
                 </span>
               </div>
@@ -184,11 +184,11 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                 className="h-1.5 flex-1 min-w-[20px] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
               >
                 <div
-                  className="h-full rounded-full bg-[#0059bb] dark:bg-sky-400 transition-all duration-500"
+                  className="h-full rounded-full bg-brand transition-all duration-500"
                   style={{ width: `${xpPercent}%` }}
                 />
               </div>
-              <span className="text-[11px] font-bold font-mono text-[#0059bb] dark:text-sky-400 tabular-nums shrink-0 leading-none">
+              <span className="text-[11px] font-bold font-mono text-brand-text tabular-nums shrink-0 leading-none">
                 {formatPercent(xpPercent, { decimals: 0 })}
               </span>
             </div>

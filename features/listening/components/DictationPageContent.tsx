@@ -1545,20 +1545,20 @@ export function DictationPageContent({
     // Chỉ hiển thị màn hình thông báo khi đã tải xong cả detail lẫn catalog mà vẫn không xác định được bài học
     if (!currentLesson && !isLoadingLessonDetail && !isLoadingLessons) {
       return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-6 text-center">
+        <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center">
           <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4 text-2xl font-bold">
             !
           </div>
-          <h2 className="text-xl font-bold text-slate-800 dark:text-white mb-2">
+          <h2 className="text-xl font-bold text-main mb-2">
             Không tìm thấy bài học yêu cầu
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6">
+          <p className="text-sm text-sub max-w-md mb-6">
             Mã bài học không tồn tại trong hệ thống hoặc đang được cập nhật. Vui lòng chọn bài học khác từ danh mục.
           </p>
           <button
             type="button"
             onClick={handleBackToListing}
-            className="px-5 py-2.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white font-bold text-sm transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm transition-colors cursor-pointer"
           >
             Quay lại danh mục bài học
           </button>
@@ -1573,8 +1573,8 @@ export function DictationPageContent({
     <div
       className={`w-full min-w-0 max-w-none font-sans ${
         selectedLessonId
-          ? "h-full max-h-[100dvh] overflow-hidden p-0 bg-[#fffefb] dark:bg-slate-950"
-          : "min-h-screen bg-[#fffefb] dark:bg-slate-950 flex flex-col"
+          ? "h-full max-h-[100dvh] overflow-hidden p-0 bg-canvas"
+          : "min-h-screen bg-canvas flex flex-col"
       }`}
     >
       <AnimatePresence mode="wait">

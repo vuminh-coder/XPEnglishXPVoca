@@ -30,7 +30,7 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
       <div
         role="tablist"
         aria-label="Chuyển đổi khu vực luyện tập và phụ đề"
-        className={`flex lg:hidden items-center border-b border-slate-200/80 dark:border-slate-800/80 bg-[#fffefb]/95 dark:bg-slate-950/95 px-4 gap-6 shrink-0 select-none sticky top-0 z-20 backdrop-blur-md ${className}`}
+        className={`flex lg:hidden items-center border-b border-theme bg-navbar/95 px-4 gap-6 shrink-0 select-none sticky top-0 z-20 backdrop-blur-md ${className}`}
       >
         {/* TAB 1: PRACTICE */}
         <button
@@ -38,10 +38,10 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
           role="tab"
           aria-selected={activeTab === "practice"}
           onClick={() => onTabChange("practice")}
-          className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+          className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             activeTab === "practice"
-              ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+              ? "border-brand text-brand-text font-extrabold"
+              : "border-transparent text-sub hover:text-main font-semibold"
           }`}
         >
           {isDictation ? (
@@ -60,10 +60,10 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
           role="tab"
           aria-selected={activeTab === "transcript"}
           onClick={() => onTabChange("transcript")}
-          className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+          className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             activeTab === "transcript"
-              ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+              ? "border-brand text-brand-text font-extrabold"
+              : "border-transparent text-sub hover:text-main font-semibold"
           }`}
         >
           <ListOrdered className="w-3.5 h-3.5 shrink-0" />

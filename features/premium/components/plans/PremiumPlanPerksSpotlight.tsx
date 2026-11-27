@@ -30,20 +30,20 @@ export function PremiumPlanPerksSpotlight({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.18 }}
-        className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-blue-50/70 via-slate-50/40 to-white dark:from-slate-900 dark:via-slate-900/95 dark:to-slate-950 border border-blue-200/80 dark:border-blue-900/40 shadow-sm"
+        className="p-4 sm:p-5 rounded-2xl bg-surface border border-brand-subtle shadow-sm"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-center">
           {/* Left (7/12): Plan Perks & Gifts */}
           <div className="lg:col-span-7 space-y-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8.5 h-8.5 rounded-xl bg-[#0059bb] text-white flex items-center justify-center shadow-md shadow-[#0059bb]/20 shrink-0">
+              <div className="w-8.5 h-8.5 rounded-xl bg-brand text-white flex items-center justify-center shadow-md shrink-0">
                 <Crown className="w-4 h-4 text-amber-300 stroke-[2.2]" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
+                <h3 className="text-sm sm:text-base font-bold text-main font-display">
                   Đặc Quyền Của Bạn Khi Kích Hoạt {selectedPlan.name}
                 </h3>
-                <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium">
+                <p className="text-[11px] sm:text-xs text-sub font-medium">
                   Bắt đầu ngay hôm nay để bứt phá trình độ tiếng Anh vượt trội
                 </p>
               </div>
@@ -55,7 +55,7 @@ export function PremiumPlanPerksSpotlight({
                 <Gift className="w-3.5 h-3.5 stroke-[2.2]" />
                 <span>Gói quà tặng kèm miễn phí hôm nay:</span>
               </div>
-              <div className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <div className="space-y-1 text-xs font-semibold text-sub">
                 {selectedPlan.gifts.map((gift, gIdx) => {
                   const IconComp = gift.icon;
                   return (
@@ -71,7 +71,7 @@ export function PremiumPlanPerksSpotlight({
             </div>
 
             {/* Key Highlights Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-medium text-sub">
               {selectedPlan.keyHighlights.map((hl, hIdx) => (
                 <div key={hIdx} className="flex items-start gap-2">
                   <div className="w-3.5 h-3.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
@@ -84,17 +84,17 @@ export function PremiumPlanPerksSpotlight({
           </div>
 
           {/* Right (5/12): Final Pricing Box & Direct Link to Checkout */}
-          <div className="lg:col-span-5 p-4 sm:p-4.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 flex flex-col justify-between">
+          <div className="lg:col-span-5 p-4 sm:p-4.5 rounded-xl bg-surface border border-theme shadow-2xs space-y-3 flex flex-col justify-between">
             <div className="space-y-0.5">
-              <div className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="text-[10.5px] font-bold text-muted-theme uppercase tracking-wider">
                 Tổng thanh toán:
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xl sm:text-2xl font-black text-[#0059bb] dark:text-sky-400 font-display">
+                <span className="text-xl sm:text-2xl font-black text-brand-text font-display">
                   {selectedPlan.totalPriceFormatted}
                 </span>
               </div>
-              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <div className="text-xs font-medium text-sub">
                 {selectedPlan.durationLabel}
               </div>
             </div>
@@ -102,7 +102,7 @@ export function PremiumPlanPerksSpotlight({
             {/* Direct Link to Dedicated Checkout Page with Button-in-Button Pattern */}
             <Link
               href={`/premium/checkout?plan=${selectedPlanKey}`}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004799] text-white text-xs sm:text-sm font-bold flex items-center justify-between shadow-md shadow-blue-500/20 active:scale-[0.98] transition-all group cursor-pointer select-none"
+              className="w-full py-2.5 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold flex items-center justify-between shadow-md active:scale-[0.98] transition-all group cursor-pointer select-none"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Crown className="w-4 h-4 text-amber-300 stroke-[2.2] shrink-0" />
@@ -114,7 +114,7 @@ export function PremiumPlanPerksSpotlight({
               </div>
             </Link>
 
-            <div className="flex items-center justify-center gap-3.5 text-[10.5px] text-slate-500 font-medium pt-0.5">
+            <div className="flex items-center justify-center gap-3.5 text-[10.5px] text-sub font-medium pt-0.5">
               <span className="flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 stroke-[2.2]" /> Hoàn tiền 7 ngày
               </span>

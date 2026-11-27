@@ -22,7 +22,7 @@ export const MediaDisplayModeToggle: React.FC<MediaDisplayModeToggleProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-3.5 border-l border-slate-200/80 dark:border-slate-800 pl-3 self-stretch select-none ${className} ${
+      className={`inline-flex items-center gap-3.5 border-l border-theme pl-3 self-stretch select-none ${className} ${
         disabled ? "opacity-50 pointer-events-none" : ""
       }`}
       role="group"
@@ -35,8 +35,8 @@ export const MediaDisplayModeToggle: React.FC<MediaDisplayModeToggleProps> = ({
         onClick={() => onModeChange("audio")}
         className={`h-full py-2 inline-flex items-center gap-1.5 text-xs border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
           isAudio
-            ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+            ? "border-brand text-brand-text font-extrabold"
+            : "border-transparent text-sub hover:text-main font-semibold"
         }`}
         title="Chế độ Audio: Tập trung 100% thính giác vào thanh sóng âm"
       >
@@ -51,8 +51,8 @@ export const MediaDisplayModeToggle: React.FC<MediaDisplayModeToggleProps> = ({
         onClick={() => onModeChange("video")}
         className={`h-full py-2 inline-flex items-center gap-1.5 text-xs border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
           !isAudio
-            ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+            ? "border-brand text-brand-text font-extrabold"
+            : "border-transparent text-sub hover:text-main font-semibold"
         }`}
         title="Chế độ Video: Xem video YouTube kèm theo"
       >

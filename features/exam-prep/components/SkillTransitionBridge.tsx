@@ -47,20 +47,20 @@ export function SkillTransitionBridge({
         <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-mono">
           Đã hoàn thành {skillNames[completedSkill]}
         </span>
-        <h2 className="text-lg sm:text-2xl font-bold font-display text-slate-900 dark:text-white pt-2 leading-tight">
+        <h2 className="text-lg sm:text-2xl font-bold font-display text-main pt-2 leading-tight">
           Chuẩn bị bước vào phần thi {skillNames[nextSkill]}
         </h2>
-        <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+        <p className="text-xs sm:text-[13px] text-sub font-medium leading-relaxed">
           Hãy dành ít giây nghỉ ngơi để thả lỏng tinh thần trước khi bắt đầu phần thi tiếp theo.
         </p>
       </div>
 
       {/* Rest Countdown */}
       <div className="py-2">
-        <div className="text-3xl sm:text-4xl font-black font-mono text-[#0059bb] dark:text-sky-400 tabular-nums">
+        <div className="text-3xl sm:text-4xl font-black font-mono text-brand-text tabular-nums">
           {restSeconds}s
         </div>
-        <span className="text-[11px] text-slate-400 font-medium flex items-center justify-center gap-1 mt-1 font-sans">
+        <span className="text-[11px] text-muted-theme font-medium flex items-center justify-center gap-1 mt-1 font-sans">
           <Clock className="w-3.5 h-3.5" /> Tự động chuyển phần thi khi hết giờ đếm ngược
         </span>
       </div>
@@ -68,7 +68,7 @@ export function SkillTransitionBridge({
       <button
         type="button"
         onClick={onProceed}
-        className="w-full py-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004696] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer font-display"
+        className="w-full py-3.5 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer font-display"
       >
         <span>Bắt Đầu Phần Thi {skillNames[nextSkill]} Ngay</span>
         <ArrowRight className="w-4 h-4" />

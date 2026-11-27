@@ -111,7 +111,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
 
   return (
     <PageEntranceWrapper
-      className="min-h-screen bg-[#fffefb] dark:bg-slate-950 pb-20 sm:pb-12 px-0 relative select-none font-sans"
+      className="min-h-screen bg-canvas pb-20 sm:pb-12 px-0 relative select-none font-sans"
       suppressHydrationWarning
     >
       {/* Mobile Top Header (lg:hidden matching Analytics & Dashboard) */}
@@ -121,7 +121,7 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
           <button
             type="button"
             onClick={handleFocusPostComposer}
-            className="lg:hidden w-9 h-9 rounded-full bg-transparent text-slate-800 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
+            className="lg:hidden w-9 h-9 rounded-full bg-transparent text-main flex items-center justify-center transition-colors cursor-pointer active:scale-90 shrink-0"
             title="Viết bài mới"
             aria-label="Viết bài mới"
           >

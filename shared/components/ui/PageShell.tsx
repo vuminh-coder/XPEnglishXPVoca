@@ -15,10 +15,10 @@ export function PageShell({
   return (
     <div
       className={cn(
-        "min-h-[100dvh] w-full pb-24 sm:pb-10",
+        "min-h-[100dvh] w-full pb-24 sm:pb-10 text-main",
         surface === "warm"
-          ? "bg-[#fffefb] dark:bg-[#05070b]"
-          : "bg-[#f5f7fa] dark:bg-[#05070b]",
+          ? "bg-canvas"
+          : "bg-canvas-subtle",
         className
       )}
     >
@@ -51,7 +51,7 @@ export function ContentSection({
       className={cn(
         "space-y-4",
         tone === "subtle" &&
-          "p-4 sm:p-6 rounded-2xl bg-[#f5f7fa] dark:bg-slate-900/60",
+          "p-4 sm:p-6 rounded-2xl bg-canvas-subtle",
         className
       )}
     >
@@ -59,12 +59,12 @@ export function ContentSection({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             {title && (
-              <h2 className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
+              <h2 className="text-lg sm:text-xl font-extrabold font-display tracking-tight text-main">
                 {title}
               </h2>
             )}
             {description && (
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+              <p className="text-xs sm:text-sm text-sub mt-0.5">
                 {description}
               </p>
             )}

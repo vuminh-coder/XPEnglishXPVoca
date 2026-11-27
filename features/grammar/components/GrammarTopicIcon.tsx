@@ -66,7 +66,7 @@ export function getGrammarTopicIcon(topicId: string, sizeClass: string = "w-4 h-
     case "singular_plural_nouns":
       return <Boxes className={`${sizeClass} text-indigo-500`} />;
     case "nouns_countability":
-      return <Scale className={`${sizeClass} text-[#0059bb]`} />;
+      return <Scale className={`${sizeClass} text-brand-text`} />;
     case "subject_object_pronouns":
       return <Users className={`${sizeClass} text-sky-500`} />;
     case "reflexive_demonstrative":
@@ -115,7 +115,7 @@ export function getGrammarTopicIcon(topicId: string, sizeClass: string = "w-4 h-
     case "relative_defining":
       return <Link2 className={`${sizeClass} text-blue-500`} />;
     case "relative_non_defining":
-      return <Link2 className={`${sizeClass} text-[#0059bb]`} />;
+      return <Link2 className={`${sizeClass} text-brand-text`} />;
     case "gerunds_usage":
       return <Target className={`${sizeClass} text-rose-500`} />;
     case "infinitives_usage":
@@ -175,6 +175,6 @@ export function getGrammarTopicIcon(topicId: string, sizeClass: string = "w-4 h-
       return <Rocket className={`${sizeClass} text-rose-500`} />;
 
     default:
-      return <BookOpen className={`${sizeClass} text-[#0059bb]`} />;
+      return <BookOpen className={`${sizeClass} text-brand-text`} />;
   }
 }

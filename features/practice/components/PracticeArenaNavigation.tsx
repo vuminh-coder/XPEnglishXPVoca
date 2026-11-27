@@ -122,8 +122,8 @@ export function PracticeArenaNavigation({
         onClick={onNextQuestion}
         className={`h-9 px-3.5 sm:px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-all cursor-pointer active:scale-95 shrink-0 ${
           isCurrentAnswered || subMode === "flashcard"
-            ? "bg-[#0059bb] hover:bg-[#004899] text-white shadow-xs"
-            : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700"
+            ? "bg-brand hover:bg-brand-hover text-white shadow-xs"
+            : "bg-surface-hover hover:bg-canvas-subtle text-sub hover:text-main border border-theme"
         }`}
         title={isCurrentAnswered || subMode === "flashcard" ? "Chuyển sang câu tiếp theo" : "Bỏ qua câu này"}
       >

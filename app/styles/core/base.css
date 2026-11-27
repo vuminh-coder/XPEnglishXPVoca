@@ -61,7 +61,7 @@
     transition: color var(--transition-fast);
   }
   a:hover {
-    color: var(--primary-600);
+    color: var(--color-primary-hover);
   }
 
   img {
@@ -100,26 +100,26 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--neutral-300);
+    background: var(--color-border-strong);
     border-radius: var(--radius-full);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--neutral-400);
+    background: var(--color-text-muted);
   }
 
   [data-theme="dark"] ::-webkit-scrollbar-thumb {
-    background: var(--neutral-600);
+    background: var(--color-border-strong);
   }
 
   /* Selection */
   ::selection {
-    background: var(--primary-200);
-    color: var(--primary-900);
+    background: var(--color-primary-tint);
+    color: var(--color-primary-text);
   }
 
   /* Focus visible ring for accessibility */
   *:focus-visible {
-    outline: 2px solid var(--primary-400);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 

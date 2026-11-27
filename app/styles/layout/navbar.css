@@ -63,12 +63,12 @@
     white-space: nowrap;
   }
   .navbar-nav .nav-link:hover {
-    color: var(--primary-500);
-    background: rgba(78, 197, 241, 0.08);
+    color: var(--color-primary-text);
+    background: var(--color-primary-tint);
   }
   .navbar-nav .nav-link.active {
-    color: var(--primary-500);
-    background: rgba(78, 197, 241, 0.1);
+    color: var(--color-primary-text);
+    background: var(--color-primary-tint);
     font-weight: 600;
   }
 

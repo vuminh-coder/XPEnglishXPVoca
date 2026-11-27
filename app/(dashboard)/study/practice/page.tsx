@@ -27,6 +27,7 @@ import { buildPartitionUrl } from "@/features/vocabulary/utils/vocabularyPartiti
 import { buildRoadmapReturnUrl } from "@/features/roadmap/utils/roadmapNavigation";
 import { gameAudio } from "@/features/games/utils/gameAudio";
 import { useUiStore } from "@/stores/uiStore";
+import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import PracticeLoading from "./loading";
 
 const DEDICATED_PRACTICE_ROUTES: Record<string, string> = {
@@ -210,7 +211,7 @@ function PracticeContent() {
   };
 
   return (
-    <div className="w-full min-h-dvh h-dvh flex flex-col bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden">
+    <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       {/* 1. TOP STUDIO HEADER & SUB-MODE PILLS */}
       <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5">
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
@@ -220,13 +221,13 @@ function PracticeContent() {
             onClick={() => router.push(buildRoadmapReturnUrl(searchParams.get("unit") || session.unitParam))}
             title="Thoát về Lộ trình"
             aria-label="Thoát về Lộ trình"
-            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
           >
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
 
           {/* Emerald Progress Bar */}
-          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-surface-hover border border-theme/60 overflow-hidden">
             <motion.div
               className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
               initial={{ width: 0 }}
@@ -243,15 +244,15 @@ function PracticeContent() {
               <div
                 data-testid="practice-topic-badge"
                 title={`${session.currentWord.level ? `${session.currentWord.level} · ` : ""}${session.currentWord.topic}`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 max-w-[210px] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[210px] shrink-0"
               >
                 {session.currentWord.level && (
-                  <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                  <span className="font-mono font-bold text-brand-text shrink-0">
                     {session.currentWord.level}
                   </span>
                 )}
                 {session.currentWord.level && (
-                  <span className="text-slate-300 dark:text-slate-700">·</span>
+                  <span className="text-muted-theme">·</span>
                 )}
                 <span className="truncate">{session.currentWord.topic}</span>
               </div>
@@ -274,18 +275,18 @@ function PracticeContent() {
               onClick={toggleAudio}
               title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
               aria-label={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
               {isMuted ? (
-                <VolumeX className="w-5 h-5 text-slate-400" />
+                <VolumeX className="w-5 h-5 text-muted-theme" />
               ) : (
-                <Volume2 className="w-5 h-5 text-slate-600 dark:text-slate-300" />
+                <Volume2 className="w-5 h-5 text-main" />
               )}
             </button>
 
             {/* Part Indicator if totalParts > 1 */}
             {session.totalParts > 1 && (
-              <span className="text-[#0059bb] dark:text-sky-400 font-bold text-xs tabular-nums shrink-0">
+              <span className="text-brand-text font-bold text-xs tabular-nums shrink-0">
                 Phần {session.currentPart}/{session.totalParts}
               </span>
             )}
@@ -299,11 +300,11 @@ function PracticeContent() {
             )}
 
             {/* Unboxed Question Counter */}
-            <div className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
-              <span className="text-[#0059bb] dark:text-sky-400">
+            <div className="flex items-center gap-0.5 text-sub font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+              <span className="text-brand-text">
                 {Math.min(session.vocabs.length, session.currentIndex + 1)}
               </span>
-              <span className="text-slate-300 dark:text-slate-600 font-medium">/</span>
+              <span className="text-muted-theme font-medium">/</span>
               <span>{session.vocabs.length}</span>
             </div>
 
@@ -313,10 +314,12 @@ function PracticeContent() {
               onClick={session.handleRestartSession}
               title="Luyện lại từ đầu"
               aria-label="Luyện lại từ đầu"
-              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
+              className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
             >
-              <RotateCcw className="w-5 h-5 text-slate-500 dark:text-slate-300 stroke-[2.2]" />
+              <RotateCcw className="w-5 h-5 stroke-[2.2]" />
             </button>
+
+            <ThemePopoverButton size="sm" />
           </div>
         </div>
 

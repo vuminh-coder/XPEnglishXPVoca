@@ -40,7 +40,7 @@ function getPosBadge(pos?: string) {
   if (!pos) return null;
   const p = pos.toLowerCase().trim();
   if (p.includes("noun") || p === "n" || p === "n.") {
-    return { label: "n.", color: "bg-sky-500/10 text-[#0059bb] dark:text-sky-300 border-sky-500/20" };
+    return { label: "n.", color: "bg-brand-tint text-brand-text border-brand-subtle" };
   }
   if (p.includes("verb") || p === "v" || p === "v.") {
     return { label: "v.", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" };
@@ -212,7 +212,7 @@ export default function MyVocabularyPage() {
 
   return (
     <PageEntranceWrapper
-      className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] space-y-4 pb-24 sm:pb-12 font-sans antialiased text-slate-800 dark:text-slate-200 select-none"
+      className="min-h-screen bg-canvas space-y-4 pb-24 sm:pb-12 font-sans antialiased text-main select-none"
       suppressHydrationWarning
     >
       {/* ─── APP TOP HEADER (56px Baseline with VocabSuiteNavTabs) ─── */}
@@ -222,7 +222,7 @@ export default function MyVocabularyPage() {
         rightDesktopContent={
           <Link
             href="/study/practice"
-            className="h-9 px-3.5 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] border border-transparent border-b-2 border-b-[#003d82] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
+            className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
             <span>Luyện Tập Ngay</span>
@@ -237,39 +237,39 @@ export default function MyVocabularyPage() {
         {/* 1. SLIM TITLE & MASTERY PROGRESS ROW */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1 pt-1">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
               <BookMarked className="w-4 h-4 stroke-[2.2]" />
             </div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white font-display">
+              <h1 className="text-base sm:text-lg font-black tracking-tight text-main font-display">
                 Sổ Tay Từ Vựng • My Vocab Studio
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/60 hidden sm:inline-flex">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-tint text-brand-text border border-brand-subtle hidden sm:inline-flex">
                 {enrichedLearned.length} Từ Đã Lưu
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-[#f5f7fa] dark:bg-slate-900/70 px-3 py-1.5 rounded-xl">
-            <span className="text-slate-600 dark:text-slate-400 font-medium">Đã làm chủ:</span>
+          <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-canvas-subtle border border-theme px-3 py-1.5 rounded-xl">
+            <span className="text-sub font-medium">Đã làm chủ:</span>
             <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
               {masteredWords.length}/{enrichedLearned.length} từ
             </span>
-            <div className="w-20 sm:w-28 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div className="w-20 sm:w-28 h-2 bg-surface-hover rounded-full overflow-hidden">
               <div
-                className="h-full bg-linear-to-r from-[#0059bb] to-emerald-500 rounded-full transition-all duration-500"
+                className="h-full bg-linear-to-r from-[var(--color-primary)] to-emerald-500 rounded-full transition-all duration-500"
                 style={{ width: `${masteryPercent}%` }}
               />
             </div>
-            <span className="text-xs font-mono font-bold tabular-nums text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-mono font-bold tabular-nums text-main">
               {masteryPercent}%
             </span>
           </div>
         </div>
 
         {/* ─── DÒNG 2: 5 TAB FILTER PILLS ROW ─── */}
-        <div className="p-2 sm:p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex items-center justify-between gap-3 overflow-hidden">
-          <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-slate-100/90 dark:bg-slate-950/80 rounded-xl border border-slate-200/80 dark:border-slate-800/80 scrollbar-none w-full sm:w-auto">
+        <div className="p-2 sm:p-2.5 rounded-2xl bg-surface border border-theme shadow-2xs flex items-center justify-between gap-3 overflow-hidden">
+          <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-canvas-subtle rounded-xl border border-theme scrollbar-none w-full sm:w-auto">
             {tabItems.map((item) => {
               const isActive = filter === item.id;
               return (
@@ -279,14 +279,14 @@ export default function MyVocabularyPage() {
                   onClick={() => setFilter(item.id)}
                   className={`relative px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
                     isActive
-                      ? "text-[#0059bb] dark:text-sky-300 font-display shadow-2xs"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      ? "text-brand-text font-display shadow-2xs"
+                      : "text-sub hover:text-main"
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="myVocabToolbarPill"
-                      className="absolute inset-0 bg-white dark:bg-slate-800 rounded-lg shadow-2xs border border-slate-200/80 dark:border-slate-700/80"
+                      className="absolute inset-0 bg-surface rounded-lg shadow-2xs border border-theme"
                       transition={{ type: "spring", stiffness: 350, damping: 30 }}
                     />
                   )}
@@ -296,8 +296,8 @@ export default function MyVocabularyPage() {
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-md font-bold ${
                         isActive
-                          ? "bg-[#0059bb]/10 dark:bg-sky-400/20 text-[#0059bb] dark:text-sky-300"
-                          : "bg-slate-200/70 dark:bg-slate-800 text-slate-500"
+                          ? "bg-brand-tint text-brand-text"
+                          : "bg-surface-hover text-muted-theme"
                       }`}
                     >
                       {item.count}
@@ -327,13 +327,13 @@ export default function MyVocabularyPage() {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Tìm kiếm theo từ vựng hoặc nghĩa tiếng Việt"
               placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..."
-              className="w-full pl-10 pr-9 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#0059bb]/20 focus:border-[#0059bb] transition-all"
+              className="w-full pl-10 pr-9 py-2 rounded-xl bg-surface-input border border-theme text-xs sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer p-0.5 rounded-md hover:bg-slate-200/60 dark:hover:bg-slate-800 transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer p-0.5 rounded-md hover:bg-surface-hover transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -345,7 +345,7 @@ export default function MyVocabularyPage() {
             {search.trim() && (
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
                 Kết quả:{" "}
-                <strong className="text-[#0059bb] dark:text-sky-400 font-mono">
+                <strong className="text-brand-text font-mono">
                   {filteredList.length}
                 </strong>
               </span>
@@ -356,7 +356,7 @@ export default function MyVocabularyPage() {
               className="h-9 px-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
               title="Luyện tập Flashcard"
             >
-              <Layers className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <Layers className="w-3.5 h-3.5 text-brand-text" />
               <span>Luyện Thẻ</span>
             </Link>
 
@@ -368,15 +368,15 @@ export default function MyVocabularyPage() {
               className="h-9 w-9 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
               title="Làm mới danh sách từ vựng"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <RefreshCw className="w-3.5 h-3.5 text-brand-text" />
             </button>
           </div>
         </div>
 
         {/* ─── 3. VOCABULARY CARDS GRID (DOUBLE-BEZEL TIERS) ─── */}
         {filteredList.length === 0 ? (
-          <div className="p-12 sm:p-16 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-center space-y-4 shadow-2xs">
-            <div className="w-14 h-14 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-[#0059bb] dark:text-sky-400 flex items-center justify-center mx-auto shadow-2xs">
+          <div className="p-12 sm:p-16 rounded-3xl bg-surface border border-theme text-center space-y-4 shadow-2xs">
+            <div className="w-14 h-14 rounded-2xl bg-brand-tint border border-brand-subtle text-brand-text flex items-center justify-center mx-auto shadow-2xs">
               <Inbox className="w-7 h-7 stroke-[1.8]" />
             </div>
             <div className="space-y-1">
@@ -391,7 +391,7 @@ export default function MyVocabularyPage() {
             </div>
             <Link
               href="/vocabulary"
-              className="inline-flex items-center gap-1.5 h-10 px-5 bg-[#0059bb] hover:bg-[#004ca0] text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all font-display"
+              className="inline-flex items-center gap-1.5 h-10 px-5 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all font-display"
             >
               <span>Khám phá từ mới</span>
               <ArrowRight className="w-4 h-4" />
@@ -422,10 +422,10 @@ export default function MyVocabularyPage() {
               return (
                 <div
                   key={item.vocabId}
-                  className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-md hover:border-[#0059bb]/50 dark:hover:border-sky-500/40 transition-all flex flex-col justify-between space-y-3 group relative overflow-hidden"
+                  className="p-4 rounded-2xl bg-surface border border-theme shadow-2xs hover:shadow-md hover:border-brand transition-all flex flex-col justify-between space-y-3 group relative overflow-hidden"
                 >
-                  {/* Top Ambient Royal Blue Accent Line */}
-                  <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#0059bb]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  {/* Top Ambient Brand Accent Line */}
+                  <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[var(--color-primary)]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="space-y-2.5">
                     {/* 1. Top Meta Bar: POS Badge + Mastery Crown + Favorite Heart */}
@@ -454,7 +454,7 @@ export default function MyVocabularyPage() {
                         className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
                           item.isFavorite
                             ? "border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-500"
-                            : "border-slate-200/80 dark:border-slate-800 bg-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100/70"
+                            : "border-theme bg-transparent text-muted-theme hover:text-main hover:bg-surface-hover"
                         }`}
                         title={item.isFavorite ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
                       >
@@ -471,7 +471,7 @@ export default function MyVocabularyPage() {
                     {/* 2. Word Line with Inline Audio Speaker */}
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors font-display tracking-tight leading-snug line-clamp-2">
+                        <h3 className="text-base sm:text-lg font-black text-main group-hover:text-brand-text transition-colors font-display tracking-tight leading-snug line-clamp-2">
                           {v.word}
                         </h3>
 
@@ -480,8 +480,8 @@ export default function MyVocabularyPage() {
                           onClick={() => handleSpeak(v.word || "", `word_${v.vocabId}`)}
                           className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                             isWordPlaying
-                              ? "bg-[#0059bb] text-white border-[#0059bb] animate-pulse"
-                              : "border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-500 hover:text-[#0059bb] dark:hover:text-sky-400 hover:border-[#0059bb]/30"
+                              ? "bg-brand text-white border-brand animate-pulse"
+                              : "border-theme bg-canvas-subtle text-sub hover:text-brand-text hover:border-brand-subtle"
                           }`}
                           title="Phát âm từ vựng"
                         >
@@ -512,11 +512,11 @@ export default function MyVocabularyPage() {
                     {isExampleMeaningful && (
                       <div className="pt-2 border-t border-dashed border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-2 text-xs">
                         <p className="text-slate-500 dark:text-slate-400 italic leading-relaxed line-clamp-2 flex-1">
-                          <span className="text-[#0059bb]/60 dark:text-sky-400/60 font-bold not-italic mr-1">
+                          <span className="text-brand-text opacity-70 font-bold not-italic mr-1">
                             &ldquo;
                           </span>
                           {firstExample}
-                          <span className="text-[#0059bb]/60 dark:text-sky-400/60 font-bold not-italic ml-0.5">
+                          <span className="text-brand-text opacity-70 font-bold not-italic ml-0.5">
                             &rdquo;
                           </span>
                         </p>
@@ -525,8 +525,8 @@ export default function MyVocabularyPage() {
                           onClick={() => handleSpeak(firstExample, `ex_${v.vocabId}`)}
                           className={`p-1 rounded-md transition-all cursor-pointer shrink-0 ${
                             isExamplePlaying
-                              ? "text-[#0059bb] dark:text-sky-400 bg-blue-50 dark:bg-blue-950/50 animate-pulse"
-                              : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                              ? "text-brand-text bg-brand-tint animate-pulse"
+                              : "text-muted-theme hover:text-main"
                           }`}
                           title="Nghe câu ví dụ mẫu"
                         >
@@ -537,7 +537,7 @@ export default function MyVocabularyPage() {
                   </div>
 
                   {/* 5. Footer Row: SRS 5 Dots + Quick Review Button */}
-                  <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2">
+                  <div className="pt-2.5 border-t border-theme flex items-center justify-between gap-2">
                     {/* SRS 5-Dots Proficiency Indicator */}
                     <div
                       className="flex items-center gap-1.5"
@@ -552,25 +552,25 @@ export default function MyVocabularyPage() {
                               className={`w-2 h-1.5 rounded-sm transition-all ${
                                 i < proficiency
                                   ? "bg-emerald-500"
-                                  : "bg-slate-200 dark:bg-slate-800"
+                                  : "bg-slate-200 dark:bg-slate-700"
                               }`}
                             />
                           ))}
                       </div>
-                      <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500">
+                      <span className="text-[10px] font-mono font-bold text-muted-theme">
                         {proficiency}/5
                       </span>
                     </div>
 
-                    {/* Quick Review Button (Solid Royal Blue) */}
+                    {/* Quick Review Button (Solid Brand) */}
                     <button
                       type="button"
                       onClick={() => handleQuickPractice(v.vocabId)}
-                      className="h-7.5 px-3 text-[11px] font-bold text-white bg-[#0059bb] hover:bg-[#004ba0] shadow-xs hover:shadow-sm rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 font-display"
+                      className="h-7.5 px-3 text-[11px] font-bold text-white bg-brand hover:bg-brand-hover shadow-xs hover:shadow-sm rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 font-display"
                       title="Ôn tập nhanh và nhận điểm XP"
                     >
                       <span>Ôn tập</span>
-                      <span className="text-[10px] text-blue-200 font-mono">+15 XP</span>
+                      <span className="text-[10px] text-white/80 font-mono">+15 XP</span>
                     </button>
                   </div>
                 </div>

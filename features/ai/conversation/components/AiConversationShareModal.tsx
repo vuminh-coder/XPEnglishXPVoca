@@ -116,7 +116,8 @@ export function AiConversationShareModal({
           {/* Certificate Card Artwork */}
           <div
             id="shareable-certificate-card"
-            className="p-5 rounded-2xl bg-gradient-to-br from-[#0059bb] via-[#004fba] to-[#00388a] text-white shadow-xl relative overflow-hidden space-y-4 border border-blue-400/30"
+            style={{ background: "var(--gradient-hero)" }}
+            className="p-5 rounded-2xl text-white shadow-xl relative overflow-hidden space-y-4 border border-white/20"
           >
             {/* Watermark brand element */}
             <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
@@ -209,7 +210,7 @@ export function AiConversationShareModal({
             <button
               type="button"
               onClick={handleCopyText}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#0059bb] hover:bg-[#004ba0] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
             >
               {copiedText ? (
                 <>
@@ -227,7 +228,7 @@ export function AiConversationShareModal({
             <button
               type="button"
               onClick={handleCopyLink}
-              className="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/90 dark:border-slate-700 hover:border-[#0059bb] text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full py-2 px-3 rounded-xl bg-canvas-subtle border border-theme hover:border-brand text-main text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
             >
               {copiedLink ? (
                 <>
@@ -236,7 +237,7 @@ export function AiConversationShareModal({
                 </>
               ) : (
                 <>
-                  <Link2 className="w-3.5 h-3.5 text-slate-400" />
+                  <Link2 className="w-3.5 h-3.5 text-muted-theme" />
                   <span>Sao Chép Liên Kết Luyện Tập</span>
                 </>
               )}

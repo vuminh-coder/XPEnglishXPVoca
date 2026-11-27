@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, RotateCcw } from "lucide-react";
+import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 
 export interface ShadowingEvaluationWord {
   word: string;
@@ -77,13 +78,13 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
         <div
           role="status"
           aria-label="AI đang chấm điểm phát âm"
-          className="pt-2.5 mt-1 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-3"
+          className="pt-2.5 mt-1 border-t border-theme flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-6 w-16 rounded-full bg-slate-200/80 dark:bg-slate-800 animate-pulse shrink-0" />
-            <div className="h-3.5 w-48 sm:w-64 rounded-md bg-slate-200/75 dark:bg-slate-800/80 animate-pulse" />
+            <ShimmerBox className="h-6 w-16 rounded-full shrink-0" />
+            <ShimmerBox className="h-3.5 w-48 sm:w-64 rounded-md" />
           </div>
-          <span className="hidden sm:inline text-xs font-medium text-slate-400 dark:text-slate-500 shrink-0">
+          <span className="hidden sm:inline text-xs font-medium text-muted-theme shrink-0">
             Đang chấm điểm...
           </span>
         </div>
@@ -106,7 +107,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="pt-2.5 mt-1 border-t border-slate-200/70 dark:border-slate-800/80 flex items-center justify-between gap-2.5 flex-wrap"
+            className="pt-2.5 mt-1 border-t border-theme flex items-center justify-between gap-2.5 flex-wrap"
           >
             {/* Left Inline Row: [Single Soft Badge]  Bold Status  ·  Unboxed Inline Coaching */}
             <div className="flex items-center gap-2 flex-wrap min-w-0 text-xs">
@@ -118,14 +119,14 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                       ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-500/30"
                       : resolvedScore > 0
                         ? "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/30"
-                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700"
+                        : "bg-surface-hover text-sub border-theme"
                 }`}
               >
                 {resolvedScore >= 80 && <Check className="w-3 h-3 stroke-[2.6]" />}
                 <span>{resolvedScore} điểm</span>
               </span>
 
-              <span className="font-bold text-slate-900 dark:text-white">
+              <span className="font-bold text-main">
                 {resolvedScore >= 80
                   ? "Đạt chuẩn phát âm"
                   : resolvedScore >= 50
@@ -135,12 +136,12 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                       : "Chưa nghe rõ"}
               </span>
 
-              <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+              <span aria-hidden="true" className="text-muted-theme">
                 ·
               </span>
 
               {resolvedScore >= 80 ? (
-                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                <span className="text-sub font-medium">
                   <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
                     +15 XP
                   </span>
@@ -150,11 +151,11 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                     : "Bấm Enter sang câu tiếp theo"}
                 </span>
               ) : resolvedScore === 0 ? (
-                <span className="text-slate-500 dark:text-slate-400 font-medium">
+                <span className="text-sub font-medium">
                   Hãy đọc to và rõ vào micro để chấm điểm nhé
                 </span>
               ) : weakWordSummary.shown.length > 0 ? (
-                <span className="inline-flex items-center gap-1 flex-wrap text-slate-500 dark:text-slate-400 font-medium">
+                <span className="inline-flex items-center gap-1 flex-wrap text-sub font-medium">
                   <span>Cần đọc rõ:</span>
                   {weakWordSummary.shown.map((word, idx) => (
                     <React.Fragment key={word}>
@@ -162,25 +163,25 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                         type="button"
                         onClick={() => onPracticeWord(word)}
                         title={`Nghe phát âm mẫu từ "${word}"`}
-                        className="font-semibold text-slate-700 dark:text-slate-200 underline decoration-slate-300 dark:decoration-slate-600 underline-offset-4 hover:text-[#0059bb] hover:decoration-[#0059bb] dark:hover:text-sky-400 dark:hover:decoration-sky-400 transition-colors cursor-pointer"
+                        className="font-semibold text-main underline decoration-[var(--xp-border-strong)] underline-offset-4 hover:text-brand-text hover:decoration-[var(--color-primary)] transition-colors cursor-pointer"
                       >
                         {word}
                       </button>
                       {idx < weakWordSummary.shown.length - 1 && (
-                        <span aria-hidden="true" className="text-slate-400">
+                        <span aria-hidden="true" className="text-muted-theme">
                           ,
                         </span>
                       )}
                     </React.Fragment>
                   ))}
                   {weakWordSummary.remainingCount > 0 && (
-                    <span className="text-[11px] font-medium text-slate-400 tabular-nums">
+                    <span className="text-[11px] font-medium text-muted-theme tabular-nums">
                       (+{weakWordSummary.remainingCount})
                     </span>
                   )}
                 </span>
               ) : (
-                <span className="text-slate-500 dark:text-slate-400 font-medium tabular-nums">
+                <span className="text-sub font-medium tabular-nums">
                   Cần đạt từ 80 điểm trở lên để qua câu
                 </span>
               )}
@@ -191,9 +192,9 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
               <button
                 type="button"
                 onClick={onRetryRecord}
-                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto"
+                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto"
               >
-                <RotateCcw className="w-3 h-3 text-[#0059bb] dark:text-sky-400" />
+                <RotateCcw className="w-3 h-3 text-brand-text" />
                 <span>Thu lại</span>
               </button>
             )}

@@ -200,20 +200,20 @@ export function PracticeSentenceBuilderArena({
           <button
             type="button"
             onClick={handleSpeakSentence}
-            className="w-10 h-10 rounded-xl bg-[#0059bb] hover:bg-[#004899] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-sm active:scale-95 transition-transform"
+            className="w-10 h-10 rounded-xl bg-brand hover:bg-brand-hover text-white flex items-center justify-center shrink-0 cursor-pointer shadow-sm active:scale-95 transition-transform"
             title="Nghe phát âm câu tiếng Anh mẫu"
           >
             <Volume2 className="w-5 h-5" />
           </button>
 
           <div className="flex-1 min-w-0 pt-0.5 space-y-1">
-            <div className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+            <div className="text-xs font-bold text-sub flex items-center gap-1.5">
               <span>Nghĩa tiếng Việt</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/60 text-[#0059bb] dark:text-blue-300 text-[10px] font-black">
+              <span className="px-1.5 py-0.5 rounded-md bg-brand-tint text-brand-text border border-brand-subtle text-[10px] font-black">
                 {currentWord.word}
               </span>
             </div>
-            <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug">
+            <p className="text-base sm:text-lg font-bold text-main leading-snug">
               {promptViSentence}
             </p>
           </div>
@@ -221,7 +221,7 @@ export function PracticeSentenceBuilderArena({
           <button
             type="button"
             onClick={() => setShowHint((prev) => !prev)}
-            className="p-2 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+            className="p-2 rounded-lg text-muted-theme hover:text-amber-500 hover:bg-surface-hover transition-colors shrink-0"
             title="Xem gợi ý"
           >
             <Lightbulb className={`w-4 h-4 ${showHint ? "text-amber-500 fill-amber-500" : ""}`} />
@@ -241,13 +241,13 @@ export function PracticeSentenceBuilderArena({
       </div>
 
       {/* 2. ANSWER TRAY (KHAY GHÉP CÂU HOÀN CHỈNH) */}
-      <div className="flex-1 flex flex-col min-h-[110px] sm:min-h-[140px] p-3 sm:p-4 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white/70 dark:bg-slate-900/40 relative overflow-y-auto">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2 select-none">
+      <div className="flex-1 flex flex-col min-h-[110px] sm:min-h-[140px] p-3 sm:p-4 rounded-2xl border-2 border-dashed border-theme-strong bg-surface/75 relative overflow-y-auto">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-theme mb-2 select-none">
           Câu bạn đang ghép:
         </div>
 
         {placedTokens.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center text-xs sm:text-sm text-slate-400 italic select-none">
+          <div className="flex-1 flex items-center justify-center text-xs sm:text-sm text-muted-theme italic select-none">
             Chạm các khối từ bên dưới để xếp thành câu hoàn chỉnh...
           </div>
         ) : (
@@ -263,7 +263,7 @@ export function PracticeSentenceBuilderArena({
                   transition={{ duration: 0.15 }}
                   type="button"
                   onClick={() => handleRemovePlacedToken(token)}
-                  className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border-2 border-b-4 border-[#0059bb] border-b-[#004899] bg-white dark:bg-slate-800 text-[#0059bb] dark:text-blue-300 text-sm sm:text-base font-bold shadow-xs active:border-b-2 active:translate-y-0.5 cursor-pointer hover:bg-blue-50/50 transition-all select-none"
+                  className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border-2 border-b-4 border-brand border-b-[var(--color-primary-lip)] bg-surface text-brand-text text-sm sm:text-base font-bold shadow-xs active:border-b-2 active:translate-y-0.5 cursor-pointer hover:bg-brand-tint transition-all select-none"
                 >
                   {token.text}
                 </motion.button>
@@ -275,13 +275,13 @@ export function PracticeSentenceBuilderArena({
 
       {/* 3. WORD BANK (NGÂN HÀNG KHỐI TỪ VỰNG DUOLINGO TILES) */}
       <div className="space-y-2 shrink-0">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-theme px-1">
           Khối từ vựng (Word Bank):
         </div>
 
-        <div className="flex flex-wrap gap-2 sm:gap-2.5 min-h-[90px] p-3 rounded-2xl bg-slate-100/80 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800 items-center justify-center content-center">
+        <div className="flex flex-wrap gap-2 sm:gap-2.5 min-h-[90px] p-3 rounded-2xl bg-canvas-subtle border border-theme items-center justify-center content-center">
           {bankTokens.length === 0 ? (
-            <span className="text-xs text-slate-400 select-none">Đã chọn hết tất cả các khối từ.</span>
+            <span className="text-xs text-muted-theme select-none">Đã chọn hết tất cả các khối từ.</span>
           ) : (
             bankTokens.map((token) => (
               <motion.button
@@ -290,7 +290,7 @@ export function PracticeSentenceBuilderArena({
                 whileTap={{ y: 2 }}
                 type="button"
                 onClick={() => handleSelectBankToken(token)}
-                className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border-2 border-b-4 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm sm:text-base font-bold shadow-xs hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50 active:border-b-2 active:translate-y-0.5 cursor-pointer transition-all select-none"
+                className="px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl border-2 border-b-4 border-theme bg-surface text-main text-sm sm:text-base font-bold shadow-xs hover:border-theme-strong hover:bg-surface-hover active:border-b-2 active:translate-y-0.5 cursor-pointer transition-all select-none"
               >
                 {token.text}
               </motion.button>
@@ -307,7 +307,7 @@ export function PracticeSentenceBuilderArena({
               type="button"
               disabled={placedTokens.length === 0}
               onClick={handleCheckAnswer}
-              className="w-full sm:w-auto min-w-[160px] h-12 px-6 rounded-2xl border-2 border-b-4 border-[#004899] bg-[#0059bb] hover:bg-[#004899] disabled:opacity-40 disabled:pointer-events-none text-white text-sm sm:text-base font-bold shadow-md shadow-blue-500/20 active:border-b-2 active:translate-y-0.5 cursor-pointer transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto min-w-[160px] h-12 px-6 rounded-2xl border-2 border-b-4 border-brand-lip bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:pointer-events-none text-white text-sm sm:text-base font-bold shadow-md active:border-b-2 active:translate-y-0.5 cursor-pointer transition-all flex items-center justify-center gap-2"
             >
               <CheckCircle2 className="w-5 h-5" />
               <span>Kiểm Tra</span>
@@ -359,7 +359,7 @@ export function PracticeSentenceBuilderArena({
                 <button
                   type="button"
                   onClick={handleRetry}
-                  className="flex-1 sm:flex-initial h-11 px-4 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-rose-100 transition-colors"
+                  className="flex-1 sm:flex-initial h-11 px-4 rounded-xl border border-rose-300 dark:border-rose-700 bg-surface text-rose-700 dark:text-rose-300 text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Thử lại</span>

@@ -181,10 +181,10 @@ export function GameResultScreen({
           </div>
 
           {/* Combo / Speed Pill */}
-          <div className="py-1.5 px-2 rounded-xl bg-blue-50/90 dark:bg-blue-950/40 border border-blue-200/90 dark:border-blue-800/60 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
-            <div className="flex items-center gap-1 text-[#0059bb] dark:text-sky-400">
+          <div className="py-1.5 px-2 rounded-xl bg-brand-tint border border-brand-subtle text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
+            <div className="flex items-center gap-1 text-brand-text">
               {maxCombo && maxCombo >= 3 ? (
-                <Flame className="w-3 h-3 fill-[#0059bb] dark:fill-sky-400" />
+                <Flame className="w-3 h-3 fill-current" />
               ) : (
                 <Timer className="w-3 h-3" />
               )}
@@ -192,7 +192,7 @@ export function GameResultScreen({
                 {maxCombo && maxCombo >= 3 ? "Chuỗi" : "Thời gian"}
               </span>
             </div>
-            <div className="text-base sm:text-lg font-black font-display text-[#0059bb] dark:text-sky-400">
+            <div className="text-base sm:text-lg font-black font-display text-brand-text">
               {maxCombo && maxCombo >= 3
                 ? `x${maxCombo}`
                 : durationSeconds
@@ -213,14 +213,14 @@ export function GameResultScreen({
               {wrongItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-white dark:bg-slate-900 border border-rose-100 dark:border-rose-950"
+                  className="flex items-center justify-between text-xs py-1 px-2 rounded-lg bg-surface border border-rose-200/60 dark:border-rose-900/50"
                 >
                   <div className="flex items-center gap-1.5 truncate">
-                    <span className="font-black text-slate-800 dark:text-slate-100">
+                    <span className="font-black text-main">
                       {item.word}
                     </span>
-                    <span className="text-slate-400 font-mono">—</span>
-                    <span className="text-slate-600 dark:text-slate-300 truncate text-[11px]">
+                    <span className="text-muted-theme font-mono">—</span>
+                    <span className="text-sub truncate text-[11px]">
                       {item.definitionVn}
                     </span>
                   </div>
@@ -228,7 +228,7 @@ export function GameResultScreen({
                     type="button"
                     onClick={() => handleSpeak(item.word)}
                     title="Nghe phát âm"
-                    className="p-1 rounded text-slate-400 hover:text-[#0059bb] active:scale-90 transition-transform cursor-pointer shrink-0 ml-1"
+                    className="p-1 rounded text-muted-theme hover:text-brand-text active:scale-90 transition-transform cursor-pointer shrink-0 ml-1"
                   >
                     <Volume2 className="w-3 h-3" />
                   </button>
@@ -247,7 +247,7 @@ export function GameResultScreen({
           onClick={onRestart}
           title="Chơi lại ván mới (Phím R)"
           aria-label="Chơi lại ván mới"
-          className="w-11 h-11 shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 hover:text-slate-700 dark:text-slate-300 transition-all cursor-pointer flex items-center justify-center active:scale-95"
+          className="w-11 h-11 shrink-0 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-sub hover:text-main transition-all cursor-pointer flex items-center justify-center active:scale-95"
         >
           <RotateCcw className="w-4 h-4 stroke-[2.2]" />
         </button>
@@ -256,7 +256,7 @@ export function GameResultScreen({
         <button
           type="button"
           onClick={onBack}
-          className="flex-1 h-11 px-4 sm:px-5 rounded-xl bg-[#0059bb] hover:bg-[#004ea4] text-white font-black text-xs sm:text-sm tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
+          className="flex-1 h-11 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-black text-xs sm:text-sm tracking-wide transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-[0.98]"
         >
           <span>{backLabel ? backLabel.toUpperCase() : "TIẾP TỤC LỘ TRÌNH"}</span>
           <ArrowRight className="w-4 h-4 stroke-[2.5]" />

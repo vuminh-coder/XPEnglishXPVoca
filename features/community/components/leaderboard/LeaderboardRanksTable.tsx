@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Flame, SearchX } from "lucide-react";
+import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/SkeletonLoaders";
 import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
 import { LeaderboardUser } from "../../types";
 import type { LeaderboardCriterion } from "../../hooks/useLeaderboardData";
@@ -28,19 +29,19 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
   if (loading) {
     return (
       <section aria-label="Đang tải danh sách xếp hạng" className="space-y-2">
-        <div className="h-3.5 w-40 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
-        <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70 border-t border-slate-200/80 dark:border-slate-800/80">
+        <ShimmerBox className="h-3.5 w-40 rounded" />
+        <div className="divide-y divide-[var(--xp-border)] border-t border-theme">
           {ROW_SKELETONS.map((i) => (
-            <div key={i} className="py-3 flex items-center justify-between gap-3 animate-pulse">
+            <div key={i} className="py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-7 h-4 rounded bg-slate-200 dark:bg-slate-800" />
-                <div className="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-800" />
+                <ShimmerBox className="w-7 h-4 rounded" />
+                <ShimmerCircle size="w-9 h-9" />
                 <div className="space-y-1.5">
-                  <div className="h-3.5 w-32 rounded bg-slate-200 dark:bg-slate-800" />
-                  <div className="h-2.5 w-20 rounded bg-slate-100 dark:bg-slate-800/70" />
+                  <ShimmerBox className="h-3.5 w-32 rounded" />
+                  <ShimmerBox className="h-2.5 w-20 rounded" />
                 </div>
               </div>
-              <div className="h-4 w-16 rounded bg-slate-200 dark:bg-slate-800" />
+              <ShimmerBox className="h-4 w-16 rounded" />
             </div>
           ))}
         </div>
@@ -67,7 +68,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
             <button
               type="button"
               onClick={onClearSearch}
-              className="mt-1 h-8 px-3 rounded-lg bg-[#f5f7fa] hover:bg-slate-200/75 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200/90 dark:border-slate-700/80 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition-colors"
+              className="mt-1 h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold cursor-pointer transition-colors"
             >
               Xóa bộ lọc
             </button>
@@ -114,8 +115,8 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
               key={item.id || idx}
               className={`flex items-center justify-between gap-3 py-3 px-2.5 sm:px-3 transition-colors ${
                 item.isCurrentUser
-                  ? "bg-sky-50/75 dark:bg-sky-950/30 border-l-2 border-l-[#0059bb] dark:border-l-sky-400"
-                  : "hover:bg-slate-50/70 dark:hover:bg-slate-900/40"
+                  ? "bg-brand-tint border-l-2 border-l-brand"
+                  : "hover:bg-surface-hover"
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
@@ -138,7 +139,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
                       {cleanName}
                     </span>
                     {item.isCurrentUser && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#0059bb]/10 text-[#0059bb] dark:bg-sky-400/15 dark:text-sky-300 text-[10px] font-extrabold shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-brand-tint text-brand-text text-[10px] font-extrabold shrink-0">
                         Bạn
                       </span>
                     )}
@@ -158,14 +159,14 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
                 <div
                   className={`text-sm font-black tabular-nums ${
                     criterion === "xp"
-                      ? "text-[#0059bb] dark:text-sky-400"
+                      ? "text-brand-text"
                       : "text-emerald-600 dark:text-emerald-400"
                   }`}
                 >
                   {primaryVal.toLocaleString("vi-VN")}{" "}
                   <span className="text-xs font-bold">{criterion === "xp" ? "XP" : "phút"}</span>
                 </div>
-                <div className="text-[11px] font-medium text-slate-400 dark:text-slate-500 tabular-nums">
+                <div className="text-[11px] font-medium text-muted-theme tabular-nums">
                   {secondaryVal.toLocaleString("vi-VN")}{" "}
                   {criterion === "xp" ? "phút" : "XP"}
                 </div>

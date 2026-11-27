@@ -96,13 +96,13 @@ export function AiConversationTopBar({
     <div className="relative z-30 border-b border-slate-200/80 dark:border-slate-800/80 px-3 xl:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900">
       {/* Left: Unboxed Inline Topic Search + Persona + Difficulty */}
       <div className="flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-1 min-w-0 max-w-[320px] h-8.5 px-2.5 rounded-lg hover:bg-slate-100/80 focus-within:bg-slate-100/90 dark:hover:bg-slate-800/60 dark:focus-within:bg-slate-800/80 transition-colors">
+        <div className="flex items-center gap-1.5 flex-1 min-w-0 max-w-[320px] h-8.5 px-2.5 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover transition-colors">
           <label
             htmlFor="conv-topic-inline-input"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 cursor-text select-none"
           >
             <Search
-              className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0"
+              className="w-3.5 h-3.5 text-brand-text shrink-0"
               strokeWidth={2.2}
             />
             <span>Chủ đề:</span>
@@ -148,7 +148,7 @@ export function AiConversationTopBar({
                   onClick={handleSubmitTopicDraft}
                   aria-label="Áp dụng chủ đề"
                   title="Áp dụng chủ đề (Enter)"
-                  className="p-1 rounded-md text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-sky-950/50 transition-colors cursor-pointer"
+                  className="p-1 rounded-md text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
                 >
                   <CornerDownLeft className="w-3.5 h-3.5" />
                 </button>
@@ -167,7 +167,7 @@ export function AiConversationTopBar({
                 }}
                 aria-label={topicDraft ? "Xóa chữ đã nhập" : "Đóng nhập chủ đề"}
                 title={topicDraft ? "Xóa chữ" : "Đóng"}
-                className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="p-1 rounded-md text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -176,7 +176,7 @@ export function AiConversationTopBar({
         </div>
 
         <span
-          className="h-4 w-px bg-slate-200/80 dark:bg-slate-800 mx-0.5 shrink-0"
+          className="h-4 w-px bg-[var(--xp-border)] mx-0.5 shrink-0"
           aria-hidden="true"
         />
 
@@ -187,10 +187,10 @@ export function AiConversationTopBar({
               resetTopicEditor();
               onCyclePersona?.();
             }}
-            className={`${ghostBtn} text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 hover:text-[#0059bb] dark:hover:bg-slate-800/70 dark:hover:text-sky-400 active:scale-[0.98]`}
+            className={`${ghostBtn} text-main hover:bg-surface-hover hover:text-brand-text active:scale-[0.98]`}
             title={`Nhấn để chuyển giọng AI (${currentPersona.name} · ${currentPersona.countryName} · ${currentPersona.accent})`}
           >
-            <Bot className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+            <Bot className="w-3.5 h-3.5 text-brand-text shrink-0" />
             <span>{currentPersona.name}</span>
           </button>
         )}
@@ -201,10 +201,10 @@ export function AiConversationTopBar({
             resetTopicEditor();
             onCycleDifficulty?.();
           }}
-          className={`${ghostBtn} text-slate-700 dark:text-slate-300 hover:bg-slate-100/80 hover:text-[#0059bb] dark:hover:bg-slate-800/70 dark:hover:text-sky-400 active:scale-[0.98]`}
+          className={`${ghostBtn} text-main hover:bg-surface-hover hover:text-brand-text active:scale-[0.98]`}
           title={`Nhấn để chuyển cấp độ (hiện tại: ${difficultyLabel})`}
         >
-          <SlidersHorizontal className="w-3 h-3 text-slate-500 shrink-0" />
+          <SlidersHorizontal className="w-3 h-3 text-muted-theme shrink-0" />
           <span>{difficultyLabel}</span>
         </button>
       </div>
@@ -218,8 +218,8 @@ export function AiConversationTopBar({
             title={soundEnabled ? "Tắt tự động phát âm" : "Bật tự động phát âm"}
             className={`h-8.5 px-2.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               soundEnabled
-                ? "text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-sky-950/40"
-                : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                ? "text-brand-text hover:bg-brand-tint"
+                : "text-sub hover:bg-surface-hover"
             }`}
           >
             {soundEnabled ? (
@@ -238,13 +238,13 @@ export function AiConversationTopBar({
               resetTopicEditor();
               onOpenHistoryDrawer();
             }}
-            className="h-8.5 px-2.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-100 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             title="Xem lịch sử hội thoại AI"
           >
-            <History className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+            <History className="w-3.5 h-3.5 text-brand-text shrink-0" />
             <span>Lịch sử</span>
             {pastSessionsCount > 0 && (
-              <span className="text-xs font-extrabold text-[#0059bb] dark:text-sky-300 font-mono">
+              <span className="text-xs font-extrabold text-brand-text font-mono">
                 ({pastSessionsCount})
               </span>
             )}

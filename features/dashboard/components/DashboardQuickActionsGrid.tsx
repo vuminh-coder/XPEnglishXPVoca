@@ -40,7 +40,7 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     mobileBadge: "Nhại giọng AI",
     href: "/study/shadowing",
     icon: Mic,
-    gradient: "bg-[#0059bb]/12 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-400",
+    gradient: "bg-brand-tint text-brand-text",
     shadow: "",
   },
   {
@@ -84,7 +84,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
     >
       {/* 1. Clean Text Header directly on warm paper canvas */}
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
+        <h3 className="text-xs sm:text-sm font-bold text-main font-display truncate">
           <span className="sm:hidden">Không Gian Luyện Tập</span>
           <span className="hidden sm:inline">
             {isInline ? "Truy Cập Nhanh Phòng Học" : "Truy Cập Nhanh Không Gian Học Tập"}
@@ -92,7 +92,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
         </h3>
         <Link
           href="/study/practice"
-          className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+          className="text-xs font-bold text-brand-text hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <span className="hidden sm:inline">
             {isInline ? "Tất cả phòng học" : "Khám phá toàn bộ"}
@@ -102,7 +102,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
         </Link>
       </div>
 
-      {/* 2. Open Borderless Tonal Quick Action Tiles on #fffefb canvas */}
+      {/* 2. Open Borderless Tonal Quick Action Tiles on semantic canvas */}
       <div
         className={`grid grid-cols-2 gap-2 sm:gap-3 ${
           isInline ? "flex-1 auto-rows-fr" : "content-start lg:grid-cols-4"
@@ -121,7 +121,7 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
             >
               <Link
                 href={action.href}
-                className="group flex items-center justify-between gap-2 sm:gap-2.5 p-2.5 sm:p-3.5 rounded-xl bg-slate-100/75 hover:bg-slate-200/75 dark:bg-slate-900/75 dark:hover:bg-slate-800/85 transition-colors duration-150 relative h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                className="group flex items-center justify-between gap-2 sm:gap-2.5 p-2.5 sm:p-3.5 rounded-xl bg-slate-100/75 hover:bg-slate-200/75 dark:bg-surface/80 dark:hover:bg-surface-hover transition-colors duration-150 relative h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                   <div
@@ -130,17 +130,17 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
                     <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.2]" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors leading-tight">
+                    <h4 className="text-xs sm:text-sm font-bold text-main font-display truncate group-hover:text-brand-text transition-colors leading-tight">
                       <span className="sm:hidden">{action.mobileTitle || action.title}</span>
                       <span className="hidden sm:inline">{action.title}</span>
                     </h4>
-                    <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5 leading-tight">
+                    <p className="text-[11px] sm:text-xs font-medium text-sub truncate mt-0.5 leading-tight">
                       <span className="sm:hidden">{action.mobileBadge}</span>
                       <span className="hidden sm:inline">{action.badge}</span>
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
+                <ChevronRight className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
               </Link>
             </motion.div>
           );

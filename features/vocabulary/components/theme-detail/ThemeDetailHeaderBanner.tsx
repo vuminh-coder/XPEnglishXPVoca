@@ -35,7 +35,7 @@ const VIEW_MODES: Array<{
     renderIcon: (active) => (
       <Layers
         className={`w-3.5 h-3.5 ${
-          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+          active ? "text-brand-text" : "text-muted-theme"
         }`}
       />
     ),
@@ -46,7 +46,7 @@ const VIEW_MODES: Array<{
     renderIcon: (active) => (
       <List
         className={`w-3.5 h-3.5 ${
-          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+          active ? "text-brand-text" : "text-muted-theme"
         }`}
       />
     ),
@@ -57,7 +57,7 @@ const VIEW_MODES: Array<{
     renderIcon: (active) => (
       <Zap
         className={`w-3.5 h-3.5 ${
-          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+          active ? "text-brand-text" : "text-muted-theme"
         }`}
       />
     ),
@@ -68,7 +68,7 @@ const VIEW_MODES: Array<{
     renderIcon: (active) => (
       <Sparkles
         className={`w-3.5 h-3.5 ${
-          active ? "text-[#0059bb] dark:text-sky-400" : "text-slate-400 dark:text-slate-500"
+          active ? "text-brand-text" : "text-muted-theme"
         }`}
       />
     ),
@@ -89,11 +89,11 @@ export function ThemeDetailHeaderBanner({
   rightSlot,
 }: ThemeDetailHeaderBannerProps) {
   return (
-    <header className="space-y-2 border-b border-slate-200/80 dark:border-slate-800">
+    <header className="space-y-2 border-b border-theme">
       <div className="hidden lg:flex items-center justify-between gap-4">
         <Link
           href="/vocabulary"
-          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-sub hover:text-brand-text transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kho từ vựng</span>
@@ -154,8 +154,8 @@ export function ThemeDetailHeaderBanner({
                   onClick={() => onSwitchViewMode(tab.id)}
                   className={`relative px-2.5 sm:px-3 py-2.5 text-[13px] sm:text-[13.5px] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
-                      ? "font-bold text-[#0059bb] dark:text-sky-400"
-                      : "font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                      ? "font-bold text-brand-text"
+                      : "font-medium text-sub hover:text-main"
                   }`}
                 >
                   <span className="hidden sm:inline-flex shrink-0">
@@ -166,7 +166,7 @@ export function ThemeDetailHeaderBanner({
                     <motion.span
                       layoutId="vocabDetailViewModeTab"
                       transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
-                      className="absolute left-1.5 right-1.5 bottom-0 h-0.5 rounded-full bg-[#0059bb] dark:bg-sky-400"
+                      className="absolute left-1.5 right-1.5 bottom-0 h-0.5 rounded-full bg-brand"
                     />
                   )}
                 </button>

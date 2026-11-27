@@ -89,17 +89,17 @@ export function SubtitlesTabPane({
         <button
           type="button"
           onClick={() => setSubViewMode(subViewMode === "rolling" ? "full" : "rolling")}
-          className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 hover:bg-slate-100/80 dark:hover:bg-slate-800 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
           title={subViewMode === "rolling" ? "Xem toàn bộ phụ đề" : "Chế độ 3 câu"}
         >
           {subViewMode === "rolling" ? (
             <>
-              <List className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <List className="w-3.5 h-3.5 text-brand-text" />
               <span>Xem Tất Cả</span>
             </>
           ) : (
             <>
-              <Eye className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400" />
+              <Eye className="w-3.5 h-3.5 text-brand-text" />
               <span>Chế Độ 3 Câu</span>
             </>
           )}
@@ -108,7 +108,7 @@ export function SubtitlesTabPane({
 
       {/* MODE 1: 3-SENTENCE ROLLING VIEWPORT (Unboxed Hairline / Tonal Active Rows) */}
       {subViewMode === "rolling" && (
-        <div className="divide-y divide-slate-100 dark:divide-slate-800/80 relative min-h-[260px]">
+        <div className="divide-y divide-[var(--xp-border)] relative min-h-[260px]">
           <AnimatePresence mode="popLayout" initial={false}>
             {[activeSubIndex, activeSubIndex + 1, activeSubIndex + 2].map((cueIndex, pos) => {
               const sub = activeVideo.subtitles[cueIndex];
@@ -131,24 +131,24 @@ export function SubtitlesTabPane({
                   onClick={() => handleSeekTo(sub.startTime, cueIndex)}
                   className={`py-3 transition-colors cursor-pointer space-y-1.5 ${
                     isActiveSpeaking
-                      ? "bg-blue-50/45 dark:bg-sky-950/30 border-l-2 border-[#0059bb] dark:border-sky-400 pl-3 pr-1.5"
+                      ? "bg-brand-tint border-l-2 border-brand pl-3 pr-1.5"
                       : isFocused
-                      ? "border-l-2 border-[#0059bb]/70 dark:border-sky-500/70 pl-3 pr-1.5"
-                      : "pl-3 pr-1.5 border-l-2 border-transparent hover:bg-slate-50/60 dark:hover:bg-slate-900/40"
+                      ? "border-l-2 border-brand-subtle pl-3 pr-1.5"
+                      : "pl-3 pr-1.5 border-l-2 border-transparent hover:bg-surface-hover"
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs font-mono tabular-nums">
                     <span
                       className={`flex items-center gap-1.5 font-semibold ${
                         isFocused
-                          ? "text-[#0059bb] dark:text-sky-400"
-                          : "text-slate-400 dark:text-slate-500"
+                          ? "text-brand-text"
+                          : "text-muted-theme"
                       }`}
                     >
                       <Clock className="w-3.5 h-3.5" /> {formatSubTime(sub.startTime)}
                     </span>
                     {isActiveSpeaking && (
-                      <Volume2 className="w-3.5 h-3.5 animate-pulse text-[#0059bb] dark:text-sky-400" />
+                      <Volume2 className="w-3.5 h-3.5 animate-pulse text-brand-text" />
                     )}
                   </div>
 
@@ -170,8 +170,8 @@ export function SubtitlesTabPane({
                             isKaraokeFocused
                               ? "bg-amber-300/95 text-slate-950 font-bold"
                               : isPastWord
-                              ? "text-[#0059bb] dark:text-sky-400 font-semibold"
-                              : "text-slate-900 dark:text-slate-100 font-semibold hover:bg-blue-100/80 dark:hover:bg-slate-800 hover:text-[#0059bb] dark:hover:text-sky-300"
+                              ? "text-brand-text font-semibold"
+                              : "text-main font-semibold hover:bg-brand-tint hover:text-brand-text"
                           }`}
                         >
                           {word}
@@ -180,7 +180,7 @@ export function SubtitlesTabPane({
                     })}
                   </div>
 
-                  <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs sm:text-[13px] text-sub leading-relaxed">
                     {sub.textVn}
                   </p>
                 </motion.div>
@@ -192,7 +192,7 @@ export function SubtitlesTabPane({
 
       {/* MODE 2: FULL SUBTITLE LIST VIEW */}
       {subViewMode === "full" && (
-        <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+        <div className="divide-y divide-[var(--xp-border)]">
           {activeVideo.subtitles.map((sub, i) => {
             const isCardSelected = activeSubIndex === i;
             const isCardSpeaking = isCardSelected && isCueSpeaking;
@@ -206,24 +206,24 @@ export function SubtitlesTabPane({
                 onClick={() => handleSeekTo(sub.startTime, i)}
                 className={`py-2.5 transition-colors cursor-pointer space-y-1.5 ${
                   isCardSpeaking
-                    ? "bg-blue-50/45 dark:bg-sky-950/30 border-l-2 border-[#0059bb] dark:border-sky-400 pl-3 pr-1.5"
+                    ? "bg-brand-tint border-l-2 border-brand pl-3 pr-1.5"
                     : isCardSelected
-                    ? "border-l-2 border-[#0059bb]/70 dark:border-sky-500/70 pl-3 pr-1.5"
-                    : "pl-3 pr-1.5 border-l-2 border-transparent hover:bg-slate-50/60 dark:hover:bg-slate-900/40"
+                    ? "border-l-2 border-brand-subtle pl-3 pr-1.5"
+                    : "pl-3 pr-1.5 border-l-2 border-transparent hover:bg-surface-hover"
                 }`}
               >
                 <div className="flex items-center justify-between text-xs font-mono tabular-nums">
                   <span
                     className={`flex items-center gap-1.5 font-semibold ${
                       isCardSelected
-                        ? "text-[#0059bb] dark:text-sky-400"
-                        : "text-slate-400 dark:text-slate-500"
+                        ? "text-brand-text"
+                        : "text-muted-theme"
                     }`}
                   >
                     <Clock className="w-3.5 h-3.5" /> {formatSubTime(sub.startTime)}
                   </span>
                   {isCardSpeaking && (
-                    <Volume2 className="w-3.5 h-3.5 animate-pulse text-[#0059bb] dark:text-sky-400" />
+                    <Volume2 className="w-3.5 h-3.5 animate-pulse text-brand-text" />
                   )}
                 </div>
 
@@ -244,8 +244,8 @@ export function SubtitlesTabPane({
                           isKaraokeFocused
                             ? "bg-amber-300/95 text-slate-950 font-bold"
                             : isPastWord
-                            ? "text-[#0059bb] dark:text-sky-400 font-semibold"
-                            : "hover:bg-blue-100/80 dark:hover:bg-slate-800 hover:text-[#0059bb] dark:hover:text-sky-300 text-slate-900 dark:text-slate-100 font-semibold"
+                            ? "text-brand-text font-semibold"
+                            : "hover:bg-brand-tint hover:text-brand-text text-main font-semibold"
                         }`}
                       >
                         {w}
@@ -254,7 +254,7 @@ export function SubtitlesTabPane({
                   })}
                 </div>
 
-                <p className="text-xs sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-sub leading-relaxed">
                   {sub.textVn}
                 </p>
               </div>

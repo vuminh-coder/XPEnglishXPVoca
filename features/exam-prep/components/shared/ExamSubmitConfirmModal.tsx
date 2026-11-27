@@ -26,17 +26,17 @@ export function ExamSubmitConfirmModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
-      <div className="w-full max-w-md p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl space-y-4">
-        <div className="flex items-center gap-2.5 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div className="w-8 h-8 rounded-xl bg-[#0059bb]/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
+      <div className="w-full max-w-md p-5 sm:p-6 rounded-2xl bg-surface border border-theme shadow-2xl space-y-4">
+        <div className="flex items-center gap-2.5 border-b border-theme pb-3">
+          <div className="w-8 h-8 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
             <Layers className="w-4 h-4" strokeWidth={2} />
           </div>
-          <h3 className="text-sm sm:text-base font-bold font-display text-slate-900 dark:text-white">
+          <h3 className="text-sm sm:text-base font-bold font-display text-main">
             Xác Nhận Nộp Bài Thi
           </h3>
         </div>
 
-        <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-300 leading-relaxed font-sans">
+        <p className="text-xs sm:text-[13px] text-sub leading-relaxed font-sans">
           Vui lòng kiểm tra tiến trình hoàn thành bài làm trước khi hệ thống tính điểm chính thức:
         </p>
 
@@ -55,7 +55,7 @@ export function ExamSubmitConfirmModal({
             className={`p-3 rounded-xl border text-center ${
               unansweredCount > 0
                 ? "bg-amber-50/70 dark:bg-amber-950/40 border-amber-300 dark:border-amber-900/40 text-amber-700 dark:text-amber-300"
-                : "bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-500"
+                : "bg-canvas-subtle border-theme text-muted-theme"
             }`}
           >
             <span className="text-[10px] font-bold block uppercase font-sans tracking-wider">
@@ -66,21 +66,21 @@ export function ExamSubmitConfirmModal({
             </span>
           </div>
 
-          <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/40 text-center">
-            <span className="text-[10px] font-bold text-[#0059bb] dark:text-sky-400 block uppercase font-sans tracking-wider">
+          <div className="p-3 rounded-xl bg-brand-tint border border-brand-subtle text-center">
+            <span className="text-[10px] font-bold text-brand-text block uppercase font-sans tracking-wider">
               Gắn Cờ
             </span>
-            <span className="text-sm sm:text-base font-black text-[#0059bb] dark:text-sky-300 font-mono">
+            <span className="text-sm sm:text-base font-black text-brand-text font-mono">
               {flaggedCount}
             </span>
           </div>
         </div>
 
-        <div className="pt-3 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
+        <div className="pt-3 flex flex-wrap items-center justify-end gap-2 border-t border-theme">
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors font-sans"
+            className="px-3.5 py-2 rounded-xl bg-surface-hover text-main text-xs font-semibold hover:bg-canvas-subtle border border-theme cursor-pointer transition-colors font-sans"
           >
             Làm tiếp
           </button>
@@ -94,7 +94,7 @@ export function ExamSubmitConfirmModal({
           <button
             type="button"
             onClick={onSubmit}
-            className="px-4 py-2 rounded-xl bg-[#0059bb] hover:bg-[#004696] text-white text-xs font-semibold cursor-pointer font-display transition-all active:scale-95"
+            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold cursor-pointer font-display transition-all active:scale-95"
           >
             Xác nhận nộp bài
           </button>

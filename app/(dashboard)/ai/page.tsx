@@ -54,7 +54,7 @@ const AI_MODULES = [
 
 export default function AIHubPage() {
   return (
-    <PageEntranceWrapper className="min-h-screen bg-[#fffefb] dark:bg-[#05070b] pb-24 sm:pb-12">
+    <PageEntranceWrapper className="min-h-screen bg-canvas pb-24 sm:pb-12">
       {/* ─── 1. STANDARDIZED APPTOPHEADER ─── */}
       <AppTopHeader>
         <AiSuiteNavTabs />
@@ -63,9 +63,12 @@ export default function AIHubPage() {
       {/* ─── 2. FLUID ULTRA-WIDE MAIN CONTAINER ─── */}
       <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-6 pt-2">
         
-        {/* HERO AI STAGE (60-30-10 compliant: Royal/Dark surface with 10% Purple AI accents) */}
+        {/* HERO AI STAGE (60-30-10 compliant: Theme Hero Gradient surface with 10% Purple AI accents) */}
         <MotionItem>
-          <div className="p-5 sm:p-7 rounded-2xl bg-linear-to-br from-[#0059bb] via-[#004ba0] to-slate-900 text-white shadow-md relative overflow-hidden border border-[#003d82]">
+          <div
+            style={{ background: "var(--gradient-hero)" }}
+            className="p-5 sm:p-7 rounded-2xl text-white shadow-md relative overflow-hidden border border-brand-lip"
+          >
             <div className="absolute -right-10 -bottom-10 w-48 sm:w-60 h-48 sm:h-60 bg-purple-400/20 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute inset-0 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px] opacity-10 pointer-events-none" />
 
@@ -75,14 +78,14 @@ export default function AIHubPage() {
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wide bg-purple-500/25 text-purple-100 border border-purple-300/35">
                     Gemini AI 2.0 Engine
                   </span>
-                  <span className="text-xs font-semibold text-blue-100/90">
+                  <span className="text-xs font-semibold text-white/85">
                     Gia sư tiếng Anh cá nhân hóa 24/7
                   </span>
                 </div>
                 <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white font-display">
                   Trung Tâm Trí Tuệ Nhân Tạo (AI Hub)
                 </h1>
-                <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-normal">
+                <p className="text-xs sm:text-sm text-white/85 leading-relaxed font-normal">
                   Luyện phản xạ giao tiếp tự nhiên và nâng cấp kỹ năng viết tiếng Anh với trợ lý ảo thông minh. Nhận phản hồi chuyên sâu từng âm tiết và cấu trúc ngữ pháp.
                 </p>
               </div>
@@ -94,7 +97,7 @@ export default function AIHubPage() {
                 </div>
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-white uppercase tracking-wider">AI Phản Hồi Tức Thì</div>
-                  <div className="text-xs text-blue-100">Speech & Text Analysis</div>
+                  <div className="text-xs text-white/80">Speech & Text Analysis</div>
                 </div>
               </div>
             </div>
@@ -107,7 +110,7 @@ export default function AIHubPage() {
             const Icon = mod.icon;
             return (
               <MotionItem key={mod.id}>
-                <Link href={mod.href} className="block group h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]">
+                <Link href={mod.href} className="block group h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]">
                   <DoubleBezelCard hoverable className="h-full" innerClassName="flex flex-col justify-between p-5 sm:p-6">
                     <div>
                       <div className="flex items-center justify-between mb-4">
@@ -119,19 +122,19 @@ export default function AIHubPage() {
                         </Badge>
                       </div>
 
-                      <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mb-1 group-hover:text-[#0059bb] dark:group-hover:text-sky-400 transition-colors">
+                      <h3 className="text-base sm:text-lg font-black text-main mb-1 group-hover:text-brand-text transition-colors">
                         {mod.title}
                       </h3>
                       <p className="text-xs font-bold text-purple-600 dark:text-purple-400 mb-2.5">
                         {mod.subtitle}
                       </p>
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                      <p className="text-xs sm:text-sm text-sub leading-relaxed mb-4">
                         {mod.description}
                       </p>
 
-                      <div className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                      <div className="space-y-2 pt-3 border-t border-theme">
                         {mod.highlights.map((h, i) => (
-                          <div key={i} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
+                          <div key={i} className="flex items-center gap-2 text-xs text-main">
                             <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                             <span>{h}</span>
                           </div>
@@ -139,7 +142,7 @@ export default function AIHubPage() {
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs sm:text-sm font-bold text-[#0059bb] dark:text-sky-400">
+                    <div className="mt-6 pt-3.5 border-t border-theme flex items-center justify-between text-xs sm:text-sm font-bold text-brand-text">
                       <span>{mod.cta}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </div>

@@ -67,9 +67,9 @@ export const DEFAULT_FREE_TALK_TOPIC: Topic = {
 };
 
 export const TOPIC_ICONS: Record<string, React.ReactNode> = {
-  free_talk: React.createElement(Sparkles, { className: "w-4 h-4 text-[#0059bb]", strokeWidth: 1.9 }),
+  free_talk: React.createElement(Sparkles, { className: "w-4 h-4 text-brand-text", strokeWidth: 1.9 }),
   at1: React.createElement(Utensils, { className: "w-4 h-4 text-amber-500", strokeWidth: 1.8 }),
-  at2: React.createElement(Briefcase, { className: "w-4 h-4 text-[#0059bb]", strokeWidth: 1.8 }),
+  at2: React.createElement(Briefcase, { className: "w-4 h-4 text-brand-text", strokeWidth: 1.8 }),
   at3: React.createElement(Plane, { className: "w-4 h-4 text-emerald-500", strokeWidth: 1.8 }),
   at4: React.createElement(Cpu, { className: "w-4 h-4 text-purple-500", strokeWidth: 1.8 }),
   at5: React.createElement(ShoppingBag, { className: "w-4 h-4 text-rose-500", strokeWidth: 1.8 }),

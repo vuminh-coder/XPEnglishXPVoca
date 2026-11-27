@@ -96,7 +96,7 @@ export default function WordLinkClient() {
   const topicLabel = unitConfig?.title || rawThemeVocabs[0]?.themeNameVn;
 
   return (
-    <div className="w-full min-h-dvh h-dvh flex flex-col bg-[#fffefb] dark:bg-slate-950 font-sans select-none overflow-hidden">
+    <div className="w-full min-h-dvh h-dvh flex flex-col bg-canvas font-sans select-none overflow-hidden">
       <WordLinkGame
         pool={partitionResult.items}
         themeId={resolvedContext.themeId}

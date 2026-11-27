@@ -55,9 +55,9 @@ const QUEST_CONFIG: Record<string, QuestMeta> = {
   review_cards: {
     href: "/review",
     actionLabel: "Ôn tập ngay",
-    barGradient: "bg-[#0059bb]",
-    iconBg: "bg-[#0059bb]/12 dark:bg-sky-500/15",
-    iconColor: "text-[#0059bb] dark:text-sky-400",
+    barGradient: "bg-brand",
+    iconBg: "bg-brand-tint",
+    iconColor: "text-brand-text",
     icon: <RotateCcw className="w-4 h-4 stroke-[2.2]" />,
   },
   win_pvp: {
@@ -89,9 +89,9 @@ const QUEST_CONFIG: Record<string, QuestMeta> = {
 const DEFAULT_QUEST_META: QuestMeta = {
   href: "/study/practice",
   actionLabel: "Luyện tập ngay",
-  barGradient: "bg-[#0059bb]",
-  iconBg: "bg-[#0059bb]/12 dark:bg-sky-500/15",
-  iconColor: "text-[#0059bb] dark:text-sky-400",
+  barGradient: "bg-brand",
+  iconBg: "bg-brand-tint",
+  iconColor: "text-brand-text",
   icon: <Sparkles className="w-4 h-4 stroke-[2.2]" />,
 };
 
@@ -146,8 +146,8 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
       {/* 1. Header */}
       <div className="flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <Target className="w-4.5 h-4.5 stroke-[2.2] text-[#0059bb] dark:text-sky-400 shrink-0" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
+          <Target className="w-4.5 h-4.5 stroke-[2.2] text-brand-text shrink-0" />
+          <h3 className="text-sm font-bold text-main font-display">
             Nhiệm Vụ Hôm Nay
           </h3>
         </div>
@@ -163,7 +163,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
       {/* 2. Quest Rows (balanced distribution across full card height) */}
       <div className="flex-1 flex flex-col justify-center">
         {isLoadingChallenges ? (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80 flex-1 flex flex-col justify-between">
+          <div className="divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between">
             {[1, 2, 3, 4, 5].map((idx) => (
               <div
                 key={idx}
@@ -181,12 +181,12 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
             ))}
           </div>
         ) : sortedChallenges.length === 0 ? (
-          <div className="py-6 text-center text-slate-400 dark:text-slate-500 text-xs">
+          <div className="py-6 text-center text-muted-theme text-xs">
             <CheckCircle2 className="w-7 h-7 mx-auto mb-1.5 opacity-40 text-emerald-500" />
             <p className="font-semibold">Hôm nay không có nhiệm vụ mới</p>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80 flex-1 flex flex-col justify-between">
+          <div className="divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between">
             {sortedChallenges.map((ch) => {
               const hasReachedGoal =
                 ch.progress >= ch.target || Boolean(ch.isCompleted);
@@ -213,7 +213,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                         !isTaskFullyCompleted ? "group-hover:scale-105" : ""
                       } ${
                         isTaskFullyCompleted
-                          ? "bg-slate-200/80 dark:bg-slate-800 text-slate-400 dark:text-slate-500"
+                          ? "bg-surface-hover text-muted-theme"
                           : `${meta.iconBg} ${meta.iconColor}`
                       }`}
                     >
@@ -224,8 +224,8 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                       <h4
                         className={`text-xs sm:text-[13px] font-bold truncate leading-snug transition-colors ${
                           isTaskFullyCompleted
-                            ? "text-slate-400 dark:text-slate-500 line-through decoration-slate-300 dark:decoration-slate-700"
-                            : "text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-400"
+                            ? "text-muted-theme line-through decoration-[var(--xp-border-strong)]"
+                            : "text-main group-hover:text-brand-text"
                         }`}
                       >
                         {ch.title}
@@ -247,7 +247,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                               style={{ width: `${progressPercent}%` }}
                             />
                           </div>
-                          <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 font-semibold tabular-nums">
+                          <span className="text-[11px] font-mono text-sub font-semibold tabular-nums">
                             {ch.progress}/{ch.target}
                           </span>
                         </div>
@@ -279,7 +279,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                         {isClaiming ? "Đang nhận..." : "Nhận thưởng"}
                       </button>
                     ) : (
-                      <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 flex items-center gap-0.5 whitespace-nowrap">
+                      <span className="text-xs font-bold text-brand-text flex items-center gap-0.5 whitespace-nowrap">
                         <span className="hidden sm:inline">Làm ngay</span>
                         <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.2] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </span>
@@ -293,7 +293,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                   <div key={ch.id} className="py-2 first:pt-0.5 last:pb-0.5">
                     <Link
                       href={meta.href}
-                      className="group flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-xl hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                      className="group flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-xl hover:bg-surface/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       {rowBody}
                     </Link>
@@ -320,12 +320,12 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
       </div>
 
       {/* 3. Progress Label (left-grouped so floating chatbot FAB never overlaps count) + 5-Segment Bar */}
-      <div className="pt-3 border-t border-slate-200/60 dark:border-slate-800/80 space-y-2 shrink-0">
+      <div className="pt-3 border-t border-theme space-y-2 shrink-0">
         <div className="flex items-center justify-start gap-2 text-xs">
-          <span className="font-semibold text-slate-600 dark:text-slate-400">
+          <span className="font-semibold text-sub">
             Tiến độ nhiệm vụ ngày:
           </span>
-          <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 tabular-nums">
+          <span className="font-mono font-bold text-brand-text tabular-nums">
             {achievedCount}/{segmentCount} hoàn thành
           </span>
         </div>

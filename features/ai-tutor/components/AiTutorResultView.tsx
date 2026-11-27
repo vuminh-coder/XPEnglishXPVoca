@@ -46,7 +46,7 @@ export function AiTutorResultView({
       : evaluation.grade === "A"
       ? "text-emerald-700 dark:text-emerald-300"
       : evaluation.grade === "B"
-      ? "text-[#0059bb] dark:text-sky-300"
+      ? "text-brand-text"
       : "text-amber-700 dark:text-amber-300";
 
   return (
@@ -62,7 +62,7 @@ export function AiTutorResultView({
       <div className="flex items-center justify-between gap-2">
         <Link
           href="/ai/tutor"
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sub hover:text-brand-text transition-colors"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" />
           <span>Quay lại phòng luyện nói AI</span>
@@ -71,7 +71,7 @@ export function AiTutorResultView({
         <button
           type="button"
           onClick={onOpenHistoryDrawer}
-          className="hidden lg:inline-flex h-8.5 px-2.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+          className="hidden lg:inline-flex h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs sm:text-sm font-bold items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           title="Xem lại lịch sử các buổi học trước"
         >
           <History className="w-4 h-4 shrink-0" />
@@ -80,7 +80,7 @@ export function AiTutorResultView({
       </div>
 
       {/* 2. Hero Scorecard & Flat 4-Metric Strip (No Box-in-Box Clutter) */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
+      <section className="rounded-2xl bg-surface border border-theme shadow-xs overflow-hidden">
         <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Primary Focus: Score, Grade & XP (Clean Inline Typography, No Pill Boxes) */}
           <div className="space-y-1.5 min-w-0">
@@ -89,7 +89,7 @@ export function AiTutorResultView({
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 Hoàn tất buổi luyện nói
               </span>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <span className="text-muted-theme">·</span>
               <span className={gradeTextColor}>
                 Hạng {evaluation.grade} · {evaluation.label}
               </span>
@@ -97,10 +97,10 @@ export function AiTutorResultView({
 
             <div className="flex items-baseline gap-3 flex-wrap pt-0.5">
               <div className="flex items-baseline gap-1">
-                <span className="text-4xl sm:text-5xl font-black tracking-tight text-[#0059bb] dark:text-sky-400 font-display tabular-nums leading-none">
+                <span className="text-4xl sm:text-5xl font-black tracking-tight text-brand-text font-display tabular-nums leading-none">
                   {evaluation.overallScore}
                 </span>
-                <span className="text-sm sm:text-base font-bold text-slate-400 dark:text-slate-500 font-mono">
+                <span className="text-sm sm:text-base font-bold text-muted-theme font-mono">
                   /100 điểm
                 </span>
               </div>
@@ -112,15 +112,15 @@ export function AiTutorResultView({
           </div>
 
           {/* Compact Coach Summary */}
-          <div className="flex items-center gap-2.5 sm:text-right sm:flex-row-reverse shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800">
-            <div className="w-9 h-9 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/70 dark:border-blue-800/60 flex items-center justify-center text-xs font-black text-[#0059bb] dark:text-sky-400 font-mono shrink-0">
+          <div className="flex items-center gap-2.5 sm:text-right sm:flex-row-reverse shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-theme">
+            <div className="w-9 h-9 rounded-full bg-brand-tint border border-brand-subtle flex items-center justify-center text-xs font-black text-brand-text font-mono shrink-0">
               {persona.countryCode}
             </div>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-tight">
+              <p className="text-xs sm:text-sm font-bold text-main leading-tight">
                 {persona.name} - {persona.countryName}
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+              <p className="text-xs text-sub font-medium mt-0.5">
                 {persona.role} ({persona.accent})
               </p>
             </div>
@@ -128,29 +128,29 @@ export function AiTutorResultView({
         </div>
 
         {/* Hairline 4-Metric Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800">
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-theme bg-canvas-subtle divide-y sm:divide-y-0 sm:divide-x divide-[var(--xp-border)]">
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>Thời gian nói</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-main font-mono tabular-nums">
               {formatElapsedTime(snapshot.elapsedTime)}
             </span>
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-[#0059bb] shrink-0" />
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
+              <MessageSquare className="w-3.5 h-3.5 text-brand-text shrink-0" />
               <span>Lượt tương tác</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-main font-mono tabular-nums">
               {userTurnsCount} câu
             </span>
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
               <Mic className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
               <span>Điểm phát âm</span>
             </span>
@@ -160,7 +160,7 @@ export function AiTutorResultView({
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span>Chuẩn ngữ pháp</span>
             </span>
@@ -172,38 +172,38 @@ export function AiTutorResultView({
       </section>
 
       {/* 3. Coach Feedback Callout (Single Surface Editorial Quote) */}
-      <section className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-2">
+      <section className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-sub">
             Nhận xét của gia sư {persona.name}
           </h2>
-          <span className="text-xs font-mono text-slate-400">{persona.accent}</span>
+          <span className="text-xs font-mono text-muted-theme">{persona.accent}</span>
         </div>
-        <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed border-l-[3px] border-[#0059bb] dark:border-sky-400 pl-3.5 py-0.5">
+        <p className="text-xs sm:text-sm font-medium text-main leading-relaxed border-l-[3px] border-brand pl-3.5 py-0.5">
           "{evaluation.coachFeedback}"
         </p>
       </section>
 
       {/* 4. Actionable Grammar Notes & Collapsible Transcript (Proportional Height) */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-xs overflow-hidden">
-        <div className="px-4 sm:px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-          <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+      <section className="rounded-2xl bg-surface border border-theme shadow-xs overflow-hidden">
+        <div className="px-4 sm:px-5 py-3 border-b border-theme flex items-center justify-between gap-2">
+          <h2 className="text-xs sm:text-sm font-bold text-main flex items-center gap-2">
             <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
             <span>Ngữ pháp & diễn đạt tự nhiên</span>
           </h2>
-          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 font-mono">
+          <span className="text-xs font-semibold text-sub font-mono">
             {grammarCorrections.length} ghi chú
           </span>
         </div>
 
         {grammarCorrections.length > 0 ? (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[280px] overflow-y-auto">
+          <div className="divide-y divide-[var(--xp-border)] max-h-[280px] overflow-y-auto">
             {grammarCorrections.map((item, idx) => (
               <div
                 key={idx}
                 className="px-4 sm:px-5 py-3 text-xs sm:text-sm flex items-start gap-2.5"
               >
-                <span className="text-xs font-bold text-slate-400 font-mono shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-muted-theme font-mono shrink-0 mt-0.5">
                   #{idx + 1}
                 </span>
                 <div className="space-y-1 flex-1 min-w-0">
@@ -212,19 +212,19 @@ export function AiTutorResultView({
                       <span className="text-rose-600 dark:text-rose-400 line-through mr-1.5 font-medium">
                         {item.original}
                       </span>
-                      <span className="text-slate-400 mr-1.5">➔</span>
+                      <span className="text-muted-theme mr-1.5">➔</span>
                       <strong className="text-emerald-700 dark:text-emerald-300 font-bold">
                         {item.corrected}
                       </strong>
                       {item.explanation && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="text-xs text-sub mt-0.5">
                           {item.explanation.replace(/^\((.*)\)$/, "$1").trim()}
                         </p>
                       )}
                     </div>
                   )}
                   {item.betterPhrasing && (
-                    <div className="text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <div className="text-main leading-relaxed">
                       <span className="font-bold text-emerald-700 dark:text-emerald-400 mr-1.5">
                         Tự nhiên hơn:
                       </span>
@@ -245,11 +245,11 @@ export function AiTutorResultView({
         )}
 
         {/* Collapsible Transcript Bar */}
-        <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 px-4 sm:px-5 py-2.5">
+        <div className="border-t border-theme bg-canvas-subtle px-4 sm:px-5 py-2.5">
           <button
             type="button"
             onClick={() => setShowChatHistory(!showChatHistory)}
-            className="w-full flex items-center justify-between text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:text-[#004899] cursor-pointer py-0.5"
+            className="w-full flex items-center justify-between text-xs font-bold text-brand-text hover:underline cursor-pointer py-0.5"
           >
             <span className="flex items-center gap-1.5">
               <History className="w-3.5 h-3.5 shrink-0" />
@@ -267,19 +267,19 @@ export function AiTutorResultView({
           </button>
 
           {showChatHistory && (
-            <div className="mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 space-y-2 max-h-[260px] overflow-y-auto">
+            <div className="mt-2.5 pt-2.5 border-t border-theme space-y-2 max-h-[260px] overflow-y-auto">
               {snapshot.messages.map((m, i) => (
                 <div key={`${m.id}_${i}`} className="text-xs leading-relaxed">
                   <span
                     className={`font-bold mr-1.5 ${
                       m.role === "ai"
-                        ? "text-[#0059bb] dark:text-sky-400"
-                        : "text-slate-900 dark:text-white"
+                        ? "text-brand-text"
+                        : "text-main"
                     }`}
                   >
                     {m.role === "ai" ? `${persona.name}:` : "Bạn:"}
                   </span>
-                  <span className="text-slate-700 dark:text-slate-300">{m.text}</span>
+                  <span className="text-sub">{m.text}</span>
                 </div>
               ))}
             </div>
@@ -291,7 +291,7 @@ export function AiTutorResultView({
       <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-1">
         <Link
           href="/dashboard"
-          className="h-9 px-3.5 rounded-lg text-slate-600 hover:text-[#0059bb] hover:bg-slate-200/60 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+          className="h-9 px-3.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
         >
           Về bảng điều khiển
         </Link>
@@ -299,7 +299,7 @@ export function AiTutorResultView({
         <button
           type="button"
           onClick={onStartNewSession}
-          className="h-9 px-3.5 rounded-lg text-[#0059bb] hover:bg-blue-50 dark:text-sky-400 dark:hover:bg-blue-950/50 text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
+          className="h-9 px-3.5 rounded-lg text-brand-text hover:bg-brand-tint text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors whitespace-nowrap"
         >
           <RotateCcw className="w-4 h-4 shrink-0" />
           <span>Bắt đầu buổi mới</span>

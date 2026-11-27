@@ -24,8 +24,8 @@
     border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
   .tab.active {
-    color: var(--primary-500);
-    border-bottom-color: var(--primary-500);
+    color: var(--color-primary-text);
+    border-bottom-color: var(--color-primary);
   }
 
   /* ---- Tags / Chips ---- */
@@ -43,11 +43,11 @@
     transition: all var(--transition-fast);
   }
   .tag:hover {
-    background: var(--primary-100);
-    color: var(--primary-600);
+    background: var(--color-primary-tint);
+    color: var(--color-primary-text);
   }
   .tag.active {
-    background: var(--primary-500);
+    background: var(--color-primary);
     color: white;
   }
 }

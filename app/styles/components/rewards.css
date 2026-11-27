@@ -24,8 +24,8 @@
   font-size: var(--text-4xl);
   font-weight: 900;
   font-family: var(--font-display);
-  color: var(--secondary-500);
-  text-shadow: 0 2px 10px rgba(255, 152, 0, 0.3);
+  color: var(--warning-500);
+  text-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
 }
 .xp-popup-label {
   font-size: var(--text-sm);

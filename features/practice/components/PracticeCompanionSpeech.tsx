@@ -164,7 +164,7 @@ export function PracticeCompanionSpeech({
             </div>
 
             {/* Subtle vertical divider */}
-            <div className="h-7 sm:h-8 w-px bg-slate-200/80 dark:bg-slate-800 shrink-0" />
+            <div className="h-7 sm:h-8 w-px bg-[var(--xp-border)] shrink-0" />
           </>
         )}
 
@@ -178,25 +178,25 @@ export function PracticeCompanionSpeech({
                     ? "text-emerald-700 dark:text-emerald-400"
                     : "text-rose-700 dark:text-rose-400"
                   : speechData.targetWord
-                  ? "text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate"
-                  : "text-sm sm:text-base md:text-lg text-slate-700 dark:text-slate-200"
+                  ? "text-xs sm:text-sm text-sub truncate"
+                  : "text-sm sm:text-base md:text-lg text-main"
               }`}
             >
               {speechData.prompt}
             </p>
             {speechData.posBadge && (
-              <span className="px-2 py-0.5 rounded-md bg-blue-50/80 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-300 text-[11px] font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[11px] font-bold shrink-0">
                 {speechData.posBadge}
               </span>
             )}
           </div>
           {speechData.targetWord && (
             <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap pt-0.5">
-              <span className="text-2xl sm:text-3xl lg:text-[34px] font-black font-display text-slate-900 dark:text-white tracking-tight leading-none">
+              <span className="text-2xl sm:text-3xl lg:text-[34px] font-black font-display text-main tracking-tight leading-none">
                 {speechData.targetWord}
               </span>
               {speechData.ipa && (
-                <span className="text-base sm:text-lg lg:text-xl font-sans font-semibold tracking-wide text-slate-500 dark:text-slate-400">
+                <span className="text-base sm:text-lg lg:text-xl font-sans font-semibold tracking-wide text-sub">
                   {speechData.ipa}
                 </span>
               )}

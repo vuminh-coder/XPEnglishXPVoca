@@ -908,11 +908,11 @@ export default function AiTutorWorkspace() {
           <button
             type="button"
             onClick={handleOpenHistoryDrawer}
-            className="lg:hidden h-8 px-2.5 rounded-lg text-slate-700 hover:text-[#0059bb] hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="lg:hidden h-8 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0"
             title="Lịch sử buổi học"
             aria-label="Lịch sử buổi học"
           >
-            <History className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+            <History className="w-3.5 h-3.5 text-brand-text shrink-0" />
             <span>Lịch sử</span>
           </button>
         }
@@ -922,24 +922,24 @@ export default function AiTutorWorkspace() {
       <div className="flex-1 w-full flex flex-col min-h-0 overflow-hidden pb-[50px] md:pb-0">
         {/* ===== BORDERLESS CHAT CANVAS + RIGHT UTILITY RAIL ===== */}
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 overflow-hidden">
-            {/* CỘT TRÁI: BORDERLESS CHAT CANVAS (SOFT SLATE BACKDROP + EDITORIAL STREAM) */}
-            <section className="flex-1 min-w-0 h-full min-h-0 flex flex-col bg-[#f8fafc] dark:bg-slate-950 relative overflow-hidden">
+            {/* CỘT TRÁI: BORDERLESS CHAT CANVAS (SOFT CANVAS BACKDROP + EDITORIAL STREAM) */}
+            <section className="flex-1 min-w-0 h-full min-h-0 flex flex-col bg-canvas relative overflow-hidden">
               {/* Flat Top Bar Sticky Across Chat Canvas */}
-              <div className="border-b border-slate-200/80 dark:border-slate-800/80 px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900">
+              <div className="border-b border-theme px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-surface">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="relative shrink-0">
-                      <span className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-300 font-bold text-xs font-mono border border-blue-200/80 dark:border-blue-800/50 flex items-center justify-center">
+                      <span className="w-8 h-8 rounded-full bg-brand-tint text-brand-text font-bold text-xs font-mono border border-brand-subtle flex items-center justify-center">
                         {activePersonaObj.countryCode}
                       </span>
-                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white dark:border-slate-950" />
+                      <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border border-[var(--xp-surface)]" />
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
+                        <span className="text-xs sm:text-sm font-bold text-main font-display truncate">
                           {activePersonaObj.name}
                         </span>
                       </div>
-                      <p className="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap flex items-center gap-1">
+                      <p className="text-xs font-medium text-sub whitespace-nowrap flex items-center gap-1">
                         <span className="sm:hidden">
                           {activePersonaObj.countryName}
                         </span>
@@ -959,7 +959,7 @@ export default function AiTutorWorkspace() {
                                 : 1.0
                             )
                           }
-                          className="lg:hidden font-bold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer"
+                          className="lg:hidden font-bold text-brand-text hover:underline cursor-pointer"
                           title="Nhấn để chuyển nhanh tốc độ nói (0.75x / 1x / 1.25x)"
                         >
                           {speechSpeed}x
@@ -973,10 +973,10 @@ export default function AiTutorWorkspace() {
                     <button
                       type="button"
                       onClick={handleOpenHistoryDrawer}
-                      className="hidden lg:inline-flex h-8 sm:h-9 px-3 rounded-xl text-slate-600 hover:text-[#0059bb] hover:bg-slate-100 dark:text-slate-300 dark:hover:text-sky-400 dark:hover:bg-slate-800 text-xs font-bold items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                      className="hidden lg:inline-flex h-8 sm:h-9 px-3 rounded-xl text-sub hover:text-brand-text hover:bg-surface-hover text-xs font-bold items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
                       title="Xem lại lịch sử các buổi học trước"
                     >
-                      <History className="w-3.5 h-3.5 text-[#0059bb] dark:text-sky-400 shrink-0" />
+                      <History className="w-3.5 h-3.5 text-brand-text shrink-0" />
                       <span>Lịch sử</span>
                     </button>
 
@@ -994,11 +994,11 @@ export default function AiTutorWorkspace() {
                       </button>
                     </div>
 
-                    {/* 4. Nút Đổi Giọng Nói: Khối nổi 3D Royal Blue (#0059bb) */}
+                    {/* 4. Nút Đổi Giọng Nói: Khối nổi 3D Brand */}
                     <button
                       type="button"
                       onClick={handleCycleNextPersona}
-                      className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-extrabold bg-[#0059bb] hover:bg-[#004899] dark:bg-[#0059bb] dark:hover:bg-blue-600 border-b-[3px] border-[#003b7e] active:translate-y-[1px] active:border-b-[2px] text-white transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                      className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-extrabold bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
                       title={`Đang là ${activePersonaObj.name} - ${activePersonaObj.countryName} • Bấm để đổi ngay sang giọng tiếp theo`}
                     >
                       <Shuffle className="w-3.5 h-3.5 text-white stroke-[2.2] shrink-0" />
@@ -1015,20 +1015,20 @@ export default function AiTutorWorkspace() {
                     }`}
                   >
                   {messages.length === 1 && (
-                    <div className="mb-5 pb-4 border-b border-slate-200/75 dark:border-slate-800/80 flex items-center justify-between gap-3">
+                    <div className="mb-5 pb-4 border-b border-theme flex items-center justify-between gap-3">
                       <div className="space-y-1 min-w-0">
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400">
+                        <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-text">
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>Gia sư phản xạ 1-1 • {activePersonaObj.accent}</span>
                         </div>
-                        <h1 className="text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white font-display tracking-tight">
+                        <h1 className="text-lg sm:text-2xl font-extrabold text-main font-display tracking-tight">
                           Trò chuyện cùng {activePersonaObj.name}
                         </h1>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                        <p className="text-xs sm:text-sm text-sub font-medium">
                           Bấm Micro để luyện nói trực tiếp hoặc chọn một câu mở đầu gợi ý bên dưới.
                         </p>
                       </div>
-                      <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0 shadow-2xs">
+                      <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-theme text-xs font-semibold text-sub shrink-0 shadow-2xs">
                         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                         <span>Sẵn sàng nghe</span>
                       </div>
@@ -1047,7 +1047,7 @@ export default function AiTutorWorkspace() {
                         }`}
                       >
                         {isAi && (
-                          <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5 border border-blue-200/80 dark:border-blue-800/50 shadow-2xs text-xs font-mono font-bold">
+                          <div className="w-8 h-8 rounded-full bg-brand-tint text-brand-text flex items-center justify-center shrink-0 mt-0.5 border border-brand-subtle shadow-2xs text-xs font-mono font-bold">
                             <span>{activePersonaObj.countryCode}</span>
                           </div>
                         )}
@@ -1057,12 +1057,12 @@ export default function AiTutorWorkspace() {
                             isAi ? "w-fit" : "items-end flex flex-col ml-auto w-fit"
                           }`}
                         >
-                          {/* Chat Bubble on Warm Cream Canvas */}
+                          {/* Chat Bubble on Warm Canvas */}
                           <div
                             className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm font-medium leading-relaxed transition-all w-fit ${
                               isAi
-                                ? "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs text-slate-900 dark:text-white rounded-tl-xs"
-                                : "bg-gradient-to-r from-[#0059bb] to-blue-600 text-white shadow-xs rounded-tr-xs"
+                                ? "bg-surface border border-theme shadow-2xs text-main rounded-tl-xs"
+                                : "bg-brand text-white shadow-xs rounded-tr-xs"
                             }`}
                           >
                             {/* Word-by-word 1-Click Interactive Text Rendering for AI */}
@@ -1072,7 +1072,7 @@ export default function AiTutorWorkspace() {
                                   <span
                                     key={idx}
                                     onClick={() => handleWordClick(w)}
-                                    className="cursor-pointer hover:bg-blue-100 dark:hover:bg-sky-400/20 hover:text-[#0059bb] dark:hover:text-sky-300 rounded px-0.5 py-0.2 transition-colors font-medium text-xs sm:text-sm"
+                                    className="cursor-pointer hover:bg-brand-tint hover:text-brand-text rounded px-0.5 py-0.2 transition-colors font-medium text-xs sm:text-sm"
                                   >
                                     {w}
                                   </span>
@@ -1084,8 +1084,8 @@ export default function AiTutorWorkspace() {
 
                             {/* Vietnamese Translation Display */}
                             {isTranslated && msg.vietnameseTranslation && (
-                              <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-start gap-1.5">
-                                <span className="shrink-0 text-[#0059bb] dark:text-sky-400 font-bold font-mono">
+                              <div className="mt-2 pt-2 border-t border-theme text-xs font-semibold text-sub flex items-start gap-1.5">
+                                <span className="shrink-0 text-brand-text font-bold font-mono">
                                   [Dịch]
                                 </span>
                                 <span>{msg.vietnameseTranslation}</span>
@@ -1097,10 +1097,10 @@ export default function AiTutorWorkspace() {
                           {!isAi &&
                             (msg.grammarCorrection?.hasError ||
                               msg.betterPhrasing) && (
-                              <div className="p-3 rounded-xl bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-xs space-y-2 text-left w-full shadow-2xs">
+                              <div className="p-3 rounded-xl bg-canvas-subtle border border-theme text-xs space-y-2 text-left w-full shadow-2xs">
                                 {msg.grammarCorrection?.hasError && (
                                   <div className="space-y-1">
-                                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-100">
+                                    <div className="flex items-center gap-1.5 text-xs font-bold text-main">
                                       <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
                                       <span>Sửa ngữ pháp:</span>
                                     </div>
@@ -1108,7 +1108,7 @@ export default function AiTutorWorkspace() {
                                       <span className="line-through text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded-md border border-rose-200/60 dark:border-rose-900/30">
                                         {msg.grammarCorrection.original}
                                       </span>
-                                      <span className="text-slate-400 dark:text-slate-500 font-bold">
+                                      <span className="text-muted-theme font-bold">
                                         ➔
                                       </span>
                                       <span className="font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200/60 dark:border-emerald-900/30">
@@ -1116,7 +1116,7 @@ export default function AiTutorWorkspace() {
                                       </span>
                                     </div>
                                     {msg.grammarCorrection.explanation && (
-                                      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300 pt-0.5">
+                                      <p className="text-xs leading-relaxed text-sub pt-0.5">
                                         {msg.grammarCorrection.explanation
                                           .replace(/^\((.*)\)$/, "$1")
                                           .trim()}
@@ -1126,13 +1126,13 @@ export default function AiTutorWorkspace() {
                                 )}
 
                                 {msg.betterPhrasing && (
-                                  <div className="pt-2 border-t border-slate-200/60 dark:border-slate-700 space-y-1">
-                                    <div className="flex items-center gap-1 text-xs font-bold text-[#0059bb] dark:text-sky-400">
-                                      <Sparkles className="w-3.5 h-3.5 text-[#0059bb]" />
+                                  <div className="pt-2 border-t border-theme space-y-1">
+                                    <div className="flex items-center gap-1 text-xs font-bold text-brand-text">
+                                      <Sparkles className="w-3.5 h-3.5 text-brand-text" />
                                       <span>Diễn đạt tự nhiên hơn:</span>
                                     </div>
                                     <div className="flex items-center justify-between gap-2">
-                                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                                      <p className="text-xs font-bold text-main">
                                         "
                                         {msg.betterPhrasing
                                           .replace(/^["']|["']$/g, "")
@@ -1156,7 +1156,7 @@ export default function AiTutorWorkspace() {
                                               .replace(/^["']|["']$/g, "") || ""
                                           )
                                         }
-                                        className="p-1 rounded text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors shrink-0 cursor-pointer"
+                                        className="p-1 rounded text-muted-theme hover:text-brand-text transition-colors shrink-0 cursor-pointer"
                                         title="Nghe phát âm câu tự nhiên"
                                       >
                                         <Volume2 className="w-3.5 h-3.5" />
@@ -1173,15 +1173,15 @@ export default function AiTutorWorkspace() {
                               <button
                                 type="button"
                                 onClick={() => speakText(msg.text)}
-                                className="text-xs font-bold text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 flex items-center gap-1 cursor-pointer transition-colors"
+                                className="text-xs font-bold text-sub hover:text-brand-text flex items-center gap-1 cursor-pointer transition-colors"
                               >
-                                <Volume2 className="w-3.5 h-3.5 text-[#0059bb]" /> Nghe lại
+                                <Volume2 className="w-3.5 h-3.5 text-brand-text" /> Nghe lại
                               </button>
                               {msg.vietnameseTranslation && (
                                 <button
                                   type="button"
                                   onClick={() => toggleTranslation(msg.id)}
-                                  className="text-xs font-bold text-slate-600 hover:text-[#0059bb] dark:text-slate-300 dark:hover:text-sky-400 cursor-pointer"
+                                  className="text-xs font-bold text-sub hover:text-brand-text cursor-pointer"
                                 >
                                   {isTranslated ? "Ẩn dịch" : "Xem bản dịch"}
                                 </button>
@@ -1224,12 +1224,12 @@ export default function AiTutorWorkspace() {
                 </div>
 
                 {/* Single-Layer Floating Pill Composer Dock + Inline Suggestion Strip Right Above Input (Desktop & Mobile) */}
-                <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-slate-950 dark:via-slate-950/95 shrink-0">
+                <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-[var(--xp-canvas)] via-[var(--xp-canvas)]/95 to-transparent shrink-0">
                   <div className="w-full max-w-3xl mx-auto space-y-2">
                     {(currentSuggestions.phrases.length > 0 ||
                       currentSuggestions.words.length > 0) && (
                       <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar text-xs px-0.5 py-0.5">
-                        <span className="inline-flex items-center gap-1 font-bold text-[#0059bb] dark:text-sky-400 shrink-0 select-none">
+                        <span className="inline-flex items-center gap-1 font-bold text-brand-text shrink-0 select-none">
                           <Sparkles className="w-3.5 h-3.5 shrink-0" />
                           <span>Gợi ý:</span>
                         </span>
@@ -1238,7 +1238,7 @@ export default function AiTutorWorkspace() {
                             key={`dock_p_${idx}`}
                             type="button"
                             onClick={() => handleSelectStarterPhrase(phrase)}
-                            className="px-2.5 py-1 rounded-full bg-white hover:bg-blue-50 dark:bg-slate-900 dark:hover:bg-blue-950/50 text-slate-700 hover:text-[#0059bb] dark:text-slate-200 dark:hover:text-sky-300 text-xs font-semibold transition-colors cursor-pointer shrink-0 shadow-2xs max-w-[230px] sm:max-w-[280px] truncate"
+                            className="px-2.5 py-1 rounded-full bg-surface hover:bg-brand-tint text-sub hover:text-brand-text border border-theme text-xs font-semibold transition-colors cursor-pointer shrink-0 shadow-2xs max-w-[230px] sm:max-w-[280px] truncate"
                             title={`Nghe & điền câu gợi ý: ${phrase}`}
                           >
                             "{phrase}"
@@ -1259,7 +1259,7 @@ export default function AiTutorWorkspace() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 p-1.5 sm:p-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md focus-within:border-[#0059bb] focus-within:ring-2 focus-within:ring-[#0059bb]/15 transition-all">
+                    <div className="flex items-center gap-2 p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-md focus-within:border-brand focus-within:ring-2 focus-within:ring-[var(--color-primary-ring)] transition-all">
                       {/* Nút Micro Toggle-to-Send (Khối nổi 3D Primary CTA) */}
                       <button
                         type="button"
@@ -1268,8 +1268,8 @@ export default function AiTutorWorkspace() {
                           isRecording
                             ? "bg-rose-500 border-b-[3px] border-rose-700 text-white animate-pulse ring-4 ring-rose-500/25 shadow-sm"
                             : spokenText.trim()
-                            ? "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 border-b-[3px] border-b-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:border-b-slate-950 active:translate-y-[1px] active:border-b-[2px]"
-                            : "bg-[#0059bb] hover:bg-[#004899] border-b-[3px] border-[#003b7e] active:translate-y-[1px] active:border-b-[2px] text-white shadow-sm"
+                            ? "bg-canvas-subtle hover:bg-surface-hover text-sub border border-theme border-b-[3px] border-b-[var(--xp-border-strong)] active:translate-y-[1px] active:border-b-[2px]"
+                            : "bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white shadow-sm"
                         }`}
                         title={
                           isRecording
@@ -1323,13 +1323,13 @@ export default function AiTutorWorkspace() {
                           value={spokenText}
                           className={`w-full h-9 sm:h-10 bg-transparent border-0 pl-1.5 sm:pl-2 ${
                             spokenText ? "pr-7" : "pr-2"
-                          } text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none`}
+                          } text-xs sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-none`}
                         />
                         {spokenText && (
                           <button
                             type="button"
                             onClick={handleResetSpeech}
-                            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 transition-colors p-1 cursor-pointer"
+                            className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-rose-500 transition-colors p-1 cursor-pointer"
                             title="Xóa đoạn vừa nói để nói lại (Làm mới)"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
@@ -1344,8 +1344,8 @@ export default function AiTutorWorkspace() {
                         disabled={!spokenText.trim() || loading}
                         className={`h-9 sm:h-10 px-3 sm:px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-all ${
                           spokenText.trim() && !loading
-                            ? "bg-[#0059bb] hover:bg-[#004899] border-b-[3px] border-[#003b7e] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold shadow-xs cursor-pointer"
-                            : "bg-slate-100 dark:bg-slate-800 border border-slate-200/80 border-b-[2px] border-b-slate-300/80 dark:border-slate-700 text-slate-400 font-bold opacity-60 cursor-not-allowed"
+                            ? "bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold shadow-xs cursor-pointer"
+                            : "bg-canvas-subtle border border-theme border-b-[2px] border-b-[var(--xp-border-strong)] text-muted-theme font-bold opacity-60 cursor-not-allowed"
                         }`}
                         title="Gửi câu nói đến Gia sư AI (Phím Enter)"
                       >
@@ -1353,7 +1353,7 @@ export default function AiTutorWorkspace() {
                         <span>Gửi</span>
                       </button>
                     </div>
-                    <p className="hidden sm:block text-center text-[11px] font-medium text-slate-400 dark:text-slate-500 mt-1.5">
+                    <p className="hidden sm:block text-center text-[11px] font-medium text-muted-theme mt-1.5">
                       Bấm vào bất kỳ từ nào trong lời gia sư để nghe phát âm & tra từ điển tức thì
                     </p>
                   </div>
@@ -1361,15 +1361,15 @@ export default function AiTutorWorkspace() {
             </section>
 
             {/* CỘT PHẢI: BORDERLESS UTILITY RAIL BÁM CẠNH PHẢI (3 NHÓM GỌN GÀNG, BỎ KHỐI LỒNG) */}
-            <aside className="hidden lg:flex lg:w-[288px] xl:w-[304px] shrink-0 flex-col h-full min-h-0 border-l border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 overflow-y-auto scrollbar-thin p-4 xl:p-5 gap-6">
+            <aside className="hidden lg:flex lg:w-[288px] xl:w-[304px] shrink-0 flex-col h-full min-h-0 border-l border-theme bg-surface overflow-y-auto scrollbar-thin p-4 xl:p-5 gap-6">
                 {/* 1. GIA SƯ AI & SPEED DOCK */}
                 <div className="space-y-2.5 shrink-0">
                   <div className="flex items-center justify-between gap-2 pb-0.5">
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-[#0059bb] dark:text-sky-400 font-display flex items-center gap-1.5 shrink-0">
-                      <Bot className="w-3.5 h-3.5 text-[#0059bb]" /> GIA SƯ AI
+                    <h2 className="text-xs font-bold uppercase tracking-wider text-brand-text font-display flex items-center gap-1.5 shrink-0">
+                      <Bot className="w-3.5 h-3.5 text-brand-text" /> GIA SƯ AI
                     </h2>
                     {/* Speed Dock Pill */}
-                    <div className="p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 inline-flex items-center gap-0.5 shrink-0">
+                    <div className="p-0.5 rounded-lg bg-canvas-subtle inline-flex items-center gap-0.5 shrink-0">
                       {[0.75, 1.0, 1.25].map((spd) => (
                         <button
                           key={spd}
@@ -1377,8 +1377,8 @@ export default function AiTutorWorkspace() {
                           onClick={() => handleSelectSpeed(spd)}
                           className={`px-2 py-0.5 rounded-md text-xs font-bold transition-all cursor-pointer ${
                             speechSpeed === spd
-                              ? "bg-white dark:bg-slate-900 text-[#0059bb] dark:text-sky-300 shadow-2xs font-extrabold"
-                              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                              ? "bg-surface text-brand-text shadow-2xs font-extrabold"
+                              : "text-sub hover:text-main"
                           }`}
                         >
                           {spd}x
@@ -1398,34 +1398,34 @@ export default function AiTutorWorkspace() {
                           onClick={() => handleSelectPersona(p.id)}
                           className={`w-full text-left px-2.5 py-2 rounded-xl transition-all flex items-center justify-between gap-2 cursor-pointer ${
                             isActive
-                              ? "bg-blue-50/90 dark:bg-blue-950/50 text-[#0059bb] dark:text-sky-300 font-bold"
-                              : "bg-transparent hover:bg-slate-100/80 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300"
+                              ? "bg-brand-tint text-brand-text font-bold"
+                              : "bg-transparent hover:bg-surface-hover text-sub"
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span
                               className={`w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs shrink-0 ${
                                 isActive
-                                  ? "bg-[#0059bb] text-white shadow-2xs"
-                                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                                  ? "bg-brand text-white shadow-2xs"
+                                  : "bg-canvas-subtle text-main"
                               }`}
                             >
                               {p.countryCode}
                             </span>
                             <div className="min-w-0">
-                              <div className="text-xs sm:text-[13px] font-bold font-display truncate text-slate-900 dark:text-white flex items-center gap-1">
+                              <div className="text-xs sm:text-[13px] font-bold font-display truncate text-main flex items-center gap-1">
                                 <span>{p.name}</span>
-                                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                <span className="text-[11px] font-medium text-sub">
                                   - {p.countryName}
                                 </span>
                               </div>
-                              <div className="text-[11.5px] text-slate-600 dark:text-slate-300 font-medium truncate">
+                              <div className="text-[11.5px] text-sub font-medium truncate">
                                 {p.role}
                               </div>
                             </div>
                           </div>
                           {isActive && (
-                            <Check className="w-4 h-4 text-[#0059bb] dark:text-sky-400 shrink-0 stroke-[3]" />
+                            <Check className="w-4 h-4 text-brand-text shrink-0 stroke-[3]" />
                           )}
                         </button>
                       );
@@ -1434,36 +1434,36 @@ export default function AiTutorWorkspace() {
                 </div>
 
                 {/* 2. TỪ VỰNG NGỮ CẢNH (BORDERLESS DIVIDED LIST) */}
-                <div className="pt-5 border-t border-slate-100 dark:border-slate-800 space-y-2.5 shrink-0">
+                <div className="pt-5 border-t border-theme space-y-2.5 shrink-0">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#0059bb] dark:text-sky-400 font-display uppercase tracking-wider flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#0059bb]" /> TỪ VỰNG NGỮ CẢNH
+                    <span className="text-xs font-bold text-brand-text font-display uppercase tracking-wider flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-brand-text" /> TỪ VỰNG NGỮ CẢNH
                     </span>
-                    <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0">
+                    <span className="text-[11px] font-medium text-muted-theme shrink-0">
                       Click tra/nghe
                     </span>
                   </div>
 
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                  <div className="divide-y divide-[var(--xp-border)]">
                     {currentSuggestions.words.slice(0, 3).map((w, idx) => (
                       <button
                         key={idx}
                         type="button"
                         onClick={() => handleWordClick(w.word)}
-                        className="w-full text-left py-2.5 px-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors flex items-center justify-between gap-2 cursor-pointer group"
+                        className="w-full text-left py-2.5 px-1.5 rounded-lg hover:bg-surface-hover transition-colors flex items-center justify-between gap-2 cursor-pointer group"
                       >
                         <div className="min-w-0">
-                          <span className="text-[13px] font-bold text-slate-900 dark:text-white group-hover:text-[#0059bb] dark:group-hover:text-sky-300 transition-colors block">
+                          <span className="text-[13px] font-bold text-main group-hover:text-brand-text transition-colors block">
                             {w.word}
                           </span>
                           {w.meaning && (
-                            <span className="text-xs text-slate-500 dark:text-slate-400 truncate font-medium block">
+                            <span className="text-xs text-sub truncate font-medium block">
                               {w.meaning}
                             </span>
                           )}
                         </div>
-                        <span className="w-7 h-7 rounded-lg bg-slate-100/80 dark:bg-slate-800 flex items-center justify-center group-hover:bg-[#0059bb] group-hover:text-white transition-all shrink-0">
-                          <Volume2 className="w-3.5 h-3.5 text-slate-500 group-hover:text-white transition-colors" />
+                        <span className="w-7 h-7 rounded-lg bg-canvas-subtle flex items-center justify-center group-hover:bg-brand group-hover:text-white transition-all shrink-0">
+                          <Volume2 className="w-3.5 h-3.5 text-sub group-hover:text-white transition-colors" />
                         </span>
                       </button>
                     ))}
@@ -1472,12 +1472,12 @@ export default function AiTutorWorkspace() {
 
                 {/* 3. MẪU CÂU MỞ ĐẦU (BORDERLESS LEFT-ACCENT QUOTE LIST) */}
                 {currentSuggestions.phrases.length > 0 && (
-                  <div className="pt-5 border-t border-slate-100 dark:border-slate-800 space-y-2.5 shrink-0">
+                  <div className="pt-5 border-t border-theme space-y-2.5 shrink-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                         <Lightbulb className="w-3.5 h-3.5 text-amber-500" /> MẪU CÂU MỞ ĐẦU
                       </span>
-                      <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0">
+                      <span className="text-[11px] font-medium text-muted-theme shrink-0">
                         Click chọn & nghe
                       </span>
                     </div>
@@ -1488,7 +1488,7 @@ export default function AiTutorWorkspace() {
                           key={idx}
                           type="button"
                           onClick={() => handleSelectStarterPhrase(ph)}
-                          className="w-full text-left border-l-2 border-amber-400 hover:border-amber-500 hover:bg-amber-50/65 dark:hover:bg-amber-950/30 pl-2.5 pr-1.5 py-2 rounded-r-lg text-slate-800 dark:text-slate-200 transition-all flex items-center justify-between gap-2 group cursor-pointer"
+                          className="w-full text-left border-l-2 border-amber-400 hover:border-amber-500 hover:bg-amber-50/65 dark:hover:bg-amber-950/30 pl-2.5 pr-1.5 py-2 rounded-r-lg text-main transition-all flex items-center justify-between gap-2 group cursor-pointer"
                         >
                           <span className="text-xs font-semibold leading-snug line-clamp-2 flex-1 group-hover:text-amber-950 dark:group-hover:text-amber-100">
                             "{ph}"
@@ -1510,23 +1510,23 @@ export default function AiTutorWorkspace() {
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            className="fixed left-3 right-3 bottom-[242px] sm:left-auto sm:right-6 sm:bottom-24 lg:right-[35.5%] lg:bottom-20 z-50 sm:w-[320px] p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-xl space-y-2 select-none"
+            className="fixed left-3 right-3 bottom-[242px] sm:left-auto sm:right-6 sm:bottom-24 lg:right-[35.5%] lg:bottom-20 z-50 sm:w-[320px] p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-surface/95 backdrop-blur-xl border border-theme shadow-xl space-y-2 select-none"
           >
             {/* Top Row: Word, Phonetic, Meaning & Top Right Actions (Bookmark & Close) */}
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline gap-1.5 flex-wrap">
-                  <h3 className="text-base font-bold text-[#0059bb] dark:text-sky-400 capitalize font-display leading-tight">
+                  <h3 className="text-base font-bold text-brand-text capitalize font-display leading-tight">
                     {selectedWordData.word}
                   </h3>
                   {selectedWordData.ipa && (
-                    <span className="text-xs font-mono text-slate-500 dark:text-slate-400 font-medium">
+                    <span className="text-xs font-mono text-sub font-medium">
                       {selectedWordData.ipa.replace(/[()]/g, "")}
                     </span>
                   )}
                 </div>
                 {selectedWordData.meaning && (
-                  <p className="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 mt-1 leading-snug">
+                  <p className="text-xs sm:text-sm font-semibold text-main mt-1 leading-snug">
                     {selectedWordData.meaning.replace(/\s*\([^)]*\)/g, "")}
                   </p>
                 )}
@@ -1545,7 +1545,7 @@ export default function AiTutorWorkspace() {
                 <button
                   type="button"
                   onClick={() => setSelectedWordData(null)}
-                  className="w-7 h-7 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 border border-slate-200/90 dark:border-slate-700 flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
+                  className="w-7 h-7 rounded-lg bg-canvas-subtle hover:bg-surface-hover text-sub hover:text-main border border-theme flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
                   title="Đóng"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -1554,14 +1554,14 @@ export default function AiTutorWorkspace() {
             </div>
 
             {/* Bottom Row: Example Sentence & Speaker Icon in Bottom Corner */}
-            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100 dark:border-slate-800">
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-theme">
+              <p className="text-xs text-sub leading-relaxed line-clamp-2 flex-1 min-w-0">
                 {selectedWordData.example || `Luyện tập phát âm chuẩn với "${selectedWordData.word}"`}
               </p>
               <button
                 type="button"
                 onClick={() => speakText(selectedWordData.word)}
-                className="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:hover:bg-blue-900/50 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/60 flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs shrink-0"
+                className="w-7 h-7 rounded-lg bg-brand-tint hover:opacity-85 text-brand-text border border-brand-subtle flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs shrink-0"
                 title="Nghe phát âm chuẩn"
               >
                 <Volume2 className="w-3.5 h-3.5" />

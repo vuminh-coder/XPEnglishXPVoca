@@ -66,12 +66,12 @@ export function AiConversationInputDock({
   };
 
   return (
-    <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-[#f8fafc] via-[#f8fafc]/95 to-transparent dark:from-slate-950 dark:via-slate-950/95 shrink-0 select-none">
+    <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-[var(--xp-canvas)] via-[var(--xp-canvas)]/95 to-transparent shrink-0 select-none">
       <div className="w-full max-w-3xl mx-auto space-y-2">
         {/* Inline Suggestion Strip Directly Above Composer Pill */}
         {(topPhrases.length > 0 || topWords.length > 0) && (
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-0.5 py-0.5">
-            <span className="text-[11px] font-bold text-[#0059bb] dark:text-sky-400 uppercase tracking-wider shrink-0 flex items-center gap-1 pr-0.5">
+            <span className="text-[11px] font-bold text-brand-text uppercase tracking-wider shrink-0 flex items-center gap-1 pr-0.5">
               <Sparkles className="w-3 h-3" />
               Gợi ý:
             </span>
@@ -81,7 +81,7 @@ export function AiConversationInputDock({
                 key={`sug_p_${idx}`}
                 type="button"
                 onClick={() => handlePickPhrase(phrase)}
-                className="px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-950/50 border border-slate-200/80 dark:border-slate-700 hover:border-[#0059bb]/50 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-[#0059bb] dark:hover:text-sky-300 transition-colors cursor-pointer shrink-0 max-w-[230px] truncate shadow-2xs"
+                className="px-2.5 py-1 rounded-full bg-surface hover:bg-brand-tint border border-theme hover:border-brand text-xs font-semibold text-main hover:text-brand-text transition-colors cursor-pointer shrink-0 max-w-[230px] truncate shadow-2xs"
                 title={`Chèn vào ô nhập: "${phrase}"`}
               >
                 "{phrase}"
@@ -103,7 +103,7 @@ export function AiConversationInputDock({
         )}
 
         {/* Single-Layer Floating Composer Pill (Raised 3D Micro & Send) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm focus-within:border-[#0059bb]/50 focus-within:ring-2 focus-within:ring-[#0059bb]/10 transition-all">
+        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-surface border border-theme shadow-sm focus-within:border-brand focus-within:ring-2 focus-within:ring-[var(--color-primary-ring)] transition-all">
           <button
             type="button"
             onClick={onMicrophoneToggle}
@@ -111,8 +111,8 @@ export function AiConversationInputDock({
               isRecording
                 ? "bg-rose-500 hover:bg-rose-600 border-b-[3px] border-rose-700 active:translate-y-[1px] active:border-b-[2px] text-white animate-pulse shadow-sm"
                 : hasTextToSubmit
-                ? "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200/80 border-b-[3px] border-b-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 active:translate-y-[1px] active:border-b-[2px]"
-                : "bg-[#0059bb] hover:bg-[#004899] border-b-[3px] border-[#003b7e] active:translate-y-[1px] active:border-b-[2px] text-white shadow-xs"
+                ? "bg-canvas-subtle hover:bg-surface-hover border border-theme border-b-[3px] text-main active:translate-y-[1px] active:border-b-[2px]"
+                : "bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white shadow-xs"
             }`}
             title={
               isRecording
@@ -173,8 +173,8 @@ export function AiConversationInputDock({
             disabled={!hasTextToSubmit || isAiTyping}
             className={`h-9 sm:h-10 px-3 sm:px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-all ${
               hasTextToSubmit && !isAiTyping
-                ? "bg-[#0059bb] hover:bg-[#004899] border-b-[3px] border-[#003b7e] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold shadow-xs cursor-pointer"
-                : "bg-slate-100 dark:bg-slate-800 border border-slate-200/80 border-b-[2px] border-b-slate-300/80 dark:border-slate-700 text-slate-400 font-bold opacity-60 cursor-not-allowed"
+                ? "bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold shadow-xs cursor-pointer"
+                : "bg-canvas-subtle border border-theme border-b-[2px] text-muted-theme font-bold opacity-60 cursor-not-allowed"
             }`}
             title="Gửi câu trả lời (Phím Enter)"
           >

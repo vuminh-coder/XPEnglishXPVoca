@@ -22,6 +22,7 @@ import {
   saveStageMatchedVocab,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
+import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { getCharacterForRound, CompanionCharacter } from "../../data/characterRoster";
 import { synthesizeThemeSentences, fisherYatesShuffle } from "../../utils/themeSentenceSynthesizer";
 
@@ -440,7 +441,7 @@ export function SentenceBuilderGame({
       ? "bg-emerald-50/95 dark:bg-[#133818] border-emerald-200/80 dark:border-[#1e5a27]"
       : feedback === "wrong"
       ? "bg-rose-50/95 dark:bg-[#3d1417] border-rose-200/80 dark:border-[#631e24]"
-      : "bg-transparent border-slate-200/60 dark:border-slate-800/70";
+      : "bg-transparent border-theme/60";
 
   return (
     <div className="select-none w-full flex-1 flex flex-col min-h-0">
@@ -480,14 +481,14 @@ export function SentenceBuilderGame({
               <div
                 data-testid="sentencebuilder-topic-badge"
                 title={`${levelLabel ? `${levelLabel} · ` : ""}${topicLabel}`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 max-w-[210px] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[210px] shrink-0"
               >
                 {levelLabel && (
-                  <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400 shrink-0">
+                  <span className="font-mono font-bold text-brand-text shrink-0">
                     {levelLabel}
                   </span>
                 )}
-                {levelLabel && <span className="text-slate-300 dark:text-slate-700">·</span>}
+                {levelLabel && <span className="text-muted-theme/50">·</span>}
                 <span className="truncate">{topicLabel}</span>
               </div>
             )}
@@ -504,16 +505,18 @@ export function SentenceBuilderGame({
             )}
 
             {currentPart && totalParts && totalParts > 1 && (
-              <span className="text-[#0059bb] dark:text-sky-400 font-bold text-xs tabular-nums shrink-0">
+              <span className="text-brand-text font-bold text-xs tabular-nums shrink-0">
                 Phần {currentPart}/{totalParts}
               </span>
             )}
 
-            <div className="flex items-center gap-0.5 text-slate-500 dark:text-slate-400 font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
-              <span className="text-[#0059bb] dark:text-sky-400">{currentIdx + 1}</span>
-              <span className="text-slate-300 dark:text-slate-600 font-medium">/</span>
+            <div className="flex items-center gap-0.5 text-sub font-extrabold font-display text-xs sm:text-sm tabular-nums px-1">
+              <span className="text-brand-text">{currentIdx + 1}</span>
+              <span className="text-muted-theme/60 font-medium">/</span>
               <span>{packages.length || TOTAL_ROUNDS}</span>
             </div>
+
+            <ThemePopoverButton size="sm" />
           </div>
         </div>
       </div>
@@ -653,12 +656,12 @@ export function SentenceBuilderGame({
                   <button
                     type="button"
                     onClick={handleClearPlaced}
-                    className="h-9 px-2.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer active:scale-95 transition-all shrink-0"
+                    className="h-9 px-2.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
                   >
                     <span>Xóa hết</span>
                   </button>
                 ) : (
-                  <span className="hidden sm:inline text-xs font-medium text-slate-400 dark:text-slate-500">
+                  <span className="hidden sm:inline text-xs font-medium text-muted-theme">
                     Chạm từ hoặc nhấn phím 1–9
                   </span>
                 )}
@@ -669,8 +672,8 @@ export function SentenceBuilderGame({
                   disabled={!canSubmit}
                   className={`flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ml-auto ${
                     canSubmit
-                      ? "bg-[#0059bb] hover:bg-[#004ea4] text-white dark:bg-blue-700 dark:hover:bg-blue-600 cursor-pointer active:scale-[0.98]"
-                      : "bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/90 dark:border-slate-700/80 text-slate-400 dark:text-slate-500 cursor-not-allowed"
+                      ? "bg-brand hover:bg-brand-hover text-white cursor-pointer active:scale-[0.98]"
+                      : "bg-surface-hover border border-theme text-muted-theme cursor-not-allowed"
                   }`}
                 >
                   <span>Kiểm tra</span>

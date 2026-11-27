@@ -12,8 +12,8 @@
   }
 
   .badge-primary {
-    background: var(--primary-100);
-    color: var(--primary-700);
+    background: var(--color-primary-tint);
+    color: var(--color-primary-text);
   }
   .badge-success {
     background: var(--success-100);
@@ -21,7 +21,7 @@
   }
   .badge-warning {
     background: var(--warning-50);
-    color: var(--secondary-700);
+    color: var(--warning-600);
   }
   .badge-error {
     background: var(--error-50);
@@ -33,16 +33,20 @@
   }
 
   [data-theme="dark"] .badge-primary {
-    background: rgba(78, 197, 241, 0.15);
-    color: var(--primary-300);
+    background: var(--color-primary-tint);
+    color: var(--color-primary-text);
   }
   [data-theme="dark"] .badge-success {
-    background: rgba(76, 175, 80, 0.15);
+    background: rgba(16, 185, 129, 0.16);
     color: var(--success-400);
   }
   [data-theme="dark"] .badge-warning {
-    background: rgba(255, 152, 0, 0.15);
-    color: var(--secondary-300);
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--warning-400);
+  }
+  [data-theme="dark"] .badge-error {
+    background: rgba(244, 63, 94, 0.16);
+    color: var(--error-400);
   }
   [data-theme="dark"] .badge-neutral {
     background: rgba(148, 163, 184, 0.15);

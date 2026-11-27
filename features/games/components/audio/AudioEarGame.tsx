@@ -426,8 +426,8 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                     }}
                     className={`w-1.5 sm:w-2 rounded-full ${
                       isPlayingAudio
-                        ? "bg-gradient-to-t from-cyan-500 to-[#0059bb]"
-                        : "bg-slate-200 dark:bg-slate-700"
+                        ? "bg-gradient-to-t from-cyan-500 to-[var(--color-primary)]"
+                        : "bg-surface-hover"
                     }`}
                     style={{ height: `${height * 36}px` }}
                   />
@@ -448,7 +448,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                 <button
                   type="button"
                   onClick={() => playPronunciation(currentQ.word, 0.7)}
-                  className="py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+                  className="py-3 px-4 rounded-2xl bg-surface-hover hover:bg-canvas-subtle border border-theme active:scale-95 text-main font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
                   title="Nghe tốc độ chậm để nhận diện âm đuôi"
                 >
                   <RotateCw className="w-4 h-4 stroke-[2.2]" />
@@ -466,7 +466,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                   <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                     Gợi ý nghĩa tiếng Việt
                   </span>
-                  <p className="text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 font-semibold">
+                  <p className="text-xs sm:text-[13px] text-main font-semibold">
                     {currentQ.definitionVn}
                   </p>
                 </motion.div>
@@ -487,7 +487,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                       {currentQ.phonetic}
                     </div>
                   )}
-                  <p className="text-xs text-slate-600 dark:text-slate-300 font-medium">
+                  <p className="text-xs text-sub font-medium">
                     {currentQ.definitionVn}
                   </p>
                 </motion.div>
@@ -501,7 +501,7 @@ export function AudioEarGame({ pool, onBack }: AudioEarGameProps) {
                 const isCorrectOption = opt.isCorrect;
 
                 let btnStyle =
-                  "bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:border-[#0059bb] hover:bg-blue-50/40 dark:hover:bg-slate-800";
+                  "bg-surface border-theme text-main hover:border-brand hover:bg-brand-tint/40";
 
                 if (feedback !== null) {
                   if (isCorrectOption) {

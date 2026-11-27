@@ -57,21 +57,21 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
             className={cn(
-              "relative z-10 w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.22)] overflow-hidden",
+              "relative z-10 w-full rounded-2xl bg-surface border border-theme shadow-[0_24px_48px_-12px_rgba(15,23,42,0.22)] overflow-hidden",
               maxWidthClass,
               className
             )}
           >
             {(title || subtitle) && (
-              <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-theme">
                 <div>
                   {title && (
-                    <h2 className="text-lg font-extrabold font-display text-slate-900 dark:text-white leading-snug">
+                    <h2 className="text-lg font-extrabold font-display text-main leading-snug">
                       {title}
                     </h2>
                   )}
                   {subtitle && (
-                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p className="text-xs sm:text-sm text-sub mt-0.5">
                       {subtitle}
                     </p>
                   )}
@@ -80,7 +80,7 @@ export function Modal({
                   type="button"
                   onClick={onClose}
                   aria-label="Đóng hộp thoại"
-                  className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb]"
+                  className="p-2 rounded-xl text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -90,7 +90,7 @@ export function Modal({
             <div className="px-5 sm:px-6 py-5 max-h-[75dvh] overflow-y-auto">{children}</div>
 
             {footer && (
-              <div className="px-5 sm:px-6 py-4 bg-[#f5f7fa] dark:bg-slate-950/60 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5">
+              <div className="px-5 sm:px-6 py-4 bg-canvas-subtle border-t border-theme flex items-center justify-end gap-2.5">
                 {footer}
               </div>
             )}

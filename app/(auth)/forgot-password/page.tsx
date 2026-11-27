@@ -41,8 +41,8 @@ const FORGOT_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         title: "Bảo mật chuẩn SSL",
         desc: "Mã khôi phục băm SHA-256 một lần",
         icon: ShieldCheck,
-        iconBg: "bg-blue-50 dark:bg-blue-950/60",
-        iconColor: "text-[#0059bb] dark:text-sky-400",
+        iconBg: "bg-brand-tint",
+        iconColor: "text-brand-text",
       },
       {
         title: "Khôi phục tức thì",
@@ -80,8 +80,8 @@ const FORGOT_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         title: "Cryptographic Tokens",
         desc: "Single-use SHA-256 hashed reset links",
         icon: ShieldCheck,
-        iconBg: "bg-blue-50 dark:bg-blue-950/60",
-        iconColor: "text-[#0059bb] dark:text-sky-400",
+        iconBg: "bg-brand-tint",
+        iconColor: "text-brand-text",
       },
       {
         title: "Instant Recovery",
@@ -415,11 +415,11 @@ function ForgotPasswordContent() {
     >
       {/* Form Header */}
       <div className="mb-5 text-left">
-        <h2 className="text-2xl sm:text-[28px] font-black text-slate-900 dark:text-white tracking-tight font-display">
+        <h2 className="text-2xl sm:text-[28px] font-black text-main tracking-tight font-display">
           {headingTitle}
         </h2>
         {headingSubtitle && (
-          <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm font-medium text-sub mt-1">
             {headingSubtitle}
           </p>
         )}
@@ -463,12 +463,12 @@ function ForgotPasswordContent() {
           <div>
             <label
               htmlFor="forgot-email-input"
-              className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5"
+              className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
             >
               {t.emailLabel}
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+              <Mail className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
               <input
                 id="forgot-email-input"
                 type="email"
@@ -476,7 +476,7 @@ function ForgotPasswordContent() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t.emailPlaceholder}
                 autoComplete="email"
-                className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0d1016] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 focus:outline-none transition-colors"
+                className="w-full h-11 pl-10 pr-4 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
                 required
               />
             </div>
@@ -485,7 +485,7 @@ function ForgotPasswordContent() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-11 bg-[#0059bb] hover:bg-[#004696] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0059bb]/35"
+            className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/35"
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
@@ -507,7 +507,7 @@ function ForgotPasswordContent() {
                 setErrorMsg("");
                 setMode("reset");
               }}
-              className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline cursor-pointer"
+              className="text-xs font-bold text-brand-text hover:underline cursor-pointer"
             >
               {t.haveCodeBtn}
             </button>
@@ -518,9 +518,9 @@ function ForgotPasswordContent() {
       {/* MODE 2: Email Dispatched Confirmation */}
       {mode === "sent" && (
         <div className="space-y-4">
-          <div className="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/50 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+          <div className="p-4 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/50 text-xs sm:text-sm text-main leading-relaxed">
             {t.sentDescPrefix}{" "}
-            <span className="font-bold text-slate-900 dark:text-white break-all">{email.trim()}</span>{" "}
+            <span className="font-bold text-main break-all">{email.trim()}</span>{" "}
             {t.sentDescSuffix}
           </div>
 
@@ -530,7 +530,7 @@ function ForgotPasswordContent() {
               setErrorMsg("");
               setMode("reset");
             }}
-            className="w-full h-11 bg-[#0059bb] hover:bg-[#004696] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <KeyRound className="w-4 h-4" />
             <span>{t.enterCodeBtn}</span>
@@ -541,7 +541,7 @@ function ForgotPasswordContent() {
               type="button"
               onClick={handleResend}
               disabled={resendCooldown > 0 || isLoading}
-              className="text-xs font-bold text-[#0059bb] dark:text-sky-400 hover:underline disabled:opacity-50 disabled:no-underline cursor-pointer"
+              className="text-xs font-bold text-brand-text hover:underline disabled:opacity-50 disabled:no-underline cursor-pointer"
             >
               {isLoading
                 ? t.resendLoading
@@ -556,7 +556,7 @@ function ForgotPasswordContent() {
                 setErrorMsg("");
                 setMode("request");
               }}
-              className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+              className="text-xs font-semibold text-sub hover:text-main cursor-pointer"
             >
               {t.tryAnotherEmail}
             </button>
@@ -570,12 +570,12 @@ function ForgotPasswordContent() {
           <div>
             <label
               htmlFor="forgot-token-input"
-              className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5"
+              className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
             >
               {t.tokenLabel}
             </label>
             <div className="relative">
-              <Key className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+              <Key className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
               <input
                 id="forgot-token-input"
                 type="text"
@@ -583,7 +583,7 @@ function ForgotPasswordContent() {
                 onChange={(e) => setToken(e.target.value)}
                 placeholder={t.tokenPlaceholder}
                 autoComplete="one-time-code"
-                className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0d1016] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 focus:outline-none transition-colors"
+                className="w-full h-11 pl-10 pr-4 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
                 required
               />
             </div>
@@ -593,18 +593,18 @@ function ForgotPasswordContent() {
             <div className="flex justify-between items-center mb-1.5">
               <label
                 htmlFor="forgot-newpwd-input"
-                className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
+                className="block text-[11px] font-bold text-sub uppercase tracking-wider"
               >
                 {t.newPwdLabel}
               </label>
               {isCapsLockOn && (
-                <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                   {shared.capsLock}
                 </span>
               )}
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+              <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
               <input
                 id="forgot-newpwd-input"
                 type={showPassword ? "text" : "password"}
@@ -614,7 +614,7 @@ function ForgotPasswordContent() {
                 onKeyUp={handleKeyEvent}
                 placeholder={t.newPwdPlaceholder}
                 autoComplete="new-password"
-                className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0d1016] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base sm:text-sm font-medium focus:border-[#0059bb] focus:ring-2 focus:ring-[#0059bb]/15 focus:outline-none transition-colors"
+                className="w-full h-11 pl-10 pr-10 rounded-xl border border-theme bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:border-brand focus:ring-2 focus:ring-brand/15 focus:outline-none transition-colors"
                 required
               />
               <button
@@ -622,7 +622,7 @@ function ForgotPasswordContent() {
                 tabIndex={-1}
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? t.hidePwdAria : t.showPwdAria}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main p-1 cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -630,19 +630,19 @@ function ForgotPasswordContent() {
 
             {newPassword.length > 0 && (
               <div className="mt-2 flex items-center gap-2">
-                <div className="flex-1 flex gap-1 h-1.5 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <div className="flex-1 flex gap-1 h-1.5 rounded-full overflow-hidden bg-canvas-subtle">
                   {[1, 2, 3, 4].map((step) => (
                     <div
                       key={step}
                       className={`h-full flex-1 rounded-full transition-colors duration-300 ${
                         step <= strength.score
                           ? strength.color
-                          : "bg-slate-200 dark:bg-slate-800"
+                          : "bg-theme"
                       }`}
                     />
                   ))}
                 </div>
-                <span className={`text-[10px] font-bold ${strength.textColor} w-20 text-right shrink-0`}>
+                <span className={`text-[11px] font-bold ${strength.textColor} w-20 text-right shrink-0`}>
                   {strength.text}
                 </span>
               </div>
@@ -653,25 +653,25 @@ function ForgotPasswordContent() {
             <div className="flex justify-between items-center mb-1.5">
               <label
                 htmlFor="forgot-confirmpwd-input"
-                className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider"
+                className="block text-[11px] font-bold text-sub uppercase tracking-wider"
               >
                 {t.confirmPwdLabel}
               </label>
               {isPasswordMatch && (
-                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                   <Check className="w-3 h-3" strokeWidth={3} />
                   {t.pwdMatch}
                 </span>
               )}
               {isPasswordMismatch && (
-                <span className="text-[10px] font-bold text-rose-500 flex items-center gap-1">
+                <span className="text-[11px] font-bold text-rose-500 flex items-center gap-1">
                   <X className="w-3 h-3" strokeWidth={3} />
                   {t.pwdMismatch}
                 </span>
               )}
             </div>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" />
+              <Lock className="w-4 h-4 absolute left-3.5 top-3.5 text-muted-theme pointer-events-none" />
               <input
                 id="forgot-confirmpwd-input"
                 type={showConfirmPassword ? "text" : "password"}
@@ -681,12 +681,12 @@ function ForgotPasswordContent() {
                 onKeyUp={handleKeyEvent}
                 placeholder={t.confirmPwdPlaceholder}
                 autoComplete="new-password"
-                className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-white dark:bg-[#0d1016] text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 text-base sm:text-sm font-medium focus:ring-2 focus:outline-none transition-colors ${
+                className={`w-full h-11 pl-10 pr-10 rounded-xl border bg-surface-input text-main placeholder:text-muted-theme text-base sm:text-sm font-medium focus:bg-surface focus:ring-2 focus:outline-none transition-colors ${
                   isPasswordMismatch
                     ? "border-rose-300 dark:border-rose-800 focus:border-rose-500 focus:ring-rose-500/15"
                     : isPasswordMatch
                       ? "border-emerald-300 dark:border-emerald-800 focus:border-emerald-500 focus:ring-emerald-500/15"
-                      : "border-slate-200/90 dark:border-slate-800 focus:border-[#0059bb] focus:ring-[#0059bb]/15"
+                      : "border-theme focus:border-brand focus:ring-brand/15"
                 }`}
                 required
               />
@@ -695,7 +695,7 @@ function ForgotPasswordContent() {
                 tabIndex={-1}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 aria-label={showConfirmPassword ? t.hidePwdAria : t.showPwdAria}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main p-1 cursor-pointer"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -705,7 +705,7 @@ function ForgotPasswordContent() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-11 mt-1.5 bg-[#0059bb] hover:bg-[#004696] text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#0059bb]/35"
+            className="w-full h-11 mt-1.5 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/35"
           >
             {isLoading ? (
               <div className="flex items-center gap-2">
@@ -727,7 +727,7 @@ function ForgotPasswordContent() {
                 setErrorMsg("");
                 setMode("request");
               }}
-              className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-[#0059bb] dark:hover:text-sky-400 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              className="text-xs font-bold text-sub hover:text-brand-text transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{t.requestAnotherBtn}</span>
@@ -737,18 +737,18 @@ function ForgotPasswordContent() {
       )}
 
       {/* Back to Login */}
-      <div className="mt-5 text-center text-xs font-medium text-slate-500 dark:text-slate-400">
+      <div className="mt-5 text-center text-xs font-medium text-sub">
         {t.remembered}{" "}
         <Link
           href="/login"
-          className="font-bold text-[#0059bb] dark:text-sky-400 hover:underline ml-1"
+          className="font-bold text-brand-text hover:underline ml-1"
         >
           {t.backToLogin}
         </Link>
       </div>
 
       {/* Hairline Security Footnote */}
-      <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-slate-800/75 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-400 dark:text-slate-500 pb-2 sm:pb-0">
+      <div className="mt-5 pt-4 border-t border-theme flex items-center justify-center gap-2 text-xs font-medium text-muted-theme pb-2 sm:pb-0">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
         <span>{shared.securityNote}</span>
       </div>

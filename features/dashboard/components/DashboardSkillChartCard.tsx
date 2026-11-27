@@ -62,9 +62,9 @@ const SKILL_SUB_ACTIONS: Record<
     href: "/study/dictation",
     Icon: Headphones,
     containerClass: "",
-    iconBoxClass: "bg-[#0059bb]/12 dark:bg-sky-500/15 text-[#0059bb] dark:text-sky-400",
+    iconBoxClass: "bg-brand-tint text-brand-text",
     buttonClass:
-      "bg-blue-50 dark:bg-blue-950/70 text-[#0059bb] dark:text-sky-300 border border-blue-200/80 dark:border-blue-800/70 hover:bg-[#0059bb] hover:text-white",
+      "bg-brand-tint text-brand-text border border-brand-subtle hover:bg-brand hover:text-white",
   },
   shadowing: {
     title: "Chuẩn hóa ngữ điệu bản xứ cùng Shadowing!",
@@ -247,18 +247,18 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
       {/* Upper Header: Title & Borderless Inline Stats */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-[#0059bb] dark:text-sky-400 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
             <TrendingUp className="w-4 h-4 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white font-display truncate">
+            <h3 className="text-xs sm:text-sm font-bold text-main font-display truncate">
               Thời Lượng Luyện Kỹ Năng<span className="hidden sm:inline"> Tuần Này</span>
             </h3>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+            <span className="text-[11px] font-medium text-sub block">
               Tổng 7 ngày:{" "}
               <span
                 suppressHydrationWarning
-                className="font-bold text-[#0059bb] dark:text-sky-400 font-mono"
+                className="font-bold text-brand-text font-mono"
               >
                 {totalSkillMinutes} phút
               </span>
@@ -283,13 +283,13 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
               <span className="w-1.5 h-1.5 rounded-full bg-current" />
               {activeTabMeta?.label || currentSkillConfig.label}: {totalSkillMinutes}m
             </span>
-            <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
+            <span className="hidden sm:inline text-muted-theme/50">·</span>
             <span
               suppressHydrationWarning
-              className="font-semibold text-slate-500 dark:text-slate-400 tabular-nums"
+              className="font-semibold text-sub tabular-nums"
             >
               Đỉnh:{" "}
-              <span className="font-extrabold text-slate-900 dark:text-white">
+              <span className="font-extrabold text-main">
                 {bestDayMinutes}m
               </span>
             </span>
@@ -301,7 +301,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
       <div
         role="tablist"
         aria-label="Chọn kỹ năng luyện tập"
-        className="flex items-center justify-between gap-4 sm:gap-2 border-b border-slate-200/70 dark:border-slate-800 overflow-x-auto no-scrollbar select-none"
+        className="flex items-center justify-between gap-4 sm:gap-2 border-b border-theme overflow-x-auto no-scrollbar select-none"
       >
         {SKILL_TAB_CONFIGS.map((tab, tabIdx) => {
           const isActive = activeSkillTab === tab.id;
@@ -329,10 +329,10 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   nextBtn?.focus();
                 }
               }}
-              className={`relative pb-2.5 pt-1 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+              className={`relative pb-2.5 pt-1 text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 isActive
-                  ? "border-[#0059bb] text-[#0059bb] dark:border-sky-400 dark:text-sky-400 font-extrabold"
-                  : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-semibold"
+                  ? "border-brand text-brand-text font-extrabold"
+                  : "border-transparent text-sub hover:text-main font-semibold"
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -363,7 +363,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           id="skill-chart-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-2 pb-0.5 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none"
+          className="relative pt-2 pb-0.5 bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none"
         >
           <div className="w-full relative">
             <svg
@@ -421,7 +421,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           id="skill-chart-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-2 pb-0.5 bg-gradient-to-b from-[#f3f6fc]/80 via-[#f8fafe]/30 to-transparent dark:from-slate-900/45 dark:via-slate-900/15 overflow-hidden"
+          className="relative pt-2 pb-0.5 bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden"
         >
           <div className="w-full relative">
             <svg
@@ -664,14 +664,14 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   onClick={() =>
                     setSelectedDayIndex(selectedDayIndex === i ? null : i)
                   }
-                  className={`py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-[11px] sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${
+                  className={`py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-[11px] sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     isSelected
                       ? isToday
                         ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
-                        : "text-[#0059bb] dark:text-sky-400 font-black border-b-2 border-[#0059bb] dark:border-sky-400 bg-blue-50/60 dark:bg-blue-950/30"
+                        : "text-brand-text font-black border-b-2 border-brand bg-brand-tint/60"
                       : isToday
-                      ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-transparent hover:bg-slate-100/50 dark:hover:bg-slate-800/40"
-                      : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold border-b-2 border-transparent"
+                      ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-transparent hover:bg-surface-hover/60"
+                      : "text-sub hover:text-main font-bold border-b-2 border-transparent"
                   }`}
                 >
                   <span className="leading-tight block font-extrabold">{d.day}</span>
@@ -691,11 +691,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             <SubActionIcon className="w-4 h-4 stroke-[2]" />
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold text-slate-900 dark:text-white font-display leading-snug truncate">
+            <h4 className="text-xs font-bold text-main font-display leading-snug truncate">
               <span className="sm:hidden">{subAction.mobileTitle}</span>
               <span className="hidden sm:inline">{subAction.title}</span>
             </h4>
-            <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 leading-tight truncate mt-0.5">
+            <p className="text-[11px] sm:text-xs font-medium text-sub leading-tight truncate mt-0.5">
               <span className="sm:hidden">{subAction.mobileSubtitle}</span>
               <span className="hidden sm:inline">{subAction.subtitle}</span>
             </p>
@@ -704,7 +704,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
         <Link
           href={subAction.href}
-          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0059bb] ${subAction.buttonClass}`}
+          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.buttonClass}`}
         >
           <span>{subAction.ctaLabel}</span>
           <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />
