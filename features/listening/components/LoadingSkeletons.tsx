@@ -76,13 +76,30 @@ export function ListeningListingSkeleton() {
       </div>
 
       {/* 2. MAIN CONTENT CANVAS SKELETON */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7 pb-24">
+      <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 pb-24">
+        {/* UNIFIED UNBOXED EDITORIAL HEADER + UNDERLINE MODE TABS SKELETON */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5">
+          <div className="flex items-baseline gap-2.5">
+            <ShimmerBox className="h-7 w-44 sm:w-52 rounded-lg" />
+            <ShimmerBox className="hidden md:inline-block h-4 w-64 rounded opacity-70" />
+          </div>
+          <div className="inline-flex items-center gap-5 sm:gap-6">
+            <div className="relative pb-2 pt-0.5 flex items-center gap-1.5">
+              <ShimmerBox className="h-4 w-20 rounded" />
+              <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-brand" />
+            </div>
+            <div className="pb-2 pt-0.5 flex items-center gap-1.5 opacity-60">
+              <ShimmerBox className="h-4 w-24 rounded" />
+            </div>
+          </div>
+        </div>
+
         {/* VIEW MODE UNDERLINE TABS (Matches StudyMediaHubTabs 1:1 — Standard Audio is ACTIVE) */}
         <div className="flex items-center justify-between gap-4 border-b border-theme">
           <div className="flex items-center gap-5 sm:gap-7">
             <div className="relative pb-3 pt-1 text-[13px] sm:text-sm font-bold flex items-center gap-2 text-brand-text whitespace-nowrap">
               <Headphones className="w-4 h-4 shrink-0" />
-              <span>Bài Nghe Tiêu Chuẩn</span>
+              <span>Bài Audio Tiêu Chuẩn</span>
               <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand" />
             </div>
             <div className="relative pb-3 pt-1 text-[13px] sm:text-sm font-semibold flex items-center gap-2 text-sub whitespace-nowrap">
@@ -190,13 +207,30 @@ export function VideoListingSkeleton() {
       </div>
 
       {/* 2. MAIN CONTENT CANVAS SKELETON */}
-      <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6 pb-24">
+      <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 pb-24">
+        {/* UNIFIED UNBOXED EDITORIAL HEADER + UNDERLINE MODE TABS SKELETON */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5">
+          <div className="flex items-baseline gap-2.5">
+            <ShimmerBox className="h-7 w-44 sm:w-52 rounded-lg" />
+            <ShimmerBox className="hidden md:inline-block h-4 w-64 rounded opacity-70" />
+          </div>
+          <div className="inline-flex items-center gap-5 sm:gap-6">
+            <div className="relative pb-2 pt-0.5 flex items-center gap-1.5">
+              <ShimmerBox className="h-4 w-20 rounded" />
+              <span className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-brand" />
+            </div>
+            <div className="pb-2 pt-0.5 flex items-center gap-1.5 opacity-60">
+              <ShimmerBox className="h-4 w-24 rounded" />
+            </div>
+          </div>
+        </div>
+
         {/* VIEW MODE UNDERLINE TABS (Kho Video Tuyển Chọn is ACTIVE) */}
         <div className="flex items-center justify-between gap-4 border-b border-theme">
           <div className="flex items-center gap-5 sm:gap-7">
             <div className="relative pb-3 pt-1 text-[13px] sm:text-sm font-semibold flex items-center gap-2 text-sub whitespace-nowrap">
               <Headphones className="w-4 h-4 shrink-0" />
-              <span>Bài Nghe Tiêu Chuẩn</span>
+              <span>Bài Audio Tiêu Chuẩn</span>
             </div>
             <div className="relative pb-3 pt-1 text-[13px] sm:text-sm font-bold flex items-center gap-2 text-brand-text whitespace-nowrap">
               <Video className="w-4 h-4 shrink-0" />
@@ -305,7 +339,6 @@ export function ListeningStudioSkeleton() {
             <ShimmerBox className="w-8 h-8 rounded-xl" />
             <ShimmerBox className="w-8 h-8 rounded-xl" />
           </div>
-          <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
         </div>
       </div>
 
@@ -653,7 +686,6 @@ export function VideoStudioSkeleton() {
             <ShimmerBox className="w-8 h-8 rounded-xl" />
             <ShimmerBox className="w-8 h-8 rounded-xl" />
           </div>
-          <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
         </div>
       </div>
 

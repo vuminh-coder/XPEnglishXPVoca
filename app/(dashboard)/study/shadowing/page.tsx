@@ -2,8 +2,9 @@
 
 import React, { useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShadowingAudioListingSkeleton } from "@/features/shadowing";
+import { ListeningListingSkeleton } from "@/features/listening";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 
 function ShadowingRedirector() {
   const router = useRouter();
@@ -12,32 +13,35 @@ function ShadowingRedirector() {
   useEffect(() => {
     const rawId = searchParams.get("id") || searchParams.get("lessonId");
     const params = new URLSearchParams(searchParams.toString());
+    if (!params.has("mode")) {
+      params.set("mode", "shadowing");
+    }
     if (rawId) {
       params.set("id", rawId);
+      params.delete("lessonId");
       const isVideo =
+        rawId.startsWith("mov_") ||
         rawId.startsWith("vid_") ||
         rawId.startsWith("yt_") ||
         rawId.startsWith("video_") ||
+        Boolean(findVideoLessonByKey(rawId)) ||
         MOCK_VIDEO_LESSONS.some(
           (v) => v.id === rawId || v.slug === rawId || v.externalId === rawId
         );
-      if (isVideo) {
-        router.replace(`/study/shadowing/video?${params.toString()}`);
-        return;
-      }
-      router.replace(`/study/shadowing/audio?${params.toString()}`);
+      router.replace(
+        `/study/listening-speaking/${isVideo ? "video" : "audio"}?${params.toString()}`
+      );
       return;
     }
-    const queryStr = params.toString();
-    router.replace(queryStr ? `/study/shadowing/audio?${queryStr}` : "/study/shadowing/audio");
+    router.replace(`/study/listening-speaking/audio?${params.toString()}`);
   }, [router, searchParams]);
 
-  return <ShadowingAudioListingSkeleton />;
+  return <ListeningListingSkeleton />;
 }
 
 export default function ShadowingRoutePage() {
   return (
-    <Suspense fallback={<ShadowingAudioListingSkeleton />}>
+    <Suspense fallback={<ListeningListingSkeleton />}>
       <ShadowingRedirector />
     </Suspense>
   );

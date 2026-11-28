@@ -220,7 +220,6 @@ export function ShadowingStudioSkeleton() {
             <ShimmerBox className="w-8 h-8 rounded-xl" />
             <ShimmerBox className="w-8 h-8 rounded-xl" />
           </div>
-          <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
         </div>
       </div>
 
@@ -668,7 +667,6 @@ export function ShadowingVideoStudioSkeleton() {
             <ShimmerBox className="w-8 h-8 rounded-xl" />
             <ShimmerBox className="w-8 h-8 rounded-xl" />
           </div>
-          <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-full shrink-0" />
         </div>
       </div>
 

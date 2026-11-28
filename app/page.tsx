@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
@@ -75,10 +74,10 @@ const VOCAB_TRACKS = [
 
 const CAPABILITIES = [
   {
-    title: "Nghe chép & Nói đuổi",
+    title: "Luyện Nghe – Nói",
     desc: "Luyện Dictation và Shadowing theo từng câu phụ đề song ngữ trên video YouTube.",
-    href: "/study/dictation",
-    cta: "Luyện nghe chép",
+    href: "/study/listening-speaking",
+    cta: "Luyện Nghe – Nói",
     iconWrap: "bg-brand-tint text-brand-text",
     linkColor: "text-brand-text",
     Icon: Headphones,
@@ -217,7 +216,6 @@ export default function LandingPage() {
           </nav>
 
           <div className="hidden md:flex items-center gap-3 shrink-0">
-            <ThemePopoverButton size="sm" />
             {hasAuthenticatedUser ? (
               <Link
                 href="/dashboard"
@@ -246,7 +244,6 @@ export default function LandingPage() {
           </div>
 
           <div className="md:hidden flex items-center gap-2 shrink-0">
-            <ThemePopoverButton size="sm" />
             <button
               type="button"
               aria-label="Toggle Mobile Menu"

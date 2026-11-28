@@ -134,6 +134,7 @@ describe("Roadmap Feature Standards (features/roadmap)", () => {
       const { CURATED_ROADMAP_STEPS } = await import("@/features/roadmap");
       const validPrefixes = [
         "/vocabulary",
+        "/study/listening-speaking",
         "/study/dictation",
         "/study/grammar",
         "/study/shadowing",

@@ -21,6 +21,8 @@ export interface ThemeCardItemData {
 export interface ThemeCardItemProps {
   theme: ThemeCardItemData;
   learnedCount?: number;
+  href?: string;
+  cefrLabel?: string;
 }
 
 const DIFFICULTY_COVER_CONFIG: Record<
@@ -47,6 +49,8 @@ const DIFFICULTY_COVER_CONFIG: Record<
 export function ThemeCardItem({
   theme,
   learnedCount: propLearnedCount,
+  href,
+  cefrLabel,
 }: ThemeCardItemProps) {
   const learnedList = useVocabularyStore((s) => s.learned);
   const [imgError, setImgError] = useState(false);
@@ -68,7 +72,7 @@ export function ThemeCardItem({
 
   return (
     <Link
-      href={`/vocabulary/${theme.id}`}
+      href={href || `/vocabulary/${theme.id}`}
       className="group block min-w-0 select-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--xp-bg)]"
     >
       {/* Editorial 16:10 Cover */}
@@ -99,7 +103,7 @@ export function ThemeCardItem({
 
         {/* Minimal corner CEFR tag */}
         <span className="absolute bottom-2 left-2 z-20 px-2 py-0.5 rounded-md bg-surface/92 border border-theme text-[10px] font-bold tracking-wide text-sub tabular-nums">
-          {diffMeta.cefr}
+          {cefrLabel || diffMeta.cefr}
         </span>
 
         {/* Progress pill shown ONLY when user has learned words in this theme */}

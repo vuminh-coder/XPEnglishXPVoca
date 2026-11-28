@@ -26,17 +26,27 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
   }) {
     const isDictation = branch === "dictation";
 
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        onTabChange(activeTab === "practice" ? "transcript" : "practice");
+      }
+    };
+
     return (
       <div
         role="tablist"
         aria-label="Chuyển đổi khu vực luyện tập và phụ đề"
+        onKeyDown={handleKeyDown}
         className={`flex lg:hidden items-center border-b border-theme bg-navbar/95 px-4 gap-6 shrink-0 select-none sticky top-0 z-20 backdrop-blur-md ${className}`}
       >
         {/* TAB 1: PRACTICE */}
         <button
           type="button"
           role="tab"
+          id="studio-mobile-tab-practice"
           aria-selected={activeTab === "practice"}
+          aria-controls="studio-practice-panel"
           onClick={() => onTabChange("practice")}
           className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             activeTab === "practice"
@@ -50,7 +60,7 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
             <Mic className="w-3.5 h-3.5 shrink-0" />
           )}
           <span className="truncate font-sans">
-            {isDictation ? "Luyện nghe" : "Luyện nói"}
+            {isDictation ? "Dictation" : "Shadowing"}
           </span>
         </button>
 
@@ -58,7 +68,9 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
         <button
           type="button"
           role="tab"
+          id="studio-mobile-tab-transcript"
           aria-selected={activeTab === "transcript"}
+          aria-controls="studio-transcript-panel"
           onClick={() => onTabChange("transcript")}
           className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             activeTab === "transcript"

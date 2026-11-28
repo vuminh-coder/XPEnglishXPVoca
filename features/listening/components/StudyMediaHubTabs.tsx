@@ -6,7 +6,8 @@ import { motion } from "framer-motion";
 import { Headphones, Video, Mic } from "lucide-react";
 
 export interface StudyMediaHubTabsProps {
-  branch: "dictation" | "shadowing";
+  branch: "listening-speaking" | "dictation" | "shadowing";
+  practiceMode?: "dictation" | "shadowing";
   activeMode: "audio" | "video";
   onModeChange?: (mode: "audio" | "video") => void;
   audioCountBadge?: string;
@@ -17,11 +18,12 @@ export interface StudyMediaHubTabsProps {
 
 /**
  * StudyMediaHubTabs: Unified Unboxed Editorial underline tabs switching between Audio
- * and Curated Video hubs across Dictation and Shadowing listing views.
+ * and Curated Video hubs across Listening-Speaking (Dictation & Shadowing) listing views.
  */
 export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
   function StudyMediaHubTabs({
     branch,
+    practiceMode,
     activeMode,
     onModeChange,
     audioCountBadge,
@@ -29,9 +31,13 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
     subtitleText,
     className = "",
   }) {
-    const isDictation = branch === "dictation";
-    const audioHref = `/study/${branch}/audio`;
-    const videoHref = `/study/${branch}/video`;
+    const effectivePractice =
+      practiceMode || (branch === "shadowing" ? "shadowing" : "dictation");
+    const isDictation = effectivePractice === "dictation";
+    const modeSuffix =
+      branch === "listening-speaking" && practiceMode ? `?mode=${practiceMode}` : "";
+    const audioHref = `/study/${branch}/audio${modeSuffix}`;
+    const videoHref = `/study/${branch}/video${modeSuffix}`;
     const layoutId = `${branch}ListingModeIndicator`;
 
     const defaultSubtitle = isDictation
@@ -43,7 +49,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
         className={`flex items-center justify-between gap-4 border-b border-theme ${className}`}
       >
         <nav
-          aria-label={isDictation ? "Chế độ luyện nghe" : "Chế độ luyện nói"}
+          aria-label="Định dạng học liệu Audio hoặc Video"
           className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar"
         >
           {/* TAB 1: AUDIO */}
@@ -62,7 +68,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             ) : (
               <Mic className="w-4 h-4 shrink-0" />
             )}
-            <span>{isDictation ? "Bài Nghe Tiêu Chuẩn" : "Nhại Âm Tiêu Chuẩn"}</span>
+            <span>Bài Audio Tiêu Chuẩn</span>
             {audioCountBadge && (
               <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-surface-hover text-sub">
                 {audioCountBadge}
@@ -89,7 +95,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             }`}
           >
             <Video className="w-4 h-4 shrink-0" />
-            <span>{isDictation ? "Kho Video Tuyển Chọn" : "Nhại Âm Video"}</span>
+            <span>Kho Video Tuyển Chọn</span>
             {videoCountBadge && (
               <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-brand-tint text-brand-text">
                 {videoCountBadge}

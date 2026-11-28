@@ -240,8 +240,8 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(homeLink).toHaveAttribute("href", "/dashboard");
     expect(homeLink.className).toContain("bg-brand");
 
-    const dictationLink = screen.getByRole("link", { name: /Luyện Nghe Dictation/i });
-    expect(dictationLink).toHaveAttribute("href", "/study/dictation");
+    const lsLink = screen.getByRole("link", { name: /Luyện Nghe – Nói/i });
+    expect(lsLink).toHaveAttribute("href", "/study/listening-speaking");
   });
 
   it("Button uses rounded-xl, Royal Blue focus ring, disables during isLoading, and fires onClick when ready", () => {
@@ -748,6 +748,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
       ok: false,
     } as Response);
 
+    mockSearchParams.mockReturnValue(new URLSearchParams("theme=t_basic_greetings&from=hub"));
     useUiStore.setState({ sidebarCollapsed: false, hideBottomNav: false });
     const { unmount: unmountPractice } = render(<PracticePage />);
     expect(useUiStore.getState().sidebarCollapsed).toBe(true);
@@ -879,6 +880,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
   });
 
   it("Word Link Studio auto-collapses sidebar, removes boxed speech & 3D ledges, applies flat 1px borders, and updates paired progress", () => {
+    mockSearchParams.mockReturnValue(new URLSearchParams("theme=t_basic_greetings&unit=1&part=1"));
     useUiStore.setState({ sidebarCollapsed: false, hideBottomNav: false });
     const { container, unmount } = render(<WordLinkClient />);
 
@@ -922,6 +924,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
   });
 
   it("Sentence Builder Studio auto-collapses sidebar, unboxes prompt without dashed word underlines, uses flat 1px chips, and anchors full-bleed bottom bar", () => {
+    mockSearchParams.mockReturnValue(new URLSearchParams("theme=t_basic_greetings&unit=1&part=1"));
     useUiStore.setState({ sidebarCollapsed: false, hideBottomNav: false });
     const { container, unmount } = render(<SentenceBuilderClient />);
 

@@ -2,14 +2,18 @@
 
 import React, { Suspense } from "react";
 import {
-  DictationPageContent,
-  DictationAudioSuspenseFallback,
+  ListeningSpeakingPageContent,
+  ListeningSpeakingAudioSuspenseFallback,
 } from "@/features/listening";
 
 export default function DictationAudioPage() {
   return (
-    <Suspense fallback={<DictationAudioSuspenseFallback />}>
-      <DictationPageContent basePath="/study/dictation/audio" initialMode="audio" />
+    <Suspense fallback={<ListeningSpeakingAudioSuspenseFallback />}>
+      <ListeningSpeakingPageContent
+        basePath="/study/listening-speaking/audio"
+        initialMode="audio"
+        defaultPracticeMode="dictation"
+      />
     </Suspense>
   );
 }

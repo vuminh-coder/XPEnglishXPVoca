@@ -227,7 +227,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2">
             {/* Tonal Secondary Action per AGENTS.md Rule #18 so BẮT ĐẦU NGAY is the sole Primary CTA (M11); check-in lives solely in DashboardStreakStudio on Tablet to avoid duplicate CTAs */}
             <Link
-              href="/study/dictation"
+              href="/study/listening-speaking"
               className="h-9 px-3.5 rounded-xl bg-brand-tint hover:bg-brand-tint/80 text-brand-text border border-brand-subtle text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <Sparkles className="w-3.5 h-3.5 text-brand-text" />
@@ -283,9 +283,9 @@ export default function DashboardPage() {
             hideOnSmall
           />
           <HeaderPillItem
-            href="/study/dictation"
+            href="/study/listening-speaking"
             icon={<Headphones className="w-3.5 h-3.5 text-indigo-500" />}
-            label="Dictation"
+            label="Luyện Nghe – Nói"
             hideOnMedium
           />
         </HeaderPillContainer>

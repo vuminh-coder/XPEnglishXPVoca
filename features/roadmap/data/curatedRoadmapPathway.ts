@@ -792,7 +792,7 @@ const generateCuratedRoadmapSteps = (): ZiczacPathStep[] => {
       description: `Luyện đôi tai bắt âm nhạy bén, nhận diện âm đuôi và gõ chính tả câu đàm thoại thực tế theo chủ đề ${unit.title}.`,
       skillType: "LISTENING",
       isCheckpoint: false,
-      practicePath: `/study/dictation?id=${dictationLessonId}&theme=${unit.themeId}&unit=${uNum}${dictationClipSuffix}`,
+      practicePath: `/study/listening-speaking?id=${dictationLessonId}&mode=dictation&theme=${unit.themeId}&unit=${uNum}${dictationClipSuffix}`,
       xpReward: 30,
       coinsReward: 15,
       durationMinutes: 20,
@@ -840,7 +840,7 @@ const generateCuratedRoadmapSteps = (): ZiczacPathStep[] => {
       skillType: isSpeakingUnit ? "SPEAKING" : "STORY",
       isCheckpoint: false,
       practicePath: isSpeakingUnit
-        ? `/study/shadowing/audio?id=${shadowingLessonId}&theme=${unit.themeId}&unit=${uNum}`
+        ? `/study/listening-speaking/audio?id=${shadowingLessonId}&mode=shadowing&theme=${unit.themeId}&unit=${uNum}`
         : `/study/reading/${readingPassageId}?theme=${unit.themeId}&unit=${uNum}`,
       xpReward: 35,
       coinsReward: 15,

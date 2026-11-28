@@ -13,14 +13,12 @@ import {
   Keyboard,
 } from "lucide-react";
 import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
-import { useUserStore } from "@/stores/userStore";
-import { UserAvatar, formatCleanName } from "@/shared/components/feedback/UserAvatar";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 
 interface StudioTopHeaderProps {
   title: string;
   level?: string;
-  currentMode: "listening" | "shadowing";
+  currentMode: "listening" | "dictation" | "shadowing";
+  onModeChange?: (mode: "dictation" | "shadowing") => void;
   lessonQueryId: string | number;
   isBookmarked?: boolean;
   accent?: string;
@@ -35,6 +33,7 @@ export function StudioTopHeader({
   title,
   level = "B2",
   currentMode,
+  onModeChange,
   lessonQueryId,
   isBookmarked = false,
   accent = "en-US",
@@ -44,25 +43,23 @@ export function StudioTopHeader({
   onBack,
   rightExtraActions,
 }: StudioTopHeaderProps) {
-  const isListening = currentMode === "listening" || (currentMode as string) === "dictation";
+  const isListening = currentMode === "listening" || currentMode === "dictation";
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showKeyboardModal, setShowKeyboardModal] = useState(false);
 
-  const user = useUserStore((s) => s.user);
-  const userName = formatCleanName(user?.fullName || user?.username || user?.email || "Học viên");
-
   const isVideoLesson =
+    String(lessonQueryId).startsWith("mov_") ||
     String(lessonQueryId).startsWith("vid_") ||
     String(lessonQueryId).startsWith("yt_") ||
     String(lessonQueryId).startsWith("video_");
 
   const dictationTargetUrl = isVideoLesson
-    ? `/study/dictation/video?id=${lessonQueryId}`
-    : `/study/dictation/audio?id=${lessonQueryId}`;
+    ? `/study/listening-speaking/video?mode=dictation&id=${lessonQueryId}`
+    : `/study/listening-speaking/audio?mode=dictation&id=${lessonQueryId}`;
 
   const shadowingTargetUrl = isVideoLesson
-    ? `/study/shadowing/video?id=${lessonQueryId}`
-    : `/study/shadowing/audio?id=${lessonQueryId}`;
+    ? `/study/listening-speaking/video?mode=shadowing&id=${lessonQueryId}`
+    : `/study/listening-speaking/audio?mode=shadowing&id=${lessonQueryId}`;
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -107,7 +104,7 @@ export function StudioTopHeader({
         )}
 
         <h2
-          className="text-sm sm:text-base lg:text-[15px] font-bold font-display text-main truncate min-w-0 max-w-[170px] xs:max-w-[240px] sm:max-w-none"
+          className="text-sm sm:text-base lg:text-[15px] font-bold font-display text-main truncate min-w-0 max-w-[115px] xs:max-w-[180px] sm:max-w-none"
           title={title}
         >
           {title}
@@ -117,9 +114,9 @@ export function StudioTopHeader({
           <button
             type="button"
             onClick={onToggleBookmark}
-            className="p-1.5 rounded-xl text-muted-theme hover:text-amber-500 hover:bg-surface-hover transition-colors shrink-0 cursor-pointer hidden xs:inline-flex"
-            title={isBookmarked ? "Bỏ lưu bài học" : "Lưu bài học yêu thích"}
-            aria-label={isBookmarked ? "Bỏ lưu bài học" : "Lưu bài học yêu thích"}
+            className="p-1.5 rounded-xl text-muted-theme hover:text-amber-500 hover:bg-surface-hover transition-colors shrink-0 cursor-pointer hidden sm:inline-flex"
+            title={isBookmarked ? "Bỏ lưu câu" : "Lưu câu yêu thích"}
+            aria-label={isBookmarked ? "Bỏ lưu câu" : "Lưu câu yêu thích"}
           >
             <Star
               className={`w-4 h-4 ${
@@ -131,41 +128,77 @@ export function StudioTopHeader({
           </button>
         )}
 
-        {/* Mode Switcher — Dashboard Underline Tab Grammar */}
+        {/* Mode Switcher — 0ms In-Place Switcher (or Link fallback) accessible on both Mobile & Desktop */}
         <div
-          role="navigation"
+          role={onModeChange ? "tablist" : "navigation"}
           aria-label="Chọn chế độ luyện tập"
-          className="hidden sm:inline-flex items-center gap-4 border-l border-theme pl-3 ml-0.5 self-stretch shrink-0"
+          className="inline-flex items-center gap-2.5 sm:gap-4 border-l border-theme pl-2.5 sm:pl-3 ml-0.5 self-stretch shrink-0"
         >
-          {/* Dictation Tab Link */}
-          <Link
-            href={dictationTargetUrl}
-            aria-current={isListening ? "page" : undefined}
-            className={`h-full inline-flex items-center gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-              isListening
-                ? "border-brand text-brand-text font-extrabold"
-                : "border-transparent text-sub hover:text-main font-semibold"
-            }`}
-            title="Phòng luyện nghe chép chính tả Dictation"
-          >
-            <Headphones className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
-            <span className="hidden sm:inline">Dictation</span>
-          </Link>
+          {onModeChange ? (
+            <>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isListening}
+                onClick={() => onModeChange("dictation")}
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  isListening
+                    ? "border-brand text-brand-text font-extrabold"
+                    : "border-transparent text-sub hover:text-main font-semibold"
+                }`}
+                title="Chế độ nghe chép chính tả Dictation"
+              >
+                <Headphones className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
+                <span>Dictation</span>
+              </button>
 
-          {/* Shadowing Tab Link */}
-          <Link
-            href={shadowingTargetUrl}
-            aria-current={!isListening ? "page" : undefined}
-            className={`h-full inline-flex items-center gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-              !isListening
-                ? "border-brand text-brand-text font-extrabold"
-                : "border-transparent text-sub hover:text-main font-semibold"
-            }`}
-            title="Chuyển sang phòng luyện nói Shadowing"
-          >
-            <Mic className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
-            <span className="hidden sm:inline">Shadowing</span>
-          </Link>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isListening}
+                onClick={() => onModeChange("shadowing")}
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  !isListening
+                    ? "border-brand text-brand-text font-extrabold"
+                    : "border-transparent text-sub hover:text-main font-semibold"
+                }`}
+                title="Chế độ nhại âm & chấm phát âm Shadowing"
+              >
+                <Mic className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
+                <span>Shadowing</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href={dictationTargetUrl}
+                aria-current={isListening ? "page" : undefined}
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  isListening
+                    ? "border-brand text-brand-text font-extrabold"
+                    : "border-transparent text-sub hover:text-main font-semibold"
+                }`}
+                title="Phòng luyện nghe chép chính tả Dictation"
+              >
+                <Headphones className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
+                <span>Dictation</span>
+              </Link>
+
+              <Link
+                href={shadowingTargetUrl}
+                aria-current={!isListening ? "page" : undefined}
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  !isListening
+                    ? "border-brand text-brand-text font-extrabold"
+                    : "border-transparent text-sub hover:text-main font-semibold"
+                }`}
+                title="Chuyển sang phòng luyện nói Shadowing"
+              >
+                <Mic className="w-3.5 sm:w-4 h-3.5 sm:h-4 shrink-0" />
+                <span>Shadowing</span>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Accent Switcher — Dashboard Underline Filter Grammar */}
@@ -234,25 +267,6 @@ export function StudioTopHeader({
             <Keyboard className="w-4 h-4" />
           </button>
         </div>
-
-        <ThemePopoverButton size="sm" />
-
-        {/* 4. User Profile Avatar Link */}
-        <Link
-          href="/profile"
-          className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full hover:ring-2 hover:ring-[var(--color-primary-ring)] transition-all cursor-pointer active:scale-95 shrink-0"
-          title="Hồ sơ cá nhân"
-        >
-          <UserAvatar
-            avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
-            imageUrl={user?.imageUrl}
-            avatar={(user as any)?.avatar}
-            emoji={user?.avatarEmoji}
-            name={userName}
-            size="w-7 h-7 sm:w-8 sm:h-8"
-            className="ring-1.5 ring-[var(--xp-border-strong)]"
-          />
-        </Link>
       </div>
 
       {/* KEYBOARD SHORTCUTS MODAL (Portaled out of backdrop-blur header so fixed inset-0 is never clipped) */}

@@ -54,32 +54,67 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/dictation",
-        destination: "/study/dictation",
+        destination: "/study/listening-speaking?mode=dictation",
         permanent: true,
       },
       {
         source: "/shadowing",
-        destination: "/study/shadowing",
+        destination: "/study/listening-speaking?mode=shadowing",
         permanent: true,
       },
       {
         source: "/study/listening",
-        destination: "/study/dictation",
+        destination: "/study/listening-speaking",
         permanent: true,
       },
       {
         source: "/study/listening/:path*",
-        destination: "/study/dictation/:path*",
+        destination: "/study/listening-speaking/:path*",
+        permanent: true,
+      },
+      {
+        source: "/study/dictation",
+        destination: "/study/listening-speaking?mode=dictation",
+        permanent: true,
+      },
+      {
+        source: "/study/dictation/audio",
+        destination: "/study/listening-speaking/audio?mode=dictation",
+        permanent: true,
+      },
+      {
+        source: "/study/dictation/video",
+        destination: "/study/listening-speaking/video?mode=dictation",
+        permanent: true,
+      },
+      {
+        source: "/study/dictation/video/comprehension/:id",
+        destination: "/study/listening-speaking/video/comprehension/:id",
+        permanent: true,
+      },
+      {
+        source: "/study/dictation/video/:id([^/]+)/comprehension",
+        destination: "/study/listening-speaking/video/comprehension/:id",
+        permanent: true,
+      },
+      {
+        source: "/study/shadowing",
+        destination: "/study/listening-speaking?mode=shadowing",
+        permanent: true,
+      },
+      {
+        source: "/study/shadowing/audio",
+        destination: "/study/listening-speaking/audio?mode=shadowing",
+        permanent: true,
+      },
+      {
+        source: "/study/shadowing/video",
+        destination: "/study/listening-speaking/video?mode=shadowing",
         permanent: true,
       },
       {
         source: "/study/plan",
         destination: "/analytics",
-        permanent: true,
-      },
-      {
-        source: "/study/dictation/video/:id([^/]+)/comprehension",
-        destination: "/study/dictation/video/comprehension/:id",
         permanent: true,
       },
     ];

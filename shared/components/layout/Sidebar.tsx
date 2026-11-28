@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -19,7 +19,6 @@ import {
   Compass,
   Trophy,
   Headphones,
-  Mic,
   PanelLeftClose,
   PanelLeft,
   ChevronDown,
@@ -32,8 +31,6 @@ import {
   Wand2,
   User,
   BookText,
-  Link2,
-  Puzzle,
   GraduationCap,
   ShieldAlert,
 } from "lucide-react";
@@ -83,16 +80,10 @@ const sections: SidebarSection[] = [
     title: "LUYỆN TẬP",
     links: [
       {
-        name: "Dictation",
-        path: "/study/dictation",
+        name: "Luyện Nghe – Nói",
+        path: "/study/listening-speaking",
         icon: <Headphones className="w-[23px] h-[23px]" strokeWidth={1.9} />,
-        page: "dictation",
-      },
-      {
-        name: "Shadowing",
-        path: "/study/shadowing",
-        icon: <Mic className="w-[23px] h-[23px]" strokeWidth={1.9} />,
-        page: "shadowing",
+        page: "listening-speaking",
       },
       {
         name: "Hội thoại AI",
@@ -107,22 +98,10 @@ const sections: SidebarSection[] = [
         page: "reading",
       },
       {
-        name: "Luyện từ vựng",
+        name: "Luyện Từ & Câu",
         path: "/study/practice",
         icon: <BookOpen className="w-[23px] h-[23px]" strokeWidth={1.9} />,
         page: "practice",
-      },
-      {
-        name: "Nối từ",
-        path: "/study/word-link",
-        icon: <Link2 className="w-[23px] h-[23px]" strokeWidth={1.9} />,
-        page: "wordlink",
-      },
-      {
-        name: "Ghép câu",
-        path: "/study/sentence-builder",
-        icon: <Puzzle className="w-[23px] h-[23px]" strokeWidth={1.9} />,
-        page: "sentencebuilder",
       },
       {
         name: "Thi thử đề",
@@ -325,7 +304,14 @@ function SidebarNavInner({
                   const isActive =
                     pathname === link.path ||
                     (link.path !== "/" && pathname.startsWith(link.path)) ||
-                    (link.path === "/study/dictation" && pathname?.startsWith("/study/listening")) ||
+                    (link.path === "/study/listening-speaking" &&
+                      (pathname?.startsWith("/study/dictation") ||
+                        pathname?.startsWith("/study/shadowing") ||
+                        pathname?.startsWith("/study/listening"))) ||
+                    (link.path === "/study/practice" &&
+                      (pathname?.startsWith("/study/word-link") ||
+                        pathname?.startsWith("/study/sentence-builder") ||
+                        pathname?.startsWith("/study/match"))) ||
                     (link.path === "/community/leaderboard" && pathname?.startsWith("/community"));
 
                   return (
@@ -545,52 +531,54 @@ function SidebarNavInner({
                     </Link>
                   )}
 
-                  {/* 2. Giao diện 8 sắc thái */}
-                  <div className="my-1 border-t border-theme" />
+                  {/* 2. Giao diện 8 sắc thái — Desktop only (Mobile uses AppTopHeader) */}
+                  <div className="hidden lg:block">
+                    <div className="my-1 border-t border-theme" />
 
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setShowThemeSubmenu(!showThemeSubmenu)}
-                      className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl font-medium text-[14px] text-main hover:bg-surface-hover transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <div className="flex items-center gap-3 shrink-0">
-                        <ThemeModeIcon
-                          option={activeThemeMeta}
-                          className="w-[18px] h-[18px]"
-                          strokeWidth={1.9}
-                        />
-                        <span>Giao diện</span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-xs font-semibold text-sub">
-                          {activeThemeMeta.label}
-                        </span>
-                        <ChevronRight
-                          className={`w-[18px] h-[18px] text-muted-theme stroke-[1.8] transition-transform duration-200 shrink-0 ${
-                            showThemeSubmenu ? "rotate-90 text-brand-text" : ""
-                          }`}
-                        />
-                      </div>
-                    </button>
-
-                    <AnimatePresence>
-                      {showThemeSubmenu && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0, y: -2 }}
-                          animate={{ opacity: 1, height: "auto", y: 0 }}
-                          exit={{ opacity: 0, height: 0, y: -2 }}
-                          transition={{ duration: 0.15 }}
-                          className="my-1 ml-3 pl-2 border-l-2 border-theme overflow-hidden"
-                        >
-                          <ThemeMenuSublist
-                            compact
-                            className="max-h-64 overflow-y-auto pr-0.5"
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setShowThemeSubmenu(!showThemeSubmenu)}
+                        className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl font-medium text-[14px] text-main hover:bg-surface-hover transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <div className="flex items-center gap-3 shrink-0">
+                          <ThemeModeIcon
+                            option={activeThemeMeta}
+                            className="w-[18px] h-[18px]"
+                            strokeWidth={1.9}
                           />
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          <span>Giao diện</span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-xs font-semibold text-sub">
+                            {activeThemeMeta.label}
+                          </span>
+                          <ChevronRight
+                            className={`w-[18px] h-[18px] text-muted-theme stroke-[1.8] transition-transform duration-200 shrink-0 ${
+                              showThemeSubmenu ? "rotate-90 text-brand-text" : ""
+                            }`}
+                          />
+                        </div>
+                      </button>
+
+                      <AnimatePresence>
+                        {showThemeSubmenu && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0, y: -2 }}
+                            animate={{ opacity: 1, height: "auto", y: 0 }}
+                            exit={{ opacity: 0, height: 0, y: -2 }}
+                            transition={{ duration: 0.15 }}
+                            className="my-1 ml-3 pl-2 border-l-2 border-theme overflow-hidden"
+                          >
+                            <ThemeMenuSublist
+                              compact
+                              className="max-h-64 overflow-y-auto pr-0.5"
+                            />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   </div>
 
                   {/* 3. Đăng xuất */}
@@ -735,10 +723,12 @@ function SidebarNavInner({
 const LINK_WIDTH_MAP: Record<string, string> = {
   "Trang chủ": "w-[72px]",
   "Phát âm IPA": "w-[92px]",
+  "Luyện Nghe – Nói": "w-[118px]",
   "Dictation": "w-[64px]",
   "Shadowing": "w-[80px]",
   "Hội thoại AI": "w-[86px]",
   "Đọc hiểu": "w-[74px]",
+  "Luyện Từ & Câu": "w-[108px]",
   "Luyện từ vựng": "w-[98px]",
   "Thi thử đề": "w-[76px]",
   "Video của tôi": "w-[94px]",
@@ -842,6 +832,14 @@ export function SidebarSkeleton({
                   const isActive =
                     pathname === link.path ||
                     (link.path !== "/" && pathname?.startsWith(link.path)) ||
+                    (link.path === "/study/listening-speaking" &&
+                      (pathname?.startsWith("/study/dictation") ||
+                        pathname?.startsWith("/study/shadowing") ||
+                        pathname?.startsWith("/study/listening"))) ||
+                    (link.path === "/study/practice" &&
+                      (pathname?.startsWith("/study/word-link") ||
+                        pathname?.startsWith("/study/sentence-builder") ||
+                        pathname?.startsWith("/study/match"))) ||
                     (link.path === "/community/leaderboard" && pathname?.startsWith("/community")) ||
                     (!pathname && link.path === "/dashboard");
 

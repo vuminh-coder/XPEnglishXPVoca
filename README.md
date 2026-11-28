@@ -1,6 +1,6 @@
 # XP English & XP Voca — Hệ Thống Học Tiếng Anh Thông Minh AI
 
-Nền tảng học tiếng Anh tương tác tích hợp **Gia sư AI 1-on-1**, **Lộ trình 24 Unit S-Curve (144 chặng)**, **Luyện nghe chép chính tả (Dictation)**, **Luyện nói nhại giọng bản xứ (Shadowing)**, **40 bài đọc chuyên sâu**, **Thi thử 39 đề chuẩn TOEIC/IELTS** và **Đấu trường từ vựng 1v1 (PvP)**.
+Nền tảng học tiếng Anh tương tác tích hợp **Gia sư AI 1-on-1**, **Lộ trình 24 Unit S-Curve (144 chặng)**, **Trung tâm Luyện Nghe – Nói hợp nhất (Dictation & Shadowing)**, **40 bài đọc chuyên sâu**, **Thi thử 39 đề chuẩn TOEIC/IELTS** và **Đấu trường từ vựng 1v1 (PvP)**.
 
 ---
 
@@ -49,7 +49,7 @@ Toàn bộ nội quy cốt lõi (`[luôn đọc]`), vai trò AI Agent, danh mụ
 │   ├── analytics/ & dashboard/ # Dashboard 12-cột, Check-in Emerald CTA, Heatmap 6 tháng & Waveform SVG
 │   ├── exam-prep/ & reading/   # Thi thử 39 đề TOEIC/IELTS (2.908Q) & 40 bài đọc Master Edition (200Q)
 │   ├── listening/, shadowing/  # Studio Dictation, Shadowing (122 audio / 1.285+ câu, 48 movie clips) & YouTube
-│   ├── practice/ & review/     # Phòng luyện từ vựng 100dvh & Ôn tập Spaced Repetition SM-2
+│   ├── practice/ & review/     # Trung tâm Luyện Từ & Câu 2 tầng (215 chủ đề, Nối từ, Ghép câu) & SM-2
 │   ├── roadmap/ & pvp/         # Lộ trình 24 Unit S-Curve (144 chặng) & Đấu trường 1v1 PvP Live
 │   └── vocabulary/             # 60 chủ đề A1–A2 (1.248+ từ) + 155 chủ đề B1–C2 (8.900+ từ) + deepDictionary
 ├── infrastructure/             # Prisma DB Client, Upstash Redis sharedStore, Auth (PBKDF2/JWT), Rate Limiter

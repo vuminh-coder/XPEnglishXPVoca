@@ -46,7 +46,7 @@ interface VideoComprehensionStudioViewProps {
 export function VideoComprehensionStudioView({
   lessonId,
   lessonTitle: initialTitle,
-  onBackUrl = "/study/dictation/video",
+  onBackUrl = "/study/listening-speaking/video",
 }: VideoComprehensionStudioViewProps) {
   const router = useRouter();
   const awardXp = useAuthStore((s) => s.awardXp);
@@ -584,7 +584,7 @@ export function VideoComprehensionStudioView({
                   </button>
 
                   <Link
-                    href={`/study/dictation/video?lessonId=${lessonId}`}
+                    href={`/study/listening-speaking/video?id=${lessonId}&mode=dictation`}
                     className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-2 transition-colors active:scale-95"
                   >
                     <Headphones className="w-4 h-4" />
@@ -871,7 +871,7 @@ export function VideoComprehensionStudioView({
             recommendedLessons={recommendedLessons}
             completedLessonIds={[]}
             onSelectLesson={(recId) => {
-              router.push(`/study/dictation/video/comprehension/${recId}`);
+              router.push(`/study/listening-speaking/video/comprehension/${recId}`);
             }}
             onShuffleRecommendations={handleShuffleRecommendations}
             practiceMode="listening"

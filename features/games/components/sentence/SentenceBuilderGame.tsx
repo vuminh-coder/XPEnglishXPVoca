@@ -22,7 +22,6 @@ import {
   saveStageMatchedVocab,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { getCharacterForRound, CompanionCharacter } from "../../data/characterRoster";
 import { synthesizeThemeSentences, fisherYatesShuffle } from "../../utils/themeSentenceSynthesizer";
 
@@ -38,6 +37,7 @@ export interface SentenceBuilderGameProps {
   currentPart?: number;
   totalParts?: number;
   onNextPart?: () => void;
+  subHeaderSlot?: React.ReactNode;
 }
 
 interface WordToken {
@@ -60,6 +60,7 @@ export function SentenceBuilderGame({
   currentPart,
   totalParts,
   onNextPart,
+  subHeaderSlot,
 }: SentenceBuilderGameProps) {
   const { addToast } = useNotificationStore();
 
@@ -353,14 +354,16 @@ export function SentenceBuilderGame({
         });
       }
 
-      // Automatically synchronize session progress with the Roadmap S-Curve pathway
-      syncRoadmapSessionProgress({
-        themeId,
-        unitNumber,
-        skillType: "SENTENCE",
-        completedPart: currentPart || 1,
-        totalParts: totalParts || 2,
-      });
+      // Automatically synchronize session progress with the Roadmap S-Curve pathway when linked to a Unit
+      if (unitNumber) {
+        syncRoadmapSessionProgress({
+          themeId,
+          unitNumber,
+          skillType: "SENTENCE",
+          completedPart: currentPart || 1,
+          totalParts: totalParts || 2,
+        });
+      }
     }
   }, [gameOver, score, addToast, reviewItems, packages, themeId, unitNumber, currentPart, totalParts]);
 
@@ -449,8 +452,8 @@ export function SentenceBuilderGame({
       <div
         className={
           fullWidth
-            ? "w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-1 shrink-0"
-            : "w-full pb-2 shrink-0"
+            ? "w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5"
+            : "w-full pb-2 shrink-0 space-y-2"
         }
       >
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
@@ -515,10 +518,9 @@ export function SentenceBuilderGame({
               <span className="text-muted-theme/60 font-medium">/</span>
               <span>{packages.length || TOTAL_ROUNDS}</span>
             </div>
-
-            <ThemePopoverButton size="sm" />
           </div>
         </div>
+        {subHeaderSlot}
       </div>
 
       {/* 2. BALANCED CENTER ARENA VIEWPORT */}

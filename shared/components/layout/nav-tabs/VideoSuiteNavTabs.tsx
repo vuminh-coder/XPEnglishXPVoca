@@ -2,7 +2,7 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import { Video, Headphones, Mic, ListOrdered } from "lucide-react";
+import { Video, Headphones, ListOrdered } from "lucide-react";
 import { HeaderPillContainer, HeaderPillItem } from "../AppTopHeader";
 
 export interface VideoSuiteNavTabsProps {
@@ -14,10 +14,13 @@ export function VideoSuiteNavTabs({ className }: VideoSuiteNavTabsProps) {
 
   const isMyVideoActive =
     pathname === "/myvideo" || pathname?.startsWith("/myvideo/");
-  const isDictationActive =
-    pathname === "/study/dictation/video" || pathname?.startsWith("/study/dictation/video");
-  const isShadowingActive =
-    pathname === "/study/shadowing/video" || pathname?.startsWith("/study/shadowing/video");
+  const isListeningSpeakingVideoActive =
+    pathname === "/study/listening-speaking/video" ||
+    pathname?.startsWith("/study/listening-speaking/video") ||
+    pathname === "/study/dictation/video" ||
+    pathname?.startsWith("/study/dictation/video") ||
+    pathname === "/study/shadowing/video" ||
+    pathname?.startsWith("/study/shadowing/video");
   const isVocabActive =
     pathname === "/vocabulary" || pathname?.startsWith("/vocabulary/");
 
@@ -31,18 +34,11 @@ export function VideoSuiteNavTabs({ className }: VideoSuiteNavTabsProps) {
         label="Video của tôi"
       />
       <HeaderPillItem
-        active={isDictationActive}
-        href="/study/dictation/video"
+        active={isListeningSpeakingVideoActive}
+        href="/study/listening-speaking/video"
         layoutId="videoSuiteNavActiveTab"
         icon={<Headphones className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />}
-        label="Dictation"
-      />
-      <HeaderPillItem
-        active={isShadowingActive}
-        href="/study/shadowing/video"
-        layoutId="videoSuiteNavActiveTab"
-        icon={<Mic className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400" />}
-        label="Shadowing"
+        label="Luyện Nghe – Nói"
       />
       <HeaderPillItem
         active={isVocabActive}

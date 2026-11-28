@@ -132,10 +132,19 @@ export function useShadowingAudioRecorder({
     };
   }, []);
 
-  // Sync initial sentence scores from DB when lesson loads
+  // Sync initial sentence scores from DB when lesson loads (ignoring internal __dictationDone / __shadowingDone metadata)
   useEffect(() => {
-    if (currentLesson?.userProgress?.inlineAiScores) {
-      setSentenceScores(currentLesson.userProgress.inlineAiScores);
+    const rawScores = currentLesson?.userProgress?.inlineAiScores;
+    if (rawScores && typeof rawScores === "object" && !Array.isArray(rawScores)) {
+      const numericScores: { [idx: number]: number } = {};
+      for (const [k, v] of Object.entries(rawScores)) {
+        if (k.startsWith("__")) continue;
+        const idx = Number(k);
+        if (Number.isFinite(idx) && typeof v === "number") {
+          numericScores[idx] = v;
+        }
+      }
+      setSentenceScores(numericScores);
     } else {
       setSentenceScores({});
     }

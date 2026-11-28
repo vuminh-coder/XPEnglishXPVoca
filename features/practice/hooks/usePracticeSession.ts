@@ -9,15 +9,12 @@ import { useNotificationStore } from "@/stores/notificationStore";
 import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
-import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
-import { ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabularies";
 import { partitionVocabularyPool } from "@/features/vocabulary/utils/vocabularyPartition";
 import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSessionSync";
 import {
   saveStageMatchedVocab,
   getStageMatchedVocab,
   resolveActiveRoadmapContext,
-  getPureThemeVocabularyPool,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { gameAudio } from "@/features/games/utils/gameAudio";
 import { usePracticeCatalogStore, INITIAL_PRACTICE_VOCABS } from "@/stores/practiceCatalogStore";
@@ -27,8 +24,12 @@ import { seededShuffle } from "../utils/shuffle";
 import {
   stripParentheses,
   extractConciseMeaning,
-  isPureVocabularyWord,
 } from "../utils/cleanText";
+import {
+  isValidSmartDeckId,
+  resolveSmartDeck,
+  resolveThemeDeck,
+} from "../utils/vocabDeckResolver";
 import { usePracticeSpeech } from "./usePracticeSpeech";
 
 const QUESTION_TIME_LIMIT = 30;
@@ -42,6 +43,8 @@ export function usePracticeSession() {
   const partParam = searchParams.get("part");
   const totalPartsParam = searchParams.get("totalParts");
   const levelParam = searchParams.get("level");
+  const deckParam = searchParams.get("deck");
+  const seedParam = searchParams.get("seed");
   const modeParam = searchParams.get("subMode") || searchParams.get("mode");
   const isCheckpoint = searchParams.get("mode") === "checkpoint" || modeParam === "checkpoint";
 
@@ -138,39 +141,79 @@ export function usePracticeSession() {
     [themeParam, unitParam, partParam, totalPartsParam, isCheckpoint]
   );
 
-  // Extract pure vocabulary pool matching the theme when navigated with Roadmap params or Checkpoint
-  const rawThemeVocabs = useMemo(() => {
-    if (!resolvedContext.isExplicitUrl && !isCheckpoint) return null;
-    return getPureThemeVocabularyPool(resolvedContext.themeId);
-  }, [resolvedContext.isExplicitUrl, resolvedContext.themeId, isCheckpoint]);
+  // Resolve full 215-theme deck OR Smart Deck (`mistakes` | `bookmarks` | `random`)
+  const resolvedDeck = useMemo(() => {
+    if (isValidSmartDeckId(deckParam) && !isCheckpoint) {
+      return resolveSmartDeck(
+        deckParam,
+        useVocabularyStore.getState().learned,
+        seedParam
+      );
+    }
+    if (resolvedContext.isExplicitUrl || isCheckpoint) {
+      return resolveThemeDeck(
+        themeParam || resolvedContext.themeId,
+        unitParam || (isCheckpoint ? resolvedContext.unitNumber : null)
+      );
+    }
+    return null;
+  }, [
+    deckParam,
+    seedParam,
+    resolvedContext.isExplicitUrl,
+    resolvedContext.themeId,
+    resolvedContext.unitNumber,
+    themeParam,
+    unitParam,
+    isCheckpoint,
+  ]);
+
+  const rawThemeVocabs = resolvedDeck?.pool ?? null;
+
+  const effectiveTotalParts = useMemo(() => {
+    if (isCheckpoint) return 1;
+    const parsedTotal = totalPartsParam ? parseInt(totalPartsParam, 10) : NaN;
+    if (!Number.isNaN(parsedTotal) && parsedTotal >= 1) return parsedTotal;
+    if (resolvedDeck) return resolvedDeck.defaultTotalParts;
+    return resolvedContext.totalParts;
+  }, [isCheckpoint, totalPartsParam, resolvedDeck, resolvedContext.totalParts]);
+
+  const effectivePart = useMemo(() => {
+    if (isCheckpoint) return 1;
+    const parsedPart = partParam ? parseInt(partParam, 10) : NaN;
+    if (!Number.isNaN(parsedPart) && parsedPart >= 1) {
+      return Math.min(parsedPart, effectiveTotalParts);
+    }
+    return Math.min(resolvedContext.part, effectiveTotalParts);
+  }, [isCheckpoint, partParam, effectiveTotalParts, resolvedContext.part]);
 
   // Partition vocabulary pool according to resolved part and totalParts
   const partitionResult = useMemo(() => {
     if (!rawThemeVocabs || rawThemeVocabs.length === 0) {
       return {
         items: [] as typeof rawThemeVocabs,
-        currentPart: resolvedContext.part,
-        totalParts: resolvedContext.totalParts,
-        hasNextPart: resolvedContext.part < resolvedContext.totalParts,
+        currentPart: effectivePart,
+        totalParts: effectiveTotalParts,
+        hasNextPart: effectivePart < effectiveTotalParts,
         nextPartNumber:
-          resolvedContext.part < resolvedContext.totalParts
-            ? resolvedContext.part + 1
+          effectivePart < effectiveTotalParts
+            ? effectivePart + 1
             : (undefined as number | undefined),
-        hasPrevPart: resolvedContext.part > 1,
+        hasPrevPart: effectivePart > 1,
         prevPartNumber:
-          resolvedContext.part > 1 ? resolvedContext.part - 1 : (undefined as number | undefined),
+          effectivePart > 1 ? effectivePart - 1 : (undefined as number | undefined),
       };
     }
     if (isCheckpoint) {
       // Checkpoint mode: 15 curated questions balanced across Part 1 & Part 2, prioritizing past mistakes
-      const unitNum = resolvedContext.unitNumber;
+      const unitNum = resolvedDeck?.roadmapUnitNumber ?? resolvedContext.unitNumber;
       const b1 = getStageMatchedVocab({
-        themeId: resolvedContext.themeId,
+        themeId: resolvedDeck?.themeId ?? resolvedContext.themeId,
         unitNumber: unitNum,
         part: 1,
       });
       const b2 = getStageMatchedVocab({
-        themeId: resolvedContext.themeId,
+        themeId: resolvedDeck?.themeId ?? resolvedContext.themeId,
         unitNumber: unitNum,
         part: 2,
       });
@@ -212,14 +255,14 @@ export function usePracticeSession() {
       };
     }
     return partitionVocabularyPool(rawThemeVocabs, {
-      part: resolvedContext.part,
-      totalParts: resolvedContext.totalParts,
+      part: effectivePart,
+      totalParts: effectiveTotalParts,
     });
-  }, [rawThemeVocabs, resolvedContext, isCheckpoint]);
+  }, [rawThemeVocabs, effectivePart, effectiveTotalParts, resolvedDeck, resolvedContext, isCheckpoint]);
 
-  // Load vocabularies from Backend API via SWR Store (only when no themeParam provided)
+  // Load vocabularies from Backend API via SWR Store (only when no themeParam or deckParam provided)
   useEffect(() => {
-    if (themeParam) return;
+    if (themeParam || isValidSmartDeckId(deckParam)) return;
     let isCancelled = false;
     fetchPracticeVocabs({ themeId: themeParam, level: levelParam }).then((items) => {
       if (!isCancelled && items && items.length > 0) {
@@ -229,7 +272,7 @@ export function usePracticeSession() {
     return () => {
       isCancelled = true;
     };
-  }, [dateParam, themeParam, levelParam, fetchPracticeVocabs]);
+  }, [dateParam, themeParam, deckParam, levelParam, fetchPracticeVocabs]);
 
   // Guaranteed partitioned or 25 items session with 0ms Frame-0 render
   const vocabs: PracticeWord[] = useMemo(() => {
@@ -647,9 +690,12 @@ export function usePracticeSession() {
     useUserStore.getState().addPracticeTime(mins, targetSkill);
     recordSkillPractice(user?.id || "local_user", "Từ vựng", mins, totalEarnedXp);
 
+    const activeBridgeTheme = resolvedDeck?.themeId || themeParam || resolvedContext.themeId;
+    const activeRoadmapUnit = resolvedDeck?.roadmapUnitNumber;
+
     saveStageMatchedVocab({
-      themeId: resolvedContext.themeId,
-      unitNumber: resolvedContext.unitNumber,
+      themeId: activeBridgeTheme,
+      unitNumber: activeRoadmapUnit,
       part: partitionResult.currentPart || 1,
       matchedIds: vocabs.map((v) => v.id).filter(Boolean),
       matchedWords: vocabs.map((v) => v.word).filter(Boolean),
@@ -657,15 +703,17 @@ export function usePracticeSession() {
       mergeExistingMistakes: true,
     });
 
-    syncRoadmapSessionProgress({
-      themeId: resolvedContext.themeId,
-      unitNumber: resolvedContext.unitNumber,
-      skillType: isCheckpoint ? "CHECKPOINT" : "VOCAB",
-      completedPart: partitionResult.currentPart,
-      totalParts: partitionResult.totalParts,
-      checkpointScore: isCheckpoint ? finalAccuracyPercent : undefined,
-      checkpointPassed: isCheckpoint ? passedCheckpoint : undefined,
-    });
+    if (activeRoadmapUnit || isCheckpoint) {
+      syncRoadmapSessionProgress({
+        themeId: activeBridgeTheme,
+        unitNumber: activeRoadmapUnit ?? resolvedContext.unitNumber,
+        skillType: isCheckpoint ? "CHECKPOINT" : "VOCAB",
+        completedPart: partitionResult.currentPart,
+        totalParts: partitionResult.totalParts,
+        checkpointScore: isCheckpoint ? finalAccuracyPercent : undefined,
+        checkpointPassed: isCheckpoint ? passedCheckpoint : undefined,
+      });
+    }
 
     setIsCompleted(true);
 
@@ -705,6 +753,8 @@ export function usePracticeSession() {
     setIsCompleted,
     totalEarnedXp,
     addToast,
+    resolvedDeck,
+    themeParam,
     resolvedContext.themeId,
     resolvedContext.unitNumber,
     isCheckpoint,
@@ -714,12 +764,12 @@ export function usePracticeSession() {
     sessionCorrectCount,
   ]);
 
-  // Reset question & session state when partition params change (e.g. advancing from Part 1 to Part 2)
+  // Reset question & session state when partition or deck params change
   const prevPartitionKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    const key = `${themeParam || ""}_${unitParam || ""}_${partitionResult.currentPart}_${
-      isCheckpoint ? "cp" : ""
-    }`;
+    const key = `${themeParam || ""}_${deckParam || ""}_${seedParam || ""}_${unitParam || ""}_${
+      partitionResult.currentPart
+    }_${isCheckpoint ? "cp" : ""}`;
     if (prevPartitionKeyRef.current !== null && prevPartitionKeyRef.current !== key) {
       restartSession();
       setQXp(0);
@@ -737,6 +787,8 @@ export function usePracticeSession() {
     prevPartitionKeyRef.current = key;
   }, [
     themeParam,
+    deckParam,
+    seedParam,
     unitParam,
     partitionResult.currentPart,
     isCheckpoint,
@@ -831,8 +883,12 @@ export function usePracticeSession() {
     lastEarnedXp,
     sessionCorrectCount,
     // Partition & Roadmap Sync
-    themeParam: themeParam || resolvedContext.themeId,
-    unitParam: unitParam || String(resolvedContext.unitNumber),
+    themeParam: themeParam || resolvedDeck?.themeId || resolvedContext.themeId,
+    unitParam: unitParam || (resolvedDeck?.roadmapUnitNumber ? String(resolvedDeck.roadmapUnitNumber) : ""),
+    deckParam,
+    topicLabel: resolvedDeck?.topicLabel,
+    levelLabel: resolvedDeck?.levelLabel,
+    roadmapUnitNumber: resolvedDeck?.roadmapUnitNumber,
     currentPart: partitionResult.currentPart,
     totalParts: partitionResult.totalParts,
     hasNextPart: partitionResult.hasNextPart,

@@ -66,9 +66,10 @@ interface InteractiveTranscriptSidebarProps {
   isLoadingRecommendations?: boolean;
   isLoadingSentences?: boolean;
   sentenceScores?: { [idx: number]: number };
+  secondaryCompletedSentences?: { [idx: number]: boolean };
   showTimestamps?: boolean;
   showProgressHeader?: boolean;
-  practiceMode?: "listening" | "shadowing";
+  practiceMode?: "listening" | "dictation" | "shadowing";
   initialShowAllTexts?: boolean;
 }
 
@@ -76,6 +77,7 @@ function InteractiveTranscriptSidebarComponent({
   transcript = [],
   currentIndex = 0,
   completedSentences = {},
+  secondaryCompletedSentences,
   sentenceScores,
   onSelectSentence,
   onReplaySentence,
@@ -252,6 +254,7 @@ function InteractiveTranscriptSidebarComponent({
               transcript.map((sentence, idx) => {
                 const isCurrent = idx === currentIndex;
                 const isCompleted = !!completedSentences[idx];
+                const isSecondaryDone = !!secondaryCompletedSentences?.[idx];
 
                 const viTranslation = (
                   sentence.translation ||
@@ -338,6 +341,11 @@ function InteractiveTranscriptSidebarComponent({
                           ) : (
                             <span className="text-[11px] font-bold font-sans text-brand-text">
                               Đang học
+                            </span>
+                          )}
+                          {isSecondaryDone && (
+                            <span className="text-[10.5px] font-semibold font-sans text-sub px-1.5 py-0.5 rounded-md bg-surface-hover">
+                              {practiceMode === "shadowing" ? "✓ Dictation" : "🎙️ Shadowing"}
                             </span>
                           )}
                         </div>

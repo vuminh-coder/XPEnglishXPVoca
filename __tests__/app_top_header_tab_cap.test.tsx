@@ -49,12 +49,12 @@ describe("AppTopHeader Maximum 4 Tabs Architectural Rule (<= 4 tabs per header)"
     expect(React.Children.count(children)).toBe(4);
   });
 
-  it("verifies AiSuiteNavTabs renders exactly 4 tabs", () => {
+  it("verifies AiSuiteNavTabs renders <= 4 tabs (3 tabs)", () => {
     const el = AiSuiteNavTabs({});
     expect(React.isValidElement(el)).toBe(true);
     const children = el.props.children;
     expect(React.Children.count(children)).toBeLessThanOrEqual(4);
-    expect(React.Children.count(children)).toBe(4);
+    expect(React.Children.count(children)).toBe(3);
   });
 
   it("verifies ProfileSuiteNavTabs renders <= 4 tabs (3 tabs)", () => {
@@ -73,12 +73,12 @@ describe("AppTopHeader Maximum 4 Tabs Architectural Rule (<= 4 tabs per header)"
     expect(React.Children.count(children)).toBe(3);
   });
 
-  it("verifies VideoSuiteNavTabs renders exactly 4 tabs", () => {
+  it("verifies VideoSuiteNavTabs renders <= 4 tabs (3 tabs)", () => {
     const el = VideoSuiteNavTabs({});
     expect(React.isValidElement(el)).toBe(true);
     const children = el.props.children;
     expect(React.Children.count(children)).toBeLessThanOrEqual(4);
-    expect(React.Children.count(children)).toBe(4);
+    expect(React.Children.count(children)).toBe(3);
   });
 
   it("verifies ProgressSuiteNavTabs renders <= 4 tabs (3 tabs for TIẾN ĐỘ suite)", () => {

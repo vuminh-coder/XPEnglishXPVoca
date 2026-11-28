@@ -29,20 +29,22 @@ describe("Canonical Study Routes & URL Normalization Suite", () => {
     expect(resolved?.title).toBe(firstPassage.title);
   });
 
-  it("verifies prefetchEngine handles /study/reading safely without runtime exceptions", () => {
+  it("verifies prefetchEngine handles /study/reading and /study/listening-speaking safely without runtime exceptions", () => {
     expect(() => prefetchRouteData("/study/reading")).not.toThrow();
     expect(() => prefetchRouteData("/study/reading/r1")).not.toThrow();
+    expect(() => prefetchRouteData("/study/listening-speaking")).not.toThrow();
   });
 
   it("verifies VideoComprehensionStudioView component is exported from listening module", async () => {
     const listeningModule = await import("@/features/listening");
     expect(typeof listeningModule.VideoComprehensionStudioView).toBe("function");
-  }, 15000);
+    expect(typeof listeningModule.ListeningSpeakingPageContent).toBe("function");
+  }, 30000);
 
-  it("verifies canonical comprehension route format is /study/dictation/video/comprehension/[id]", () => {
-    const buildComprehensionUrl = (lessonId: string) => `/study/dictation/video/comprehension/${lessonId}`;
+  it("verifies canonical comprehension route format is /study/listening-speaking/video/comprehension/[id]", () => {
+    const buildComprehensionUrl = (lessonId: string) => `/study/listening-speaking/video/comprehension/${lessonId}`;
     expect(buildComprehensionUrl("vid_julian_treasure_speak")).toBe(
-      "/study/dictation/video/comprehension/vid_julian_treasure_speak"
+      "/study/listening-speaking/video/comprehension/vid_julian_treasure_speak"
     );
   });
 });

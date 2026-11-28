@@ -41,31 +41,30 @@ export default function BottomNav() {
     pathname?.includes("/comprehension");
 
   const isStudioPracticeRoute = Boolean(
+    pathname?.startsWith("/study/listening-speaking") ||
     pathname?.startsWith("/study/dictation") ||
     pathname?.startsWith("/study/listening") ||
     pathname?.startsWith("/study/shadowing") ||
     pathname?.startsWith("/study/reading") ||
+    pathname?.startsWith("/study/practice") ||
     pathname?.startsWith("/study/sentence-builder") ||
     pathname?.startsWith("/study/word-link")
-  );
-
-  const isDedicatedGameRoute = Boolean(
-    pathname?.startsWith("/study/sentence-builder") ||
-    pathname?.startsWith("/study/word-link") ||
-    pathname?.startsWith("/study/practice")
   );
 
   const hasLessonQuery = Boolean(
     searchStr.includes("id=") ||
     searchStr.includes("lessonId=") ||
     searchStr.includes("theme=") ||
+    searchStr.includes("themeId=") ||
+    searchStr.includes("unit=") ||
+    searchStr.includes("deck=") ||
+    searchStr.includes("mode=checkpoint") ||
     pathname?.includes("/comprehension")
   );
 
   if (
     isExamActivePage ||
     hideBottomNav ||
-    isDedicatedGameRoute ||
     (isStudioPracticeRoute && hasLessonQuery)
   ) {
     return (
@@ -89,8 +88,8 @@ export default function BottomNav() {
       icon: BookOpen,
     },
     {
-      name: "Dictation",
-      path: "/study/dictation",
+      name: "Nghe – Nói",
+      path: "/study/listening-speaking",
       icon: Headphones,
     },
     {
@@ -123,7 +122,11 @@ export default function BottomNav() {
       {tabs.map((tab) => {
         const isActive =
           pathname === tab.path ||
-          (tab.path !== "/dashboard" && pathname?.startsWith(tab.path));
+          (tab.path !== "/dashboard" && pathname?.startsWith(tab.path)) ||
+          (tab.path === "/study/listening-speaking" &&
+            (pathname?.startsWith("/study/dictation") ||
+              pathname?.startsWith("/study/shadowing") ||
+              pathname?.startsWith("/study/listening")));
         const Icon = tab.icon;
 
         return (

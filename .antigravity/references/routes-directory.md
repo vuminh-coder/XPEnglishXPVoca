@@ -29,21 +29,19 @@
 | Route | Mục Đích | Ghi Chú Kỹ Thuật |
 |:---|:---|:---|
 | `/study` | Trung tâm tổng hợp phân hệ Luyện tập | Hub điều hướng nhanh các phòng học + `loading.tsx`. |
-| `/study/dictation` | Trang gốc Chép chính tả (2 nhánh Audio/Video) | Phân giải `?id=` đồng bộ qua `lessonIdHelper.ts`, ẩn `BottomNav` khi vào Studio. |
-| `/study/dictation/audio` | Kho & Phòng Audio Dictation (122 bài / 1.285+ câu) | Carousel 4 bài/hàng, Single-Row Track `scrollTo({ left })`, `0px window.scrollY`, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
-| `/study/dictation/video` | Kho & Phòng Video Dictation (21 video tuyển chọn, 5 chủ đề) | `curatedVideoCatalog.ts`, tách riêng theo `supportedTypes`, thanh lọc tinh gọn (`Tìm kiếm` + `CEFR` + `Sắp xếp`), thẻ 16:9 tối giản, `VideoCinemaFrame` 16:9 (nhập video YouTube riêng qua `/myvideo`). |
-| `/study/dictation/video/comprehension/[id]` | Phòng đọc hiểu ngữ cảnh video song ngữ | Tách riêng phòng câu hỏi theo ngữ cảnh từng video + `loading.tsx`. |
-| `/study/shadowing` | Phòng Luyện Nói Nhại Âm Shadowing | WebRTC VAD mic, ma trận AI 6 tiêu chí, ẩn `Accent` switcher cho Studio Nói. |
-| `/study/shadowing/audio` | Kho & Phòng Audio Shadowing | Đồng bộ câu mẫu & từ vựng `wordTimings` theo thời gian thực. |
-| `/study/shadowing/video` | Kho & Phòng Video Shadowing (32 video tuyển chọn, 5 chủ đề) | Ưu tiên clip điện ảnh/TED ngắn <= 11 phút có CC chuẩn, `0` lặp thẻ giữa các hàng. |
+| `/study/listening-speaking` | Trung tâm hợp nhất **Luyện Nghe – Nói** (`Dictation` + `Shadowing`) | Phân giải thông minh `?id=` & `?mode=dictation\|shadowing` sang `/audio` hoặc `/video`, ẩn `BottomNav` khi vào Studio. |
+| `/study/listening-speaking/audio` | Kho & Phòng Audio Nghe – Nói (122+ bài / 1.285+ câu) | Chuyển đổi `0ms` giữa `Dictation` & `Shadowing` ngay trên cùng bài/câu (không unmount trình phát), tạo bài AI từ văn bản & YouTube CC, tiến độ câu độc lập `__dictationDone` / `__shadowingDone`. |
+| `/study/listening-speaking/video` | Kho & Phòng Video Nghe – Nói (40 video tuyển chọn, 5 chủ đề) | `curatedVideoCatalog.ts`, ưu tiên danh mục theo `Dictation` (`21` bài) / `Shadowing` (`32` bài), `VideoCinemaFrame` 16:9 + công tắc `Audio \| Video` (`MediaDisplayModeToggle`) cho cả 2 chế độ. |
+| `/study/listening-speaking/video/comprehension/[id]` | Phòng đọc hiểu ngữ cảnh video song ngữ AI | Trắc nghiệm đọc hiểu ngữ cảnh video + `loading.tsx`, nút quay lại giữ nguyên chế độ `Dictation` / `Shadowing`. |
+| `/study/dictation/*`, `/study/shadowing/*`, `/study/listening/*` | Đường dẫn tương thích ngược (`308 Redirect`) | Chuyển hướng vĩnh viễn sang `/study/listening-speaking/*` kèm `?mode=dictation` hoặc `?mode=shadowing`. |
 | `/study/reading` | Kho 40 bài đọc học thuật Master Edition | Carousel 4 bài/hàng A1–A2 & B1–C2, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
 | `/study/reading/[id]` | Dual-Pane Reading Studio (60/40) | Trình đọc song ngữ, 1-Click Lexicon + 5 câu trắc nghiệm/bài, tự thu gọn Sidebar. |
-| `/study/practice` | Vocabulary Practice Studio `100dvh` | 25 câu ngẫu nhiên API, 4 chế độ (Quiz, 3D Flashcard, Writing, Speaking), Rule 18 CTA. |
+| `/study/practice` | Trung tâm hợp nhất **Luyện Từ & Câu** (`Ôn từ` · `Nối từ` · `Ghép câu`) | Kiến trúc 2 tầng: Tầng 1 Kho bài học 215 chủ đề (`60` A1–A2 + `155` B1–C2) & 4 Bộ từ thông minh (`VocabSentenceCatalogHub`); Tầng 2 `100dvh` Focus Studio (`UnifiedVocabSentenceStudio`) chuyển đổi `0ms` giữa 6 chế độ (`Trắc nghiệm`, `Flashcard`, `Gõ từ`, `Phát âm`, `Nối từ`, `Ghép câu`), điều hướng thoát theo ngữ cảnh (`resolveStudioReturnTarget`). |
 | `/study/exam-prep` | Đấu trường Thi thử 39 đề ETS/IELTS & AI Generator | 3 chế độ Hub / Live Test / Review Studio, điểm nhấn Rose `#f43f5e`, ẩn Global Chatbot. |
 | `/study/exam-prep/result` | Báo cáo & Giải thích chi tiết sau bài thi | Radial Gauge, phân tích theo Part, Diagnostic Studio. |
 | `/study/grammar`, `/study/grammar/[id]` | Hệ thống 60 chuyên đề Ngữ pháp AI & Bài tập | Bộ lọc trình độ, bài giảng tương tác & lưu tiến độ PostgreSQL. |
 | `/study/games` | Mini-Games Từ Vựng (Unboxed Editorial 3x3 Grid & Active 8/4 Workspace) | `GameSuiteNavTabs` gạch chân tinh gọn, `GameHeroBanner` thoáng rộng `1440px`, 8/4 Companion Rail khi chơi game, lưu kỷ lục SSR-safe & fix double XP `recordGameSession`. |
-| `/study/match`, `/study/word-link`, `/study/sentence-builder` | Các chế độ luyện ghép từ, nối từ & ghép câu | Liên kết tab phụ từ `Luyện từ vựng` / `Mini-Games`. |
+| `/study/word-link`, `/study/sentence-builder`, `/study/match` | Đường dẫn tương thích Lộ trình Chặng 2 & 3 / Redirect sang Hub | Khi có `?unit=` / `?theme=` mở trực tiếp `UnifiedVocabSentenceStudio`; khi vào không tham số chuyển hướng mượt sang `/study/practice?tab=word-link\|sentence`. |
 | `/study/pvp` | Đấu trường 1v1 PvP Live | `GameSuiteNavTabs` đồng bộ, bố cục 12-cột `1440px` không trống 2 bên, API phòng PIN thật `/api/pvp/room` (`create/join/start/submit-progress`), chống trùng XP/cạnh tranh luồng `submit`. |
 | `/study/rooms` | Phòng học & Voice Chat nhóm WebRTC | Kết nối peer-to-peer Voice Channel + `roomQuizBank` + chat phòng. |
 
@@ -79,11 +77,12 @@
 ---
 
 ## 6. Bảng Chuyển Hướng Vĩnh Viễn (`308 Redirects` trong `next.config.ts`)
-Để bảo toàn bookmark cũ và khử route trùng lặp (`BUG-14`):
+Để bảo toàn bookmark cũ và khử route trùng lặp (`BUG-14` & tránh lặp `308` trình duyệt):
 - `/leaderboard` $\rightarrow$ `/community/leaderboard`
-- `/dictation` $\rightarrow$ `/study/dictation`
-- `/shadowing` $\rightarrow$ `/study/shadowing`
-- `/study/listening` $\rightarrow$ `/study/dictation`
-- `/study/listening/:path*` $\rightarrow$ `/study/dictation/:path*`
+- `/dictation` $\rightarrow$ `/study/listening-speaking?mode=dictation`
+- `/shadowing` $\rightarrow$ `/study/listening-speaking?mode=shadowing`
+- `/study/listening` & `/study/listening/:path*` $\rightarrow$ `/study/listening-speaking` & `/study/listening-speaking/:path*`
+- `/study/dictation`, `/study/dictation/audio`, `/study/dictation/video` $\rightarrow$ `/study/listening-speaking/{audio\|video}?mode=dictation`
+- `/study/dictation/video/comprehension/:id` & `/study/dictation/video/:id([^/]+)/comprehension` $\rightarrow$ `/study/listening-speaking/video/comprehension/:id`
+- `/study/shadowing`, `/study/shadowing/audio`, `/study/shadowing/video` $\rightarrow$ `/study/listening-speaking/{audio\|video}?mode=shadowing`
 - `/study/plan` $\rightarrow$ `/analytics`
-- `/study/dictation/video/:id([^/]+)/comprehension` $\rightarrow$ `/study/dictation/video/comprehension/:id`

@@ -15,7 +15,6 @@ import {
   getStageMatchedVocab,
 } from "@/features/roadmap/utils/roadmapVocabBridge";
 import { safeSpeakText } from "@/shared/utils/mobileAudio";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { XP_CHARACTERS } from "../../data/characterRoster";
 
 export interface WordLinkGameProps {
@@ -29,6 +28,7 @@ export interface WordLinkGameProps {
   currentPart?: number;
   totalParts?: number;
   onNextPart?: () => void;
+  subHeaderSlot?: React.ReactNode;
 }
 
 const PAIR_COUNT = 4;
@@ -99,6 +99,7 @@ export function WordLinkGame({
   currentPart,
   totalParts,
   onNextPart,
+  subHeaderSlot,
 }: WordLinkGameProps) {
   const { addToast } = useNotificationStore();
 
@@ -332,14 +333,16 @@ export function WordLinkGame({
         }
       });
 
-      // Automatically synchronize session progress with the Roadmap S-Curve pathway
-      syncRoadmapSessionProgress({
-        themeId,
-        unitNumber,
-        skillType: "MATCH",
-        completedPart: currentPart || 1,
-        totalParts: totalParts || 2,
-      });
+      // Automatically synchronize session progress with the Roadmap S-Curve pathway when linked to a Unit
+      if (unitNumber) {
+        syncRoadmapSessionProgress({
+          themeId,
+          unitNumber,
+          skillType: "MATCH",
+          completedPart: currentPart || 1,
+          totalParts: totalParts || 2,
+        });
+      }
     },
     [pairCount, addToast, themeId, unitNumber, currentPart, totalParts, items, mistakeIds]
   );
@@ -593,7 +596,7 @@ export function WordLinkGame({
   return (
     <div className="select-none w-full flex-1 flex flex-col min-h-0">
       {/* 1. Minimalist Focus Top Studio Header */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-3 sm:pt-4 pb-1 shrink-0">
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-2.5 sm:pt-4 pb-1 shrink-0 space-y-2.5">
         <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <button
             type="button"
@@ -660,8 +663,6 @@ export function WordLinkGame({
               <span>{items.length}</span>
             </div>
 
-            <ThemePopoverButton size="sm" />
-
             {/* Reset button */}
             <button
               type="button"
@@ -674,6 +675,7 @@ export function WordLinkGame({
             </button>
           </div>
         </div>
+        {subHeaderSlot}
       </div>
 
       {/* 2. BALANCED CENTER ARENA VIEWPORT */}

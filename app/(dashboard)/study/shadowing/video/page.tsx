@@ -2,14 +2,18 @@
 
 import React, { Suspense } from "react";
 import {
-  ShadowingPageContent,
-  ShadowingVideoSuspenseFallback,
-} from "@/features/shadowing";
+  ListeningSpeakingPageContent,
+  ListeningSpeakingVideoSuspenseFallback,
+} from "@/features/listening";
 
 export default function ShadowingVideoPage() {
   return (
-    <Suspense fallback={<ShadowingVideoSuspenseFallback />}>
-      <ShadowingPageContent basePath="/study/shadowing/video" initialMode="video" />
+    <Suspense fallback={<ListeningSpeakingVideoSuspenseFallback />}>
+      <ListeningSpeakingPageContent
+        basePath="/study/listening-speaking/video"
+        initialMode="video"
+        defaultPracticeMode="shadowing"
+      />
     </Suspense>
   );
 }

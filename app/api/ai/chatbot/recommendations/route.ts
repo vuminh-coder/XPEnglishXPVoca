@@ -68,7 +68,7 @@ export async function GET(request: Request) {
               xpReward: 20,
               coinReward: 15,
               isCompleted: false,
-              link: "/study/dictation",
+              link: "/study/listening-speaking?mode=dictation",
               icon: "🎧",
             },
             {
@@ -96,7 +96,7 @@ export async function GET(request: Request) {
               label: "Luyện nói & Shadowing",
               minutes7d: 0,
               advice: "Bạn chưa luyện phát âm tuần này. Hãy bắt đầu với 5 phút Shadowing!",
-              link: "/study/shadowing",
+              link: "/study/listening-speaking?mode=shadowing",
             },
             srsDue: {
               count: 0,
@@ -108,7 +108,7 @@ export async function GET(request: Request) {
               title: "Daily Routine & Morning Habits",
               category: "Conversations",
               progressText: "Chưa học",
-              link: "/study/dictation",
+              link: "/study/listening-speaking?mode=dictation",
             },
             nextGrammar: {
               topicId: "present_simple",
@@ -314,12 +314,12 @@ export async function GET(request: Request) {
     const skillLabels: Record<string, { label: string; link: string; advice: string }> = {
       speaking: {
         label: "Luyện phát âm & Shadowing",
-        link: "/study/shadowing",
+        link: "/study/listening-speaking?mode=shadowing",
         advice: `7 ngày qua bạn mới luyện nói ${minMinutes} phút. Hãy luyện Shadowing để bứt phá phản xạ!`,
       },
       dictation: {
         label: "Luyện nghe Dictation",
-        link: "/study/dictation",
+        link: "/study/listening-speaking?mode=dictation",
         advice: `7 ngày qua bạn mới luyện nghe ${minMinutes} phút. Hãy làm 1 bài nghe chép chính tả!`,
       },
       vocab: {
@@ -370,7 +370,7 @@ export async function GET(request: Request) {
         xpReward: 20,
         coinReward: 15,
         isCompleted: questListeningCompleted,
-        link: "/study/dictation",
+        link: "/study/listening-speaking?mode=dictation",
         icon: "🎧",
       },
       {
@@ -393,7 +393,7 @@ export async function GET(request: Request) {
       title: "Daily Routine & Morning Habits",
       category: "Conversations",
       progressText: "Chưa học",
-      link: "/study/dictation",
+      link: "/study/listening-speaking?mode=dictation",
     };
 
     if (dbData?.inProgressListening) {
@@ -406,7 +406,7 @@ export async function GET(request: Request) {
         title: lesson.title,
         category: lesson.category,
         progressText: `Đang dở (${completedSentences} câu)`,
-        link: `/study/dictation?id=${lesson.id}`,
+        link: `/study/listening-speaking?id=${lesson.id}&mode=dictation`,
       };
     } else if (dbData?.nextListeningLesson) {
       const lesson = dbData.nextListeningLesson;
@@ -415,7 +415,7 @@ export async function GET(request: Request) {
         title: lesson.title,
         category: lesson.category,
         progressText: "Bài tiếp theo",
-        link: `/study/dictation?id=${lesson.id}`,
+        link: `/study/listening-speaking?id=${lesson.id}&mode=dictation`,
       };
     }
 
@@ -537,12 +537,17 @@ function getContextualTip(pathname: string) {
       link: "/myvocab",
     };
   }
-  if (pathname.includes("/study/dictation") || pathname.includes("/study/listening")) {
+  if (
+    pathname.includes("/study/listening-speaking") ||
+    pathname.includes("/study/dictation") ||
+    pathname.includes("/study/listening") ||
+    pathname.includes("/study/shadowing")
+  ) {
     return {
-      badge: "Dictation Focus",
+      badge: "Nghe – Nói Focus",
       title: "Chống nhìn lén đáp án",
       description: "Nếu nghe chưa kịp, hãy dùng phím tắt Space để nghe lại trước khi mở hé phụ đề.",
-      actionText: "Luyện nghe tiếp",
+      actionText: "Luyện tiếp ngay",
       link: pathname,
     };
   }

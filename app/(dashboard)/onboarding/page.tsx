@@ -7,7 +7,6 @@ import { useAuthStore } from "@/stores/authStore";
 import { useStudyPlanStore } from "@/stores/studyPlanStore";
 import { useDashboardStore } from "@/stores/dashboardStore";
 import { useNotificationStore } from "@/stores/notificationStore";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import {
   ONBOARDING_EXAM_CONFIGS,
@@ -276,7 +275,6 @@ export default function OnboardingPage() {
                 );
               })}
             </ol>
-            <ThemePopoverButton size="sm" />
           </div>
         </header>
 

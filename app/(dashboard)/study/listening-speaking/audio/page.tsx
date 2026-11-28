@@ -1,0 +1,18 @@
+"use client";
+
+import React, { Suspense } from "react";
+import {
+  ListeningSpeakingPageContent,
+  ListeningSpeakingAudioSuspenseFallback,
+} from "@/features/listening";
+
+export default function ListeningSpeakingAudioPage() {
+  return (
+    <Suspense fallback={<ListeningSpeakingAudioSuspenseFallback />}>
+      <ListeningSpeakingPageContent
+        basePath="/study/listening-speaking/audio"
+        initialMode="audio"
+      />
+    </Suspense>
+  );
+}

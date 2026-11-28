@@ -2,7 +2,6 @@
 import React from "react";
 import Link from "next/link";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { Globe, Smartphone, Star, type LucideIcon } from "lucide-react";
 
 export type AuthLang = "vi" | "en";
@@ -144,7 +143,6 @@ export function AuthSplitShell({
               English
             </button>
           </div>
-          <ThemePopoverButton size="sm" />
         </div>
       </header>
 

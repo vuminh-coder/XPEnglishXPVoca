@@ -10,6 +10,7 @@ const prefetchedEndpoints = new Map<string, number>();
 const PREFETCH_COOLDOWN_MS = 45_000; // 45s cooldown per endpoint
 
 const PUBLIC_PREFETCH_ROUTES = new Set<string>([
+  "/study/listening-speaking",
   "/study/dictation",
   "/study/shadowing",
   "/community/leaderboard",
@@ -21,6 +22,8 @@ const PUBLIC_PREFETCH_ROUTES = new Set<string>([
 const ROUTE_API_MAP: Record<string, string[]> = {
   "/dashboard": ["/api/dashboard/overview"],
   "/vocabulary": ["/api/user/vocab"],
+  "/study/practice": ["/api/user/vocab"],
+  "/study/listening-speaking": ["/api/listening/lessons"],
   "/study/dictation": ["/api/listening/lessons"],
   "/study/shadowing": ["/api/listening/lessons"],
   "/study/reading": ["/api/user/profile"],

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { SubMode, QuizOption, FlashcardRating } from "../types";
 
 interface UsePracticeKeyboardProps {
+  enabled?: boolean;
   subMode: SubMode;
   currentIndex: number;
   qIsAnswered: boolean;
@@ -26,6 +27,7 @@ interface UsePracticeKeyboardProps {
 }
 
 export function usePracticeKeyboard({
+  enabled = true,
   subMode,
   currentIndex,
   qIsAnswered,
@@ -47,6 +49,7 @@ export function usePracticeKeyboard({
   handleNextQuestion,
 }: UsePracticeKeyboardProps) {
   useEffect(() => {
+    if (!enabled) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeTag = document.activeElement?.tagName;
       const isInputFocused = activeTag === "INPUT" || activeTag === "TEXTAREA";
@@ -154,6 +157,7 @@ export function usePracticeKeyboard({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
+    enabled,
     subMode,
     qIsAnswered,
     qSelectedOpt,

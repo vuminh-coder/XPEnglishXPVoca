@@ -17,8 +17,8 @@ const SKILL_ROWS: Array<{
   Icon: React.ComponentType<{ className?: string }>;
 }> = [
   { key: "vocab", label: "Từ vựng SRS", href: "/vocabulary", Icon: BookOpen },
-  { key: "dictation", label: "Nghe chép Dictation", href: "/study/dictation", Icon: Headphones },
-  { key: "shadowing", label: "Nói đuổi Shadowing", href: "/study/shadowing", Icon: Mic },
+  { key: "dictation", label: "Nghe chép Dictation", href: "/study/listening-speaking?mode=dictation", Icon: Headphones },
+  { key: "shadowing", label: "Nói đuổi Shadowing", href: "/study/listening-speaking?mode=shadowing", Icon: Mic },
   { key: "speaking", label: "Hội thoại AI Tutor", href: "/ai/conversation", Icon: MessageSquare },
   { key: "writing", label: "Ngữ pháp & Viết", href: "/study/grammar", Icon: PenTool },
 ];

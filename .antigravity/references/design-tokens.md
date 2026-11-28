@@ -39,7 +39,7 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
   - **Purple / Indigo (AI):** `#8b5cf6` / `dark:text-purple-400` — AI Tutor, AI Grammar, AI Chat.
   - **Sky (Activity/Comments):** `#0284c7` / `dark:text-sky-400` — Thời lượng học, Tương tác.
   - **Cherry / Rose (Selective):** `#f43f5e` / `#e11d48` / `dark:text-rose-400` — Chỉ dùng ở Exam Prep, PvP, Timer gấp, Error.
-- **Bộ Chọn Giao Diện (`shared/components/feedback/ThemeSelector.tsx`):** `ThemeMenuSublist` (Sidebar / Footer), `ThemePopoverButton` (Public / Auth / Onboarding / Focus Studios), `ThemeVisualCardsGrid` (`/settings`).
+- **Bộ Chọn Giao Diện (`shared/components/feedback/ThemeSelector.tsx`):** Chỉ đặt tại **Sidebar** đối với Desktop (`>= lg`) và **AppTopHeader** đối với Mobile (`< lg`), cùng lưới thẻ xem trước `ThemeVisualCardsGrid` trong `/settings` (không gắn nút đổi màu/avatar lặp lại trên header riêng của các trang/studio).
 
 ---
 
@@ -54,7 +54,8 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 - **Fluid Ultra-Wide Canvas:** `w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3.5 sm:py-6 pb-24 sm:pb-8`. *(Một số studio đọc/nghe/nói chuẩn hóa `max-w-6xl xl:max-w-7xl mx-auto` + nền `bg-canvas` và ẩn `AppTopHeader` trên Desktop bằng `lg:hidden` để hợp nhất header ngay vào khối Studio).*
 - **`AppTopHeader` (`h-[50px] sm:h-14`):** Đồng bộ chiều cao với Mobile `BottomNav` (`h-[50px]`), `hideThemeAndAvatarOnDesktop = true` tránh lặp User Card với `Sidebar.tsx`; Mobile Sidebar Drawer giữ cố định chiều rộng `min(85vw, 290px)` và ẩn Footer Card (`hidden lg:block`).
 - **Quy Tắc Tối Đa 4 Tab (`<= 4 tabs`):** Toàn bộ các cụm tab trong `shared/components/layout/nav-tabs/` dùng chung `layoutId` chuẩn Spring (`stiffness: 450, damping: 32, mass: 0.8`) + `prefetch={true}`:
-  - `StudySuiteNavTabs` (`studySuiteNavActiveTab`): Dictation, Shadowing, Luyện từ vựng, Thi thử đề.
+  - `StudySuiteNavTabs` (`studySuiteNavActiveTab`): 4 trụ cột cố định vĩnh viễn — `Luyện Nghe – Nói` (`/study/listening-speaking/audio`), `Đọc hiểu` (`/study/reading`), `Luyện từ vựng` (`/study/practice`), `Thi thử đề` (`/study/exam-prep`).
+  - `VideoSuiteNavTabs` (`videoSuiteNavActiveTab`): 3 tab — `Video của tôi` (`/myvideo`), `Luyện Nghe – Nói` (`/study/listening-speaking/video`), `Kho từ vựng` (`/vocabulary`).
   - `AiSuiteNavTabs` (`aiSuiteNavActiveTab`): Trung tâm AI, Hội thoại AI, Ngữ pháp AI.
   - `VocabSuiteNavTabs` (`vocabSuiteNavActiveTab`): Danh sách từ, Sổ từ của tôi, Lịch ôn tập, Video của tôi.
   - `ProgressSuiteNavTabs` (`progressSuiteNavActiveTab`): Lộ trình, Thống kê, Xếp hạng.

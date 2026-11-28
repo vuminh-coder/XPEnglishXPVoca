@@ -25,10 +25,11 @@ interface QuickActionItem {
 
 const QUICK_ACTIONS: QuickActionItem[] = [
   {
-    title: "Luyện Nghe",
-    badge: "Audio Studio & Sóng âm",
+    title: "Dictation",
+    mobileTitle: "Dictation",
+    badge: "Nghe chép & Sóng âm",
     mobileBadge: "Audio & Sóng âm",
-    href: "/study/dictation",
+    href: "/study/listening-speaking?mode=dictation",
     icon: Headphones,
     gradient: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     shadow: "",
@@ -38,7 +39,7 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     mobileTitle: "Shadowing",
     badge: "Nhại giọng AI 6 tiêu chí",
     mobileBadge: "Nhại giọng AI",
-    href: "/study/shadowing",
+    href: "/study/listening-speaking?mode=shadowing",
     icon: Mic,
     gradient: "bg-brand-tint text-brand-text",
     shadow: "",

@@ -22,6 +22,7 @@ interface PracticeScoreCardProps {
   isCheckpoint?: boolean;
   isCheckpointPassed?: boolean;
   roadmapReturnUrl?: string;
+  returnLabel?: string;
   unitNumber?: number;
 }
 
@@ -39,7 +40,8 @@ export function PracticeScoreCard({
   onNextPart,
   isCheckpoint,
   isCheckpointPassed = true,
-  roadmapReturnUrl = "/roadmap",
+  roadmapReturnUrl = "/study/practice",
+  returnLabel = "Chọn bài khác",
   unitNumber,
 }: PracticeScoreCardProps) {
   const safeCorrect = Math.max(0, Math.min(totalWords, correctCount));
@@ -184,7 +186,7 @@ export function PracticeScoreCard({
                 href={roadmapReturnUrl}
                 className="w-full sm:flex-1 h-11 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98] transition-all"
               >
-                <span>Tiếp tục Lộ trình</span>
+                <span>{returnLabel}</span>
                 <ArrowRight className="w-4 h-4 stroke-[2.5]" />
               </Link>
             )}

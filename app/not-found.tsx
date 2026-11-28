@@ -30,11 +30,11 @@ export default function NotFoundPage() {
             <span>Về Bảng Điều Khiển</span>
           </Link>
           <Link
-            href="/study/dictation"
+            href="/study/listening-speaking"
             className="flex-1 h-11 px-4 rounded-xl bg-canvas-subtle hover:bg-surface-hover text-main border border-theme text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <Compass className="w-4 h-4" />
-            <span>Luyện Nghe Dictation</span>
+            <span>Luyện Nghe – Nói</span>
           </Link>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { Brain, Layers, PenLine } from "lucide-react";
+import { Brain, Layers, PenLine, Link2, Puzzle } from "lucide-react";
 import { SubMode } from "../types";
 
 const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
@@ -22,59 +22,84 @@ const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => 
   </svg>
 );
 
-interface PracticeSubModeBarProps {
+export interface PracticeSubModeBarProps {
   subMode: SubMode;
   onSubModeChange: (mode: SubMode) => void;
-  currentIndex: number;
-  totalWords: number;
+  currentIndex?: number;
+  totalWords?: number;
+  includeContextualModes?: boolean;
 }
 
 export function PracticeSubModeBar({
   subMode,
   onSubModeChange,
+  includeContextualModes = true,
 }: PracticeSubModeBarProps) {
-  const inPlaceModes = [
+  const drillModes = [
     { id: "quiz" as SubMode, label: "Trắc nghiệm", icon: Brain },
     { id: "flashcard" as SubMode, label: "Flashcard", icon: Layers },
     { id: "writing" as SubMode, label: "Gõ từ", icon: PenLine },
     { id: "speaking" as SubMode, label: "Phát âm", icon: SpeakingIcon },
   ];
 
+  const contextualModes = [
+    { id: "match_pairs" as SubMode, label: "Nối từ", icon: Link2 },
+    { id: "sentence_builder" as SubMode, label: "Ghép câu", icon: Puzzle },
+  ];
+
+  const renderModeTab = (m: {
+    id: SubMode;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }) => {
+    const Icon = m.icon;
+    const isActive = subMode === m.id;
+    return (
+      <button
+        key={m.id}
+        type="button"
+        role="tab"
+        aria-selected={isActive}
+        onClick={() => onSubModeChange(m.id)}
+        className={`relative pb-2 text-xs sm:text-[13px] cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors select-none shrink-0 ${
+          isActive
+            ? "text-main font-extrabold"
+            : "text-sub hover:text-main font-semibold"
+        }`}
+      >
+        <Icon
+          className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+            isActive ? "text-brand-text" : "text-muted-theme"
+          }`}
+        />
+        <span>{m.label}</span>
+        {isActive && (
+          <motion.div
+            layoutId="practiceStudioUnifiedUnderline"
+            transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
+            className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand"
+          />
+        )}
+      </button>
+    );
+  };
+
   return (
-    <div className="flex items-center justify-center shrink-0 py-0.5">
-      {/* 4 In-place Practice Modes Pill (+2px height & AppTopHeader subtle border with original rounded-2xl/rounded-xl) */}
-      <div className="flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-2xl bg-canvas-subtle border border-theme relative shadow-2xs">
-        {inPlaceModes.map((m) => {
-          const Icon = m.icon;
-          const isActive = subMode === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => onSubModeChange(m.id)}
-              className="relative h-[32px] sm:h-[34px] px-2.5 sm:px-3.5 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 active:scale-95 transition-all select-none"
-            >
-              {isActive && (
-                <motion.div
-                  layoutId="practiceSubModePill"
-                  transition={{ type: "spring", stiffness: 450, damping: 32, mass: 0.8 }}
-                  className="absolute inset-0 bg-surface border border-theme rounded-xl shadow-2xs z-0"
-                />
-              )}
-              <span
-                className={`relative z-10 flex items-center justify-center gap-1.5 transition-colors duration-150 ${
-                  isActive
-                    ? "text-brand-text font-bold"
-                    : "text-sub hover:text-main font-semibold"
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" />
-                <span>{m.label}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <div
+      role="tablist"
+      aria-label="Chế độ thực hành trong Studio"
+      className="flex items-center justify-start sm:justify-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar shrink-0 border-b border-theme/70"
+    >
+      {drillModes.map(renderModeTab)}
+      {includeContextualModes && (
+        <>
+          <span
+            aria-hidden="true"
+            className="h-3.5 w-px bg-theme shrink-0 mb-2 opacity-80"
+          />
+          {contextualModes.map(renderModeTab)}
+        </>
+      )}
     </div>
   );
 }

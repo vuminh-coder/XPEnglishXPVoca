@@ -13,10 +13,9 @@ interface PageProps {
 
 function VideoComprehensionPageInner({ lessonId }: { lessonId: string }) {
   const searchParams = useSearchParams();
-  const from = searchParams.get("from");
-  const onBackUrl = from === "shadowing"
-    ? `/study/shadowing/video?id=${lessonId}`
-    : `/study/dictation/video?id=${lessonId}`;
+  const from = searchParams.get("from") || searchParams.get("mode");
+  const modeSuffix = from === "shadowing" ? "shadowing" : "dictation";
+  const onBackUrl = `/study/listening-speaking/video?id=${lessonId}&mode=${modeSuffix}`;
 
   return (
     <VideoComprehensionStudioView
@@ -26,7 +25,9 @@ function VideoComprehensionPageInner({ lessonId }: { lessonId: string }) {
   );
 }
 
-export default function VideoComprehensionCanonicalRoutePage({ params }: PageProps) {
+export default function VideoComprehensionCanonicalRoutePage({
+  params,
+}: PageProps) {
   const resolvedParams = use(params);
   const lessonId = resolvedParams?.id || "";
 

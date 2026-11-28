@@ -670,7 +670,7 @@ const VideoCardItem: React.FC<{
       className={className}
       footerActions={
         <Link
-          href={`/study/dictation/video/comprehension/${lesson.id}`}
+          href={`/study/listening-speaking/video/comprehension/${lesson.id}`}
           title="Làm bài Đọc hiểu AI +25 XP"
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline py-0.5 shrink-0"
         >

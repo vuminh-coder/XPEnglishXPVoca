@@ -226,7 +226,7 @@ export default function VocabularyThemesClientList({
             href="/study/practice"
             className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
           >
-            <span>Ôn tập SRS</span>
+            <span>Luyện Từ &amp; Câu</span>
             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
           </Link>
         </header>

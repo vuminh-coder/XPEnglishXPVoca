@@ -1,7 +1,6 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 
 export const metadata = {
   title: "Điều Khoản Dịch Vụ (Terms of Service) - XP English | XP Voca",
@@ -22,7 +21,6 @@ export default function TermsPage() {
             >
               <ArrowLeft className="w-4 h-4" /> Quay lại trang chủ
             </Link>
-            <ThemePopoverButton size="sm" />
           </div>
           <span className="text-xs text-sub font-mono">Cập nhật: Tháng 8/2026</span>
         </div>

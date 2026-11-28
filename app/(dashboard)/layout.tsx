@@ -35,14 +35,23 @@ export default function DashboardLayout({
   const isClientStudioRoute = Boolean(
     searchStr.includes("id=") ||
     searchStr.includes("lessonId=") ||
+    searchStr.includes("theme=") ||
+    searchStr.includes("themeId=") ||
+    searchStr.includes("unit=") ||
+    searchStr.includes("deck=") ||
+    searchStr.includes("mode=checkpoint") ||
     pathname?.includes("/comprehension")
   );
 
   const isStudioPracticeRoute = Boolean(
+    pathname?.startsWith("/study/listening-speaking") ||
     pathname?.startsWith("/study/dictation") ||
     pathname?.startsWith("/study/listening") ||
     pathname?.startsWith("/study/shadowing") ||
-    pathname?.startsWith("/study/reading")
+    pathname?.startsWith("/study/reading") ||
+    pathname?.startsWith("/study/practice") ||
+    pathname?.startsWith("/study/word-link") ||
+    pathname?.startsWith("/study/sentence-builder")
   );
 
   const isStudioWorkspaceActive =

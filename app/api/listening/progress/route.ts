@@ -218,7 +218,7 @@ export async function POST(request: Request) {
           }
         }
 
-        // Fetch previous timeSpent to calculate session delta instead of accumulating total quadratically
+        // Fetch previous progress to calculate session delta and preserve dual-mode sentence progress
         const prevProgress = await tx.listeningProgress.findFirst({
           where: {
             userId,
@@ -227,7 +227,11 @@ export async function POST(request: Request) {
               ...(targetLessonId !== lessonId ? [{ lessonId }] : []),
             ],
           },
-          select: { timeSpent: true },
+          select: {
+            timeSpent: true,
+            completedSentences: true,
+            inlineAiScores: true,
+          },
         });
 
         const prevTime = prevProgress?.timeSpent || 0;
@@ -235,18 +239,65 @@ export async function POST(request: Request) {
         const deltaSeconds = hasTimeSpent ? Math.max(0, updatedTime - prevTime) : 0;
         const dynamicAddedMinutes = Math.floor(deltaSeconds / 60);
 
+        const prevScoresObj =
+          prevProgress?.inlineAiScores &&
+          typeof prevProgress.inlineAiScores === "object" &&
+          !Array.isArray(prevProgress.inlineAiScores)
+            ? { ...(prevProgress.inlineAiScores as Record<string, any>) }
+            : {};
+
+        const isShadowingSkill = safeSkill.toLowerCase().includes("shadow");
+
+        if (
+          body.inlineAiScores !== undefined &&
+          typeof body.inlineAiScores === "object" &&
+          body.inlineAiScores !== null &&
+          !Array.isArray(body.inlineAiScores)
+        ) {
+          for (const [scoreKey, scoreVal] of Object.entries(body.inlineAiScores)) {
+            if (scoreKey.startsWith("__")) continue;
+            prevScoresObj[scoreKey] = scoreVal;
+          }
+        }
+
+        let nextCompletedUnion: any[] | undefined = undefined;
+        if (body.completedSentences !== undefined) {
+          const incomingArr = Array.isArray(body.completedSentences) ? body.completedSentences : [];
+          if (isShadowingSkill) {
+            prevScoresObj.__shadowingDone = incomingArr;
+          } else {
+            prevScoresObj.__dictationDone = incomingArr;
+          }
+          const dictArr = Array.isArray(prevScoresObj.__dictationDone)
+            ? prevScoresObj.__dictationDone
+            : !isShadowingSkill
+              ? incomingArr
+              : Array.isArray(prevProgress?.completedSentences)
+                ? (prevProgress.completedSentences as any[])
+                : [];
+          const shadArr = Array.isArray(prevScoresObj.__shadowingDone)
+            ? prevScoresObj.__shadowingDone
+            : isShadowingSkill
+              ? incomingArr
+              : [];
+          nextCompletedUnion = Array.from(new Set([...dictArr, ...shadArr]));
+        }
+
+        const hasScoresMutation =
+          body.inlineAiScores !== undefined || body.completedSentences !== undefined;
+
         const updateData: Prisma.ListeningProgressUpdateInput = {
           lastPracticedAt: new Date(),
         };
         if (body.status !== undefined) updateData.status = body.status;
-        if (body.completedSentences !== undefined) {
-          updateData.completedSentences = body.completedSentences as Prisma.InputJsonValue;
+        if (nextCompletedUnion !== undefined) {
+          updateData.completedSentences = nextCompletedUnion as Prisma.InputJsonValue;
         }
         if (body.bookmarkedSentences !== undefined) {
           updateData.bookmarkedSentences = body.bookmarkedSentences as Prisma.InputJsonValue;
         }
-        if (body.inlineAiScores !== undefined) {
-          updateData.inlineAiScores = body.inlineAiScores as Prisma.InputJsonValue;
+        if (hasScoresMutation) {
+          updateData.inlineAiScores = prevScoresObj as Prisma.InputJsonValue;
         }
         if (hasTimeSpent) {
           updateData.timeSpent = updatedTime;
@@ -262,9 +313,9 @@ export async function POST(request: Request) {
             userId,
             lessonId: targetLessonId,
             status: body.status ?? "IN_PROGRESS",
-            completedSentences: (body.completedSentences ?? []) as Prisma.InputJsonValue,
+            completedSentences: (nextCompletedUnion ?? body.completedSentences ?? []) as Prisma.InputJsonValue,
             bookmarkedSentences: (body.bookmarkedSentences ?? []) as Prisma.InputJsonValue,
-            inlineAiScores: (body.inlineAiScores ?? {}) as Prisma.InputJsonValue,
+            inlineAiScores: (hasScoresMutation ? prevScoresObj : body.inlineAiScores ?? {}) as Prisma.InputJsonValue,
             timeSpent: hasTimeSpent ? updatedTime : 0,
           },
         });

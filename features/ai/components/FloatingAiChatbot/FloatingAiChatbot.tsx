@@ -163,6 +163,7 @@ export default function FloatingAiChatbot() {
   const isStudioPractice =
     isDedicatedStudioRoute ||
     (Boolean(
+      pathname?.startsWith("/study/listening-speaking") ||
       pathname?.startsWith("/study/dictation") ||
       pathname?.startsWith("/study/listening") ||
       pathname?.startsWith("/study/shadowing") ||

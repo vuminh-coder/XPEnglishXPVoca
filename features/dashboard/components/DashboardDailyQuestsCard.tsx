@@ -69,7 +69,7 @@ const QUEST_CONFIG: Record<string, QuestMeta> = {
     icon: <Swords className="w-4 h-4 stroke-[2.2]" />,
   },
   write_essay: {
-    href: "/study/dictation",
+    href: "/study/listening-speaking?mode=dictation",
     actionLabel: "Luyện chính tả",
     barGradient: "bg-amber-500",
     iconBg: "bg-amber-500/12 dark:bg-amber-500/15",
@@ -77,7 +77,7 @@ const QUEST_CONFIG: Record<string, QuestMeta> = {
     icon: <PenLine className="w-4 h-4 stroke-[2.2]" />,
   },
   speak_practice: {
-    href: "/study/shadowing",
+    href: "/study/listening-speaking?mode=shadowing",
     actionLabel: "Luyện phát âm",
     barGradient: "bg-purple-600",
     iconBg: "bg-purple-500/12 dark:bg-purple-500/15",

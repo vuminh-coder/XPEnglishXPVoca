@@ -169,7 +169,7 @@ export const LEVEL_METADATA: Record<
     labelVn: "Trung Cấp (B1–B2)",
     summaryVn:
       "Nền tảng ngữ pháp và vốn từ khá tốt. Lộ trình tập trung tăng tốc từ vựng chuyên đề, nghe chép video YouTube và hội thoại AI.",
-    recommendedStartPath: "/study/dictation",
+    recommendedStartPath: "/study/listening-speaking?mode=dictation",
     recommendedStartLabel: "Luyện nghe Dictation & Từ vựng B2",
   },
   Advanced: {
@@ -178,7 +178,7 @@ export const LEVEL_METADATA: Record<
     labelVn: "Nâng Cao (C1–C2)",
     summaryVn:
       "Năng lực ngôn ngữ sắc bén. Lộ trình mở khóa chuỗi bài IELTS học thuật, Shadowing tốc độ bản ngữ và đấu trường PvP.",
-    recommendedStartPath: "/study/shadowing",
+    recommendedStartPath: "/study/listening-speaking?mode=shadowing",
     recommendedStartLabel: "Thử thách Shadowing & IELTS",
   },
 };

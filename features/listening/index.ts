@@ -33,3 +33,8 @@ export * from "./components/StudioSentenceToolbar";
 export * from "./components/StudioMediaPlayerContainer";
 export * from "./components/DictationVideoBlock";
 export * from "./components/StudioWordDictionarySection";
+export * from "./components/ShadowingInteractionDeck";
+export * from "./components/UnifiedCompletionScreen";
+export * from "./components/UnifiedListeningSpeakingHub";
+export * from "./components/UnifiedListeningSpeakingStudio";
+export * from "./components/ListeningSpeakingPageContent";

@@ -30,7 +30,6 @@ import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
-import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 import { speakLessonText, stopTTS } from "@/shared/utils/ttsEngine";
 import { lookupWordDeep, DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
@@ -748,9 +747,6 @@ export function ReadingPracticeStudio({
                 )}
                 <span>{showBilingual ? "Ẩn dịch" : "Song ngữ"}</span>
               </button>
-
-              <span className="w-px h-4 bg-[var(--xp-border)] mx-0.5" aria-hidden="true" />
-              <ThemePopoverButton size="sm" />
             </div>
           </header>
 
