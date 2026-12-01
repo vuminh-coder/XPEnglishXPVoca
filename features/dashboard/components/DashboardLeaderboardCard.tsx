@@ -58,8 +58,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
           href="/community/leaderboard"
           className="text-[11px] sm:text-xs font-bold text-brand-text hover:underline shrink-0 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <span className="sm:hidden">Tất cả →</span>
-          <span className="hidden sm:inline">Xem tất cả →</span>
+          Tất cả →
         </Link>
       </div>
 
@@ -108,7 +107,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
             }`}
           >
             <Clock className="w-3.5 h-3.5 stroke-[2.2]" />
-            <span>Thời gian học</span>
+            <span>Thời gian</span>
           </button>
 
           <button
@@ -122,7 +121,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
             }`}
           >
             <Award className="w-3.5 h-3.5 stroke-[2.2]" />
-            <span>Điểm XP</span>
+            <span>XP</span>
           </button>
         </div>
       </div>
@@ -194,7 +193,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                     size="w-6 h-6"
                   />
                   <span className="text-xs font-bold text-main truncate">
-                    Bạn (Hiện tại)
+                    Bạn
                   </span>
                 </div>
                 <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-brand text-white shrink-0 tabular-nums">

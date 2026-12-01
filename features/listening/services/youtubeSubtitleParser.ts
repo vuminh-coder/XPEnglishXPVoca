@@ -157,16 +157,33 @@ export function parseTimedTextXml(xmlStr: string): ParsedXmlItem[] {
       const rawContent = match[2];
 
       const tMatch = /\bt=["']?\s*([\d\.]+)\s*["']?/i.exec(attrs);
-      const dMatch = /\bd=["']?\s*([\d\.]+)\s*["']?/i.exec(attrs);
+      const dMatch = /\bd=["']?\s*([\d\.]+)(ms|s)?\s*["']?/i.exec(attrs);
+      const beginMatch = /\bbegin=["']?\s*([^"'\s>]+)\s*["']?/i.exec(attrs);
+      const endMatch = /\bend=["']?\s*([^"'\s>]+)\s*["']?/i.exec(attrs);
+
+      const parseTtmlClockSec = (raw: string): number => {
+        const s = raw.trim();
+        if (s.endsWith("ms")) return parseFloat(s.slice(0, -2)) / 1000;
+        if (s.endsWith("s")) return parseFloat(s.slice(0, -1));
+        if (s.includes(":")) {
+          const parts = s.replace(",", ".").split(":").map(Number);
+          if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+          if (parts.length === 2) return parts[0] * 60 + parts[1];
+        }
+        return parseFloat(s);
+      };
 
       if (tMatch) {
         let tVal = parseFloat(tMatch[1]);
         let dVal = dMatch ? parseFloat(dMatch[1]) : 2.5;
 
-        // In standard YouTube TTML / srv3, t and d are always integer milliseconds.
+        // In standard YouTube TTML / srv3, integer t is milliseconds; handle float d vs integer ms safely
         if (!tMatch[1].includes(".")) {
           tVal = tVal / 1000;
-          if (dMatch && !dMatch[1].includes(".")) {
+        }
+        if (dMatch) {
+          const unit = dMatch[2]?.toLowerCase();
+          if (unit === "ms" || (!unit && !dMatch[1].includes("."))) {
             dVal = dVal / 1000;
           }
         }
@@ -174,6 +191,14 @@ export function parseTimedTextXml(xmlStr: string): ParsedXmlItem[] {
         const textEn = cleanSubtitleText(rawContent);
         if (isMeaningfulSubtitleText(textEn) && !isNaN(tVal)) {
           rawItems.push({ startTime: tVal, rawDur: dVal, textEn });
+        }
+      } else if (beginMatch) {
+        const startSec = parseTtmlClockSec(beginMatch[1]);
+        const endSec = endMatch ? parseTtmlClockSec(endMatch[1]) : NaN;
+        const durSec = !isNaN(endSec) && endSec > startSec ? endSec - startSec : 2.5;
+        const textEn = cleanSubtitleText(rawContent);
+        if (isMeaningfulSubtitleText(textEn) && !isNaN(startSec)) {
+          rawItems.push({ startTime: startSec, rawDur: durSec, textEn });
         }
       }
     }

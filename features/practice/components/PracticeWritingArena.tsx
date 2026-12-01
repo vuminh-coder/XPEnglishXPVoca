@@ -51,7 +51,7 @@ export function PracticeWritingArena({
     .join(" ");
 
   return (
-    <div className="w-full max-w-xl mx-auto flex flex-col justify-center min-h-0 select-none py-1 space-y-2.5">
+    <div className="w-full max-w-2xl mx-auto flex flex-col justify-center min-h-0 select-none py-1 space-y-2.5">
       {/* Header Row: External Label (Rule 6), Timer, Hint Toggle & Bookmark */}
       <div className="flex items-center justify-between gap-2 flex-wrap px-0.5">
         <div className="flex items-center gap-2">

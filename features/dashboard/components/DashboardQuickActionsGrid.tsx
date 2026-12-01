@@ -14,54 +14,40 @@ import {
 
 interface QuickActionItem {
   title: string;
-  mobileTitle?: string;
   badge: string;
-  mobileBadge: string;
   href: string;
   icon: LucideIcon;
   gradient: string;
-  shadow: string;
 }
 
 const QUICK_ACTIONS: QuickActionItem[] = [
   {
     title: "Dictation",
-    mobileTitle: "Dictation",
-    badge: "Nghe chép & Sóng âm",
-    mobileBadge: "Audio & Sóng âm",
+    badge: "Nghe chép",
     href: "/study/listening-speaking?mode=dictation",
     icon: Headphones,
     gradient: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-    shadow: "",
   },
   {
     title: "Shadowing",
-    mobileTitle: "Shadowing",
-    badge: "Nhại giọng AI 6 tiêu chí",
-    mobileBadge: "Nhại giọng AI",
+    badge: "Nhại giọng AI",
     href: "/study/listening-speaking?mode=shadowing",
     icon: Mic,
     gradient: "bg-brand-tint text-brand-text",
-    shadow: "",
   },
   {
-    title: "Thi Thử Đề Chuẩn",
-    mobileTitle: "Thi Thử Chuẩn",
-    badge: "37 Đề TOEIC & IELTS",
-    mobileBadge: "37 Đề thi chuẩn",
+    title: "Thi Thử Chuẩn",
+    badge: "37 Đề thi chuẩn",
     href: "/study/exam-prep",
     icon: FileText,
     gradient: "bg-rose-500/12 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
-    shadow: "",
   },
   {
     title: "Đấu Trường 1v1",
-    badge: "Thách đấu Realtime",
-    mobileBadge: "Thách đấu PvP",
+    badge: "Thách đấu PvP",
     href: "/study/pvp",
     icon: Swords,
     gradient: "bg-amber-500/15 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
-    shadow: "",
   },
 ];
 
@@ -86,19 +72,13 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
       {/* 1. Clean Text Header directly on warm paper canvas */}
       <div className="flex items-center justify-between gap-2">
         <h3 className="text-xs sm:text-sm font-bold text-main font-display truncate">
-          <span className="sm:hidden">Không Gian Luyện Tập</span>
-          <span className="hidden sm:inline">
-            {isInline ? "Truy Cập Nhanh Phòng Học" : "Truy Cập Nhanh Không Gian Học Tập"}
-          </span>
+          Phòng Luyện Nhanh
         </h3>
         <Link
           href="/study/practice"
           className="text-xs font-bold text-brand-text hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
-          <span className="hidden sm:inline">
-            {isInline ? "Tất cả phòng học" : "Khám phá toàn bộ"}
-          </span>
-          <span className="sm:hidden font-semibold">Xem tất cả</span>
+          <span>Tất cả</span>
           <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </Link>
       </div>
@@ -132,12 +112,10 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
                   </div>
                   <div className="min-w-0 flex-1">
                     <h4 className="text-xs sm:text-sm font-bold text-main font-display truncate group-hover:text-brand-text transition-colors leading-tight">
-                      <span className="sm:hidden">{action.mobileTitle || action.title}</span>
-                      <span className="hidden sm:inline">{action.title}</span>
+                      {action.title}
                     </h4>
                     <p className="text-[11px] sm:text-xs font-medium text-sub truncate mt-0.5 leading-tight">
-                      <span className="sm:hidden">{action.mobileBadge}</span>
-                      <span className="hidden sm:inline">{action.badge}</span>
+                      {action.badge}
                     </p>
                   </div>
                 </div>

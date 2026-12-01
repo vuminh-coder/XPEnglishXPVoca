@@ -60,6 +60,7 @@ model Profile {
   dailySkillPractices DailySkillPractice[]
   lessonRequests      LessonRequest[]
   roadmapProgress     RoadmapProgress?
+  savedVideos         UserSavedVideo[]
 
   @@index([totalXp(sort: Desc)])
   @@index([username])
@@ -761,6 +762,32 @@ model RoadmapProgress {
   user             Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("roadmap_progresses")
+}
+
+model UserSavedVideo {
+  id              String   @id @default(cuid()) @db.VarChar(100)
+  userId          String   @map("user_id") @db.VarChar(255)
+  videoId         String   @map("video_id") @db.VarChar(50)
+  youtubeUrl      String   @map("youtube_url") @db.VarChar(500)
+  title           String   @db.VarChar(500)
+  authorName      String?  @map("author_name") @db.VarChar(255)
+  thumbnailUrl    String?  @map("thumbnail_url") @db.VarChar(500)
+  category        String   @default("General") @db.VarChar(80)
+  level           String   @default("Medium") @db.VarChar(20)
+  durationStr     String   @default("03:00") @map("duration_str") @db.VarChar(20)
+  progressPercent Int      @default(0) @map("progress_percent")
+  lastSubIndex    Int      @default(0) @map("last_sub_index")
+  isFavorite      Boolean  @default(false) @map("is_favorite")
+  subtitlesJson   Json     @default("[]") @map("subtitles_json")
+  studySetJson    Json?    @map("study_set_json")
+  lastPracticedAt DateTime @default(now()) @map("last_practiced_at")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+  user            Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, videoId])
+  @@index([userId, lastPracticedAt(sort: Desc)])
+  @@map("user_saved_videos")
 }
 
 

@@ -398,7 +398,7 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     for (const well of Array.from(aiStatusRegions)) {
       expect(well.className).not.toMatch(/\bborder\b/);
       expect(well.className).not.toContain("shadow-inner");
-      expect(well.className).toContain("bg-slate-50/80");
+      expect(well.className).toContain("bg-canvas-subtle");
     }
 
     const lbCircles = container.querySelectorAll(".rounded-full.shrink-0.w-6.h-6");
@@ -496,8 +496,8 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     const checkinBtn = screen.getByRole("button", { name: /Điểm danh ngay/i });
     expect(checkinBtn.className).toContain("from-emerald-600");
     expect(checkinBtn.className).toContain("text-white");
-    expect(checkinBtn.textContent).toContain("+15 XP");
-    expect(checkinBtn.textContent).toContain("+20 Vàng");
+    expect(checkinBtn.textContent?.trim()).toBe("Điểm danh ngay");
+    expect(screen.getByRole("button", { name: "Tắt thông báo" })).toBeDefined();
 
     // 3. Completed state switches distinctly to Emerald completion badge
     rerender(
@@ -540,5 +540,77 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       await result.current.handleCheckIn();
     });
     expect(result.current.isCheckedInToday).toBe(false);
+  });
+
+  it("Mức 1 Concise Copy & Deduplication: eliminates repeated Lv., triple progress labels, marketing copy, and repeated 'Làm ngay'", () => {
+    const { container } = render(
+      <div>
+        <DashboardHeroGreeting
+          user={{ fullName: "Minh Vũ", level: 7, totalXp: 1400, currentStreak: 5, minutesStudied: 90 }}
+          userTitle="Master"
+          savedWordsCount={80}
+          xpPercent={45}
+          isLoadingCheckin={false}
+        />
+        <DashboardMissionDeck
+          currentTask={null}
+          remainingWords={4}
+          isLoadingPlan={false}
+          studyPlanTargetUrl="/study/listening-speaking?mode=dictation"
+        />
+        <DashboardSkillChartCard
+          activeSkillTab="dictation"
+          setActiveSkillTab={vi.fn()}
+          selectedDayIndex={4}
+          setSelectedDayIndex={vi.fn()}
+          isLoadingChart={false}
+          skillWeeklyChartData={[
+            { day: "T2", minutes: 10 },
+            { day: "T3", minutes: 15 },
+            { day: "T4", minutes: 0 },
+            { day: "T5", minutes: 20 },
+            { day: "T6", minutes: 40 },
+            { day: "T7", minutes: 0 },
+            { day: "CN", minutes: 0 },
+          ]}
+        />
+        <DashboardLeaderboardCard
+          leaderboardTab="week"
+          setLeaderboardTab={vi.fn()}
+          leaderboardCriterion="xp"
+          setLeaderboardCriterion={vi.fn()}
+          isLoadingLeaderboard={false}
+          userRankInLeaderboard={1}
+          user={{ fullName: "Minh Vũ", totalXp: 1400, minutesStudied: 90 }}
+          topLeaders={[]}
+        />
+        <DashboardDailyQuestsCard
+          displayChallenges={[
+            {
+              id: "learn_words",
+              title: "Học 5 từ mới",
+              progress: 2,
+              target: 5,
+              xpReward: 15,
+              coinReward: 10,
+            },
+          ]}
+          isLoadingChallenges={false}
+          claimingChallengeId={null}
+          handleClaimChallenge={vi.fn().mockResolvedValue(undefined)}
+        />
+      </div>
+    );
+
+    const text = container.textContent || "";
+    expect(text.match(/Lv\.7/g)?.length).toBe(1);
+    expect(text).not.toContain("Kiên trì luyện tập từng ngày");
+    expect(text).not.toContain("Phần thưởng:");
+    expect(text).not.toContain("Tiến độ nhiệm vụ ngày:");
+    expect(text).not.toContain("Làm ngay");
+    expect(text).not.toContain("Bạn (Hiện tại)");
+    expect(text).toContain("0/5");
+    expect(screen.getByRole("button", { name: "Thời gian" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "XP" })).toBeDefined();
   });
 });

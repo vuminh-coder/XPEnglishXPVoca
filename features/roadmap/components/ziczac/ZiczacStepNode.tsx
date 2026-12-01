@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { ZiczacPathStep, ZiczacStepState, ZiczacStepProgress } from "../../types";
 import { getConciseStepLabel } from "../../utils/roadmapStepLabel";
+import { getStepPracticeUrl } from "../../utils/roadmapNavigation";
+
+export { getStepPracticeUrl };
 
 interface ZiczacStepNodeProps {
   step: ZiczacPathStep;
@@ -35,31 +38,6 @@ interface ZiczacStepNodeProps {
   side?: "left" | "right";
   placement?: "top" | "bottom";
   horizontalPercent?: number;
-}
-
-/**
- * Calculates dynamic practice URL based on session progress for multi-session steps (e.g. part 1 vs part 2)
- */
-export function getStepPracticeUrl(
-  step: ZiczacPathStep,
-  stepProgress?: ZiczacStepProgress,
-  isCompleted?: boolean
-): string {
-  let url = step.practicePath;
-  if (stepProgress && stepProgress.completedSessions > 0 && !isCompleted) {
-    const nextPart = Math.min(stepProgress.completedSessions + 1, step.totalSessions || 2);
-    if (url.includes("part=")) {
-      url = url.replace(/part=\d+/, `part=${nextPart}`);
-    } else if (
-      url.includes("/study/word-link") ||
-      url.includes("/study/sentence-builder") ||
-      url.includes("/study/practice")
-    ) {
-      const separator = url.includes("?") ? "&" : "?";
-      url = `${url}${separator}part=${nextPart}&totalParts=${step.totalSessions || 2}`;
-    }
-  }
-  return url;
 }
 
 const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({

@@ -25,12 +25,18 @@ export const GroupListGrid: React.FC<GroupListGridProps> = ({
     return (
       <div className="divide-y divide-[var(--xp-border)]">
         {SKELETON_ROWS.map((i) => (
-          <div key={i} className="py-4 flex items-center justify-between gap-4">
-            <div className="space-y-2 flex-1">
-              <ShimmerBox className="h-4 w-48 rounded" />
+          <div
+            key={i}
+            className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="space-y-2 flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <ShimmerBox className="h-4 w-44 rounded" />
+                <ShimmerBox className="h-4 w-16 rounded-full" />
+              </div>
               <ShimmerBox className="h-3 w-72 max-w-full rounded" />
             </div>
-            <ShimmerBox className="h-8 w-24 rounded-lg shrink-0" />
+            <ShimmerBox className="h-8 w-24 rounded-lg shrink-0 self-start sm:self-auto" />
           </div>
         ))}
       </div>

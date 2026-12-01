@@ -1,5 +1,5 @@
-import { VideoListingSkeleton } from "@/features/listening";
+import { AdaptiveListeningVideoLoading } from "@/features/listening";
 
 export default function Loading() {
-  return <VideoListingSkeleton />;
+  return <AdaptiveListeningVideoLoading />;
 }

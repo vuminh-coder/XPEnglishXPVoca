@@ -1,16 +1,18 @@
 "use client";
 import React from "react";
-import { BookOpen, Brain } from "lucide-react";
+import { BookOpen, Brain, Sparkles, Upload, Download } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
 import { WordLookupData } from "./shared/WordLookupCard";
 import { SubtitlesTabPane } from "./study-dock/SubtitlesTabPane";
 import { DictationTabPane } from "./study-dock/DictationTabPane";
+import { StudySetTabPane } from "./study-dock/StudySetTabPane";
+import { useVideoStudySet } from "../hooks/useVideoStudySet";
 
 export interface InteractiveStudyDockProps {
   activeVideo: YouTubeVideoItem;
   savedVideos?: YouTubeVideoItem[];
-  rightPanelTab: "subtitles" | "dictation";
-  setRightPanelTab: (tab: "subtitles" | "dictation") => void;
+  rightPanelTab: "subtitles" | "dictation" | "study-set";
+  setRightPanelTab: (tab: "subtitles" | "dictation" | "study-set") => void;
   wordLookupData: WordLookupData | null;
   setWordLookupData: (data: WordLookupData | null) => void;
   handleWordClick: (word: string) => void;
@@ -27,6 +29,7 @@ export interface InteractiveStudyDockProps {
   setDictationInput: (val: string) => void;
   dictationAnswered: boolean;
   dictationCorrect: boolean | null;
+  nearMissFeedback?: string | null;
   showHint: boolean;
   setShowHint: (show: boolean) => void;
   handleCheckDictation: () => void;
@@ -35,6 +38,9 @@ export interface InteractiveStudyDockProps {
   waveformBars: number[];
   shadowingScore: number | null;
   toggleShadowingRecord: () => void;
+  studySetHook?: ReturnType<typeof useVideoStudySet>;
+  onOpenSrtImport?: () => void;
+  onOpenExportModal?: () => void;
 }
 
 /**
@@ -60,6 +66,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
   setDictationInput,
   dictationAnswered,
   dictationCorrect,
+  nearMissFeedback,
   showHint,
   setShowHint,
   handleCheckDictation,
@@ -68,39 +75,87 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
   waveformBars,
   shadowingScore,
   toggleShadowingRecord,
+  studySetHook,
+  onOpenSrtImport,
+  onOpenExportModal,
 }) => {
   return (
     <aside className="flex flex-col h-full lg:relative min-h-[420px] lg:min-h-0 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800">
       <div className="lg:absolute lg:inset-y-0 lg:left-6 lg:right-0 flex flex-col h-full min-h-0">
-        {/* Clean Editorial Underline Tabs */}
-        <div className="h-[42px] border-b border-slate-200/80 dark:border-slate-800 flex items-center gap-6 shrink-0">
-          <button
-            type="button"
-            aria-pressed={rightPanelTab === "subtitles"}
-            onClick={() => setRightPanelTab("subtitles")}
-            className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
-              rightPanelTab === "subtitles"
-                ? "border-brand text-brand-text"
-                : "border-transparent text-sub hover:text-main"
-            }`}
-          >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span className="truncate">Phụ Đề</span>
-          </button>
+        {/* Clean Editorial Underline Tabs + Rescue/Export Hairline Actions */}
+        <div className="h-[42px] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-4 sm:gap-5 h-full min-w-0">
+            <button
+              type="button"
+              aria-pressed={rightPanelTab === "subtitles"}
+              onClick={() => setRightPanelTab("subtitles")}
+              className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
+                rightPanelTab === "subtitles"
+                  ? "border-brand text-brand-text"
+                  : "border-transparent text-sub hover:text-main"
+              }`}
+            >
+              <BookOpen className="w-4 h-4 shrink-0" />
+              <span className="truncate">Phụ Đề</span>
+            </button>
 
-          <button
-            type="button"
-            aria-pressed={rightPanelTab === "dictation"}
-            onClick={() => setRightPanelTab("dictation")}
-            className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
-              rightPanelTab === "dictation"
-                ? "border-brand text-brand-text"
-                : "border-transparent text-sub hover:text-main"
-            }`}
-          >
-            <Brain className="w-4 h-4 text-purple-500 dark:text-violet-400 shrink-0" />
-            <span className="truncate">Chép Chính Tả</span>
-          </button>
+            <button
+              type="button"
+              aria-pressed={rightPanelTab === "dictation"}
+              onClick={() => setRightPanelTab("dictation")}
+              className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
+                rightPanelTab === "dictation"
+                  ? "border-brand text-brand-text"
+                  : "border-transparent text-sub hover:text-main"
+              }`}
+            >
+              <Brain className="w-4 h-4 text-purple-500 dark:text-violet-400 shrink-0" />
+              <span className="truncate">Chép Chính Tả</span>
+            </button>
+
+            {studySetHook && (
+              <button
+                type="button"
+                aria-pressed={rightPanelTab === "study-set"}
+                onClick={() => setRightPanelTab("study-set")}
+                className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
+                  rightPanelTab === "study-set"
+                    ? "border-brand text-brand-text"
+                    : "border-transparent text-sub hover:text-main"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span className="truncate">Bộ Thẻ AI</span>
+              </button>
+            )}
+          </div>
+
+          {(onOpenSrtImport || (onOpenExportModal && activeVideo.subtitles.length > 0)) && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              {onOpenSrtImport && (
+                <button
+                  type="button"
+                  onClick={onOpenSrtImport}
+                  title="Nhập file .SRT / .VTT hoặc dán Transcript thật"
+                  className="h-7 px-2 rounded-lg border border-theme text-[11px] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
+                >
+                  <Upload className="w-3 h-3" />
+                  <span className="hidden xl:inline">SRT</span>
+                </button>
+              )}
+              {onOpenExportModal && activeVideo.subtitles.length > 0 && (
+                <button
+                  type="button"
+                  onClick={onOpenExportModal}
+                  title="Xuất phụ đề (.SRT / .VTT / .JSON)"
+                  className="h-7 px-2 rounded-lg border border-theme text-[11px] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  <span className="hidden xl:inline">Xuất</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Scrollable Editorial Study Area */}
@@ -133,6 +188,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
               setDictationInput={setDictationInput}
               dictationAnswered={dictationAnswered}
               dictationCorrect={dictationCorrect}
+              nearMissFeedback={nearMissFeedback}
               showHint={showHint}
               setShowHint={setShowHint}
               handleCheckDictation={handleCheckDictation}
@@ -143,6 +199,10 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
               toggleShadowingRecord={toggleShadowingRecord}
               handleSeekTo={handleSeekTo}
             />
+          )}
+
+          {rightPanelTab === "study-set" && studySetHook && (
+            <StudySetTabPane key="tab-study-set" activeVideo={activeVideo} studySetHook={studySetHook} />
           )}
         </div>
       </div>

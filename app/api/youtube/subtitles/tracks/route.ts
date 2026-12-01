@@ -6,12 +6,18 @@ import { fetchInnertubeCaptionTracks } from "@/features/listening/services/xpSub
  * Returns full list of native caption tracks & auto-translation target languages for a YouTube video.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const videoId = searchParams.get("videoId");
+  const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+  const guard = await checkConversationalAiRateLimit(request, "youtube_tracks", 30, 12, 60_000);
+  if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
 
-  if (!videoId) {
+  const { searchParams } = new URL(request.url);
+  const rawVideoId = searchParams.get("videoId") || "";
+  const { extractYouTubeVideoId } = await import("@/features/listening/utils/videoUrlHelper");
+  const videoId = extractYouTubeVideoId(rawVideoId) || "";
+
+  if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
     return NextResponse.json(
-      { success: false, error: "Vui lòng cung cấp videoId" },
+      { success: false, error: "videoId YouTube không hợp lệ" },
       { status: 400 }
     );
   }
@@ -33,7 +39,6 @@ export async function GET(request: NextRequest) {
       {
         success: false,
         error: "Không thể lấy danh sách phụ đề từ YouTube Server",
-        details: error?.message,
       },
       { status: 500 }
     );

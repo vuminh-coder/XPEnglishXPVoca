@@ -64,19 +64,25 @@ export interface BatchSaveResult {
 export function batchSaveFlashcardsToNotebook(
   flashcards: GeneratedFlashcard[],
   userId: string = "local_user",
-  awardXp: (amount: number) => void
+  awardXp: (
+    amount: number,
+    skill?: "vocab" | "grammar" | "listening" | "speaking" | "reading" | "writing" | "dictation" | "shadowing"
+  ) => void
 ): BatchSaveResult {
   if (!flashcards || flashcards.length === 0) {
     return { savedCount: 0, skippedCount: 0, totalXpAwarded: 0 };
   }
 
-  // 1. Sync to xp_voca_custom_notebook (Notebook format)
+  const scopedNotebookKey = `xp_voca_custom_notebook_${userId}`;
+
+  // 1. Sync to user-scoped notebook cache
   let notebookList: any[] = [];
   if (typeof window !== "undefined") {
     try {
-      const stored = localStorage.getItem("xp_voca_custom_notebook") || "[]";
-      notebookList = JSON.parse(stored);
-    } catch (e) {
+      const stored = localStorage.getItem(scopedNotebookKey) || "[]";
+      const parsed = JSON.parse(stored);
+      notebookList = Array.isArray(parsed) ? parsed : [];
+    } catch {
       notebookList = [];
     }
   }
@@ -133,10 +139,39 @@ export function batchSaveFlashcardsToNotebook(
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedLearned));
-        localStorage.setItem("xp_voca_custom_notebook", JSON.stringify(notebookList));
+        localStorage.setItem(scopedNotebookKey, JSON.stringify(notebookList));
       } catch (e) {
         console.warn("Failed to persist to localStorage:", e);
       }
+    }
+
+    // Background PostgreSQL sync via /api/user/vocab for authenticated accounts
+    const isAuthenticatedUser = Boolean(
+      userId && userId !== "local_user" && userId !== "guest" && !userId.startsWith("demo_")
+    );
+    if (isAuthenticatedUser && typeof fetch === "function") {
+      void (async () => {
+        for (const item of newLearnedItems) {
+          try {
+            await fetch("/api/user/vocab", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                vocabId: item.vocabId,
+                word: item.word,
+                phonetic: item.phonetic,
+                pos: item.pos,
+                definition: item.definitionVn,
+                definitionVn: item.definitionVn,
+                proficiency: 1,
+                isFavorite: true,
+                lastPracticed: item.lastPracticed,
+                nextReview: item.nextReview,
+              }),
+            });
+          } catch {}
+        }
+      })();
     }
 
     // Increment user words learned counter
@@ -153,7 +188,7 @@ export function batchSaveFlashcardsToNotebook(
 
   const xpEarned = savedCount * 3;
   if (xpEarned > 0) {
-    awardXp(xpEarned);
+    awardXp(xpEarned, "vocab");
   }
 
   return {

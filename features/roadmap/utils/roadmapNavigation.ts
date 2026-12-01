@@ -1,4 +1,5 @@
 import { parseInitialUnitNumber } from "./unitScrollSpy";
+import type { ZiczacPathStep, ZiczacStepProgress } from "../types";
 
 export interface RoadmapContextUrlParams {
   unitNumber?: number;
@@ -81,4 +82,29 @@ export function applyTranscriptClipLimit<T extends { transcript?: unknown[]; tot
     transcript: slicedTranscript,
     totalSentences: slicedTranscript.length,
   };
+}
+
+/**
+ * Calculates dynamic practice URL based on session progress for multi-session steps (e.g. part 1 vs part 2)
+ */
+export function getStepPracticeUrl(
+  step: ZiczacPathStep,
+  stepProgress?: ZiczacStepProgress,
+  isCompleted?: boolean
+): string {
+  let url = step.practicePath;
+  if (stepProgress && stepProgress.completedSessions > 0 && !isCompleted) {
+    const nextPart = Math.min(stepProgress.completedSessions + 1, step.totalSessions || 2);
+    if (url.includes("part=")) {
+      url = url.replace(/part=\d+/, `part=${nextPart}`);
+    } else if (
+      url.includes("/study/word-link") ||
+      url.includes("/study/sentence-builder") ||
+      url.includes("/study/practice")
+    ) {
+      const separator = url.includes("?") ? "&" : "?";
+      url = `${url}${separator}part=${nextPart}&totalParts=${step.totalSessions || 2}`;
+    }
+  }
+  return url;
 }

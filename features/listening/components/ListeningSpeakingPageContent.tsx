@@ -59,6 +59,13 @@ import {
   VideoListingSkeleton,
   VideoStudioSkeleton,
 } from "./LoadingSkeletons";
+import {
+  ShadowingListingSkeleton,
+  ShadowingStudioSkeleton,
+  ShadowingVideoListingSkeleton,
+  ShadowingVideoStudioSkeleton,
+} from "@/features/shadowing/components/LoadingSkeletons";
+import { ClientUrlAdaptiveMediaFallback } from "./AdaptiveMediaSkeletons";
 
 const SentenceReportModal = dynamic(
   () => import("./ListeningModals").then((m) => m.SentenceReportModal),
@@ -990,6 +997,9 @@ export function ListeningSpeakingPageContent({
       if (nextId && !isSameLessonId(selectedLessonId, nextId)) {
         setSelectedLessonId(nextId);
         setCurrentLessonId(nextId);
+        setIsLessonFinished(false);
+        setCurrentSentenceIndex(0);
+        setSentencePlaybackTime(0);
         setSidebarCollapsed(true);
       }
     }
@@ -2078,13 +2088,27 @@ export function ListeningSpeakingPageContent({
     addToast,
   ]);
 
-  // Hydration-safe 0px CLS Loading Skeletons
+  // Hydration-safe 0px CLS Loading Skeletons (respects Dictation vs Shadowing + Audio vs Video)
   if (!hasMounted) {
     if (rawIdParam || selectedLessonId) {
+      if (practiceMode === "shadowing") {
+        return isCurrentLessonVideo ? (
+          <ShadowingVideoStudioSkeleton />
+        ) : (
+          <ShadowingStudioSkeleton />
+        );
+      }
       return isCurrentLessonVideo ? (
         <VideoStudioSkeleton />
       ) : (
         <ListeningStudioSkeleton />
+      );
+    }
+    if (practiceMode === "shadowing") {
+      return initialMode === "video" ? (
+        <ShadowingVideoListingSkeleton />
+      ) : (
+        <ShadowingListingSkeleton />
       );
     }
     return initialMode === "video" ? (
@@ -2096,6 +2120,13 @@ export function ListeningSpeakingPageContent({
 
   if ((rawIdParam || selectedLessonId) && !isInPlaceSwitchingLesson) {
     if (!currentLesson && (isLoadingLessonDetail || isLoadingLessons)) {
+      if (practiceMode === "shadowing") {
+        return isCurrentLessonVideo ? (
+          <ShadowingVideoStudioSkeleton />
+        ) : (
+          <ShadowingStudioSkeleton />
+        );
+      }
       return isCurrentLessonVideo ? (
         <VideoStudioSkeleton />
       ) : (
@@ -2357,18 +2388,18 @@ export function ListeningSpeakingPageContent({
 }
 
 /**
- * Deterministic SSR-safe Suspense Fallbacks (0 hydration mismatch between server & client)
+ * Deterministic SSR-safe & Client-URL-Adaptive Suspense Fallbacks
  */
 export function ListeningSpeakingAudioSuspenseFallback() {
-  return <ListeningListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="audio" />;
 }
 
 export function ListeningSpeakingVideoSuspenseFallback() {
-  return <VideoListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="video" />;
 }
 
 export function ListeningSpeakingSuspenseFallback() {
-  return <ListeningListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback />;
 }
 
 export default function ListeningSpeakingPage({

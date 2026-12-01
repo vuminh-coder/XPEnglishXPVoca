@@ -5,10 +5,10 @@
 ---
 
 ## 1. Dashboard Trung Tâm (`/dashboard`) & Phân Tích (`/analytics`)
-- **Kiến trúc Dashboard (`features/dashboard/`):** Tách 3 hooks chuyên biệt (`useDashboardOverview` có Snapshot & Rollback khi điểm danh/nhận thưởng lỗi, `useDashboardLeaderboard`, `useActiveRoadmapMission` đọc cache theo `userId`), đồng bộ trạng thái qua `useDashboardStore`, bọc 8 widget trong `React.memo` + `DashboardWidgetErrorBoundary` và tuân thủ `M01–M14` (WCAG 2.1 AA, không lồng `<button>` trong `<Link>`, không vòng đo DOM).
+- **Kiến trúc Dashboard (`features/dashboard/`):** Tách 3 hooks chuyên biệt (`useDashboardOverview` có Snapshot & Rollback khi điểm danh/nhận thưởng lỗi, `useDashboardLeaderboard`, `useActiveRoadmapMission` đọc cache theo `userId` và đồng bộ 2 chiều `/api/roadmap/progress` + `getStepPracticeUrl`), đồng bộ trạng thái qua `useDashboardStore`, bọc 8 widget trong `React.memo` + `DashboardWidgetErrorBoundary` và tuân thủ `M01–M14` (WCAG 2.1 AA, không lồng `<button>` trong `<Link>`, không vòng đo DOM).
 - **Khu Điểm Danh (`DashboardStreakStudio`):** Mascot 3D `StreakFlame3D` (hỗ trợ `useReducedMotion`), stepper 7 ngày và **Primary Green CTA** nổi bật (`from-emerald-600 to-teal-600 text-white` cho nút Điểm danh `+15 XP & +20 Coins`; tự hiển thị gợi ý thân thiện nếu khách `401` chưa đăng nhập) thay cho nút nhạt cũ, kèm đường dẫn hành động rõ ràng sau điểm danh.
 - **Tương thích Mobile & Desktop:** Grid 12 cột Bento (Desktop Row 3 `LeaderboardCard` toàn chiều rộng, Mobile Segmented Tab Switcher + `DashboardQuickActionsGrid`), `AppTopHeader` ẩn trên Desktop (`lg:hidden`) để giải phóng không gian first-fold.
-- **Analytics (`/analytics`):** Single Root Query, Ma trận hoạt động 6 tháng (168 ô đa nguồn từ Skill + Exam + Listening), Biểu đồ 30 ngày Interval Bucketing (8 mốc 5 ngày, `DD/MM`), và Tab Bảng xếp hạng Podium Top 3 khớp đáy `0px Delta` với danh sách Top 50.
+- **Analytics (`/analytics`):** Single Root Query, Ma trận hoạt động 6 tháng (168 ô đa nguồn từ Skill + Exam + Listening), Biểu đồ 30 ngày Interval Bucketing (8 mốc 5 ngày, `DD/MM`) đồng bộ style 1:1 với biểu đồ Dashboard (header icon + `Tổng:` + `Đỉnh:` `AnimatePresence`, 5 mốc lưới ngang 0%–100%, nội suy đường cong Bezier `320ms` qua `useInterpolatedYPoints`, phím tắt WAI-ARIA `ArrowLeft`/`ArrowRight`, dải CTA nhanh theo kỹ năng), và Tab Bảng xếp hạng Podium Top 3 khớp đáy `0px Delta` với danh sách Top 50.
 - **Bộ đếm thời gian (`useStudyTimeTracker`):** Theo dõi phút học thực ở tất cả phòng học, tự lọc treo máy `> 90s` và gửi batch mỗi `30s`.
 
 ---
@@ -26,8 +26,8 @@
   - **4 chế độ học tại `/vocabulary/[id]`:** Flashcard 3D Active Recall, List View lọc 4 trạng thái, Quiz Arena phím tắt `1–4`, AI Coach Tutor + lối tắt chuyển sang `Nối từ` & `Ghép câu` (`from=vocab`).
 - **Sổ Từ & Ôn Tập Ngắt Quãng (`/myvocab`, `/review`):** Thuật toán SM-2 (`interval`, `easeFactor`, `repetitions`, `proficiency`), ranh giới ngày theo `Asia/Ho_Chi_Minh`.
 - **Trung Tâm Hợp Nhất `Luyện Từ & Câu` (`/study/practice`, tương thích `/study/word-link`, `/study/sentence-builder`):**
-  - **Tầng 1 — Kho bài học (`VocabSentenceCatalogHub`):** Gộp 3 mục trên Sidebar thành 1 mục **`Luyện Từ & Câu`**; hiển thị 3 tab gạch chân tinh gọn (`Ôn từ` · `Nối từ` · `Ghép câu`), 4 Bộ từ thông minh (*Unit Lộ trình đang học*, *Từ hay sai*, *Sổ từ đã lưu*, *25 từ ngẫu nhiên*) và lưới 215 chủ đề (`A1–C2`).
-  - **Tầng 2 — Phòng Focus Studio `100dvh` (`UnifiedVocabSentenceStudio`, `vocabDeckResolver.ts`):** Chuyển đổi `0ms` giữa 6 chế độ trên 1 thanh gạch chân phẳng (`Trắc nghiệm`, `Flashcard`, `Gõ từ`, `Phát âm` | `Nối từ`, `Ghép câu`) trên cùng bộ từ đang học; bảo toàn 100% luồng vào thẳng từ `/roadmap` (`roadmapVocabBridge`, `Part 1/2`, `Checkpoint >= 70%`) và điều hướng thoát theo ngữ cảnh (`resolveStudioReturnTarget`).
+  - **Tầng 1 — Kho bài học (`VocabSentenceCatalogHub`):** Gộp 3 mục trên Sidebar thành 1 mục **`Luyện Từ & Câu`**; hiển thị đầu trang phẳng gắn liền 3 tab gạch chân (`Ôn từ` · `Nối từ` · `Ghép câu`), cụm chia 2 vùng không đóng khung (*Lộ trình AI Unit đang học* kèm 1 nút CTA chính `#0059bb` bên trái và danh sách ledger 3 hàng đường kẻ mảnh không cắt chữ cho *Từ hay sai*, *Sổ từ đã lưu*, *Đề phản xạ 25 từ* bên phải), thanh lọc chữ mảnh không cắt chữ trên mobile cùng lưới 215 chủ đề (`2` cột mobile / `3` tablet / `5` desktop).
+  - **Tầng 2 — Phòng Focus Studio `100dvh` (`UnifiedVocabSentenceStudio`, `vocabDeckResolver.ts`):** Chuyển đổi `0ms` giữa 6 chế độ trên 1 thanh gạch chân phẳng (`Trắc nghiệm`, `Flashcard`, `Gõ từ`, `Phát âm` | `Nối từ`, `Ghép câu`) tự cuộn giữa màn hình hẹp và dải gợi ý phím tắt đồng trục `max-w-2xl`; bảo toàn 100% luồng vào thẳng từ `/roadmap` (`roadmapVocabBridge`, `Part 1/2`, `Checkpoint >= 70%`) và điều hướng thoát theo ngữ cảnh (`resolveStudioReturnTarget`).
 
 ---
 
@@ -44,7 +44,7 @@
     - Audio Spectrum `95-spikes` Zero-Rerender (`xp:audio-energy` CSS var), Shadowing WebRTC VAD + Ma trận AI 6 tiêu chí (*Fluency, Pronunciation, Intonation, Completeness, WPM, Stress*) với phím tắt **`Space`** (phát/dừng câu mẫu cả Audio & Video) và **`W`** (bật/dừng thu âm).
     - **Thanh điều khiển Capsule & Dải phản hồi không đóng khối (`ShadowingActionDeck`, `ShadowingEvaluationStrip`, `DictationWorkspace`):** Đồng bộ nút `h-9 rounded-full` 3 tầng thị giác (Primary `#0059bb` / Crimson `#e11d48` kèm equalizer 3 vạch GPU, Soft Tonal `bg-slate-100` không nhét phím tắt hộp con bên trong, Ghost không viền cho `Ẩn gợi ý` + nút `↻` ngữ cảnh) và dải kết quả/hoàn thành 1 dòng phân tách bằng hairline `border-t` kèm Skeleton Shimmer khi AI chấm điểm.
     - Tải đồng bộ SWR Frame-0 + phân giải ID `resolveCanonicalLessonId` (`lessonIdHelper.ts`) chống kẹt Loading / Blank Screen.
-- **MyVideo (`/myvideo`) & Trích Xuất Phụ Đề YouTube:** Đón đầu âm thanh **`+0.400s` Audio Anticipation Lead Time**, `0.0s` Zero-Time Deadlock elimination, Linger Window `200ms`, Anti-Rubber-Banding Seek Lock `800ms`, 4-tier external proxy bypass + Same-Origin SSRF Proxy + AI Study Set Flashcard/Quiz extractor.
+- **MyVideo (`/myvideo`) & Trích Xuất Phụ Đề YouTube:** Đón đầu âm thanh **`+0.400s` Audio Anticipation Lead Time** (tách biệt real-time cho Sentence Loop & Karaoke word highlighting), `0.0s` Zero-Time Deadlock elimination, Linger Window `200ms`, Anti-Rubber-Banding Seek Lock `800ms`, 4-tier external proxy bypass + Same-Origin SSRF Proxy + **PostgreSQL `UserSavedVideo` (`/api/myvideo`)** + Sổ từ DB sync (`/api/user/vocab`) + AI Study Set Flashcard/Quiz dock tab (`Bộ Thẻ AI`) + Rescue `.SRT` / Dán Transcript thật & Export BOM-safe.
 
 ---
 

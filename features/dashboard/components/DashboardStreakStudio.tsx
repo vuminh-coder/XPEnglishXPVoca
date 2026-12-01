@@ -62,13 +62,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
 
   return (
     <div className="space-y-3 relative">
-      {/* 1. Open Tagline */}
-      <p className="text-center text-xs font-medium text-sub">
-        <span className="font-bold text-amber-600 dark:text-amber-400">Chuỗi streak rực lửa!</span>{" "}
-        Học mỗi ngày để nối dài streak.
-      </p>
-
-      {/* 2. Hero Mascot 3D Flame & Streak Counter */}
+      {/* 1. Hero Mascot 3D Flame & Streak Counter */}
       <div className="flex flex-col items-center justify-center text-center">
         <StreakFlame3D size="lg" />
 
@@ -159,7 +153,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
         {isLoadingCheckin ? (
           <div role="status" aria-label="Đang tải trạng thái điểm danh" className="flex items-center gap-2">
             <ShimmerBox className="h-9.5 sm:h-10.5 flex-1 rounded-xl bg-emerald-600/20 dark:bg-emerald-500/20" />
-            <ShimmerBox className="h-9.5 sm:h-10.5 w-28 rounded-xl bg-surface/85 border border-theme" />
+            <ShimmerBox className="h-9.5 sm:h-10.5 w-9.5 sm:w-10.5 rounded-xl bg-surface/85 border border-theme shrink-0" />
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -192,7 +186,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
               aria-pressed={notificationsEnabled}
               aria-label={notificationsEnabled ? "Tắt thông báo" : "Bật thông báo"}
               title={notificationsEnabled ? "Đang bật thông báo — bấm để tắt" : "Đang tắt thông báo — bấm để bật"}
-              className={`shrink-0 py-2 sm:py-2.5 px-3 sm:px-3.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              className={`shrink-0 w-9.5 h-9.5 sm:w-10.5 sm:h-10.5 rounded-xl border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 notificationsEnabled
                   ? "bg-surface border-theme hover:bg-surface-hover text-main"
                   : "bg-surface/65 border-theme hover:bg-surface-hover text-muted-theme"
@@ -203,7 +197,6 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
               ) : (
                 <BellOff className="w-4 h-4 stroke-[2.2] text-muted-theme shrink-0" />
               )}
-              <span>{notificationsEnabled ? "Thông báo" : "Bật thông báo"}</span>
             </button>
           </div>
         )}

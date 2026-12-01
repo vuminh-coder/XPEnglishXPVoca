@@ -67,31 +67,32 @@ function looksVietnamese(text: string): boolean {
 export function parseSrtContent(srtText: string, videoId?: string): SubtitleSentence[] {
   if (!srtText || srtText.trim().length === 0) return [];
 
-  // Remove BOM
-  let content = srtText.replace(/^\uFEFF/, "").trim();
+  // Remove BOM & normalize CRLF/CR line endings
+  let content = srtText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
 
   // Remove WEBVTT header line if present
   if (content.startsWith("WEBVTT")) {
-    // Remove everything before the first empty line (header block)
     const headerEnd = content.indexOf("\n\n");
     if (headerEnd !== -1) {
       content = content.substring(headerEnd + 2);
     } else {
-      // Single line WEBVTT header
-      content = content.replace(/^WEBVTT[^\n]*\n/, "");
+      content = content.replace(/^WEBVTT[^\n]*\n?/, "");
     }
   }
 
-  // Normalize line endings
-  content = content.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+  // Insert blank lines before single-newline separated cues
+  content = content
+    .replace(/\n(?=\d{1,5}\n\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?\s*-->)/g, "\n\n")
+    .replace(/\n(?=\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?\s*-->)/g, "\n\n")
+    .trim();
 
   // Split into cue blocks (separated by blank lines)
   const blocks = content.split(/\n\n+/).filter((b) => b.trim().length > 0);
 
   const rawCues: RawSrtCue[] = [];
 
-  // Timestamp arrow pattern: supports both SRT (,) and VTT (.) separators
-  const timestampPattern = /(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?[.,]\d{1,3})/;
+  // Timestamp arrow pattern: supports SRT (,), VTT (.), and timestamps with or without milliseconds
+  const timestampPattern = /(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)/;
 
   for (const block of blocks) {
     const lines = block.split("\n").map((l) => l.trim()).filter((l) => l.length > 0);

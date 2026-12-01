@@ -283,11 +283,13 @@ describe("All 24 Units Vocabulary Practice Stages in Roadmap", () => {
         `/study/practice?theme=${config?.themeId}&unit=${u}&part=1&totalParts=2&subMode=flashcard`
       );
 
-      // Check Stage 4 (LISTENING)
+      // Check Stage 4 (LISTENING — direct canonical audio/video studio routes)
       const listeningStep = CURATED_ROADMAP_STEPS.find((s) => s.unitNumber === u && s.skillType === "LISTENING");
       expect(listeningStep).toBeDefined();
       expect(listeningStep?.totalSessions).toBe(1);
-      expect(listeningStep?.practicePath).toMatch(/^\/study\/dictation\?id=[a-z0-9_-]+&theme=/);
+      expect(listeningStep?.practicePath).toMatch(
+        /^\/study\/listening-speaking\/(audio|video)\?id=[a-z0-9_-]+&mode=dictation&theme=/
+      );
 
       // Check Stage 5 (STORY or SPEAKING)
       const stage5Step = CURATED_ROADMAP_STEPS.find(
@@ -297,7 +299,9 @@ describe("All 24 Units Vocabulary Practice Stages in Roadmap", () => {
       expect(stage5Step?.totalSessions).toBe(1);
       if (u % 2 === 0) {
         expect(stage5Step?.skillType).toBe("SPEAKING");
-        expect(stage5Step?.practicePath).toMatch(/^\/study\/shadowing\/audio\?id=[a-z0-9_]+&theme=/);
+        expect(stage5Step?.practicePath).toMatch(
+          /^\/study\/listening-speaking\/audio\?id=[a-z0-9_]+&mode=shadowing&theme=/
+        );
       } else {
         expect(stage5Step?.skillType).toBe("STORY");
         expect(stage5Step?.practicePath).toMatch(/^\/study\/reading\/r[0-9]+\?theme=/);

@@ -12,4 +12,7 @@ All detailed specifications, route catalogs, design tokens, policies, rules, and
 - `.antigravity/skills/` — `[khi đúng việc]` On-demand skills registered via `.agents/skills.json`.
 
 Whenever adding, modifying, or removing any pages, routes, features, or UI design tokens in this repository, keep `.antigravity/rules/` concise (high-signal mandates only), update the corresponding detailed file in `.antigravity/references/` or `.antigravity/policies/`, and keep the root `README.md` concise under 250 lines.
+
+## Git Commit Language Rule
+- Always write `git commit` messages (subject and optional body) in clear **Vietnamese**. You may keep a short lowercase type prefix (`feat:`, `fix:`, `chore:`, `refactor:`) followed by a Vietnamese description, e.g. `feat(dashboard): tinh gọn chữ và loại bỏ số liệu lặp`.
 <!-- END:project-rules -->

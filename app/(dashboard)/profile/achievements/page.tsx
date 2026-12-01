@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowUpRight, CheckCircle2, Lock } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ProfileSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
-import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import { AchievementsPageSkeleton } from "@/features/profile/components/ProfileSkeletons";
 import { AchievementIcon, useProfileManager } from "@/features/profile";
 import type { AchievementCategory } from "@/features/profile/types";
 
@@ -69,29 +69,7 @@ export default function AchievementsPage() {
       : 0;
 
   if (!isMounted || !user) {
-    return (
-      <div className="min-h-screen bg-canvas pb-20">
-        <div className="h-14 border-b border-theme px-6 flex items-center gap-6">
-          <ShimmerBox className="h-4 w-16 rounded" />
-          <ShimmerBox className="h-4 w-20 rounded" />
-          <ShimmerBox className="h-4 w-16 rounded" />
-        </div>
-        <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
-          <div className="h-24 border-b border-theme flex flex-col justify-center gap-2">
-            <ShimmerBox className="h-7 w-64 rounded-lg" />
-            <ShimmerBox className="h-4 w-96 rounded" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <ShimmerBox
-                key={i}
-                className="h-32 rounded-xl border border-theme"
-              />
-            ))}
-          </div>
-        </main>
-      </div>
-    );
+    return <AchievementsPageSkeleton />;
   }
 
   return (

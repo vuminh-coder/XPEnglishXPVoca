@@ -311,7 +311,7 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tháng" }));
     expect(setLeaderboardTab).toHaveBeenCalledWith("month");
 
-    fireEvent.click(screen.getByRole("button", { name: "Thời gian học" }));
+    fireEvent.click(screen.getByRole("button", { name: "Thời gian" }));
     expect(setLeaderboardCriterion).toHaveBeenCalledWith("time");
   });
 
@@ -343,7 +343,7 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
 
     const notifBtn = screen.getByRole("button", { name: "Tắt thông báo" });
     expect(notifBtn).toHaveAttribute("aria-pressed", "true");
-    expect(notifBtn).toHaveTextContent("Thông báo");
+    expect(notifBtn.textContent?.trim()).toBe("");
     expect(notifBtn.querySelector("svg")).not.toBeNull();
 
     // Task 1: Click turns OFF notifications directly with zero floating popover box

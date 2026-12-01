@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useUserStore } from "@/stores/userStore";
@@ -98,7 +98,10 @@ export function lookupLocalVocabularyEntry(cleanWord: string): LocalDictEntry | 
 
 export interface UseWordLookupProps {
   user: { id?: string } | null;
-  awardXp: (amount: number) => void;
+  awardXp: (
+    amount: number,
+    skill?: "vocab" | "grammar" | "listening" | "speaking" | "reading" | "writing" | "dictation" | "shadowing"
+  ) => void;
   addToast: (toast: { type: "info" | "success" | "warning" | "error"; title: string; message: string }) => void;
   onPauseVideo?: () => void;
 }
@@ -111,6 +114,7 @@ export function useWordLookup({
 }: UseWordLookupProps) {
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
   const [wordLookupData, setWordLookupData] = useState<WordLookupData | null>(null);
+  const lookupSeqRef = useRef(0);
 
   // 1-Click Word Lookup (Instant Local Vietnamese Dictionary + Online Bilingual Fallback)
   const handleWordClick = useCallback(
@@ -121,6 +125,7 @@ export function useWordLookup({
         .toLowerCase();
       if (!cleanWord) return;
 
+      const reqSeq = ++lookupSeqRef.current;
       onPauseVideo?.();
       setSelectedWord(cleanWord);
       speakLessonText(cleanWord, { lessonId: "video_subtitle_word", rate: 1.0 });
@@ -199,6 +204,8 @@ export function useWordLookup({
           } catch {}
         }
 
+        if (reqSeq !== lookupSeqRef.current) return;
+
         if (vnMeaning || enDef) {
           setWordLookupData({
             word: cleanWord.toUpperCase(),
@@ -213,6 +220,8 @@ export function useWordLookup({
         }
       } catch {}
 
+      if (reqSeq !== lookupSeqRef.current) return;
+
       setWordLookupData({
         word: cleanWord.toUpperCase(),
         phonetic: `/${cleanWord}/`,
@@ -223,72 +232,96 @@ export function useWordLookup({
     [onPauseVideo]
   );
 
-  // Save Word to Notebook with direct sync to vocabularyStore & user profile
-  const handleSaveWordToNotebook = useCallback(() => {
+  // Save Word to Notebook with direct PostgreSQL (/api/user/vocab) & vocabularyStore sync
+  const handleSaveWordToNotebook = useCallback(async () => {
     if (!wordLookupData) return;
     const wordLower = wordLookupData.word.toLowerCase();
-
-    if (typeof window !== "undefined") {
-      try {
-        const stored = localStorage.getItem("xp_voca_custom_notebook") || "[]";
-        const parsed = JSON.parse(stored);
-        if (parsed.some((w: any) => w.word === wordLower)) {
-          addToast({
-            type: "info",
-            title: "Từ đã có trong Notebook!",
-            message: `Từ "${wordLookupData.word}" đã được lưu trước đó rồi.`,
-          });
-          return;
-        }
-        parsed.push({
-          word: wordLower,
-          phonetic: wordLookupData.phonetic,
-          pos: wordLookupData.pos,
-          definitionVn: wordLookupData.definitionVn,
-          savedAt: new Date().toISOString(),
-        });
-        localStorage.setItem("xp_voca_custom_notebook", JSON.stringify(parsed));
-      } catch (e) {}
-    }
-
-    // Direct Sync with useVocabularyStore
-    const currentLearned = useVocabularyStore.getState().learned;
     const userId = user?.id || "local_user";
+    const isAuthenticatedUser = Boolean(
+      user?.id && user.id !== "local_user" && user.id !== "guest" && !user.id.startsWith("demo_")
+    );
+
+    const currentLearned = useVocabularyStore.getState().learned;
     const existingIndex = currentLearned.findIndex(
       (l) => (l.word && l.word.toLowerCase() === wordLower) || l.vocabId === wordLower
     );
 
-    if (existingIndex === -1) {
-      const newLearnedItem = {
-        userId,
-        vocabId: wordLower,
-        word: wordLower,
-        phonetic: wordLookupData.phonetic,
-        pos: wordLookupData.pos,
-        definitionVn: wordLookupData.definitionVn,
-        proficiency: 1,
-        isFavorite: true,
-        lastPracticed: new Date().toISOString(),
-        nextReview: new Date().toISOString(),
-      };
-      const updatedList = [newLearnedItem, ...currentLearned];
-      useVocabularyStore.setState({ learned: updatedList });
-
-      if (typeof window !== "undefined") {
-        localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
-      }
-
-      // Increment words learned in userStore (safe null check)
-      const currentUser = useUserStore.getState().user;
-      if (currentUser) {
-        const currentCount = (currentUser.wordsLearned || 0) + 1;
-        useUserStore.setState({
-          user: { ...currentUser, wordsLearned: currentCount },
-        });
-      }
+    if (existingIndex !== -1) {
+      addToast({
+        type: "info",
+        title: "Từ đã có trong Notebook!",
+        message: `Từ "${wordLookupData.word}" đã được lưu trước đó rồi.`,
+      });
+      return;
     }
 
-    awardXp(5);
+    const nowIso = new Date().toISOString();
+    const newLearnedItem = {
+      userId,
+      vocabId: wordLower,
+      word: wordLower,
+      phonetic: wordLookupData.phonetic,
+      pos: wordLookupData.pos,
+      definitionVn: wordLookupData.definitionVn,
+      proficiency: 1,
+      isFavorite: true,
+      lastPracticed: nowIso,
+      nextReview: nowIso,
+    };
+
+    const updatedList = [newLearnedItem, ...currentLearned];
+    useVocabularyStore.setState({ learned: updatedList });
+
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
+        const customKey = `xp_voca_custom_notebook_${userId}`;
+        const parsed = JSON.parse(localStorage.getItem(customKey) || "[]");
+        if (Array.isArray(parsed) && !parsed.some((w: any) => w.word === wordLower)) {
+          parsed.push({
+            word: wordLower,
+            phonetic: wordLookupData.phonetic,
+            pos: wordLookupData.pos,
+            definitionVn: wordLookupData.definitionVn,
+            savedAt: nowIso,
+          });
+          localStorage.setItem(customKey, JSON.stringify(parsed));
+        }
+      } catch {}
+    }
+
+    const currentUser = useUserStore.getState().user;
+    if (currentUser) {
+      useUserStore.setState({
+        user: { ...currentUser, wordsLearned: (currentUser.wordsLearned || 0) + 1 },
+      });
+    }
+
+    if (isAuthenticatedUser && typeof fetch === "function") {
+      try {
+        const res = await fetch("/api/user/vocab", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            vocabId: wordLower,
+            word: wordLower,
+            phonetic: wordLookupData.phonetic,
+            pos: wordLookupData.pos,
+            definition: wordLookupData.definitionVn,
+            definitionVn: wordLookupData.definitionVn,
+            proficiency: 1,
+            isFavorite: true,
+            lastPracticed: nowIso,
+            nextReview: nowIso,
+          }),
+        });
+        if (!res.ok) {
+          console.warn("[useWordLookup] Failed to sync word to /api/user/vocab:", res.status);
+        }
+      } catch {}
+    }
+
+    awardXp(5, "vocab");
     addToast({
       type: "success",
       title: "Đã lưu vào Sổ Từ! (+5 XP)",

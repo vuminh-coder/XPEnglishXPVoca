@@ -9,11 +9,15 @@ import {
 } from "../services/videoAiStudySetService";
 import { GeneratedFlashcard, GeneratedQuiz, VideoStudySetResponse } from "@/shared/types";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
+import { useVideoStore } from "@/stores/videoStore";
 
 export interface UseVideoStudySetProps {
   activeVideo: YouTubeVideoItem | null;
   user: { id?: string } | null;
-  awardXp: (amount: number) => void;
+  awardXp: (
+    amount: number,
+    skill?: "vocab" | "grammar" | "listening" | "speaking" | "reading" | "writing" | "dictation" | "shadowing"
+  ) => void;
   addToast: (toast: { type: "info" | "success" | "warning" | "error"; title: string; message: string }) => void;
 }
 
@@ -40,17 +44,18 @@ export function useVideoStudySet({
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState<{ correct: number; total: number; xp: number } | null>(null);
 
-  // Reset when activeVideo changes
+  // Restore cached DB study set when switching videos, otherwise reset
   useEffect(() => {
-    setStudySet(null);
+    const persisted = activeVideo?.studySet || null;
+    setStudySet(persisted);
     setError(null);
-    setSelectedCardIds(new Set());
+    setSelectedCardIds(persisted ? new Set(persisted.flashcards.map((c) => c.id)) : new Set());
     setFlippedCards({});
     setIsSavedAll(false);
     setQuizAnswers({});
     setQuizSubmitted(false);
     setQuizScore(null);
-  }, [activeVideo?.id]);
+  }, [activeVideo?.id, activeVideo?.studySet]);
 
   // Generate or Load Study Set
   const handleGenerateStudySet = useCallback(async () => {
@@ -70,6 +75,7 @@ export function useVideoStudySet({
     try {
       const data = await fetchOrGenerateVideoStudySet(activeVideo);
       setStudySet(data);
+      useVideoStore.getState().updateVideoStudySet(activeVideo.id, data);
       // Select all cards by default
       const allIds = new Set(data.flashcards.map((c) => c.id));
       setSelectedCardIds(allIds);
@@ -157,7 +163,7 @@ export function useVideoStudySet({
     }));
   }, [quizSubmitted]);
 
-  // Submit Quiz
+  // Submit Quiz with anti-XP-farming guard per user + video
   const handleSubmitQuiz = useCallback(() => {
     if (!studySet || studySet.quizzes.length === 0) return;
 
@@ -168,9 +174,24 @@ export function useVideoStudySet({
       }
     }
 
-    const xpEarned = correctCount * 5 + (correctCount === studySet.quizzes.length ? 10 : 0);
+    const userId = user?.id || "local_user";
+    const rewardKey = `xp_voca_video_quiz_done_${userId}`;
+    let alreadyRewarded = false;
+    const videoKey = activeVideo?.id || studySet.sourceVideoId || "unknown";
+    if (typeof window !== "undefined") {
+      try {
+        const doneList = JSON.parse(localStorage.getItem(rewardKey) || "[]");
+        alreadyRewarded = Array.isArray(doneList) && doneList.includes(videoKey);
+        if (!alreadyRewarded && correctCount > 0) {
+          localStorage.setItem(rewardKey, JSON.stringify([...(Array.isArray(doneList) ? doneList : []), videoKey]));
+        }
+      } catch {}
+    }
+
+    const rawXp = correctCount * 5 + (correctCount === studySet.quizzes.length ? 10 : 0);
+    const xpEarned = alreadyRewarded ? 0 : rawXp;
     if (xpEarned > 0) {
-      awardXp(xpEarned);
+      awardXp(xpEarned, "vocab");
     }
 
     setQuizSubmitted(true);
@@ -182,10 +203,16 @@ export function useVideoStudySet({
 
     addToast({
       type: correctCount === studySet.quizzes.length ? "success" : "info",
-      title: `Hoàn thành Quiz Video! (+${xpEarned} XP)`,
-      message: `Bạn đã trả lời đúng ${correctCount}/${studySet.quizzes.length} câu hỏi comprehension.`,
+      title:
+        xpEarned > 0
+          ? `Hoàn thành Quiz Video! (+${xpEarned} XP)`
+          : "Hoàn thành luyện tập Quiz Video!",
+      message:
+        alreadyRewarded
+          ? `Bạn đúng ${correctCount}/${studySet.quizzes.length} câu (Đã nhận XP bài quiz video này trước đó).`
+          : `Bạn đã trả lời đúng ${correctCount}/${studySet.quizzes.length} câu hỏi comprehension.`,
     });
-  }, [studySet, quizAnswers, awardXp, addToast]);
+  }, [studySet, quizAnswers, user?.id, activeVideo?.id, awardXp, addToast]);
 
   // Retry Quiz
   const handleRetryQuiz = useCallback(() => {

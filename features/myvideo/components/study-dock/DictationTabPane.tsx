@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { YouTubeVideoItem } from "@/stores/videoStore";
+import { resolveEffectiveDictationWord } from "../../hooks/useVideoExercises";
 
 export interface DictationTabPaneProps {
   activeVideo: YouTubeVideoItem;
@@ -23,6 +24,7 @@ export interface DictationTabPaneProps {
   setDictationInput: (val: string) => void;
   dictationAnswered: boolean;
   dictationCorrect: boolean | null;
+  nearMissFeedback?: string | null;
   showHint: boolean;
   setShowHint: (show: boolean) => void;
   handleCheckDictation: () => void;
@@ -123,6 +125,7 @@ export function DictationTabPane({
   setDictationInput,
   dictationAnswered,
   dictationCorrect,
+  nearMissFeedback,
   showHint,
   setShowHint,
   handleCheckDictation,
@@ -220,7 +223,7 @@ export function DictationTabPane({
         <div className="text-left font-display">
           “{renderMaskedSentence(
             currentSub.textEn || "",
-            currentSub.dictationWord || "",
+            resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord),
             dictationAnswered,
             dictationCorrect
           )}”
@@ -239,11 +242,14 @@ export function DictationTabPane({
           <label htmlFor="dictation-input-field" className="text-xs font-bold text-main">
             Điền từ còn thiếu:
           </label>
-          {showHint && currentSub.dictationWord && (
-            <span className="text-xs font-mono font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-amber-500" /> Chữ cái đầu &quot;{currentSub.dictationWord.charAt(0).toUpperCase()}&quot; ({currentSub.dictationWord.length} ký tự)
-            </span>
-          )}
+          {showHint && resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord) && (() => {
+            const effWord = resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord);
+            return (
+              <span className="text-xs font-mono font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-amber-500" /> Chữ cái đầu &quot;{effWord.charAt(0).toUpperCase()}&quot; ({effWord.length} ký tự)
+              </span>
+            );
+          })()}
         </div>
 
         <div className="flex items-center gap-1.5 p-1 rounded-xl bg-surface-input border border-theme focus-within:border-brand focus-within:ring-1 focus-within:ring-brand transition-colors">
@@ -328,8 +334,13 @@ export function DictationTabPane({
                   <span>
                     Chưa đúng. Đáp án:{" "}
                     <strong className="font-mono text-rose-900 dark:text-rose-200 underline underline-offset-2 ml-1">
-                      {currentSub.dictationWord}
+                      {resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord)}
                     </strong>
+                    {nearMissFeedback && (
+                      <span className="block text-[11px] font-medium text-amber-700 dark:text-amber-300 mt-1">
+                        {nearMissFeedback}
+                      </span>
+                    )}
                   </span>
                 </>
               )}

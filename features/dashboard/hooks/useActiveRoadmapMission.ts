@@ -1,9 +1,20 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CURATED_ROADMAP_STEPS } from "@/features/roadmap/data/curatedRoadmapPathway";
-import { readRoadmapProgressFromLocal } from "@/features/roadmap/utils/roadmapSessionSync";
+import { getStepPracticeUrl } from "@/features/roadmap/utils/roadmapNavigation";
+import {
+  isAuthenticatedRoadmapUser,
+  persistRoadmapProgressToLocal,
+  persistRoadmapProgressToServer,
+  readRoadmapProgressFromLocal,
+} from "@/features/roadmap/utils/roadmapSessionSync";
 import type { ActiveRoadmapMissionInfo } from "@/features/dashboard/components/DashboardMissionDeck";
+
+const DEFAULT_DASHBOARD_OVERVIEW_TASKS = new Set([
+  "Luyện nghe chép Dictation 10 phút & ôn tập từ vựng",
+  "Luyện nghe chép Dictation 10 phút & nâng cao vốn từ",
+]);
 
 export function useActiveRoadmapMission(
   userId: string | undefined,
@@ -11,8 +22,77 @@ export function useActiveRoadmapMission(
   chartDataVersion: number,
   currentTask: string | null
 ) {
+  const [progressVersion, setProgressVersion] = useState(0);
+
+  // Sync Dashboard Mission progress with both same-browser events and PostgreSQL Neon RoadmapProgress
+  useEffect(() => {
+    if (!isMounted || typeof window === "undefined") return;
+
+    const handleProgressChanged = () => {
+      setProgressVersion((v) => v + 1);
+    };
+
+    window.addEventListener("storage", handleProgressChanged);
+    window.addEventListener("roadmap_step_advanced", handleProgressChanged);
+
+    let isCancelled = false;
+    if (isAuthenticatedRoadmapUser(userId)) {
+      fetch("/api/roadmap/progress")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((payload) => {
+          if (isCancelled || !payload?.success || !payload?.data) return;
+          const serverCompleted: string[] = Array.isArray(payload.data.completedStepIds)
+            ? payload.data.completedStepIds.filter(
+                (id: unknown): id is string => typeof id === "string"
+              )
+            : [];
+          const serverSessions: Record<string, number> =
+            payload.data.stepSessions &&
+            typeof payload.data.stepSessions === "object" &&
+            !Array.isArray(payload.data.stepSessions)
+              ? payload.data.stepSessions
+              : {};
+
+          const { completedStepIds: localCompleted, stepSessions: localSessions } =
+            readRoadmapProgressFromLocal(userId);
+
+          const mergedCompletedSet = new Set([...localCompleted, ...serverCompleted]);
+          const mergedSessions: Record<string, number> = { ...localSessions };
+          for (const [k, v] of Object.entries(serverSessions)) {
+            if (typeof k === "string" && Number.isFinite(Number(v))) {
+              mergedSessions[k] = Math.max(mergedSessions[k] || 0, Number(v));
+            }
+          }
+
+          const mergedCompletedArr = Array.from(mergedCompletedSet);
+          persistRoadmapProgressToLocal(userId, mergedCompletedArr, mergedSessions);
+          setProgressVersion((v) => v + 1);
+
+          const hasLocalAdditions =
+            localCompleted.some((id) => !serverCompleted.includes(id)) ||
+            Object.entries(localSessions).some(([k, v]) => v > (serverSessions[k] || 0));
+          if (hasLocalAdditions) {
+            void persistRoadmapProgressToServer({
+              userId,
+              completedStepIds: mergedCompletedArr,
+              stepSessions: mergedSessions,
+              mode: "merge",
+            });
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      isCancelled = true;
+      window.removeEventListener("storage", handleProgressChanged);
+      window.removeEventListener("roadmap_step_advanced", handleProgressChanged);
+    };
+  }, [isMounted, userId]);
+
   const activeRoadmapMission = useMemo<ActiveRoadmapMissionInfo | null>(() => {
     void chartDataVersion;
+    void progressVersion;
     const defaultStep = CURATED_ROADMAP_STEPS[0];
     if (!defaultStep) return null;
 
@@ -37,15 +117,25 @@ export function useActiveRoadmapMission(
       CURATED_ROADMAP_STEPS.find((s) => !completedSet.has(s.id)) || defaultStep;
     const totalParts = activeStep.totalSessions || 1;
     const doneSessions = stepSessions[activeStep.id] || 0;
+    const isStepCompleted = completedSet.has(activeStep.id);
     const currentPart =
       totalParts > 1 && doneSessions >= 1
         ? Math.min(totalParts, doneSessions + 1)
         : 1;
 
-    const practiceUrl =
-      currentPart > 1
-        ? activeStep.practicePath.replace("part=1", `part=${currentPart}`)
-        : activeStep.practicePath;
+    const progressPercent =
+      totalParts > 0 ? Math.min(100, Math.round((doneSessions / totalParts) * 100)) : 0;
+    const practiceUrl = getStepPracticeUrl(
+      activeStep,
+      {
+        stepId: activeStep.id,
+        completedSessions: doneSessions,
+        totalSessions: totalParts,
+        progressPercent,
+        isCompleted: isStepCompleted,
+      },
+      isStepCompleted
+    );
 
     const stageInUnit = ((activeStep.stepNumber - 1) % 6) + 1;
 
@@ -60,17 +150,19 @@ export function useActiveRoadmapMission(
       totalParts,
       practiceUrl,
     };
-  }, [isMounted, userId, chartDataVersion]);
+  }, [isMounted, userId, chartDataVersion, progressVersion]);
 
   const effectiveCustomTask = useMemo(() => {
-    if (
-      !currentTask ||
-      currentTask === "Luyện nghe chép Dictation 10 phút & ôn tập từ vựng"
-    ) {
+    // Keep the Roadmap Mission Deck coherent: when an active Roadmap unit/stage exists,
+    // never override its title/route with generic placeholders or legacy StudyPlan strings.
+    if (activeRoadmapMission) {
+      return null;
+    }
+    if (!currentTask || DEFAULT_DASHBOARD_OVERVIEW_TASKS.has(currentTask.trim())) {
       return null;
     }
     return currentTask;
-  }, [currentTask]);
+  }, [currentTask, activeRoadmapMission]);
 
   const studyPlanTargetUrl = useMemo(() => {
     if (!effectiveCustomTask) {

@@ -232,6 +232,7 @@ export function extractPlayerMetaFromHtml(html: string): {
   authorName?: string;
   durationSeconds?: number;
   playabilityStatus?: string;
+  playabilityReason?: string;
 } {
   if (!html) {
     return { tracks: [], translationLanguages: [] };
@@ -255,6 +256,10 @@ export function extractPlayerMetaFromHtml(html: string): {
           ? parseInt(player.videoDetails.lengthSeconds, 10)
           : undefined;
         const playabilityStatus = player?.playabilityStatus?.status;
+        const playabilityReason =
+          typeof player?.playabilityStatus?.reason === "string"
+            ? player.playabilityStatus.reason
+            : undefined;
 
         if (tracks.length > 0 || playabilityStatus || title) {
           return {
@@ -264,6 +269,7 @@ export function extractPlayerMetaFromHtml(html: string): {
             authorName,
             durationSeconds,
             playabilityStatus,
+            playabilityReason,
           };
         }
       } catch {}
@@ -359,8 +365,16 @@ const INNERTUBE_CLIENTS: InnertubeClientDef[] = [
   },
 ];
 
-function classifyPlayabilityFailure(status?: string): CaptionFailureReason {
+function classifyPlayabilityFailure(status?: string, reason?: string): CaptionFailureReason {
   const upper = (status || "").toUpperCase();
+  const lowerReason = (reason || "").toLowerCase();
+  if (
+    lowerReason.includes("confirm you're not a bot") ||
+    lowerReason.includes("not a bot") ||
+    lowerReason.includes("sign in to confirm")
+  ) {
+    return "BOT_BLOCKED";
+  }
   if (upper === "LOGIN_REQUIRED" || upper === "AGE_CHECK_REQUIRED") return "AGE_OR_LOGIN_REQUIRED";
   if (upper === "UNPLAYABLE" || upper === "ERROR") return "PRIVATE_OR_UNAVAILABLE";
   return "NO_CAPTIONS";
@@ -382,6 +396,7 @@ export async function discoverYouTubeTracks(videoId: string): Promise<{
   let bestAuthor = "";
   let bestDuration: number | undefined;
   let observedPlayability: string | undefined;
+  let observedPlayabilityReason: string | undefined;
 
   // Step 0: Lightweight OEmbed metadata in parallel with Innertube Batch 1
   const oembedPromise = fetch(
@@ -447,6 +462,9 @@ export async function discoverYouTubeTracks(videoId: string): Promise<{
     }
     if (data?.playabilityStatus?.status && data.playabilityStatus.status !== "OK") {
       observedPlayability = data.playabilityStatus.status;
+      if (typeof data?.playabilityStatus?.reason === "string") {
+        observedPlayabilityReason = data.playabilityStatus.reason;
+      }
     }
 
     const renderer = data?.captions?.playerCaptionsTracklistRenderer;
@@ -518,6 +536,9 @@ export async function discoverYouTubeTracks(videoId: string): Promise<{
     if (!bestDuration && meta.durationSeconds) bestDuration = meta.durationSeconds;
     if (meta.playabilityStatus && meta.playabilityStatus !== "OK") {
       observedPlayability = meta.playabilityStatus;
+      if (meta.playabilityReason) {
+        observedPlayabilityReason = meta.playabilityReason;
+      }
     }
     if (meta.tracks.length > 0) {
       return {
@@ -537,31 +558,38 @@ export async function discoverYouTubeTracks(videoId: string): Promise<{
   if (workerEndpoint) {
     try {
       const workerUrl = new URL(workerEndpoint);
-      workerUrl.searchParams.set("videoId", videoId);
-      const res = await fetch(workerUrl.toString(), {
-        signal: AbortSignal.timeout(5000),
-        cache: "no-store",
-      });
-      if (res.ok) {
-        const wData = await res.json();
-        const wTracks = mapRawTracks(wData?.tracks || []);
-        if (wTracks.length > 0) {
-          return {
-            tracks: wTracks,
-            translationLanguages: mapTranslationLanguages(wData?.translationLanguages || []),
-            title: wData?.title || bestTitle || "Video Học Tiếng Anh YouTube",
-            authorName: wData?.authorName || bestAuthor || "YouTube Creator",
-            durationSeconds: bestDuration,
-            failureReason: "OK",
-            sourceTier: "ExternalWorker",
-          };
+      const isHttpsOrLocalDev =
+        workerUrl.protocol === "https:" ||
+        (process.env.NODE_ENV !== "production" &&
+          (workerUrl.hostname === "localhost" || workerUrl.hostname === "127.0.0.1"));
+      if (isHttpsOrLocalDev) {
+        workerUrl.searchParams.set("videoId", videoId);
+        const res = await fetch(workerUrl.toString(), {
+          signal: AbortSignal.timeout(5000),
+          redirect: "error",
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const wData = await res.json();
+          const wTracks = mapRawTracks(wData?.tracks || []);
+          if (wTracks.length > 0) {
+            return {
+              tracks: wTracks,
+              translationLanguages: mapTranslationLanguages(wData?.translationLanguages || []),
+              title: wData?.title || bestTitle || "Video Học Tiếng Anh YouTube",
+              authorName: wData?.authorName || bestAuthor || "YouTube Creator",
+              durationSeconds: bestDuration,
+              failureReason: "OK",
+              sourceTier: "ExternalWorker",
+            };
+          }
         }
       }
     } catch {}
   }
 
   const failureReason: CaptionFailureReason = observedPlayability
-    ? classifyPlayabilityFailure(observedPlayability)
+    ? classifyPlayabilityFailure(observedPlayability, observedPlayabilityReason)
     : anyBlocked
     ? "BOT_BLOCKED"
     : "NO_CAPTIONS";
@@ -633,6 +661,7 @@ async function fetchTrackContentDetailed(
             Origin: "https://www.youtube.com",
           },
           signal: controller.signal,
+          redirect: "error",
           cache: "no-store",
         });
 
@@ -641,7 +670,14 @@ async function fetchTrackContentDetailed(
         }
 
         if (res.ok) {
+          const contentLength = Number(res.headers.get("content-length") || "0");
+          if (contentLength > 2 * 1024 * 1024) {
+            return { content: "", rateLimited: false };
+          }
           const text = await res.text();
+          if (text.length > 2 * 1024 * 1024) {
+            return { content: "", rateLimited: false };
+          }
           if (isGoogleBlockOrConsentHtml(text)) {
             return { content: "", rateLimited: true };
           }

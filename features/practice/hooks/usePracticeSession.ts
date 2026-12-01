@@ -70,63 +70,23 @@ export function usePracticeSession() {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  // Timer tracking reference
-  const elapsedTimeRef = useRef(0);
-
-  // Active study time tracker for analytics (stops when completed)
-  useStudyTimeTracker("vocab", {
-    activeCondition: !isLoading && practiceVocabs.length > 0 && !isCompleted,
-  });
-
-  useEffect(() => {
-    elapsedTimeRef.current = elapsedTime;
-  }, [elapsedTime]);
-
-  // Timer runs continuously without restarting on sub-mode switches
-  useEffect(() => {
-    if (isCompleted) return;
-    const timer = setInterval(() => {
-      setElapsedTime((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isCompleted, setElapsedTime]);
-
-  // Record practice time on page exit only if session was not completed
-  const subModeRef = useRef(subMode);
-  useEffect(() => {
-    subModeRef.current = subMode;
-  }, [subMode]);
-
-  useEffect(() => {
-    return () => {
-      if (!isCompleted && elapsedTimeRef.current > 10) {
-        const mins = Math.max(1, Math.ceil(elapsedTimeRef.current / 60));
-        const targetSkill =
-          subModeRef.current === "writing"
-            ? "writing"
-            : subModeRef.current === "speaking"
-            ? "speaking"
-            : "vocab";
-        useUserStore.getState().addPracticeTime(mins, targetSkill);
-      }
-    };
-  }, [isCompleted]);
-
   // Sync modeParam from URL (Checkpoints strictly force Quiz mode to prevent Flashcard bypass)
-  useEffect(() => {
-    if (isCheckpoint) {
-      setSubMode("quiz");
-    } else if (
-      modeParam === "flashcard" ||
+  const explicitUrlSubMode: SubMode | null = isCheckpoint
+    ? "quiz"
+    : modeParam === "flashcard" ||
       modeParam === "writing" ||
       modeParam === "speaking" ||
       modeParam === "quiz" ||
       modeParam === "match_pairs" ||
       modeParam === "sentence_builder"
-    ) {
-      setSubMode(modeParam as SubMode);
+    ? (modeParam as SubMode)
+    : null;
+
+  useEffect(() => {
+    if (explicitUrlSubMode) {
+      setSubMode(explicitUrlSubMode);
     }
-  }, [modeParam, isCheckpoint, setSubMode]);
+  }, [explicitUrlSubMode, setSubMode]);
 
   // Resolve active Roadmap context (from URL params if present, or active Roadmap step in localStorage)
   const resolvedContext = useMemo(
@@ -260,6 +220,69 @@ export function usePracticeSession() {
     });
   }, [rawThemeVocabs, effectivePart, effectiveTotalParts, resolvedDeck, resolvedContext, isCheckpoint]);
 
+  // Derive partition-scoped session identity so re-entering /study/practice from Dashboard/Roadmap
+  // never flashes or gets stuck on a stale `isCompleted: true` / `currentIndex` from Zustand store.
+  const sessionPartitionKey = `${themeParam || ""}_${deckParam || ""}_${seedParam || ""}_${unitParam || ""}_${partitionResult.currentPart}_${isCheckpoint ? "cp" : ""}`;
+  const [initializedSessionKey, setInitializedSessionKey] = useState<string | null>(null);
+  const isPendingSessionReset = initializedSessionKey !== sessionPartitionKey;
+
+  const effectiveCurrentIndex = isPendingSessionReset ? 0 : currentIndex;
+  const effectiveIsCompleted = isPendingSessionReset ? false : isCompleted;
+  const effectiveElapsedTime = isPendingSessionReset ? 0 : elapsedTime;
+
+  const sessionModeKey = `${sessionPartitionKey}_${modeParam || ""}`;
+  const [subModeOverride, setSubModeOverride] = useState<{
+    key: string;
+    mode: SubMode;
+  } | null>(null);
+  const effectiveSubMode: SubMode = isCheckpoint
+    ? "quiz"
+    : subModeOverride && subModeOverride.key === sessionModeKey
+    ? subModeOverride.mode
+    : explicitUrlSubMode || subMode;
+
+  // Timer tracking reference
+  const elapsedTimeRef = useRef(0);
+
+  // Active study time tracker for analytics (stops when completed)
+  useStudyTimeTracker("vocab", {
+    activeCondition: !isLoading && practiceVocabs.length > 0 && !effectiveIsCompleted,
+  });
+
+  useEffect(() => {
+    elapsedTimeRef.current = effectiveElapsedTime;
+  }, [effectiveElapsedTime]);
+
+  // Timer runs continuously without restarting on sub-mode switches
+  useEffect(() => {
+    if (effectiveIsCompleted) return;
+    const timer = setInterval(() => {
+      setElapsedTime((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [effectiveIsCompleted, setElapsedTime]);
+
+  // Record practice time on page exit only if session was not completed
+  const subModeRef = useRef(effectiveSubMode);
+  useEffect(() => {
+    subModeRef.current = effectiveSubMode;
+  }, [effectiveSubMode]);
+
+  useEffect(() => {
+    return () => {
+      if (!effectiveIsCompleted && elapsedTimeRef.current > 10) {
+        const mins = Math.max(1, Math.ceil(elapsedTimeRef.current / 60));
+        const targetSkill =
+          subModeRef.current === "writing"
+            ? "writing"
+            : subModeRef.current === "speaking"
+            ? "speaking"
+            : "vocab";
+        useUserStore.getState().addPracticeTime(mins, targetSkill);
+      }
+    };
+  }, [effectiveIsCompleted]);
+
   // Load vocabularies from Backend API via SWR Store (only when no themeParam or deckParam provided)
   useEffect(() => {
     if (themeParam || isValidSmartDeckId(deckParam)) return;
@@ -303,7 +326,7 @@ export function usePracticeSession() {
     return INITIAL_PRACTICE_VOCABS;
   }, [rawThemeVocabs, partitionResult.items, practiceVocabs]);
 
-  const currentWord = vocabs[currentIndex] || vocabs[0];
+  const currentWord = vocabs[effectiveCurrentIndex] || vocabs[0];
 
   // Bookmarks
   const [bookmarkedList, setBookmarkedList] = useState<string[]>([]);
@@ -368,7 +391,7 @@ export function usePracticeSession() {
       (v) => (v.id || v.word) !== (currentWord.id || currentWord.word)
     );
 
-    const seed = `${currentWord.id || currentWord.word}_${currentIndex}`;
+    const seed = `${currentWord.id || currentWord.word}_${effectiveCurrentIndex}`;
     const seenMeanings = new Set<string>([correctText.toLowerCase().trim()]);
     const uniqueCandidates: PracticeWord[] = [];
 
@@ -387,7 +410,7 @@ export function usePracticeSession() {
     }));
 
     return seededShuffle([correctOpt, ...wrongOpts], seed + "_final");
-  }, [currentWord, vocabs, currentIndex]);
+  }, [currentWord, vocabs, effectiveCurrentIndex]);
 
   const evaluateQuizOption = useCallback(
     (opt: QuizOption) => {
@@ -542,15 +565,15 @@ export function usePracticeSession() {
 
   useEffect(() => {
     setQuestionTimeLeft(QUESTION_TIME_LIMIT);
-  }, [currentIndex, subMode]);
+  }, [effectiveCurrentIndex, effectiveSubMode]);
 
   useEffect(() => {
     if (
-      (subMode !== "quiz" && subMode !== "writing" && subMode !== "speaking") ||
-      (subMode === "quiz" && qIsAnswered) ||
-      (subMode === "writing" && wIsAnswered) ||
-      (subMode === "speaking" && (speech.isAnswered || speech.isListening)) ||
-      isCompleted
+      (effectiveSubMode !== "quiz" && effectiveSubMode !== "writing" && effectiveSubMode !== "speaking") ||
+      (effectiveSubMode === "quiz" && qIsAnswered) ||
+      (effectiveSubMode === "writing" && wIsAnswered) ||
+      (effectiveSubMode === "speaking" && (speech.isAnswered || speech.isListening)) ||
+      effectiveIsCompleted
     )
       return;
 
@@ -565,17 +588,24 @@ export function usePracticeSession() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [subMode, qIsAnswered, wIsAnswered, speech.isAnswered, speech.isListening, isCompleted]);
+  }, [
+    effectiveSubMode,
+    qIsAnswered,
+    wIsAnswered,
+    speech.isAnswered,
+    speech.isListening,
+    effectiveIsCompleted,
+  ]);
 
   // Trigger timeout on 0s
   useEffect(() => {
     if (questionTimeLeft !== 0) return;
     if (
-      (subMode !== "quiz" && subMode !== "writing" && subMode !== "speaking") ||
-      (subMode === "quiz" && qIsAnswered) ||
-      (subMode === "writing" && wIsAnswered) ||
-      (subMode === "speaking" && speech.isAnswered) ||
-      isCompleted ||
+      (effectiveSubMode !== "quiz" && effectiveSubMode !== "writing" && effectiveSubMode !== "speaking") ||
+      (effectiveSubMode === "quiz" && qIsAnswered) ||
+      (effectiveSubMode === "writing" && wIsAnswered) ||
+      (effectiveSubMode === "speaking" && speech.isAnswered) ||
+      effectiveIsCompleted ||
       !currentWord
     )
       return;
@@ -584,7 +614,7 @@ export function usePracticeSession() {
     mistakeIdsRef.current.add(wordKey);
     gameAudio.playWrongBuzzer();
 
-    if (subMode === "quiz") {
+    if (effectiveSubMode === "quiz") {
       setQIsAnswered(true);
       setQIsCorrect(false);
       submitReview(wordKey, 1);
@@ -593,7 +623,7 @@ export function usePracticeSession() {
         title: "Hết thời gian!",
         message: `Đáp án đúng là: ${currentWord.meaning}`,
       });
-    } else if (subMode === "writing") {
+    } else if (effectiveSubMode === "writing") {
       setWIsAnswered(true);
       setWIsCorrect(false);
       submitReview(wordKey, 1);
@@ -603,7 +633,7 @@ export function usePracticeSession() {
         title: "Hết thời gian!",
         message: `Từ vựng chính xác là: "${currentWord.word}"`,
       });
-    } else if (subMode === "speaking") {
+    } else if (effectiveSubMode === "speaking") {
       speech.setIsAnswered(true);
       speech.setIsCorrect(false);
       speech.setAccuracy(0);
@@ -617,11 +647,11 @@ export function usePracticeSession() {
     }
   }, [
     questionTimeLeft,
-    subMode,
+    effectiveSubMode,
     qIsAnswered,
     wIsAnswered,
     speech,
-    isCompleted,
+    effectiveIsCompleted,
     currentWord,
     submitReview,
     addToast,
@@ -630,12 +660,12 @@ export function usePracticeSession() {
 
   // Autofocus writing input
   useEffect(() => {
-    if (subMode === "writing" && !wIsAnswered) {
+    if (effectiveSubMode === "writing" && !wIsAnswered) {
       setTimeout(() => {
         writingInputRef.current?.focus();
       }, 100);
     }
-  }, [currentIndex, subMode, wIsAnswered]);
+  }, [effectiveCurrentIndex, effectiveSubMode, wIsAnswered]);
 
   // Navigation handlers
   const resetCurrentQuestionState = useCallback(() => {
@@ -651,11 +681,11 @@ export function usePracticeSession() {
   }, [speech]);
 
   const handlePrevQuestion = useCallback(() => {
-    if (currentIndex > 0) {
+    if (effectiveCurrentIndex > 0) {
       setCurrentIndex((prev) => prev - 1);
       resetCurrentQuestionState();
     }
-  }, [currentIndex, setCurrentIndex, resetCurrentQuestionState]);
+  }, [effectiveCurrentIndex, setCurrentIndex, resetCurrentQuestionState]);
 
   const totalEarnedXp = qXp + fXp + wXp + sXp;
   const sessionCorrectCount = Math.min(
@@ -764,13 +794,10 @@ export function usePracticeSession() {
     sessionCorrectCount,
   ]);
 
-  // Reset question & session state when partition or deck params change
+  // Reset stale Zustand session state on studio mount and whenever partition or deck params change
   const prevPartitionKeyRef = useRef<string | null>(null);
   useEffect(() => {
-    const key = `${themeParam || ""}_${deckParam || ""}_${seedParam || ""}_${unitParam || ""}_${
-      partitionResult.currentPart
-    }_${isCheckpoint ? "cp" : ""}`;
-    if (prevPartitionKeyRef.current !== null && prevPartitionKeyRef.current !== key) {
+    if (prevPartitionKeyRef.current !== sessionPartitionKey) {
       restartSession();
       setQXp(0);
       setQCorrectCount(0);
@@ -783,27 +810,23 @@ export function usePracticeSession() {
       mistakeIdsRef.current.clear();
       correctWordIdsRef.current.clear();
       resetCurrentQuestionState();
+      setInitializedSessionKey(sessionPartitionKey);
+      prevPartitionKeyRef.current = sessionPartitionKey;
     }
-    prevPartitionKeyRef.current = key;
   }, [
-    themeParam,
-    deckParam,
-    seedParam,
-    unitParam,
-    partitionResult.currentPart,
-    isCheckpoint,
+    sessionPartitionKey,
     restartSession,
     resetCurrentQuestionState,
   ]);
 
   const handleNextQuestion = useCallback(() => {
-    if (currentIndex + 1 < vocabs.length) {
+    if (effectiveCurrentIndex + 1 < vocabs.length) {
       setCurrentIndex((prev) => prev + 1);
       resetCurrentQuestionState();
     } else {
       finishSession();
     }
-  }, [currentIndex, vocabs.length, setCurrentIndex, resetCurrentQuestionState, finishSession]);
+  }, [effectiveCurrentIndex, vocabs.length, setCurrentIndex, resetCurrentQuestionState, finishSession]);
 
   const handleFlashcardRating = useCallback(
     (quality: FlashcardRating) => {
@@ -854,6 +877,7 @@ export function usePracticeSession() {
 
   const setSubModeWithUrl = useCallback(
     (newMode: SubMode) => {
+      setSubModeOverride({ key: sessionModeKey, mode: newMode });
       setSubMode(newMode);
       if (typeof window !== "undefined") {
         const url = new URL(window.location.href);
@@ -861,19 +885,19 @@ export function usePracticeSession() {
         window.history.replaceState(null, "", url.toString());
       }
     },
-    [setSubMode]
+    [sessionModeKey, setSubMode]
   );
 
   return {
     vocabs,
     isLoading,
-    subMode,
+    subMode: effectiveSubMode,
     setSubMode: setSubModeWithUrl,
-    currentIndex,
+    currentIndex: effectiveCurrentIndex,
     currentWord,
-    isCompleted,
+    isCompleted: effectiveIsCompleted,
     setIsCompleted,
-    elapsedTime,
+    elapsedTime: effectiveElapsedTime,
     formatElapsedTime,
     questionTimeLeft,
     isCurrentBookmarked,

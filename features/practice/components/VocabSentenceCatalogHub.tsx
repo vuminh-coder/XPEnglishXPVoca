@@ -14,7 +14,8 @@ import {
   Search,
   SearchX,
   X,
-  ArrowUpRight,
+  ArrowRight,
+  ChevronRight,
 } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { StudySuiteNavTabs } from "@/shared/components/layout/nav-tabs";
@@ -55,7 +56,7 @@ interface HubThemeEntry {
 }
 
 const EDITORIAL_GRID_5 =
-  "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-4 xl:gap-x-5 gap-y-6";
+  "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-3 sm:gap-x-4 xl:gap-x-5 gap-y-5 sm:gap-y-6";
 
 const MACRO_TABS: {
   id: PracticeMacroTab;
@@ -265,10 +266,10 @@ export function VocabSentenceCatalogHub({
       </AppTopHeader>
 
       {/* 2. SPACIOUS CENTERED UNBOXED EDITORIAL CATALOG */}
-      <PageEntranceWrapper className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6 pb-24">
-        {/* A. EDITORIAL HEADER + UNBOXED UNDERLINE MACRO TABS (0ms) */}
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0 space-y-1">
+      <PageEntranceWrapper className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 sm:space-y-6 pb-24">
+        {/* A. EDITORIAL HEADER + GROUNDED UNDERLINE MACRO TABS (0ms) */}
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-x-6 gap-y-3 border-b border-theme">
+          <div className="min-w-0 space-y-1 pb-1 sm:pb-3.5">
             <div className="flex items-baseline gap-2.5 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-extrabold text-main font-display tracking-tight">
                 Luyện Từ &amp; Câu
@@ -282,7 +283,7 @@ export function VocabSentenceCatalogHub({
             </p>
           </div>
 
-          {/* Unboxed Editorial Underline Mode Tabs: Ôn từ | Nối từ | Ghép câu */}
+          {/* Unboxed Editorial Underline Mode Tabs anchored onto baseline hairline */}
           <div
             role="tablist"
             aria-label="Chế độ thực hành Từ & Câu"
@@ -311,7 +312,7 @@ export function VocabSentenceCatalogHub({
                       );
                     }
                   }}
-                  className={`relative pb-2 text-xs sm:text-sm cursor-pointer transition-colors flex items-center gap-1.5 select-none focus-visible:outline-none ${
+                  className={`relative pb-3 text-xs sm:text-sm cursor-pointer transition-colors flex items-center gap-1.5 select-none focus-visible:outline-none ${
                     isActive
                       ? "text-main font-extrabold"
                       : "text-sub hover:text-main font-semibold"
@@ -331,107 +332,150 @@ export function VocabSentenceCatalogHub({
                         stiffness: 420,
                         damping: 32,
                       }}
-                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-brand"
+                      className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand"
                     />
                   )}
                 </button>
               );
             })}
           </div>
-        </div>
+        </header>
 
-        {/* B. 4 SMART PRACTICE DECKS (Quick Start Strip) */}
-        <section aria-label="Bộ luyện nhanh thông minh">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* 1. Active Roadmap Unit */}
-            <Link
-              href={roadmapQuickHref}
-              className="group p-3.5 rounded-xl bg-surface border border-theme hover:border-brand/60 transition-colors flex items-start justify-between gap-3"
-            >
-              <div className="min-w-0 space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-brand-text uppercase tracking-wide">
-                  <Compass className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    Lộ trình · Unit {activeRoadmapMeta.unitNumber} (Phần{" "}
-                    {activeRoadmapMeta.part}/{activeRoadmapMeta.totalParts})
-                  </span>
-                </div>
-                <p className="text-sm font-bold text-main group-hover:text-brand-text transition-colors truncate">
-                  {activeRoadmapMeta.unitTitle}
-                </p>
-                <p className="text-xs text-sub truncate">
-                  Tiếp tục bài đang học trên Lộ trình AI
-                </p>
+        {/* B. UNBOXED PRIORITY SPOTLIGHT & SMART PRACTICE LEDGER */}
+        <section
+          aria-label="Bộ luyện nhanh thông minh"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-y-5 lg:gap-y-0 pb-5 border-b border-theme"
+        >
+          {/* Left Column: Active AI Roadmap Spotlight + Single Primary CTA (Rule 18) */}
+          <div className="lg:col-span-5 lg:pr-8 lg:border-r lg:border-theme flex flex-col justify-between gap-3.5">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-text">
+                <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="tabular-nums">
+                  Lộ trình AI · Unit {activeRoadmapMeta.unitNumber} · Phần{" "}
+                  {activeRoadmapMeta.part}/{activeRoadmapMeta.totalParts}
+                </span>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-muted-theme group-hover:text-brand-text shrink-0 mt-0.5 transition-colors" />
-            </Link>
+              <h2 className="text-base sm:text-lg font-extrabold font-display text-main leading-snug">
+                {activeRoadmapMeta.unitTitle}
+              </h2>
+              <p className="text-xs sm:text-sm text-sub leading-relaxed">
+                Tiếp tục bài đang học theo chế độ {activeMacroMeta.label.toLowerCase()} để giữ nhịp lộ trình.
+              </p>
+            </div>
 
-            {/* 2. Mistakes & Weak Words */}
+            <div>
+              <Link
+                href={roadmapQuickHref}
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98]"
+              >
+                <span>Tiếp tục Unit {activeRoadmapMeta.unitNumber}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Right Column: 3 Unboxed Hairline Smart Practice Rows (Zero Boxes, Full Copy) */}
+          <div className="lg:col-span-7 lg:pl-8 border-t lg:border-t-0 border-theme pt-3 lg:pt-0 divide-y divide-theme flex flex-col justify-center">
+            {/* 1. Mistakes & Weak Words */}
             <Link
               href={`/study/practice?deck=mistakes&tab=${activeTab}&from=hub`}
-              className="group p-3.5 rounded-xl bg-surface border border-theme hover:border-amber-500/60 transition-colors flex items-start justify-between gap-3"
+              className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
-              <div className="min-w-0 space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {smartCounts.mistakesCount > 0
-                      ? `${smartCounts.mistakesCount} từ cần củng cố`
-                      : "Ôn tập trọng tâm"}
-                  </span>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-bold text-main group-hover:text-brand-text transition-colors truncate">
-                  Từ hay sai &amp; dễ nhầm
-                </p>
-                <p className="text-xs text-sub truncate">
-                  Ưu tiên các từ làm sai gần đây
-                </p>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-main group-hover:text-brand-text transition-colors leading-snug">
+                    Từ hay sai &amp; dễ nhầm
+                  </p>
+                  <p className="text-xs text-sub leading-snug mt-0.5">
+                    Ưu tiên lặp lại các từ bạn làm sai gần đây qua SRS
+                  </p>
+                </div>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-muted-theme group-hover:text-amber-500 shrink-0 mt-0.5 transition-colors" />
+              <div className="shrink-0 flex items-center gap-1.5 pl-2">
+                <span className="text-xs font-semibold text-amber-700 dark:text-amber-400 tabular-nums whitespace-nowrap">
+                  {smartCounts.mistakesCount > 0 ? (
+                    <>
+                      {smartCounts.mistakesCount} từ
+                      <span className="hidden sm:inline"> cần củng cố</span>
+                    </>
+                  ) : (
+                    "Ôn trọng tâm"
+                  )}
+                </span>
+                <ChevronRight
+                  className="w-4 h-4 text-muted-theme group-hover:text-main group-hover:translate-x-0.5 transition-all"
+                  aria-hidden="true"
+                />
+              </div>
             </Link>
 
-            {/* 3. Personal Saved Bookmarks */}
+            {/* 2. Personal Saved Bookmarks */}
             <Link
               href={`/study/practice?deck=bookmarks&tab=${activeTab}&from=hub`}
-              className="group p-3.5 rounded-xl bg-surface border border-theme hover:border-emerald-500/60 transition-colors flex items-start justify-between gap-3"
+              className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
-              <div className="min-w-0 space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">
-                  <BookMarked className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {smartCounts.bookmarksCount > 0
-                      ? `${smartCounts.bookmarksCount} từ đã lưu`
-                      : "Sổ tay cá nhân"}
-                  </span>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <BookMarked className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-bold text-main group-hover:text-brand-text transition-colors truncate">
-                  Sổ từ đã lưu của tôi
-                </p>
-                <p className="text-xs text-sub truncate">
-                  Thực hành các từ vựng bạn đã đánh dấu
-                </p>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-main group-hover:text-brand-text transition-colors leading-snug">
+                    Sổ từ đã lưu của tôi
+                  </p>
+                  <p className="text-xs text-sub leading-snug mt-0.5">
+                    Thực hành nhanh các từ vựng bạn đã đánh dấu sao
+                  </p>
+                </div>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-muted-theme group-hover:text-emerald-500 shrink-0 mt-0.5 transition-colors" />
+              <div className="shrink-0 flex items-center gap-1.5 pl-2">
+                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">
+                  {smartCounts.bookmarksCount > 0 ? (
+                    <>
+                      {smartCounts.bookmarksCount} từ
+                      <span className="hidden sm:inline"> đã lưu</span>
+                    </>
+                  ) : (
+                    "Sổ tay"
+                  )}
+                </span>
+                <ChevronRight
+                  className="w-4 h-4 text-muted-theme group-hover:text-main group-hover:translate-x-0.5 transition-all"
+                  aria-hidden="true"
+                />
+              </div>
             </Link>
 
-            {/* 4. Random 25 Reflex Deck */}
+            {/* 3. Random 25 Reflex Deck */}
             <Link
               href={`/study/practice?deck=random&tab=${activeTab}&from=hub`}
-              className="group p-3.5 rounded-xl bg-surface border border-theme hover:border-brand/60 transition-colors flex items-start justify-between gap-3"
+              className="group flex items-center justify-between gap-3 sm:gap-4 py-2.5 px-2.5 -mx-2.5 rounded-lg hover:bg-surface-hover/75 transition-colors"
             >
-              <div className="min-w-0 space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wide">
-                  <Shuffle className="w-3.5 h-3.5 shrink-0" />
-                  <span>25 từ trộn ngẫu nhiên</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
+                  <Shuffle className="w-4 h-4" aria-hidden="true" />
                 </div>
-                <p className="text-sm font-bold text-main group-hover:text-brand-text transition-colors truncate">
-                  Đề phản xạ tổng hợp
-                </p>
-                <p className="text-xs text-sub truncate">
-                  Kiểm tra phản xạ đa chủ đề A1–C1
-                </p>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-main group-hover:text-brand-text transition-colors leading-snug">
+                    Đề phản xạ tổng hợp
+                  </p>
+                  <p className="text-xs text-sub leading-snug mt-0.5">
+                    Kiểm tra phản xạ ngẫu nhiên đa chủ đề A1–C1
+                  </p>
+                </div>
               </div>
-              <ArrowUpRight className="w-4 h-4 text-muted-theme group-hover:text-brand-text shrink-0 mt-0.5 transition-colors" />
+              <div className="shrink-0 flex items-center gap-1.5 pl-2">
+                <span className="text-xs font-semibold text-brand-text tabular-nums whitespace-nowrap">
+                  25 từ<span className="hidden sm:inline"> · A1–C1</span>
+                </span>
+                <ChevronRight
+                  className="w-4 h-4 text-muted-theme group-hover:text-main group-hover:translate-x-0.5 transition-all"
+                  aria-hidden="true"
+                />
+              </div>
             </Link>
           </div>
         </section>
@@ -441,28 +485,32 @@ export function VocabSentenceCatalogHub({
           <div
             role="tablist"
             aria-label="Lọc trình độ chủ đề"
-            className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar min-w-0"
+            className="flex items-center gap-3.5 sm:gap-6 overflow-x-auto no-scrollbar min-w-0"
           >
             {(
               [
                 {
                   id: "all" as const,
                   label: "Tất cả",
+                  suffix: "",
                   count: countMatching(allThemes),
                 },
                 {
                   id: "basic" as const,
-                  label: "Cơ bản (A1–A2)",
+                  label: "Cơ bản",
+                  suffix: " (A1–A2)",
                   count: countMatching(basicThemes),
                 },
                 {
                   id: "advanced" as const,
-                  label: "Nâng cao (B1–C2)",
+                  label: "Nâng cao",
+                  suffix: " (B1–C2)",
                   count: countMatching(advancedThemes),
                 },
                 {
                   id: "started" as const,
                   label: "Đang học",
+                  suffix: "",
                   count: countMatching(startedThemes),
                 },
               ] as const
@@ -478,13 +526,21 @@ export function VocabSentenceCatalogHub({
                     setFilterTab(tab.id);
                     setVisibleCount(20);
                   }}
-                  className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1.5 border-b-2 -mb-px shrink-0 ${
+                  className={`relative pb-2.5 text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer select-none flex items-center gap-1 sm:gap-1.5 border-b-2 -mb-px shrink-0 ${
                     isActive
                       ? "border-brand text-main font-bold"
                       : "border-transparent text-sub hover:text-main font-semibold"
                   }`}
                 >
-                  <span>{tab.label}</span>
+                  <span>
+                    {tab.label}
+                    {tab.suffix && (
+                      <>
+                        {" "}
+                        <span className="hidden sm:inline">{tab.suffix.trim()}</span>
+                      </>
+                    )}
+                  </span>
                   <span
                     className={`text-[11px] tabular-nums ${
                       isActive

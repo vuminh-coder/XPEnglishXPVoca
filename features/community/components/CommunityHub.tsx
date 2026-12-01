@@ -16,6 +16,7 @@ import {
 } from "@/features/community";
 import { useFeedData } from "../hooks/useFeedData";
 import { CommunityWorkspaceHeader } from "./shared/CommunityWorkspaceHeader";
+import { CommunityHeaderSkeleton } from "./CommunitySkeletonParts";
 import { CommunityTab } from "../types";
 
 interface CommunityHubProps {
@@ -214,7 +215,13 @@ function CommunityHubContent({ initialTab }: CommunityHubProps) {
 
 export function CommunityHub(props: CommunityHubProps) {
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-canvas w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+          <CommunityHeaderSkeleton />
+        </div>
+      }
+    >
       <CommunityHubContent {...props} />
     </Suspense>
   );

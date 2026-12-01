@@ -525,12 +525,25 @@ export function UnifiedVocabSentenceStudio({
             totalWords={session.vocabs.length}
           />
         )}
+
+        {/* Mobile Context Caption (Hidden on md+ where badge sits in top bar) */}
+        {displayTopic && !session.isCompleted && (
+          <div className="flex md:hidden items-center justify-center gap-1.5 text-[11px] font-medium text-sub pt-0.5 truncate">
+            {displayLevel && (
+              <span className="font-mono font-bold text-brand-text shrink-0">
+                {displayLevel}
+              </span>
+            )}
+            {displayLevel && <span className="text-muted-theme">·</span>}
+            <span className="truncate">{displayTopic}</span>
+          </div>
+        )}
       </div>
 
       {/* 2. BALANCED CENTER ARENA VIEWPORT */}
       <div className="flex-1 w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 flex flex-col justify-center min-h-0 py-2 sm:py-4 overflow-y-auto">
         {!session.isCompleted && session.currentWord ? (
-          <div className="w-full flex flex-col justify-center gap-3 sm:gap-5 my-auto">
+          <div className="w-full max-w-2xl mx-auto flex flex-col justify-center gap-3.5 sm:gap-5 my-auto">
             {activeBarSubMode !== "flashcard" && (
               <PracticeCompanionSpeech
                 currentWord={session.currentWord}
@@ -618,6 +631,42 @@ export function UnifiedVocabSentenceStudio({
                 </motion.div>
               </AnimatePresence>
             </div>
+
+            {/* Subtle Unboxed Keyboard Shortcut Strip on Desktop */}
+            {activeBarSubMode !== "flashcard" && (
+              <div className="hidden sm:flex items-center justify-center gap-3 text-[11px] font-medium text-muted-theme pt-0.5 select-none">
+                {activeBarSubMode === "quiz" && (
+                  <span>
+                    <strong className="font-semibold text-sub">1–4</strong> chọn đáp án
+                  </span>
+                )}
+                {activeBarSubMode === "speaking" && (
+                  <span>
+                    <strong className="font-semibold text-sub">Space</strong> nói ngay
+                  </span>
+                )}
+                {(activeBarSubMode !== "writing" || isAnswered) && (
+                  <>
+                    {activeBarSubMode !== "writing" && (
+                      <span aria-hidden="true">·</span>
+                    )}
+                    <span>
+                      <strong className="font-semibold text-sub">A</strong> /{" "}
+                      <strong className="font-semibold text-sub">S</strong> nghe âm thanh
+                    </span>
+                    <span aria-hidden="true">·</span>
+                  </>
+                )}
+                <span>
+                  <strong className="font-semibold text-sub">Enter</strong>{" "}
+                  {isAnswered ? "câu tiếp" : "kiểm tra"}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  <strong className="font-semibold text-sub">B</strong> lưu từ
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <PracticeScoreCard

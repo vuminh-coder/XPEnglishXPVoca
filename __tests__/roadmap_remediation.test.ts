@@ -50,14 +50,14 @@ describe("Roadmap Stages Remediation & Content Alignment", () => {
       ).toBe(true);
 
       if (audio4) {
+        expect(stage4.practicePath.startsWith("/study/listening-speaking/audio?")).toBe(true);
         expect(audio4.level).toBe("Easy");
         expect(audio4.id.startsWith("listen_toeic_")).toBe(false);
       }
       if (video4) {
+        expect(stage4.practicePath.startsWith("/study/listening-speaking/video?")).toBe(true);
         expect(["A1", "A2"]).toContain(video4.cefrLevel);
-        if (stage4Id!.startsWith("vid_")) {
-          expect(extractQueryParam(stage4.practicePath, "clipLimit")).toBe("12");
-        }
+        expect(extractQueryParam(stage4.practicePath, "clipLimit")).toBe("12");
       }
 
       if (stage5.skillType === "SPEAKING") {

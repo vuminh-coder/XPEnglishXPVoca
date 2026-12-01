@@ -70,26 +70,30 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
   addToast,
 }) => {
   const startTimestamp = extractYouTubeStartTimestamp(activeVideo.youtubeUrl);
-  const [origin, setOrigin] = React.useState("");
+  const [clientOrigin, setClientOrigin] = React.useState<string | null>(null);
   React.useEffect(() => {
-    setOrigin(window.location.origin);
+    setClientOrigin(window.location.origin);
   }, []);
 
   return (
     <div className="flex flex-col">
       {/* Unboxed Crisp Video Viewport (Zero Outer Shadow Card or Double-Bezel Dark Tray) */}
       <div className="relative aspect-video w-full max-h-[340px] sm:max-h-[400px] lg:max-h-[430px] rounded-2xl bg-slate-950 overflow-hidden group flex items-center justify-center ring-1 ring-slate-900/10 dark:ring-white/10">
-        <iframe
-          id="yt-player"
-          ref={iframeRef}
-          src={`https://www.youtube.com/embed/${activeVideo.id}?enablejsapi=1&controls=1&rel=0&playsinline=1${
-            startTimestamp > 0 ? `&start=${startTimestamp}` : ""
-          }${origin ? `&origin=${origin}` : ""}`}
-          title={activeVideo.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="w-full h-full border-0"
-        />
+        {clientOrigin ? (
+          <iframe
+            id="yt-player"
+            ref={iframeRef}
+            src={`https://www.youtube.com/embed/${activeVideo.id}?enablejsapi=1&controls=1&rel=0&playsinline=1${
+              startTimestamp > 0 ? `&start=${startTimestamp}` : ""
+            }&origin=${encodeURIComponent(clientOrigin)}`}
+            title={activeVideo.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="w-full h-full border-0"
+          />
+        ) : (
+          <div className="w-full h-full bg-slate-950 animate-pulse" aria-hidden="true" />
+        )}
 
         {/* Center Play Button Overlay on Video */}
         {!isPlaying && (

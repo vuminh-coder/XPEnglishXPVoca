@@ -96,7 +96,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
             <>
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
                 <div className="flex items-end gap-2.5 sm:gap-3.5 min-w-max">
-                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] pb-0.5 pr-1 text-[11px] font-bold text-muted-theme font-display shrink-0">
+                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] pb-0.5 pr-1 text-[11px] font-bold text-sub font-display shrink-0">
                     <span>T2</span>
                     <span>T4</span>
                     <span>T6</span>
@@ -127,7 +127,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-sub pt-2 border-t border-theme">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-sub pt-2.5 border-t border-theme">
                 <ShimmerBox className="h-4 w-56 rounded" />
                 <LegendScale />
               </div>

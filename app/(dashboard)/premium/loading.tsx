@@ -1,5 +1,6 @@
 import React from "react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { AppTopHeaderSkeleton } from "@/shared/components/feedback/AppTopHeaderSkeleton";
 
 export default function PremiumLoading() {
   return (
@@ -9,11 +10,13 @@ export default function PremiumLoading() {
       aria-label="Đang tải trang nâng cấp XP Pro"
       suppressHydrationWarning
     >
-      {/* Mobile-only header skeleton (matches lg:hidden on page.tsx) */}
-      <div className="lg:hidden h-[50px] border-b border-theme px-3 flex items-center justify-between">
-        <ShimmerBox className="h-5 w-36 rounded-lg" />
-        <ShimmerBox className="w-8 h-8 rounded-full" />
-      </div>
+      {/* Mobile/tablet-only header skeleton (matches lg:hidden on page.tsx) */}
+      <AppTopHeaderSkeleton
+        className="lg:hidden"
+        pillVariant="underline"
+        tabWidths={["w-20", "w-24", "w-24"]}
+        showGamificationStats={false}
+      />
 
       <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-24 sm:pb-16 space-y-5">
         {/* Editorial header + 3 underline tabs */}
@@ -51,13 +54,13 @@ export default function PremiumLoading() {
         {/* 3-Column Symmetric Pricing Deck */}
         <div className="grid grid-cols-1 lg:grid-cols-3 lg:divide-x divide-[var(--xp-border)] border-b border-theme">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="p-5 sm:p-6 space-y-3">
+            <div key={i} className={`p-4 sm:p-5 space-y-3 ${i === 2 ? "bg-brand-tint/45" : ""}`}>
               <ShimmerBox className="h-3 w-32 rounded" />
               <ShimmerBox className="h-4 w-40 rounded" />
               <ShimmerBox className="h-9 w-36 rounded-md" />
               <ShimmerBox className="h-3.5 w-48 rounded" />
               <div className="space-y-2.5 pt-3">
-                {[1, 2, 3, 4].map((r) => (
+                {[1, 2, 3, 4, 5].map((r) => (
                   <ShimmerBox key={r} className="h-3.5 w-full rounded" />
                 ))}
               </div>

@@ -26,6 +26,7 @@ import {
   VideoListingSkeleton,
   VideoStudioSkeleton,
 } from "./LoadingSkeletons";
+import { ClientUrlAdaptiveMediaFallback } from "./AdaptiveMediaSkeletons";
 
 const SentenceReportModal = dynamic(
   () => import("@/features/listening").then((m) => m.SentenceReportModal),
@@ -1758,58 +1759,15 @@ export function DictationPageContent({
 }
 
 export function DictationAudioSuspenseFallback() {
-  const [isStudio] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const search = window.location.search;
-      return search.includes("id=") || search.includes("lessonId=");
-    }
-    return false;
-  });
-
-  if (isStudio) {
-    return <ListeningStudioSkeleton />;
-  }
-
-  return <ListeningListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="audio" forcedPractice="dictation" />;
 }
 
 export function DictationVideoSuspenseFallback() {
-  const [isStudio] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const search = window.location.search;
-      return search.includes("id=") || search.includes("lessonId=");
-    }
-    return false;
-  });
-
-  if (isStudio) {
-    return <VideoStudioSkeleton />;
-  }
-
-  return <VideoListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="video" forcedPractice="dictation" />;
 }
 
 export function DictationSuspenseFallback() {
-  const [mode] = useState<{ isStudio: boolean; isVideo: boolean }>(() => {
-    if (typeof window !== "undefined") {
-      const search = window.location.search;
-      const isStudio = search.includes("id=") || search.includes("lessonId=");
-      const isVideo =
-        window.location.pathname.includes("/video") ||
-        (!window.location.pathname.includes("/audio") &&
-          (search.includes("vid_") ||
-            search.includes("yt_") ||
-            search.includes("video_")));
-      return { isStudio, isVideo };
-    }
-    return { isStudio: false, isVideo: false };
-  });
-
-  if (mode.isStudio) {
-    return mode.isVideo ? <VideoStudioSkeleton /> : <ListeningStudioSkeleton />;
-  }
-
-  return mode.isVideo ? <VideoListingSkeleton /> : <ListeningListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedPractice="dictation" />;
 }
 
 export default function DictationPage({

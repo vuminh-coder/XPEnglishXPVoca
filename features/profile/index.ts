@@ -22,4 +22,9 @@ export {
 export { ProfileInventorySection } from "./components/inventory/ProfileInventorySection";
 export { ProfileTitleProgression } from "./components/progression/ProfileTitleProgression";
 export { ProfileQuickLinks } from "./components/shortcuts/ProfileQuickLinks";
+export {
+  ProfileEditorialSkeleton,
+  AchievementsPageSkeleton,
+  SettingsPageSkeleton,
+} from "./components/ProfileSkeletons";
 export type * from "./types";

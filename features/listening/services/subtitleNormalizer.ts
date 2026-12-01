@@ -53,6 +53,15 @@ function round3(n: number): number {
   return Math.round(n * 1000) / 1000;
 }
 
+function safeFromCodePoint(code: number): string {
+  if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return "";
+  try {
+    return String.fromCodePoint(code);
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Decodes HTML/XML entities and strips stage directions ([Music], >>, ♪, zero-width chars) and standalone translator credits.
  */
@@ -74,13 +83,13 @@ export function cleanSubtitleText(text: string): string {
     .replace(/&hellip;/g, "...");
 
   result = result
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-    .replace(/&#([0-9]+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)));
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => safeFromCodePoint(parseInt(hex, 16)))
+    .replace(/&#([0-9]+);/g, (_, dec) => safeFromCodePoint(parseInt(dec, 10)));
 
   if (result.includes("&#")) {
     result = result
-      .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
-      .replace(/&#([0-9]+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)));
+      .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => safeFromCodePoint(parseInt(hex, 16)))
+      .replace(/&#([0-9]+);/g, (_, dec) => safeFromCodePoint(parseInt(dec, 10)));
   }
 
   result = result
@@ -731,5 +740,17 @@ export function normalizeSubtitlePipeline(
   const merged = mergeBrokenSentenceFragments(split);
   const bridged = bridgeSubtitleGaps(merged);
   const finalized = finalizeSubtitleTimeline(bridged);
-  return alignBilingualByOverlap(finalized, rawVnCues);
+  const aligned = alignBilingualByOverlap(finalized, rawVnCues);
+
+  // Strict monotonic non-overlap guarantee across consecutive cues
+  for (let i = 0; i < aligned.length - 1; i++) {
+    const curr = aligned[i];
+    const next = aligned[i + 1];
+    if (curr.endTime > next.startTime) {
+      curr.endTime = round3(Math.max(curr.startTime + 0.1, next.startTime));
+      curr.duration = round3(Math.max(0.1, curr.endTime - curr.startTime));
+    }
+  }
+
+  return aligned;
 }

@@ -36,7 +36,7 @@
 | `/study/dictation/*`, `/study/shadowing/*`, `/study/listening/*` | Đường dẫn tương thích ngược (`308 Redirect`) | Chuyển hướng vĩnh viễn sang `/study/listening-speaking/*` kèm `?mode=dictation` hoặc `?mode=shadowing`. |
 | `/study/reading` | Kho 40 bài đọc học thuật Master Edition | Carousel 4 bài/hàng A1–A2 & B1–C2, ẩn `AppTopHeader` Desktop (`lg:hidden`). |
 | `/study/reading/[id]` | Dual-Pane Reading Studio (60/40) | Trình đọc song ngữ, 1-Click Lexicon + 5 câu trắc nghiệm/bài, tự thu gọn Sidebar. |
-| `/study/practice` | Trung tâm hợp nhất **Luyện Từ & Câu** (`Ôn từ` · `Nối từ` · `Ghép câu`) | Kiến trúc 2 tầng: Tầng 1 Kho bài học 215 chủ đề (`60` A1–A2 + `155` B1–C2) & 4 Bộ từ thông minh (`VocabSentenceCatalogHub`); Tầng 2 `100dvh` Focus Studio (`UnifiedVocabSentenceStudio`) chuyển đổi `0ms` giữa 6 chế độ (`Trắc nghiệm`, `Flashcard`, `Gõ từ`, `Phát âm`, `Nối từ`, `Ghép câu`), điều hướng thoát theo ngữ cảnh (`resolveStudioReturnTarget`). |
+| `/study/practice` | Trung tâm hợp nhất **Luyện Từ & Câu** (`Ôn từ` · `Nối từ` · `Ghép câu`) | Kiến trúc 2 tầng: Tầng 1 Kho bài học Unboxed Editorial 215 chủ đề (`60` A1–A2 + `155` B1–C2, `2` cột mobile / `5` desktop) với Spotlight Lộ trình AI CTA `#0059bb` & ledger 3 bộ từ nhanh không đóng khối (`VocabSentenceCatalogHub`); Tầng 2 `100dvh` Focus Studio (`UnifiedVocabSentenceStudio`) đồng trục `max-w-2xl` chuyển đổi `0ms` giữa 6 chế độ, điều hướng thoát theo ngữ cảnh (`resolveStudioReturnTarget`). |
 | `/study/exam-prep` | Đấu trường Thi thử 39 đề ETS/IELTS & AI Generator | 3 chế độ Hub / Live Test / Review Studio, điểm nhấn Rose `#f43f5e`, ẩn Global Chatbot. |
 | `/study/exam-prep/result` | Báo cáo & Giải thích chi tiết sau bài thi | Radial Gauge, phân tích theo Part, Diagnostic Studio. |
 | `/study/grammar`, `/study/grammar/[id]` | Hệ thống 60 chuyên đề Ngữ pháp AI & Bài tập | Bộ lọc trình độ, bài giảng tương tác & lưu tiến độ PostgreSQL. |
@@ -54,7 +54,7 @@
 | `/vocabulary/[id]` | Phòng học chủ đề từ vựng 4 chế độ | Flashcard 3D, List View, Quiz Arena, AI Coach Tutor. |
 | `/myvocab` | Sổ tay từ vựng cá nhân | Đồng bộ bookmark CSDL & hàng đợi SM-2. |
 | `/review` | Phòng ôn tập Spaced Repetition SM-2 | Quản lý lịch ôn theo ngày (`Asia/Ho_Chi_Minh`) & `ensureVocabularyExists`. |
-| `/myvideo` | YouTube Video Learner & AI Flashcard Studio | Audio Anticipation `+0.4s`, Zero-Time Deadlock, Smart Combobox chủ đề, SR/VTT/Auto CC + Flashcard/Quiz extractor. |
+| `/myvideo` | YouTube Video Learner & AI Flashcard Studio | Đồng bộ PostgreSQL (`UserSavedVideo` / `/api/myvideo`), Audio Anticipation `+0.4s`, Linger Window `200ms`, Smart Combobox chủ đề, SR/VTT + dán Transcript thật, 3 dock tabs (`Phụ Đề`, `Chép Chính Tả`, `Bộ Thẻ AI`), đồng bộ từ vựng DB `/api/user/vocab` & Export SRT/VTT/JSON. |
 | `/ai` | Trung tâm AI Tổng hợp | Hub truy cập nhanh **Hội thoại AI** & **Ngữ pháp AI**. |
 | `/ai/conversation` | Hội thoại AI (Unified Speaking & Roleplay Studio) | Hợp nhất Luyện nói AI + Hội thoại AI: mặc định `Trò chuyện tự do` (`free_talk`), AI Topic Init (`mode: "conversation_init"`), chọn 6 Personas & tốc độ `0.75x–1.25x`, 1-Click `deepDictionary` lookup, thanh gợi ý inline, slim utility rail 288px–304px, nút `Chấm điểm` sang `/ai/conversation/result`. |
 | `/ai/conversation/result` | Trang Đánh Giá Buổi Hội Thoại AI (`?sessionId=...`) | Bảng điểm 4 trục CEFR, lời khuyên, góp ý ngữ pháp & diễn đạt bản xứ, transcript, Share Modal (0ms local snapshot gồm cả migration từ `xp_tutor_result_*` + DB `/api/ai/sessions?includeLegacyTutor=true` fallback). |

@@ -8,12 +8,13 @@ import {
   SKILL_THEMES,
 } from "@/features/analytics";
 import { getRollingMonthList } from "@/features/analytics/utils/months";
+import { get30DaySkillAnalytics } from "@/stores/skillChartStore";
 
-import { BarChart3, Trophy } from "lucide-react";
+import { BarChart3, Trophy, Flame, BookmarkCheck, Clock, Target } from "lucide-react";
 
 export default function AnalyticsLoading() {
   const monthList = useMemo(() => getRollingMonthList(), []);
-  const dates = ["26/7", "31/7", "5/8", "10/8", "Hôm nay", "17/8", "20/8", "24/8"];
+  const dates = useMemo(() => get30DaySkillAnalytics(undefined, "dictation").dates, []);
 
   return (
     <div className="w-full min-h-screen bg-canvas font-sans select-none">
@@ -32,7 +33,7 @@ export default function AnalyticsLoading() {
             </p>
           </div>
 
-          <div className="flex items-center gap-6 sm:gap-7 shrink-0 -mb-px">
+          <div className="flex items-center gap-6 sm:gap-7 shrink-0 -mb-px overflow-x-auto no-scrollbar">
             <div className="pb-2.5 sm:pb-3 pt-1 text-xs sm:text-sm font-extrabold text-brand-text border-b-2 border-brand flex items-center gap-1.5 whitespace-nowrap">
               <BarChart3 className="w-4 h-4 shrink-0" />
               <span>Hoạt Động Của Tôi</span>
@@ -44,14 +45,14 @@ export default function AnalyticsLoading() {
           </div>
         </div>
 
-        {/* 3. HERO TOP 5 METRICS SKELETON (1:1 with AnalyticsMetricsBar tonal wells) */}
+        {/* 3. HERO TOP 5 METRICS SKELETON (1:1 with AnalyticsMetricsBar tonal wells + icons) */}
         <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-[var(--xp-border)]">
           {[
-            { label: "Chuỗi dài nhất", bg: "bg-amber-500/12 dark:bg-amber-500/18", w: "w-14" },
-            { label: "Vốn từ đã tích lũy", bg: "bg-emerald-500/12 dark:bg-emerald-500/18", w: "w-16" },
-            { label: "Thời gian học", bg: "bg-brand-tint", w: "w-12" },
-            { label: "Tổng điểm tích lũy", bg: "bg-purple-500/12 dark:bg-purple-500/18", w: "w-20" },
-            { label: "Hạng của bạn", bg: "bg-rose-500/12 dark:bg-rose-500/18", w: "w-16" },
+            { label: "Chuỗi dài nhất", Icon: Flame, bg: "bg-amber-500/12 dark:bg-amber-500/18 text-amber-600 dark:text-amber-400", w: "w-14" },
+            { label: "Vốn từ đã tích lũy", Icon: BookmarkCheck, bg: "bg-emerald-500/12 dark:bg-emerald-500/18 text-emerald-600 dark:text-emerald-400", w: "w-16" },
+            { label: "Thời gian học", Icon: Clock, bg: "bg-brand-tint text-brand-text", w: "w-12" },
+            { label: "Tổng điểm tích lũy", Icon: Target, bg: "bg-purple-500/12 dark:bg-purple-500/18 text-purple-600 dark:text-purple-400", w: "w-20" },
+            { label: "Hạng của bạn", Icon: Trophy, bg: "bg-rose-500/12 dark:bg-rose-500/18 text-rose-600 dark:text-rose-400", w: "w-16" },
           ].map((card, idx) => (
             <div
               key={card.label}
@@ -65,10 +66,12 @@ export default function AnalyticsLoading() {
                   : "sm:col-span-2 xl:col-span-1 xl:px-5"
               }`}
             >
-              <div className={`w-10 h-10 rounded-xl ${card.bg} shrink-0 flex items-center justify-center`} />
-              <div className="min-w-0 flex-1 space-y-1">
-                <ShimmerBox className={`h-6 ${card.w} rounded-lg`} />
-                <div className="text-xs text-sub font-bold leading-tight truncate">
+              <div className={`w-10 h-10 rounded-xl ${card.bg} shrink-0 flex items-center justify-center`}>
+                <card.Icon className="w-5 h-5 stroke-[2.2]" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <ShimmerBox className={`h-6 ${card.w} rounded-lg my-0.5`} />
+                <div className="text-xs text-slate-500 dark:text-slate-400 font-bold leading-tight mt-0.5 truncate">
                   {card.label}
                 </div>
               </div>
@@ -77,7 +80,7 @@ export default function AnalyticsLoading() {
         </div>
 
         {/* 4. UNBOXED EDITORIAL STUDIO CONTAINER SKELETON */}
-        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-theme divide-y divide-[var(--xp-border)]">
+        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80">
           {/* 4.1 6-MONTH HEATMAP MATRIX 1:1 SKELETON */}
           <HeatmapMatrixCard
             isLoading={true}

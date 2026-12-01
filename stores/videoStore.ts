@@ -1,5 +1,7 @@
 import { create } from "zustand";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { VideoStudySetResponse } from "@/shared/types";
 
 export interface SubtitleSentence {
   id: string;
@@ -22,13 +24,15 @@ export interface YouTubeVideoItem {
   level: "Easy" | "Medium" | "Hard";
   savedAt: string;
   progressPercent: number;
+  lastSubIndex?: number;
   isFavorite: boolean;
   subtitles: SubtitleSentence[];
+  studySet?: VideoStudySetResponse | null;
 }
 
 export interface MyVideoSessionState {
   activeVideoId: string | null;
-  rightPanelTab: "subtitles" | "dictation";
+  rightPanelTab: "subtitles" | "dictation" | "study-set";
   subViewMode: "rolling" | "full";
   searchQuery: string;
   selectedCategory: string;
@@ -49,22 +53,106 @@ export const DEFAULT_MYVIDEO_SESSION: MyVideoSessionState = {
 import { PRESET_YOUTUBE_VIDEOS } from "@/features/listening/data/defaultVideoPresets";
 export { PRESET_YOUTUBE_VIDEOS };
 
+export function getMyVideosStorageKey(userId?: string | null): string {
+  const uid = userId?.trim() || "guest";
+  return `xp_voca_my_videos_${uid}`;
+}
+
+function getDeletedVideosStorageKey(userId?: string | null): string {
+  const uid = userId?.trim() || "guest";
+  return `xp_voca_my_videos_deleted_${uid}`;
+}
+
+/**
+ * Strips heavy per-word karaoke arrays before localStorage serialization so QuotaExceededError cannot crash writes.
+ */
+function compactVideosForStorage(videos: YouTubeVideoItem[], maxSubtitleVideos?: number): any[] {
+  return videos.map((v, idx) => {
+    const keepSubs = typeof maxSubtitleVideos === "number" ? idx < maxSubtitleVideos : true;
+    return {
+      ...v,
+      subtitles: keepSubs
+        ? (v.subtitles || []).map(({ wordTimings: _wt, ...compactSub }) => compactSub)
+        : [],
+    };
+  });
+}
+
+function writeVideosToLocalStorage(userId: string, videos: YouTubeVideoItem[], deletedIds?: string[]) {
+  if (typeof window === "undefined") return;
+  const key = getMyVideosStorageKey(userId);
+  try {
+    localStorage.setItem(key, JSON.stringify(compactVideosForStorage(videos)));
+  } catch {
+    try {
+      // Retry keeping subtitles only on top 8 videos if storage quota is tight
+      localStorage.setItem(key, JSON.stringify(compactVideosForStorage(videos, 8)));
+    } catch {
+      try {
+        localStorage.setItem(key, JSON.stringify(compactVideosForStorage(videos, 2)));
+      } catch {}
+    }
+  }
+  if (Array.isArray(deletedIds)) {
+    try {
+      localStorage.setItem(getDeletedVideosStorageKey(userId), JSON.stringify(deletedIds));
+    } catch {}
+  }
+}
+
+function readDeletedIds(userId: string): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(getDeletedVideosStorageKey(userId));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+const positionSyncTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+async function syncVideoToApi(method: "POST" | "PATCH" | "DELETE", payload: Record<string, any>) {
+  if (typeof window === "undefined" || typeof fetch !== "function") return;
+  try {
+    if (method === "DELETE") {
+      await fetch(`/api/myvideo?videoId=${encodeURIComponent(String(payload.videoId || ""))}`, {
+        method: "DELETE",
+      });
+      return;
+    }
+    await fetch("/api/myvideo", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } catch {}
+}
+
 interface VideoState {
+  activeUserId: string;
   savedVideos: YouTubeVideoItem[];
+  deletedVideoIds: string[];
   session: MyVideoSessionState;
   addVideo: (video: YouTubeVideoItem) => void;
   removeVideo: (id: string) => void;
   toggleFavorite: (id: string) => void;
   updateProgress: (id: string, percent: number) => void;
   updateVideoSubtitles: (id: string, subtitles: SubtitleSentence[]) => void;
-  loadSavedVideos: () => void;
+  updateVideoStudySet: (id: string, studySet: VideoStudySetResponse) => void;
+  loadSavedVideos: (userId?: string | null) => void;
+  hydrateUserVideos: (userId?: string | null) => Promise<void>;
   setSession: (session: Partial<MyVideoSessionState>) => void;
   resetSession: () => void;
   setVideoExercisePosition: (videoId: string, subIndex: number) => void;
 }
 
 export const useVideoStore = create<VideoState>((set, get) => ({
+  activeUserId: "guest",
   savedVideos: PRESET_YOUTUBE_VIDEOS,
+  deletedVideoIds: [],
   session: { ...DEFAULT_MYVIDEO_SESSION },
 
   setSession: (session) =>
@@ -77,7 +165,7 @@ export const useVideoStore = create<VideoState>((set, get) => ({
       session: { ...DEFAULT_MYVIDEO_SESSION },
     }),
 
-  setVideoExercisePosition: (videoId, subIndex) =>
+  setVideoExercisePosition: (videoId, subIndex) => {
     set((state) => ({
       session: {
         ...state.session,
@@ -86,16 +174,59 @@ export const useVideoStore = create<VideoState>((set, get) => ({
           [videoId]: subIndex,
         },
       },
-    })),
+      savedVideos: state.savedVideos.map((v) =>
+        v.id === videoId ? { ...v, lastSubIndex: subIndex } : v
+      ),
+    }));
 
-  loadSavedVideos: () => {
+    const uid = get().activeUserId;
+    if (isAuthenticatedUserId(uid)) {
+      const targetVideo = get().savedVideos.find((v) => v.id === videoId);
+      const timerKey = `${uid}:${videoId}`;
+      const existing = positionSyncTimers.get(timerKey);
+      if (existing) clearTimeout(existing);
+      positionSyncTimers.set(
+        timerKey,
+        setTimeout(() => {
+          positionSyncTimers.delete(timerKey);
+          void syncVideoToApi("PATCH", {
+            videoId,
+            lastSubIndex: subIndex,
+            fallbackVideo: targetVideo,
+          });
+        }, 700)
+      );
+    }
+  },
+
+  loadSavedVideos: (userId) => {
+    const uid = userId?.trim() || get().activeUserId || "guest";
+    const deletedIds = readDeletedIds(uid);
+    if (uid !== get().activeUserId) {
+      set({ activeUserId: uid, deletedVideoIds: deletedIds });
+    } else {
+      set({ deletedVideoIds: deletedIds });
+    }
+
     if (typeof window !== "undefined") {
       try {
-        const stored = localStorage.getItem("xp_voca_my_videos");
-        if (stored) {
+        const scopedKey = getMyVideosStorageKey(uid);
+        let stored = localStorage.getItem(scopedKey);
+
+        // One-time safe migration only for guest or uninitialized cache from legacy global key
+        if (stored === null && uid === "guest") {
+          stored = localStorage.getItem("xp_voca_my_videos");
+        }
+
+        if (stored !== null) {
           const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            // Auto-migrate if stored contains outdated invalid IDs or truncated Steve Jobs subtitles (< 50 cues)
+          if (Array.isArray(parsed)) {
+            if (parsed.length === 0) {
+              // Respect intentional deletion of every video ("[]") without resurrecting presets
+              set({ savedVideos: [] });
+              return;
+            }
+
             const needsUpgrade = parsed.some(
               (v: any) =>
                 v.id === "gN78u1P3j9Y" ||
@@ -103,87 +234,212 @@ export const useVideoStore = create<VideoState>((set, get) => ({
                 (v.id === "2Vv-BfVoq4g" && v.title?.includes("Business English")) ||
                 (v.id === "UF8uR6Z6KLc" && (!v.subtitles || v.subtitles.length < 50))
             );
+
             if (!needsUpgrade) {
-              set({ savedVideos: parsed });
+              const positions: Record<string, number> = { ...get().session.videoExercisePositions };
+              for (const v of parsed) {
+                if (typeof v?.lastSubIndex === "number" && v.lastSubIndex >= 0) {
+                  positions[v.id] = v.lastSubIndex;
+                }
+              }
+              set((state) => ({
+                savedVideos: parsed,
+                session: { ...state.session, videoExercisePositions: positions },
+              }));
               return;
             }
 
-            // Upgrade presets to full-length authentic subtitles while preserving favorites & progress
-            const upgradedVideos = PRESET_YOUTUBE_VIDEOS.map((preset) => {
-              const existing = parsed.find((p: any) => p.id === preset.id);
-              if (existing) {
-                return {
-                  ...preset,
-                  isFavorite: existing.isFavorite ?? preset.isFavorite,
-                  progressPercent: existing.progressPercent ?? preset.progressPercent,
-                };
+            const upgradedVideos = PRESET_YOUTUBE_VIDEOS.filter((p) => !deletedIds.includes(p.id)).map(
+              (preset) => {
+                const existing = parsed.find((p: any) => p.id === preset.id);
+                if (existing) {
+                  return {
+                    ...preset,
+                    isFavorite: existing.isFavorite ?? preset.isFavorite,
+                    progressPercent: existing.progressPercent ?? preset.progressPercent,
+                    lastSubIndex: existing.lastSubIndex ?? 0,
+                    studySet: existing.studySet ?? null,
+                  };
+                }
+                return preset;
               }
-              return preset;
-            });
-            // Keep user's custom-added videos
+            );
             const customVideos = parsed.filter(
               (p: any) => !PRESET_YOUTUBE_VIDEOS.some((pr) => pr.id === p.id)
             );
             const nextVideos = [...upgradedVideos, ...customVideos];
-            localStorage.setItem("xp_voca_my_videos", JSON.stringify(nextVideos));
+            writeVideosToLocalStorage(uid, nextVideos, deletedIds);
             set({ savedVideos: nextVideos });
             return;
           }
         }
-        // Save upgraded clean verified presets
-        localStorage.setItem("xp_voca_my_videos", JSON.stringify(PRESET_YOUTUBE_VIDEOS));
-        set({ savedVideos: PRESET_YOUTUBE_VIDEOS });
+
+        // First-run defaults excluding any user-deleted preset IDs
+        const initialPresets = PRESET_YOUTUBE_VIDEOS.filter((p) => !deletedIds.includes(p.id));
+        writeVideosToLocalStorage(uid, initialPresets, deletedIds);
+        set({ savedVideos: initialPresets });
       } catch (e) {
         console.error("Error loading saved videos:", e);
       }
     }
   },
 
+  hydrateUserVideos: async (userId) => {
+    const uid = userId?.trim() || "guest";
+    get().loadSavedVideos(uid);
+
+    if (!isAuthenticatedUserId(uid) || typeof window === "undefined" || typeof fetch !== "function") {
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/myvideo", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (!data?.success || !Array.isArray(data.videos)) return;
+
+      const deletedIds = readDeletedIds(uid);
+      const dbVideos = data.videos as YouTubeVideoItem[];
+      const dbById = new Map(dbVideos.map((v) => [v.id, v]));
+
+      // Hydrate preset wordTimings back onto DB preset overrides so Karaoke stays smooth
+      const mergedList: YouTubeVideoItem[] = dbVideos.map((dbVid) => {
+        const preset = PRESET_YOUTUBE_VIDEOS.find((p) => p.id === dbVid.id);
+        if (preset) {
+          return {
+            ...preset,
+            ...dbVid,
+            subtitles:
+              dbVid.subtitles && dbVid.subtitles.length > 0 ? dbVid.subtitles : preset.subtitles,
+          };
+        }
+        return dbVid;
+      });
+
+      // Keep local unsynced custom videos or non-deleted presets
+      const localList = get().savedVideos;
+      for (const localVid of localList) {
+        if (deletedIds.includes(localVid.id)) continue;
+        if (!dbById.has(localVid.id)) {
+          mergedList.push(localVid);
+          if (!PRESET_YOUTUBE_VIDEOS.some((p) => p.id === localVid.id)) {
+            void syncVideoToApi("POST", localVid);
+          }
+        }
+      }
+
+      const positions: Record<string, number> = { ...get().session.videoExercisePositions };
+      for (const v of mergedList) {
+        if (typeof v.lastSubIndex === "number" && v.lastSubIndex >= 0) {
+          positions[v.id] = v.lastSubIndex;
+        }
+      }
+
+      writeVideosToLocalStorage(uid, mergedList, deletedIds);
+      set((state) => ({
+        savedVideos: mergedList,
+        session: { ...state.session, videoExercisePositions: positions },
+      }));
+    } catch {}
+  },
+
   addVideo: (video) => {
+    const uid = get().activeUserId || "guest";
     const current = get().savedVideos;
     if (current.some((v) => v.id === video.id)) return;
+    const nextDeleted = get().deletedVideoIds.filter((id) => id !== video.id);
     const next = [video, ...current];
-    set({ savedVideos: next });
-    if (typeof window !== "undefined") {
-      localStorage.setItem("xp_voca_my_videos", JSON.stringify(next));
+    set({ savedVideos: next, deletedVideoIds: nextDeleted });
+    writeVideosToLocalStorage(uid, next, nextDeleted);
+
+    if (isAuthenticatedUserId(uid)) {
+      void syncVideoToApi("POST", video);
     }
   },
 
   removeVideo: (id) => {
+    const uid = get().activeUserId || "guest";
+    const nextDeleted = Array.from(new Set([...get().deletedVideoIds, id]));
     const next = get().savedVideos.filter((v) => v.id !== id);
-    set({ savedVideos: next });
-    if (typeof window !== "undefined") {
-      localStorage.setItem("xp_voca_my_videos", JSON.stringify(next));
+    set({ savedVideos: next, deletedVideoIds: nextDeleted });
+    writeVideosToLocalStorage(uid, next, nextDeleted);
+
+    if (isAuthenticatedUserId(uid)) {
+      void syncVideoToApi("DELETE", { videoId: id });
     }
   },
 
   toggleFavorite: (id) => {
+    const uid = get().activeUserId || "guest";
+    const target = get().savedVideos.find((v) => v.id === id);
+    const nextFav = target ? !target.isFavorite : true;
     const next = get().savedVideos.map((v) =>
       v.id === id ? { ...v, isFavorite: !v.isFavorite } : v
     );
     set({ savedVideos: next });
-    if (typeof window !== "undefined") {
-      localStorage.setItem("xp_voca_my_videos", JSON.stringify(next));
+    writeVideosToLocalStorage(uid, next);
+
+    if (isAuthenticatedUserId(uid)) {
+      void syncVideoToApi("PATCH", {
+        videoId: id,
+        isFavorite: nextFav,
+        fallbackVideo: target,
+      });
     }
   },
 
   updateProgress: (id, percent) => {
+    const uid = get().activeUserId || "guest";
+    const target = get().savedVideos.find((v) => v.id === id);
+    const clamped = Math.min(100, Math.max(target?.progressPercent || 0, Math.round(percent)));
     const next = get().savedVideos.map((v) =>
-      v.id === id ? { ...v, progressPercent: Math.min(100, Math.max(v.progressPercent, percent)) } : v
+      v.id === id ? { ...v, progressPercent: clamped } : v
     );
     set({ savedVideos: next });
-    if (typeof window !== "undefined") {
-      localStorage.setItem("xp_voca_my_videos", JSON.stringify(next));
+    writeVideosToLocalStorage(uid, next);
+
+    if (isAuthenticatedUserId(uid)) {
+      void syncVideoToApi("PATCH", {
+        videoId: id,
+        progressPercent: clamped,
+        fallbackVideo: target,
+      });
     }
   },
 
   updateVideoSubtitles: (id, subtitles) => {
+    const uid = get().activeUserId || "guest";
+    const target = get().savedVideos.find((v) => v.id === id);
     const next = get().savedVideos.map((v) =>
       v.id === id ? { ...v, subtitles } : v
     );
     set({ savedVideos: next });
-    if (typeof window !== "undefined") {
-      localStorage.setItem("xp_voca_my_videos", JSON.stringify(next));
+    writeVideosToLocalStorage(uid, next);
+
+    if (isAuthenticatedUserId(uid)) {
+      void syncVideoToApi("PATCH", {
+        videoId: id,
+        subtitles,
+        fallbackVideo: target ? { ...target, subtitles } : undefined,
+      });
+    }
+  },
+
+  updateVideoStudySet: (id, studySet) => {
+    const uid = get().activeUserId || "guest";
+    const target = get().savedVideos.find((v) => v.id === id);
+    const next = get().savedVideos.map((v) =>
+      v.id === id ? { ...v, studySet } : v
+    );
+    set({ savedVideos: next });
+    writeVideosToLocalStorage(uid, next);
+
+    if (isAuthenticatedUserId(uid)) {
+      void syncVideoToApi("PATCH", {
+        videoId: id,
+        studySet,
+        fallbackVideo: target,
+      });
     }
   },
 }));

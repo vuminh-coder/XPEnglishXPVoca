@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { TrendingUp, Sparkles } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import {
   CHART_HEIGHT,
@@ -21,46 +22,51 @@ const DEFAULT_DATES = ["26/7", "31/7", "5/8", "10/8", "Hôm nay", "17/8", "20/8"
 
 export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
   title,
-  themeColor,
+  themeColor: _themeColor,
   unit,
   dates = DEFAULT_DATES,
   chartType,
 }) => {
+  void _themeColor;
   const { ref, width: svgW } = useChartWidth();
-  const ySteps = unit === "phút" ? [25, 20, 15, 10, 5, 0] : [250, 200, 150, 100, 50, 0];
   const isXpChart = chartType === "XP" || unit === "XP";
-  const canvasTintClass = isXpChart
-    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-canvas-subtle/20"
-    : "bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20";
+  const ySteps = isXpChart ? [40, 30, 20, 10, 0] : [60, 45, 30, 15, 0];
+  const HeaderIcon = isXpChart ? Sparkles : TrendingUp;
+  const headerIconBoxClass = isXpChart
+    ? "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+    : "bg-brand-tint text-brand-text";
 
   return (
-    <div className="flex-1 space-y-2.5 min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <div className="space-y-1 min-w-0">
-          <div className="text-sm font-bold text-main font-display flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: themeColor }} />
-            <span className="truncate">{title}</span>
+    <div className="flex-1 space-y-3.5 min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${headerIconBoxClass}`}
+          >
+            <HeaderIcon className="w-4 h-4 stroke-[2.2]" />
           </div>
-          <div className="flex items-center gap-2 pl-4.5">
+          <div className="min-w-0 space-y-1">
+            <h4 className="text-xs sm:text-sm font-bold text-main font-display truncate">
+              {title}
+            </h4>
             <ShimmerBox className="h-3 w-20 rounded" />
-            <ShimmerBox className="h-3 w-16 rounded" />
           </div>
         </div>
-        <ShimmerBox className="h-4 w-24 rounded" />
+        <ShimmerBox className="h-3.5 w-16 rounded" />
       </div>
 
-      <div className={`relative pt-2 pb-0.5 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none ${canvasTintClass}`}>
+      <div className="relative pt-2 pb-0.5 bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent before:z-10 before:pointer-events-none">
         <div ref={ref} className="w-full relative" style={{ height: CHART_HEIGHT }}>
           <svg
             viewBox={`0 0 ${svgW} ${CHART_HEIGHT}`}
             width="100%"
             height={CHART_HEIGHT}
-            className="block select-none"
+            className="block overflow-visible select-none"
             aria-hidden="true"
           >
             {ySteps.map((step, sIdx) => {
               const y = CHART_Y_COORDS[sIdx];
-              const isBaseline = sIdx === 5;
+              const isBaseline = sIdx === 4;
               return (
                 <g key={sIdx}>
                   <line
@@ -83,10 +89,10 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
                     textAnchor="end"
                     dominantBaseline="central"
                     fontSize={11}
-                    className="fill-slate-400/70 dark:fill-slate-500/70 font-mono font-semibold tabular-nums"
+                    className="fill-slate-400/70 dark:fill-slate-500/70 font-mono font-bold tabular-nums"
                   >
                     {step}
-                    {unit === "phút" ? "m" : ""}
+                    {isXpChart ? "" : "m"}
                   </text>
                 </g>
               );
@@ -96,29 +102,13 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
 
         <div
           style={{ paddingLeft: CHART_PAD_LEFT, paddingRight: CHART_PAD_RIGHT }}
-          className="grid grid-cols-8 text-center gap-0"
+          className="grid grid-cols-8 text-center pt-0 pb-1.5 gap-0"
         >
-          {dates.map((d, dIdx) => {
-            const isToday = d === "Hôm nay" || dIdx === 4;
-            return (
-              <div
-                key={dIdx}
-                className="py-2 px-0 text-xs font-sans tabular-nums font-bold leading-tight whitespace-nowrap border-b-2 border-transparent text-slate-400/80"
-              >
-                {isToday ? (
-                  <>
-                    <span className="sm:hidden">Nay</span>
-                    <span className="hidden sm:inline">Hôm nay</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="sm:hidden">{d.split("/")[0]}</span>
-                    <span className="hidden sm:inline">{d}</span>
-                  </>
-                )}
-              </div>
-            );
-          })}
+          {dates.map((d, dIdx) => (
+            <div key={dIdx} className="py-1.5 px-0.5">
+              <ShimmerBox className="h-3.5 w-8 mx-auto rounded" />
+            </div>
+          ))}
         </div>
       </div>
     </div>

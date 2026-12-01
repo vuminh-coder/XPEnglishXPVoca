@@ -15,9 +15,9 @@ import {
   ShadowingStudioSkeleton,
   ShadowingVideoListingSkeleton,
   ShadowingVideoStudioSkeleton,
-  ShadowingAudioListingSkeleton,
   ShadowingAudioStudioSkeleton,
 } from "./LoadingSkeletons";
+import { ClientUrlAdaptiveMediaFallback } from "@/features/listening/components/AdaptiveMediaSkeletons";
 import { ShadowingListingView } from "./ShadowingListingView";
 import { ShadowingStudioWorkspace } from "./ShadowingStudioWorkspace";
 import { ShadowingCompletionScreen } from "./ShadowingCompletionScreen";
@@ -1492,58 +1492,15 @@ export function ShadowingPageContent({
 }
 
 export function ShadowingAudioSuspenseFallback() {
-  const [isStudio] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const search = window.location.search;
-      return search.includes("id=") || search.includes("lessonId=");
-    }
-    return false;
-  });
-
-  if (isStudio) {
-    return <ShadowingStudioSkeleton />;
-  }
-
-  return <ShadowingAudioListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="audio" forcedPractice="shadowing" />;
 }
 
 export function ShadowingVideoSuspenseFallback() {
-  const [isStudio] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      const search = window.location.search;
-      return search.includes("id=") || search.includes("lessonId=");
-    }
-    return false;
-  });
-
-  if (isStudio) {
-    return <ShadowingVideoStudioSkeleton />;
-  }
-
-  return <ShadowingVideoListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedMedia="video" forcedPractice="shadowing" />;
 }
 
 export function ShadowingSuspenseFallback() {
-  const [mode] = useState<{ isStudio: boolean; isVideo: boolean }>(() => {
-    if (typeof window !== "undefined") {
-      const search = window.location.search;
-      const isStudio = search.includes("id=") || search.includes("lessonId=");
-      const isVideo =
-        window.location.pathname.includes("/video") ||
-        (!window.location.pathname.includes("/audio") &&
-          (search.includes("vid_") ||
-            search.includes("yt_") ||
-            search.includes("video_")));
-      return { isStudio, isVideo };
-    }
-    return { isStudio: false, isVideo: false };
-  });
-
-  if (mode.isStudio) {
-    return mode.isVideo ? <ShadowingVideoStudioSkeleton /> : <ShadowingStudioSkeleton />;
-  }
-
-  return mode.isVideo ? <ShadowingVideoListingSkeleton /> : <ShadowingListingSkeleton />;
+  return <ClientUrlAdaptiveMediaFallback forcedPractice="shadowing" />;
 }
 
 export default function ShadowingPage({

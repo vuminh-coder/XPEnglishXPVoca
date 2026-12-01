@@ -1,0 +1,196 @@
+// @vitest-environment jsdom
+import React from "react";
+import { describe, it, expect, vi } from "vitest";
+import { render } from "@testing-library/react";
+import fs from "node:fs";
+import path from "node:path";
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(""),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/dashboard",
+}));
+
+import {
+  AppTopHeaderSkeleton,
+  ShimmerCircle,
+} from "@/shared/components/feedback/SkeletonLoaders";
+import AiLoading from "@/app/(dashboard)/ai/loading";
+import AiTutorLoading from "@/app/(dashboard)/ai/tutor/loading";
+import AiConversationLoading from "@/app/(dashboard)/ai/conversation/loading";
+import AiConversationResultLoading from "@/app/(dashboard)/ai/conversation/result/loading";
+import AiTutorResultLoading from "@/app/(dashboard)/ai/tutor/result/loading";
+import AdminLoading from "@/app/(dashboard)/admin/loading";
+import ProfileLoading from "@/app/(dashboard)/profile/loading";
+import AchievementsLoading from "@/app/(dashboard)/profile/achievements/loading";
+import SettingsLoading from "@/app/(dashboard)/settings/loading";
+import ShopLoading from "@/app/(dashboard)/shop/loading";
+import MyVideoLoading from "@/app/(dashboard)/myvideo/loading";
+import MyVocabLoading from "@/app/(dashboard)/myvocab/loading";
+import GrammarLoading from "@/app/(dashboard)/study/grammar/loading";
+import GrammarDetailLoading from "@/app/(dashboard)/study/grammar/[id]/loading";
+import MatchPairsLoading from "@/app/(dashboard)/study/match/loading";
+import { ReviewSkeleton } from "@/features/review/components/ReviewSkeleton";
+import {
+  ExamHubSkeleton,
+  ReadingWorkspaceSkeleton,
+  SpeakingWorkspaceSkeleton,
+  WritingWorkspaceSkeleton,
+  ExamResultSkeleton,
+} from "@/features/exam-prep/components/ExamPrepSkeleton";
+import {
+  QuestionBentoCardSkeleton,
+  VideoComprehensionStudioSkeleton,
+} from "@/features/listening/components/LoadingSkeletons";
+import {
+  PracticeCatalogHubSkeleton,
+  PracticeWordLinkSkeleton,
+  PracticeSentenceBuilderSkeleton,
+} from "@/features/practice/components/PracticeSkeletons";
+import { ReadingStudioSkeleton } from "@/features/reading/components/LoadingSkeletons";
+
+const WORKSPACE_ROOT = path.resolve(__dirname, "..");
+
+describe("Loading & Skeleton Parity Suite (All 55 Routes)", () => {
+  it("1. tokens.css defines --xp-border so all divide/ring utilities resolve", () => {
+    const tokensCss = fs.readFileSync(
+      path.join(WORKSPACE_ROOT, "app/styles/core/tokens.css"),
+      "utf8"
+    );
+    expect(tokensCss).toContain("--xp-border:");
+  });
+
+  it("2. ShimmerCircle suppresses default w-10 h-10 when explicit size class is passed", () => {
+    const { container } = render(<ShimmerCircle className="w-8.5 h-8.5" />);
+    const el = container.firstElementChild as HTMLElement;
+    expect(el.className).toContain("w-8.5");
+    expect(el.className).toContain("h-8.5");
+    expect(el.className).not.toContain("w-10");
+    expect(el.className).not.toContain("h-10");
+  });
+
+  it("3. AppTopHeaderSkeleton matches responsive 50px/56px navbar contract", () => {
+    const { container } = render(
+      <AppTopHeaderSkeleton
+        pillVariant="underline"
+        tabWidths={["w-20", "w-24"]}
+        showGamificationStats={false}
+      />
+    );
+    const header = container.firstElementChild as HTMLElement;
+    expect(header).toBeTruthy();
+    expect(header.className).toContain("h-[50px]");
+    expect(header.className).toContain("sm:h-14");
+    expect(header.className).toContain("bg-navbar");
+    expect(header.className).toContain("sticky");
+  });
+
+  it("4. AI routes use Hub hero/grid, 4-section inspector rail, and share redirect skeletons cleanly", () => {
+    const aiHub = render(<AiLoading />);
+    expect(aiHub.container.firstElementChild?.className).toContain("bg-canvas");
+    expect(aiHub.container.innerHTML).toContain("var(--gradient-hero)");
+
+    const conv = render(<AiConversationLoading />);
+    const tutor = render(<AiTutorLoading />);
+    expect(tutor.container.innerHTML).toBe(conv.container.innerHTML);
+    expect(conv.container.innerHTML).not.toContain("var(--xp-canvas)");
+
+    const res1 = render(<AiConversationResultLoading />);
+    const res2 = render(<AiTutorResultLoading />);
+    expect(res2.container.innerHTML).toBe(res1.container.innerHTML);
+  });
+
+  it("5. Grammar catalog skeleton gives explicit widths to level tabs and renders 3 curated rows", () => {
+    const { container } = render(<GrammarLoading />);
+    const styledTabBars = container.querySelectorAll('[style*="width"]');
+    expect(styledTabBars.length).toBeGreaterThanOrEqual(5);
+
+    const rows = container.querySelectorAll(".aspect-\\[16\\/10\\]");
+    expect(rows.length).toBe(15); // 3 rows x 5 cards
+
+    const detail = render(<GrammarDetailLoading />);
+    expect(detail.container.firstElementChild?.className).toContain("bg-canvas");
+  });
+
+  it("6. ExamPrep skeletons match unboxed Workspaces and Unboxed Result metrics", () => {
+    const hub = render(<ExamHubSkeleton />);
+    expect(hub.container.querySelectorAll(".aspect-\\[16\\/10\\]").length).toBe(15); // 3 rows x 5
+
+    const reading = render(<ReadingWorkspaceSkeleton />);
+    expect(reading.container.firstElementChild?.className).toContain("gap-5");
+
+    const writing = render(<WritingWorkspaceSkeleton />);
+    expect(writing.container.firstElementChild?.className).toContain("lg:grid-cols-12");
+
+    const speaking = render(<SpeakingWorkspaceSkeleton />);
+    expect(speaking.container.innerHTML).not.toContain("animate-ping");
+
+    const result = render(<ExamResultSkeleton />);
+    expect(result.container.firstElementChild?.className).toContain("bg-canvas");
+    expect(result.container.innerHTML).not.toContain("bg-slate-50/70");
+  });
+
+  it("7. VideoComprehension skeleton is unboxed and leaks zero literal placeholder strings", () => {
+    const card = render(<QuestionBentoCardSkeleton />);
+    expect(card.container.firstElementChild?.className).not.toContain("rounded-2xl");
+    expect(card.container.textContent).not.toContain("QUESTION 1 OF 3");
+    expect(card.container.textContent).not.toContain("Check Answer");
+
+    const studio = render(<VideoComprehensionStudioSkeleton />);
+    const text = studio.container.textContent || "";
+    expect(text).not.toContain("B2");
+    expect(text).not.toContain("0/10");
+    expect(text).not.toContain("#1/10");
+  });
+
+  it("8. Shop, Profile, Admin, MyVideo, MyVocab, Review, Reading, and Practice skeletons render cleanly", () => {
+    const shop = render(<ShopLoading />);
+    expect(shop.container.firstElementChild?.className).toContain("bg-canvas");
+
+    const profile = render(<ProfileLoading />);
+    expect(profile.container.firstElementChild?.className).toContain("bg-canvas");
+    render(<AchievementsLoading />);
+    render(<SettingsLoading />);
+    render(<AdminLoading />);
+    render(<MyVideoLoading />);
+    const myvocab = render(<MyVocabLoading />);
+    expect(myvocab.container.innerHTML).not.toContain("xs:block");
+
+    const review = render(<ReviewSkeleton />);
+    expect(review.container.innerHTML).not.toContain("xs:block");
+
+    const readingStudio = render(<ReadingStudioSkeleton />);
+    expect(readingStudio.container.innerHTML).toContain("grid-cols-3");
+
+    const hub = render(<PracticeCatalogHubSkeleton />);
+    expect(hub.container.querySelector(".bg-navbar")).toBeTruthy();
+    expect(hub.container.querySelectorAll(".aspect-\\[16\\/10\\]").length).toBeGreaterThanOrEqual(10);
+    render(<PracticeWordLinkSkeleton />);
+    render(<PracticeSentenceBuilderSkeleton />);
+    render(<MatchPairsLoading />);
+  });
+
+  it("9. Next.js App Router invariant: no app/**/loading.tsx file exports non-default symbols", () => {
+    const walk = (dir: string): string[] => {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      const files: string[] = [];
+      for (const e of entries) {
+        const full = path.join(dir, e.name);
+        if (e.isDirectory()) files.push(...walk(full));
+        else if (e.isFile() && e.name === "loading.tsx") files.push(full);
+      }
+      return files;
+    };
+
+    const loadingFiles = walk(path.join(WORKSPACE_ROOT, "app"));
+    expect(loadingFiles.length).toBeGreaterThanOrEqual(55);
+
+    for (const file of loadingFiles) {
+      const content = fs.readFileSync(file, "utf8");
+      const namedExports = content.match(
+        /^\s*export\s+(?!default\b)(const|function|class|type|interface|\{)/gm
+      );
+      expect(namedExports, `Extra export found in ${file}`).toBeNull();
+    }
+  });
+});

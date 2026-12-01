@@ -62,9 +62,6 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                 Lv.{user?.level || 1} • {userTitle}
               </span>
             </div>
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              Kiên trì luyện tập từng ngày để bứt phá mục tiêu Tiếng Anh của bạn!
-            </p>
           </div>
         </div>
 
@@ -106,8 +103,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
               </div>
             )}
             <div className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-tight mt-0.5">
-              <span className="sm:hidden">Chuỗi ngày</span>
-              <span className="hidden sm:inline">Chuỗi học liên tiếp</span>
+              Chuỗi ngày
             </div>
           </div>
         </div>
@@ -126,8 +122,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
               </div>
             )}
             <div className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-tight mt-0.5">
-              <span className="sm:hidden">Thời gian học</span>
-              <span className="hidden sm:inline">Thời gian luyện tập</span>
+              Thời gian học
             </div>
           </div>
         </div>
@@ -149,8 +144,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
               </div>
             )}
             <div className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-tight mt-0.5">
-              <span className="sm:hidden">Từ tích lũy</span>
-              <span className="hidden sm:inline">Vốn từ đã tích lũy</span>
+              Từ tích lũy
             </div>
           </div>
         </div>
@@ -171,17 +165,14 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                 </span>
               </div>
             )}
-            <div className="flex items-center gap-1 sm:gap-1.5 mt-1">
-              <div className="text-[11px] sm:text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-none shrink-0 font-mono">
-                Lv.{user?.level || 1}
-              </div>
+            <div className="flex items-center gap-2 mt-1.5">
               <div
                 role="progressbar"
                 aria-valuenow={Math.round(xpPercent)}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label="Tiến độ cấp độ XP"
-                className="h-1.5 flex-1 min-w-[20px] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
+                className="h-1.5 flex-1 min-w-[24px] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
               >
                 <div
                   className="h-full rounded-full bg-brand transition-all duration-500"

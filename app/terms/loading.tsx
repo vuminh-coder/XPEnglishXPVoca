@@ -10,10 +10,7 @@ export default function LegalDocumentLoading() {
     >
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="flex items-center justify-between pb-5 border-b border-theme">
-          <div className="flex items-center gap-2.5">
-            <ShimmerBox className="h-9 w-36 rounded-xl" />
-            <ShimmerBox className="h-8 w-8 rounded-xl" />
-          </div>
+          <ShimmerBox className="h-9 w-36 rounded-xl" />
           <ShimmerBox className="h-4 w-32 rounded" />
         </div>
 
@@ -24,7 +21,7 @@ export default function LegalDocumentLoading() {
         </div>
 
         <div className="p-6 sm:p-8 bg-surface border border-theme rounded-2xl shadow-md space-y-6">
-          {[1, 2, 3, 4].map((idx) => (
+          {[1, 2, 3, 4, 5].map((idx) => (
             <div key={idx} className="space-y-2.5">
               <ShimmerBox className="h-5 w-60 rounded" />
               <ShimmerBox className="h-4 w-full rounded" />
@@ -32,6 +29,8 @@ export default function LegalDocumentLoading() {
             </div>
           ))}
         </div>
+
+        <ShimmerBox className="h-4 w-72 mx-auto rounded" />
       </div>
     </div>
   );

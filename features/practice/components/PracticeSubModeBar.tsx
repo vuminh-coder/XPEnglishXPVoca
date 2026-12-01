@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Brain, Layers, PenLine, Link2, Puzzle } from "lucide-react";
 import { SubMode } from "../types";
@@ -35,6 +35,20 @@ export function PracticeSubModeBar({
   onSubModeChange,
   includeContextualModes = true,
 }: PracticeSubModeBarProps) {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const activeTabRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const activeEl = activeTabRef.current;
+    if (!container || !activeEl) return;
+    const targetLeft =
+      activeEl.offsetLeft - container.clientWidth / 2 + activeEl.offsetWidth / 2;
+    if (typeof container.scrollTo === "function") {
+      container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+    }
+  }, [subMode]);
+
   const drillModes = [
     { id: "quiz" as SubMode, label: "Trắc nghiệm", icon: Brain },
     { id: "flashcard" as SubMode, label: "Flashcard", icon: Layers },
@@ -57,6 +71,7 @@ export function PracticeSubModeBar({
     return (
       <button
         key={m.id}
+        ref={isActive ? activeTabRef : undefined}
         type="button"
         role="tab"
         aria-selected={isActive}
@@ -86,9 +101,10 @@ export function PracticeSubModeBar({
 
   return (
     <div
+      ref={scrollContainerRef}
       role="tablist"
       aria-label="Chế độ thực hành trong Studio"
-      className="flex items-center justify-start sm:justify-center gap-4 sm:gap-5 overflow-x-auto no-scrollbar shrink-0 border-b border-theme/70"
+      className="flex items-center justify-start sm:justify-center gap-3.5 sm:gap-5 px-0.5 pr-5 sm:px-0 overflow-x-auto no-scrollbar shrink-0 border-b border-theme/70 [mask-image:linear-gradient(to_right,black_0%,black_calc(100%-20px),transparent_100%)] sm:[mask-image:none]"
     >
       {drillModes.map(renderModeTab)}
       {includeContextualModes && (

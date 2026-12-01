@@ -110,7 +110,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
         <button
           type="button"
           onClick={handleGenerateStudySet}
-          className="w-full max-w-xs py-3 px-4 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full max-w-xs py-3 px-4 rounded-xl bg-brand hover:bg-brand-hover active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-amber-300" />
           <span>Tạo Bộ Thẻ & Bài Tập AI Ngay</span>
@@ -407,7 +407,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
               type="button"
               onClick={handleSubmitQuiz}
               disabled={Object.keys(quizAnswers).length < studySet.quizzes.length}
-              className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-md flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`w-full py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer ${
                 Object.keys(quizAnswers).length === studySet.quizzes.length
                   ? "bg-brand hover:bg-brand-hover text-white"
                   : "bg-canvas-subtle text-muted-theme cursor-not-allowed"

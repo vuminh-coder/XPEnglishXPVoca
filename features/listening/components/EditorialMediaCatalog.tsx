@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Check, Play, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export const EDITORIAL_PAGE_SIZE = 5;
 
@@ -45,19 +46,19 @@ export function EditorialTileSkeleton({
   includeActionsRow?: boolean;
 }) {
   return (
-    <div className={`flex flex-col select-none animate-pulse ${className}`}>
-      <div className="w-full aspect-[16/10] rounded-xl bg-canvas-subtle" />
+    <div className={`flex flex-col select-none ${className}`}>
+      <ShimmerBox className="w-full aspect-[16/10] rounded-xl" />
       <div className="pt-2.5 space-y-2">
-        <div className="h-3 w-28 rounded-full bg-canvas-subtle" />
+        <ShimmerBox className="h-3 w-28 rounded-full" />
         <div className="space-y-1.5">
-          <div className="h-3.5 w-full rounded-md bg-canvas-subtle" />
-          <div className="h-3.5 w-4/5 rounded-md bg-surface-hover" />
+          <ShimmerBox className="h-3.5 w-full rounded-md" />
+          <ShimmerBox className="h-3.5 w-4/5 rounded-md opacity-75" />
         </div>
-        <div className="h-3 w-20 rounded-full bg-surface-hover" />
+        <ShimmerBox className="h-3 w-20 rounded-full opacity-75" />
         {includeActionsRow && (
           <div className="pt-0.5 flex items-center justify-between gap-2">
-            <div className="h-3 w-16 rounded-full bg-surface-hover" />
-            <div className="h-3 w-14 rounded-full bg-brand/20" />
+            <ShimmerBox className="h-3 w-16 rounded-full opacity-75" />
+            <ShimmerBox className="h-3 w-14 rounded-full bg-brand/20" />
           </div>
         )}
       </div>

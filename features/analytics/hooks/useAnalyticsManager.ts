@@ -66,11 +66,19 @@ export function useAnalyticsManager() {
 
   const { learned } = useVocabularyStore();
 
-  // Frame 0 Cached Data from RAM Store
+  // Frame 0 Cached Data from RAM Store (prefer real rolling dates over placeholder dates when uncached)
   const initialCache = useAnalyticsCatalogStore.getState().cache;
+  const rollingDefaultDates = useMemo(
+    () => get30DaySkillAnalytics(user?.id, modeFilter).dates,
+    [user?.id, modeFilter]
+  );
   const [leaderboardData, setLeaderboardData] = useState<any[]>(() => initialCache.leaderboard);
   const [apiStats, setApiStats] = useState<AnalyticsStats | null>(() => initialCache.stats);
-  const [dates, setDates] = useState<string[]>(() => initialCache.dates);
+  const [dates, setDates] = useState<string[]>(() =>
+    initialCache.timestamp > 0 && initialCache.dates.length > 0
+      ? initialCache.dates
+      : get30DaySkillAnalytics(user?.id, modeFilter).dates
+  );
   const [minutesValues, setMinutesValues] = useState<number[]>(() => initialCache.minutesValues);
   const [xpValues, setXpValues] = useState<number[]>(() => initialCache.xpValues);
   const [apiPerSkillData, setApiPerSkillData] = useState<any>(() => initialCache.perSkill);
@@ -88,13 +96,17 @@ export function useAnalyticsManager() {
       setApiStats(storeCache.stats);
       if (storeCache.stats.weeklyRank) setApiRank(storeCache.stats.weeklyRank);
     }
-    if (storeCache.dates && storeCache.dates.length > 0) setDates(storeCache.dates);
+    if (storeCache.timestamp > 0 && storeCache.dates && storeCache.dates.length > 0) {
+      setDates(storeCache.dates);
+    } else {
+      setDates(rollingDefaultDates);
+    }
     if (storeCache.minutesValues) setMinutesValues(storeCache.minutesValues);
     if (storeCache.xpValues) setXpValues(storeCache.xpValues);
     if (storeCache.perSkill) setApiPerSkillData(storeCache.perSkill);
     if (storeCache.heatmap) setApiHeatmapData(storeCache.heatmap);
     if (storeCache.leaderboard && storeCache.leaderboard.length > 0) setLeaderboardData(storeCache.leaderboard);
-  }, [storeCache]);
+  }, [storeCache, rollingDefaultDates]);
 
   // Fetch / SWR revalidate analytics data
   useEffect(() => {

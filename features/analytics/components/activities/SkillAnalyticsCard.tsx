@@ -1,6 +1,9 @@
 "use client";
 import React from "react";
-import { Headphones, Mic, BookOpen, Wand2, Puzzle } from "lucide-react";
+import Link from "next/link";
+import { Headphones, Mic, BookOpen, Wand2, Puzzle, ArrowRight } from "lucide-react";
+import { modeNameToSkillType } from "@/stores/skillChartStore";
+import { SKILL_SUB_ACTIONS } from "../../constants";
 import { SkillMode, SkillThemeConfig } from "../../types";
 import { HighDpiWaveformChart } from "../shared/HighDpiWaveformChart";
 import { WaveformChartSkeleton } from "../shared/WaveformChartSkeleton";
@@ -13,15 +16,15 @@ interface SkillAnalyticsCardProps {
   activeSkillData: { minutes: number[]; xp: number[] };
   dates: string[];
   selectedDayIndex: number | null;
-  setSelectedDayIndex: (idx: number) => void;
+  setSelectedDayIndex: (idx: number | null) => void;
 }
 
 const ANALYTICS_SKILL_TABS = [
-  { id: "Dictation" as const, label: "Dictation", shortLabel: "Dictation", Icon: Headphones },
-  { id: "Shadowing" as const, label: "Shadowing", shortLabel: "Shadowing", Icon: Mic },
-  { id: "Nói" as const, label: "Hội thoại AI", shortLabel: "Hội thoại", Icon: Wand2, isAiSplit: true },
-  { id: "Từ vựng" as const, label: "Luyện từ vựng", shortLabel: "Từ vựng", Icon: BookOpen },
-  { id: "Viết" as const, label: "Ghép câu", shortLabel: "Ghép câu", Icon: Puzzle },
+  { id: "Dictation" as const, domId: "dictation", label: "Dictation", shortLabel: "Dictation", Icon: Headphones },
+  { id: "Shadowing" as const, domId: "shadowing", label: "Shadowing", shortLabel: "Shadowing", Icon: Mic },
+  { id: "Nói" as const, domId: "speaking", label: "Hội thoại AI", shortLabel: "Hội thoại", Icon: Wand2, isAiSplit: true },
+  { id: "Từ vựng" as const, domId: "vocab", label: "Luyện từ vựng", shortLabel: "Từ vựng", Icon: BookOpen },
+  { id: "Viết" as const, domId: "writing", label: "Ghép câu", shortLabel: "Ghép câu", Icon: Puzzle },
 ] as const;
 
 export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
@@ -34,9 +37,15 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
   selectedDayIndex,
   setSelectedDayIndex,
 }) => {
+  const activeTabMeta =
+    ANALYTICS_SKILL_TABS.find((t) => t.id === modeFilter) || ANALYTICS_SKILL_TABS[0];
+  const activeSkillKey = modeNameToSkillType(modeFilter);
+  const subAction = SKILL_SUB_ACTIONS[activeSkillKey] || SKILL_SUB_ACTIONS.dictation;
+  const SubActionIcon = subAction.Icon;
+
   return (
     <div className="px-4 sm:px-6 py-5 sm:py-6 bg-canvas space-y-4">
-      {/* TIÊU ĐỀ & BỘ CHỌN KỸ NĂNG Ở VỊ TRÍ GỐC BÊN PHẢI HEADER BIỂU ĐỒ */}
+      {/* TIÊU ĐỀ & BỘ CHỌN KỸ NĂNG ĐỒNG BỘ PHONG CÁCH DASHBOARD */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme">
         <div className="min-w-0 pb-0.5 lg:pb-3">
           <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug">
@@ -60,7 +69,10 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
                 key={tab.id}
                 type="button"
                 role="tab"
+                id={`analytics-tab-${tab.domId}`}
                 aria-selected={isActive}
+                aria-controls="analytics-charts-panel"
+                tabIndex={isActive ? 0 : -1}
                 onClick={() => setModeFilter(tab.id)}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -69,7 +81,9 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
                     const nextIdx =
                       (tabIdx + dir + ANALYTICS_SKILL_TABS.length) %
                       ANALYTICS_SKILL_TABS.length;
-                    setModeFilter(ANALYTICS_SKILL_TABS[nextIdx].id);
+                    const nextTab = ANALYTICS_SKILL_TABS[nextIdx];
+                    setModeFilter(nextTab.id);
+                    document.getElementById(`analytics-tab-${nextTab.domId}`)?.focus();
                   }
                 }}
                 className={`relative pb-2.5 lg:pb-3 pt-1 text-xs sm:text-sm font-bold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
@@ -102,7 +116,12 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
       </div>
 
       {/* HAI BIỂU ĐỒ SONG SONG KHÔNG ĐÓNG KHUNG, NGĂN CÁCH BẰNG ĐƯỜNG KẺ DỌC */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] pt-1">
+      <div
+        id="analytics-charts-panel"
+        role="tabpanel"
+        aria-labelledby={`analytics-tab-${activeTabMeta.domId}`}
+        className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] pt-1"
+      >
         <div className="lg:pr-6 min-w-0">
           {isLoading ? (
             <WaveformChartSkeleton
@@ -124,6 +143,7 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
               dates={dates}
               selectedDayIndex={selectedDayIndex}
               onSelectDayIndex={setSelectedDayIndex}
+              animationKey={activeTabMeta.domId}
             />
           )}
         </div>
@@ -149,9 +169,32 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
               dates={dates}
               selectedDayIndex={selectedDayIndex}
               onSelectDayIndex={setSelectedDayIndex}
+              animationKey={activeTabMeta.domId}
             />
           )}
         </div>
+      </div>
+
+      {/* DẢI HÀNH ĐỘNG NHANH THEO KỸ NĂNG ĐANG XEM (ĐỒNG BỘ DASHBOARD) */}
+      <div className="pt-3 border-t border-theme flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <div
+            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${subAction.iconBoxClass}`}
+          >
+            <SubActionIcon className="w-4 h-4 stroke-[2]" />
+          </div>
+          <span className="text-xs sm:text-[13px] font-bold text-main font-display leading-snug truncate">
+            {subAction.title}
+          </span>
+        </div>
+
+        <Link
+          href={subAction.href}
+          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.buttonClass}`}
+        >
+          <span>{subAction.ctaLabel}</span>
+          <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />
+        </Link>
       </div>
     </div>
   );

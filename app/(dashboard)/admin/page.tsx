@@ -6,7 +6,7 @@ import { MOCK_THEMES } from "@/features/vocabulary/data/mockThemes";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { Card, Button, Badge } from "@/shared/components/ui";
-import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import { AdminDashboardSectionsSkeleton } from "@/features/admin/AdminSkeleton";
 import {
   Users,
   BookOpen,
@@ -353,15 +353,7 @@ export default function AdminPage() {
 
         {/* SKELETON LOADING OR PLATFORM STATS */}
         {isLoading ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map((idx) => (
-              <Card key={idx} variant="bezel" className="space-y-3">
-                <ShimmerBox className="h-10 w-10 rounded-xl" />
-                <ShimmerBox className="h-7 w-24 rounded-lg" />
-                <ShimmerBox className="h-3 w-32 rounded" />
-              </Card>
-            ))}
-          </div>
+          <AdminDashboardSectionsSkeleton />
         ) : (
           <>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

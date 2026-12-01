@@ -23,7 +23,8 @@ export function ShimmerBox({ className = "", style, children }: ShimmerProps) {
 }
 
 /**
- * Circular Shimmer element for Avatars, Badges, and round Icons
+ * Circular Shimmer element for Avatars, Badges, and round Icons.
+ * Automatically avoids Tailwind v4 cascade collision when custom width/height classes are passed via className.
  */
 export function ShimmerCircle({
   className = "",
@@ -34,10 +35,12 @@ export function ShimmerCircle({
   size?: string;
   style?: React.CSSProperties;
 }) {
+  const hasExplicitDimensions = /\b(?:w-|h-|size-)/.test(className);
+  const resolvedSize = hasExplicitDimensions ? "" : size;
   return (
     <div
       style={style}
-      className={`relative overflow-hidden rounded-full shrink-0 bg-slate-200/80 dark:bg-slate-800/80 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${size} ${className}`}
+      className={`relative overflow-hidden rounded-full shrink-0 bg-slate-200/80 dark:bg-slate-800/80 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${resolvedSize} ${className}`}
     />
   );
 }

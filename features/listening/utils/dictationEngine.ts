@@ -352,6 +352,9 @@ export function checkEquivalenceMatch(input: string, target: string): boolean {
   const targetMapped = EQUIVALENCE_MAP[cTarget] || EQUIVALENCE_MAP[normTarget];
   if (targetMapped && (targetMapped.includes(cIn) || targetMapped.includes(normIn))) return true;
 
+  // Match equivalent canonical forms (e.g. "can't" <-> "cannot" <-> "cant" both normalizing to "can not")
+  if (mapped && targetMapped && mapped.join(" ") === targetMapped.join(" ")) return true;
+
   return false;
 }
 

@@ -144,20 +144,25 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
       className="flex flex-col justify-between gap-3.5"
     >
       {/* 1. Header */}
-      <div className="flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
           <Target className="w-4.5 h-4.5 stroke-[2.2] text-brand-text shrink-0" />
-          <h3 className="text-sm font-bold text-main font-display">
+          <h3 className="text-sm font-bold text-main font-display truncate">
             Nhiệm Vụ Hôm Nay
           </h3>
         </div>
 
-        {unclaimedCount > 0 && (
-          <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1 tabular-nums">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-            <span>{unclaimedCount} chờ nhận thưởng</span>
+        <div className="flex items-center gap-2 shrink-0 text-xs font-mono tabular-nums">
+          {unclaimedCount > 0 && (
+            <span className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+              <span>{unclaimedCount} chờ nhận</span>
+            </span>
+          )}
+          <span className="font-bold text-brand-text">
+            {achievedCount}/{segmentCount}
           </span>
-        )}
+        </div>
       </div>
 
       {/* 2. Quest Rows (balanced distribution across full card height) */}
@@ -176,7 +181,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                     <ShimmerBox className="h-1.5 w-24 rounded-full" />
                   </div>
                 </div>
-                <ShimmerBox className="h-4 w-16 rounded" />
+                <ShimmerBox className="h-4 w-4 rounded shrink-0" />
               </div>
             ))}
           </div>
@@ -279,9 +284,9 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                         {isClaiming ? "Đang nhận..." : "Nhận thưởng"}
                       </button>
                     ) : (
-                      <span className="text-xs font-bold text-brand-text flex items-center gap-0.5 whitespace-nowrap">
-                        <span className="hidden sm:inline">Làm ngay</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.2] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <span className="text-xs font-bold text-brand-text flex items-center whitespace-nowrap">
+                        <span className="sr-only">{meta.actionLabel}</span>
+                        <ArrowUpRight className="w-4 h-4 stroke-[2.2] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </span>
                     )}
                   </div>
@@ -319,17 +324,8 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
         )}
       </div>
 
-      {/* 3. Progress Label (left-grouped so floating chatbot FAB never overlaps count) + 5-Segment Bar */}
-      <div className="pt-3 border-t border-theme space-y-2 shrink-0">
-        <div className="flex items-center justify-start gap-2 text-xs">
-          <span className="font-semibold text-sub">
-            Tiến độ nhiệm vụ ngày:
-          </span>
-          <span className="font-mono font-bold text-brand-text tabular-nums">
-            {achievedCount}/{segmentCount} hoàn thành
-          </span>
-        </div>
-
+      {/* 3. 5-Segment Progress Bar */}
+      <div className="pt-2.5 border-t border-theme shrink-0">
         <div
           role="progressbar"
           aria-valuenow={achievedCount}

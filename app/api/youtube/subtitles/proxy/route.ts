@@ -35,7 +35,10 @@ function isValidSubtitleContent(text: string): boolean {
 }
 
 function getClientIp(request: NextRequest): string {
-  return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const xff = request.headers.get("x-forwarded-for");
+  const xri = request.headers.get("x-real-ip");
+  const raw = xri || xff?.split(",")[0]?.trim() || "unknown";
+  return raw.slice(0, 64) || "unknown";
 }
 
 /**
@@ -48,7 +51,25 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Invalid subtitle URL" }, { status: 400 });
   }
 
-  const limit = memoryRateLimiter.check(`youtube-subtitle-proxy:${getClientIp(request)}`, 30, 60_000);
+  const secFetchSite = request.headers.get("sec-fetch-site");
+  const originHeader = request.headers.get("origin");
+  const requestHost = request.headers.get("host");
+  if (secFetchSite === "cross-site") {
+    return NextResponse.json({ error: "Cross-site request forbidden" }, { status: 403 });
+  }
+  if (originHeader && requestHost) {
+    try {
+      if (new URL(originHeader).host !== requestHost) {
+        return NextResponse.json({ error: "Origin forbidden" }, { status: 403 });
+      }
+    } catch {
+      return NextResponse.json({ error: "Invalid Origin" }, { status: 403 });
+    }
+  }
+
+  const { getTrustedClientIp } = await import("@/infrastructure/security/validation");
+  const clientIp = getTrustedClientIp(request);
+  const limit = memoryRateLimiter.check(`youtube-subtitle-proxy:${clientIp}`, 30, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many subtitle requests" },

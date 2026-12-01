@@ -69,22 +69,24 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
 
   return (
     <div id="dashboard-mission-deck" className="space-y-3.5 relative">
-      {/* Header Badge & Progress */}
+      {/* Header Badge & Concise Specs */}
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-brand-text font-mono font-bold text-xs tracking-wide whitespace-nowrap shrink-0">
           <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0" />
           <span>{badgeText}</span>
         </span>
-        <span className="text-slate-500 dark:text-slate-400 font-mono text-xs font-semibold whitespace-nowrap shrink-0 tabular-nums">
-          Hôm nay:{" "}
-          <span className="text-slate-900 dark:text-white font-bold">
-            {10 - remainingWords}
+        <div className="flex items-center gap-2 text-xs font-mono whitespace-nowrap shrink-0 tabular-nums">
+          <span className="font-semibold text-slate-500 dark:text-slate-400">
+            {durationText}
           </span>
-          /10 từ
-        </span>
+          <span className="text-slate-300 dark:text-slate-700">·</span>
+          <span className="font-bold text-amber-600 dark:text-amber-400">
+            {xpRewardText}
+          </span>
+        </div>
       </div>
 
-      {/* Title & Description */}
+      {/* Title & Single-Line Description */}
       <div className="space-y-1">
         {isLoadingPlan ? (
           <div className="space-y-1.5 py-0.5">
@@ -100,7 +102,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
               <div>
                 <p
                   className={`text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-400 leading-relaxed ${
-                    isDescExpanded ? "" : "line-clamp-2"
+                    isDescExpanded ? "" : "line-clamp-1"
                   }`}
                 >
                   {displaySubtitle}
@@ -110,7 +112,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
                     type="button"
                     aria-expanded={isDescExpanded}
                     onClick={() => setIsDescExpanded((prev) => !prev)}
-                    className="mt-1 text-xs font-bold text-brand-text hover:underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-md"
+                    className="mt-0.5 text-xs font-bold text-brand-text hover:underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-md"
                   >
                     {isDescExpanded ? "Thu gọn" : "Xem thêm"}
                   </button>
@@ -121,39 +123,18 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
         )}
       </div>
 
-      {/* Inline Editorial Mission Specs (Unboxed, zero nested boxes) */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-slate-500 dark:text-slate-400">
-        <span>
-          Mục tiêu:{" "}
-          <strong className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
-            {remainingWords > 0 ? `${remainingWords} từ mới` : "Hoàn tất 10/10"}
-          </strong>
-        </span>
-        <span className="text-slate-300 dark:text-slate-700">·</span>
-        <span>
-          Thời gian:{" "}
-          <strong className="font-bold text-slate-800 dark:text-slate-200 tabular-nums">
-            {durationText}
-          </strong>
-        </span>
-        <span className="text-slate-300 dark:text-slate-700">·</span>
-        <span>
-          Phần thưởng:{" "}
-          <strong className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-            {xpRewardText}
-          </strong>
-        </span>
-      </div>
-
       {/* Progress Bar & Solid Royal Blue Primary CTA */}
       <div className="flex items-center justify-between gap-3 sm:gap-5 pt-1">
         <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap">
+          <div className="flex items-center justify-between gap-1 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap tabular-nums">
             <span>
-              <span className="sm:hidden">Mục tiêu ngày</span>
-              <span className="hidden sm:inline">Tiến độ mục tiêu ngày</span>
+              Hôm nay:{" "}
+              <strong className="font-bold text-slate-900 dark:text-white">
+                {completedWords}
+              </strong>
+              /10 từ
             </span>
-            <span className="text-brand-text font-bold tabular-nums">{progressPercent}%</span>
+            <span className="text-brand-text font-bold">{progressPercent}%</span>
           </div>
           <div
             role="progressbar"

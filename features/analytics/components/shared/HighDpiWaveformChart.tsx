@@ -1,13 +1,17 @@
 "use client";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { TrendingUp, Sparkles } from "lucide-react";
 import {
   CHART_BASELINE_Y,
   CHART_HEIGHT,
   CHART_PAD_LEFT,
   CHART_PAD_RIGHT,
   CHART_Y_COORDS,
+  buildSmoothChartPaths,
   computeChartTooltipLayout,
   useChartWidth,
+  useInterpolatedYPoints,
 } from "../../utils/chartGeometry";
 
 interface HighDpiWaveformChartProps {
@@ -20,7 +24,8 @@ interface HighDpiWaveformChartProps {
   unit: string;
   dates: string[];
   selectedDayIndex: number | null;
-  onSelectDayIndex: (idx: number) => void;
+  onSelectDayIndex: (idx: number | null) => void;
+  animationKey?: string;
 }
 
 export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
@@ -34,6 +39,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
   dates,
   selectedDayIndex,
   onSelectDayIndex,
+  animationKey,
 }) => {
   const { ref, width: svgW } = useChartWidth();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -42,49 +48,58 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
   const padRight = CHART_PAD_RIGHT;
   const baselineY = CHART_BASELINE_Y;
   const padTop = CHART_Y_COORDS[0];
+  const chartEndX = svgW - padRight;
+  const isXpChart = chartType === "XP";
 
   const maxDataVal = Math.max(...values, 0);
   const totalDataVal = values.reduce((a, b) => a + b, 0);
-  const defaultMax = chartType === "XP" ? 15 : 5;
-  const dynamicMax = maxDataVal > defaultMax ? Math.ceil(maxDataVal / 5) * 5 : defaultMax;
+  // Divisible-by-20 scaling matches Dashboard's 5-step quarter grid ticks cleanly
+  const defaultMax = isXpChart ? 40 : 60;
+  const dynamicMax =
+    maxDataVal > defaultMax ? Math.ceil(maxDataVal / 20) * 20 : defaultMax;
 
   const ySteps = [
     dynamicMax,
-    Math.round(dynamicMax * 0.8),
-    Math.round(dynamicMax * 0.6),
-    Math.round(dynamicMax * 0.4),
-    Math.round(dynamicMax * 0.2),
+    Math.round(dynamicMax * 0.75),
+    Math.round(dynamicMax * 0.5),
+    Math.round(dynamicMax * 0.25),
     0,
   ];
 
+  // Interpolate Y-coordinates smoothly over 320ms just like DashboardSkillChartCard
+  const targetYPoints = useMemo(
+    () =>
+      values.map((val) => {
+        const ratio = dynamicMax > 0 ? Math.min(1, Math.max(0, val) / dynamicMax) : 0;
+        return baselineY - ratio * (baselineY - padTop);
+      }),
+    [values, dynamicMax, baselineY, padTop]
+  );
+  const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320);
+
   const colWidth =
-    Math.max(1, svgW - padLeft - padRight) / Math.max(values.length, 1);
+    Math.max(1, chartEndX - padLeft) / Math.max(values.length, 1);
   const points = values.map((val, idx) => {
     const x = padLeft + (idx + 0.5) * colWidth;
-    const clampedVal = Math.max(0, Math.min(val, dynamicMax));
-    const ratio = dynamicMax > 0 ? clampedVal / dynamicMax : 0;
-    const y = baselineY - ratio * (baselineY - padTop);
+    const fallbackRatio =
+      dynamicMax > 0 ? Math.min(1, Math.max(0, val) / dynamicMax) : 0;
+    const y = animatedYPoints[idx] ?? baselineY - fallbackRatio * (baselineY - padTop);
     return { x, y, val, date: dates[idx] || "" };
   });
 
-  const fullCurvePoints = [
-    { x: padLeft, y: points[0]?.y ?? baselineY },
-    ...points,
-    { x: svgW - padRight, y: points[points.length - 1]?.y ?? baselineY },
-  ];
+  const { pathD, areaD } = buildSmoothChartPaths(
+    points,
+    baselineY,
+    padLeft,
+    chartEndX
+  );
 
-  let pathD = `M ${fullCurvePoints[0].x},${fullCurvePoints[0].y}`;
-  for (let i = 0; i < fullCurvePoints.length - 1; i++) {
-    const p0 = fullCurvePoints[i];
-    const p1 = fullCurvePoints[i + 1];
-    const midX = p0.x + (p1.x - p0.x) / 2;
-    pathD += ` C ${midX},${p0.y} ${midX},${p1.y} ${p1.x},${p1.y}`;
-  }
-
-  const areaD = `${pathD} L ${svgW - padRight},${baselineY} L ${padLeft},${baselineY} Z`;
-
+  const detectedTodayIdx = dates.findIndex((d) => d === "Hôm nay");
+  const todayIdx = detectedTodayIdx >= 0 ? detectedTodayIdx : 4;
   const activeIdx =
-    selectedDayIndex !== null && selectedDayIndex < points.length ? selectedDayIndex : 4;
+    selectedDayIndex !== null && selectedDayIndex < points.length
+      ? selectedDayIndex
+      : todayIdx;
   const activePoint = points[activeIdx] || points[0];
 
   const accentStyle = {
@@ -92,6 +107,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
     "--chart-accent-dark": darkThemeColor ?? themeColor,
   } as React.CSSProperties;
 
+  const shortUnit = isXpChart ? " XP" : "m";
   const activeLabel = activePoint ? `${activePoint.val} ${unit}` : "";
   const tooltipLayout = activePoint
     ? computeChartTooltipLayout({
@@ -103,59 +119,80 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
         svgW,
         charWidth: 7.4,
         badgeHeight: 22,
-        gap: 11,
+        gap: 12,
       })
     : null;
 
-  const isXpChart = chartType === "XP";
-  const canvasTintClass = isXpChart
-    ? "bg-gradient-to-b from-emerald-50/55 via-emerald-50/15 to-transparent dark:from-emerald-950/20 dark:via-canvas-subtle/20"
-    : "bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20";
+  const HeaderIcon = isXpChart ? Sparkles : TrendingUp;
+  const headerIconBoxClass = isXpChart
+    ? "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+    : "bg-brand-tint text-brand-text";
+  const headerTotalClass = isXpChart
+    ? "font-bold font-mono text-emerald-600 dark:text-emerald-400"
+    : "font-bold font-mono text-brand-text";
 
   return (
-    <div className="flex-1 space-y-2.5 min-w-0" style={accentStyle}>
-      {/* Header Row: Clean Unboxed Typography + Highlighted Readout */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <div className="min-w-0 space-y-0.5">
-          <div className="text-sm font-bold text-main font-display flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-[var(--chart-accent)] dark:bg-[var(--chart-accent-dark)]" />
-            <span className="truncate">{title}</span>
+    <div className="flex-1 space-y-3.5 min-w-0" style={accentStyle}>
+      {/* Upper Header: Exact Dashboard Icon Tile + Inline Total + Animated Peak Readout */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${headerIconBoxClass}`}
+          >
+            <HeaderIcon className="w-4 h-4 stroke-[2.2]" />
           </div>
-          <div className="flex items-center gap-2.5 text-[11px] font-mono text-sub pl-4.5 tabular-nums">
-            <span>
+          <div className="min-w-0">
+            <h4 className="text-xs sm:text-sm font-bold text-main font-display truncate">
+              {title}
+            </h4>
+            <span className="text-[11px] font-medium text-sub block tabular-nums">
               Tổng:{" "}
-              <strong className="font-extrabold text-main">
+              <span suppressHydrationWarning className={headerTotalClass}>
                 {totalDataVal.toLocaleString()} {unit}
-              </strong>
-            </span>
-            <span className="text-muted-theme/50">·</span>
-            <span>
-              Đỉnh:{" "}
-              <strong className="font-extrabold text-main">
-                {maxDataVal.toLocaleString()} {unit}
-              </strong>
+              </span>
             </span>
           </div>
         </div>
 
-        <div className="text-xs font-mono tabular-nums whitespace-nowrap flex items-center gap-1.5 shrink-0">
-          <span className="text-sub font-semibold">
-            {activePoint ? `${activePoint.date}:` : "Hôm nay:"}
-          </span>
-          <span className="font-extrabold text-[var(--chart-accent)] dark:text-[var(--chart-accent-dark)]">
-            {activePoint ? `${activePoint.val} ${unit}` : `0 ${unit}`}
-          </span>
-        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`${animationKey || gradientId}-${activeIdx}-${maxDataVal}`}
+            initial={{ opacity: 0, y: 2 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -2 }}
+            transition={{ duration: 0.16 }}
+            className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono shrink-0"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--chart-accent)] dark:bg-[var(--chart-accent-dark)] shrink-0" />
+            <span suppressHydrationWarning className="font-semibold text-sub tabular-nums">
+              {activePoint && (
+                <span className="hidden sm:inline">
+                  {activePoint.date}:{" "}
+                  <span className="font-extrabold text-[var(--chart-accent)] dark:text-[var(--chart-accent-dark)]">
+                    {activePoint.val.toLocaleString()}
+                    {shortUnit}
+                  </span>
+                  <span className="mx-1.5 text-muted-theme/60">·</span>
+                </span>
+              )}
+              Đỉnh:{" "}
+              <span className="font-extrabold text-main">
+                {maxDataVal.toLocaleString()}
+                {shortUnit}
+              </span>
+            </span>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      {/* Plotted Area Canvas with Soft Editorial Tint (0px CLS, zero vertical bars) */}
-      <div className={`relative pt-2 pb-0.5 overflow-hidden ${canvasTintClass}`}>
+      {/* Unboxed Interactive SVG Waveform Canvas Matching Dashboard */}
+      <div className="relative pt-2 pb-0.5 bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden">
         <div ref={ref} className="w-full relative" style={{ height: CHART_HEIGHT }}>
           <svg
             viewBox={`0 0 ${svgW} ${CHART_HEIGHT}`}
             width="100%"
             height={CHART_HEIGHT}
-            className="block select-none"
+            className="block overflow-visible select-none"
             role="img"
             aria-label={title}
           >
@@ -182,16 +219,16 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
               </linearGradient>
             </defs>
 
-            {/* Horizontal Grid Lines (Subtle dotted steps + crisp solid baseline) */}
+            {/* Grid Lines (5 Steps matching Dashboard: 100%, 75%, 50%, 25%, 0 baseline) */}
             {ySteps.map((step, sIdx) => {
               const y = CHART_Y_COORDS[sIdx];
-              const isBaseline = sIdx === 5;
+              const isBaseline = sIdx === 4;
               return (
                 <g key={sIdx}>
                   <line
                     x1={padLeft}
                     y1={y}
-                    x2={svgW - padRight}
+                    x2={chartEndX}
                     y2={y}
                     stroke="currentColor"
                     strokeOpacity={isBaseline ? 0.9 : 0.6}
@@ -208,34 +245,23 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                     textAnchor="end"
                     dominantBaseline="central"
                     fontSize={11}
-                    className="fill-slate-400 dark:fill-slate-500 font-mono font-semibold tabular-nums"
+                    className="fill-slate-400 dark:fill-slate-500 font-mono font-bold tabular-nums"
                   >
                     {step}
-                    {unit === "phút" ? "m" : ""}
+                    {isXpChart ? "" : "m"}
                   </text>
                 </g>
               );
             })}
 
-            {/* Rich Gradient Area Fill */}
-            <path d={areaD} fill={`url(#${gradientId})`} className="transition-all duration-300" />
+            {/* Gradient Area Fill */}
+            <path
+              d={areaD}
+              fill={`url(#${gradientId})`}
+              className="transition-colors duration-300"
+            />
 
-            {/* Subtle Dotted Vertical Drop Line Only Below Active Elevated Node */}
-            {activePoint && activePoint.y < baselineY - 8 && (
-              <line
-                x1={activePoint.x}
-                y1={activePoint.y + 5}
-                x2={activePoint.x}
-                y2={baselineY}
-                stroke={themeColor}
-                strokeWidth="1.4"
-                strokeDasharray="2 3"
-                strokeOpacity="0.45"
-                className="pointer-events-none stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)]"
-              />
-            )}
-
-            {/* Smooth 2.5px Spline Curve */}
+            {/* Smooth 2.5px Bezier Spline */}
             <path
               d={pathD}
               fill="none"
@@ -243,27 +269,40 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="transition-colors duration-300 stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)]"
+              className="stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)] transition-colors duration-300"
             />
 
-            {/* Subtle Solid Hover Node (Only when hovering another column, zero white dots) */}
+            {/* Subtle Solid Hover Node (Zero white dots) */}
             {hoveredIdx !== null && hoveredIdx !== activeIdx && points[hoveredIdx] && (
               <circle
                 cx={points[hoveredIdx].x}
                 cy={points[hoveredIdx].y}
-                r={3.5}
+                r={4.2}
                 fill={themeColor}
                 className="pointer-events-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)] opacity-75"
               />
             )}
 
-            {/* Active Node Soft Halo + Solid Marker & Open Value Typography (Zero white dots) */}
+            {/* Active Vertical Guide Line & Solid Halo Marker + Open Value Typography */}
             {activePoint && tooltipLayout && (
               <g className="pointer-events-none">
+                {activePoint.y < baselineY - 8 && (
+                  <line
+                    x1={activePoint.x}
+                    y1={activePoint.y + 6}
+                    x2={activePoint.x}
+                    y2={baselineY}
+                    stroke={themeColor}
+                    strokeWidth="1.4"
+                    strokeDasharray="2 3"
+                    strokeOpacity="0.45"
+                    className="stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)]"
+                  />
+                )}
                 <circle
                   cx={activePoint.x}
                   cy={activePoint.y}
-                  r={9}
+                  r={10.5}
                   fill={themeColor}
                   fillOpacity={0.14}
                   className="fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
@@ -271,82 +310,102 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                 <circle
                   cx={activePoint.x}
                   cy={activePoint.y}
-                  r={4.2}
+                  r={5}
                   fill={themeColor}
                   className="fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
                 />
                 <text
+                  suppressHydrationWarning
                   x={tooltipLayout.centerX}
                   y={tooltipLayout.textY}
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill={themeColor}
                   fontSize={12.5}
-                  className="font-mono font-black tabular-nums select-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
+                  className="font-mono font-black tracking-tight tabular-nums select-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
                 >
                   {activeLabel}
                 </text>
               </g>
             )}
 
-            {/* Invisible Interactive Hitboxes */}
-            {points.map((_, idx) => (
+            {/* Accessible Interactive Hitboxes (touch / click / hover / keyboard) */}
+            {points.map((p, idx) => (
               <rect
                 key={`col-hitbox-${idx}`}
+                role="button"
+                tabIndex={0}
+                aria-label={`${p.date || "Ngày"}: ${p.val} ${unit}`}
                 x={padLeft + idx * colWidth}
                 y="0"
                 width={colWidth}
                 height={CHART_HEIGHT}
                 fill="transparent"
-                className="cursor-pointer"
+                className="cursor-pointer focus:outline-none focus-visible:fill-blue-500/15"
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
-                onClick={() => onSelectDayIndex(idx)}
+                onClick={() =>
+                  onSelectDayIndex(selectedDayIndex === idx ? null : idx)
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectDayIndex(selectedDayIndex === idx ? null : idx);
+                  }
+                }}
               />
             ))}
           </svg>
         </div>
 
-        {/* Cột ngày: giữ nguyên style gốc ở trục X */}
+        {/* 8 Interactive Column Buttons Matching Dashboard Button Pill Style */}
         <div
           style={{ paddingLeft: padLeft, paddingRight: padRight }}
-          className="grid grid-cols-8 text-center gap-0"
+          className="grid grid-cols-8 text-center pt-0 pb-1.5 gap-0"
         >
           {dates.map((dateLabel, i) => {
             const isSelected = activeIdx === i;
-            const isToday = dateLabel === "Hôm nay" || i === 4;
+            const isToday = i === todayIdx;
+
+            const activeNonTodayClass = isXpChart
+              ? "text-emerald-700 dark:text-emerald-400 font-black border-b-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30"
+              : "text-brand-text font-black border-b-2 border-brand bg-brand-tint/60";
 
             return (
               <button
                 key={i}
                 type="button"
-                onClick={() => onSelectDayIndex(i)}
+                onClick={() =>
+                  onSelectDayIndex(selectedDayIndex === i ? null : i)
+                }
                 onMouseEnter={() => setHoveredIdx(i)}
                 onMouseLeave={() => setHoveredIdx(null)}
                 aria-pressed={isSelected}
                 title={isToday ? "Hôm nay" : dateLabel}
                 aria-label={isToday ? "Hôm nay" : `Ngày ${dateLabel}`}
-                className={`py-2 px-0 text-center transition-colors cursor-pointer text-xs font-sans tabular-nums leading-tight whitespace-nowrap border-b-2 ${
+                className={`py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-[11px] sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isSelected
                     ? isToday
-                      ? "text-amber-600 dark:text-amber-400 font-extrabold border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
-                      : "text-brand-text font-extrabold border-brand bg-brand-tint/60"
+                      ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
+                      : activeNonTodayClass
                     : isToday
-                    ? "text-amber-600 dark:text-amber-400 font-extrabold border-transparent hover:bg-surface-hover/60"
-                    : "text-sub hover:text-main font-bold border-transparent hover:bg-surface-hover/60"
+                    ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-transparent hover:bg-surface-hover/60"
+                    : "text-sub hover:text-main font-bold border-b-2 border-transparent hover:bg-surface-hover/60"
                 }`}
               >
-                {isToday ? (
-                  <>
-                    <span className="sm:hidden">Nay</span>
-                    <span className="hidden sm:inline">Hôm nay</span>
-                  </>
-                ) : (
-                  <>
-                    <span className="sm:hidden">{dateLabel.split("/")[0]}</span>
-                    <span className="hidden sm:inline">{dateLabel}</span>
-                  </>
-                )}
+                <span className="leading-tight block font-extrabold whitespace-nowrap">
+                  {isToday ? (
+                    <>
+                      <span className="sm:hidden">Nay</span>
+                      <span className="hidden sm:inline">Hôm nay</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="sm:hidden">{dateLabel.split("/")[0]}</span>
+                      <span className="hidden sm:inline">{dateLabel}</span>
+                    </>
+                  )}
+                </span>
               </button>
             );
           })}

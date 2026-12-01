@@ -5,6 +5,7 @@ import {
   PRESET_YOUTUBE_VIDEOS,
   YouTubeVideoItem,
   SubtitleSentence,
+  getMyVideosStorageKey,
 } from "@/stores/videoStore";
 import {
   decodeXmlEntities,
@@ -543,7 +544,7 @@ describe("Task 10: Filter & Search Engine", () => {
 describe("Task 11: Zustand Store (videoStore)", () => {
   beforeEach(() => {
     localStorageMock.clear();
-    useVideoStore.setState({ savedVideos: [...PRESET_YOUTUBE_VIDEOS] });
+    useVideoStore.setState({ activeUserId: "guest", savedVideos: [...PRESET_YOUTUBE_VIDEOS] });
   });
 
   it("Test 11.1: Khởi tạo videoStore có đúng 3 preset videos mặc định", () => {
@@ -571,7 +572,7 @@ describe("Task 11: Zustand Store (videoStore)", () => {
     const updated = useVideoStore.getState().savedVideos;
     expect(updated.length).toBe(4);
     expect(updated[0].id).toBe("testVideo123");
-    expect(localStorageMock.getItem("xp_voca_my_videos")).toContain("testVideo123");
+    expect(localStorageMock.getItem(getMyVideosStorageKey("guest"))).toContain("testVideo123");
   });
 
   it("Test 11.3: Chống thêm video trùng ID", () => {

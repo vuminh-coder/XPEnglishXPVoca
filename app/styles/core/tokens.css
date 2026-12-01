@@ -64,6 +64,7 @@
   --xp-surface: #ffffff;
   --xp-surface-hover: #f2f7ff;
   --xp-surface-input: #f2f7ff;
+  --xp-border: var(--color-border);
   --color-primary: #0059bb;
   --color-primary-hover: #004ba0;
   --color-primary-lip: #003d82;

@@ -138,7 +138,7 @@ export async function GET(request: Request) {
             isClaimed: false,
           })),
           studyPlan: {
-            todayTask: "Luyện nghe chép Dictation 10 phút & nâng cao vốn từ",
+            todayTask: "Luyện nghe chép Dictation 10 phút & ôn tập từ vựng",
           },
           skillPractice: {
             skills: initialSkillMap,

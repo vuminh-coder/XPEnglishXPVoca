@@ -34,6 +34,7 @@
 ## 4. Luyện Nghe, Nói, Đọc, Ngữ Pháp & Video YouTube
 - `GET / POST /api/listening/lessons` & `GET /api/listening/lessons/[id]` — Nạp danh mục (Selective Projection giảm 98% payload) & chi tiết bài học (MemoryCache TTL `300s`).
 - `GET / POST / DELETE /api/listening/progress` — Transaction ACID cập nhật tiến độ + XP + `DailySkillPractice` (tự xóa bản ghi dở dang khi xong bài 100%).
+- `GET / POST / PATCH / DELETE /api/myvideo` — CRUD thư viện video YouTube cá nhân theo `userId` (`UserSavedVideo`: metadata, `subtitlesJson`, `studySetJson`, `progressPercent`, `lastSubIndex`, `isFavorite`) kèm `MemoryCache` & cô lập quyền sở hữu.
 - `POST /api/listening/notes`, `POST /api/listening/reports`, `POST /api/listening/evaluate-speech` — Ghi chú đám mây, báo lỗi câu & chấm phát âm.
 - `POST /api/reading/[id]/submit` & `GET / POST /api/reading/progress` — Chấm điểm bài đọc Reading (40 passages / 200 câu) tại máy chủ + giải thích dẫn chứng tiếng Việt.
 - `GET /api/video-catalog/categories`, `/lessons`, `/lessons/[id]`, `/lessons/[id]/quiz`, `/recommendations`, `GET / POST /api/video-catalog/request-lesson`, `POST /api/video-catalog/ingest` — Hệ sinh thái Video 5 danh mục chuẩn hóa (`mode=dictation|shadowing`, 40 video YouTube xác thực `embed:true`/`cc:true`), đọc hiểu ngữ cảnh & ingest tự động.

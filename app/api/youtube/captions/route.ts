@@ -33,17 +33,33 @@ type CaptionsFetchOutcome =
   | CaptionsApiPayload
   | { failed: true; failureReason: CaptionFailureReason; title: string; authorName: string; sourceTier?: string };
 
-const captionServerCache = new Map<string, { data: CaptionsApiPayload; timestamp: number }>();
+export const maxDuration = 60;
+
+const sanitizePreferredLang = (raw: string | null | undefined): string | undefined => {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8}){0,2}$/.test(trimmed)) return undefined;
+  return trimmed.slice(0, 15).toLowerCase();
+};
+
+const shouldLongCacheCaptions = (payload: any): boolean => {
+  const subs = Array.isArray(payload?.subtitles) ? payload.subtitles : [];
+  if (subs.length === 0) return false;
+  return subs.some((s: any) => typeof s?.vietnamese === "string" && s.vietnamese.trim().length > 0);
+};
+
+const captionServerCache = new Map<string, { data: CaptionsApiPayload; timestamp: number; expiresAt: number }>();
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 const MAX_CAPTION_CACHE_ITEMS = 300;
 const inFlightCaptionsMap = new Map<string, Promise<CaptionsFetchOutcome>>();
 
-function setCaptionCache(cacheKey: string, data: CaptionsApiPayload) {
+function setCaptionCache(cacheKey: string, data: CaptionsApiPayload, ttlMs: number = CACHE_TTL_MS) {
   if (captionServerCache.size >= MAX_CAPTION_CACHE_ITEMS) {
     const oldestKey = captionServerCache.keys().next().value;
     if (oldestKey) captionServerCache.delete(oldestKey);
   }
-  captionServerCache.set(cacheKey, { data, timestamp: Date.now() });
+  const now = Date.now();
+  captionServerCache.set(cacheKey, { data, timestamp: now, expiresAt: now + ttlMs });
 }
 
 async function getOrFetchCaptions(
@@ -87,9 +103,14 @@ async function getOrFetchCaptions(
       sourceTier: result.sourceTier,
     };
 
-    // Only cache genuinely extracted captions (never cache empty or partial failures)
+    // Only cache genuinely extracted captions; shorten TTL to 2m if GTX translation returned 0 Vietnamese lines
     if (payload.subtitles.length > 0) {
-      setCaptionCache(cacheKey, payload);
+      const ttlMs = shouldLongCacheCaptions(payload) ? 2 * 60 * 60 * 1000 : 120 * 1000;
+      setCaptionCache(cacheKey, payload, ttlMs);
+      if (shouldLongCacheCaptions(payload)) {
+        const { sharedStore } = await import("@/infrastructure/cache/sharedStore");
+        await sharedStore.set(`yt_captions_v2:${cacheKey}`, payload, 1800).catch(() => {});
+      }
     }
 
     return payload;
@@ -138,10 +159,22 @@ async function handleCaptionsRequest(
     );
   }
 
-  const cacheKey = `${videoId}:${preferredLang || "default"}`;
+  const cleanLang = sanitizePreferredLang(preferredLang);
+  const cacheKey = `${videoId}:${cleanLang || "default"}`;
   const cached = captionServerCache.get(cacheKey);
-  if (!forceRefresh && cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+  if (!forceRefresh && cached && Date.now() < cached.expiresAt) {
     return NextResponse.json(cached.data, { headers: { "X-Cache": "HIT" } });
+  }
+
+  if (!forceRefresh) {
+    try {
+      const { sharedStore } = await import("@/infrastructure/cache/sharedStore");
+      const distributed = await sharedStore.get<CaptionsApiPayload>(`yt_captions_v2:${cacheKey}`);
+      if (distributed && Array.isArray(distributed.subtitles) && distributed.subtitles.length > 0) {
+        setCaptionCache(cacheKey, distributed, CACHE_TTL_MS);
+        return NextResponse.json(distributed, { headers: { "X-Cache": "DISTRIBUTED_HIT" } });
+      }
+    } catch {}
   }
 
   // Wait on coalesced in-flight request if not forcing refresh
@@ -149,6 +182,24 @@ async function handleCaptionsRequest(
     try {
       const coalesced = await inFlightCaptionsMap.get(cacheKey);
       if (coalesced) {
+        if ("failed" in coalesced) {
+          return NextResponse.json(
+            {
+              success: false,
+              videoId,
+              title: coalesced.title,
+              authorName: coalesced.authorName,
+              error: buildFailureMessage(coalesced.failureReason),
+              hasCaptions: false,
+              isAiGenerated: false,
+              failureReason: coalesced.failureReason,
+              sourceTier: coalesced.sourceTier,
+              subtitles: [],
+              tracks: [],
+            },
+            { status: 404, headers: { "X-Cache": "IN_FLIGHT_COALESCED" } }
+          );
+        }
         return NextResponse.json(coalesced, { headers: { "X-Cache": "IN_FLIGHT_COALESCED" } });
       }
     } catch {}
@@ -184,8 +235,20 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const rawVideoId = searchParams.get("videoId") || searchParams.get("url");
-    const preferredLang = searchParams.get("lang")?.trim() || undefined;
+    const preferredLang = sanitizePreferredLang(searchParams.get("lang"));
     const forceRefresh = searchParams.get("force") === "1";
+
+    if (forceRefresh) {
+      const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+      const guard = await checkConversationalAiRateLimit(
+        request,
+        "youtube_captions_force",
+        15,
+        5,
+        60_000
+      );
+      if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+    }
 
     return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh);
   } catch (error: any) {
@@ -210,8 +273,20 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const rawVideoId = body?.videoId || body?.url;
-    const preferredLang = typeof body?.lang === "string" ? body.lang.trim() || undefined : undefined;
+    const preferredLang = typeof body?.lang === "string" ? sanitizePreferredLang(body.lang) : undefined;
     const forceRefresh = Boolean(body?.force);
+
+    if (forceRefresh) {
+      const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+      const guard = await checkConversationalAiRateLimit(
+        request,
+        "youtube_captions_force",
+        15,
+        5,
+        60_000
+      );
+      if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+    }
 
     return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh);
   } catch (error: any) {

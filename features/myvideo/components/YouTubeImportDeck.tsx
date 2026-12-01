@@ -262,7 +262,8 @@ export function YouTubeImportDeck({
                 <LinkIcon className="w-3.5 h-3.5 text-brand-text absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="youtube-url-input"
-                  type="url"
+                  type="text"
+                  inputMode="url"
                   value={youtubeInput}
                   onChange={(e) => {
                     setYoutubeInput(e.target.value);
@@ -439,12 +440,19 @@ export function YouTubeImportDeck({
 
         {/* Skeleton Loading Preview during YouTube caption extraction (Rule 1) */}
         {isImporting && (
-          <div className="py-2.5 pl-3 border-l-2 border-brand flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-brand-text flex items-center gap-1.5">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Đang kết nối YouTube & trích xuất phụ đề song ngữ...
-            </span>
-            <span className="text-xs font-mono text-muted-theme">Vui lòng chờ giây lát</span>
+          <div
+            role="status"
+            aria-label="Đang kết nối YouTube và trích xuất phụ đề song ngữ"
+            className="py-2.5 pl-3 border-l-2 border-brand space-y-2 select-none"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="h-3.5 w-64 max-w-full rounded-md bg-brand/20 animate-pulse" />
+              <div className="h-3 w-20 rounded bg-surface-hover animate-pulse shrink-0" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="h-3 w-full max-w-xl rounded bg-surface-hover animate-pulse" />
+              <div className="h-3 w-4/5 max-w-md rounded bg-surface-hover/80 animate-pulse" />
+            </div>
           </div>
         )}
 

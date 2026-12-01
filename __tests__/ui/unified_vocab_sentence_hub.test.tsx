@@ -200,10 +200,18 @@ describe("Unified Luyện Từ & Câu Hub + 100dvh Focus Studio", () => {
     expect(wordLinkTab).toBeInTheDocument();
     expect(sentenceTab).toBeInTheDocument();
 
-    // Verify 4 Smart Practice Decks
+    // Verify Unboxed Priority Spotlight (Single Primary CTA) + 3 Smart Practice Ledger Rows (zero truncation)
+    const quickSection = screen.getByLabelText("Bộ luyện nhanh thông minh");
+    expect(quickSection).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Tiếp tục Unit 1/i })).toHaveAttribute(
+      "href",
+      expect.stringContaining("/study/practice?theme=")
+    );
     expect(screen.getByText(/Từ hay sai & dễ nhầm/i)).toBeInTheDocument();
     expect(screen.getByText(/Sổ từ đã lưu của tôi/i)).toBeInTheDocument();
     expect(screen.getByText(/Đề phản xạ tổng hợp/i)).toBeInTheDocument();
+    expect(quickSection.innerHTML).not.toContain("truncate");
+    expect(quickSection.innerHTML).not.toContain("rounded-xl bg-surface border border-theme");
 
     // Sidebar stays expanded & Mobile BottomNav stays visible on Catalog Hub
     expect(useUiStore.getState().sidebarCollapsed).toBe(false);

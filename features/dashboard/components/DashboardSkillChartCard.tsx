@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -18,7 +18,12 @@ import {
   SkillType,
   getLocalDateString,
 } from "@/stores/skillChartStore";
-import { computeChartTooltipLayout } from "@/features/analytics/utils/chartGeometry";
+import {
+  buildSmoothChartPaths,
+  computeChartTooltipLayout,
+  useInterpolatedYPoints,
+} from "@/features/analytics/utils/chartGeometry";
+import { SKILL_SUB_ACTIONS } from "@/features/analytics/constants";
 
 const SKILL_DARK_COLORS: Record<SkillType, string> = {
   dictation: "#38bdf8",
@@ -37,133 +42,6 @@ const SKILL_TAB_CONFIGS = [
 ] as const;
 
 export type SkillTabId = (typeof SKILL_TAB_CONFIGS)[number]["id"];
-
-const SKILL_SUB_ACTIONS: Record<
-  string,
-  {
-    title: string;
-    mobileTitle: string;
-    subtitle: string;
-    mobileSubtitle: string;
-    ctaLabel: string;
-    href: string;
-    Icon: React.ComponentType<{ className?: string }>;
-    containerClass: string;
-    iconBoxClass: string;
-    buttonClass: string;
-  }
-> = {
-  dictation: {
-    title: "Nâng cao phản xạ Nghe Chép Chính Tả!",
-    mobileTitle: "Nghe Chính Tả",
-    subtitle: "Luyện nghe bắt âm chuẩn xác qua các bài hội thoại thực tế.",
-    mobileSubtitle: "Bắt âm qua hội thoại",
-    ctaLabel: "Nghe ngay",
-    href: "/study/listening-speaking?mode=dictation",
-    Icon: Headphones,
-    containerClass: "",
-    iconBoxClass: "bg-brand-tint text-brand-text",
-    buttonClass:
-      "bg-brand-tint text-brand-text border border-brand-subtle hover:bg-brand hover:text-white",
-  },
-  shadowing: {
-    title: "Chuẩn hóa ngữ điệu bản xứ cùng Shadowing!",
-    mobileTitle: "Nói Shadowing",
-    subtitle: "Nhại giọng theo từng nhịp câu và nhận phân tích phát âm chi tiết.",
-    mobileSubtitle: "Ngữ điệu bản xứ",
-    ctaLabel: "Tập nói ngay",
-    href: "/study/listening-speaking?mode=shadowing",
-    Icon: Mic,
-    containerClass: "",
-    iconBoxClass: "bg-cyan-500/12 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
-    buttonClass:
-      "bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-800/70 hover:bg-cyan-600 hover:text-white",
-  },
-  speaking: {
-    title: "Luyện Phản Xạ Nói & Hội Thoại Cùng AI!",
-    mobileTitle: "Hội thoại AI",
-    subtitle: "Trò chuyện tự do mọi chủ đề hoặc nhập vai, sửa ngữ pháp & gợi ý từ vựng tức thì.",
-    mobileSubtitle: "Trò chuyện tự do & nhập vai",
-    ctaLabel: "Vào Hội thoại AI",
-    href: "/ai/conversation",
-    Icon: Wand2,
-    containerClass: "",
-    iconBoxClass: "bg-purple-500/12 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400",
-    buttonClass:
-      "bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/70 hover:bg-purple-600 hover:text-white",
-  },
-  vocab: {
-    title: "Luyện từ vựng phản xạ đa chế độ!",
-    mobileTitle: "Luyện Từ Vựng",
-    subtitle: "Ghi nhớ từ cốt lõi với Quiz, Flashcard 3D, Luyện viết & Phát âm.",
-    mobileSubtitle: "Quiz, Flashcard & Phản xạ",
-    ctaLabel: "Luyện ngay",
-    href: "/study/practice",
-    Icon: BookOpen,
-    containerClass: "",
-    iconBoxClass: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-    buttonClass:
-      "bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-600 hover:text-white",
-  },
-  writing: {
-    title: "Luyện Ghép Câu Chuẩn Cấu Trúc Ngữ Pháp!",
-    mobileTitle: "Ghép Câu",
-    subtitle: "Thực hành sắp xếp trật tự từ thành câu hoàn chỉnh theo chủ đề thực chiến.",
-    mobileSubtitle: "Sắp xếp câu theo chủ đề",
-    ctaLabel: "Ghép câu ngay",
-    href: "/study/sentence-builder",
-    Icon: Puzzle,
-    containerClass: "",
-    iconBoxClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-    buttonClass:
-      "bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 hover:bg-amber-500 hover:text-white",
-  },
-};
-
-/**
- * Custom hook to smoothly interpolate 7 Y-coordinates for continuous Bezier path morphing
- */
-function useInterpolatedYPoints(targetYPoints: number[], duration = 320) {
-  const [currentYPoints, setCurrentYPoints] = useState<number[]>(targetYPoints);
-  const currentYRef = useRef<number[]>(targetYPoints);
-  const startYRef = useRef<number[]>(targetYPoints);
-  const startTimeRef = useRef<number>(0);
-  const animFrameRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    startYRef.current =
-      currentYRef.current.length === targetYPoints.length
-        ? [...currentYRef.current]
-        : [...targetYPoints];
-    startTimeRef.current = performance.now();
-
-    const animate = (now: number) => {
-      const elapsed = now - startTimeRef.current;
-      const progress = Math.min(1, elapsed / duration);
-      const ease = 1 - Math.pow(1 - progress, 3);
-
-      const nextY = startYRef.current.map((startVal, idx) => {
-        const targetVal = targetYPoints[idx] ?? startVal;
-        return startVal + (targetVal - startVal) * ease;
-      });
-
-      currentYRef.current = nextY;
-      setCurrentYPoints(nextY);
-
-      if (progress < 1) {
-        animFrameRef.current = requestAnimationFrame(animate);
-      }
-    };
-
-    animFrameRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-    };
-  }, [targetYPoints, duration]);
-
-  return currentYPoints;
-}
 
 interface DashboardSkillChartCardProps {
   activeSkillTab: SkillTabId | SkillType;
@@ -227,7 +105,6 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
     (d: any) => d.isoDate === todayIso
   );
   const todayIdx = detectedTodayIdx >= 0 ? detectedTodayIdx : 4;
-  const activeTabMeta = SKILL_TAB_CONFIGS.find((t) => t.id === activeSkillTab);
   const subAction = SKILL_SUB_ACTIONS[activeSkillTab] || SKILL_SUB_ACTIONS.vocab;
   const SubActionIcon = subAction.Icon;
   const darkSkillColor =
@@ -252,10 +129,10 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           </div>
           <div className="min-w-0">
             <h3 className="text-xs sm:text-sm font-bold text-main font-display truncate">
-              Thời Lượng Luyện Kỹ Năng<span className="hidden sm:inline"> Tuần Này</span>
+              Thời Lượng Tuần Này
             </h3>
             <span className="text-[11px] font-medium text-sub block">
-              Tổng 7 ngày:{" "}
+              Tổng:{" "}
               <span
                 suppressHydrationWarning
                 className="font-bold text-brand-text font-mono"
@@ -266,7 +143,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           </div>
         </div>
 
-        {/* Dynamic Inline Metric Readout with AnimatePresence */}
+        {/* Dynamic Peak Readout with AnimatePresence */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeSkillTab}
@@ -274,16 +151,9 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -2 }}
             transition={{ duration: 0.16 }}
-            className="flex items-center gap-2 text-[11px] sm:text-xs font-mono shrink-0"
+            className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono shrink-0"
           >
-            <span
-              suppressHydrationWarning
-              className="hidden sm:inline-flex items-center gap-1.5 font-bold text-[var(--skill-accent)] dark:text-[var(--skill-accent-dark)]"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-current" />
-              {activeTabMeta?.label || currentSkillConfig.label}: {totalSkillMinutes}m
-            </span>
-            <span className="hidden sm:inline text-muted-theme/50">·</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--skill-accent)] dark:bg-[var(--skill-accent-dark)]" />
             <span
               suppressHydrationWarning
               className="font-semibold text-sub tabular-nums"
@@ -505,24 +375,12 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   return { x, y, day: d.day, minutes: d.minutes };
                 });
 
-                const fullCurvePoints = [
-                  { x: padLeft, y: animatedPoints[0].y },
-                  ...animatedPoints,
-                  { x: chartEndX, y: animatedPoints[6].y },
-                ];
-
-                let pathD = `M ${padLeft},${animatedPoints[0].y}`;
-                for (let i = 0; i < fullCurvePoints.length - 1; i++) {
-                  const p0 = fullCurvePoints[i];
-                  const p1 = fullCurvePoints[i + 1];
-                  const cp1x = p0.x + (p1.x - p0.x) / 2;
-                  const cp1y = p0.y;
-                  const cp2x = p0.x + (p1.x - p0.x) / 2;
-                  const cp2y = p1.y;
-                  pathD += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p1.x},${p1.y}`;
-                }
-
-                const areaD = `${pathD} L ${chartEndX},204 L ${padLeft},204 Z`;
+                const { pathD, areaD } = buildSmoothChartPaths(
+                  animatedPoints,
+                  204,
+                  padLeft,
+                  chartEndX
+                );
                 const activeIndex =
                   selectedDayIndex !== null ? selectedDayIndex : todayIdx;
                 const selPoint = animatedPoints[activeIndex];
@@ -682,24 +540,17 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         </div>
       )}
 
-      {/* Context-Aware Recommendation Inline Strip (Unboxed — zero inner box card) */}
-      <div className="pt-2 flex items-center justify-between gap-2 sm:gap-3">
+      {/* Context-Aware Single-Line Recommendation Strip */}
+      <div className="pt-1.5 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div
-            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${subAction.iconBoxClass}`}
+            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${subAction.iconBoxClass}`}
           >
             <SubActionIcon className="w-4 h-4 stroke-[2]" />
           </div>
-          <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-bold text-main font-display leading-snug truncate">
-              <span className="sm:hidden">{subAction.mobileTitle}</span>
-              <span className="hidden sm:inline">{subAction.title}</span>
-            </h4>
-            <p className="text-[11px] sm:text-xs font-medium text-sub leading-tight truncate mt-0.5">
-              <span className="sm:hidden">{subAction.mobileSubtitle}</span>
-              <span className="hidden sm:inline">{subAction.subtitle}</span>
-            </p>
-          </div>
+          <span className="text-xs sm:text-[13px] font-bold text-main font-display leading-snug truncate">
+            {subAction.title}
+          </span>
         </div>
 
         <Link

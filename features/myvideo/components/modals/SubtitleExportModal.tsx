@@ -25,13 +25,22 @@ interface SubtitleExportModalProps {
   addToast: (toast: Omit<Toast, "id">) => void;
 }
 
+function sanitizeExportFilename(raw: string): string {
+  const clean = (raw || "subtitles")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean.slice(0, 120) || "subtitles";
+}
+
 function downloadTextFile(content: string, filename: string, mimeType: string) {
   if (typeof window === "undefined") return;
-  const blob = new Blob([content], { type: mimeType });
+  const payload = mimeType.startsWith("text/") ? `\uFEFF${content}` : content;
+  const blob = new Blob([payload], { type: `${mimeType};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  a.download = sanitizeExportFilename(filename);
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);

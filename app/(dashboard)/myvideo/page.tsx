@@ -9,7 +9,7 @@ import {
 } from "@/stores/videoStore";
 import {
   processHighPrecisionSubtitles,
-  getLastFetchedVideoMeta,
+  buildSubtitleArtifactsFromItems,
 } from "@/features/listening/services/youtubeSubtitleService";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -24,9 +24,11 @@ import {
   VideoLibraryGrid,
   YouTubeImportDeck,
   SrtImportModal,
+  SubtitleExportModal,
   useYouTubePlayerSync,
   useVideoExercises,
   useWordLookup,
+  useVideoStudySet,
 } from "@/features/myvideo";
 
 export default function MyVideoPage() {
@@ -39,7 +41,7 @@ export default function MyVideoPage() {
     toggleFavorite,
     updateProgress,
     updateVideoSubtitles,
-    loadSavedVideos,
+    hydrateUserVideos,
   } = useVideoStore();
 
   // YouTube Link Import State
@@ -49,20 +51,23 @@ export default function MyVideoPage() {
   const [isImporting, setIsImporting] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [isRescueSrtOpen, setIsRescueSrtOpen] = useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const playerWorkspaceRef = useRef<HTMLDivElement>(null);
+  const isHydratedRef = useRef(false);
 
-  // Master Video Player State with Frame 0 session probe
+  // Master Video Player State
   const [activeVideo, setActiveVideoState] = useState<YouTubeVideoItem | null>(() => {
-    const { session, savedVideos } = useVideoStore.getState();
+    const { session, savedVideos: initialVideos } = useVideoStore.getState();
     if (session.activeVideoId) {
-      const found = savedVideos.find((v) => v.id === session.activeVideoId);
+      const found = initialVideos.find((v) => v.id === session.activeVideoId);
       if (found) return found;
     }
-    return savedVideos.length > 0 ? savedVideos[0] : null;
+    return initialVideos.length > 0 ? initialVideos[0] : null;
   });
 
-  // Sync activeVideoId outside React render/state updaters to avoid cross-component render warnings
+  // Only persist activeVideoId AFTER hydration finishes so initial SSR render never clobbers session
   useEffect(() => {
+    if (!isHydratedRef.current) return;
     useVideoStore.getState().setSession({ activeVideoId: activeVideo?.id || null });
   }, [activeVideo?.id]);
 
@@ -73,12 +78,13 @@ export default function MyVideoPage() {
     []
   );
 
-  const [rightPanelTab, setRightPanelTabState] = useState<"subtitles" | "dictation">(() => {
+  const [rightPanelTab, setRightPanelTabState] = useState<"subtitles" | "dictation" | "study-set">(() => {
     const saved = useVideoStore.getState().session.rightPanelTab;
-    return saved === "dictation" ? "dictation" : "subtitles";
+    if (saved === "dictation" || saved === "study-set") return saved;
+    return "subtitles";
   });
 
-  const setRightPanelTab = useCallback((tab: "subtitles" | "dictation") => {
+  const setRightPanelTab = useCallback((tab: "subtitles" | "dictation" | "study-set") => {
     setRightPanelTabState(tab);
     useVideoStore.getState().setSession({ rightPanelTab: tab });
   }, []);
@@ -123,24 +129,28 @@ export default function MyVideoPage() {
   // Mobile View Mode Switcher state: "player" (focus study) vs "library" (browse & manage)
   const [mobileViewMode, setMobileViewMode] = useState<"player" | "library">("player");
 
-  // Track study time when a video is actively loaded
-  useStudyTimeTracker("dictation", { activeCondition: activeVideo !== null });
-
-  // Load saved videos on mount & sync initial activeVideo after hydration
+  // Hydrate saved videos scoped by userId & sync PostgreSQL library without clobbering initial session
   useEffect(() => {
-    loadSavedVideos();
-    const { session, savedVideos: loadedVideos } = useVideoStore.getState();
-    if (loadedVideos.length > 0) {
-      if (session.activeVideoId) {
-        const found = loadedVideos.find((v) => v.id === session.activeVideoId);
-        if (found) setActiveVideoState(found);
+    let active = true;
+    void hydrateUserVideos(user?.id).then(() => {
+      if (!active) return;
+      isHydratedRef.current = true;
+      const { session, savedVideos: loadedVideos } = useVideoStore.getState();
+      if (loadedVideos.length > 0) {
+        const found = session.activeVideoId
+          ? loadedVideos.find((v) => v.id === session.activeVideoId)
+          : undefined;
+        setActiveVideo(found || loadedVideos[0]);
       } else {
-        setActiveVideo(loadedVideos[0]);
+        setActiveVideo(null);
       }
-    }
-  }, [loadSavedVideos, setActiveVideo]);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.id, hydrateUserVideos, setActiveVideo]);
 
-  // Sync activeVideo with store changes (BUG-02 fix: depend only on savedVideos)
+  // Sync activeVideo with store changes (including subtitle, progress, favorite & AI studySet updates)
   const activeVideoIdRef = useRef(activeVideo?.id);
   useEffect(() => {
     activeVideoIdRef.current = activeVideo?.id;
@@ -155,7 +165,8 @@ export default function MyVideoPage() {
           if (
             updatedVideo.isFavorite !== prev.isFavorite ||
             updatedVideo.progressPercent !== prev.progressPercent ||
-            updatedVideo.subtitles !== prev.subtitles
+            updatedVideo.subtitles !== prev.subtitles ||
+            updatedVideo.studySet !== prev.studySet
           ) {
             return updatedVideo;
           }
@@ -195,6 +206,14 @@ export default function MyVideoPage() {
 
   // Hook 1: YouTube Player Synchronization Loop & Commands
   const setCurrentSubIndexRef = useRef<((index: number) => void) | null>(null);
+  const rightPanelTabRef = useRef(rightPanelTab);
+  const isDictationDirtyRef = useRef(false);
+  const [exerciseSubIndex, setExerciseSubIndex] = useState(0);
+
+  useEffect(() => {
+    rightPanelTabRef.current = rightPanelTab;
+  }, [rightPanelTab]);
+
   const {
     iframeRef,
     isPlaying,
@@ -212,9 +231,22 @@ export default function MyVideoPage() {
     resetPlayerSync,
   } = useYouTubePlayerSync({
     activeVideo,
-    onSubIndexChange: (index) => setCurrentSubIndexRef.current?.(index),
+    currentSubIndex: exerciseSubIndex,
+    onSubIndexChange: (index) => {
+      // Never yank the active dictation cue while learner is typing a draft answer
+      if (rightPanelTabRef.current === "dictation" && isDictationDirtyRef.current) {
+        return;
+      }
+      setCurrentSubIndexRef.current?.(index);
+    },
     onNewSubtitleCaptured: handleNewSubtitleCaptured,
     addToast,
+  });
+
+  // Track active listening/dictation study time even during uninterrupted >90s playback
+  useStudyTimeTracker("dictation", {
+    activeCondition: activeVideo !== null && (isPlaying || rightPanelTab === "dictation"),
+    allowPassiveMediaPlayback: isPlaying,
   });
 
   // Hook 2: Dictation & Shadowing Exercises
@@ -225,6 +257,7 @@ export default function MyVideoPage() {
     setDictationInput,
     dictationAnswered,
     dictationCorrect,
+    nearMissFeedback,
     showHint,
     setShowHint,
     handleCheckDictation,
@@ -241,12 +274,21 @@ export default function MyVideoPage() {
     updateProgress,
     awardXp,
     addToast,
+    userId: user?.id,
   });
 
   // Sync ref for onSubIndexChange callback without hoisting issue
   useEffect(() => {
     setCurrentSubIndexRef.current = setCurrentSubIndex;
   }, [setCurrentSubIndex]);
+
+  useEffect(() => {
+    setExerciseSubIndex(currentSubIndex);
+  }, [currentSubIndex]);
+
+  useEffect(() => {
+    isDictationDirtyRef.current = Boolean(dictationInput.trim()) && !dictationAnswered;
+  }, [dictationInput, dictationAnswered]);
 
   // Hook 3: 1-Click Word Lookup & Vocabulary Sync
   const {
@@ -261,6 +303,29 @@ export default function MyVideoPage() {
     addToast,
     onPauseVideo: pauseVideo,
   });
+
+  // Hook 4: AI Study Set (Flashcards, Comprehension Quiz, Bilingual Summary)
+  const studySetHook = useVideoStudySet({
+    activeVideo,
+    user,
+    awardXp,
+    addToast,
+  });
+
+  const activeSubtitleResult = useMemo(() => {
+    if (!isExportModalOpen || !activeVideo || activeVideo.subtitles.length === 0) return null;
+    return buildSubtitleArtifactsFromItems(
+      activeVideo.id,
+      activeVideo.subtitles.map((s) => ({
+        startTime: s.startTime,
+        endTime: s.endTime,
+        textEn: s.textEn,
+        textVn: s.textVn,
+        dictationWord: s.dictationWord,
+        wordTimings: s.wordTimings,
+      }))
+    ).fullResult;
+  }, [isExportModalOpen, activeVideo]);
 
   // Select video & reset sub-states
   const selectVideoAndOpenSubtitles = useCallback(
@@ -313,7 +378,7 @@ export default function MyVideoPage() {
     [selectVideoAndOpenSubtitles]
   );
 
-  // Keyboard shortcuts listener — ref pattern to mount window listener once (HIGH-04 fix)
+  // Keyboard shortcuts listener — ref pattern to mount window listener once
   const keyboardStateRef = useRef({
     activeVideo,
     activeSubIndex,
@@ -322,6 +387,7 @@ export default function MyVideoPage() {
     dictationInput,
     rightPanelTab,
     wordLookupData,
+    isModalOpen: false,
     togglePlayPause,
     toggleLoopSentence,
     jumpToRandomSubtitle,
@@ -340,6 +406,7 @@ export default function MyVideoPage() {
       dictationInput,
       rightPanelTab,
       wordLookupData,
+      isModalOpen: isRescueSrtOpen || isExportModalOpen,
       togglePlayPause,
       toggleLoopSentence,
       jumpToRandomSubtitle,
@@ -353,6 +420,7 @@ export default function MyVideoPage() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const state = keyboardStateRef.current;
+      if (state.isModalOpen) return;
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
         return;
@@ -454,14 +522,16 @@ export default function MyVideoPage() {
           }
         } catch (oembedErr) {}
 
-        const { storeSubtitles, fullResult } = await processHighPrecisionSubtitles(videoId, title);
+        const { storeSubtitles, fullResult, metadata } = await processHighPrecisionSubtitles(
+          videoId,
+          title
+        );
 
-        const serverMeta = getLastFetchedVideoMeta();
-        if (serverMeta?.title && title === "Video Học Tiếng Anh YouTube") {
-          title = serverMeta.title;
+        if (metadata?.title && title === "Video Học Tiếng Anh YouTube") {
+          title = metadata.title;
         }
-        if (serverMeta?.authorName && authorName === "YouTube Creator") {
-          authorName = serverMeta.authorName;
+        if (metadata?.authorName && authorName === "YouTube Creator") {
+          authorName = metadata.authorName;
         }
 
         if (!storeSubtitles || storeSubtitles.length === 0) {
@@ -540,9 +610,14 @@ export default function MyVideoPage() {
     let title = `Video YouTube (${videoId})`;
     let authorName = "YouTube Creator";
     try {
-      const serverMeta = getLastFetchedVideoMeta();
-      if (serverMeta?.title) title = serverMeta.title;
-      if (serverMeta?.authorName) authorName = serverMeta.authorName;
+      const oembedRes = await fetch(
+        `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`
+      );
+      if (oembedRes.ok) {
+        const meta = await oembedRes.json();
+        if (meta?.title) title = meta.title;
+        if (meta?.author_name) authorName = meta.author_name;
+      }
     } catch {}
 
     const shellVideo: YouTubeVideoItem = {
@@ -726,6 +801,7 @@ export default function MyVideoPage() {
               setDictationInput={setDictationInput}
               dictationAnswered={dictationAnswered}
               dictationCorrect={dictationCorrect}
+              nearMissFeedback={nearMissFeedback}
               showHint={showHint}
               setShowHint={setShowHint}
               handleCheckDictation={handleCheckDictation}
@@ -734,6 +810,9 @@ export default function MyVideoPage() {
               waveformBars={waveformBars}
               shadowingScore={shadowingScore}
               toggleShadowingRecord={toggleShadowingRecord}
+              studySetHook={studySetHook}
+              onOpenSrtImport={() => setIsRescueSrtOpen(true)}
+              onOpenExportModal={() => setIsExportModalOpen(true)}
             />
           </div>
         )}
@@ -769,12 +848,12 @@ export default function MyVideoPage() {
             setSelectedCategory={setSelectedCategory}
             onSelectVideo={handleSelectVideoWithScroll}
             onToggleFavorite={toggleFavorite}
-            onRemoveVideo={removeVideo}
+            onRemoveVideo={handleDeleteVideo}
           />
         </div>
       </div>
 
-      {/* Rescue SRT Import Modal when YouTube auto-captions fail */}
+      {/* Rescue SRT & Real Transcript Import Modal */}
       <SrtImportModal
         isOpen={isRescueSrtOpen}
         onClose={() => setIsRescueSrtOpen(false)}
@@ -785,6 +864,15 @@ export default function MyVideoPage() {
           setActiveVideo({ ...activeVideo, subtitles: subs });
           setRightPanelTab("subtitles");
         }}
+        addToast={addToast}
+      />
+
+      {/* Bilingual Export Modal (.SRT / .VTT / .JSON) */}
+      <SubtitleExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+        activeSubtitleResult={activeSubtitleResult}
+        videoTitle={activeVideo?.title || "Subtitles"}
         addToast={addToast}
       />
     </div>

@@ -14,6 +14,7 @@ export * from "./components/ListeningCompletionScreen";
 export * from "./components/ListeningStudioWorkspace";
 export * from "./components/ListeningModals";
 export * from "./components/LoadingSkeletons";
+export * from "./components/AdaptiveMediaSkeletons";
 export * from "./components/StudioTimerBadge";
 export * from "./components/StudyAmbienceDock";
 export * from "./components/MediaDisplayModeToggle";

@@ -46,7 +46,28 @@ const DashboardAiTutorWidget = dynamic(
     import("@/features/dashboard/components/DashboardAiTutorWidget").then(
       (m) => m.DashboardAiTutorWidget
     ),
-  { ssr: false }
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-3 select-none" aria-busy="true">
+        <div className="flex items-center gap-2">
+          <div className="w-4.5 h-4.5 rounded bg-purple-500/35 animate-pulse" />
+          <div className="h-4 w-28 rounded-md bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
+        </div>
+        <div className="space-y-2">
+          <div className="flex gap-2">
+            <div className="h-10 flex-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-theme animate-pulse" />
+            <div className="h-10 w-10 sm:w-18 rounded-xl bg-purple-500/20 animate-pulse shrink-0" />
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="h-6 w-28 rounded-full bg-purple-500/15 animate-pulse" />
+            <div className="h-6 w-32 rounded-full bg-purple-500/15 animate-pulse" />
+            <div className="h-6 w-32 rounded-full bg-purple-500/15 animate-pulse" />
+          </div>
+        </div>
+      </div>
+    ),
+  }
 );
 
 export default function DashboardPage() {
@@ -397,7 +418,7 @@ export default function DashboardPage() {
                   }`}
                 >
                   <Target className="w-3.5 h-3.5 text-brand-text" />
-                  <span>Nhiệm vụ hôm nay</span>
+                  <span>Nhiệm vụ</span>
                 </button>
                 <button
                   type="button"
@@ -410,7 +431,7 @@ export default function DashboardPage() {
                   }`}
                 >
                   <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Bảng xếp hạng</span>
+                  <span>Xếp hạng</span>
                 </button>
               </div>
 

@@ -1,6 +1,7 @@
 import React from "react";
 import { Headphones, Mic, BookOpen, Wand2, Puzzle } from "lucide-react";
 import { SkillMode, SkillThemeConfig } from "../types";
+import type { SkillType } from "@/stores/skillChartStore";
 
 export const SpeakingIcon = ({ className = "w-3.5 h-3.5" }: { className?: string }) => (
   <svg
@@ -54,5 +55,62 @@ export const SKILL_THEMES: Record<SkillMode, SkillThemeConfig> = {
     darkColor: "#fbbf24",
     gradientId: "writingAnalyticsGradient",
     Icon: Puzzle,
+  },
+};
+
+export interface SkillPracticeActionMeta {
+  title: string;
+  ctaLabel: string;
+  href: string;
+  Icon: React.ComponentType<{ className?: string }>;
+  iconBoxClass: string;
+  buttonClass: string;
+}
+
+export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
+  dictation: {
+    title: "Luyện Nghe Chép Chính Tả",
+    ctaLabel: "Nghe ngay",
+    href: "/study/listening-speaking?mode=dictation",
+    Icon: Headphones,
+    iconBoxClass: "bg-brand-tint text-brand-text",
+    buttonClass:
+      "bg-brand-tint text-brand-text border border-brand-subtle hover:bg-brand hover:text-white",
+  },
+  shadowing: {
+    title: "Nhại giọng Shadowing",
+    ctaLabel: "Tập nói",
+    href: "/study/listening-speaking?mode=shadowing",
+    Icon: Mic,
+    iconBoxClass: "bg-cyan-500/12 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
+    buttonClass:
+      "bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-800/70 hover:bg-cyan-600 hover:text-white",
+  },
+  speaking: {
+    title: "Hội thoại tự do cùng AI",
+    ctaLabel: "Trò chuyện",
+    href: "/ai/conversation",
+    Icon: Wand2,
+    iconBoxClass: "bg-purple-500/12 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400",
+    buttonClass:
+      "bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/70 hover:bg-purple-600 hover:text-white",
+  },
+  vocab: {
+    title: "Luyện từ vựng phản xạ",
+    ctaLabel: "Luyện ngay",
+    href: "/study/practice",
+    Icon: BookOpen,
+    iconBoxClass: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    buttonClass:
+      "bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-600 hover:text-white",
+  },
+  writing: {
+    title: "Ghép câu chuẩn ngữ pháp",
+    ctaLabel: "Ghép câu",
+    href: "/study/sentence-builder",
+    Icon: Puzzle,
+    iconBoxClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    buttonClass:
+      "bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 hover:bg-amber-500 hover:text-white",
   },
 };

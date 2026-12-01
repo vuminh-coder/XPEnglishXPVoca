@@ -141,6 +141,33 @@ function generateHeuristicStudySet(
   };
 }
 
+export const maxDuration = 60;
+
+function normalizeValidatedQuizItem(q: any, videoId: string, idx: number) {
+  const rawOptions = Array.isArray(q?.options)
+    ? q.options.map((o: any) => String(o ?? "").trim()).filter(Boolean)
+    : [];
+  const options =
+    rawOptions.length >= 2
+      ? rawOptions.slice(0, 4)
+      : ["Option A", "Option B", "Option C", "Option D"];
+  while (options.length < 4) {
+    options.push(`Choice ${options.length + 1}`);
+  }
+  const rawIndex =
+    typeof q?.correctAnswerIndex === "number" && Number.isFinite(q.correctAnswerIndex)
+      ? Math.floor(q.correctAnswerIndex)
+      : 0;
+  const correctAnswerIndex = Math.max(0, Math.min(options.length - 1, rawIndex));
+  return {
+    id: q?.id || `qz_${videoId}_${idx + 1}`,
+    question: String(q?.question || "Chọn đáp án đúng nhất theo ngữ cảnh video:"),
+    options,
+    correctAnswerIndex,
+    explanation: String(q?.explanation || ""),
+  };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -163,11 +190,19 @@ export async function POST(req: NextRequest) {
       .map((s, idx) => `[${idx + 1}] ${s.textEn}`)
       .join("\n");
 
-    const apiKey =
-      process.env.GEMINI_API_KEY ||
-      process.env.GOOGLE_AI_KEY ||
-      process.env.GOOGLE_API_KEY ||
-      "";
+    const { getServerGeminiApiKey, checkConversationalAiRateLimit } = await import(
+      "@/infrastructure/security/aiGuard"
+    );
+    const guard = await checkConversationalAiRateLimit(
+      req,
+      "youtube_study_set",
+      12,
+      5,
+      60_000
+    );
+    if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+
+    const apiKey = getServerGeminiApiKey() || "";
 
     if (apiKey) {
       const systemPrompt = `You are an elite bilingual English Pedagogy and Lexicography AI Assistant.
@@ -227,9 +262,8 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
 
       const modelsToTry = [
         "gemini-2.5-flash",
-        "gemini-flash-latest",
         "gemini-2.0-flash",
-        "gemini-1.5-flash",
+        "gemini-flash-latest",
       ];
 
       for (const modelName of modelsToTry) {
@@ -248,6 +282,7 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
                   responseMimeType: "application/json",
                 },
               }),
+              signal: AbortSignal.timeout(8000),
             }
           );
 
@@ -275,13 +310,11 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
                       contextTranslation: f.contextTranslation || "",
                       memoryTip: f.memoryTip || "",
                     })),
-                    quizzes: Array.isArray(parsed.quizzes) ? parsed.quizzes.map((q: any, idx: number) => ({
-                      id: q.id || `qz_${videoId}_${idx + 1}`,
-                      question: q.question,
-                      options: q.options || ["A", "B", "C", "D"],
-                      correctAnswerIndex: typeof q.correctAnswerIndex === "number" ? q.correctAnswerIndex : 0,
-                      explanation: q.explanation || "",
-                    })) : [],
+                    quizzes: Array.isArray(parsed.quizzes)
+                      ? parsed.quizzes.map((q: any, idx: number) =>
+                          normalizeValidatedQuizItem(q, videoId, idx)
+                        )
+                      : [],
                     totalWords: parsed.flashcards.length,
                     sourceVideoId: videoId,
                   } as VideoStudySetResponse);

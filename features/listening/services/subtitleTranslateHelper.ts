@@ -43,7 +43,7 @@ async function translateChunkWithGtx(texts: string[]): Promise<(string | null)[]
   // Try numbered marker lines `[0]`..`[n-1]` which survive neural translation more reliably than `|||`
   const numberedPayload = texts.map((t, i) => `[[${i}]] ${t}`).join("\n");
   try {
-    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(numberedPayload)}`;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=${encodeURIComponent(numberedPayload)}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (res.ok) {
       const data = await res.json();
@@ -134,19 +134,24 @@ export async function translateMissingVietnameseBatch<T extends TranslatableText
   }
 
   const translatedMap = new Map<number, string>();
-  // Run up to 4 batches concurrently to stay well under rate limits
-  for (let b = 0; b < batches.length; b += 4) {
-    const slice = batches.slice(b, b + 4);
+  // Run up to 2 batches concurrently and abort early on consecutive 429/empty sweeps to avoid hammering GTX
+  let consecutiveEmptyPasses = 0;
+  for (let b = 0; b < batches.length; b += 2) {
+    if (consecutiveEmptyPasses >= 2) break;
+    const slice = batches.slice(b, b + 2);
     const results = await Promise.all(slice.map((batch) => translateChunkWithGtx(batch.texts)));
+    let sliceSuccess = 0;
     slice.forEach((batch, sIdx) => {
       const translatedList = results[sIdx];
       batch.indices.forEach((origIdx, iIdx) => {
         const val = translatedList[iIdx];
         if (val) {
           translatedMap.set(origIdx, val);
+          sliceSuccess++;
         }
       });
     });
+    consecutiveEmptyPasses = sliceSuccess === 0 ? consecutiveEmptyPasses + 1 : 0;
   }
 
   return items.map((item, idx) => {

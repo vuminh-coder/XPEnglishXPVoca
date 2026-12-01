@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
-import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import { PremiumCheckoutSkeleton } from "@/features/premium/components/checkout/PremiumCheckoutSkeleton";
 import {
   PageEntranceWrapper,
   MotionItem,
@@ -120,17 +120,7 @@ function CheckoutContent() {
 
 export default function PremiumCheckoutPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-canvas w-full max-w-6xl xl:max-w-7xl mx-auto p-6 space-y-5">
-          <ShimmerBox className="h-14 w-full rounded-xl" />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <ShimmerBox className="lg:col-span-5 h-80 rounded-2xl" />
-            <ShimmerBox className="lg:col-span-7 h-96 rounded-2xl" />
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<PremiumCheckoutSkeleton />}>
       <CheckoutContent />
     </Suspense>
   );

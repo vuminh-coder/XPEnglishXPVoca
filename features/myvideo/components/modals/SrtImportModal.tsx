@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Upload,
@@ -10,6 +10,8 @@ import {
   Download,
   X,
   Video,
+  Sparkles,
+  Loader2,
 } from "lucide-react";
 import { parseSrtContent, validateSrtContent } from "@/features/listening/services/srtParser";
 import { SubtitleSentence, YouTubeVideoItem } from "@/stores/videoStore";
@@ -38,14 +40,75 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
   onImportSuccess,
   addToast,
 }) => {
-  const [srtImportTab, setSrtImportTab] = useState<"file" | "paste">("file");
+  const [srtImportTab, setSrtImportTab] = useState<"file" | "paste" | "transcript">("file");
   const [srtFileName, setSrtFileName] = useState("");
   const [srtPasteContent, setSrtPasteContent] = useState("");
+  const [rawTranscriptInput, setRawTranscriptInput] = useState("");
+  const [isAligningTranscript, setIsAligningTranscript] = useState(false);
   const [srtImportError, setSrtImportError] = useState<string | null>(null);
   const [srtPreviewCount, setSrtPreviewCount] = useState(0);
   const srtFileInputRef = useRef<HTMLInputElement>(null);
 
+  const parsedSrtPreview = useMemo(() => {
+    if (srtPasteContent.trim().length < 20) return [];
+    return parseSrtContent(srtPasteContent);
+  }, [srtPasteContent]);
+
   if (!isOpen) return null;
+
+  const handleImportTranscript = async () => {
+    if (!activeVideo) {
+      setSrtImportError("Vui lòng chọn một video trước khi nạp transcript");
+      return;
+    }
+    const clean = rawTranscriptInput.trim();
+    if (clean.length < 10) {
+      setSrtImportError("Vui lòng dán transcript thật từ video (tối thiểu 10 ký tự).");
+      return;
+    }
+    setSrtImportError(null);
+    setIsAligningTranscript(true);
+    try {
+      const res = await fetch("/api/youtube/ai-transcribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          videoId: activeVideo.id,
+          videoTitle: activeVideo.title,
+          authorName: activeVideo.authorName,
+          rawTranscript: clean,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success || !Array.isArray(data?.subtitles) || data.subtitles.length === 0) {
+        throw new Error(data?.error || "Không thể căn chỉnh transcript thành phụ đề.");
+      }
+      const mapped: SubtitleSentence[] = data.subtitles.map((s: any, idx: number) => {
+        const startTime = Number.isFinite(s?.startSeconds) ? Number(s.startSeconds) : idx * 4;
+        const duration = Number.isFinite(s?.duration) && s.duration > 0.3 ? Number(s.duration) : 3.5;
+        return {
+          id: `${activeVideo.id}_tr_${s?.id || idx + 1}`,
+          startTime,
+          endTime: parseFloat((startTime + duration).toFixed(3)),
+          textEn: String(s?.english || ""),
+          textVn: String(s?.vietnamese || ""),
+          dictationWord: String(s?.dictationWord || ""),
+        };
+      });
+      onImportSuccess(mapped);
+      onClose();
+      setRawTranscriptInput("");
+      addToast({
+        type: "success",
+        title: `Đã đồng bộ ${mapped.length} câu từ Transcript!`,
+        message: `Hệ thống đã căn chỉnh & dịch song ngữ cho "${activeVideo.title}".`,
+      });
+    } catch (err: any) {
+      setSrtImportError(err?.message || "Lỗi căn chỉnh transcript.");
+    } finally {
+      setIsAligningTranscript(false);
+    }
+  };
 
   const handleImportSrt = () => {
     if (!activeVideo) {
@@ -174,31 +237,52 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
               </div>
             )}
 
-            {/* 2. Modern 2-Tab Switcher */}
-            <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 grid grid-cols-2 gap-1">
+            {/* 2. Modern 3-Tab Switcher (.SRT File | .SRT Paste | Real Transcript Align) */}
+            <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 grid grid-cols-3 gap-1">
               <button
                 type="button"
-                onClick={() => setSrtImportTab("file")}
-                className={`py-2 rounded-lg text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                onClick={() => {
+                  setSrtImportTab("file");
+                  setSrtImportError(null);
+                }}
+                className={`py-2 rounded-lg text-[11px] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
                   srtImportTab === "file"
                     ? "bg-surface text-brand-text shadow-2xs font-bold"
                     : "text-sub hover:text-main"
                 }`}
               >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Tải File Từ Thiết Bị</span>
+                <Upload className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">File .SRT/.VTT</span>
               </button>
               <button
                 type="button"
-                onClick={() => setSrtImportTab("paste")}
-                className={`py-2 rounded-lg text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                onClick={() => {
+                  setSrtImportTab("paste");
+                  setSrtImportError(null);
+                }}
+                className={`py-2 rounded-lg text-[11px] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
                   srtImportTab === "paste"
                     ? "bg-surface text-brand-text shadow-2xs font-bold"
                     : "text-sub hover:text-main"
                 }`}
               >
-                <Copy className="w-3.5 h-3.5" />
-                <span>Dán Nội Dung SRT / VTT</span>
+                <Copy className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Dán SRT/VTT</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSrtImportTab("transcript");
+                  setSrtImportError(null);
+                }}
+                className={`py-2 rounded-lg text-[11px] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                  srtImportTab === "transcript"
+                    ? "bg-surface text-brand-text shadow-2xs font-bold"
+                    : "text-sub hover:text-main"
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                <span className="truncate">Transcript thật</span>
               </button>
             </div>
 
@@ -288,6 +372,40 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                   </div>
                 )}
               </div>
+            ) : srtImportTab === "transcript" ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="transcript-textarea-input"
+                    className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 font-display"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+                    Dán Transcript thật từ YouTube / Ghi âm
+                  </label>
+                  {rawTranscriptInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRawTranscriptInput("");
+                        setSrtImportError(null);
+                      }}
+                      className="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer"
+                    >
+                      Xóa trắng
+                    </button>
+                  )}
+                </div>
+                <textarea
+                  id="transcript-textarea-input"
+                  value={rawTranscriptInput}
+                  onChange={(e) => {
+                    setRawTranscriptInput(e.target.value);
+                    setSrtImportError(null);
+                  }}
+                  placeholder="Dán nội dung transcript gốc của video tại đây (tối thiểu 10 ký tự). Hệ thống sẽ tự tách câu, gán mốc thời gian và dịch song ngữ..."
+                  className="w-full h-44 p-3.5 rounded-xl bg-surface-input border border-theme text-xs font-sans text-main resize-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden transition-all placeholder:text-muted-theme"
+                />
+              </div>
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -333,7 +451,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
             )}
 
             {/* 4. Live Parser Success & Preview Box */}
-            {srtPreviewCount > 0 && (
+            {srtImportTab !== "transcript" && srtPreviewCount > 0 && (
               <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
@@ -347,7 +465,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
 
                 {/* Preview first 2 cues */}
                 <div className="space-y-1.5 pt-1">
-                  {parseSrtContent(srtPasteContent)
+                  {parsedSrtPreview
                     .slice(0, 2)
                     .map((cue, idx) => (
                       <div
@@ -390,17 +508,33 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
               Hủy Bỏ
             </button>
 
-            <button
-              type="button"
-              onClick={handleImportSrt}
-              disabled={srtPasteContent.trim().length < 20}
-              className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
-            >
-              <Download className="w-4 h-4" />
-              <span>
-                Nạp {srtPreviewCount > 0 ? `${srtPreviewCount} Câu Phụ Đề` : "Vào Bài Học"}
-              </span>
-            </button>
+            {srtImportTab === "transcript" ? (
+              <button
+                type="button"
+                onClick={handleImportTranscript}
+                disabled={isAligningTranscript || rawTranscriptInput.trim().length < 10}
+                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+              >
+                {isAligningTranscript ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
+                <span>{isAligningTranscript ? "Đang căn chỉnh..." : "Căn Chỉnh & Nạp Transcript"}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleImportSrt}
+                disabled={srtPasteContent.trim().length < 20}
+                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+              >
+                <Download className="w-4 h-4" />
+                <span>
+                  Nạp {srtPreviewCount > 0 ? `${srtPreviewCount} Câu Phụ Đề` : "Vào Bài Học"}
+                </span>
+              </button>
+            )}
           </div>
         </motion.div>
       </div>

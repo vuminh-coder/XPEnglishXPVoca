@@ -1,5 +1,5 @@
-import { ListeningListingSkeleton } from "@/features/listening";
+import { AdaptiveListeningAudioLoading } from "@/features/listening";
 
 export default function Loading() {
-  return <ListeningListingSkeleton />;
+  return <AdaptiveListeningAudioLoading />;
 }

@@ -621,6 +621,20 @@ const DICTATION_LESSON_BY_THEME: Record<string, string> = {
   t_basic_airport_station_travel: "vid_airport_checkin",
 };
 
+const VIDEO_DICTATION_LESSON_IDS = new Set<string>([
+  "575d216f-b275-468e-8a41-c3b26c0ac1ea",
+]);
+
+function isVideoDictationLessonId(id: string): boolean {
+  return (
+    id.startsWith("vid_") ||
+    id.startsWith("mov_") ||
+    id.startsWith("yt_") ||
+    id.startsWith("video_") ||
+    VIDEO_DICTATION_LESSON_IDS.has(id)
+  );
+}
+
 /** Bài luyện nói Shadowing cụ thể cho 12 Unit chẵn theo chủ đề (A1–A2, tách biệt hoàn toàn Stage 4). */
 const SHADOWING_LESSON_BY_THEME: Record<string, string> = {
   t_basic_introductions: "shadow_rm_u2_intro",
@@ -782,7 +796,9 @@ const generateCuratedRoadmapSteps = (): ZiczacPathStep[] => {
 
     // Stage 4: LISTENING (Nghe đàm thoại & chính tả)
     const dictationLessonId = DICTATION_LESSON_BY_THEME[unit.themeId] || "listen_rm_u1_greetings";
-    const dictationClipSuffix = dictationLessonId.startsWith("vid_") ? "&clipLimit=12" : "";
+    const isVideoDictation = isVideoDictationLessonId(dictationLessonId);
+    const dictationClipSuffix = isVideoDictation ? "&clipLimit=12" : "";
+    const dictationRouteSegment = isVideoDictation ? "video" : "audio";
     allSteps.push({
       id: `step-${currentStepNumber}`,
       stepNumber: currentStepNumber,
@@ -792,7 +808,7 @@ const generateCuratedRoadmapSteps = (): ZiczacPathStep[] => {
       description: `Luyện đôi tai bắt âm nhạy bén, nhận diện âm đuôi và gõ chính tả câu đàm thoại thực tế theo chủ đề ${unit.title}.`,
       skillType: "LISTENING",
       isCheckpoint: false,
-      practicePath: `/study/listening-speaking?id=${dictationLessonId}&mode=dictation&theme=${unit.themeId}&unit=${uNum}${dictationClipSuffix}`,
+      practicePath: `/study/listening-speaking/${dictationRouteSegment}?id=${dictationLessonId}&mode=dictation&theme=${unit.themeId}&unit=${uNum}${dictationClipSuffix}`,
       xpReward: 30,
       coinsReward: 15,
       durationMinutes: 20,

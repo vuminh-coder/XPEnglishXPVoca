@@ -2,60 +2,46 @@
 
 import React from "react";
 import {
+  AppTopHeaderSkeleton,
   ShimmerBox,
-  ShimmerCircle,
   ShimmerText,
-} from "@/shared/components/feedback/ShimmerSkeleton";
+} from "@/shared/components/feedback/SkeletonLoaders";
 
 export function ReviewSkeleton() {
   return (
     <div
-      className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12"
+      className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-28 md:pb-12"
       aria-label="Đang tải giao diện ôn tập từ vựng..."
     >
-      {/* ─── 0. TOP ACTION & NAVIGATION HEADER BAR SKELETON (56px Baseline Sticky) ─── */}
-      <header className="sticky top-0 z-30 w-full h-14 bg-navbar/95 backdrop-blur-md border-b border-theme px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 shadow-2xs">
-        {/* Left: Mobile Sidebar Trigger + Pill Items */}
-        <div className="flex items-center gap-2 min-w-0">
-          <ShimmerBox className="lg:hidden w-8 h-8 rounded-xl shrink-0" />
-          <div className="p-0.5 sm:p-1 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-1 shrink-0">
-            <ShimmerBox className="h-7 w-28 sm:w-32 rounded-lg bg-surface shadow-2xs" />
-            <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg hidden sm:block" />
-            <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg hidden md:block" />
-          </div>
-        </div>
+      {/* ─── 0. UNIVERSAL APP TOP HEADER (VocabSuiteNavTabs + Review CTA) ─── */}
+      <AppTopHeaderSkeleton
+        tabWidths={["w-24", "w-24", "w-24", "w-24"]}
+        hideOnSmallIndices={[2, 3]}
+        rightDesktopCtaWidth="w-36"
+        showGamificationStats={false}
+      />
 
-        {/* Right: CTA Button + User Menu */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <ShimmerBox className="h-9 w-36 rounded-xl bg-brand/25 hidden lg:block" />
-          <ShimmerCircle className="w-8 h-8 shrink-0" />
-        </div>
-      </header>
-
-      {/* ─── MAIN CANVAS CONTAINER SKELETON ─── */}
-      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3 sm:py-5 space-y-4">
-
-        {/* ─── 1. SLIM SUMMARY & STATUS ROW SKELETON (~36px) ─── */}
+      {/* ─── MAIN CANVAS CONTAINER ─── */}
+      <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-3 sm:py-4 space-y-4">
+        {/* ─── 1. SLIM SUMMARY & STATUS ROW (~36px) ─── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1 pt-1">
           <div className="flex items-center gap-2.5">
             <ShimmerBox className="w-8 h-8 rounded-xl shrink-0" />
             <div className="flex items-center gap-2">
               <ShimmerText className="h-5 w-48 sm:w-64" />
-              <ShimmerBox className="h-4 w-28 rounded-full hidden xs:block" />
+              <ShimmerBox className="h-4 w-28 rounded-full hidden sm:inline-flex" />
             </div>
           </div>
 
           <ShimmerBox className="h-8 w-56 sm:w-72 rounded-xl" />
         </div>
 
-        {/* ─── 2. MAIN BENTO GRID SKELETON (CALENDAR 7/12 & PROFICIENCY 5/12) ─── */}
+        {/* ─── 2. MAIN BENTO GRID (CALENDAR 7/12 & PROFICIENCY 5/12) ─── */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
-          
-          {/* Left: Interactive Calendar Skeleton (lg:col-span-7) */}
+          {/* Left: Interactive Calendar (lg:col-span-7) */}
           <div className="lg:col-span-7 flex flex-col">
             <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-2xs space-y-3 h-full flex flex-col justify-between">
               <div>
-                {/* Calendar Header with Controls */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-theme">
                   <div className="flex items-center gap-3">
                     <ShimmerBox className="w-10 h-10 rounded-xl shrink-0" />
@@ -78,44 +64,30 @@ export function ReviewSkeleton() {
                   ))}
                 </div>
 
-                {/* 35 Calendar Cells Skeleton */}
+                {/* 35 Calendar Cells */}
                 <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
                   {Array.from({ length: 35 }).map((_, idx) => (
-                    <ShimmerBox
-                      key={idx}
-                      className="h-11 sm:h-12 rounded-xl"
-                    />
+                    <ShimmerBox key={idx} className="h-11 sm:h-12 rounded-xl" />
                   ))}
                 </div>
               </div>
 
-              {/* Calendar Legend Skeleton */}
-              <div className="flex items-center justify-between flex-wrap gap-2 pt-3 border-t border-slate-100 dark:border-slate-800/80">
-                <div className="flex items-center gap-1.5">
-                  <ShimmerBox className="w-2.5 h-2.5 rounded-md" />
-                  <ShimmerText className="h-3 w-16" />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <ShimmerBox className="w-2.5 h-2.5 rounded-md" />
-                  <ShimmerText className="h-3 w-16" />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <ShimmerBox className="w-2.5 h-2.5 rounded-full" />
-                  <ShimmerText className="h-3 w-20" />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <ShimmerBox className="w-2.5 h-2.5 rounded-full" />
-                  <ShimmerText className="h-3 w-20" />
-                </div>
+              {/* Calendar Legend (2x2 mobile -> single row desktop) */}
+              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 pt-3 border-t border-theme">
+                {[1, 2, 3, 4].map((idx) => (
+                  <div key={idx} className="flex items-center gap-1.5">
+                    <ShimmerBox className="w-2.5 h-2.5 rounded-md shrink-0" />
+                    <ShimmerText className="h-3 w-18" />
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Right: Spaced Repetition Analytics Skeleton (lg:col-span-5) */}
+          {/* Right: Spaced Repetition Analytics (lg:col-span-5) */}
           <div className="lg:col-span-5 flex flex-col">
             <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-2xs h-full flex flex-col justify-between gap-2.5 sm:gap-3">
               <div className="space-y-2 sm:space-y-2.5">
-                {/* Header */}
                 <div className="flex items-center justify-between pb-2 border-b border-theme">
                   <div className="flex items-center gap-2">
                     <ShimmerBox className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl shrink-0" />
@@ -127,28 +99,24 @@ export function ReviewSkeleton() {
                   <ShimmerText className="h-3.5 w-10" />
                 </div>
 
-                {/* Compact Apple FinTech Studio: Dual-Segment Retention Balance Strip Skeleton */}
                 <div className="p-2 sm:p-2.5 rounded-xl bg-canvas-subtle border border-theme space-y-1.5">
                   <div className="grid grid-cols-2 gap-2">
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-surface border border-theme space-y-1">
-                      <div className="flex items-center justify-between">
-                        <ShimmerText className="h-2.5 w-14" />
-                        <ShimmerText className="h-2.5 w-5" />
+                    {[1, 2].map((seg) => (
+                      <div
+                        key={seg}
+                        className="p-1.5 sm:p-2 rounded-lg bg-surface border border-theme space-y-1"
+                      >
+                        <div className="flex items-center justify-between">
+                          <ShimmerText className="h-2.5 w-14" />
+                          <ShimmerText className="h-2.5 w-5" />
+                        </div>
+                        <ShimmerBox className="h-4 w-10 rounded" />
                       </div>
-                      <ShimmerBox className="h-4 w-10 rounded" />
-                    </div>
-                    <div className="p-1.5 sm:p-2 rounded-lg bg-surface border border-theme space-y-1">
-                      <div className="flex items-center justify-between">
-                        <ShimmerText className="h-2.5 w-14" />
-                        <ShimmerText className="h-2.5 w-5" />
-                      </div>
-                      <ShimmerBox className="h-4 w-10 rounded" />
-                    </div>
+                    ))}
                   </div>
                   <ShimmerBox className="h-1.5 w-full rounded-full" />
                 </div>
 
-                {/* 5 Compact Level Rows Skeleton */}
                 <div className="space-y-0.5 pt-0.5">
                   {[1, 2, 3, 4, 5].map((lvl) => (
                     <div key={lvl} className="px-2 py-1 -mx-1 rounded-lg space-y-0.5">
@@ -164,7 +132,6 @@ export function ReviewSkeleton() {
                 </div>
               </div>
 
-              {/* Compact Educational SRS Tip Box */}
               <div className="p-2 sm:p-2.5 rounded-xl bg-canvas-subtle border border-theme flex items-start gap-2">
                 <ShimmerBox className="w-3.5 h-3.5 rounded mt-0.5 shrink-0" />
                 <ShimmerText className="h-3 w-full" />
@@ -173,10 +140,8 @@ export function ReviewSkeleton() {
           </div>
         </div>
 
-        {/* ─── 3. SELECTED DATE SECTION & LIST SKELETON ─── */}
+        {/* ─── 3. SELECTED DATE SECTION & LIST ─── */}
         <div className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-2xs space-y-4">
-          
-          {/* Header Panel */}
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center pb-3.5 border-b border-theme">
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
@@ -188,17 +153,18 @@ export function ReviewSkeleton() {
             <ShimmerBox className="h-9 w-36 sm:w-44 rounded-xl" />
           </div>
 
-          {/* Filtering Toolbar Skeleton */}
-          <div className="p-3 sm:p-3.5 rounded-xl bg-canvas-subtle border border-theme flex flex-col md:flex-row md:items-center justify-between gap-3">
+          {/* 4-Chip Filtering Toolbar (p-2 sm:p-2.5) */}
+          <div className="p-2 sm:p-2.5 rounded-xl bg-canvas-subtle border border-theme flex flex-col md:flex-row md:items-center justify-between gap-2.5">
             <ShimmerBox className="h-9 flex-1 max-w-md rounded-xl" />
-            <div className="flex items-center gap-2">
-              <ShimmerBox className="h-8 w-24 rounded-lg" />
-              <ShimmerBox className="h-8 w-28 rounded-lg" />
-              <ShimmerBox className="h-8 w-24 rounded-lg" />
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <ShimmerBox className="h-7 w-18 rounded-lg" />
+              <ShimmerBox className="h-7 w-22 rounded-lg" />
+              <ShimmerBox className="h-7 w-22 rounded-lg" />
+              <ShimmerBox className="h-7 w-20 rounded-lg" />
             </div>
           </div>
 
-          {/* Word Cards Grid Skeleton (3-4 Columns) */}
+          {/* Word Cards Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((c) => (
               <div
@@ -230,9 +196,12 @@ export function ReviewSkeleton() {
               </div>
             ))}
           </div>
-
         </div>
+      </div>
 
+      {/* ─── 4. MOBILE FLOATING THUMB ACTION BAR (< 640px) ─── */}
+      <div className="fixed bottom-[70px] left-3 right-3 z-30 sm:hidden">
+        <ShimmerBox className="w-full h-11 rounded-xl bg-brand/30 shadow-lg" />
       </div>
     </div>
   );

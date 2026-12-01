@@ -113,11 +113,14 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
         </div>
 
         {loading ? (
-          <div className="space-y-2.5">
+          <div className="divide-y divide-[var(--xp-border)]">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="space-y-1.5 py-1">
-                <ShimmerBox className="h-3.5 w-36 rounded" />
-                <ShimmerBox className="h-2.5 w-20 rounded" />
+              <div key={i} className="py-2.5 flex items-center justify-between gap-2.5">
+                <div className="space-y-1.5 min-w-0 flex-1">
+                  <ShimmerBox className="h-3.5 w-36 rounded" />
+                  <ShimmerBox className="h-2.5 w-24 rounded" />
+                </div>
+                <ShimmerBox className="h-7 w-18 rounded-lg shrink-0" />
               </div>
             ))}
           </div>

@@ -66,7 +66,7 @@ export function AiConversationInputDock({
   };
 
   return (
-    <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-[var(--xp-canvas)] via-[var(--xp-canvas)]/95 to-transparent shrink-0 select-none">
+    <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-canvas via-canvas/95 to-transparent shrink-0 select-none">
       <div className="w-full max-w-3xl mx-auto space-y-2">
         {/* Inline Suggestion Strip Directly Above Composer Pill */}
         {(topPhrases.length > 0 || topWords.length > 0) && (

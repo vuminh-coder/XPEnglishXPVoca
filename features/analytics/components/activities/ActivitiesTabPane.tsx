@@ -18,7 +18,7 @@ interface ActivitiesTabPaneProps {
   activeSkillData: { minutes: number[]; xp: number[] };
   dates: string[];
   selectedDayIndex: number | null;
-  setSelectedDayIndex: (idx: number) => void;
+  setSelectedDayIndex: (idx: number | null) => void;
 }
 
 export const ActivitiesTabPane: React.FC<ActivitiesTabPaneProps> = ({

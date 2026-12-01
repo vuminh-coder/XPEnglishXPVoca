@@ -168,14 +168,27 @@ export function validateAndSanitizeCompilationLyrics(
 }
 
 /**
- * Helper to fetch lyrics for a single track item in a compilation video
+ * Helper to fetch lyrics for a single track item in a compilation video.
+ * Enforces isSafeLrclibCandidate so timestamped chapters never hallucinate random songs.
  */
-async function fetchSingleTrackLyrics(track: {
-  startSec: number;
-  nextTrackStartSec?: number;
-  rawTitle: string;
-}): Promise<{ songItems: RawSubtitleItem[]; title: string }> {
+async function fetchSingleTrackLyrics(
+  track: {
+    startSec: number;
+    nextTrackStartSec?: number;
+    rawTitle: string;
+  },
+  authorName?: string
+): Promise<{ songItems: RawSubtitleItem[]; title: string }> {
   try {
+    if (!track.rawTitle || NON_MUSIC_TITLE_RE.test(track.rawTitle)) {
+      return { songItems: [], title: track.rawTitle };
+    }
+
+    const trackDuration =
+      typeof track.nextTrackStartSec === "number" && track.nextTrackStartSec > track.startSec
+        ? track.nextTrackStartSec - track.startSec
+        : undefined;
+
     const searchUrl = `https://lrclib.net/api/search?q=${encodeURIComponent(track.rawTitle)}`;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3500);
@@ -189,7 +202,9 @@ async function fetchSingleTrackLyrics(track: {
     if (lrcRes.ok) {
       const results: LrclibLyricResponse[] = await lrcRes.json();
       if (Array.isArray(results) && results.length > 0) {
-        const best = results.find((r) => r.syncedLyrics && r.syncedLyrics.length > 50);
+        const best = results.find((r) =>
+          isSafeLrclibCandidate(r, track.rawTitle, authorName, trackDuration)
+        );
         if (best && best.syncedLyrics) {
           const maxAllowedEndTimeSec = track.nextTrackStartSec ? track.nextTrackStartSec - 0.2 : undefined;
           const songItems = parseLrcContent(best.syncedLyrics, track.startSec, maxAllowedEndTimeSec);
@@ -220,13 +235,23 @@ export async function batchFetchConcurrency<T, R>(
   return results;
 }
 
+const MUSIC_SIGNAL_RE =
+  /\b(music|song|songs|mix|lofi|playlist|acoustic|lyrics?|album|chill|hits|soundtrack|ost|mv|official audio|official video|music video|cover|ballad|pop|rock|jazz|vevo|feat|ft\.|nhạc|bài hát|tuyển tập)\b/i;
+
+const CHAPTER_STOP_TITLE_RE =
+  /^(intro|introduction|outro|conclusion|summary|overview|setup|installation|chapter\s+\d+|part\s+\d+|lesson\s+\d+|q\s*&\s*a|demo|recap)$/i;
+
 /**
  * Fetch and stitch LRCLIB lyrics for YouTube Compilation Videos (Music Mixes with Tracklists in description)
- * Uses 4x Parallel Batch Fetching for 100% track coverage in ~2 seconds.
- * Applies Strict Timeline Validation to guarantee zero lyric overlap across song boundaries.
+ * Uses 4x Parallel Batch Fetching and validates every candidate via isSafeLrclibCandidate.
  */
-export async function fetchCompilationTracklistLyrics(videoId: string): Promise<RawSubtitleItem[]> {
+export async function fetchCompilationTracklistLyrics(
+  videoId: string,
+  videoTitle?: string,
+  authorName?: string
+): Promise<RawSubtitleItem[]> {
   if (!videoId) return [];
+  if (videoTitle && NON_MUSIC_TITLE_RE.test(videoTitle)) return [];
 
   try {
     // Fetch description via YouTube Innertube API (bypasses Google consent HTML blocks)
@@ -242,6 +267,7 @@ export async function fetchCompilationTracklistLyrics(videoId: string): Promise<
           videoId,
           context: { client: { clientName: "WEB", clientVersion: "2.20240501.00.00", hl: "en", gl: "US" } },
         }),
+        signal: AbortSignal.timeout(4000),
         cache: "no-store",
       });
 
@@ -258,6 +284,7 @@ export async function fetchCompilationTracklistLyrics(videoId: string): Promise<
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
           "Accept-Language": "en-US,en;q=0.9",
         },
+        signal: AbortSignal.timeout(4000),
       });
 
       if (watchRes.ok) {
@@ -298,6 +325,17 @@ export async function fetchCompilationTracklistLyrics(videoId: string): Promise<
 
     if (rawTracks.length < 2) return [];
 
+    // Guard against regular video chapter timestamps (e.g. "00:00 Intro", "05:10 Setup")
+    const artistDashCount = rawTracks.filter((t) => /\s[-–]\s/.test(t.rawTitle)).length;
+    const chapterNoiseCount = rawTracks.filter((t) => CHAPTER_STOP_TITLE_RE.test(t.rawTitle)).length;
+    const hasTitleMusicHint = MUSIC_SIGNAL_RE.test(`${videoTitle || ""} ${authorName || ""}`);
+    if (chapterNoiseCount >= 2 && !hasTitleMusicHint && artistDashCount < 2) {
+      return [];
+    }
+    if (!hasTitleMusicHint && artistDashCount < 2) {
+      return [];
+    }
+
     // Attach nextTrackStartSec for song boundary capping
     const tracks = rawTracks.map((t, idx) => ({
       ...t,
@@ -309,7 +347,9 @@ export async function fetchCompilationTracklistLyrics(videoId: string): Promise<
     const stitchedItems: RawSubtitleItem[] = [];
 
     // Parallel batch fetching with concurrency limit = 4 (processes ALL tracks in ~2s)
-    const fetchedResults = await batchFetchConcurrency(tracks, 4, fetchSingleTrackLyrics);
+    const fetchedResults = await batchFetchConcurrency(tracks, 4, (t) =>
+      fetchSingleTrackLyrics(t, authorName)
+    );
 
     let tracksWithLyrics = 0;
     for (const res of fetchedResults) {
@@ -333,7 +373,7 @@ export async function fetchCompilationTracklistLyrics(videoId: string): Promise<
 }
 
 const NON_MUSIC_TITLE_RE =
-  /\b(6 minute english|bbc learning english|ted talk|ted-ed|tedx|ielts|toeic|toefl|commencement|speech|lecture|podcast|interview|documentary|tutorial|grammar|lesson|listening practice|news|pronunciation|vocabulary)\b|\|\s*TED\b|\bTED\s*:/i;
+  /\b(6 minute english|bbc learning english|ted talk|ted-ed|tedx|ielts|toeic|toefl|commencement|speech|lecture|podcast|interview|documentary|tutorial|grammar|lesson|listening practice|news|pronunciation|vocabulary|course|deep dive|coding|programming|developer|framework|python|javascript|typescript|react|nextjs|keynote|conference|seminar|webinar|explained|guide|review|unboxing|vlog)\b|\|\s*TED\b|\bTED\s*:/i;
 
 const GENERIC_QUERY_STOP_WORDS = new Set([
   "video", "youtube", "english", "tieng", "anh", "hoc", "official", "lyric", "lyrics",
@@ -440,9 +480,11 @@ export async function fetchLrclibSyncedLyrics(
     return [];
   }
 
-  // 1. Compilation Video Tracklist Description Fallback Engine FIRST (Fastest & highest precision for music mixes like aZGCSLa3GLk)
-  if (videoId) {
-    const compilationLyrics = await fetchCompilationTracklistLyrics(videoId);
+  // 1. Compilation Video Tracklist Description Fallback Engine (only for genuine music/mix signals)
+  const hasCompilationMusicSignal =
+    MUSIC_SIGNAL_RE.test(`${videoTitle} ${authorName || ""}`) || /\s[-–]\s/.test(videoTitle);
+  if (videoId && hasCompilationMusicSignal) {
+    const compilationLyrics = await fetchCompilationTracklistLyrics(videoId, videoTitle, authorName);
     if (compilationLyrics.length > 0) {
       return compilationLyrics;
     }

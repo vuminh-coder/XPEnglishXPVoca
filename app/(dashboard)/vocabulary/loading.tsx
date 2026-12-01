@@ -1,16 +1,19 @@
-import { ShimmerBox, ShimmerText } from "@/shared/components/feedback/SkeletonLoaders";
+import {
+  AppTopHeaderSkeleton,
+  ShimmerBox,
+  ShimmerText,
+} from "@/shared/components/feedback/SkeletonLoaders";
 
 export default function VocabularyLoading() {
   return (
-    <div className="min-h-full bg-canvas flex flex-col">
-      {/* Mobile Header Skeleton */}
-      <div className="lg:hidden h-14 border-b border-theme px-4 flex items-center justify-between">
-        <ShimmerBox className="w-8 h-8 rounded-lg" />
-        <ShimmerText className="w-36 h-5 rounded-md" />
-        <ShimmerBox className="w-8 h-8 rounded-lg" />
-      </div>
+    <div className="min-h-full bg-canvas flex flex-col select-none">
+      {/* Mobile Header (< 1024px) */}
+      <AppTopHeaderSkeleton
+        className="lg:hidden"
+        showGamificationStats={false}
+      />
 
-      {/* Main Centered Unboxed Skeleton — 1:1 with VocabularyThemesClientList */}
+      {/* Main Centered Unboxed Editorial Skeleton */}
       <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-16 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
           <div className="space-y-2">
@@ -20,19 +23,15 @@ export default function VocabularyLoading() {
             </div>
             <ShimmerText className="h-4 w-80 max-w-full rounded" />
           </div>
-          <ShimmerBox className="h-9 w-32 rounded-lg shrink-0" />
+          <ShimmerBox className="h-9 w-36 rounded-lg bg-brand/25 shrink-0" />
         </div>
 
-        {/* Underline Tabs + Search Skeleton */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme pb-2">
-          <div className="flex items-center gap-5">
-            {[110, 125, 76].map((w, i) => (
-              <ShimmerBox
-                key={i}
-                style={{ width: w }}
-                className="h-5 rounded"
-              />
-            ))}
+        {/* Underline 3 Filter Tabs + Always-Visible Search */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme pb-2.5">
+          <div className="flex items-center gap-5 sm:gap-6 overflow-hidden">
+            <ShimmerBox className="h-5 w-28 rounded bg-brand/25 shrink-0" />
+            <ShimmerBox className="h-5 w-32 rounded shrink-0" />
+            <ShimmerBox className="h-5 w-20 rounded shrink-0" />
           </div>
           <ShimmerBox className="h-9 w-full lg:w-72 rounded-lg" />
         </div>

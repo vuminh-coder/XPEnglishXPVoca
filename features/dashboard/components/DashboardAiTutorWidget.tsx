@@ -84,18 +84,15 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
         <div className="flex items-center gap-2 min-w-0">
           <Bot className="w-4.5 h-4.5 stroke-[2.2] text-purple-600 dark:text-purple-400 shrink-0" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display truncate">
-            Hỏi Đáp Nhanh Với AI
+            Hỏi Nhanh AI
           </h3>
         </div>
       </div>
 
       {/* Form Input */}
-      <form onSubmit={handleInternalSubmit} className="space-y-2.5 shrink-0">
+      <form onSubmit={handleInternalSubmit} className="space-y-2 shrink-0">
         <div>
-          <label
-            htmlFor="ai-prompt-input"
-            className="text-xs font-medium text-slate-600 dark:text-slate-400 block mb-1.5"
-          >
+          <label htmlFor="ai-prompt-input" className="sr-only">
             Hỏi nhanh từ vựng, ngữ pháp hoặc dịch thuật
           </label>
           <div className="flex gap-2">
@@ -103,7 +100,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               id="ai-prompt-input"
               type="text"
               className="flex-1 min-w-0 h-10 px-3.5 text-xs sm:text-sm font-medium rounded-xl bg-surface border border-theme text-main focus:outline-none focus:border-purple-600 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-500/15 transition-all placeholder:text-slate-400"
-              placeholder="VD: Phân biệt 'affect' và 'effect'?"
+              placeholder="Hỏi từ vựng, ngữ pháp hoặc dịch..."
               value={aiQuestion}
               onChange={(e) => setAiQuestion(e.target.value)}
             />
@@ -122,26 +119,23 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Gửi câu hỏi</span>
+                  <span className="hidden sm:inline">Gửi</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* Quick Prompt Suggestion Pills (wrap cleanly on all viewports so mobile pills are never clipped) */}
+        {/* Concise Quick Prompt Suggestion Pills */}
         {!hasActiveResponse && (
           <div
             data-testid="ai-suggestion-chips"
             className="flex flex-wrap items-center gap-1.5 max-w-full"
           >
-            <span className="text-[11px] font-semibold text-sub shrink-0 mr-0.5">
-              Gợi ý:
-            </span>
             {[
-              "Phân biệt affect & effect",
-              "Mẹo nghe nối âm TOEIC",
-              "Thì Hiện tại hoàn thành",
+              "affect vs effect",
+              "Mẹo nối âm TOEIC",
+              "Hiện tại hoàn thành",
             ].map((chip) => (
               <button
                 key={chip}

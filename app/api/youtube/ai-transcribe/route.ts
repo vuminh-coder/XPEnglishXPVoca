@@ -4,14 +4,28 @@ import {
   RawTranscriptRequiredError,
 } from "@/features/myvideo/services/videoAiTranscribeService";
 
+export const maxDuration = 60;
+
 export async function POST(req: NextRequest) {
   try {
+    const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+    const guard = await checkConversationalAiRateLimit(
+      req,
+      "youtube_ai_transcribe",
+      15,
+      5,
+      60_000
+    );
+    if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+
     const body = await req.json();
-    const { videoId, videoTitle, authorName, rawTranscript } = body;
+    const { videoId: rawVideoId, videoTitle, authorName, rawTranscript } = body || {};
+    const { extractYouTubeVideoId } = await import("@/features/listening/utils/videoUrlHelper");
+    const videoId = typeof rawVideoId === "string" ? extractYouTubeVideoId(rawVideoId) : null;
 
     if (!videoId) {
       return NextResponse.json(
-        { error: "Vui lòng cung cấp videoId", success: false },
+        { error: "Vui lòng cung cấp videoId YouTube hợp lệ", success: false },
         { status: 400 }
       );
     }

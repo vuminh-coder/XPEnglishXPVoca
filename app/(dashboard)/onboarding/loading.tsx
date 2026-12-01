@@ -24,7 +24,6 @@ export default function OnboardingLoading() {
               <ShimmerBox className="h-5 w-20 rounded-md" />
               <ShimmerBox className="h-5 w-20 rounded-md" />
             </div>
-            <ShimmerBox className="w-8 h-8 rounded-lg" />
           </div>
         </div>
 
@@ -34,7 +33,10 @@ export default function OnboardingLoading() {
               <ShimmerBox className="h-4 w-44 rounded-md" />
               <ShimmerBox className="h-5 w-20 rounded-md" />
             </div>
-            <ShimmerBox className="h-7 w-3/4 rounded-lg" />
+            <div className="space-y-2">
+              <ShimmerBox className="h-3.5 w-48 rounded" />
+              <ShimmerBox className="h-7 w-3/4 rounded-lg" />
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <ShimmerBox
@@ -43,9 +45,12 @@ export default function OnboardingLoading() {
                 />
               ))}
             </div>
-            <div className="pt-4 border-t border-theme flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <ShimmerBox className="h-10 w-28 rounded-xl" />
-              <ShimmerBox className="h-10 w-40 rounded-xl bg-brand/25" />
+              <div className="flex items-center justify-between sm:justify-end gap-3">
+                <ShimmerBox className="h-4 w-28 rounded" />
+                <ShimmerBox className="h-10 w-40 rounded-xl bg-brand/25" />
+              </div>
             </div>
           </div>
 
@@ -56,6 +61,10 @@ export default function OnboardingLoading() {
               {Array.from({ length: 10 }).map((_, idx) => (
                 <ShimmerBox key={idx} className="h-9 rounded-lg" />
               ))}
+            </div>
+            <div className="pt-3 border-t border-theme space-y-1.5">
+              <ShimmerBox className="h-3 w-28 rounded" />
+              <ShimmerBox className="h-3 w-48 rounded" />
             </div>
           </aside>
         </div>

@@ -7,6 +7,7 @@ import { SkillType } from "@/stores/skillChartStore";
 export interface StudyTimeTrackerOptions {
   autoStart?: boolean;
   activeCondition?: boolean;
+  allowPassiveMediaPlayback?: boolean;
   flushIntervalSeconds?: number;
   minFlushSeconds?: number;
 }
@@ -18,6 +19,7 @@ export function useStudyTimeTracker(
   const {
     autoStart = true,
     activeCondition = true,
+    allowPassiveMediaPlayback = false,
     flushIntervalSeconds = 60,
     minFlushSeconds = 60,
   } = options;
@@ -92,9 +94,12 @@ export function useStudyTimeTracker(
     if (!isRunning) return;
 
     const interval = setInterval(() => {
-      // Idle check: pause if no interaction for > 90 seconds
+      // Keep active video playback counting even if mouse hasn't moved inside cross-origin YouTube iframe
       const now = Date.now();
-      if (now - lastActiveTimestampRef.current > 90000) {
+      if (allowPassiveMediaPlayback && activeCondition && !document.hidden) {
+        lastActiveTimestampRef.current = now;
+      } else if (now - lastActiveTimestampRef.current > 90000) {
+        // Idle check: pause if no interaction for > 90 seconds
         return;
       }
 
