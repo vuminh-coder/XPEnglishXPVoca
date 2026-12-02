@@ -36,10 +36,6 @@ import {
 } from "@/features/listening/utils/lessonIdHelper";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import {
-  processHighPrecisionSubtitles,
-  getLastFetchedVideoMeta,
-} from "@/features/listening/services/youtubeSubtitleService";
-import {
   resolveLessonMedia,
   buildEffectiveSentence,
 } from "@/features/listening/utils/lessonMedia";
@@ -72,9 +68,6 @@ const SentenceReportModal = dynamic(
   { ssr: false }
 );
 
-const BASIC_LEVELS = new Set(["Easy", "Beginner", "A1", "A2"]);
-const ADVANCED_LEVELS = new Set(["Hard", "Advanced", "C1", "C2"]);
-
 const INITIAL_AUDIO_FALLBACK_LESSONS = MOCK_LESSONS_DATA.filter(
   (l: any) =>
     !l.isVideo &&
@@ -84,6 +77,49 @@ const INITIAL_AUDIO_FALLBACK_LESSONS = MOCK_LESSONS_DATA.filter(
     !String(l.audioUrl || "").includes("youtube") &&
     !String(l.audioUrl || "").includes("youtu.be")
 );
+
+function mergeAudioCatalogLessons(
+  apiLessons: any[] | null | undefined,
+  fallbackLessons: any[]
+): any[] {
+  if (!Array.isArray(apiLessons) || apiLessons.length === 0) {
+    return fallbackLessons;
+  }
+
+  const seenIds = new Set<string>();
+  const seenTitles = new Set<string>();
+
+  for (const item of apiLessons) {
+    if (item?.id) {
+      const rawId = String(item.id);
+      seenIds.add(rawId);
+      const canonical = resolveCanonicalLessonId(rawId);
+      if (canonical) seenIds.add(canonical);
+    }
+    const normTitle = String(item?.title || "").trim().toLowerCase();
+    if (normTitle) seenTitles.add(normTitle);
+  }
+
+  const missingCurated = fallbackLessons
+    .filter((item) => {
+      const rawId = String(item?.id || "");
+      const canonical = resolveCanonicalLessonId(rawId);
+      const normTitle = String(item?.title || "").trim().toLowerCase();
+      if (seenIds.has(rawId) || (canonical && seenIds.has(canonical))) {
+        return false;
+      }
+      if (normTitle && seenTitles.has(normTitle)) {
+        return false;
+      }
+      return true;
+    })
+    .map((lesson) => ({
+      ...lesson,
+      totalSentences: lesson.transcript?.length || lesson.totalSentences || 0,
+    }));
+
+  return [...apiLessons, ...missingCurated];
+}
 
 function parseCompletedSentencesMap(arr: any[]): { [idx: number]: boolean } {
   const compMap: { [idx: number]: boolean } = {};
@@ -278,18 +314,21 @@ export function ListeningSpeakingPageContent({
   const audioFilters = useAudioCatalogStore((s) => s.filters);
   const setListingSearch = useAudioCatalogStore((s) => s.setListingSearch);
   const listingSearch = audioFilters.listingSearch;
-  const shuffleSeedBasic = audioFilters.shuffleSeedBasic;
-  const shuffleSeedAdvanced = audioFilters.shuffleSeedAdvanced;
 
   const [lessonsList, setLessonsList] = useState<any[]>(() =>
     cachedAudioLessons && cachedAudioLessons.length > 0
-      ? cachedAudioLessons
+      ? mergeAudioCatalogLessons(cachedAudioLessons, INITIAL_AUDIO_FALLBACK_LESSONS)
       : INITIAL_AUDIO_FALLBACK_LESSONS
   );
 
   useEffect(() => {
     if (cachedAudioLessons && cachedAudioLessons.length > 0) {
-      setLessonsList(cachedAudioLessons);
+      setLessonsList(
+        mergeAudioCatalogLessons(
+          cachedAudioLessons,
+          INITIAL_AUDIO_FALLBACK_LESSONS
+        )
+      );
     }
   }, [cachedAudioLessons]);
 
@@ -1524,11 +1563,7 @@ export function ListeningSpeakingPageContent({
           ? `${canonicalHubRoot}/video`
           : `${canonicalHubRoot}/audio`;
 
-      const lessonIdx = lessonsList.findIndex((l) =>
-        isSameLessonId(l.id, lessonId)
-      );
-      const idQuery =
-        lessonIdx !== -1 && !isVideo ? String(lessonIdx + 1) : lessonId;
+      const idQuery = encodeURIComponent(canonical || lessonId);
 
       router.push(`${targetRoute}?id=${idQuery}&mode=${practiceMode}`);
     },
@@ -1706,253 +1741,6 @@ export function ListeningSpeakingPageContent({
       lookupWord,
     ]
   );
-
-  // Create AI Lesson Form State (Text + YouTube CC)
-  const [showCreateForm, setShowCreateForm] = useState(false);
-  const [createModeTab, setCreateModeTab] = useState<"text" | "youtube">(
-    "text"
-  );
-  const [newTitle, setNewTitle] = useState("");
-  const [newText, setNewText] = useState("");
-  const [newThumbnail, setNewThumbnail] = useState("");
-  const [newAccent, setNewAccent] = useState("en-US");
-  const [newLevel, setNewLevel] = useState("B1");
-  const [isCreatingLesson, setIsCreatingLesson] = useState(false);
-  const [youtubeUrl, setYoutubeUrl] = useState("");
-  const [isExtractingYoutube, setIsExtractingYoutube] = useState(false);
-
-  const handleExtractYoutubeSubtitles = async () => {
-    const videoId = extractYouTubeVideoId(youtubeUrl);
-    if (!videoId) {
-      addToast({
-        type: "warning",
-        title: "Link YouTube không hợp lệ",
-        message:
-          "Hỗ trợ mọi định dạng: watch?v=..., youtu.be/..., shorts/..., hoặc live/...",
-      });
-      return;
-    }
-
-    try {
-      setIsExtractingYoutube(true);
-      addToast({
-        type: "info",
-        title: "Đang bóc tách & chuẩn hóa phụ đề từ YouTube...",
-      });
-
-      const { storeSubtitles, metadata } = await processHighPrecisionSubtitles(
-        videoId,
-        newTitle.trim() || undefined
-      );
-      const serverMeta = getLastFetchedVideoMeta();
-
-      const sentences = storeSubtitles
-        .map((sub, idx) => {
-          const startTime = Number.isFinite(sub.startTime)
-            ? sub.startTime
-            : idx * 5;
-          const endTime =
-            Number.isFinite(sub.endTime) && sub.endTime > startTime
-              ? sub.endTime
-              : startTime + 4;
-          return {
-            id: idx + 1,
-            text: sub.textEn,
-            translation: sub.textVn || "",
-            startTime,
-            endTime,
-            wordTimings: sub.wordTimings,
-          };
-        })
-        .filter((s) => s.text.trim().length > 0);
-
-      if (sentences.length === 0) {
-        throw new Error("Không trích xuất được phụ đề văn bản hợp lệ");
-      }
-
-      const lastEnd = sentences[sentences.length - 1]?.endTime ?? 180;
-      const autoTitle =
-        newTitle.trim() ||
-        metadata?.title ||
-        serverMeta?.title ||
-        `YouTube Lesson: ${videoId}`;
-      const autoThumbnail = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-
-      const createRes = await fetch("/api/listening/lessons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: autoTitle,
-          category: "YouTube AI",
-          level: newLevel,
-          accent: newAccent,
-          duration: `${Math.max(1, Math.ceil(lastEnd / 60))} min`,
-          audioUrl: `https://www.youtube.com/watch?v=${videoId}`,
-          imageUrl: newThumbnail.trim() || autoThumbnail,
-          transcript: sentences,
-        }),
-      });
-
-      const createJson = await createRes.json();
-      if (createJson.success && createJson.data) {
-        setLessonsList((prev) => [createJson.data, ...prev]);
-        setShowCreateForm(false);
-        setYoutubeUrl("");
-        setNewTitle("");
-        handleSelectLesson(createJson.data.id);
-        awardXp(20, practiceMode);
-        addToast({
-          type: "success",
-          title: "Đã tạo bài Video thành công! (+20 XP)",
-          message: `Đã chuẩn hóa ${sentences.length} câu phụ đề khớp mốc thời gian.`,
-        });
-      } else {
-        throw new Error(createJson.error || "Không thể lưu bài học");
-      }
-    } catch (err: any) {
-      addToast({
-        type: "error",
-        title: "Không trích xuất được phụ đề tự động",
-        message:
-          err?.message ||
-          "Video chưa có CC tiếng Anh. Bạn có thể chuyển sang trang Video của tôi (/myvideo) để dán .SRT.",
-      });
-    } finally {
-      setIsExtractingYoutube(false);
-    }
-  };
-
-  const handleCreateArticle = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (createModeTab === "youtube") {
-      await handleExtractYoutubeSubtitles();
-      return;
-    }
-    if (!newTitle.trim() || !newText.trim() || isCreatingLesson) {
-      addToast({
-        type: "warning",
-        title: "Vui lòng nhập đầy đủ tiêu đề và nội dung đoạn văn!",
-      });
-      return;
-    }
-
-    setIsCreatingLesson(true);
-    const sentences = newText
-      .split(/(?<=[.?!])\s+/)
-      .filter((s) => s.trim().length > 0)
-      .map((s, idx) => ({
-        id: idx + 1,
-        text: s.trim(),
-        translation: "Đoạn văn được tạo bởi AI (Chưa có bản dịch song ngữ)",
-        startTime: idx * 5,
-        endTime: (idx + 1) * 5,
-      }));
-
-    try {
-      const res = await fetch("/api/listening/lessons", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: newTitle.trim(),
-          category: "Bài học của bạn (Custom AI)",
-          level: newLevel,
-          accent: newAccent,
-          duration: `${Math.max(1, Math.ceil(sentences.length * 0.4))} min`,
-          imageUrl: newThumbnail.trim() || undefined,
-          transcript: sentences,
-        }),
-      });
-
-      const json = await res.json();
-      if (json.success && json.data) {
-        const createdLesson = json.data;
-        setLessonsList((prev) => [createdLesson, ...prev]);
-        setShowCreateForm(false);
-        setNewTitle("");
-        setNewText("");
-        setNewThumbnail("");
-        handleSelectLesson(createdLesson.id);
-        awardXp(15, practiceMode);
-        addToast({
-          type: "success",
-          title: "Đã tạo bài học AI thành công! (+15 XP)",
-        });
-      } else {
-        addToast({
-          type: "error",
-          title: "Lỗi",
-          message: json.error || "Không thể tạo bài học lúc này.",
-        });
-      }
-    } catch {
-      addToast({
-        type: "error",
-        title: "Lỗi mạng",
-        message: "Không thể kết nối máy chủ để lưu bài học.",
-      });
-    } finally {
-      setIsCreatingLesson(false);
-    }
-  };
-
-  // Curated Hub Rows
-  const displayedBasicLessons = useMemo(() => {
-    const easyPool = lessonsList.filter((l) => {
-      const lvl = String(l.level || "").toUpperCase();
-      return (
-        BASIC_LEVELS.has(l.level) ||
-        lvl.includes("A1") ||
-        lvl.includes("A2") ||
-        lvl.includes("EASY") ||
-        lvl.includes("BEGINNER")
-      );
-    });
-    const safeBasic =
-      easyPool.length > 0
-        ? easyPool
-        : lessonsList.slice(0, Math.ceil(lessonsList.length / 3));
-
-    if (listingSearch.trim()) {
-      const q = listingSearch.toLowerCase();
-      return safeBasic.filter(
-        (l) =>
-          l.title.toLowerCase().includes(q) ||
-          l.category?.toLowerCase().includes(q)
-      );
-    }
-    if (shuffleSeedBasic === 0) return safeBasic;
-    const offset = (shuffleSeedBasic * 5) % Math.max(1, safeBasic.length);
-    return [...safeBasic.slice(offset), ...safeBasic.slice(0, offset)];
-  }, [lessonsList, listingSearch, shuffleSeedBasic]);
-
-  const displayedAdvancedLessons = useMemo(() => {
-    const hardPool = lessonsList.filter((l) => {
-      const lvl = String(l.level || "").toUpperCase();
-      return (
-        ADVANCED_LEVELS.has(l.level) ||
-        lvl.includes("C1") ||
-        lvl.includes("C2") ||
-        lvl.includes("HARD") ||
-        lvl.includes("ADVANCED")
-      );
-    });
-    const safeAdv =
-      hardPool.length > 0
-        ? hardPool
-        : lessonsList.slice(Math.ceil((lessonsList.length * 2) / 3));
-
-    if (listingSearch.trim()) {
-      const q = listingSearch.toLowerCase();
-      return safeAdv.filter(
-        (l) =>
-          l.title.toLowerCase().includes(q) ||
-          l.category?.toLowerCase().includes(q)
-      );
-    }
-    if (shuffleSeedAdvanced === 0) return safeAdv;
-    const offset = (shuffleSeedAdvanced * 5) % Math.max(1, safeAdv.length);
-    return [...safeAdv.slice(offset), ...safeAdv.slice(0, offset)];
-  }, [lessonsList, listingSearch, shuffleSeedAdvanced]);
 
   const recommendedLessons = useMemo(() => {
     return lessonsList
@@ -2157,7 +1945,11 @@ export function ListeningSpeakingPageContent({
       );
     }
   } else if (isLoadingLessons && !selectedLessonId && initialMode !== "video") {
-    return <ListeningListingSkeleton />;
+    return practiceMode === "shadowing" ? (
+      <ShadowingListingSkeleton />
+    ) : (
+      <ListeningListingSkeleton />
+    );
   }
 
   const activeCompletedSentences =
@@ -2196,27 +1988,6 @@ export function ListeningSpeakingPageContent({
               completedLessonIds={completedLessonIds}
               listingSearch={listingSearch}
               setListingSearch={setListingSearch}
-              showCreateForm={showCreateForm}
-              setShowCreateForm={setShowCreateForm}
-              createModeTab={createModeTab}
-              setCreateModeTab={setCreateModeTab}
-              youtubeUrl={youtubeUrl}
-              setYoutubeUrl={setYoutubeUrl}
-              newTitle={newTitle}
-              setNewTitle={setNewTitle}
-              newThumbnail={newThumbnail}
-              setNewThumbnail={setNewThumbnail}
-              newText={newText}
-              setNewText={setNewText}
-              newAccent={newAccent}
-              setNewAccent={setNewAccent}
-              newLevel={newLevel}
-              setNewLevel={setNewLevel}
-              isExtractingYoutube={isExtractingYoutube}
-              isCreatingLesson={isCreatingLesson}
-              handleCreateArticle={handleCreateArticle}
-              displayedBasicLessons={displayedBasicLessons}
-              displayedAdvancedLessons={displayedAdvancedLessons}
               activeHubMode={initialMode}
               basePath={basePath}
             />

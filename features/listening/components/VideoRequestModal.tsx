@@ -182,6 +182,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
             <button
               type="button"
               onClick={onClose}
+              aria-label="Đóng"
               className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             >
               <X className="w-4.5 h-4.5" />
@@ -339,7 +340,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                     onClick={onClose}
                     className="px-4 py-2.5 rounded-xl text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
                   >
-                    Đóng
+                    Hủy bỏ
                   </button>
                   <button
                     type="submit"

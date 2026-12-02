@@ -65,6 +65,7 @@ export interface SkillPracticeActionMeta {
   Icon: React.ComponentType<{ className?: string }>;
   iconBoxClass: string;
   buttonClass: string;
+  linkClass: string;
 }
 
 export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
@@ -76,6 +77,7 @@ export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
     iconBoxClass: "bg-brand-tint text-brand-text",
     buttonClass:
       "bg-brand-tint text-brand-text border border-brand-subtle hover:bg-brand hover:text-white",
+    linkClass: "text-brand-text hover:text-brand",
   },
   shadowing: {
     title: "Nhại giọng Shadowing",
@@ -85,6 +87,7 @@ export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
     iconBoxClass: "bg-cyan-500/12 dark:bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
     buttonClass:
       "bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 border border-cyan-200/80 dark:border-cyan-800/70 hover:bg-cyan-600 hover:text-white",
+    linkClass: "text-cyan-700 dark:text-cyan-400 hover:text-cyan-600 dark:hover:text-cyan-300",
   },
   speaking: {
     title: "Hội thoại tự do cùng AI",
@@ -94,6 +97,7 @@ export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
     iconBoxClass: "bg-purple-500/12 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400",
     buttonClass:
       "bg-purple-50 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/70 hover:bg-purple-600 hover:text-white",
+    linkClass: "text-purple-700 dark:text-purple-400 hover:text-purple-600 dark:hover:text-purple-300",
   },
   vocab: {
     title: "Luyện từ vựng phản xạ",
@@ -103,6 +107,7 @@ export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
     iconBoxClass: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
     buttonClass:
       "bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-600 hover:text-white",
+    linkClass: "text-emerald-700 dark:text-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-300",
   },
   writing: {
     title: "Ghép câu chuẩn ngữ pháp",
@@ -112,5 +117,6 @@ export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
     iconBoxClass: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
     buttonClass:
       "bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/70 hover:bg-amber-500 hover:text-white",
+    linkClass: "text-amber-700 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300",
   },
 };

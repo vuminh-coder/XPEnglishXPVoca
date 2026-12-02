@@ -28,7 +28,7 @@ export async function GET(request: Request) {
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
 
-    const cacheKey = `listening_lessons:${mode}:${category || "ALL"}:${level || "ALL"}:${search || ""}:${userId || "guest"}:${takeLimit}`;
+    const cacheKey = `listening_lessons_v2:${mode}:${category || "ALL"}:${level || "ALL"}:${search || ""}:${userId || "guest"}:${takeLimit}`;
     const cached = memoryCache.get<any[]>(cacheKey);
     if (cached) {
       return NextResponse.json(
@@ -140,6 +140,7 @@ export async function GET(request: Request) {
             }),
       ]);
 
+      const curatedById = new Map(MOCK_LESSONS_DATA.map((m) => [m.id, m]));
       const listeningItems = lessons.map((lesson: any) => {
         const userProgress = lesson.progresses?.[0] || null;
         const completedCount = Array.isArray(userProgress?.completedSentences)
@@ -149,16 +150,18 @@ export async function GET(request: Request) {
         const isCompleted = userProgress?.status === "COMPLETED";
         const ytId = extractYouTubeVideoId(lesson.audioUrl || "");
         const isYtVideo = Boolean(ytId) || isVideoLessonIdentifier(lesson.id, lesson);
+        const curated = !isYtVideo ? curatedById.get(lesson.id) : undefined;
 
         return {
           id: lesson.id,
-          title: lesson.title,
-          category: lesson.category,
-          level: lesson.level,
-          duration: lesson.duration,
-          accent: lesson.accent,
-          audioUrl: lesson.audioUrl,
-          imageUrl: lesson.imageUrl,
+          title: curated?.title || lesson.title,
+          category: curated?.category || lesson.category,
+          level: curated?.level || lesson.level,
+          duration: curated?.duration || lesson.duration,
+          accent: curated?.accent || lesson.accent,
+          audioUrl: curated?.audioUrl || lesson.audioUrl,
+          imageUrl: curated?.imageUrl || lesson.imageUrl,
+          ...(curated?.transcript ? { totalSentences: curated.transcript.length } : {}),
           userStatus: isCompleted ? "COMPLETED" : userProgress?.status || "NOT_STARTED",
           completedSentencesCount: completedCount,
           completedSentences: userProgress?.completedSentences || [],

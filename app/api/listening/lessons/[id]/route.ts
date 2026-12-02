@@ -22,7 +22,7 @@ export async function GET(
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
 
-    const cacheKey = `listening_lesson_detail_v3:${id}:${userId || "guest"}`;
+    const cacheKey = `listening_lesson_detail_v6:${id}:${userId || "guest"}`;
     const cached = memoryCache.get<any>(cacheKey);
     const canonicalId = resolveCanonicalLessonId(id);
     if (cached && (isSameLessonId(cached.id, id) || (canonicalId && isSameLessonId(cached.id, canonicalId)))) {
@@ -40,8 +40,13 @@ export async function GET(
       );
     }
 
+    const curatedPriority = findVideoLessonByKey(id);
+    const curatedAudioMatch = !curatedPriority
+      ? MOCK_LESSONS_DATA.find((l) => l.id === id) ||
+        (canonicalId ? MOCK_LESSONS_DATA.find((l) => l.id === canonicalId) : undefined)
+      : undefined;
+
     let lessonData: any = await safeDbExecute(async () => {
-      const curatedPriority = findVideoLessonByKey(id);
       let lesson: any = null;
 
       // 1. Curated video lessons prioritize VideoLesson + LessonSegment (never stale legacy ListeningLesson JSON clones)
@@ -84,8 +89,9 @@ export async function GET(
           }
         }
 
-        // 2. Fallback: if not found, try finding by formatted id (listen_XXX, listen_toeic_XXX) or pad3
-        if (!lesson) {
+        // 2. Fallback: if not found and NOT an explicit exact mock ID, try legacy numeric/pad3 lookup
+        const hasExactMockMatch = MOCK_LESSONS_DATA.some((l) => l.id === id);
+        if (!lesson && !hasExactMockMatch) {
           const isNumericOrPrefix = /^\d+$/.test(id) || /^(?:listen|lesson|toeic)[\w-]*?_?(\d+)$/i.test(id);
           if (isNumericOrPrefix) {
             const numMatch = id.match(/_?(\d+)$/);
@@ -243,7 +249,7 @@ export async function GET(
       const userProgress = (lesson as any).progresses?.[0] || null;
       const userNote = (lesson as any).notes?.[0] || null;
 
-      const transcriptArray = Array.isArray(lesson.transcript) ? lesson.transcript : [];
+      const transcriptArray = curatedAudioMatch?.transcript || (Array.isArray(lesson.transcript) ? lesson.transcript : []);
       const totalSentences = transcriptArray.length;
       const completedCount = Array.isArray(userProgress?.completedSentences)
         ? userProgress.completedSentences.length
@@ -253,8 +259,10 @@ export async function GET(
         userProgress?.status === "COMPLETED" ||
         (totalSentences > 0 && completedCount >= totalSentences);
 
+      const baseLesson = curatedAudioMatch ? { ...lesson, ...curatedAudioMatch } : lesson;
+
       return {
-        ...lesson,
+        ...baseLesson,
         totalSentences,
         userProgress: userProgress
           ? {

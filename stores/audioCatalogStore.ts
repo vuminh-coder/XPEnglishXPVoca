@@ -9,6 +9,16 @@ import {
 import { isVideoLessonIdentifier } from "@/features/listening/utils/lessonMedia";
 
 export type AudioCategoryTab = "all" | "basic" | "intermediate" | "advanced" | "completed";
+export type AudioTopicSlug =
+  | "all"
+  | "daily-life"
+  | "travel-culture"
+  | "business-career"
+  | "tech-academic"
+  | "toeic"
+  | "completed";
+export type AudioLevelFilter = "Tất cả" | "A1-A2" | "B1-B2" | "C1-C2";
+export type AudioSortOption = "popular" | "shortest" | "title_asc";
 export type AudioCatalogMode = "audio" | "video" | "all";
 
 export interface CatalogModeCacheEntry {
@@ -33,6 +43,9 @@ export function isAudioEntryStale(timestamp: number, maxAgeMs = AUDIO_CATALOG_ST
 export interface AudioCatalogFilters {
   listingSearch: string;
   activeCategoryTab: AudioCategoryTab;
+  audioTopic: AudioTopicSlug;
+  audioLevel: AudioLevelFilter;
+  audioSortBy: AudioSortOption;
   shuffleSeedBasic: number;
   shuffleSeedIntermediate: number;
   shuffleSeedAdvanced: number;
@@ -61,6 +74,9 @@ interface AudioCatalogStoreState {
   // Filter Setters
   setListingSearch: (query: string) => void;
   setActiveCategoryTab: (tab: AudioCategoryTab) => void;
+  setAudioTopic: (topic: AudioTopicSlug) => void;
+  setAudioLevel: (level: AudioLevelFilter) => void;
+  setAudioSortBy: (sort: AudioSortOption) => void;
   setShuffleSeedBasic: (seed: number | ((prev: number) => number)) => void;
   setShuffleSeedIntermediate: (seed: number | ((prev: number) => number)) => void;
   setShuffleSeedAdvanced: (seed: number | ((prev: number) => number)) => void;
@@ -201,6 +217,9 @@ function clearLocalStorageDetailKeys(
 const DEFAULT_AUDIO_FILTERS: AudioCatalogFilters = {
   listingSearch: "",
   activeCategoryTab: "all",
+  audioTopic: "all",
+  audioLevel: "Tất cả",
+  audioSortBy: "popular",
   shuffleSeedBasic: 0,
   shuffleSeedIntermediate: 0,
   shuffleSeedAdvanced: 0,
@@ -445,6 +464,33 @@ export const useAudioCatalogStore = create<AudioCatalogStoreState>((set, get) =>
       filters: {
         ...state.filters,
         activeCategoryTab: tab,
+      },
+    }));
+  },
+
+  setAudioTopic: (topic: AudioTopicSlug) => {
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        audioTopic: topic,
+      },
+    }));
+  },
+
+  setAudioLevel: (level: AudioLevelFilter) => {
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        audioLevel: level,
+      },
+    }));
+  },
+
+  setAudioSortBy: (sort: AudioSortOption) => {
+    set((state) => ({
+      filters: {
+        ...state.filters,
+        audioSortBy: sort,
       },
     }));
   },

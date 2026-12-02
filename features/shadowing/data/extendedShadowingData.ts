@@ -63,10 +63,10 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
     "transcript": [
       {
         "id": "s1",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "Good afternoon, passengers. May I have your attention for an urgent flight update?",
-        "vietnamese": "Xin chào quý hành khách. Tôi xin phép được thu hút sự chú ý của quý vị cho một cập nhật chuyến bay khẩn cấp.",
-        "translation": "Xin chào quý hành khách. Tôi xin phép được thu hút sự chú ý của quý vị cho một cập nhật chuyến bay khẩn cấp.",
+        "vietnamese": "Xin chào quý hành khách. Xin quý vị vui lòng chú ý lắng nghe thông báo khẩn cấp về chuyến bay.",
+        "translation": "Xin chào quý hành khách. Xin quý vị vui lòng chú ý lắng nghe thông báo khẩn cấp về chuyến bay.",
         "startTime": 0,
         "endTime": 4.5,
         "duration": 4.5,
@@ -140,7 +140,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s2",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "Due to unforeseen thunderstorm activity over the eastern corridor, Flight 842 has been delayed.",
         "vietnamese": "Do hoạt động dông bão không lường trước được ở hành lang phía đông, Chuyến bay 842 đã bị hoãn.",
         "translation": "Do hoạt động dông bão không lường trước được ở hành lang phía đông, Chuyến bay 842 đã bị hoãn.",
@@ -222,7 +222,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s3",
-        "speaker": "Speaker B",
+        "speaker": "Passenger",
         "text": "Excuse me, officer. I have a connecting flight in Frankfurt that departs in two hours.",
         "vietnamese": "Xin lỗi nhân viên. Tôi có một chuyến bay nối chuyến ở Frankfurt sẽ khởi hành trong hai giờ nữa.",
         "translation": "Xin lỗi nhân viên. Tôi có một chuyến bay nối chuyến ở Frankfurt sẽ khởi hành trong hai giờ nữa.",
@@ -309,7 +309,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s4",
-        "speaker": "Speaker B",
+        "speaker": "Passenger",
         "text": "Will the airline be able to rebook me on an alternative route if I miss it?",
         "vietnamese": "Liệu hãng hàng không có thể đặt lại cho tôi một tuyến đường thay thế nếu tôi bị lỡ chuyến không?",
         "translation": "Liệu hãng hàng không có thể đặt lại cho tôi một tuyến đường thay thế nếu tôi bị lỡ chuyến không?",
@@ -401,7 +401,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s5",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "Don't worry, sir. We are actively arranging rebooking options for all connecting passengers.",
         "vietnamese": "Xin đừng lo lắng, thưa ông. Chúng tôi đang tích cực sắp xếp các tùy chọn đặt lại vé cho tất cả hành khách nối chuyến.",
         "translation": "Xin đừng lo lắng, thưa ông. Chúng tôi đang tích cực sắp xếp các tùy chọn đặt lại vé cho tất cả hành khách nối chuyến.",
@@ -478,7 +478,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s6",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "If your flight is delayed for more than three hours, complimentary hotel vouchers will be provided.",
         "vietnamese": "Nếu chuyến bay của bạn bị hoãn quá ba giờ, phiếu lưu trú khách sạn miễn phí sẽ được cung cấp.",
         "translation": "Nếu chuyến bay của bạn bị hoãn quá ba giờ, phiếu lưu trú khách sạn miễn phí sẽ được cung cấp.",
@@ -570,7 +570,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s7",
-        "speaker": "Speaker B",
+        "speaker": "Passenger",
         "text": "That sounds reassuring. Should I head to Customer Service Desk 4 right now?",
         "vietnamese": "Nghe vậy tôi cũng yên tâm phần nào. Tôi có nên đến Quầy Phục vụ Khách hàng số 4 ngay bây giờ không?",
         "translation": "Nghe vậy tôi cũng yên tâm phần nào. Tôi có nên đến Quầy Phục vụ Khách hàng số 4 ngay bây giờ không?",
@@ -647,7 +647,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s8",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "Yes, please present your boarding pass and passport to the agent at Desk 4.",
         "vietnamese": "Vâng, xin vui lòng xuất trình thẻ lên máy bay và hộ chiếu của bạn cho nhân viên tại Quầy 4.",
         "translation": "Vâng, xin vui lòng xuất trình thẻ lên máy bay và hộ chiếu của bạn cho nhân viên tại Quầy 4.",
@@ -729,7 +729,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s9",
-        "speaker": "Speaker B",
+        "speaker": "Passenger",
         "text": "Thank you for your prompt assistance. I appreciate your clear guidance.",
         "vietnamese": "Cảm ơn bạn vì sự hỗ trợ kịp thời. Tôi rất trân trọng sự hướng dẫn rõ ràng của bạn.",
         "translation": "Cảm ơn bạn vì sự hỗ trợ kịp thời. Tôi rất trân trọng sự hướng dẫn rõ ràng của bạn.",
@@ -796,7 +796,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s10",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "You're very welcome. Have a safe journey, and we wish you a pleasant flight once rebooked.",
         "vietnamese": "Không có gì thưa ông. Chúc ông có một hành trình an toàn và chuyến bay tốt đẹp sau khi được đặt lại vé.",
         "translation": "Không có gì thưa ông. Chúc ông có một hành trình an toàn và chuyến bay tốt đẹp sau khi được đặt lại vé.",
@@ -888,7 +888,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s11",
-        "speaker": "Speaker B",
+        "speaker": "Passenger",
         "text": "Will my luggage be automatically transferred to the new aircraft?",
         "vietnamese": "Hành lý của tôi có tự động được chuyển sang máy bay mới không?",
         "translation": "Hành lý của tôi có tự động được chuyển sang máy bay mới không?",
@@ -950,7 +950,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s12",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "Yes, our ground crew will handle your checked bags directly without requiring you to re-check them.",
         "vietnamese": "Vâng, đội ngũ nhân viên mặt đất của chúng tôi sẽ xử lý hành lý ký gửi của bạn trực tiếp mà không cần bạn phải làm thủ tục lại.",
         "translation": "Vâng, đội ngũ nhân viên mặt đất của chúng tôi sẽ xử lý hành lý ký gửi của bạn trực tiếp mà không cần bạn phải làm thủ tục lại.",
@@ -1042,7 +1042,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s13",
-        "speaker": "Speaker B",
+        "speaker": "Passenger",
         "text": "That is wonderful news. Thank you again for your outstanding service.",
         "vietnamese": "Đó là một tin tuyệt vời. Cảm ơn bạn một lần nữa vì sự phục vụ tuyệt vời.",
         "translation": "Đó là một tin tuyệt vời. Cảm ơn bạn một lần nữa vì sự phục vụ tuyệt vời.",
@@ -1109,7 +1109,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s14",
-        "speaker": "Speaker A",
+        "speaker": "Gate Agent",
         "text": "It is our absolute pleasure. Enjoy your flight and stay safe!",
         "vietnamese": "Đó hoàn toàn là niềm vinh hạnh của chúng tôi. Chúc bạn có một chuyến bay vui vẻ và an toàn!",
         "translation": "Đó hoàn toàn là niềm vinh hạnh của chúng tôi. Chúc bạn có một chuyến bay vui vẻ và an toàn!",
@@ -1185,7 +1185,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           "Because baggage sorting machines malfunctioned at the international terminal"
         ],
         "correctIndex": 1,
-        "explanation": "Speaker A states in sentence 2: 'Due to unforeseen thunderstorm activity over the eastern corridor, Flight 842 has been delayed.'"
+        "explanation": "The gate agent states in sentence 2: 'Due to unforeseen thunderstorm activity over the eastern corridor, Flight 842 has been delayed.'"
       },
       {
         "question": "What comprehensive accommodations are granted to the delayed connecting passenger?",
@@ -1231,7 +1231,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
           "Because baggage sorting machines malfunctioned at the international terminal"
         ],
         "correctIndex": 1,
-        "explanation": "Speaker A states in sentence 2: 'Due to unforeseen thunderstorm activity over the eastern corridor, Flight 842 has been delayed.'"
+        "explanation": "The gate agent states in sentence 2: 'Due to unforeseen thunderstorm activity over the eastern corridor, Flight 842 has been delayed.'"
       },
       {
         "question": "What comprehensive accommodations are granted to the delayed connecting passenger?",
@@ -1319,10 +1319,10 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
     "transcript": [
       {
         "id": "s1",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "Good morning team, and welcome to our third quarter executive strategic alignment presentation.",
-        "vietnamese": "Xin chào toàn đội ngũ, và chào mừng các bạn đến với buổi thuyết trình định hướng chiến lược ban điều hành quý 3 của chúng ta.",
-        "translation": "Xin chào toàn đội ngũ, và chào mừng các bạn đến với buổi thuyết trình định hướng chiến lược ban điều hành quý 3 của chúng ta.",
+        "vietnamese": "Chào buổi sáng cả đội, chào mừng mọi người đến với buổi trình bày định hướng chiến lược ban điều hành quý 3.",
+        "translation": "Chào buổi sáng cả đội, chào mừng mọi người đến với buổi trình bày định hướng chiến lược ban điều hành quý 3.",
         "startTime": 0,
         "endTime": 5.5,
         "duration": 5.5,
@@ -1396,7 +1396,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s2",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "Over the past three months, our product innovation team has achieved remarkable milestones in scaling our cloud infrastructure.",
         "vietnamese": "Trong ba tháng qua, đội ngũ đổi mới sản phẩm của chúng ta đã đạt được những cột mốc đáng chú ý trong việc mở rộng hạ tầng điện toán đám mây.",
         "translation": "Trong ba tháng qua, đội ngũ đổi mới sản phẩm của chúng ta đã đạt được những cột mốc đáng chú ý trong việc mở rộng hạ tầng điện toán đám mây.",
@@ -1498,7 +1498,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s3",
-        "speaker": "Speaker B",
+        "speaker": "Operations Director",
         "text": "That is impressive progress. Could you elaborate on how this impacts our operational budget for Q4?",
         "vietnamese": "Đó là tiến độ rất ấn tượng. Anh/chị có thể giải thích thêm điều này ảnh hưởng thế nào tới ngân sách vận hành quý 4 không?",
         "translation": "Đó là tiến độ rất ấn tượng. Anh/chị có thể giải thích thêm điều này ảnh hưởng thế nào tới ngân sách vận hành quý 4 không?",
@@ -1590,7 +1590,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s4",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "By optimizing server utilization and automated load balancing, we reduced operational expenditure by eighteen percent.",
         "vietnamese": "Bằng cách tối ưu hóa hiệu suất máy chủ và cân bằng tải tự động, chúng ta đã giảm chi phí vận hành đi mười tám phần trăm.",
         "translation": "Bằng cách tối ưu hóa hiệu suất máy chủ và cân bằng tải tự động, chúng ta đã giảm chi phí vận hành đi mười tám phần trăm.",
@@ -1677,7 +1677,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s5",
-        "speaker": "Speaker B",
+        "speaker": "Operations Director",
         "text": "That provides significant financial flexibility to invest more heavily in our artificial intelligence research division.",
         "vietnamese": "Điều đó mang lại sự linh hoạt tài chính đáng kể để đầu tư mạnh mẽ hơn vào bộ phận nghiên cứu trí tuệ nhân tạo.",
         "translation": "Điều đó mang lại sự linh hoạt tài chính đáng kể để đầu tư mạnh mẽ hơn vào bộ phận nghiên cứu trí tuệ nhân tạo.",
@@ -1764,7 +1764,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s6",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "Precisely. Our primary objective for the upcoming quarter is to launch our personalized AI learning engine.",
         "vietnamese": "Chính xác là như vậy. Mục tiêu hàng đầu của chúng ta trong quý tới là công bố công cụ học tập AI cá nhân hóa.",
         "translation": "Chính xác là như vậy. Mục tiêu hàng đầu của chúng ta trong quý tới là công bố công cụ học tập AI cá nhân hóa.",
@@ -1856,7 +1856,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s7",
-        "speaker": "Speaker B",
+        "speaker": "Operations Director",
         "text": "What steps are we taking to guarantee data privacy and compliance with international regulatory standards?",
         "vietnamese": "Chúng ta đang thực hiện các bước nào để đảm bảo bảo mật dữ liệu và tuân thủ các tiêu chuẩn quy định quốc tế?",
         "translation": "Chúng ta đang thực hiện các bước nào để đảm bảo bảo mật dữ liệu và tuân thủ các tiêu chuẩn quy định quốc tế?",
@@ -1943,7 +1943,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s8",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "We have conducted comprehensive third-party cybersecurity audits and implemented end-to-end encryption protocols.",
         "vietnamese": "Chúng ta đã tiến hành đánh giá an ninh mạng độc lập toàn diện và triển khai các giao thức mã hóa đầu-cuối.",
         "translation": "Chúng ta đã tiến hành đánh giá an ninh mạng độc lập toàn diện và triển khai các giao thức mã hóa đầu-cuối.",
@@ -2015,7 +2015,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s9",
-        "speaker": "Speaker B",
+        "speaker": "Operations Director",
         "text": "Excellent. I will coordinate with the legal department to ensure seamless global certification before launch.",
         "vietnamese": "Tuyệt vời. Tôi sẽ phối hợp với bộ phận pháp lý để đảm bảo chứng nhận toàn cầu liền mạch trước khi ra mắt.",
         "translation": "Tuyệt vời. Tôi sẽ phối hợp với bộ phận pháp lý để đảm bảo chứng nhận toàn cầu liền mạch trước khi ra mắt.",
@@ -2102,7 +2102,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s10",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "Thank you all for your unwavering dedication. Let us continue setting new benchmarks for industry excellence.",
         "vietnamese": "Cảm ơn tất cả các bạn vì sự cống hiến không ngừng nghỉ. Hãy tiếp tục thiết lập những tiêu chuẩn mới cho sự xuất sắc trong ngành.",
         "translation": "Cảm ơn tất cả các bạn vì sự cống hiến không ngừng nghỉ. Hãy tiếp tục thiết lập những tiêu chuẩn mới cho sự xuất sắc trong ngành.",
@@ -2194,7 +2194,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s11",
-        "speaker": "Speaker B",
+        "speaker": "Operations Director",
         "text": "Agreed. Our team is fully aligned and ready to execute this vision flawlessly.",
         "vietnamese": "Đồng ý. Đội ngũ của chúng ta hoàn toàn đồng thuận và sẵn sàng thực thi tầm nhìn này một cách hoàn hảo.",
         "translation": "Đồng ý. Đội ngũ của chúng ta hoàn toàn đồng thuận và sẵn sàng thực thi tầm nhìn này một cách hoàn hảo.",
@@ -2271,7 +2271,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s12",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "Let us schedule weekly progress syncs every Tuesday morning to track key performance metrics.",
         "vietnamese": "Chúng ta hãy lên lịch họp đồng bộ tiến độ hàng tuần vào mỗi sáng Thứ Ba để theo dõi các chỉ số hiệu suất chính.",
         "translation": "Chúng ta hãy lên lịch họp đồng bộ tiến độ hàng tuần vào mỗi sáng Thứ Ba để theo dõi các chỉ số hiệu suất chính.",
@@ -2353,7 +2353,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s13",
-        "speaker": "Speaker B",
+        "speaker": "Operations Director",
         "text": "I will distribute the agenda and updated dashboard metrics to all regional leads by tomorrow afternoon.",
         "vietnamese": "Tôi sẽ gửi chương trình cuộc họp và các chỉ số bảng điều khiển cập nhật cho tất cả trưởng bộ phận khu vực vào chiều mai.",
         "translation": "Tôi sẽ gửi chương trình cuộc họp và các chỉ số bảng điều khiển cập nhật cho tất cả trưởng bộ phận khu vực vào chiều mai.",
@@ -2445,7 +2445,7 @@ export const EXTENDED_SHADOWING_LESSONS: ListeningLesson[] = [
       },
       {
         "id": "s14",
-        "speaker": "Speaker A",
+        "speaker": "VP of Product",
         "text": "Perfect. Meeting adjourned. Have a productive week everyone!",
         "vietnamese": "Hoàn hảo. Cuộc họp kết thúc. Chúc mọi người có một tuần làm việc hiệu quả!",
         "translation": "Hoàn hảo. Cuộc họp kết thúc. Chúc mọi người có một tuần làm việc hiệu quả!",

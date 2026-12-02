@@ -3,6 +3,7 @@ import { EXTENDED_SHADOWING_LESSONS } from "@/features/shadowing/data/extendedSh
 import { ensureExtendedLessons } from "../utils/extendedTranscriptEngine";
 import { CURATED_LEVEL_LESSONS } from "./curatedLevelLessons";
 import { ROADMAP_CURATED_AUDIO_LESSONS } from "./roadmapCuratedAudioLessons";
+import { DAILY_LIFE_CONVERSATIONS } from "./dailyLifeConversations";
 
 const LESSON_1_MD = `---
 id: listen_001
@@ -79,7 +80,7 @@ tags: ["Flight", "Airport", "Captain"]
 
 # TRANSCRIPT
 [00:00.00] Good morning, passengers. This is your captain speaking. {Good:0, morning:300, passengers:800, This:1500, is:1800, your:2000, captain:2300, speaking:2900}
-:: Việt: Kính chào quý hành khách. Đây là cơ trưởng của quý vị đang nói chuyện.
+:: Việt: Kính chào quý hành khách. Tôi là cơ trưởng chuyến bay xin gửi lời chào đến quý vị.
 
 [00:04.50] We are currently cruising at an altitude of thirty-five thousand feet. {We:0, are:250, currently:500, cruising:1000, at:1600, an:1800, altitude:2000, of:2600, thirty-five:2900, thousand:3600, feet:4000}
 :: Việt: Hiện tại chúng ta đang bay ở độ cao ổn định ba mươi lăm nghìn feet.
@@ -122,7 +123,7 @@ const LESSON_3_MD = `---
 id: listen_003
 title: "Store Promotions at GreenMart"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-level: "Hard"
+level: "Easy"
 duration: "0:30"
 category: "Shopping"
 tags: ["Store", "Deals", "Groceries"]
@@ -282,7 +283,7 @@ title: "Customer Support Training & System Upgrade"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Business", "Customer Support", "IT"]
 ---
 
@@ -320,12 +321,12 @@ Q2: What are the representatives required to do tomorrow?
 * [ ] Take a day off from work
 -- Explanation: The transcript states that all representatives must attend a mandatory thirty-minute training session tomorrow.
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [x] Ensure everyone knows how to navigate the updated database efficiently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "This will ensure everyone knows how to navigate the updated database efficiently.".`;
+Q3: What is the primary goal of tomorrow's training session?
+* [ ] To migrate archived tickets to an external cloud archive
+* [x] To help staff navigate the updated database efficiently
+* [ ] To recruit additional customer support representatives
+* [ ] To gather customer feedback on new service pricing
+-- Explanation: The speaker explains: "This will ensure everyone knows how to navigate the updated database efficiently."`;
 
 export const LESSON_Q3_004_MD = `---
 id: listen_toeic_q3_004
@@ -333,7 +334,7 @@ title: "Annual Company Retreat & Location Announcement"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:22"
-category: "TOEIC Part 2"
+category: "TOEIC Part 4"
 tags: ["Business", "HR", "Event"]
 ---
 
@@ -371,12 +372,12 @@ Q2: What will Human Resources send by Friday?
 * [x] The detailed itinerary and flight details
 -- Explanation: The transcript states that HR will send out the detailed itinerary and flight details by Friday.
 
-Q3: When is the event, operation, or interview scheduled?
-* [x] The second week of September
-* [ ] Next Friday at 5:00 PM
-* [ ] At the end of the next quarter
-* [ ] Early tomorrow morning
--- Explanation: The speaker states: "The event is scheduled for the second week of September to promote team building.".`;
+Q3: When will the annual company retreat take place?
+* [x] During the second week of September
+* [ ] Over the first weekend of August
+* [ ] Immediately following the December holidays
+* [ ] During the final week of October
+-- Explanation: The speaker states: "The event is scheduled for the second week of September to promote team building."`;
 
 export const LESSON_Q3_005_MD = `---
 id: listen_toeic_q3_005
@@ -473,12 +474,12 @@ Q2: What will happen if employees do not update their passwords in time?
 * [ ] They must contact HR immediately
 -- Explanation: The speaker warns that failure to update in time "will result in a temporary lockout on Monday."
 
-Q3: What requirement or instruction must be followed?
-* [ ] Submit a formal written appeal to executives
-* [ ] Request emergency budget allocations
-* [x] Contain at least eight characters, including numbers and symbols
-* [ ] Wait for an official government notification
--- Explanation: The transcript specifies: "Your new password must contain at least eight characters, including numbers and symbols.".`;
+Q3: What must employees include when creating a new password?
+* [ ] Their department code and corporate badge ID
+* [ ] A minimum of twelve uppercase letters only
+* [x] At least eight characters, including numbers and symbols
+* [ ] A verification code generated by their supervisor
+-- Explanation: The IT notice states: "Your new password must contain at least eight characters, including numbers and symbols."`;
 
 export const LESSON_Q3_007_MD = `---
 id: listen_toeic_q3_007
@@ -524,12 +525,12 @@ Q2: How long will the delivery be delayed?
 * [ ] One week
 -- Explanation: The transcript explicitly mentions that "the delivery will be delayed by three days."
 
-Q3: What are listeners requested to do?
-* [ ] Submit an immediate resignation notice
-* [x] Notify your respective client representatives if any order fulfillments are affected
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Please notify your respective client representatives if any order fulfillments are affected.".`;
+Q3: What are staff advised to do regarding affected customer orders?
+* [ ] Cancel all overseas supplier contracts for the quarter
+* [x] Notify client representatives if any fulfillments are affected
+* [ ] Offer a fifty percent discount on pending shipments
+* [ ] Arrange emergency air freight directly from the factory
+-- Explanation: The speaker instructs: "Please notify your respective client representatives if any order fulfillments are affected."`;
 
 export const LESSON_Q3_008_MD = `---
 id: listen_toeic_q3_008
@@ -537,7 +538,7 @@ title: "Quarterly Sales Meeting & Regional Performance"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Sales", "Business", "Performance"]
 ---
 
@@ -575,12 +576,12 @@ Q2: Which region was the top performer?
 * [x] The Northern region
 -- Explanation: The transcript explicitly mentions that "The Northern region was our top performer."
 
-Q3: What does the team or speaker plan to do next?
-* [x] Roll out similar marketing strategies in the Southern region
-* [ ] Close down all regional branch operations
-* [ ] Freeze all new hiring activities indefinitely
-* [ ] Cancel marketing efforts across the continent
--- Explanation: The speaker explains: "Next month, we plan to roll out similar marketing strategies in the Southern region.".`;
+Q3: What do the teams plan to do in the Southern region next month?
+* [x] Roll out similar marketing strategies used in the North
+* [ ] Close three underperforming regional retail outlets
+* [ ] Transfer senior regional directors to headquarters
+* [ ] Discontinue the recently expanded product line
+-- Explanation: The speaker explains: "Next month, we plan to roll out similar marketing strategies in the Southern region."`;
 
 export const LESSON_Q3_009_MD = `---
 id: listen_toeic_q3_009
@@ -626,12 +627,12 @@ Q2: What are overtime workers advised to do during the maintenance?
 * [ ] Complete their tasks before 9 AM
 -- Explanation: The transcript explicitly states that employees working overtime are encouraged to "use the designated quiet spaces on the third floor."
 
-Q3: What condition is expected during the scheduled period?
-* [ ] All operations will cease completely
-* [ ] All staff members will be relocated
-* [ ] Power will be cut off across the campus
+Q3: How will the office environment be affected during Saturday's maintenance?
+* [ ] Elevator service will be suspended on all floors
+* [ ] Building security gates will remain locked until noon
+* [ ] Backup generators will test loudly every hour
 * [x] Temperatures in the office may rise higher than usual
--- Explanation: The announcement notes: "During this window, temperatures in the office may rise higher than usual.".`;
+-- Explanation: The announcement notes: "During this window, temperatures in the office may rise higher than usual."`;
 
 export const LESSON_Q3_010_MD = `---
 id: listen_toeic_q3_010
@@ -677,12 +678,12 @@ Q2: Who will help new employees set up their workstations this afternoon?
 * [ ] External software consultants
 -- Explanation: The transcript mentions that "each of you will be paired with a senior mentor from your department" who will assist with setting up workstations.
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [ ] A full recall of previous product versions
-* [x] New Employee Onboarding & Orientation Schedule
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Good morning everyone, welcome to the official orientation session for our new team members.".`;
+Q3: What will senior mentors assist new employees with this afternoon?
+* [ ] Touring regional branch offices and warehouse facilities
+* [ ] Preparing quarterly budget forecasts for team leads
+* [x] Setting up workstations and accessing internal software systems
+* [ ] Conducting initial client onboarding phone interviews
+-- Explanation: The speaker notes: "They will assist you with setting up your workstation and accessing the internal software systems."`;
 
 export const LESSON_Q3_011_MD = `---
 id: listen_toeic_q3_011
@@ -707,7 +708,7 @@ tags: ["Finance", "Business", "Earnings"]
 [00:04.90] Total net revenue reached forty million dollars, representing a fourteen percent increase year-over-year.
 :: Việt: Tổng doanh thu thuần đạt 40 triệu đô la, đại diện cho mức tăng 14% so với cùng kỳ năm ngoái.
 
-[00:10.10] This growth was primary driven by strong demand for our cloud subscription services.
+[00:10.10] This growth was primarily driven by strong demand for our cloud subscription services.
 :: Việt: Sự tăng trưởng này chủ yếu được thúc đẩy bởi nhu cầu mạnh mẽ đối với các dịch vụ đăng ký điện toán đám mây.
 
 [00:15.30] Detailed financial breakdowns will be available on our investor relations website this afternoon.
@@ -728,12 +729,12 @@ Q2: What was the main driver of the revenue growth?
 * [ ] Reduced operational expenses
 -- Explanation: The transcript explicitly mentions that "This growth was primary driven by strong demand for our cloud subscription services."
 
-Q3: Where or how can relevant resources be accessed?
-* [ ] In a printed brochure at the front desk
-* [x] Through our investor relations website this afternoon
-* [ ] Through an encrypted external flash drive
-* [ ] By mailing a formal letter to headquarters
--- Explanation: The speaker mentions: "Detailed financial breakdowns will be available on our investor relations website this afternoon.".`;
+Q3: Where can shareholders review detailed financial breakdowns later today?
+* [ ] In the printed quarterly newsletter mailed next week
+* [x] On the company's investor relations website this afternoon
+* [ ] Inside the boardroom during tomorrow's annual assembly
+* [ ] Through a dedicated toll-free telephone hotline
+-- Explanation: The speaker announces: "Detailed financial breakdowns will be available on our investor relations website this afternoon."`;
 
 export const LESSON_Q3_012_MD = `---
 id: listen_toeic_q3_012
@@ -779,12 +780,12 @@ Q2: What are employees requested to do before leaving today?
 * [x] Save active work and log off
 -- Explanation: The transcript explicitly states: "We strongly encourage everyone to save their active work and log off before leaving today."
 
-Q3: What will happen according to the speaker?
-* [x] Be unavailable until six AM tomorrow morning
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "All internal databases and email services will be unavailable until six AM tomorrow morning.".`;
+Q3: When will internal email and database services resume normal operation?
+* [x] At 6:00 AM tomorrow morning
+* [ ] At midnight after security backups finish
+* [ ] At 9:00 AM next Monday morning
+* [ ] Immediately following tonight's staff briefing
+-- Explanation: The IT notice states: "All internal databases and email services will be unavailable until six AM tomorrow morning."`;
 
 export const LESSON_Q3_013_MD = `---
 id: listen_toeic_q3_013
@@ -830,12 +831,12 @@ Q2: By how much is the plastic waste expected to be reduced this year?
 * [ ] 50%
 -- Explanation: The transcript explicitly states that the transition is expected to "reduce our overall plastic waste by thirty percent this year."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
-* [x] Be issued to the media on Friday
--- Explanation: The speaker notes: "A press release highlighting our sustainability efforts will be issued to the media on Friday.".`;
+Q3: What is planned for Friday regarding the new packaging initiative?
+* [ ] Legacy non-recyclable stock will be auctioned off
+* [ ] Local environmental inspectors will tour the factory
+* [ ] A revised retail price catalog will be published
+* [x] A press release will be issued to the media
+-- Explanation: The speaker shares: "A press release highlighting our sustainability efforts will be issued to the media on Friday."`;
 
 export const LESSON_Q3_014_MD = `---
 id: listen_toeic_q3_014
@@ -881,12 +882,12 @@ Q2: Who is eligible to participate in the wellness program?
 * [ ] External contractors
 -- Explanation: The transcript explicitly states: "All full-time employees who have completed their probationary period are eligible."
 
-Q3: What are listeners requested to do?
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [x] Submit your application form through the HR portal before the end of the month
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Please submit your application form through the HR portal before the end of the month.".`;
+Q3: How should eligible employees apply for the fitness subsidy?
+* [ ] By visiting a participating gym front desk in person
+* [ ] By emailing copies of medical bills to their manager
+* [x] By submitting an application form through the HR portal
+* [ ] By registering at next month's corporate health seminar
+-- Explanation: The announcement instructs: "Please submit your application form through the HR portal before the end of the month."`;
 
 export const LESSON_Q3_015_MD = `---
 id: listen_toeic_q3_015
@@ -894,7 +895,7 @@ title: "Upcoming Office Relocation & Packing Guidelines"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Office", "Relocation", "Announcement"]
 ---
 
@@ -932,12 +933,12 @@ Q2: What will happen to boxes that are not labeled?
 * [ ] They will be opened and inspected by security
 -- Explanation: The transcript explicitly states: "Unlabeled boxes will be placed in the main storage area."
 
-Q3: What are listeners requested to do?
-* [ ] Submit an immediate resignation notice
-* [x] Ensure all personal items are securely boxed and labeled with your name and department code
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Please ensure all personal items are securely boxed and labeled with your name and department code.".`;
+Q3: How should employees label their personal moving boxes?
+* [ ] With color-coded stickers indicating floor numbers
+* [x] With their name and department code
+* [ ] With their desk extension and employee badge ID
+* [ ] With green shipping tags provided by the movers
+-- Explanation: The speaker requests: "Please ensure all personal items are securely boxed and labeled with your name and department code."`;
 
 export const LESSON_Q3_016_MD = `---
 id: listen_toeic_q3_016
@@ -945,7 +946,7 @@ title: "Client Meeting Schedule & Conference Room Reservation"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:22"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Office", "Meeting", "Reservation"]
 ---
 
@@ -983,12 +984,12 @@ Q2: Where will the presentation be held instead?
 * [x] Conference Room A on Floor 5
 -- Explanation: The transcript explicitly states: "I have rescheduled our session to Conference Room A on the fifth floor."
 
-Q3: What are listeners requested to do?
-* [x] Update the calendar invite and inform the rest of the team right away?
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Could you please update the calendar invite and inform the rest of the team right away?".`;
+Q3: What does the speaker ask Sarah to do immediately?
+* [x] Update the calendar invite and inform the rest of the team
+* [ ] Cancel the catering order for Conference Room B
+* [ ] Arrange airport transportation for the overseas delegates
+* [ ] Print new presentation handouts before two o'clock
+-- Explanation: The caller asks: "Could you please update the calendar invite and inform the rest of the team right away?"`;
 
 export const LESSON_Q3_017_MD = `---
 id: listen_toeic_q3_017
@@ -1034,12 +1035,12 @@ Q2: What will award recipients receive in their next paycheck?
 * [ ] A company-issued laptop
 -- Explanation: The transcript explicitly states that recipients will receive a certificate "alongside a performance bonus in their next paycheck."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
-* [x] Quarterly Performance Review & Employee Recognition
--- Explanation: The speaker introduces the topic: "Good afternoon everyone, I want to take a moment to discuss our upcoming performance review cycle.".`;
+Q3: When will this quarter's Employee Recognition Award recipients be announced?
+* [ ] At next month's annual company summit
+* [ ] During individual manager evaluation sessions
+* [ ] Early Monday morning via company newsletter
+* [x] On Friday during this review cycle
+-- Explanation: The speaker states: "we will announce the recipients of this quarter's Employee Recognition Award on Friday."`;
 
 export const LESSON_Q3_018_MD = `---
 id: listen_toeic_q3_018
@@ -1085,12 +1086,12 @@ Q2: Where can employees find the training webinar links and user guides?
 * [ ] In the IT department office
 -- Explanation: The transcript mentions that links to join the sessions and guides "are now available on the staff portal."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Be held next Monday to help everyone get familiar with the new interface
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Mandatory training webinars will be held next Monday to help everyone get familiar with the new interface.".`;
+Q3: Why are mandatory training webinars scheduled for next Monday?
+* [ ] To finalize quarterly project budgets with team leads
+* [ ] To evaluate vendor proposals for cloud hardware
+* [x] To help staff become familiar with the new software interface
+* [ ] To audit legacy project files prior to deletion
+-- Explanation: The speaker explains: "Mandatory training webinars will be held next Monday to help everyone get familiar with the new interface."`;
 
 export const LESSON_Q3_019_MD = `---
 id: listen_toeic_q3_019
@@ -1187,12 +1188,12 @@ Q2: What is the marketing team planning to do next quarter?
 * [x] Double their video production budget
 -- Explanation: The transcript explicitly mentions: "We will double our video production budget next quarter to sustain this rapid digital growth."
 
-Q3: What key detail does the speaker emphasize?
-* [x] Furthermore, our targeted ad strategy helped us reach over fifty thousand new potential clients this month
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Furthermore, our targeted ad strategy helped us reach over fifty thousand new potential clients this month.".`;
+Q3: What additional result did the targeted ad strategy achieve this month?
+* [x] It reached over 50,000 new potential clients
+* [ ] It reduced customer acquisition expenses by half
+* [ ] It boosted brick-and-mortar store visits by twenty percent
+* [ ] It secured three international sponsorship contracts
+-- Explanation: The speaker notes: "our targeted ad strategy helped us reach over fifty thousand new potential clients this month."`;
 
 export const LESSON_Q3_021_MD = `---
 id: listen_toeic_q3_021
@@ -1289,12 +1290,12 @@ Q2: What feature was activated to secure data in transit?
 * [ ] IP address blocking
 -- Explanation: The transcript explicitly states: "end-to-end encryption protocols have been activated to secure all user data in transit."
 
-Q3: What does the speaker expect regarding this process?
-* [ ] Severe service downtime across all platforms
-* [ ] Substantial financial losses for the department
-* [x] Entire migration process to finish by midnight without interrupting active services
-* [ ] A cancellation of future development sprints
--- Explanation: The speaker indicates: "We expect the entire migration process to finish by midnight without interrupting active services.".`;
+Q3: What does the speaker anticipate regarding the rest of the cloud migration?
+* [ ] Minor slowdowns across legacy payment portals
+* [ ] An extended maintenance pause through Sunday morning
+* [x] Full completion by midnight without interrupting active services
+* [ ] Requiring developers to verify backups over the weekend
+-- Explanation: The speaker notes: "We expect the entire migration process to finish by midnight without interrupting active services."`;
 
 export const LESSON_Q3_023_MD = `---
 id: listen_toeic_q3_023
@@ -1302,7 +1303,7 @@ title: "Agile Sprint Review & Software Release Schedule"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["IT", "Software Development", "Agile"]
 ---
 
@@ -1340,12 +1341,12 @@ Q2: What will happen early Monday morning if all staging tests pass?
 * [ ] Security penetration testing
 -- Explanation: The transcript states: "the final production deployment will take place early Monday morning."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [x] Agile Sprint Review & Software Release Schedule
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Hi everyone, welcome to our bi-weekly sprint review meeting for version two point four.".`;
+Q3: What did the engineering team accomplish during this sprint?
+* [ ] Rebuilt the primary mobile app navigation menu
+* [x] Completed all user stories and resolved 12 critical bugs
+* [ ] Migrated all customer databases to backup servers
+* [ ] Hired three senior quality assurance specialists
+-- Explanation: The speaker reports: "Our engineering team has completed all user stories and resolved twelve critical bug fixes this sprint."`;
 
 export const LESSON_Q3_024_MD = `---
 id: listen_toeic_q3_024
@@ -1391,12 +1392,12 @@ Q2: What is the purpose of the newly integrated machine learning model?
 * [x] To identify potential customer churn early
 -- Explanation: The transcript explicitly mentions that the model was integrated "to identify potential customer churn early."
 
-Q3: Where or how can relevant resources be accessed?
-* [x] Through the shared engineering folder for reference
-* [ ] In a printed brochure at the front desk
-* [ ] Through an encrypted external flash drive
-* [ ] By mailing a formal letter to headquarters
--- Explanation: The speaker mentions: "A comprehensive user guide has been uploaded to the shared engineering folder for reference.".`;
+Q3: Where can staff access the user guide for the updated analytics platform?
+* [x] In the shared engineering folder
+* [ ] In the newly released mobile companion app
+* [ ] Inside the client onboarding knowledge base
+* [ ] Attached to tomorrow's product newsletter
+-- Explanation: The speaker mentions: "A comprehensive user guide has been uploaded to the shared engineering folder for reference."`;
 
 export const LESSON_Q3_025_MD = `---
 id: listen_toeic_q3_025
@@ -1493,12 +1494,12 @@ Q2: Where can developers find the updated API documentation and code samples?
 * [ ] In a printed manual distributed by IT
 -- Explanation: The transcript mentions that developers can access documents and code samples "on our internal Wiki today."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [x] We also upgraded our OAuth authentication tokens to enhance security across all third-party endpoints
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "We also upgraded our OAuth authentication tokens to enhance security across all third-party endpoints.".`;
+Q3: How was security improved across third-party API endpoints?
+* [ ] By limiting external developer traffic during weekends
+* [ ] By requiring biometric login for mobile clients
+* [x] By upgrading OAuth authentication tokens
+* [ ] By retiring all legacy webhook integrations
+-- Explanation: The speaker states: "We also upgraded our OAuth authentication tokens to enhance security across all third-party endpoints."`;
 
 export const LESSON_Q3_027_MD = `---
 id: listen_toeic_q3_027
@@ -1506,7 +1507,7 @@ title: "Hotel Reservation Confirmation & Guest Services"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Hospitality", "Tourism", "Customer Service"]
 ---
 
@@ -1544,12 +1545,12 @@ Q2: How often does the airport shuttle bus depart?
 * [ ] On demand only
 -- Explanation: The transcript explicitly states: "our airport shuttle bus departs from Terminal 2 every thirty minutes."
 
-Q3: What are listeners requested to do?
-* [ ] Submit an immediate resignation notice
-* [x] Notify our front desk team prior to arrival
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Should you require any special room arrangements, please notify our front desk team prior to arrival.".`;
+Q3: What should Mr. Miller do if he requires any special room arrangements?
+* [ ] Call the airport shuttle dispatcher upon landing
+* [x] Notify the front desk team prior to arrival
+* [ ] Complete a preference card in Terminal 2
+* [ ] Upgrade to an executive suite online today
+-- Explanation: The caller advises: "Should you require any special room arrangements, please notify our front desk team prior to arrival."`;
 
 export const LESSON_Q3_028_MD = `---
 id: listen_toeic_q3_028
@@ -1608,7 +1609,7 @@ title: "Candidate Interview Screening & Recruitment Process"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["HR", "Recruitment", "Interview"]
 ---
 
@@ -1629,7 +1630,7 @@ tags: ["HR", "Recruitment", "Interview"]
 :: Việt: Buổi phỏng vấn được lên lịch vào 10 giờ sáng Thứ Tư tuần tới thông qua liên kết họp video trực tuyến của chúng tôi.
 
 [00:15.90] Please reply to this email by tomorrow evening to confirm your availability and submit your updated portfolio.
-:: Việt: Vui lòng phản hồi email này trước chiều tối mai để xác nhận sự có mặt của bạn và gửi hồ sơ năng lực cập nhật.
+:: Việt: Vui lòng phản hồi email này trước chiều tối mai để xác nhận lịch tham gia và gửi kèm portfolio cập nhật của bạn.
 
 # QUIZ
 Q1: What position did David apply for?
@@ -1646,12 +1647,12 @@ Q2: What is David requested to do by tomorrow evening?
 * [ ] Contact the department director
 -- Explanation: The transcript explicitly states: "Please reply to this email by tomorrow evening to confirm your availability and submit your updated portfolio."
 
-Q3: When is the event, operation, or interview scheduled?
-* [ ] Next Friday at 5:00 PM
-* [ ] At the end of the next quarter
-* [ ] Early tomorrow morning
-* [x] Next Wednesday at 10 AM
--- Explanation: The speaker states: "The interview is scheduled for next Wednesday at 10 AM via our online video conferencing link.".`;
+Q3: When is David's virtual interview scheduled to take place?
+* [ ] Tomorrow evening at 6:00 PM
+* [ ] This Friday afternoon at 2:00 PM
+* [ ] Next Monday morning at 9:00 AM
+* [x] Next Wednesday at 10:00 AM
+-- Explanation: The speaker states: "The interview is scheduled for next Wednesday at 10 AM via our online video conferencing link."`;
 
 export const LESSON_Q3_030_MD = `---
 id: listen_toeic_q3_030
@@ -1697,12 +1698,12 @@ Q2: What option does the agent propose for this Friday?
 * [ ] Negotiating the rental price
 -- Explanation: The transcript explicitly states: "Let me know if you would like to arrange a site walkthrough with the property owner this Friday."
 
-Q3: What is included according to the speaker?
-* [ ] Free international flights for all guests
-* [ ] Complimentary catered lunch daily
-* [x] High-speed internet access and daily janitorial cleaning services
-* [ ] A twenty-four-hour personal chauffeur
--- Explanation: The transcript states: "The monthly rent includes high-speed internet access and daily janitorial cleaning services.".`;
+Q3: What are the size and layout of the Fifth Avenue office space?
+* [ ] Approximately 1,200 square feet with two offices
+* [ ] Roughly 3,500 square feet across two floors
+* [x] About 2,000 square feet with three private meeting rooms
+* [ ] Nearly 5,000 square feet with an open rooftop terrace
+-- Explanation: The realtor explains: "The office space spans approximately two thousand square feet and features three private meeting rooms."`;
 
 export const LESSON_Q3_031_MD = `---
 id: listen_toeic_q3_031
@@ -1748,12 +1749,12 @@ Q2: What will happen in Hall B after the keynote speech?
 * [ ] The closing award ceremony
 -- Explanation: The transcript explicitly mentions: "Complementary refreshments and networking sessions will follow immediately after the speech in Hall B."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [x] Corporate Conference Keynote & Venue Direction
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Good morning attendees, welcome to the opening day of the Global Tech Leadership Summit.".`;
+Q3: When and where will the keynote speech on AI innovation begin?
+* [ ] At 10:00 AM inside Exhibition Hall B
+* [x] At 9:00 AM in the central auditorium
+* [ ] At 8:30 AM near the main lobby stage
+* [ ] At 1:00 PM on the conference mezzanine
+-- Explanation: The speaker announces: "Our keynote speech on AI innovation will begin promptly at nine AM in the central auditorium."`;
 
 export const LESSON_Q3_032_MD = `---
 id: listen_toeic_q3_032
@@ -1799,12 +1800,12 @@ Q2: What document do customs officials require?
 * [x] An updated Certificate of Origin
 -- Explanation: The transcript explicitly states: "Customs officials require an updated Certificate of Origin."
 
-Q3: What are listeners requested to do?
-* [x] Email the signed document to our office today so we can release the goods without penalty
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Please email the signed document to our office today so we can release the goods without penalty.".`;
+Q3: Why does Clara ask Mr. Vance to email the signed Certificate of Origin today?
+* [x] So the broker can release the goods without penalty
+* [ ] To reschedule the vessel's return voyage next week
+* [ ] To claim a refund on domestic trucking costs
+* [ ] To insure the container prior to marine transit
+-- Explanation: Clara explains: "Please email the signed document to our office today so we can release the goods without penalty."`;
 
 export const LESSON_Q3_033_MD = `---
 id: listen_toeic_q3_033
@@ -1812,7 +1813,7 @@ title: "Bill of Lading & Freight Forwarding Instructions"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Logistics", "Trade", "Shipping"]
 ---
 
@@ -1830,7 +1831,7 @@ tags: ["Logistics", "Trade", "Shipping"]
 :: Việt: Tôi nhận thấy có sự sai lệch về trọng lượng ghi trên vận đơn bản thảo so với phiếu đóng gói (packing list) của chúng ta.
 
 [00:10.40] The bill of lading states twelve metric tons, whereas our actual net weight is fourteen metric tons.
-:: Việt: Vận đơn ghi 12 tấn mét, trong khi trọng lượng tịnh thực tế của chúng ta là 14 tấn mét.
+:: Việt: Vận đơn ghi 12 tấn, trong khi trọng lượng tịnh thực tế của chúng ta là 14 tấn.
 
 [00:15.80] Please contact the freight forwarder immediately to correct this error before the vessel departs on Friday.
 :: Việt: Vui lòng liên hệ với bên giao nhận vận tải ngay lập tức để sửa lỗi này trước khi tàu khởi hành vào Thứ Sáu.
@@ -1850,12 +1851,12 @@ Q2: What is the actual net weight of the shipment?
 * [ ] 20 metric tons
 -- Explanation: The transcript explicitly states: "whereas our actual net weight is fourteen metric tons."
 
-Q3: What are listeners requested to do?
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
-* [x] Contact the freight forwarder immediately to correct this error before the vessel departs on Friday
--- Explanation: The speaker instructs: "Please contact the freight forwarder immediately to correct this error before the vessel departs on Friday.".`;
+Q3: By when must the freight forwarder correct the shipping document discrepancy?
+* [ ] Before customs officers inspect the crate today
+* [ ] Within three business days after port unloading
+* [ ] At least two weeks before final invoice payment
+* [x] Before the cargo vessel departs on Friday
+-- Explanation: The speaker urges: "Please contact the freight forwarder immediately to correct this error before the vessel departs on Friday."`;
 
 export const LESSON_Q3_034_MD = `---
 id: listen_toeic_q3_034
@@ -1901,12 +1902,12 @@ Q2: Why did the company agree to switch to CIF terms?
 * [ ] Because the buyer lacked an import license
 -- Explanation: The transcript explicitly states: "we agreed to switch to CIF terms so that our logistics team can maintain control over shipping schedules."
 
-Q3: What is included according to the speaker?
-* [ ] Free international flights for all guests
-* [ ] Complimentary catered lunch daily
-* [x] The insurance premium and ocean freight costs directly into the final commercial invoice
-* [ ] A twenty-four-hour personal chauffeur
--- Explanation: The transcript states: "We will include the insurance premium and ocean freight costs directly into the final commercial invoice.".`;
+Q3: How will marine insurance and ocean freight costs be billed under CIF terms?
+* [ ] They will be waived as a first-order promotion
+* [ ] The Japanese distributor will pay the carrier directly
+* [x] They will be included directly in the final commercial invoice
+* [ ] They will be split equally at the destination port
+-- Explanation: The speaker notes: "We will include the insurance premium and ocean freight costs directly into the final commercial invoice."`;
 
 export const LESSON_Q3_035_MD = `---
 id: listen_toeic_q3_035
@@ -1952,12 +1953,12 @@ Q2: How much is the temporary surcharge per container?
 * [ ] $500
 -- Explanation: The transcript explicitly mentions: "a temporary congestion surcharge of two hundred dollars per container will take effect."
 
-Q3: What are employees or attendees encouraged or advised to do?
-* [ ] File an overtime compensation grievance
-* [x] Shippers to reroute urgent shipments through alternative ports on the Gulf Coast
-* [ ] Leave the building premises immediately
-* [ ] Work remotely from home for the rest of the week
--- Explanation: The speaker notes: "We encourage shippers to reroute urgent shipments through alternative ports on the Gulf Coast.".`;
+Q3: What are shippers encouraged to do to avoid West Coast terminal delays?
+* [ ] Hold inventory in West Coast warehouses until September
+* [x] Reroute urgent shipments through Gulf Coast ports
+* [ ] Switch to overnight air cargo for bulky pallets
+* [ ] Wait for port workers to clear the backlog next month
+-- Explanation: The notice advises: "We encourage shippers to reroute urgent shipments through alternative ports on the Gulf Coast."`;
 
 export const LESSON_Q3_036_MD = `---
 id: listen_toeic_q3_036
@@ -1965,7 +1966,7 @@ title: "Letter of Credit Verification & Payment Guarantee"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Finance", "Trade", "Banking"]
 ---
 
@@ -1980,13 +1981,13 @@ tags: ["Finance", "Trade", "Banking"]
 :: Việt: Chào buổi sáng bà Chen, tôi gọi từ Bộ phận Nghiệp vụ Thương mại Quốc tế liên quan đến Thư tín dụng không thể hủy ngang của bà.
 
 [00:05.30] We received the shipping documents submitted by your seller, but our audit revealed two minor discrepancies.
-:: Việt: Chúng tôi đã nhận được bộ chứng từ vận chuyển do bên bán của bà nộp, nhưng kiểm toán của chúng tôi phát hiện hai bất biệt nhỏ.
+:: Việt: Chúng tôi đã nhận được bộ chứng từ vận chuyển do bên bán của bà nộp, nhưng kiểm toán của chúng tôi phát hiện hai điểm sai lệch nhỏ.
 
 [00:10.70] Specifically, the bill of lading shipment date is two days past the latest shipment date specified in the L/C.
 :: Việt: Cụ thể, ngày xếp hàng trên vận đơn trễ hai ngày so với ngày xếp hàng muộn nhất được quy định trong L/C.
 
 [00:16.10] To process the payment, we require an official waiver authorization from your company by 3 PM today.
-:: Việt: Để tiến hành thanh toán, chúng tôi cần văn bản chấp nhận bất biệt chính thức từ công ty bà trước 3 giờ chiều nay.
+:: Việt: Để tiến hành thanh toán, chúng tôi cần văn bản xác nhận chấp nhận sai lệch chính thức từ công ty bà trước 3 giờ chiều nay.
 
 # QUIZ
 Q1: What issue did the bank's audit reveal in the submitted documents?
@@ -2003,12 +2004,12 @@ Q2: What is required from Ms. Chen's company to process the payment?
 * [x] An official waiver authorization by 3 PM today
 -- Explanation: The transcript explicitly states: "we require an official waiver authorization from your company by 3 PM today."
 
-Q3: What key detail does the speaker emphasize?
-* [x] Specifically, the bill of lading shipment date is two days past the latest shipment date specified in the L/C
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Specifically, the bill of lading shipment date is two days past the latest shipment date specified in the L/C.".`;
+Q3: What specific timing discrepancy was flagged on the bill of lading?
+* [x] The shipment date was two days past the latest L/C date
+* [ ] The vessel arrived three days ahead of the customs window
+* [ ] The seller omitted the port of discharge on the form
+* [ ] The insurance policy expired one day before loading
+-- Explanation: The speaker specifies: "the bill of lading shipment date is two days past the latest shipment date specified in the L/C."`;
 
 export const LESSON_Q3_037_MD = `---
 id: listen_toeic_q3_037
@@ -2105,12 +2106,12 @@ Q2: When is the record date for registered shareholders to qualify for the divid
 * [ ] End of the month
 -- Explanation: The transcript states that the dividend is for shareholders "registered as of the record date of August 5th."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [x] This payout represents a ten percent increase compared to the dividend distributed during the previous quarter
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "This payout represents a ten percent increase compared to the dividend distributed during the previous quarter.".`;
+Q3: How does the newly declared cash dividend compare to the previous quarter?
+* [ ] It remains unchanged at forty cents per share
+* [ ] It reflects a five percent special annual bonus
+* [x] It represents a ten percent increase over last quarter
+* [ ] It is payable exclusively in new common stock
+-- Explanation: The presenter notes: "This payout represents a ten percent increase compared to the dividend distributed during the previous quarter."`;
 
 export const LESSON_Q3_039_MD = `---
 id: listen_toeic_q3_039
@@ -2118,7 +2119,7 @@ title: "Mutual Fund Asset Allocation & Risk Diversification"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Investment", "Wealth", "Portfolio"]
 ---
 
@@ -2156,12 +2157,12 @@ Q2: What is the primary benefit of the suggested rebalancing strategy?
 * [ ] Avoiding account maintenance fees
 -- Explanation: The transcript states that the shift "will reduce overall portfolio volatility... while preserving your principal investment."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [x] Mutual Fund Asset Allocation & Risk Diversification
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Hello Ms. Gable, thank you for coming in today for your annual portfolio review session.".`;
+Q3: What market factor prompted the advisor to recommend rebalancing Ms. Gable's portfolio?
+* [ ] Anticipated corporate capital-gains tax increases
+* [x] Recent adjustments in interest rates
+* [ ] An upcoming penalty on growth stock dividends
+* [ ] A merger involving the primary fund manager
+-- Explanation: The advisor explains: "Given recent interest rate adjustments, I recommend rebalancing your current mutual fund holdings."`;
 
 export const LESSON_Q3_040_MD = `---
 id: listen_toeic_q3_040
@@ -2207,12 +2208,12 @@ Q2: What will the new capital injection primarily fund?
 * [x] Research and development for autonomous software algorithms
 -- Explanation: The transcript explicitly states: "This capital injection will primarily fund research and development for our autonomous software algorithms."
 
-Q3: What does the team or speaker plan to do next?
-* [x] Expand our sales presence across the European market over the next eighteen months
-* [ ] Close down all regional branch operations
-* [ ] Freeze all new hiring activities indefinitely
-* [ ] Cancel marketing efforts across the continent
--- Explanation: The speaker explains: "We also plan to expand our sales presence across the European market over the next eighteen months.".`;
+Q3: What geographic expansion is planned over the next eighteen months?
+* [x] Expanding the company's sales presence across Europe
+* [ ] Opening two hardware manufacturing plants in Asia
+* [ ] Acquiring competing analytics startups in Canada
+* [ ] Listing company shares on a European stock exchange
+-- Explanation: The speaker states: "We also plan to expand our sales presence across the European market over the next eighteen months."`;
 
 export const LESSON_Q3_041_MD = `---
 id: listen_toeic_q3_041
@@ -2258,12 +2259,12 @@ Q2: What action does the lead strongly advise the executive team to take?
 * [ ] Replace the target firm's management team
 -- Explanation: The transcript explicitly states: "We strongly advise renegotiating the final purchase price or including an indemnity clause."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
-* [x] While overall revenue growth is verified, we uncovered two million dollars in undisclosed contingent liabilities
--- Explanation: The speaker emphasizes: "While overall revenue growth is verified, we uncovered two million dollars in undisclosed contingent liabilities.".`;
+Q3: Apart from discovering contingent liabilities, what did the audit verify about the target firm?
+* [ ] The target firm carries zero long-term bank debt
+* [ ] Employee turnover rates stayed below three percent
+* [ ] Patent approvals were finalized ahead of schedule
+* [x] Overall revenue growth is verified
+-- Explanation: The speaker reports: "While overall revenue growth is verified, we uncovered two million dollars in undisclosed contingent liabilities."`;
 
 export const LESSON_Q3_042_MD = `---
 id: listen_toeic_q3_042
@@ -2309,12 +2310,12 @@ Q2: When is commercial manufacturing scheduled to begin?
 * [ ] Early next year
 -- Explanation: The transcript explicitly mentions: "commercial manufacturing is scheduled to commence at our main facility in November."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [x] Our regulatory affairs team is currently assembling the documentation for health authority approval next month
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Our regulatory affairs team is currently assembling the documentation for health authority approval next month.".`;
+Q3: What step is the regulatory affairs team handling right now?
+* [ ] Recruiting volunteers for Phase Four field studies
+* [ ] Designing child-resistant packaging for hospital pharmacies
+* [x] Preparing documentation for health authority approval next month
+* [ ] Hiring additional production supervisors for the November launch
+-- Explanation: The researcher says: "Our regulatory affairs team is currently assembling the documentation for health authority approval next month."`;
 
 export const LESSON_Q3_043_MD = `---
 id: listen_toeic_q3_043
@@ -2322,7 +2323,7 @@ title: "Commercial Lease Negotiation & Building Facilities"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Real Estate", "Business", "Lease"]
 ---
 
@@ -2360,12 +2361,12 @@ Q2: Who will receive the revised lease draft this afternoon?
 * [ ] The city planning department
 -- Explanation: The transcript explicitly states: "I will send the revised lease draft to your legal counsel this afternoon."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [x] They agreed to lower the base rent by five percent if you commit to a minimum three-year lease term
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "They agreed to lower the base rent by five percent if you commit to a minimum three-year lease term.".`;
+Q3: Which floor of Commerce Tower is Mr. Zhao inquiring about leasing?
+* [ ] The ground-floor retail lobby
+* [x] The sixth floor
+* [ ] The ninth floor penthouse suite
+* [ ] The third floor co-working wing
+-- Explanation: The caller opens with: "I am following up on your inquiry about leasing the sixth floor of Commerce Tower."`;
 
 export const LESSON_Q3_044_MD = `---
 id: listen_toeic_q3_044
@@ -2411,12 +2412,12 @@ Q2: How long will Line B be paused starting at 1 PM?
 * [x] Two hours
 -- Explanation: The transcript explicitly states: "Line B will be paused for two hours starting at 1 PM."
 
-Q3: What maintenance or corrective action is required?
+Q3: What maintenance action is needed on robotic arm number three?
 * [x] Recalibration to restore precision alignment
-* [ ] Complete decommissioning of the machinery
-* [ ] Hiring an external consulting firm
-* [ ] Shutting down the facility for several months
--- Explanation: The transcript confirms: "Preliminary investigation indicates that robotic arm number three requires recalibration to restore precision alignment.".`;
+* [ ] Full motor replacement inside the main housing
+* [ ] Firmware updates installed by external vendors
+* [ ] Sensor cleaning prior to afternoon shift changes
+-- Explanation: The report states: "robotic arm number three requires recalibration to restore precision alignment."`;
 
 export const LESSON_Q3_045_MD = `---
 id: listen_toeic_q3_045
@@ -2462,12 +2463,12 @@ Q2: Where should passengers go to collect their hotel accommodation vouchers?
 * [ ] The airport terminal exit
 -- Explanation: The transcript explicitly states: "Please proceed to Service Desk B to collect your hotel accommodation vouchers."
 
-Q3: What are passengers entitled to receive?
-* [ ] Cash compensation for flight delays
-* [ ] Complimentary first-class hotel suites
-* [ ] A lifetime discount on future airline travel
-* [x] Be rebooked on tomorrow morning's departure at no additional charge
--- Explanation: The announcement confirms: "All passengers are entitled to be rebooked on tomorrow morning's departure at no additional charge.".`;
+Q3: What flight rebooking option is available to affected Flight 402 passengers?
+* [ ] A partial travel credit valid toward domestic routes
+* [ ] Standby economy tickets offered at half price
+* [ ] Alternative bus transfers departing after midnight
+* [x] Free rebooking on tomorrow morning's flight
+-- Explanation: The announcement states: "All passengers are entitled to be rebooked on tomorrow morning's departure at no additional charge."`;
 
 export const LESSON_Q3_046_MD = `---
 id: listen_toeic_q3_046
@@ -2513,12 +2514,12 @@ Q2: What percentage of express delivery orders were dispatched within 3 hours?
 * [ ] 90%
 -- Explanation: The transcript explicitly mentions: "ninety-five percent of express delivery orders were dispatched within three hours."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Maintain these extra operational shifts through the end of December to handle high order volumes
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "We will maintain these extra operational shifts through the end of December to handle high order volumes.".`;
+Q3: What staffing adjustment will remain in effect through the end of December?
+* [ ] Transferring warehouse supervisors to retail storefronts
+* [ ] Reducing weekend dispatch shifts by twenty percent
+* [x] Maintaining extra operational shifts for high order volumes
+* [ ] Replacing manual sorting scanners with external contractors
+-- Explanation: The speaker confirms: "We will maintain these extra operational shifts through the end of December to handle high order volumes."`;
 
 export const LESSON_Q3_047_MD = `---
 id: listen_toeic_q3_047
@@ -2564,12 +2565,12 @@ Q2: What will happen after the press statement?
 * [ ] A networking lunch for investors
 -- Explanation: The transcript explicitly states: "Our corporate spokesperson will now open the floor to answer questions from accredited journalists."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [x] Press Conference & Corporate Crisis Communication
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Good afternoon members of the press, thank you for attending this emergency briefing today.".`;
+Q3: What have the company's technical teams done following yesterday's disruption?
+* [ ] Issued automatic account rebates to every enterprise client
+* [x] Restored network operations and added secondary security safeguards
+* [ ] Migrated legacy data centers to a third-party cloud provider
+* [ ] Published a training schedule for external system administrators
+-- Explanation: The briefing notes: "Our technical teams have fully restored all network operations and implemented secondary security safeguards."`;
 
 export const LESSON_Q3_048_MD = `---
 id: listen_toeic_q3_048
@@ -2615,12 +2616,12 @@ Q2: What percentage of daily electricity requirements is the solar system expect
 * [x] 30%
 -- Explanation: The transcript explicitly states: "This renewable system is expected to generate thirty percent of our daily electricity requirements."
 
-Q3: What will happen according to the speaker?
-* [x] Lower carbon emissions and operational costs
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "By reducing our dependence on traditional power grids, we will lower carbon emissions and operational costs.".`;
+Q3: What combined benefits will reducing grid dependence bring to the plant?
+* [x] Lower carbon emissions and reduced operational costs
+* [ ] Exemption from municipal industrial property taxes
+* [ ] Doubled production capacity on assembly lines
+* [ ] Surplus energy revenue sold to neighboring towns
+-- Explanation: The speaker explains: "By reducing our dependence on traditional power grids, we will lower carbon emissions and operational costs."`;
 
 export const LESSON_Q3_049_MD = `---
 id: listen_toeic_q3_049
@@ -2666,12 +2667,12 @@ Q2: How much is Mr. Gallagher's insurance deductible?
 * [ ] $1,000
 -- Explanation: The transcript explicitly states: "minus your five-hundred-dollar deductible."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
-* [x] Be mailed to your business address within three business days
--- Explanation: The speaker notes: "A reimbursement check will be mailed to your business address within three business days.".`;
+Q3: How and when will Mr. Gallagher receive his approved reimbursement?
+* [ ] Picked up as a certified bank draft at the downtown branch
+* [ ] Wired directly to his warehouse contractor later today
+* [ ] Credited toward next year's commercial policy renewal
+* [x] Mailed as a check within three business days
+-- Explanation: Brenda states: "A reimbursement check will be mailed to your business address within three business days."`;
 
 export const LESSON_Q3_050_MD = `---
 id: listen_toeic_q3_050
@@ -2717,12 +2718,12 @@ Q2: When will training sessions take place?
 * [ ] After work hours
 -- Explanation: The transcript explicitly states: "training sessions will be conducted during your regular shifts over the next two days."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Be scanned automatically upon entry to update inventory levels instantly
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "All incoming pallets will be scanned automatically upon entry to update inventory levels instantly.".`;
+Q3: How will incoming pallets update stock counts starting next Monday?
+* [ ] Drivers will type quantities into tablet spreadsheets
+* [ ] Supervisors will count items during overnight shifts
+* [x] Pallets will be scanned automatically upon entry
+* [ ] Clerks will attach printed tags at Sector 4 exits
+-- Explanation: The speaker states: "All incoming pallets will be scanned automatically upon entry to update inventory levels instantly."`;
 
 export const LESSON_Q3_051_MD = `---
 id: listen_toeic_q3_051
@@ -2768,12 +2769,12 @@ Q2: By how much does the smart irrigation system reduce water consumption?
 * [ ] 50%
 -- Explanation: The transcript explicitly states: "This smart technology reduces water consumption by thirty-five percent."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [x] Agritech Smart Farming & Automated Irrigation
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Welcome everyone to our demonstration of the Smart Farm Precision Irrigation System.".`;
+Q3: What triggers the smart irrigation system to activate drip watering?
+* [ ] Fixed daily timers programmed at dawn and dusk
+* [x] Soil moisture levels falling below optimal thresholds
+* [ ] Regional weather advisories predicting hot winds
+* [ ] Manual confirmation sent from a farm tablet
+-- Explanation: The presenter explains: "When moisture levels drop below optimum thresholds, the system triggers targeted drip irrigation automatically."`;
 
 export const LESSON_Q3_052_MD = `---
 id: listen_toeic_q3_052
@@ -2819,12 +2820,12 @@ Q2: What must Ms. Vance do to receive a 10% discount on her premium?
 * [x] Complete an online health assessment before Friday
 -- Explanation: The transcript mentions: "By completing your online health assessment before Friday, you can unlock a ten percent discount."
 
-Q3: What are listeners requested to do?
-* [x] Log into your member portal or contact your account representative to finalize your renewal terms
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Please log into your member portal or contact your account representative to finalize your renewal terms.".`;
+Q3: How can Ms. Vance finalize her annual health coverage renewal?
+* [x] By logging into her member portal or contacting her account rep
+* [ ] By mailing a notarized medical certificate to headquarters
+* [ ] By scheduling an in-person clinic exam next Monday
+* [ ] By visiting the downtown customer counter before November 30th
+-- Explanation: The representative says: "Please log into your member portal or contact your account representative to finalize your renewal terms."`;
 
 export const LESSON_Q3_053_MD = `---
 id: listen_toeic_q3_053
@@ -2870,12 +2871,12 @@ Q2: By how long will the transit time to the West Coast be extended?
 * [ ] 48 hours
 -- Explanation: The transcript explicitly states: "total transit time to the West Coast will be extended by twelve hours."
 
-Q3: Where or how can relevant resources be accessed?
-* [ ] In a printed brochure at the front desk
-* [ ] Through an encrypted external flash drive
-* [ ] By mailing a formal letter to headquarters
-* [x] Through our online portal
--- Explanation: The speaker mentions: "Live GPS tracking links for all registered containers are now accessible through our online portal.".`;
+Q3: How can clients monitor real-time container tracking for Train 801?
+* [ ] By calling the Chicago railyard dispatcher hourly
+* [ ] By subscribing to daily faxed arrival summaries
+* [ ] By checking automated station screens at destination terminals
+* [x] Through live GPS links on the company's online portal
+-- Explanation: The speaker mentions: "Live GPS tracking links for all registered containers are now accessible through our online portal."`;
 
 export const LESSON_Q3_054_MD = `---
 id: listen_toeic_q3_054
@@ -2921,12 +2922,12 @@ Q2: How many days do vendors have to meet compliance benchmarks before contract 
 * [ ] 90 days
 -- Explanation: The transcript explicitly states: "Vendors who fail to meet our compliance benchmarks within sixty days will have their contracts suspended."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Conduct informational webinars next week to assist vendors with preparation
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Our regional procurement managers will conduct informational webinars next week to assist vendors with preparation.".`;
+Q3: What support will regional procurement managers offer vendors next week?
+* [ ] Subsidized safety gear shipped to overseas plants
+* [ ] Extended payment terms for compliant factories
+* [x] Informational webinars to assist with audit preparation
+* [ ] Individual legal exemptions for smaller manufacturers
+-- Explanation: The speaker states: "Our regional procurement managers will conduct informational webinars next week to assist vendors with preparation."`;
 
 export const LESSON_Q3_055_MD = `---
 id: listen_toeic_q3_055
@@ -2972,12 +2973,12 @@ Q2: What project will begin next month?
 * [ ] Replacing legacy telephone lines
 -- Explanation: The transcript explicitly mentions: "Next month, we will begin upgrading our backbone fiber optic cables."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [x] This infrastructure expansion has expanded high-speed mobile data coverage to an additional three hundred thousand residents
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "This infrastructure expansion has expanded high-speed mobile data coverage to an additional three hundred thousand residents.".`;
+Q3: How many more residents now receive high-speed mobile coverage from the expansion?
+* [ ] 50,000 rural subscribers
+* [x] 300,000 additional residents
+* [ ] 120,000 downtown commuters
+* [ ] 500,000 business clients
+-- Explanation: The announcement notes: "This infrastructure expansion has expanded high-speed mobile data coverage to an additional three hundred thousand residents."`;
 
 export const LESSON_Q3_056_MD = `---
 id: listen_toeic_q3_056
@@ -3023,12 +3024,12 @@ Q2: When will official harvest projections be released?
 * [x] Next Tuesday
 -- Explanation: The transcript explicitly states: "until official harvest projections are released next Tuesday."
 
-Q3: What key detail does the speaker emphasize?
-* [x] In response, major exporting nations have introduced seasonal export quotas to stabilize domestic food supplies
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "In response, major exporting nations have introduced seasonal export quotas to stabilize domestic food supplies.".`;
+Q3: How have major exporting nations reacted to the sharp increase in wheat prices?
+* [x] By introducing seasonal export quotas to stabilize domestic supply
+* [ ] By subsidizing fertilizer imports for overseas farmers
+* [ ] By suspending commodity futures trading through Friday
+* [ ] By releasing emergency grain reserves at discounted prices
+-- Explanation: The market report notes: "In response, major exporting nations have introduced seasonal export quotas to stabilize domestic food supplies."`;
 
 export const LESSON_Q3_057_MD = `---
 id: listen_toeic_q3_057
@@ -3074,12 +3075,12 @@ Q2: What will take place in the breakroom at 2 PM?
 * [ ] A union representative meeting
 -- Explanation: The transcript explicitly states: "Mandatory fifteen-minute training sessions on the new handheld scanners will take place in the breakroom at 2 PM."
 
-Q3: What requirement or instruction must be followed?
-* [ ] Submit a formal written appeal to executives
-* [ ] Request emergency budget allocations
-* [ ] Wait for an official government notification
-* [x] Scan item barcodes whenever restocking display shelves to ensure accuracy in central stock counts
--- Explanation: The transcript specifies: "Floor staff must scan item barcodes whenever restocking display shelves to ensure accuracy in central stock counts.".`;
+Q3: What must floor staff do whenever restocking produce display shelves?
+* [ ] Record crate expiration dates on clipboard sheets
+* [ ] Store unsold produce inside cold lockers overnight
+* [ ] Weigh each display basket prior to store opening
+* [x] Scan item barcodes to keep central stock counts accurate
+-- Explanation: The supervisor instructs: "Floor staff must scan item barcodes whenever restocking display shelves to ensure accuracy in central stock counts."`;
 
 export const LESSON_Q3_058_MD = `---
 id: listen_toeic_q3_058
@@ -3125,12 +3126,12 @@ Q2: What happens to workers found without required protective gear?
 * [ ] They will be transferred to another department
 -- Explanation: The transcript explicitly states: "Anyone found without required protective gear will be temporarily suspended from the floor pending safety review."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [x] These regulations apply everywhere inside the active loading dock and machinery manufacturing zones without exception
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "These regulations apply everywhere inside the active loading dock and machinery manufacturing zones without exception.".`;
+Q3: Where are high-visibility vests and steel-toe boots mandatory without exception?
+* [ ] Only inside outdoor freight loading bays during night shifts
+* [ ] Exclusively for newly hired technicians in training zones
+* [x] Everywhere inside the loading dock and machinery manufacturing zones
+* [ ] Throughout administrative offices and ground-floor breakrooms
+-- Explanation: The safety announcement states: "These regulations apply everywhere inside the active loading dock and machinery manufacturing zones without exception."`;
 
 export const LESSON_Q3_059_MD = `---
 id: listen_toeic_q3_059
@@ -3176,12 +3177,12 @@ Q2: What will the plant do next month to fulfill new contracts?
 * [ ] Reduce quality control inspection times
 -- Explanation: The transcript mentions: "We will launch a second production shift starting next month to fulfill contract orders."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [x] Furthermore, our defect testing failure rate dropped to an all-time low of point zero two percent this quarter
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Furthermore, our defect testing failure rate dropped to an all-time low of point zero two percent this quarter.".`;
+Q3: What quality-control milestone did the battery plant record this quarter?
+* [ ] Doubling battery pack charging speed in lab trials
+* [x] Dropping its defect testing failure rate to 0.02 percent
+* [ ] Cutting raw lithium consumption by thirty-five percent
+* [ ] Certifying every battery pack for extreme arctic weather
+-- Explanation: The speaker highlights: "our defect testing failure rate dropped to an all-time low of point zero two percent this quarter."`;
 
 export const LESSON_Q3_060_MD = `---
 id: listen_toeic_q3_060
@@ -3227,12 +3228,12 @@ Q2: What will happen to pre-booked excursion fees for the canceled stop?
 * [x] They will be automatically credited to guests' onboard accounts
 -- Explanation: The transcript explicitly states: "excursion fees... will be automatically credited to your onboard accounts today."
 
-Q3: What will happen according to the speaker?
-* [x] Spend an extended day at sea before arriving at our final port of call in San Juan on Friday
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Instead, we will spend an extended day at sea before arriving at our final port of call in San Juan on Friday.".`;
+Q3: What will guests do instead of visiting St. Thomas tomorrow?
+* [x] Spend an extended day at sea before arriving in San Juan
+* [ ] Dock early at a nearby Caribbean port tonight
+* [ ] Transfer onto high-speed ferries for a coastal tour
+* [ ] Disembark one day ahead of the original schedule
+-- Explanation: The Cruise Director announces: "Instead, we will spend an extended day at sea before arriving at our final port of call in San Juan on Friday."`;
 
 export const LESSON_Q3_061_MD = `---
 id: listen_toeic_q3_061
@@ -3240,7 +3241,7 @@ title: "Customer Support Resolution & Refund Processing"
 audio_url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
 level: "Intermediate"
 duration: "00:23"
-category: "TOEIC Part 3"
+category: "TOEIC Part 4"
 tags: ["Customer Service", "Retail", "Refund"]
 ---
 
@@ -3329,12 +3330,12 @@ Q2: What benefit is offered to buyers who submit an offer before 5 PM today?
 * [ ] Free property management for two years
 -- Explanation: The transcript explicitly states: "If you submit a purchase offer before 5 PM today, the developer will cover all closing costs."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [ ] Annual dividend payouts for shareholders
-* [ ] A full recall of previous product versions
-* [x] Residential Property Open House & Mortgage Options
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Good morning prospective buyers, welcome to the open house showcase for Mapleside Estates.".`;
+Q3: What service are preferred lending partners offering inside the living room today?
+* [ ] Custom interior design sketches for prospective buyers
+* [ ] Instant homeowner insurance quotes at no charge
+* [x] Free mortgage consultations
+* [ ] On-site property appraisal walkthroughs
+-- Explanation: The speaker states: "Our preferred lending partners are stationed in the living room today to offer free mortgage consultations."`;
 
 export const LESSON_Q3_063_MD = `---
 id: listen_toeic_q3_063
@@ -3431,12 +3432,12 @@ Q2: Why will crane operations be suspended tomorrow?
 * [x] High forecasted wind speeds
 -- Explanation: The transcript explicitly states: "due to high forecasted wind speeds tomorrow, all crane operations... will be suspended."
 
-Q3: What are listeners requested to do?
-* [x] Ensure ground crew focus on indoor concrete pouring and interior electrical wiring instead
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Please ensure ground crew focus on indoor concrete pouring and interior electrical wiring instead.".`;
+Q3: What indoor tasks should the ground crew focus on tomorrow?
+* [x] Concrete pouring and interior electrical wiring
+* [ ] Exterior window glazing and rooftop welding
+* [ ] Heavy crane inspection and exterior scaffolding
+* [ ] Lobby painting and outdoor landscape paving
+-- Explanation: The safety brief instructs: "Please ensure ground crew focus on indoor concrete pouring and interior electrical wiring instead."`;
 
 export const LESSON_Q3_065_MD = `---
 id: listen_toeic_q3_065
@@ -3482,12 +3483,12 @@ Q2: What measure was taken to assist guests with dietary restrictions?
 * [ ] Removing all dairy products from the kitchen
 -- Explanation: The transcript explicitly states: "clear allergen labels have been added to our printed menus."
 
-Q3: What are listeners requested to do?
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
-* [x] Remember that color-coded prep stations must be used strictly to avoid raw ingredient cross-contamination
--- Explanation: The speaker instructs: "Please remember that color-coded prep stations must be used strictly to avoid raw ingredient cross-contamination.".`;
+Q3: Why must kitchen staff strictly use color-coded prep stations?
+* [ ] To speed up appetizer plating during peak hours
+* [ ] To track portion weights for seafood entrees
+* [ ] To separate hot grilled items from cold salads
+* [x] To avoid cross-contamination of raw ingredients
+-- Explanation: The chef reminds staff: "color-coded prep stations must be used strictly to avoid raw ingredient cross-contamination."`;
 
 export const LESSON_Q3_066_MD = `---
 id: listen_toeic_q3_066
@@ -3533,12 +3534,12 @@ Q2: What are department heads required to submit by Friday afternoon?
 * [ ] IT hardware replacement lists
 -- Explanation: The transcript explicitly states: "Department heads must submit their updated risk mitigation checklists to my office by Friday afternoon."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [x] To further strengthen business continuity, we are updating our emergency response protocols across all regional branch offices
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "To further strengthen business continuity, we are updating our emergency response protocols across all regional branch offices.".`;
+Q3: How is the enterprise further strengthening business continuity across branch offices?
+* [ ] By hiring external security guards at every site
+* [ ] By installing backup generators in underground garages
+* [x] By updating emergency response protocols across regional branches
+* [ ] By consolidating regional accounting teams into headquarters
+-- Explanation: The speaker notes: "To further strengthen business continuity, we are updating our emergency response protocols across all regional branch offices."`;
 
 export const LESSON_Q3_067_MD = `---
 id: listen_toeic_q3_067
@@ -3584,12 +3585,12 @@ Q2: What must be updated before the store opens on Thursday?
 * [ ] Outdoor parking lot banners
 -- Explanation: The transcript explicitly states: "All front display windows must be updated... before doors open on Thursday."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [x] Promotional discount signs should remain hidden in storage until the official campaign launches on Friday morning
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Promotional discount signs should remain hidden in storage until the official campaign launches on Friday morning.".`;
+Q3: How should promotional discount signs be handled before Friday morning?
+* [ ] Posted beside checkout counters on Wednesday afternoon
+* [x] Kept hidden in storage until the official campaign launches
+* [ ] Placed inside display windows once jackets arrive
+* [ ] Delivered to loyalty shoppers ahead of store opening
+-- Explanation: The briefing directs: "Promotional discount signs should remain hidden in storage until the official campaign launches on Friday morning."`;
 
 export const LESSON_Q3_068_MD = `---
 id: listen_toeic_q3_068
@@ -3635,12 +3636,12 @@ Q2: What must drivers do if a package cannot be delivered after two attempts?
 * [x] Return it to the main depot by 7 PM
 -- Explanation: The transcript explicitly states: "Any packages that cannot be delivered after two attempts must be returned to the main depot by 7 PM."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [x] Same-Day Courier Delivery & Fleet Management
-* [ ] Annual dividend payouts for shareholders
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Good morning dispatch team, I want to go over our new same-day delivery service protocols.".`;
+Q3: What proof must drivers collect on their tablets for every completed delivery?
+* [x] A digital customer signature
+* [ ] A photo of the building entrance
+* [ ] A paper carbon receipt signed in ink
+* [ ] A verification code sent via SMS
+-- Explanation: The speaker states: "Drivers are required to obtain digital customer signatures on their handheld tablets for every completed package delivery."`;
 
 export const LESSON_Q3_069_MD = `---
 id: listen_toeic_q3_069
@@ -3686,12 +3687,12 @@ Q2: What is a potential consequence of late expense submissions?
 * [ ] Cancellation of corporate credit cards
 -- Explanation: The transcript explicitly mentions: "Late submissions will not be eligible for corporate tax deductions and may result in internal budget cuts."
 
-Q3: What are listeners requested to do?
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
-* [x] Schedule a review session with your assigned accountant if you have questions about expense eligibility
--- Explanation: The speaker instructs: "Please schedule a review session with your assigned accountant if you have questions about expense eligibility.".`;
+Q3: What should staff do if they have questions about expense eligibility?
+* [ ] Submit the receipt next quarter alongside travel logs
+* [ ] Ask their direct manager for verbal approval
+* [ ] Upload scanned invoices to the employee intranet forum
+* [x] Schedule a review session with their assigned accountant
+-- Explanation: The finance notice says: "Please schedule a review session with your assigned accountant if you have questions about expense eligibility."`;
 
 export const LESSON_Q3_070_MD = `---
 id: listen_toeic_q3_070
@@ -3737,12 +3738,12 @@ Q2: How many seats are available for the first cohort?
 * [ ] 50
 -- Explanation: The transcript explicitly states: "with only thirty seats available for the first cohort."
 
-Q3: What will eligible participants or recipients receive?
-* [ ] A fully funded international holiday
-* [ ] An immediate promotion to department head
+Q3: What credential will employees earn upon completing all modules of the program?
+* [ ] An automatic promotion to senior regional director
+* [ ] Full tuition reimbursement for graduate school
 * [x] A recognized professional management certificate
-* [ ] A complimentary ticket to next year's summit
--- Explanation: The speaker confirms: "Employees who complete all interactive modules will earn a recognized professional management certificate.".`;
+* [ ] Priority eligibility for international travel grants
+-- Explanation: The speaker explains: "Employees who complete all interactive modules will earn a recognized professional management certificate."`;
 
 export const LESSON_Q3_071_MD = `---
 id: listen_toeic_q3_071
@@ -3788,12 +3789,12 @@ Q2: What service will be temporarily shut off during the maintenance window?
 * [ ] Water supply on upper floors
 -- Explanation: The transcript explicitly states: "Air conditioning and heating services will be temporarily shut off."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [x] We apologize for any inconvenience and encourage staff working on Saturday to adjust their attire accordingly
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "We apologize for any inconvenience and encourage staff working on Saturday to adjust their attire accordingly.".`;
+Q3: What advice does Facilities Management give to staff working this Saturday?
+* [ ] Relocate workstations to Building A's conference hall
+* [x] Adjust their clothing for the absence of air conditioning or heating
+* [ ] Bring portable fans for shared office breakrooms
+* [ ] Submit overtime requests before Friday afternoon
+-- Explanation: The announcement notes: "We apologize for any inconvenience and encourage staff working on Saturday to adjust their attire accordingly."`;
 
 export const LESSON_Q3_072_MD = `---
 id: listen_toeic_q3_072
@@ -3839,12 +3840,12 @@ Q2: Who is invited to board first through the priority lane?
 * [x] First-class passengers and active loyalty club members
 -- Explanation: The transcript states: "We now invite first-class passengers and active loyalty club members to proceed to the priority lane."
 
-Q3: What key detail does the speaker emphasize?
-* [x] Passengers requiring special assistance or traveling with young children may also board at this time
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Passengers requiring special assistance or traveling with young children may also board at this time.".`;
+Q3: Besides priority members, who else may board Flight 308 at this time?
+* [x] Passengers needing special assistance or traveling with young children
+* [ ] Standby economy passengers with upgraded meal vouchers
+* [ ] Group tour operators carrying checked sports equipment
+* [ ] Connecting passengers arriving from domestic terminals
+-- Explanation: The gate agent announces: "Passengers requiring special assistance or traveling with young children may also board at this time."`;
 
 export const LESSON_Q3_073_MD = `---
 id: listen_toeic_q3_073
@@ -3890,12 +3891,12 @@ Q2: What aspect of the app needs improvement to meet accessibility guidelines?
 * [ ] User profile picture upload options
 -- Explanation: The transcript explicitly states: "we need to improve screen contrast ratios to comply fully with mobile accessibility guidelines."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
-* [x] Update the interactive wireframes and share them on Figma by tomorrow afternoon
--- Explanation: The speaker notes: "The UI team will update the interactive wireframes and share them on Figma by tomorrow afternoon.".`;
+Q3: What will the UI team deliver by tomorrow afternoon?
+* [ ] A revised checkout payment gateway in production
+* [ ] A survey comparing iOS and Android crash rates
+* [ ] Accessibility training slides for customer support reps
+* [x] Updated interactive wireframes shared on Figma
+-- Explanation: The speaker says: "The UI team will update the interactive wireframes and share them on Figma by tomorrow afternoon."`;
 
 export const LESSON_Q3_074_MD = `---
 id: listen_toeic_q3_074
@@ -3941,12 +3942,12 @@ Q2: What was the hotel's overall occupancy rate during the summer season?
 * [ ] 95%
 -- Explanation: The transcript explicitly mentions: "overall hotel occupancy maintained an impressive ninety-one percent."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Adjust our autumn pricing strategy next week to capture corporate travel bookings for upcoming conferences
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "We will adjust our autumn pricing strategy next week to capture corporate travel bookings for upcoming conferences.".`;
+Q3: Why will management adjust its autumn pricing strategy next week?
+* [ ] To offset higher coastal utility rates during autumn
+* [ ] To attract budget weekend tourists on weekdays
+* [x] To capture corporate travel bookings for upcoming conferences
+* [ ] To compensate for rooms closed during elevator renovations
+-- Explanation: The presenter explains: "We will adjust our autumn pricing strategy next week to capture corporate travel bookings for upcoming conferences."`;
 
 export const LESSON_Q3_075_MD = `---
 id: listen_toeic_q3_075
@@ -3992,12 +3993,12 @@ Q2: By how much are chargeback dispute rates expected to drop?
 * [ ] Over 50%
 -- Explanation: The transcript explicitly states: "chargeback dispute rates will drop by over forty percent this month."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [x] This system analyzes buyer location and card authorization patterns in real time to block fraudulent transactions
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "This system analyzes buyer location and card authorization patterns in real time to block fraudulent transactions.".`;
+Q3: How does the new fraud detection tool identify suspicious checkout orders?
+* [ ] By calling cardholders automatically on high-value purchases
+* [x] By analyzing buyer location and card authorization patterns in real time
+* [ ] By holding overseas orders for manual accounting review
+* [ ] By requiring two-factor passport checks on every order
+-- Explanation: The update states: "This system analyzes buyer location and card authorization patterns in real time to block fraudulent transactions."`;
 
 export const LESSON_Q3_076_MD = `---
 id: listen_toeic_q3_076
@@ -4043,12 +4044,12 @@ Q2: When will the press release and media kit be distributed to news outlets?
 * [x] At 10 AM
 -- Explanation: The transcript explicitly states: "media kit will be distributed to major industry news outlets at 10 AM."
 
-Q3: What requirement or instruction must be followed?
-* [x] Replace legacy templates and digital assets with the new versions immediately
-* [ ] Submit a formal written appeal to executives
-* [ ] Request emergency budget allocations
-* [ ] Wait for an official government notification
--- Explanation: The transcript specifies: "All regional marketing teams must replace legacy templates and digital assets with the new versions immediately.".`;
+Q3: What must regional marketing teams replace immediately?
+* [x] Legacy templates and digital assets with the new brand versions
+* [ ] All active social advertisements until press reviews publish
+* [ ] Regional slogans with translated taglines from headquarters
+* [ ] Printed retail catalogs across downtown flagship stores
+-- Explanation: The speaker states: "All regional marketing teams must replace legacy templates and digital assets with the new versions immediately."`;
 
 export const LESSON_Q3_077_MD = `---
 id: listen_toeic_q3_077
@@ -4196,12 +4197,12 @@ Q2: How long will the system downtime window last?
 * [ ] Eight hours
 -- Explanation: The transcript explicitly states: "During this four-hour downtime window, internal email... will be completely inaccessible."
 
-Q3: What are employees or attendees encouraged or advised to do?
-* [ ] File an overtime compensation grievance
-* [x] Log out of their workstations and save all active files before leaving on Friday
-* [ ] Leave the building premises immediately
-* [ ] Work remotely from home for the rest of the week
--- Explanation: The speaker notes: "All staff are strongly advised to log out of their workstations and save all active files before leaving on Friday.".`;
+Q3: What are all staff strongly advised to do before leaving on Friday?
+* [ ] Reset their email passwords on the backup server
+* [x] Log out of their workstations and save all active files
+* [ ] Download offline customer records onto USB drives
+* [ ] Forward urgent client tickets to Sunday shift leads
+-- Explanation: The IT alert warns: "All staff are strongly advised to log out of their workstations and save all active files before leaving on Friday."`;
 
 export const LESSON_Q3_080_MD = `---
 id: listen_toeic_q3_080
@@ -4247,12 +4248,12 @@ Q2: By how much was the company's floating interest rate reduced?
 * [x] 25 basis points
 -- Explanation: The transcript explicitly states: "we lowered your floating interest rate by twenty-five basis points."
 
-Q3: What are listeners requested to do?
-* [x] Sign the attached credit renewal agreement and return it to our central office before the end of the month
-* [ ] Submit an immediate resignation notice
-* [ ] Contact emergency facilities technicians
-* [ ] Cease all client communications for the day
--- Explanation: The speaker instructs: "Please sign the attached credit renewal agreement and return it to our central office before the end of the month.".`;
+Q3: What must Mr. Sterling do before the end of the month to complete the renewal?
+* [x] Sign the renewal agreement and return it to the central office
+* [ ] Visit the commercial branch to deposit additional cash collateral
+* [ ] Submit third-quarter audited tax statements to the credit team
+* [ ] Confirm wire instructions for the first monthly loan payout
+-- Explanation: Evelyn requests: "Please sign the attached credit renewal agreement and return it to our central office before the end of the month."`;
 
 export const LESSON_Q3_081_MD = `---
 id: listen_toeic_q3_081
@@ -4298,12 +4299,12 @@ Q2: What must banqueting staff ensure during the 10:30 AM mid-morning break?
 * [ ] Distribute gift bags to delegates
 -- Explanation: The transcript explicitly states: "Banqueting staff must ensure all coffee refresh stations are fully restocked."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
-* [x] Be served in the adjoining Exhibition Hall from noon
--- Explanation: The speaker notes: "Following the keynote address, a catered buffet lunch will be served in the adjoining Exhibition Hall from noon.".`;
+Q3: Where and when will the catered buffet lunch be served?
+* [ ] Inside the Grand Ballroom right after noon
+* [ ] In the outdoor courtyard terrace starting at 11:30 AM
+* [ ] On the second-floor mezzanine during the morning break
+* [x] In the adjoining Exhibition Hall from noon
+-- Explanation: The brief states: "Following the keynote address, a catered buffet lunch will be served in the adjoining Exhibition Hall from noon."`;
 
 export const LESSON_Q3_082_MD = `---
 id: listen_toeic_q3_082
@@ -4349,12 +4350,12 @@ Q2: When will final flight clearance be granted?
 * [ ] Tomorrow morning before departure
 -- Explanation: The transcript explicitly mentions: "Final flight clearance will be granted once technicians complete pressure testing by 3 PM."
 
-Q3: What maintenance or corrective action is required?
-* [ ] Complete decommissioning of the machinery
-* [ ] Hiring an external consulting firm
-* [x] Immediate seal replacement
-* [ ] Shutting down the facility for several months
--- Explanation: The transcript confirms: "However, we detected a minor hydraulic fluid leak near engine number two that requires immediate seal replacement.".`;
+Q3: What maintenance repair is needed near engine number two?
+* [ ] Replacing worn landing-gear brake pads
+* [ ] Updating flight deck radar calibration software
+* [x] Immediate seal replacement for a minor hydraulic leak
+* [ ] Inspecting cabin pressure valves on both main doors
+-- Explanation: The briefing notes: "we detected a minor hydraulic fluid leak near engine number two that requires immediate seal replacement."`;
 
 export const LESSON_Q3_083_MD = `---
 id: listen_toeic_q3_083
@@ -4400,12 +4401,12 @@ Q2: By what time must camera setups and sound equipment be ready?
 * [ ] 8:00 AM
 -- Explanation: The transcript explicitly states: "all camera setups and sound equipment must be ready by 6 AM."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [x] Provide hot breakfast for the cast and crew near the north park entrance starting at 5:15 AM
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Catering trucks will provide hot breakfast for the cast and crew near the north park entrance starting at 5:15 AM.".`;
+Q3: What meal arrangement has been arranged for the cast and crew?
+* [ ] Boxed lunches delivered inside City Hall at noon
+* [x] Hot breakfast from catering trucks near the north park entrance at 5:15 AM
+* [ ] Evening snacks available beside the equipment trucks at 6 PM
+* [ ] Coffee carts stationed at every park entrance all afternoon
+-- Explanation: The speaker notes: "Catering trucks will provide hot breakfast for the cast and crew near the north park entrance starting at 5:15 AM."`;
 
 export const LESSON_Q3_084_MD = `---
 id: listen_toeic_q3_084
@@ -4502,12 +4503,12 @@ Q2: By how much will the new turbines boost renewable grid output once connected
 * [ ] 50%
 -- Explanation: The transcript explicitly states: "these turbines will boost our total renewable grid output by thirty percent."
 
-Q3: When is the event, operation, or interview scheduled?
-* [ ] Next Friday at 5:00 PM
-* [ ] At the end of the next quarter
-* [ ] Early tomorrow morning
+Q3: When are full commercial operation and energy distribution slated to begin?
+* [ ] At the end of this month once testing wraps up
+* [ ] Early next spring following undersea cable inspection
+* [ ] On November 1st after regional tariff approvals
 * [x] Officially on October 1st
--- Explanation: The speaker states: "Full commercial operation and energy distribution are scheduled to begin officially on October 1st.".`;
+-- Explanation: The report concludes: "Full commercial operation and energy distribution are scheduled to begin officially on October 1st."`;
 
 export const LESSON_Q3_086_MD = `---
 id: listen_toeic_q3_086
@@ -4553,12 +4554,12 @@ Q2: How often do the automated IoT sensors log temperature data?
 * [ ] Every hour
 -- Explanation: The transcript explicitly states: "automated IoT sensors that log temperature data every five minutes."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Be flagged for immediate laboratory inspection
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Any shipments showing a temperature deviation exceeding fifteen minutes will be flagged for immediate laboratory inspection.".`;
+Q3: What happens if a shipment experiences a temperature deviation exceeding fifteen minutes?
+* [ ] Truck drivers must adjust refrigeration thermostats manually
+* [ ] The cargo is rerouted to the nearest regional cold depot
+* [x] It is flagged for immediate laboratory inspection
+* [ ] Insurance claims are filed before unloading the trailer
+-- Explanation: The notice warns: "Any shipments showing a temperature deviation exceeding fifteen minutes will be flagged for immediate laboratory inspection."`;
 
 export const LESSON_Q3_087_MD = `---
 id: listen_toeic_q3_087
@@ -4604,12 +4605,12 @@ Q2: How many member countries are covered by the global patent protection?
 * [ ] 30
 -- Explanation: The transcript explicitly states: "secures our proprietary technology across twenty-five member countries."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [x] Now finalize European trademark registrations for our updated product logo next week
-* [ ] The budget will be reduced by fifty percent
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Our legal team will now finalize European trademark registrations for our updated product logo next week.".`;
+Q3: What will the legal team focus on next week?
+* [ ] Defending patent filings in Asian software courts
+* [x] Finalizing European trademark registrations for the updated logo
+* [ ] Licensing autonomous algorithms to domestic ride-share fleets
+* [ ] Auditing third-party hardware suppliers for patent compliance
+-- Explanation: The speaker states: "Our legal team will now finalize European trademark registrations for our updated product logo next week."`;
 
 export const LESSON_Q3_088_MD = `---
 id: listen_toeic_q3_088
@@ -4655,12 +4656,12 @@ Q2: By how much is the automated clearance feature expected to reduce package re
 * [x] 35%
 -- Explanation: The transcript explicitly states: "expected to reduce overseas package return rates by thirty-five percent."
 
-Q3: What key detail does the speaker emphasize?
-* [x] Customers can now choose Delivered Duty Paid options, eliminating unexpected tax collection fees upon package arrival
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Customers can now choose Delivered Duty Paid options, eliminating unexpected tax collection fees upon package arrival.".`;
+Q3: How does the Delivered Duty Paid checkout option help overseas shoppers?
+* [x] It eliminates unexpected tax collection fees upon package arrival
+* [ ] It guarantees free air express upgrades for international orders
+* [ ] It lets buyers inspect overseas parcels prior to customs
+* [ ] It removes import licensing paperwork for commercial retailers
+-- Explanation: The speaker explains: "Customers can now choose Delivered Duty Paid options, eliminating unexpected tax collection fees upon package arrival."`;
 
 export const LESSON_Q3_089_MD = `---
 id: listen_toeic_q3_089
@@ -4706,12 +4707,12 @@ Q2: What must technicians entering Reactor Building B do at the airlock exit?
 * [ ] Hand in their safety helmets
 -- Explanation: The transcript explicitly states: "Technicians... are reminded to scan their electronic dosimeter badges at the airlock exit."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
-* [x] All environmental radiation readings across Reactors 1 and 2 remain well below federal safety thresholds
--- Explanation: The speaker emphasizes: "All environmental radiation readings across Reactors 1 and 2 remain well below federal safety thresholds.".`;
+Q3: What did the environmental radiation readings across Reactors 1 and 2 show?
+* [ ] Sensors inside Building B require weekend battery swaps
+* [ ] Auxiliary cooling pumps operated at peak summer load
+* [ ] Routine containment pressure rose slightly during calibration
+* [x] Readings remained well below federal safety thresholds
+-- Explanation: The safety office states: "All environmental radiation readings across Reactors 1 and 2 remain well below federal safety thresholds."`;
 
 export const LESSON_Q3_090_MD = `---
 id: listen_toeic_q3_090
@@ -4808,12 +4809,12 @@ Q2: By what percentage did the traceability system reduce inventory verification
 * [ ] 50%
 -- Explanation: The transcript explicitly states: "reduced inventory verification times at receiving docks by forty percent."
 
-Q3: What can consumers do with the QR code?
-* [ ] Redeem a fifty-percent grocery discount voucher
-* [x] The code with their smartphones to view origin farm details, harvest dates, and temperature logs
-* [ ] Order products directly from wholesale suppliers
-* [ ] Enter an annual sweepstakes contest
--- Explanation: The speaker states: "Consumers can scan the code with their smartphones to view origin farm details, harvest dates, and temperature logs.".`;
+Q3: How do consumers view farm details and temperature logs for fresh produce?
+* [ ] By calling a toll-free farm hotline printed on store receipts
+* [x] By scanning the tracking QR code with their smartphones
+* [ ] By entering batch numbers on grocery self-checkout kiosks
+* [ ] By requesting paper harvest logs from store produce managers
+-- Explanation: The update states: "Consumers can scan the code with their smartphones to view origin farm details, harvest dates, and temperature logs."`;
 
 export const LESSON_Q3_092_MD = `---
 id: listen_toeic_q3_092
@@ -4859,12 +4860,12 @@ Q2: What incentive is offered to travel agents who register guest bookings befor
 * [x] An additional 5% commission bonus
 -- Explanation: The transcript explicitly states: "will receive an additional five percent commission bonus."
 
-Q3: When is the event, operation, or interview scheduled?
-* [x] November 15th, followed by full operational booking access
-* [ ] Next Friday at 5:00 PM
-* [ ] At the end of the next quarter
-* [ ] Early tomorrow morning
--- Explanation: The speaker states: "Our official grand opening celebration is scheduled for November 15th, followed by full operational booking access.".`;
+Q3: When will the Azure Beach Resort celebrate its official grand opening?
+* [x] On November 15th, followed by full booking access
+* [ ] On October 30th for invited travel partners
+* [ ] On December 1st ahead of winter holiday flights
+* [ ] During the first week of January next year
+-- Explanation: The presenter announces: "Our official grand opening celebration is scheduled for November 15th, followed by full operational booking access."`;
 
 export const LESSON_Q3_093_MD = `---
 id: listen_toeic_q3_093
@@ -4910,12 +4911,12 @@ Q2: By how much did early health intervention reduce herd medical treatment cost
 * [ ] 40%
 -- Explanation: The transcript explicitly states: "reduced herd medical treatment costs by thirty percent."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
-* [x] If an animal shows early signs of illness or stress, an automated alert is transmitted directly to the farmer's smartphone
--- Explanation: The speaker emphasizes: "If an animal shows early signs of illness or stress, an automated alert is transmitted directly to the farmer's smartphone.".`;
+Q3: How are farmers alerted when cattle display early signs of illness or stress?
+* [ ] A weekly diagnostic summary arrives via email each Sunday
+* [ ] Local veterinarians receive automated pasture location pins
+* [ ] Barn gate lights flash amber during morning milking hours
+* [x] An automated alert is sent directly to the farmer's smartphone
+-- Explanation: The presenter explains: "If an animal shows early signs of illness or stress, an automated alert is transmitted directly to the farmer's smartphone."`;
 
 export const LESSON_Q3_094_MD = `---
 id: listen_toeic_q3_094
@@ -4961,12 +4962,12 @@ Q2: What benefit will policyholders receive if they pass the audit without viola
 * [ ] Full refund of past insurance claims
 -- Explanation: The transcript explicitly states: "will receive a ten percent credit on their annual premium."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Verify the operational readiness of automated water sprinklers, smoke detectors, and emergency exit doors
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Inspectors will verify the operational readiness of automated water sprinklers, smoke detectors, and emergency exit doors.".`;
+Q3: When and where will the annual fire safety audits begin?
+* [ ] Monthly across suburban shopping plazas
+* [ ] Next Friday for downtown retail storefronts
+* [x] Next Monday across insured metro industrial properties
+* [ ] At the end of the quarter for newly built offices
+-- Explanation: The notice states: "Annual fire safety audits for all insured industrial properties will begin across the metro region next Monday."`;
 
 export const LESSON_Q3_095_MD = `---
 id: listen_toeic_q3_095
@@ -5012,12 +5013,12 @@ Q2: What are passengers advised to check for potential gate reassignment notices
 * [ ] Baggage claim claim tags
 -- Explanation: The transcript explicitly states: "Passengers should check flight information display screens frequently."
 
-Q3: What condition is expected during the scheduled period?
-* [ ] All operations will cease completely
-* [x] All departing and arriving flights will be rerouted through Runway 1 South
-* [ ] All staff members will be relocated
-* [ ] Power will be cut off across the campus
--- Explanation: The announcement notes: "During this maintenance window, all departing and arriving flights will be rerouted through Runway 1 South.".`;
+Q3: How will departing and arriving flights operate while Runway 2 North is closed?
+* [ ] Regional flights will divert to neighboring municipal airfields
+* [x] All flights will be rerouted through Runway 1 South
+* [ ] Overnight cargo departures will pause until 6 AM
+* [ ] Flights will delay boarding by ninety minutes across gates
+-- Explanation: The announcement notes: "During this maintenance window, all departing and arriving flights will be rerouted through Runway 1 South."`;
 
 export const LESSON_Q3_096_MD = `---
 id: listen_toeic_q3_096
@@ -5063,12 +5064,12 @@ Q2: What reward will testers receive if they submit detailed bug reports?
 * [x] An exclusive in-game cosmetic item upon official release
 -- Explanation: The transcript explicitly states: "will earn an exclusive in-game cosmetic item upon official release."
 
-Q3: What is the primary topic or announcement introduced by the speaker?
-* [x] Video Game Development & Closed Beta Testing
-* [ ] Annual dividend payouts for shareholders
-* [ ] A full recall of previous product versions
-* [ ] A company-wide staff downsizing initiative
--- Explanation: The speaker introduces the topic: "Hello gaming community, I am thrilled to announce an exciting update regarding our upcoming multiplayer title, Cyber Realm.".`;
+Q3: How and when can players sign up for the Cyber Realm closed beta?
+* [x] Starting today via the community web portal
+* [ ] Beginning next Friday via in-game store invitations
+* [ ] Until Sunday night through partner streaming channels
+* [ ] Upon submitting hardware specs to customer support
+-- Explanation: The speaker shares: "Registration for our closed beta testing phase is now officially open on our community web portal starting today."`;
 
 export const LESSON_Q3_097_MD = `---
 id: listen_toeic_q3_097
@@ -5114,12 +5115,12 @@ Q2: What happens if a defective product cannot be fixed within 48 hours?
 * [ ] A gift card will be issued by email
 -- Explanation: The transcript explicitly states: "an immediate store replacement will be provided."
 
-Q3: What will eligible participants or recipients receive?
-* [ ] A fully funded international holiday
-* [ ] An immediate promotion to department head
-* [ ] A complimentary ticket to next year's summit
-* [x] Free annual hardware checkups and priority repair service
--- Explanation: The speaker confirms: "Customers who sign up for the three-year plan will receive free annual hardware checkups and priority repair service.".`;
+Q3: Which products are covered by Megatech Electronics' updated extended warranty?
+* [ ] Custom-built gaming servers and commercial printers
+* [ ] Refurbished smartphones and audio accessories only
+* [ ] Smart home security cameras and kitchen cookware
+* [x] All home appliances and laptops
+-- Explanation: The announcement states: "We are pleased to introduce our updated extended warranty protection plan for all home appliances and laptops."`;
 
 export const LESSON_Q3_098_MD = `---
 id: listen_toeic_q3_098
@@ -5138,7 +5139,7 @@ tags: ["Agriculture", "Organic", "Certification"]
 - milestone /ˈmaɪl.stoʊn/ (n): cột mốc quan trọng. E.g., Completing the beta phase marks a critical project milestone.
 
 # TRANSCRIPT
-[00:00.00] Good morning regional growers, this is a announcement from the Department of Organic Standards and Compliance.
+[00:00.00] Good morning regional growers, this is an announcement from the Department of Organic Standards and Compliance.
 :: Việt: Chào buổi sáng các người trồng trọt trong khu vực, đây là thông báo từ Cục Tiêu chuẩn và Tuân thủ Hữu cơ.
 
 [00:05.30] Annual soil and crop inspections for farms applying for organic renewal will take place throughout next month.
@@ -5165,12 +5166,12 @@ Q2: When will growers who pass the inspection receive their certificate renewal?
 * [ ] By early next year
 -- Explanation: The transcript explicitly states: "will receive their official organic certificate renewal before October 31st."
 
-Q3: What will happen according to the speaker?
-* [ ] All operations will be halted permanently
-* [ ] The budget will be reduced by fifty percent
-* [x] Verify that all crop fields have remained completely free of prohibited synthetic chemicals for three years
-* [ ] The leadership team will be replaced
--- Explanation: The speaker notes: "Certified inspectors will verify that all crop fields have remained completely free of prohibited synthetic chemicals for three years.".`;
+Q3: When will certified inspectors visit farms applying for organic certification renewal?
+* [ ] Immediately following October 31st harvest totals
+* [ ] During the first two weeks of September
+* [x] Throughout next month
+* [ ] Quarterly across the upcoming growing season
+-- Explanation: The speaker states: "Annual soil and crop inspections for farms applying for organic renewal will take place throughout next month."`;
 
 export const LESSON_Q3_099_MD = `---
 id: listen_toeic_q3_099
@@ -5216,12 +5217,12 @@ Q2: By how much does the new intermodal route reduce transit time to inland dist
 * [ ] By one full week
 -- Explanation: The transcript explicitly states: "cuts total transit time to inland distribution hubs by two full business days."
 
-Q3: What key detail does the speaker emphasize?
-* [ ] An indefinite postponement of all projects
-* [x] Automated gantry cranes now transfer shipping containers directly from cargo vessels onto freight trains in under ninety minutes
-* [ ] A comprehensive audit by external tax authorities
-* [ ] A mandatory weekend shift for all personnel
--- Explanation: The speaker emphasizes: "Automated gantry cranes now transfer shipping containers directly from cargo vessels onto freight trains in under ninety minutes.".`;
+Q3: Where is the newly expanded sea-to-rail intermodal transfer terminal situated?
+* [ ] At the southern inland freight yard
+* [x] At Berth 5
+* [ ] Adjacent to Gate 12
+* [ ] Inside Terminal 3
+-- Explanation: The speaker announces: "Our expanded intermodal transfer terminal at Berth 5 is now fully operational for sea-to-rail cargo transfers."`;
 
 export const LESSON_Q3_100_MD = `---
 id: listen_toeic_q3_100
@@ -5267,12 +5268,12 @@ Q2: How far in advance must customized contract modifications be submitted to th
 * [x] At least three business days
 -- Explanation: The transcript explicitly states: "must be submitted to our legal counsel team at least three business days prior to signing."
 
-Q3: Where or how can relevant resources be accessed?
-* [x] Through the internal corporate legal portal
-* [ ] In a printed brochure at the front desk
-* [ ] Through an encrypted external flash drive
-* [ ] By mailing a formal letter to headquarters
--- Explanation: The speaker mentions: "Standard approved NDA templates are readily downloadable from the internal corporate legal portal.".`;
+Q3: Where can managers download standard approved NDA templates?
+* [x] From the internal corporate legal portal
+* [ ] From the vendor registration packet in reception
+* [ ] From the quarterly compliance bulletin on email
+* [ ] From external municipal business registries
+-- Explanation: The legal reminder says: "Standard approved NDA templates are readily downloadable from the internal corporate legal portal."`;
 
 export const LESSON_Q3_101_MD = `---
 id: listen_toeic_q3_101
@@ -5318,12 +5319,12 @@ Q2: Who will conduct random quality inspections across all floors?
 * [ ] External health auditors
 -- Explanation: The transcript explicitly mentions: "Floor supervisors will conduct random quality inspections across all floors."
 
-Q3: What will eligible participants or recipients receive?
-* [ ] A fully funded international holiday
-* [ ] An immediate promotion to department head
-* [ ] A complimentary ticket to next year's summit
-* [x] A fifty dollar performance voucher
--- Explanation: The speaker confirms: "Housekeeping attendants who achieve a top rating this week will receive a fifty dollar performance voucher.".`;
+Q3: How many guest checkouts is the housekeeping team preparing for today?
+* [ ] Nearly seventy-five rooms
+* [ ] Just under one hundred suites
+* [ ] Around one hundred twenty rooms
+* [x] Over one hundred and fifty checkouts
+-- Explanation: The brief begins: "We have over one hundred and fifty guest checkouts scheduled, and all rooms must be sanitized and restocked before 2 PM check-in."`;
 
 const RAW_LESSONS_DATA: ListeningLesson[] = [
   ...CURATED_LEVEL_LESSONS,
@@ -5433,6 +5434,7 @@ const RAW_LESSONS_DATA: ListeningLesson[] = [
   parseListeningMarkdown(LESSON_Q3_101_MD),
   ...EXTENDED_SHADOWING_LESSONS,
   ...ROADMAP_CURATED_AUDIO_LESSONS,
+  ...DAILY_LIFE_CONVERSATIONS,
 ];
 
 export const MOCK_LESSONS_DATA: ListeningLesson[] = ensureExtendedLessons(RAW_LESSONS_DATA);

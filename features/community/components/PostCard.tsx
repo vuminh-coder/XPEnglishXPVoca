@@ -46,7 +46,7 @@ export function PostCard({
         <div className="flex items-center gap-3">
           <UserAvatar
             avatarUrl={post.authorAvatar || post.avatar}
-            emoji={post.avatarEmoji || "🦉"}
+            emoji={post.avatarEmoji}
             name={post.author}
             size="w-10 h-10"
           />
@@ -108,7 +108,7 @@ export function PostCard({
             <div key={comment.id} className="flex items-start gap-2.5 bg-canvas-subtle p-3 rounded-xl">
               <UserAvatar
                 avatarUrl={comment.avatar}
-                emoji={comment.avatarEmoji || "🦉"}
+                emoji={comment.avatarEmoji}
                 name={comment.author}
                 size="w-7 h-7"
               />
@@ -142,7 +142,7 @@ export function PostCard({
           <div className="flex items-center gap-2 pt-1">
             <UserAvatar
               avatarUrl={currentUserAvatar}
-              emoji={user?.avatarEmoji || "🦉"}
+              emoji={user?.avatarEmoji}
               name={currentUserName}
               size="w-7 h-7"
             />

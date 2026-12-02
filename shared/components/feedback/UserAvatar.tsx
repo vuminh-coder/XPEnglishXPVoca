@@ -30,12 +30,13 @@ const GENERIC_PLACEHOLDER_NAMES = new Set([
   'Learner',
   'Guest',
   'Khách',
+  'Bạn',
   'XP',
 ]);
 
 const isLegacyDefaultCharacterAsset = (src: string): boolean => {
   const normalized = src.trim().toLowerCase();
-  return normalized === '/images/characters/minh.png';
+  return normalized.startsWith('/images/characters/');
 };
 
 const getAvatarBg = (name: string) => {
@@ -152,20 +153,24 @@ export const UserAvatar = ({
     );
   }
 
-  // Tier 2: Explicitly selected Emoji
-  if (emoji && typeof emoji === 'string' && emoji.trim().length > 0) {
+  const isGenericGuestName = !name || GENERIC_PLACEHOLDER_NAMES.has(cleanName);
+  const normalizedEmoji = typeof emoji === 'string' ? emoji.trim() : '';
+  const isLegacyGuestMascotEmoji =
+    isGenericGuestName && (normalizedEmoji === '🦉' || normalizedEmoji === '🎓');
+
+  // Tier 2: Explicitly selected Emoji (never render legacy guest mascot emoji for unauthenticated guests)
+  if (normalizedEmoji.length > 0 && !isLegacyGuestMascotEmoji) {
     return (
       <div
         className={`${sizeClass} rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center font-bold text-xs select-none shrink-0 border border-slate-200/80 dark:border-white/10 aspect-square ${className}`}
         title={cleanName}
       >
-        <span className="text-[1.05em] leading-none select-none">{emoji}</span>
+        <span className="text-[1.05em] leading-none select-none">{normalizedEmoji}</span>
       </div>
     );
   }
 
   // Tier 3A: Generic Guest / Unpersonalized Profile -> Minimal Neutral User Silhouette
-  const isGenericGuestName = !name || GENERIC_PLACEHOLDER_NAMES.has(cleanName);
   if (isGenericGuestName) {
     return (
       <div

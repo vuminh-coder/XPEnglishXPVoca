@@ -10,8 +10,8 @@ WORKDIR /app
 
 # Copy lockfile & Prisma schema first to preserve npm ci layer cache
 COPY package.json package-lock.json ./
-COPY prisma ./prisma
-RUN npm ci --no-audit --no-fund && npm cache clean --force
+COPY prisma/schema.prisma ./prisma/schema.prisma
+RUN NODE_OPTIONS="--dns-result-order=ipv4first" npm ci --no-audit --no-fund --fetch-retries=5 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=20000 --maxsockets=6 && npm cache clean --force
 
 # Copy remaining source files (trimmed cleanly by .dockerignore)
 COPY . .

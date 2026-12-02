@@ -400,6 +400,9 @@ describe("Dictation Store Cache Separation, Engine & Media Utils Remediation (R4
       const uuid = "1481dc60-fe8a-4fa9-830b-9a227ede9b6e";
       expect(resolveCanonicalLessonId(uuid)).toBe(uuid);
       expect(isSameLessonId("1", firstAudioId)).toBe(true);
+      expect(isSameLessonId("listen_dl_001", "listen_toeic_q3_001")).toBe(false);
+      expect(isSameLessonId("listen_dl_001", "listen_a1_001")).toBe(false);
+      expect(isSameLessonId("listen_dl_001", "listen_dl_001")).toBe(true);
 
       // Video identifiers
       expect(isVideoLessonIdentifier("mov_rom_08")).toBe(true);

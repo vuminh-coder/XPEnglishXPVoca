@@ -528,7 +528,7 @@ export function usePvPBattle() {
           if (amHost && room.guestId && room.guestName) {
             matchedOpponentRef.current = {
               name: room.guestName,
-              avatarEmoji: room.guestAvatar || "🦉",
+              avatarEmoji: room.guestAvatar || "",
               level: room.guestLevel || 1,
               title: "Đối thủ 1v1",
             };
@@ -586,7 +586,7 @@ export function usePvPBattle() {
           difficulty,
           questions: gameQs,
           userName: user?.fullName || "Chủ phòng",
-          userAvatar: user?.avatarEmoji || "🦉",
+          userAvatar: user?.avatarEmoji || "",
         }),
       });
       const data = await res.json();
@@ -623,7 +623,7 @@ export function usePvPBattle() {
           action: "join",
           code: cleanCode,
           userName: user?.fullName || "Học viên",
-          userAvatar: user?.avatarEmoji || "🦉",
+          userAvatar: user?.avatarEmoji || "",
         }),
       });
       const data = await res.json();
@@ -665,7 +665,7 @@ export function usePvPBattle() {
       } catch {}
       const peerOpp: Opponent = matchedOpponentRef.current || {
         name: roomGuestName,
-        avatarEmoji: "🦉",
+        avatarEmoji: "",
         level: 1,
         title: "Đối thủ 1v1",
       };

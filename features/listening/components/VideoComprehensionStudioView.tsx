@@ -196,6 +196,8 @@ export function VideoComprehensionStudioView({
                 duration: l.durationFormatted || "02:00",
                 imageUrl: l.thumbnailUrl,
                 thumbnailUrl: l.thumbnailUrl,
+                segmentCount: l.segmentCount,
+                totalSentences: l.totalSentences ?? l.segmentCount,
                 transcript: [],
               }))
           );
@@ -209,6 +211,8 @@ export function VideoComprehensionStudioView({
               duration: m.durationFormatted || "01:30",
               imageUrl: m.thumbnailUrl,
               thumbnailUrl: m.thumbnailUrl,
+              segmentCount: m.segments?.length ?? 0,
+              totalSentences: m.segments?.length ?? 0,
               transcript: m.segments || [],
             }))
           );
@@ -223,6 +227,8 @@ export function VideoComprehensionStudioView({
             duration: m.durationFormatted || "01:30",
             imageUrl: m.thumbnailUrl,
             thumbnailUrl: m.thumbnailUrl,
+            segmentCount: m.segments?.length ?? 0,
+            totalSentences: m.segments?.length ?? 0,
             transcript: m.segments || [],
           }))
         );

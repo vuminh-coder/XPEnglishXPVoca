@@ -36,7 +36,7 @@ export function CreatePostBox({
         <div className="w-10 h-10 shrink-0 flex items-center justify-center">
           <UserAvatar
             avatarUrl={currentUserAvatar}
-            emoji={user?.avatarEmoji || "🦉"}
+            emoji={user?.avatarEmoji}
             name={currentUserName}
             size="w-10 h-10"
           />

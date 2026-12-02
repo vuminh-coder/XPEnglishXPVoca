@@ -207,6 +207,12 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
 
         const timestampStr = tsMatch[1];
         let text = tsMatch[2].trim();
+        let speaker: string | undefined;
+        const speakerMatch = text.match(/^\[\[([^\]]+)\]\]\s*(.*)$/);
+        if (speakerMatch) {
+          speaker = speakerMatch[1].trim();
+          text = speakerMatch[2].trim();
+        }
         const startTime = parseTimestampToSeconds(timestampStr);
 
         // Check for aligned words at the end, e.g., {Attention:0, all:400}
@@ -232,6 +238,7 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
           endTime: startTime + 4, // placeholder, will adjust below
           text,
           vietnamese: "",
+          speaker,
           words: words.length > 0 ? words : undefined
         };
       } else if (line.startsWith("::")) {

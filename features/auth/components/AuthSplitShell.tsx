@@ -79,9 +79,9 @@ export function AuthSplitShell({
         <div className="absolute -bottom-24 -right-24 w-[460px] h-[460px] rounded-full bg-amber-500/[0.045] dark:bg-amber-500/10 blur-[110px]" />
       </div>
 
-      {/* Mobile Orientation Warning Overlay */}
+      {/* Mobile Orientation Warning Overlay (only short rotated phones, never desktop split panes) */}
       <div
-        className="hidden max-lg:landscape:flex fixed inset-0 bg-canvas z-50 flex-col items-center justify-center p-6 text-center select-none"
+        className="hidden [@media(max-width:1023px)_and_(orientation:landscape)_and_(max-height:480px)]:flex fixed inset-0 bg-canvas z-50 flex-col items-center justify-center p-6 text-center select-none"
         aria-hidden="true"
       >
         <Smartphone className="h-10 w-10 text-brand-text animate-bounce mb-3 rotate-90" />

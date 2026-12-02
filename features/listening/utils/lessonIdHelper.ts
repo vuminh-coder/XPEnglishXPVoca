@@ -129,7 +129,19 @@ export const isSameLessonId = (
 
   if (canonA && canonB && canonA === canonB) return true;
 
-  // Secondary check: compare trailing numeric portion ONLY for pure digits or lesson-prefixed IDs
+  if (canonA && canonB && canonA !== canonB) {
+    const isConcreteA =
+      MOCK_LESSONS_DATA.some((l) => l.id === canonA) ||
+      Boolean(list?.some((l) => l.id === canonA));
+    const isConcreteB =
+      MOCK_LESSONS_DATA.some((l) => l.id === canonB) ||
+      Boolean(list?.some((l) => l.id === canonB));
+    if (isConcreteA && isConcreteB) {
+      return false;
+    }
+  }
+
+  // Secondary check: compare trailing numeric portion ONLY for legacy aliases without concrete collisions
   const isLessonPatternA = /^\d+$/.test(strA) || LESSON_PREFIX_REGEX.test(strA);
   const isLessonPatternB = /^\d+$/.test(strB) || LESSON_PREFIX_REGEX.test(strB);
   if (isLessonPatternA && isLessonPatternB) {

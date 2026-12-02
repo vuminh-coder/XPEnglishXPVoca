@@ -30,13 +30,13 @@ export async function POST(request: Request) {
     } else if (itemId.includes("bubble")) {
       updateField = { activeChatBubble: equip ? itemId : null };
     } else if (itemId === "premium_owl") {
-      updateField = { avatarEmoji: equip ? "🎓" : "🦉" };
+      updateField = { avatarEmoji: equip ? "🎓" : null };
     } else if (itemId === "cyber_glasses") {
-      updateField = { avatarEmoji: equip ? "🕶️" : "🦉" };
+      updateField = { avatarEmoji: equip ? "🕶️" : null };
     } else if (itemId === "golden_badge") {
-      updateField = { avatarEmoji: equip ? "👑" : "🦉" };
+      updateField = { avatarEmoji: equip ? "👑" : null };
     } else if (itemId === "ielts_champion_cape") {
-      updateField = { avatarEmoji: equip ? "🦸" : "🦉" };
+      updateField = { avatarEmoji: equip ? "🦸" : null };
     } else {
       return NextResponse.json({ error: "Item cannot be equipped" }, { status: 400 });
     }

@@ -24,22 +24,27 @@ export default function HomeLoading() {
           <div className="hidden md:flex items-center gap-3 shrink-0">
             <ShimmerBox className="h-4 w-16 rounded" />
             <ShimmerBox className="h-8.5 w-24 rounded-lg bg-brand/20 border border-brand-subtle" />
+            <span className="h-4 w-px bg-theme mx-0.5" aria-hidden="true" />
+            <ShimmerBox className="w-8 h-8 rounded-xl" />
           </div>
-          <ShimmerBox className="md:hidden w-9 h-9 rounded-lg" />
+          <div className="md:hidden flex items-center gap-2 shrink-0">
+            <ShimmerBox className="w-8 h-8 rounded-xl" />
+            <ShimmerBox className="w-9 h-9 rounded-lg" />
+          </div>
         </div>
       </header>
 
       {/* Band 1: Hero Skeleton */}
-      <section className="pt-22 pb-10 md:pt-26 md:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="space-y-3.5">
+      <section className="pt-18 pb-8 md:pt-20 md:pb-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 xl:gap-12 items-center">
+          <div className="lg:col-span-5 space-y-4 sm:space-y-5">
+            <div className="space-y-3">
               <ShimmerBox className="h-3.5 w-52 rounded bg-brand/20" />
-              <div className="space-y-2">
-                <ShimmerBox className="h-10 w-4/5 rounded-xl" />
-                <ShimmerBox className="h-10 w-3/5 rounded-xl" />
+              <div className="space-y-2 max-w-[490px]">
+                <ShimmerBox className="h-9 w-11/12 rounded-xl" />
+                <ShimmerBox className="h-9 w-3/4 rounded-xl" />
               </div>
-              <div className="space-y-1.5 max-w-xl">
+              <div className="space-y-1.5 max-w-md">
                 <ShimmerBox className="h-4 w-full rounded" />
                 <ShimmerBox className="h-4 w-4/5 rounded" />
               </div>
@@ -50,49 +55,40 @@ export default function HomeLoading() {
               <ShimmerBox className="h-4 w-28 rounded" />
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 pt-5 border-t border-theme sm:divide-x sm:divide-theme">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-3 pt-4 border-t border-theme max-w-md">
               {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className={`space-y-1.5 ${
-                    i === 1 ? "sm:pr-5" : i === 4 ? "sm:pl-5" : "sm:px-5"
-                  }`}
-                >
-                  <ShimmerBox className="h-7 w-16 rounded" />
-                  <ShimmerBox className="h-3 w-24 rounded" />
+                <div key={i} className="space-y-1.5">
+                  <ShimmerBox className="h-6 w-16 rounded" />
+                  <ShimmerBox className="h-3.5 w-28 rounded" />
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right: Unboxed-Interior Specimen Card */}
-          <div className="lg:col-span-5 w-full">
-            <div className="w-full rounded-3xl bg-canvas-subtle border border-theme p-6 sm:p-7 space-y-5">
-              <div className="flex items-center justify-between gap-2">
-                <ShimmerBox className="h-5 w-36 rounded-full" />
-                <ShimmerBox className="h-5 w-16 rounded-full" />
-              </div>
-
-              <div className="border-l-[3px] border-brand pl-4 flex items-start justify-between gap-4">
-                <div className="space-y-2 flex-1">
-                  <ShimmerBox className="h-9 w-40 rounded-lg" />
-                  <ShimmerBox className="h-4 w-28 rounded" />
-                  <ShimmerBox className="h-4 w-36 rounded" />
+          {/* Right: Stacked Screenshot Deck Skeleton (1:1 Geometry with LandingShowcaseDeck) */}
+          <div className="lg:col-span-7 w-full">
+            <div className="w-full max-w-[700px] lg:max-w-none mx-auto space-y-3">
+              <div className="relative w-full pt-8 sm:pt-9 px-0.5 sm:px-2">
+                {/* Stacked peeking edges behind front card */}
+                <div
+                  className="absolute inset-x-0.5 sm:inset-x-2 top-8 sm:top-9 h-16 rounded-2xl border-2 showcase-deck-card-back bg-canvas-subtle -translate-y-5 scale-[0.92] opacity-80"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute inset-x-0.5 sm:inset-x-2 top-8 sm:top-9 h-16 rounded-2xl border-2 showcase-deck-card-back bg-surface -translate-y-2.5 scale-[0.96]"
+                  aria-hidden="true"
+                />
+                <div className="relative rounded-2xl overflow-hidden border-2 showcase-deck-card-front bg-canvas-subtle shadow-sm">
+                  <ShimmerBox className="aspect-[1440/912] w-full rounded-none" />
                 </div>
-                <ShimmerCircle size="w-10 h-10" />
               </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-theme">
-                <ShimmerBox className="h-3.5 w-full rounded" />
-                <ShimmerBox className="h-3.5 w-5/6 rounded" />
-              </div>
-
-              <div className="pt-2 space-y-2">
-                <div className="flex justify-between">
-                  <ShimmerBox className="h-3 w-28 rounded" />
-                  <ShimmerBox className="h-3 w-12 rounded" />
-                </div>
-                <ShimmerBox className="h-2.5 w-full rounded-full" />
+              <div className="px-1 sm:px-2 flex items-center justify-center gap-2.5 sm:gap-3">
+                <ShimmerCircle size="w-8 h-8" />
+                <ShimmerBox className="h-1.5 w-20 rounded-full" />
+                <ShimmerBox className="h-3.5 w-8 rounded" />
+                <ShimmerCircle size="w-8 h-8" />
+                <ShimmerBox className="hidden sm:block h-3.5 w-28 rounded" />
               </div>
             </div>
           </div>

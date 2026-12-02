@@ -7,6 +7,7 @@ import {
   fireEvent,
   cleanup,
   waitFor,
+  within,
 } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
@@ -241,8 +242,9 @@ describe("Unified Luyện Nghe – Nói (Dictation + Shadowing) Architecture", (
     );
   });
 
-  it("2. Renders UnifiedListeningSpeakingHub with 'Luyện Nghe – Nói' title and 0ms Dictation | Shadowing switch", async () => {
+  it("2. Renders UnifiedListeningSpeakingHub with Video-style Audio filters, 0 create-lesson CTA, and 0ms Dictation | Shadowing switch", async () => {
     window.scrollTo = vi.fn();
+    useAudioCatalogStore.getState().resetFilters();
     useAudioCatalogStore.setState({
       isAudioLessonsLoading: false,
     });
@@ -261,6 +263,50 @@ describe("Unified Luyện Nghe – Nói (Dictation + Shadowing) Architecture", (
     });
     expect(heading).toBeInTheDocument();
 
+    // Create-lesson ("Tạo bài" / "Tạo bài AI") CTA and inline form must be removed
+    expect(screen.queryByRole("button", { name: /Tạo bài/i })).toBeNull();
+
+    // Video-style toolbar Row 1: Search, segmented CEFR selector, Sort selector
+    expect(screen.getByLabelText(/Tìm bài audio/i)).toBeInTheDocument();
+    const levelGroup = screen.getByRole("group", {
+      name: /Lọc theo trình độ CEFR/i,
+    });
+    expect(levelGroup.className).toContain("bg-canvas-subtle");
+    expect(screen.getByRole("button", { name: "A1-A2" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "B1-B2" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "C1-C2" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Sắp xếp bài audio/i)).toBeInTheDocument();
+
+    // Video-style toolbar Row 2: Single-row horizontal scroll topic tabs + solid brand active tab
+    const topicTablist = screen.getByRole("tablist", {
+      name: /Chủ đề bài audio/i,
+    });
+    expect(topicTablist.className).toContain("flex-nowrap");
+    expect(topicTablist.className).toContain("overflow-x-auto");
+    expect(topicTablist.className).not.toContain("flex-wrap");
+    const topicButtons = Array.from(topicTablist.querySelectorAll("button"));
+    expect(topicButtons[0].className).toContain("bg-brand");
+    expect(topicButtons[0].className).toContain("text-white");
+    const completedTab = screen.getByRole("button", { name: /Đã hoàn thành/i });
+    expect(completedTab.className).not.toContain("border-theme");
+
+    // Verify all 5 Audio topics appear cleanly balanced (>= 20 lessons each, none bloating past 55)
+    const expectedBalancedTopics = [
+      "Giao tiếp & Đời sống",
+      "Du lịch & Khám phá",
+      "Công việc & Kinh doanh",
+      "Công nghệ & Học thuật",
+      "Luyện nghe TOEIC",
+    ];
+    const topicScope = within(topicTablist);
+    for (const topicName of expectedBalancedTopics) {
+      const btn = topicScope.getByRole("button", { name: new RegExp(topicName, "i") });
+      const countMatch = btn.textContent?.match(/(\d+)\s*$/);
+      const countVal = countMatch ? Number(countMatch[1]) : 0;
+      expect(countVal).toBeGreaterThanOrEqual(20);
+      expect(countVal).toBeLessThanOrEqual(55);
+    }
+
     const dictationTab = screen.getByRole("tab", { name: /Dictation/i });
     const shadowingTab = screen.getByRole("tab", { name: /Shadowing/i });
     expect(dictationTab).toHaveAttribute("aria-selected", "true");
@@ -272,6 +318,13 @@ describe("Unified Luyện Nghe – Nói (Dictation + Shadowing) Architecture", (
     expect(dictationTab).toHaveAttribute("aria-selected", "false");
     expect(useListeningStore.getState().activePracticeMode).toBe("shadowing");
     expect(window.location.search).toContain("mode=shadowing");
+
+    // Selecting CEFR level reveals Reset ("Đặt lại") control and clicking it resets filter
+    fireEvent.click(screen.getByRole("button", { name: "A1-A2" }));
+    const resetBtn = screen.getByRole("button", { name: "Đặt lại" });
+    expect(resetBtn).toBeInTheDocument();
+    fireEvent.click(resetBtn);
+    expect(screen.queryByRole("button", { name: "Đặt lại" })).toBeNull();
   });
 
   it("3. Switches Dictation <-> Shadowing in-place (0ms) inside active Studio while preserving sentence index and separating progress", async () => {

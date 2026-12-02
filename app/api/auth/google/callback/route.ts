@@ -8,10 +8,13 @@ import {
   consumeOAuthRedirectCookie,
   hasValidOAuthState,
 } from "@/infrastructure/auth/oauthState";
+import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
 
 function redirectToLogin(req: NextRequest, error: string) {
-  const response = NextResponse.redirect(new URL(`/login?error=${error}`, req.url));
-  clearOAuthStateCookie(response, "google");
+  const response = NextResponse.redirect(
+    new URL(`/login?error=${error}`, resolveRequestOrigin(req))
+  );
+  clearOAuthStateCookie(response, "google", req);
   consumeOAuthRedirectCookie(req, response, "google", "/dashboard");
   return response;
 }
@@ -35,7 +38,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+    const baseUrl = resolveRequestOrigin(req);
     const redirectUri = `${baseUrl}/api/auth/google/callback`;
     const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",

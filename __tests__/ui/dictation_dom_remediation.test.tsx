@@ -295,8 +295,8 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
 
       const dictationLink = screen.getByRole("link", { name: /Dictation/i });
       const shadowingLink = screen.getByRole("link", { name: /Shadowing/i });
-      expect(dictationLink).toHaveAttribute("href", "/study/dictation/video?id=mov_rom_08");
-      expect(shadowingLink).toHaveAttribute("href", "/study/shadowing/video?id=mov_rom_08");
+      expect(dictationLink).toHaveAttribute("href", "/study/listening-speaking/video?mode=dictation&id=mov_rom_08");
+      expect(shadowingLink).toHaveAttribute("href", "/study/listening-speaking/video?mode=shadowing&id=mov_rom_08");
 
       cleanup();
       const uuid = "1481dc60-fe8a-4fa9-830b-9a227ede9b6e";
@@ -314,11 +314,11 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
 
       expect(screen.getByRole("link", { name: /Dictation/i })).toHaveAttribute(
         "href",
-        `/study/dictation/video?id=${uuid}`
+        `/study/listening-speaking/video?mode=dictation&id=${uuid}`
       );
       expect(screen.getByRole("link", { name: /Shadowing/i })).toHaveAttribute(
         "href",
-        `/study/shadowing/video?id=${uuid}`
+        `/study/listening-speaking/video?mode=shadowing&id=${uuid}`
       );
     });
 
@@ -342,8 +342,8 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
       const shortcutsBtn = screen.getByTitle(/Phím tắt luyện tập/i);
       fireEvent.click(shortcutsBtn);
 
-      const closeModalBtn = screen.getByRole("button", { name: /Đóng/i });
-      expect(closeModalBtn).toHaveAttribute("aria-label");
+      const closeModalBtn = screen.getByRole("button", { name: /^Đóng$/i });
+      expect(closeModalBtn).toHaveAttribute("aria-label", "Đóng");
     });
   });
 
@@ -385,7 +385,7 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
 
       const links = container.querySelectorAll("a");
       expect(links.length).toBe(2);
-      const audioLink = screen.getByRole("link", { name: /Bài Nghe Tiêu Chuẩn/i });
+      const audioLink = screen.getByRole("link", { name: /Bài Audio Tiêu Chuẩn/i });
       const hasValidActiveAttr =
         audioLink.getAttribute("aria-current") === "page" ||
         (audioLink.getAttribute("role") === "tab" &&
@@ -520,8 +520,10 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
       await waitFor(() => {
         expect(fetchMock).toHaveBeenCalled();
       });
-      const ingestCall = fetchMock.mock.calls.find((c) =>
-        String(c[0]).includes("/api/video-catalog/ingest")
+      const ingestCall = fetchMock.mock.calls.find(
+        (c) =>
+          String(c[0]).includes("/api/listening/lessons") ||
+          String(c[0]).includes("/api/video-catalog/ingest")
       );
       expect(ingestCall).toBeDefined();
     });
@@ -686,7 +688,7 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
         matchedCount: 2,
         totalCount: 2,
       });
-      expect(screen.getByText(/\+20 XP/i)).toBeInTheDocument();
+      expect(screen.getByText(/\+15 XP/i)).toBeInTheDocument();
     });
   });
 
@@ -738,40 +740,63 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
   describe("LoadingSkeletons & SSR SuspenseFallback Parity", () => {
     it("aligns ListeningListingSkeleton and VideoListingSkeleton geometry and removes Spotlight Banner", () => {
       const { container: audioSkel } = render(<ListeningListingSkeleton />);
-      expect(audioSkel.querySelectorAll(".h-36").length).toBeGreaterThan(0);
+      expect(audioSkel.querySelectorAll(".aspect-\\[16\\/10\\]").length).toBeGreaterThan(0);
       expect(audioSkel.querySelectorAll(".rounded-full").length).toBeGreaterThan(0);
 
       const { container: videoSkel } = render(<VideoListingSkeleton />);
-      expect(videoSkel.querySelectorAll(".h-36").length).toBeGreaterThan(0);
+      expect(videoSkel.querySelectorAll(".aspect-\\[16\\/10\\]").length).toBeGreaterThan(0);
       expect(videoSkel.querySelectorAll(".rounded-full").length).toBeGreaterThan(0);
       // Spotlight Banner used a wide w-80 sm:w-96 title shimmer inside hidden sm:flex card
       expect(videoSkel.querySelector(".w-80.sm\\:w-96")).toBeNull();
 
       const { container: compSkel } = render(<VideoComprehensionStudioSkeleton />);
-      expect(compSkel.textContent).toContain("#1/10");
+      // Unboxed skeleton leaks zero literal placeholder text (#1/10, 0/10, B2)
+      expect(compSkel.textContent || "").not.toContain("#1/10");
+      expect(compSkel.querySelectorAll(".before\\:animate-shimmer").length).toBeGreaterThan(0);
     });
 
-    it("keeps SSR renderToString output identical to initial client render across all 3 SuspenseFallbacks", () => {
-      // Simulate server render with clean default URL
-      window.history.pushState({}, "", "/study/dictation/audio");
-      const ssrAudioHtml = renderToString(<DictationAudioSuspenseFallback />);
-      const ssrVideoHtml = renderToString(<DictationVideoSuspenseFallback />);
-      const ssrRootHtml = renderToString(<DictationSuspenseFallback />);
+    it("hydrates SSR renderToString output cleanly and adapts to studio URL params across all 3 SuspenseFallbacks", () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        window.history.pushState({}, "", "/study/dictation/audio");
+        const ssrAudioHtml = renderToString(<DictationAudioSuspenseFallback />);
+        const ssrVideoHtml = renderToString(<DictationVideoSuspenseFallback />);
+        const ssrRootHtml = renderToString(<DictationSuspenseFallback />);
 
-      // Simulate client hydration at deep studio URL ?id=1 and ?id=mov_rom_08
-      window.history.pushState({}, "", "/study/dictation/audio?id=1");
-      const { container: clientAudio } = render(<DictationAudioSuspenseFallback />);
-      expect(clientAudio.innerHTML).toBe(ssrAudioHtml);
+        // Hydrate SSR container at deep studio URL ?id=1 without hydration mismatch warnings
+        const audioHost = document.createElement("div");
+        audioHost.innerHTML = ssrAudioHtml;
+        document.body.appendChild(audioHost);
+        window.history.pushState({}, "", "/study/dictation/audio?id=1");
+        render(<DictationAudioSuspenseFallback />, { container: audioHost, hydrate: true });
+        expect(audioHost.innerHTML.length).toBeGreaterThan(0);
+        audioHost.remove();
 
-      cleanup();
-      window.history.pushState({}, "", "/study/dictation/video?id=mov_rom_08");
-      const { container: clientVideo } = render(<DictationVideoSuspenseFallback />);
-      expect(clientVideo.innerHTML).toBe(ssrVideoHtml);
+        cleanup();
+        const videoHost = document.createElement("div");
+        videoHost.innerHTML = ssrVideoHtml;
+        document.body.appendChild(videoHost);
+        window.history.pushState({}, "", "/study/dictation/video?id=mov_rom_08");
+        render(<DictationVideoSuspenseFallback />, { container: videoHost, hydrate: true });
+        expect(videoHost.innerHTML.length).toBeGreaterThan(0);
+        videoHost.remove();
 
-      cleanup();
-      window.history.pushState({}, "", "/study/dictation?id=vid_ted_1");
-      const { container: clientRoot } = render(<DictationSuspenseFallback />);
-      expect(clientRoot.innerHTML).toBe(ssrRootHtml);
+        cleanup();
+        const rootHost = document.createElement("div");
+        rootHost.innerHTML = ssrRootHtml;
+        document.body.appendChild(rootHost);
+        window.history.pushState({}, "", "/study/dictation?id=vid_ted_1");
+        render(<DictationSuspenseFallback />, { container: rootHost, hydrate: true });
+        expect(rootHost.innerHTML.length).toBeGreaterThan(0);
+        rootHost.remove();
+
+        const hydrationErrors = errorSpy.mock.calls.filter((args) =>
+          args.some((a) => String(a).toLowerCase().includes("hydrat"))
+        );
+        expect(hydrationErrors).toHaveLength(0);
+      } finally {
+        errorSpy.mockRestore();
+      }
     });
   });
 
@@ -975,11 +1000,11 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
         expect(screen.getByText("24 câu")).toBeInTheDocument();
       });
 
-      // Toggle quizLang to VI (M4 adds accessible EN/VI switcher)
-      const viToggleBtn = screen.getByRole("button", { name: /VI|Tiếng Việt/i });
+      // Toggle bilingual EN/VI subtitle switcher (Dịch Anh - Việt)
+      const viToggleBtn = screen.getByRole("button", { name: /Công tắc Dịch Anh - Việt/i });
       fireEvent.click(viToggleBtn);
       await waitFor(() => {
-        expect(screen.getByText(/CÂU 1 TRÊN 1/i)).toBeInTheDocument();
+        expect(screen.getByText(/Lời cảnh báo của người dẫn chuyện là gì\?/i)).toBeInTheDocument();
       });
 
       // Complete quiz and verify canonical +25 XP summary

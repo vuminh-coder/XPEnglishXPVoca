@@ -13,6 +13,7 @@ import {
   Keyboard,
 } from "lucide-react";
 import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
+import { isLikelyVideoLessonId } from "./AdaptiveMediaSkeletons";
 
 interface StudioTopHeaderProps {
   title: string;
@@ -20,6 +21,8 @@ interface StudioTopHeaderProps {
   currentMode: "listening" | "dictation" | "shadowing";
   onModeChange?: (mode: "dictation" | "shadowing") => void;
   lessonQueryId: string | number;
+  isVideoLesson?: boolean;
+  isVideo?: boolean;
   isBookmarked?: boolean;
   accent?: string;
   onAccentChange?: (accent: string) => void;
@@ -35,6 +38,8 @@ export function StudioTopHeader({
   currentMode,
   onModeChange,
   lessonQueryId,
+  isVideoLesson: isVideoLessonProp,
+  isVideo: isVideoProp,
   isBookmarked = false,
   accent = "en-US",
   onAccentChange,
@@ -47,11 +52,9 @@ export function StudioTopHeader({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showKeyboardModal, setShowKeyboardModal] = useState(false);
 
-  const isVideoLesson =
-    String(lessonQueryId).startsWith("mov_") ||
-    String(lessonQueryId).startsWith("vid_") ||
-    String(lessonQueryId).startsWith("yt_") ||
-    String(lessonQueryId).startsWith("video_");
+  const isVideoLesson = Boolean(
+    isVideoLessonProp ?? isVideoProp ?? isLikelyVideoLessonId(String(lessonQueryId))
+  );
 
   const dictationTargetUrl = isVideoLesson
     ? `/study/listening-speaking/video?mode=dictation&id=${lessonQueryId}`

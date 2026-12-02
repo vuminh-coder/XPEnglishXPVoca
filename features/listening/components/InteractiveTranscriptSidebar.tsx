@@ -635,18 +635,11 @@ function InteractiveTranscriptSidebarComponent({
                   completedLessonIds.includes(String(lesson.id));
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={lesson.id}
-                    role="button"
-                    tabIndex={0}
                     onClick={() => onSelectLesson && onSelectLesson(lesson.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onSelectLesson?.(lesson.id);
-                      }
-                    }}
-                    className="px-5 py-3.5 hover:bg-surface-hover transition-colors cursor-pointer group select-none flex gap-3.5 items-center min-h-[92px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary-ring)]"
+                    className="w-full text-left px-5 py-3.5 hover:bg-surface-hover transition-colors cursor-pointer group select-none flex gap-3.5 items-center min-h-[92px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary-ring)]"
                   >
                     {/* 1. Ảnh bìa bài học (LessonCoverImage) kích thước tỷ lệ 4:3 */}
                     <div className="w-[96px] sm:w-[104px] h-[70px] sm:h-[74px] shrink-0 rounded-xl overflow-hidden relative bg-surface-hover border border-theme">
@@ -693,7 +686,7 @@ function InteractiveTranscriptSidebarComponent({
                           <span className="text-muted-theme">·</span>
                           <span className="flex items-center gap-1">
                             <Headphones className="w-3 h-3 stroke-[2]" />
-                            <span>{lesson.transcript?.length || 10} câu</span>
+                            <span>{lesson.totalSentences || lesson.segmentCount || lesson.transcript?.length || 10} câu</span>
                           </span>
                         </div>
 
@@ -704,7 +697,7 @@ function InteractiveTranscriptSidebarComponent({
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })
             ) : (

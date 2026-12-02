@@ -79,7 +79,7 @@ export function useProfileManager() {
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
-  const [selectedEmoji, setSelectedEmoji] = useState("🦉");
+  const [selectedEmoji, setSelectedEmoji] = useState("");
   const [useEmojiAvatar, setUseEmojiAvatar] = useState(false);
   const [achievementFilter, setAchievementFilter] = useState<
     "all" | "unlocked" | "locked"
@@ -158,7 +158,7 @@ export function useProfileManager() {
     setFullName(user.fullName || "");
     setUsername(user.username || "");
     setBio(user.bio || "");
-    setSelectedEmoji(user.avatarEmoji || "🦉");
+    setSelectedEmoji(user.avatarEmoji || "");
     void refreshOverview();
   }, [isMounted, user?.id, refreshOverview]);
 
@@ -321,7 +321,7 @@ export function useProfileManager() {
 
         const nextEmoji =
           data.data?.avatarEmoji ??
-          (equip ? EQUIPPED_COSMETIC_EMOJI[itemId] || user?.avatarEmoji || "🦉" : "🦉");
+          (equip ? EQUIPPED_COSMETIC_EMOJI[itemId] || user?.avatarEmoji || "" : "");
         setSelectedEmoji(nextEmoji);
 
         if (user) {
@@ -361,7 +361,7 @@ export function useProfileManager() {
     setFullName(user?.fullName || "");
     setUsername(user?.username || "");
     setBio(user?.bio || "");
-    setSelectedEmoji(user?.avatarEmoji || "🦉");
+    setSelectedEmoji(user?.avatarEmoji || "");
     setUseEmojiAvatar(!user?.avatarUrl);
     setIsEditing(true);
   }, [user]);

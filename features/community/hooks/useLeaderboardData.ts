@@ -85,7 +85,7 @@ export function processLeaderboardWithUser(
       username: activeUser.username || "user",
       avatar: userAvatar,
       avatarUrl: userAvatar,
-      avatarEmoji: activeUser.avatarEmoji || "🦉",
+      avatarEmoji: activeUser.avatarEmoji || "",
       xp: currentUserXp,
       minutesStudied: currentUserMinutes,
       isCurrentUser: true,

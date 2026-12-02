@@ -367,8 +367,8 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
       const startRes = await googleStartHandler(
         new NextRequest("http://localhost:3000/api/auth/google?redirect=%2Fsettings")
       );
-      const stateCookie = startRes.cookies.get("xp_voca_oauth_state_google")?.value!;
-      const redirectCookie = startRes.cookies.get("xp_voca_oauth_redirect_google")?.value!;
+      const stateCookie = startRes.cookies.get("xp_voca_oauth_state_google")?.value ?? "";
+      const redirectCookie = startRes.cookies.get("xp_voca_oauth_redirect_google")?.value ?? "";
       expect(stateCookie).toBeTruthy();
       expect(redirectCookie).toBe("/settings");
 
@@ -406,7 +406,7 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
       const startRes = await googleStartHandler(
         new NextRequest("http://localhost:3000/api/auth/google?redirect=%2Fprofile")
       );
-      const stateCookie = startRes.cookies.get("xp_voca_oauth_state_google")?.value!;
+      const stateCookie = startRes.cookies.get("xp_voca_oauth_state_google")?.value ?? "";
 
       global.fetch = vi.fn(async (url: RequestInfo | URL) => {
         const s = String(url);
@@ -478,7 +478,7 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
       const startRes = await facebookStartHandler(
         new NextRequest("http://localhost:3000/api/auth/facebook")
       );
-      const stateCookie = startRes.cookies.get("xp_voca_oauth_state_facebook")?.value!;
+      const stateCookie = startRes.cookies.get("xp_voca_oauth_state_facebook")?.value ?? "";
 
       global.fetch = vi.fn(async (url: RequestInfo | URL) => {
         const s = String(url);
@@ -522,6 +522,44 @@ describe("Tier 2: Deep Auth API Flows (Register, Login, Reset, Session Revocatio
         })
       );
       expect(cbRes.cookies.get("xp_voca_session")?.value).toBeTruthy();
+    });
+
+    it("resolves incoming Host instead of Docker 0.0.0.0 bind address and respects HTTP/HTTPS cookie security", async () => {
+      process.env.GOOGLE_CLIENT_ID = "gg_client_id";
+      process.env.FACEBOOK_APP_ID = "fb_app_id";
+      delete process.env.NEXT_PUBLIC_APP_URL;
+      vi.stubEnv("NODE_ENV", "production");
+
+      try {
+        // Docker standalone binds HOSTNAME=0.0.0.0 while browser accesses http://localhost:3000
+        const ggRes = await googleStartHandler(
+          new NextRequest("http://0.0.0.0:3000/api/auth/google", {
+            headers: { host: "localhost:3000" },
+          })
+        );
+        const ggLoc = new URL(ggRes.headers.get("location")!);
+        expect(ggLoc.searchParams.get("redirect_uri")).toBe(
+          "http://localhost:3000/api/auth/google/callback"
+        );
+        expect(ggRes.cookies.get("xp_voca_oauth_state_google")?.secure).toBe(false);
+
+        // HTTPS reverse proxy sets x-forwarded-proto/host -> enforces https & Secure cookie
+        const fbProxyRes = await facebookStartHandler(
+          new NextRequest("http://0.0.0.0:3000/api/auth/facebook", {
+            headers: {
+              "x-forwarded-proto": "https",
+              "x-forwarded-host": "xpenglishvoca.vercel.app",
+            },
+          })
+        );
+        const fbLoc = new URL(fbProxyRes.headers.get("location")!);
+        expect(fbLoc.searchParams.get("redirect_uri")).toBe(
+          "https://xpenglishvoca.vercel.app/api/auth/facebook/callback"
+        );
+        expect(fbProxyRes.cookies.get("xp_voca_oauth_state_facebook")?.secure).toBe(true);
+      } finally {
+        vi.unstubAllEnvs();
+      }
     });
   });
 });

@@ -8,14 +8,16 @@ import {
   setOAuthRedirectCookie,
   setOAuthStateCookie,
 } from "@/infrastructure/auth/oauthState";
+import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
 
 export async function GET(req: NextRequest) {
   const appId = process.env.FACEBOOK_APP_ID;
   const requestedRedirect = req.nextUrl.searchParams.get("redirect");
+  const baseUrl = resolveRequestOrigin(req);
 
   if (!appId || appId.trim() === "") {
     if (process.env.NODE_ENV === "production" || process.env.ENABLE_MOCK_OAUTH !== "true") {
-      return NextResponse.redirect(new URL("/login?error=facebook_config_missing", req.url));
+      return NextResponse.redirect(new URL("/login?error=facebook_config_missing", baseUrl));
     }
 
     try {
@@ -38,11 +40,10 @@ export async function GET(req: NextRequest) {
       });
     } catch (error) {
       console.error("Mock Facebook OAuth error:", error);
-      return NextResponse.redirect(new URL("/login?error=facebook_dev_failed", req.url));
+      return NextResponse.redirect(new URL("/login?error=facebook_dev_failed", baseUrl));
     }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
   const state = createOAuthState();
   const params = new URLSearchParams({
     client_id: appId,
@@ -56,7 +57,7 @@ export async function GET(req: NextRequest) {
   const response = NextResponse.redirect(
     `https://www.facebook.com/v19.0/dialog/oauth?${params.toString()}`
   );
-  setOAuthStateCookie(response, "facebook", state);
-  setOAuthRedirectCookie(response, "facebook", requestedRedirect);
+  setOAuthStateCookie(response, "facebook", state, req);
+  setOAuthRedirectCookie(response, "facebook", requestedRedirect, req);
   return response;
 }

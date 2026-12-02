@@ -7,7 +7,7 @@
 ## 1. Public & Auth Routes
 | Route | Mục Đích | Ghi Chú Kỹ Thuật & Skeleton |
 |:---|:---|:---|
-| `/` | Trang chủ Landing Page | Hero Flashcard Wanderlust, 5 Thẻ Bento SRS/PvP/AI, 1:1 `app/loading.tsx`. |
+| `/` | Trang chủ Landing Page | Hero ảnh chụp các trang phổ biến xếp chồng lướt xoay vòng (`LandingShowcaseDeck`), lộ trình SRS/Bento & 1:1 `app/loading.tsx`. |
 | `/privacy`, `/terms` | Chính sách bảo mật & Điều khoản | Trang tĩnh nội dung pháp lý. |
 | `/login` | Đăng nhập (Email, Google, Facebook OAuth 2.0) | CSRF 32-byte cookie `state`, Strength/Caps Lock UX, `app/(auth)/login/loading.tsx`. |
 | `/register` | Đăng ký tài khoản mới | Thước đo độ mạnh mật khẩu 4 mức, khớp mật khẩu tức thì, `loading.tsx`. |

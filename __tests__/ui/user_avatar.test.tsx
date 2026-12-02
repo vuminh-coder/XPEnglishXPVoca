@@ -94,4 +94,39 @@ describe("UserAvatar Skeleton Shimmer, Legacy Cleanup & Monogram Fallback", () =
     expect(state.user?.avatarUrl).toBe("");
     expect(state.user?.avatarEmoji).toBe("");
   });
+
+  it("ignores legacy owl emoji and character portraits for unauthenticated guests", () => {
+    render(
+      <UserAvatar
+        avatarUrl="/images/characters/linh.png"
+        emoji="🦉"
+        name="Học viên XP Voca"
+        size="md"
+      />
+    );
+
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.queryByText("🦉")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Học viên XP Voca")).toBeInTheDocument();
+
+    localStorage.setItem("xp_voca_active_userId", "local_user");
+    localStorage.setItem(
+      "xp_voca_user_local_user",
+      JSON.stringify({
+        id: "local_user",
+        fullName: "Học viên XP Voca",
+        avatarUrl: "/images/characters/nam.png",
+        avatarEmoji: "🦉",
+      })
+    );
+
+    act(() => {
+      useUserStore.getState().setLocalUser();
+    });
+
+    const healed = useUserStore.getState();
+    expect(healed.user?.avatarEmoji).toBe("");
+    expect(healed.user?.avatarUrl).toBe("");
+    expect(localStorage.getItem("xp_voca_user_local_user")).toContain('"avatarEmoji":""');
+  });
 });

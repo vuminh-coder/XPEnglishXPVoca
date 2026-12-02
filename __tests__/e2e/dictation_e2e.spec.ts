@@ -241,15 +241,16 @@ test.describe("Dictation Remediation E2E — Desktop 1280x800", () => {
 test.describe("Dictation Remediation E2E — Mobile 390x844", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("Mobile Audio Catalog exposes Tạo bài AI trigger with 0 horizontal overflow", async ({
+  test("Mobile Audio Catalog mirrors Video filter controls with 0 create-lesson buttons and 0 horizontal overflow", async ({
     page,
   }) => {
     const diag = attachDiagnostics(page);
     await page.goto("/study/dictation/audio", { waitUntil: "networkidle" });
 
     await assertNoHorizontalOverflow(page);
-    const createBtn = page.getByRole("button", { name: /Tạo bài/i }).first();
-    await expect(createBtn).toBeVisible();
+    await expect(page.getByRole("button", { name: /Tạo bài/i })).toHaveCount(0);
+    await expect(page.getByPlaceholder(/Tìm bài audio/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: "A1-A2" })).toBeVisible();
 
     await assertCleanDiagnostics(diag);
   });

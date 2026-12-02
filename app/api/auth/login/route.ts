@@ -163,7 +163,7 @@ export async function POST(req: NextRequest) {
       message: "Đăng nhập thành công!",
     });
 
-    setAuthSessionCookie(response, token, shouldRemember);
+    setAuthSessionCookie(response, token, shouldRemember, req);
     return response;
   } catch (error: any) {
     console.error("Login API Error:", error);

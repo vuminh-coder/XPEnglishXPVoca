@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
       message: "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập ngay bây giờ.",
     });
 
-    clearAuthSessionCookies(response);
+    clearAuthSessionCookies(response, req);
     return response;
   } catch (error: any) {
     console.error("Reset Password API Error:", error);

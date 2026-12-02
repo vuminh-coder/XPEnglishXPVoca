@@ -166,7 +166,11 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
           </button>
 
           <Link
-            href={`/study/shadowing?lessonId=${currentLesson.id}`}
+            href={
+              Boolean((currentLesson as any)?.videoMetadata || (currentLesson as any)?.sourceType === "YOUTUBE" || currentLesson?.audioUrl?.includes("youtube") || (currentLesson as any)?.quiz)
+                ? `/study/shadowing/video?id=${currentLesson.id}`
+                : `/study/shadowing/audio?id=${currentLesson.id}`
+            }
             className="px-4 py-2.5 rounded-xl bg-surface-hover/85 border border-theme hover:bg-surface-hover text-main font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95"
           >
             <Mic className="w-4 h-4 text-brand-text" />
@@ -178,7 +182,7 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
             </span>
           </Link>
 
-          {/* Link Trắc Nghiệm Đọc Hiểu AI (+40 XP) */}
+          {/* Link Trắc Nghiệm Đọc Hiểu AI (+25 XP) */}
           {Boolean((currentLesson as any)?.videoMetadata || (currentLesson as any)?.sourceType === "YOUTUBE" || currentLesson?.audioUrl?.includes("youtube") || (currentLesson as any)?.quiz) && (
             <Link
               href={`/study/dictation/video/comprehension/${currentLesson.id}`}
@@ -190,7 +194,9 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
                 <span className="bg-gradient-to-r from-purple-600 to-pink-500 bg-clip-text text-transparent font-black">
                   AI
                 </span>{" "}
-                <span className="text-amber-600 dark:text-amber-400 font-mono text-xs">(+40 XP)</span>
+                <span className="text-amber-600 dark:text-amber-400 font-mono text-xs">
+                  (+{(currentLesson as any)?.quiz?.xpReward ?? 25} XP)
+                </span>
               </span>
             </Link>
           )}
@@ -255,12 +261,13 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
             .filter((l) => l.id !== currentLesson.id)
             .slice(0, 3)
             .map((recLesson) => (
-              <motion.div
+              <motion.button
+                type="button"
                 key={recLesson.id}
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => onSelectLesson(recLesson.id)}
-                className="p-3.5 rounded-2xl bg-surface border border-theme hover:border-brand/70 transition-all cursor-pointer shadow-2xs hover:shadow-md group flex gap-3.5 items-center relative overflow-hidden"
+                className="w-full text-left p-3.5 rounded-2xl bg-surface border border-theme hover:border-brand/70 transition-all cursor-pointer shadow-2xs hover:shadow-md group flex gap-3.5 items-center relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <div className="w-[96px] h-[70px] shrink-0 rounded-xl overflow-hidden relative bg-surface-hover border border-theme shadow-2xs">
                   <LessonCoverImage
@@ -291,7 +298,7 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </motion.button>
             ))}
         </div>
       </div>

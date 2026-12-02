@@ -57,6 +57,7 @@ import { PATCH as patchUserProfile } from "@/app/api/user/profile/route";
 import { POST as postExamAttempt } from "@/app/api/exams/attempts/route";
 import { POST as postPvpSubmit } from "@/app/api/pvp/match-submit/route";
 import { POST as postAiGrammar } from "@/app/api/ai/grammar/route";
+import { POST as postAiExamGenerate } from "@/app/api/ai/exam-generate/route";
 import { POST as postSubtitleDownload } from "@/app/api/youtube/subtitles/download/route";
 import { GET as getAdminOverview } from "@/app/api/admin/overview/route";
 import { hashRoomPasscode, verifyRoomPasscode } from "@/infrastructure/security/roomPasscode";
@@ -161,16 +162,30 @@ describe("Phase 1 Security Hardening Regression Suite (BUG-01..BUG-05)", () => {
   });
 
   describe("BUG-02: AI Endpoints Auth Gate", () => {
-    it("requires authentication on POST /api/ai/grammar (401)", async () => {
+    it("blocks unauthenticated Gemini calls on AI endpoints (401 on exam-generate) and serves safe local fallback on grammar without external AI fetch", async () => {
       mockAuth.userId = null;
-      const req = new NextRequest("http://localhost:3000/api/ai/grammar", {
+
+      const examReq = new NextRequest("http://localhost:3000/api/ai/exam-generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic: "present_simple", mode: "lesson" }),
+        body: JSON.stringify({ topic: "Business", questionCount: 5 }),
       });
+      const examRes = await postAiExamGenerate(examReq);
+      expect(examRes.status).toBe(401);
 
-      const res = await postAiGrammar(req);
-      expect(res.status).toBe(401);
+      const fetchSpy = vi.spyOn(globalThis, "fetch");
+      try {
+        const grammarReq = new NextRequest("http://localhost:3000/api/ai/grammar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: "present_simple", mode: "lesson" }),
+        });
+        const grammarRes = await postAiGrammar(grammarReq);
+        expect(grammarRes.status).toBe(200);
+        expect(fetchSpy).not.toHaveBeenCalled();
+      } finally {
+        fetchSpy.mockRestore();
+      }
     });
   });
 

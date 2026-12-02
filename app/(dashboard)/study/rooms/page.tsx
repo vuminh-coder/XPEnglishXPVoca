@@ -30,6 +30,7 @@ import {
   HeaderPillItem,
 } from "@/shared/components/layout/AppTopHeader";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { useVoiceChannel, VoiceControlPanel } from "@/features/study-rooms";
 
@@ -524,9 +525,13 @@ export default function StudyRoomsPage() {
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between p-3 bg-canvas-subtle rounded-xl">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center text-sm font-bold shrink-0">
-                          {user?.avatarEmoji || "🦉"}
-                        </div>
+                        <UserAvatar
+                          avatarUrl={user?.avatarUrl || user?.imageUrl || (user as { avatar?: string })?.avatar}
+                          emoji={user?.avatarEmoji}
+                          name={user?.fullName || user?.username || "Học viên XP Voca"}
+                          size="w-9 h-9"
+                          className="rounded-xl shrink-0"
+                        />
                         <div className="truncate min-w-0">
                           <div className="text-xs font-bold text-main truncate">
                             {user?.fullName || user?.username || "Bạn"} (Bạn)

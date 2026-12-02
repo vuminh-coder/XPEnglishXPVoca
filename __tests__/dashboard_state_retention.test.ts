@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { getLocalDateString } from "../shared/utils/dateUtils";
 import {
   useDashboardStore,
   getInitialDashboardOverviewProbe,
@@ -143,6 +144,7 @@ describe("Dashboard State Retention & Frame-0 Probe (Page 10: /dashboard)", () =
 
     it("should fallback to localStorage probe synchronously at Frame-0 on page reload", () => {
       const mockOverview = {
+        todayStr: getLocalDateString(),
         checkin: {
           isCheckedInToday: false,
           activeDaysInWeek: ["2026-10-10"],

@@ -440,7 +440,11 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       expect(upsertCall.update.status).toBe("COMPLETED");
       expect(upsertCall.update.completedSentences).toEqual([0, 1, 2]);
       expect(upsertCall.update.bookmarkedSentences).toEqual([1]);
-      expect(upsertCall.update.inlineAiScores).toEqual({ "0": 95, "1": 100 });
+      expect(upsertCall.update.inlineAiScores).toEqual({
+        "0": 95,
+        "1": 100,
+        __dictationDone: [0, 1, 2],
+      });
       expect(mockPrisma.profile.update).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: "auth_user_1" },

@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
         { success: false, error: "Phiên đăng nhập không hợp lệ hoặc đã hết hạn." },
         { status: 401 }
       );
-      clearAuthSessionCookies(res);
+      clearAuthSessionCookies(res, req);
       return res;
     }
 
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
         { success: false, error: "Phiên đăng nhập đã bị thu hồi." },
         { status: 401 }
       );
-      clearAuthSessionCookies(res);
+      clearAuthSessionCookies(res, req);
       return res;
     }
 
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
     const refreshedToken = issueAuthSessionToken(profile, isPersistent);
 
     const response = NextResponse.json({ success: true });
-    setAuthSessionCookie(response, refreshedToken, isPersistent);
+    setAuthSessionCookie(response, refreshedToken, isPersistent, req);
     return response;
   } catch (error) {
     console.error("Auth Refresh Error:", error);

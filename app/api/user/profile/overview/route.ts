@@ -140,7 +140,7 @@ export async function GET(request: Request) {
       profile.purchaseLogs ?? [],
       profile.activeAvatarFrame ?? null,
       profile.activeChatBubble ?? null,
-      profile.avatarEmoji ?? "🦉"
+      profile.avatarEmoji ?? ""
     );
 
     const resolvedTitle =
@@ -157,7 +157,7 @@ export async function GET(request: Request) {
         currentStreak: profile.currentStreak ?? 0,
         longestStreak: profile.longestStreak ?? 0,
         minutesStudied: effectiveMinutesStudied,
-        avatarEmoji: profile.avatarEmoji || "🦉",
+        avatarEmoji: profile.avatarEmoji || "",
         avatarUrl: profile.avatarUrl ?? null,
         title: resolvedTitle,
         coins: profile.coins ?? 0,

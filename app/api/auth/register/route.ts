@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
         fullName: cleanFullName,
         username: candidateUsername,
         role: "USER",
-        avatarEmoji: "🦉",
+        avatarEmoji: null,
         level: 1,
         totalXp: 0,
         currentStreak: 1,
@@ -149,7 +149,7 @@ export async function POST(req: NextRequest) {
       message: "Tạo tài khoản thành công!",
     });
 
-    setAuthSessionCookie(response, token, true);
+    setAuthSessionCookie(response, token, true, req);
     return response;
   } catch (error: any) {
     if (error?.code === "P2002") {

@@ -27,9 +27,12 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
     const isDictation = branch === "dictation";
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      if (e.key === "ArrowRight") {
         e.preventDefault();
-        onTabChange(activeTab === "practice" ? "transcript" : "practice");
+        onTabChange("transcript");
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        onTabChange("practice");
       }
     };
 

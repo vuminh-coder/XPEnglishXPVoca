@@ -44,7 +44,7 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
   const SubActionIcon = subAction.Icon;
 
   return (
-    <div className="px-4 sm:px-6 py-5 sm:py-6 bg-canvas space-y-4">
+    <div className="px-4 sm:px-6 py-4 sm:py-5 bg-canvas space-y-3.5">
       {/* TIÊU ĐỀ & BỘ CHỌN KỸ NĂNG ĐỒNG BỘ PHONG CÁCH DASHBOARD */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme">
         <div className="min-w-0 pb-0.5 lg:pb-3">
@@ -190,10 +190,10 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
 
         <Link
           href={subAction.href}
-          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.buttonClass}`}
+          className={`group shrink-0 inline-flex items-center gap-1 py-1 rounded-md text-xs sm:text-[13px] font-bold hover:underline cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.linkClass}`}
         >
           <span>{subAction.ctaLabel}</span>
-          <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />
+          <ArrowRight className="w-3.5 h-3.5 stroke-[2.2] transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
     </div>

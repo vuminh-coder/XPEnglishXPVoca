@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from "crypto";
 import type { NextRequest, NextResponse } from "next/server";
+import { isSecureCookieRequest } from "@/infrastructure/auth/sessionHelpers";
 import { sanitizeRedirectPath } from "@/infrastructure/security/validation";
 
 export type OAuthProvider = "google" | "facebook";
@@ -21,21 +22,26 @@ export function createOAuthState(): string {
 export function setOAuthStateCookie(
   response: NextResponse,
   provider: OAuthProvider,
-  state: string
+  state: string,
+  req?: Request
 ) {
   response.cookies.set(cookieName(provider), state, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookieRequest(req),
     sameSite: "lax",
     maxAge: STATE_TTL_SECONDS,
     path: `/api/auth/${provider}`,
   });
 }
 
-export function clearOAuthStateCookie(response: NextResponse, provider: OAuthProvider) {
+export function clearOAuthStateCookie(
+  response: NextResponse,
+  provider: OAuthProvider,
+  req?: Request
+) {
   response.cookies.set(cookieName(provider), "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookieRequest(req),
     sameSite: "lax",
     maxAge: 0,
     path: `/api/auth/${provider}`,
@@ -58,14 +64,15 @@ export function hasValidOAuthState(
 export function setOAuthRedirectCookie(
   response: NextResponse,
   provider: OAuthProvider,
-  rawRedirect: string | null | undefined
+  rawRedirect: string | null | undefined,
+  req?: Request
 ) {
   const safePath = sanitizeRedirectPath(rawRedirect, "");
   if (!safePath) return;
 
   response.cookies.set(redirectCookieName(provider), safePath, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookieRequest(req),
     sameSite: "lax",
     maxAge: STATE_TTL_SECONDS,
     path: `/api/auth/${provider}`,
@@ -81,7 +88,7 @@ export function consumeOAuthRedirectCookie(
   const raw = request.cookies.get(redirectCookieName(provider))?.value;
   response.cookies.set(redirectCookieName(provider), "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookieRequest(request),
     sameSite: "lax",
     maxAge: 0,
     path: `/api/auth/${provider}`,

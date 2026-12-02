@@ -143,7 +143,7 @@ describe("Shadowing & Dictation Dual Branch Routing & Skeleton Parity Suite", ()
   });
 
   it("verifies tab labels do not contain '(Audio)' or '(Video)' suffixes", () => {
-    const audioTabTitle = "Bài Nghe Tiêu Chuẩn";
+    const audioTabTitle = "Bài Audio Tiêu Chuẩn";
     const videoTabTitle = "Kho Video Tuyển Chọn";
 
     expect(audioTabTitle).not.toContain("(Audio)");
@@ -152,7 +152,7 @@ describe("Shadowing & Dictation Dual Branch Routing & Skeleton Parity Suite", ()
     expect(videoTabTitle).not.toContain("(video)");
   });
 
-  it("verifies video card action buttons maintain parity with Đọc hiểu AI and Học Ngay", async () => {
+  it("verifies video card action buttons maintain parity with Đọc hiểu AI and mode-specific practice labels", async () => {
     const fs = await import("fs");
     const path = await import("path");
     const filePath = path.resolve(process.cwd(), "features/listening/components/VideoCatalogBrowseView.tsx");
@@ -160,13 +160,14 @@ describe("Shadowing & Dictation Dual Branch Routing & Skeleton Parity Suite", ()
 
     // Must include unified buttons
     expect(content).toContain("Đọc hiểu AI");
-    expect(content).toContain("Học Ngay");
+    expect(content).toContain("Nghe chép");
+    expect(content).toContain("Nhại âm");
 
     // Must NOT contain the old single button deviation for shadowing
     expect(content).not.toContain("Luyện Nhại Âm");
   });
 
-  it("verifies loading skeleton tabs across dictation and shadowing render real icons and prevent 2-line wraps", async () => {
+  it("verifies loading skeleton tabs across dictation and shadowing use shimmer placeholders and prevent 2-line wraps", async () => {
     const fs = await import("fs");
     const path = await import("path");
 
@@ -186,10 +187,8 @@ describe("Shadowing & Dictation Dual Branch Routing & Skeleton Parity Suite", ()
     expect(shadowingContent).not.toContain('<div className="w-4 h-4 rounded-full bg-[#0059bb]/20');
     expect(shadowingContent).not.toContain('<div className="w-4 h-4 rounded-full bg-slate-300');
 
-    // Both skeletons must render actual icons
-    expect(listeningContent).toContain("<Headphones");
-    expect(listeningContent).toContain("<Video");
-    expect(shadowingContent).toContain("<Mic");
-    expect(shadowingContent).toContain("<Video");
+    // Both skeletons must use ShimmerBox tab placeholders instead of raw hardcoded text/emoji dots
+    expect(listeningContent).toContain("ShimmerBox");
+    expect(shadowingContent).toContain("ShimmerBox");
   });
 });

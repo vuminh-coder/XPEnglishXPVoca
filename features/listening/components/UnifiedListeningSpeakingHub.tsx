@@ -1,19 +1,21 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
-  Plus,
-  Sparkles,
   CheckCircle2,
   X,
   Headphones,
   Mic,
-  Video,
-  FileText,
+  SlidersHorizontal,
+  Play,
+  MessagesSquare,
+  Compass,
+  Briefcase,
+  Cpu,
+  Target,
 } from "lucide-react";
-import { Button } from "@/shared/components/ui";
 import { LessonCoverImage } from "@/shared/components/feedback/LessonCoverImage";
 import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
@@ -30,11 +32,75 @@ import {
 } from "./EditorialMediaCatalog";
 import {
   useAudioCatalogStore,
-  type AudioCategoryTab,
+  type AudioTopicSlug,
+  type AudioLevelFilter,
+  type AudioSortOption,
 } from "@/stores/audioCatalogStore";
 
-const SECTION_LEVEL_LABEL_CLASS =
-  "font-mono font-extrabold text-xs sm:text-[13px] tracking-tight pr-2.5 border-r border-theme leading-none shrink-0 whitespace-nowrap";
+type AudioSectionSlug = Exclude<AudioTopicSlug, "all" | "completed">;
+
+interface AudioTopicMeta {
+  slug: AudioSectionSlug;
+  name: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}
+
+const AUDIO_TOPICS: Record<AudioSectionSlug, AudioTopicMeta> = {
+  "daily-life": {
+    slug: "daily-life",
+    name: "Giao tiếp & Đời sống",
+    Icon: MessagesSquare,
+  },
+  "travel-culture": {
+    slug: "travel-culture",
+    name: "Du lịch & Khám phá",
+    Icon: Compass,
+  },
+  "business-career": {
+    slug: "business-career",
+    name: "Công việc & Kinh doanh",
+    Icon: Briefcase,
+  },
+  "tech-academic": {
+    slug: "tech-academic",
+    name: "Công nghệ & Học thuật",
+    Icon: Cpu,
+  },
+  toeic: {
+    slug: "toeic",
+    name: "Luyện nghe TOEIC",
+    Icon: Target,
+  },
+};
+
+const DICTATION_TOPIC_ORDER: AudioSectionSlug[] = [
+  "daily-life",
+  "travel-culture",
+  "toeic",
+  "business-career",
+  "tech-academic",
+];
+
+const SHADOWING_TOPIC_ORDER: AudioSectionSlug[] = [
+  "daily-life",
+  "travel-culture",
+  "business-career",
+  "tech-academic",
+  "toeic",
+];
+
+const AUDIO_LEVEL_FILTERS: readonly AudioLevelFilter[] = [
+  "Tất cả",
+  "A1-A2",
+  "B1-B2",
+  "C1-C2",
+];
+
+const AUDIO_SORT_OPTIONS: readonly { id: AudioSortOption; label: string }[] = [
+  { id: "popular", label: "Phổ biến nhất" },
+  { id: "shortest", label: "Ngắn gọn nhất" },
+  { id: "title_asc", label: "Tên A → Z" },
+];
 
 function translateCategoryLabel(cat?: string): string {
   if (!cat) return "Giao tiếp hàng ngày";
@@ -43,14 +109,31 @@ function translateCategoryLabel(cat?: string): string {
     "Daily Life": "Đời sống hàng ngày",
     "Business & Work": "Công sở & Kinh doanh",
     Business: "Kinh doanh & Công sở",
+    "Business Leadership": "Lãnh đạo & Điều hành",
     "Travel & Culture": "Du lịch & Văn hóa",
     Travel: "Du lịch & Khám phá",
+    "Travel & Business": "Du lịch & Công tác",
+    "Hospitality & Travel": "Lưu trú & Du lịch",
     Shopping: "Mua sắm & Đời sống",
     Healthcare: "Y tế & Sức khỏe",
+    "Healthcare & Medicine": "Y tế & Y khoa",
     "Science & Tech": "Khoa học & Công nghệ",
     Technology: "Công nghệ & Đổi mới",
+    "Software Engineering & Cloud": "Kỹ thuật phần mềm",
+    "AI & Modern Ethics": "AI & Đạo đức số",
     "Health & Lifestyle": "Sức khỏe & Lối sống",
+    Lifestyle: "Phong cách sống",
+    Education: "Giáo dục & Học đường",
+    Nature: "Thiên nhiên & Môi trường",
+    Career: "Phát triển sự nghiệp",
+    Finance: "Tài chính cá nhân",
+    "Corporate Finance & M&A": "Tài chính doanh nghiệp",
+    "Logistics & Trade": "Chuỗi cung ứng & Thương mại",
+    "Startups & Investment": "Khởi nghiệp & Đầu tư",
+    "Energy & Sustainability": "Năng lượng & Bền vững",
+    "PR & Communications": "Truyền thông & PR",
     "Academic & IELTS": "Học thuật & IELTS",
+    "Academic & Higher Education": "Giáo dục đại học",
     Academic: "Học thuật & Nghiên cứu",
     "News & Society": "Tin tức & Xã hội",
     Entertainment: "Giải trí & Phim ảnh",
@@ -70,6 +153,174 @@ function translateCategoryLabel(cat?: string): string {
   return map[cat] || cat;
 }
 
+function resolveAudioTopicSlug(lesson: any): AudioSectionSlug {
+  const cat = String(lesson?.category || "").trim().toLowerCase();
+  const title = String(lesson?.title || "").trim().toLowerCase();
+  const combined = `${cat} ${title}`;
+
+  if (
+    cat === "travel" ||
+    cat.includes("travel") ||
+    cat.includes("hospitality") ||
+    cat.includes("tourism") ||
+    /(flight|airport|runway|boarding|airline|aircraft|hotel|housekeeping|resort|cruise|retreat|venue|convention|concierge|check-in|directions|metro|train ticket|passport)/.test(
+      combined
+    )
+  ) {
+    return "travel-culture";
+  }
+
+  if (
+    cat.includes("logistics") ||
+    /(supply chain|inventory|warehouse|customs|tariff|bill of lading|freight|incoterms|port congestion|container|letter of credit|assembly line|courier|fleet|fulfillment|intermodal|cargo|safety audit|safety compliance|project timeline|agricultural commodities|shipping)/.test(
+      combined
+    )
+  ) {
+    return "toeic";
+  }
+
+  if (
+    cat === "technology" ||
+    cat.includes("tech") ||
+    cat.includes("healthcare") ||
+    cat.includes("software") ||
+    cat.includes("academic") ||
+    cat.includes("ai &") ||
+    cat === "ai" ||
+    cat.includes("energy") ||
+    cat.includes("science") ||
+    /(cloud|devops|cybersecurity|phishing|api gateway|software|data analytics|ui\/ux|video game|edtech|payment gateway|fraud|it security|it project|system downtime|5g|fiber optic|artificial intelligence|neural|fintech|solar|wind turbine|renewable|nuclear|battery|pharmaceutical|clinical|pharma|doctor|patent|trademark|thesis|university|agritech|smart farming|sustainability|radiation)/.test(
+      combined
+    )
+  ) {
+    return "tech-academic";
+  }
+
+  if (
+    cat.includes("business") ||
+    cat.includes("career") ||
+    cat.includes("work") ||
+    cat.includes("office") ||
+    cat.includes("finance") ||
+    cat.includes("startup") ||
+    cat.includes("investment") ||
+    cat.includes("pr &") ||
+    cat.includes("leadership") ||
+    cat.includes("m&a") ||
+    /(marketing|sales|product launch|onboarding|budget|expense|financial|revenue|performance review|client meeting|interview|recruitment|upskilling|leadership|workplace|press conference|crisis|rebranding|earnings|dividend|mutual fund|venture capital|acquisition|due diligence|loan|credit|tax audit|insurance|legal contract|nondisclosure|risk assessment|commercial lease|commercial property|office relocation|office building|conference keynote|central bank|packaging|supplier|export)/.test(
+      combined
+    )
+  ) {
+    return "business-career";
+  }
+
+  if (
+    cat === "daily life" ||
+    cat === "daily conversations" ||
+    cat === "shopping" ||
+    cat === "lifestyle" ||
+    cat === "nature" ||
+    /(bakery|breakfast|brunch|café|coffee|grocery|shopping|retail store|apparel|warranty|loyalty program|wellness|gym|fitness|yoga|pharmacy|cold medicine|roommate|chores|takeout|allergy|apartment hunting|lease utilities|internet outage|minimalist|digital detox|etiquette|hosting guests|health insurance|customer support|customer care|refund|restaurant|menu|open house|mortgage|residential property|parking|facility maintenance|hvac|family|morning routine|evening chores|apartment|emotions|hobbies|weather|colors|numbers|greetings|organic agriculture|cattle|media production)/.test(
+      combined
+    )
+  ) {
+    return "daily-life";
+  }
+
+  if (cat.includes("toeic") || cat.includes("ielts")) {
+    return "toeic";
+  }
+
+  return "daily-life";
+}
+
+function formatAudioCardCategory(
+  rawCat: string | undefined,
+  topicSlug: AudioSectionSlug
+): string {
+  const catLower = String(rawCat || "").toLowerCase();
+  if (catLower.includes("toeic") && topicSlug !== "toeic") {
+    const shortTopicMap: Record<AudioSectionSlug, string> = {
+      "daily-life": "Đời sống • TOEIC",
+      "travel-culture": "Du lịch • TOEIC",
+      "business-career": "Kinh doanh • TOEIC",
+      "tech-academic": "Công nghệ • TOEIC",
+      toeic: "TOEIC Nghe",
+    };
+    return shortTopicMap[topicSlug];
+  }
+  return translateCategoryLabel(rawCat);
+}
+
+function prioritizeCuratedLessonsFirst(items: any[]): any[] {
+  const curatedDialogs: any[] = [];
+  const toeicDrills: any[] = [];
+  for (const item of items) {
+    const id = String(item?.id || "").toLowerCase();
+    if (id.startsWith("listen_toeic_") || id.startsWith("toeic-")) {
+      toeicDrills.push(item);
+    } else {
+      curatedDialogs.push(item);
+    }
+  }
+  return [...curatedDialogs, ...toeicDrills];
+}
+
+function matchesAudioLevelFilter(
+  lessonLevel: string | undefined,
+  filter: AudioLevelFilter
+): boolean {
+  if (filter === "Tất cả") return true;
+  const lvl = String(lessonLevel || "B1").trim().toUpperCase();
+  if (filter === "A1-A2") {
+    return (
+      lvl.includes("A1") ||
+      lvl.includes("A2") ||
+      lvl.includes("EASY") ||
+      lvl.includes("BEGINNER")
+    );
+  }
+  if (filter === "B1-B2") {
+    return (
+      lvl.includes("INTERMEDIATE") ||
+      lvl === "B1" ||
+      lvl === "B2" ||
+      lvl === "B1-B2"
+    );
+  }
+  return (
+    lvl.includes("HARD") ||
+    lvl.includes("ADVANCED") ||
+    lvl === "C1" ||
+    lvl === "C2" ||
+    lvl === "C1-C2"
+  );
+}
+
+function parseDurationToSeconds(duration?: string | number): number {
+  if (typeof duration === "number" && Number.isFinite(duration)) return duration;
+  const raw = String(duration || "").trim().toLowerCase();
+  if (!raw) return 9999;
+  if (raw.includes(":")) {
+    const parts = raw
+      .split(":")
+      .map((p) => parseInt(p.replace(/\D/g, ""), 10));
+    if (
+      parts.length === 2 &&
+      !Number.isNaN(parts[0]) &&
+      !Number.isNaN(parts[1])
+    ) {
+      return parts[0] * 60 + parts[1];
+    }
+  }
+  const num = parseFloat(raw.replace(/[^\d.]/g, ""));
+  if (!Number.isFinite(num)) return 9999;
+  if (raw.includes("min") || raw.includes("phút") || raw.includes("m")) {
+    return Math.round(num * 60);
+  }
+  return Math.round(num);
+}
+
 export interface UnifiedListeningSpeakingHubProps {
   practiceMode: "dictation" | "shadowing";
   onPracticeModeChange: (mode: "dictation" | "shadowing") => void;
@@ -79,27 +330,6 @@ export interface UnifiedListeningSpeakingHubProps {
   completedLessonIds: string[];
   listingSearch: string;
   setListingSearch: (s: string) => void;
-  showCreateForm: boolean;
-  setShowCreateForm: React.Dispatch<React.SetStateAction<boolean>>;
-  createModeTab: "text" | "youtube";
-  setCreateModeTab: (tab: "text" | "youtube") => void;
-  youtubeUrl: string;
-  setYoutubeUrl: (url: string) => void;
-  newTitle: string;
-  setNewTitle: (title: string) => void;
-  newThumbnail: string;
-  setNewThumbnail: (thumb: string) => void;
-  newText: string;
-  setNewText: (text: string) => void;
-  newAccent: string;
-  setNewAccent: (acc: string) => void;
-  newLevel: string;
-  setNewLevel: (lvl: string) => void;
-  isExtractingYoutube: boolean;
-  isCreatingLesson: boolean;
-  handleCreateArticle: (e: React.FormEvent) => Promise<void>;
-  displayedBasicLessons: any[];
-  displayedAdvancedLessons: any[];
   activeHubMode?: "audio" | "video";
   basePath?: string;
 }
@@ -113,37 +343,21 @@ export function UnifiedListeningSpeakingHub({
   completedLessonIds,
   listingSearch,
   setListingSearch,
-  showCreateForm,
-  setShowCreateForm,
-  createModeTab,
-  setCreateModeTab,
-  youtubeUrl,
-  setYoutubeUrl,
-  newTitle,
-  setNewTitle,
-  newThumbnail,
-  setNewThumbnail,
-  newText,
-  setNewText,
-  newAccent,
-  setNewAccent,
-  newLevel,
-  setNewLevel,
-  isExtractingYoutube,
-  isCreatingLesson,
-  handleCreateArticle,
-  displayedBasicLessons,
-  displayedAdvancedLessons,
   activeHubMode,
   basePath = "/study/listening-speaking/audio",
 }: UnifiedListeningSpeakingHubProps) {
-  const activeCategoryTab = useAudioCatalogStore(
-    (s) => s.filters.activeCategoryTab
+  const selectedTopic = useAudioCatalogStore(
+    (s) => s.filters?.audioTopic ?? "all"
   );
-  const setActiveCategoryTab = useAudioCatalogStore(
-    (s) => s.setActiveCategoryTab
+  const setSelectedTopic = useAudioCatalogStore((s) => s.setAudioTopic);
+  const selectedLevel = useAudioCatalogStore(
+    (s) => s.filters?.audioLevel ?? "Tất cả"
   );
-  const [isSwitchingCategory, setIsSwitchingCategory] = useState(false);
+  const setSelectedLevel = useAudioCatalogStore((s) => s.setAudioLevel);
+  const sortBy = useAudioCatalogStore((s) => s.filters?.audioSortBy ?? "popular");
+  const setSortBy = useAudioCatalogStore((s) => s.setAudioSortBy);
+
+  const [isSwitchingTopic, setIsSwitchingTopic] = useState(false);
   const [mainHubMode, setMainHubMode] = useState<"standard" | "video_catalog">(
     "standard"
   );
@@ -158,74 +372,179 @@ export function UnifiedListeningSpeakingHub({
 
   const isShadowing = practiceMode === "shadowing";
 
-  const handleSelectCategoryTab = (tabId: AudioCategoryTab) => {
-    if (tabId === activeCategoryTab) return;
-    setIsSwitchingCategory(true);
-    setActiveCategoryTab(tabId);
-    setTimeout(() => {
-      setIsSwitchingCategory(false);
-    }, 150);
-  };
+  const handleSelectTopic = useCallback(
+    (topicSlug: AudioTopicSlug) => {
+      if (topicSlug === selectedTopic) return;
+      setIsSwitchingTopic(true);
+      setSelectedTopic(topicSlug);
+      setTimeout(() => {
+        setIsSwitchingTopic(false);
+      }, 150);
+    },
+    [selectedTopic, setSelectedTopic]
+  );
 
-  const completedLessons = useMemo(() => {
-    return lessonsList.filter((l) => completedLessonIds.includes(l.id));
-  }, [lessonsList, completedLessonIds]);
+  const handleResetFilters = useCallback(() => {
+    setSelectedTopic("all");
+    setSelectedLevel("Tất cả");
+    setListingSearch("");
+    setSortBy("popular");
+  }, [setSelectedTopic, setSelectedLevel, setListingSearch, setSortBy]);
 
-  const allBasicLessons = useMemo(() => {
-    return lessonsList.filter((l) => {
-      const lvl = (l.level || "A1").toUpperCase();
-      return (
-        lvl.includes("A1") ||
-        lvl.includes("A2") ||
-        lvl.includes("EASY") ||
-        lvl.includes("BEGINNER")
-      );
-    });
+  const completedIdSet = useMemo(
+    () => new Set(completedLessonIds.map(String)),
+    [completedLessonIds]
+  );
+
+  const isLessonCompleted = useCallback(
+    (lesson: any) =>
+      lesson?.userStatus === "COMPLETED" ||
+      completedIdSet.has(String(lesson?.id)),
+    [completedIdSet]
+  );
+
+  const completedLessonsCount = useMemo(
+    () => lessonsList.filter((l) => isLessonCompleted(l)).length,
+    [lessonsList, isLessonCompleted]
+  );
+
+  const topicOrder = isShadowing
+    ? SHADOWING_TOPIC_ORDER
+    : DICTATION_TOPIC_ORDER;
+
+  const topicCounts = useMemo(() => {
+    const counts: Record<AudioSectionSlug, number> = {
+      "daily-life": 0,
+      "travel-culture": 0,
+      "business-career": 0,
+      "tech-academic": 0,
+      toeic: 0,
+    };
+    for (const lesson of lessonsList) {
+      const slug = resolveAudioTopicSlug(lesson);
+      counts[slug] += 1;
+    }
+    return counts;
   }, [lessonsList]);
 
-  const allIntermediateLessons = useMemo(() => {
-    return lessonsList.filter((l) => {
-      const lvl = (l.level || "").toUpperCase();
-      return (
-        lvl.includes("INTERMEDIATE") ||
-        lvl === "B1" ||
-        lvl === "B2" ||
-        lvl === "B1-B2"
+  const visibleTopicMetas = useMemo(
+    () =>
+      topicOrder
+        .map((slug) => ({
+          ...AUDIO_TOPICS[slug],
+          count: topicCounts[slug],
+        }))
+        .filter((t) => t.count > 0),
+    [topicOrder, topicCounts]
+  );
+
+  const isBrowsingAll =
+    selectedTopic === "all" &&
+    selectedLevel === "Tất cả" &&
+    !listingSearch.trim() &&
+    sortBy === "popular";
+
+  const hasActiveFilters =
+    selectedTopic !== "all" ||
+    selectedLevel !== "Tất cả" ||
+    listingSearch.trim() !== "" ||
+    sortBy !== "popular";
+
+  const orderedSections = useMemo(() => {
+    return topicOrder
+      .map((slug) => {
+        const items = prioritizeCuratedLessonsFirst(
+          lessonsList.filter((lesson) => resolveAudioTopicSlug(lesson) === slug)
+        );
+        if (items.length === 0) return null;
+        return {
+          topic: AUDIO_TOPICS[slug],
+          items,
+        };
+      })
+      .filter(
+        (s): s is { topic: AudioTopicMeta; items: any[] } => Boolean(s)
       );
-    });
-  }, [lessonsList]);
+  }, [lessonsList, topicOrder]);
 
-  const allAdvancedLessons = useMemo(() => {
-    return lessonsList.filter((l) => {
-      const lvl = (l.level || "").toUpperCase();
-      return (
-        lvl.includes("HARD") ||
-        lvl.includes("ADVANCED") ||
-        lvl === "C1" ||
-        lvl === "C2" ||
-        lvl === "C1-C2"
+  const filteredLessons = useMemo(() => {
+    let pool = lessonsList.filter((lesson) => {
+      if (selectedTopic === "completed" && !isLessonCompleted(lesson)) {
+        return false;
+      }
+      const topicSlug = resolveAudioTopicSlug(lesson);
+      if (
+        selectedTopic !== "all" &&
+        selectedTopic !== "completed" &&
+        topicSlug !== selectedTopic
+      ) {
+        return false;
+      }
+      if (!matchesAudioLevelFilter(lesson.level, selectedLevel)) {
+        return false;
+      }
+      if (listingSearch.trim()) {
+        const q = listingSearch.trim().toLowerCase();
+        const translatedCat = formatAudioCardCategory(
+          lesson.category,
+          topicSlug
+        ).toLowerCase();
+        const topicName = AUDIO_TOPICS[topicSlug].name.toLowerCase();
+        const matchesQuery =
+          String(lesson.title || "").toLowerCase().includes(q) ||
+          String(lesson.category || "").toLowerCase().includes(q) ||
+          translatedCat.includes(q) ||
+          topicName.includes(q) ||
+          String(lesson.level || "").toLowerCase().includes(q);
+        if (!matchesQuery) return false;
+      }
+      return true;
+    });
+
+    if (sortBy === "shortest") {
+      pool = [...pool].sort(
+        (a, b) =>
+          parseDurationToSeconds(a.duration) -
+          parseDurationToSeconds(b.duration)
       );
-    });
-  }, [lessonsList]);
+    } else if (sortBy === "title_asc") {
+      pool = [...pool].sort((a, b) =>
+        String(a.title || "").localeCompare(String(b.title || ""))
+      );
+    } else {
+      pool = prioritizeCuratedLessonsFirst(pool);
+    }
 
-  const filterTabs: { id: AudioCategoryTab; label: string }[] = [
-    { id: "all", label: "Tất cả" },
-    { id: "basic", label: "Cơ bản (A1-A2)" },
-    { id: "intermediate", label: "Trung cấp (B1-B2)" },
-    { id: "advanced", label: "Nâng cao (C1-C2)" },
-    { id: "completed", label: "Đã hoàn thành" },
-  ];
+    return pool;
+  }, [
+    lessonsList,
+    selectedTopic,
+    selectedLevel,
+    listingSearch,
+    sortBy,
+    isLessonCompleted,
+  ]);
 
-  const searchFilteredLessons = useMemo(() => {
-    if (!listingSearch.trim()) return null;
-    const query = listingSearch.toLowerCase();
-    return lessonsList.filter(
-      (l) =>
-        l.title.toLowerCase().includes(query) ||
-        (l.category && l.category.toLowerCase().includes(query)) ||
-        (l.level && l.level.toLowerCase().includes(query))
-    );
-  }, [lessonsList, listingSearch]);
+  const selectedTopicObj =
+    selectedTopic !== "all" && selectedTopic !== "completed"
+      ? AUDIO_TOPICS[selectedTopic]
+      : null;
+
+  const ActiveFilteredIcon =
+    selectedTopic === "completed"
+      ? CheckCircle2
+      : selectedTopicObj
+        ? selectedTopicObj.Icon
+        : SlidersHorizontal;
+
+  const activeFilteredTitle =
+    selectedTopic === "completed"
+      ? "Bài học đã hoàn thành"
+      : selectedTopicObj
+        ? selectedTopicObj.name
+        : listingSearch.trim()
+          ? `Kết quả tìm kiếm: “${listingSearch.trim()}”`
+          : "Kết quả lọc bài học";
 
   return (
     <div className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none">
@@ -233,28 +552,7 @@ export function UnifiedListeningSpeakingHub({
       <AppTopHeader
         className="lg:hidden"
         showGamificationStats={false}
-        hideMobileSearch={effectiveHubMode === "video"}
-        searchProps={{
-          value: listingSearch,
-          onChange: (val) => setListingSearch(val),
-          placeholder: "Tìm chủ đề, tên bài học...",
-          onClear: () => setListingSearch(""),
-          hideDesktopInput: true,
-        }}
-        rightDesktopContent={
-          effectiveHubMode === "audio" ? (
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowCreateForm((prev) => !prev)}
-                className="h-9 px-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
-              >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>{showCreateForm ? "Đóng" : "Tạo bài"}</span>
-              </button>
-            </div>
-          ) : undefined
-        }
+        hideMobileSearch={true}
       >
         <StudySuiteNavTabs />
       </AppTopHeader>
@@ -354,269 +652,190 @@ export function UnifiedListeningSpeakingHub({
             }}
           />
         ) : (
-          <>
-            {/* CLEAN UNIFIED FILTER & DESKTOP SEARCH BAR */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-1">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
-                {filterTabs.map((tab) => {
-                  const isActive = activeCategoryTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => handleSelectCategoryTab(tab.id)}
-                      className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer active:scale-95 ${
-                        isActive
-                          ? "bg-surface text-brand-text border border-brand shadow-2xs"
-                          : "bg-surface text-sub border border-theme hover:bg-surface-hover"
-                      }`}
-                    >
-                      {tab.label}
-                      {tab.id === "completed" && completedLessons.length > 0 && (
-                        <span
-                          className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
-                            isActive
-                              ? "bg-brand-tint text-brand-text"
-                              : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                          }`}
-                        >
-                          {completedLessons.length}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {/* Inline Search Input on Desktop */}
-                <div className="hidden lg:block relative w-52 xl:w-68">
-                  <Search className="w-3.5 h-3.5 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="space-y-6 select-none font-sans">
+            {/* 1. CLEAN SEARCH & FILTERS TOOLBAR + UNIFIED TOPIC TABS (MATCHED WITH VIDEO) */}
+            <div className="space-y-3">
+              {/* ROW 1: Spacious Search + CEFR Level + Sort */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                <div className="relative flex-1 md:max-w-md min-w-0">
+                  <Search className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="listening-speaking-search-input"
                     type="text"
                     value={listingSearch}
                     onChange={(e) => setListingSearch(e.target.value)}
-                    placeholder="Tìm chủ đề, tên bài học, hội thoại..."
-                    aria-label="Tìm chủ đề, tên bài học"
-                    className="w-full h-9 pl-8.5 pr-7 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
+                    placeholder="Tìm bài audio theo chủ đề, tên bài, trình độ..."
+                    aria-label="Tìm bài audio theo chủ đề, tên bài, trình độ"
+                    className="w-full h-9 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-xs sm:text-[13px] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
                   />
                   {listingSearch && (
                     <button
                       type="button"
                       onClick={() => setListingSearch("")}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer"
-                      title="Xóa tìm kiếm"
+                      aria-label="Xóa từ khóa tìm kiếm"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
 
-                {/* Single Primary CTA on Toolbar (Rule #18) */}
+                <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+                  {/* Compact Segmented CEFR Selector */}
+                  <div
+                    role="group"
+                    aria-label="Lọc theo trình độ CEFR"
+                    className="inline-flex items-center gap-0.5 bg-canvas-subtle p-1 rounded-xl border border-theme shrink-0"
+                  >
+                    {AUDIO_LEVEL_FILTERS.map((lvl) => {
+                      const isActive = selectedLevel === lvl;
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() => setSelectedLevel(lvl)}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                            isActive
+                              ? "bg-surface text-brand-text shadow-2xs"
+                              : "text-sub hover:text-main"
+                          }`}
+                        >
+                          {lvl}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Clean Sort Selector */}
+                  <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-theme bg-surface text-xs text-sub shrink-0">
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-muted-theme shrink-0" />
+                    <select
+                      aria-label="Sắp xếp bài audio"
+                      value={sortBy}
+                      onChange={(e) =>
+                        setSortBy(e.target.value as AudioSortOption)
+                      }
+                      className="bg-transparent font-semibold text-xs text-main focus:outline-none cursor-pointer pr-1"
+                    >
+                      {AUDIO_SORT_OPTIONS.map((opt) => (
+                        <option
+                          key={opt.id}
+                          value={opt.id}
+                          className="bg-[var(--xp-surface)] text-[var(--xp-text)]"
+                        >
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="h-9 px-2.5 rounded-xl text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                    >
+                      Đặt lại
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* ROW 2: Unbordered Topic Tabs — Single Horizontal Scroll Row */}
+              <div
+                role="tablist"
+                aria-label="Chủ đề bài audio"
+                className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar scroll-smooth min-w-0"
+              >
                 <button
                   type="button"
-                  onClick={() => setShowCreateForm((prev) => !prev)}
-                  className="hidden lg:inline-flex h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-xs items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0"
+                  onClick={() => handleSelectTopic("all")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                    selectedTopic === "all"
+                      ? "bg-brand text-white"
+                      : "text-sub hover:bg-surface-hover hover:text-main"
+                  }`}
                 >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>{showCreateForm ? "Đóng tạo bài" : "Tạo bài AI"}</span>
+                  <span>Tất cả</span>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      selectedTopic === "all"
+                        ? "text-white/80"
+                        : "text-muted-theme"
+                    }`}
+                  >
+                    {lessonsList.length}
+                  </span>
+                </button>
+
+                {visibleTopicMetas.map((topic) => {
+                  const isActive = selectedTopic === topic.slug;
+                  const TopicIcon = topic.Icon;
+                  return (
+                    <button
+                      key={topic.slug}
+                      type="button"
+                      onClick={() => handleSelectTopic(topic.slug)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                        isActive
+                          ? "bg-brand text-white font-bold"
+                          : "text-sub hover:bg-surface-hover hover:text-main"
+                      }`}
+                    >
+                      <TopicIcon
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isActive ? "text-white" : "text-muted-theme"
+                        }`}
+                      />
+                      <span>{topic.name}</span>
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${
+                          isActive
+                            ? "text-white/80"
+                            : "text-slate-400 dark:text-slate-500"
+                        }`}
+                      >
+                        {topic.count}
+                      </span>
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectTopic("completed")}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                    selectedTopic === "completed"
+                      ? "bg-brand text-white font-bold"
+                      : "text-sub hover:bg-surface-hover hover:text-main"
+                  }`}
+                >
+                  <CheckCircle2
+                    className={`w-3.5 h-3.5 shrink-0 ${
+                      selectedTopic === "completed"
+                        ? "text-white"
+                        : "text-emerald-600 dark:text-emerald-400"
+                    }`}
+                  />
+                  <span>Đã hoàn thành</span>
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      selectedTopic === "completed"
+                        ? "text-white/80"
+                        : "text-slate-400 dark:text-slate-500"
+                    }`}
+                  >
+                    {completedLessonsCount}
+                  </span>
                 </button>
               </div>
             </div>
 
-            {/* AI LESSON CREATION ACCORDION (Supports both Text & YouTube CC — usable in Dictation & Shadowing) */}
-            <AnimatePresence>
-              {showCreateForm && (
-                <motion.form
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  onSubmit={handleCreateArticle}
-                  className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-3.5 overflow-hidden"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-theme">
-                    <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-text pb-2.5">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                      <span>
-                        Tạo bài học AI dùng chung cho Dictation &amp; Shadowing
-                      </span>
-                    </div>
-
-                    {/* Unboxed 2-value underline tabs */}
-                    <div className="inline-flex items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => setCreateModeTab("text")}
-                        className={`pb-2.5 text-xs flex items-center gap-1.5 cursor-pointer transition-colors border-b-2 -mb-px ${
-                          createModeTab === "text"
-                            ? "border-brand text-brand-text font-bold"
-                            : "border-transparent text-sub hover:text-main font-semibold"
-                        }`}
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>Từ văn bản</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCreateModeTab("youtube")}
-                        className={`pb-2.5 text-xs flex items-center gap-1.5 cursor-pointer transition-colors border-b-2 -mb-px ${
-                          createModeTab === "youtube"
-                            ? "border-brand text-brand-text font-bold"
-                            : "border-transparent text-sub hover:text-main font-semibold"
-                        }`}
-                      >
-                        <Video className="w-3.5 h-3.5" />
-                        <span>Từ YouTube CC</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  {createModeTab === "youtube" ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="new-youtube-url-input"
-                          className="text-xs font-bold text-main"
-                        >
-                          1. Đường dẫn video YouTube có phụ đề tiếng Anh:
-                        </label>
-                        <input
-                          id="new-youtube-url-input"
-                          type="url"
-                          required
-                          className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
-                          placeholder="https://www.youtube.com/watch?v=..."
-                          value={youtubeUrl}
-                          onChange={(e) => setYoutubeUrl(e.target.value)}
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="new-youtube-title-input"
-                          className="text-xs font-bold text-main"
-                        >
-                          2. Tiêu đề tùy chọn (Không bắt buộc):
-                        </label>
-                        <input
-                          id="new-youtube-title-input"
-                          type="text"
-                          className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
-                          placeholder="Tự động lấy tên gốc từ YouTube nếu để trống..."
-                          value={newTitle}
-                          onChange={(e) => setNewTitle(e.target.value)}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                        <div className="space-y-1">
-                          <label
-                            htmlFor="new-article-title-input"
-                            className="text-xs font-bold text-main"
-                          >
-                            1. Tiêu đề bài học (Title):
-                          </label>
-                          <input
-                            id="new-article-title-input"
-                            type="text"
-                            required
-                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
-                            placeholder="VD: Daily Morning Routine in London..."
-                            value={newTitle}
-                            onChange={(e) => setNewTitle(e.target.value)}
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label
-                            htmlFor="new-article-thumbnail-input"
-                            className="text-xs font-bold text-main"
-                          >
-                            2. Link ảnh Thumbnail (Không bắt buộc):
-                          </label>
-                          <input
-                            id="new-article-thumbnail-input"
-                            type="url"
-                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
-                            placeholder="https://images.unsplash.com/..."
-                            value={newThumbnail}
-                            onChange={(e) => setNewThumbnail(e.target.value)}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="new-article-text-textarea"
-                          className="text-xs font-bold text-main"
-                        >
-                          3. Nội dung đoạn văn tiếng Anh (English Text Content):
-                        </label>
-                        <textarea
-                          id="new-article-text-textarea"
-                          rows={3}
-                          required
-                          className="w-full p-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
-                          placeholder="Today is a beautiful day. I really love learning English with AI..."
-                          value={newText}
-                          onChange={(e) => setNewText(e.target.value)}
-                        />
-                      </div>
-                    </>
-                  )}
-
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <select
-                        aria-label="Chọn giọng đọc Accent"
-                        value={newAccent}
-                        onChange={(e) => setNewAccent(e.target.value)}
-                        className="h-8 px-3 text-xs font-semibold rounded-lg bg-surface-hover border border-theme text-main"
-                      >
-                        <option value="en-US">US Accent</option>
-                        <option value="en-GB">UK Accent</option>
-                        <option value="en-AU">AU Accent</option>
-                      </select>
-
-                      <select
-                        aria-label="Chọn trình độ Level"
-                        value={newLevel}
-                        onChange={(e) => setNewLevel(e.target.value)}
-                        className="h-8 px-3 text-xs font-semibold rounded-lg bg-surface-hover border border-theme text-main"
-                      >
-                        <option value="A1">Level A1</option>
-                        <option value="A2">Level A2</option>
-                        <option value="B1">Level B1</option>
-                        <option value="B2">Level B2</option>
-                        <option value="C1">Level C1</option>
-                      </select>
-                    </div>
-
-                    <Button
-                      variant="primary"
-                      type="submit"
-                      disabled={isCreatingLesson || isExtractingYoutube}
-                      className="h-9 px-5 text-xs font-bold rounded-xl bg-brand hover:bg-brand-hover text-white shadow-xs active:scale-95 transition-transform cursor-pointer"
-                    >
-                      {isCreatingLesson || isExtractingYoutube
-                        ? "Đang khởi tạo bài học..."
-                        : createModeTab === "youtube"
-                          ? "Tách phụ đề & Tạo bài"
-                          : "Tạo bài học AI"}
-                    </Button>
-                  </div>
-                </motion.form>
-              )}
-            </AnimatePresence>
-
-            {/* 4. LESSONS ROWS & FILTERED VIEWS */}
+            {/* 2. AUDIO CATALOG CONTENT — NON-OVERLAPPING EDITORIAL TOPIC ROWS */}
             <AnimatePresence mode="wait">
-              {isSwitchingCategory ? (
+              {isSwitchingTopic ? (
                 <motion.div
-                  key="category-shimmer-sweep"
+                  key="audio-topic-shimmer"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -627,299 +846,148 @@ export function UnifiedListeningSpeakingHub({
                     <EditorialTileSkeleton key={i} />
                   ))}
                 </motion.div>
-              ) : searchFilteredLessons ? (
+              ) : isBrowsingAll ? (
                 <motion.div
-                  key="search-results"
-                  initial={{ opacity: 0, y: 8 }}
+                  key={`audio-sections-${practiceMode}`}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-4"
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-9"
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-theme">
-                    <h2 className="text-sm sm:text-base font-bold text-main">
-                      Kết quả tìm kiếm cho: &ldquo;{listingSearch}&rdquo; (
-                      {searchFilteredLessons.length} bài)
-                    </h2>
-                  </div>
+                  {orderedSections.map(({ topic, items }) => {
+                    const TopicIcon = topic.Icon;
+                    const headerLeft = (
+                      <>
+                        <TopicIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-brand-text shrink-0" />
+                        <h2 className="text-base sm:text-lg font-bold text-main tracking-tight truncate">
+                          {topic.name}
+                        </h2>
+                        <span className="text-xs font-mono font-semibold text-muted-theme tabular-nums shrink-0">
+                          ({items.length})
+                        </span>
+                      </>
+                    );
 
-                  {searchFilteredLessons.length === 0 ? (
-                    <div className="py-16 text-center rounded-2xl bg-surface border border-theme space-y-2">
-                      <p className="text-sm font-bold text-main">
-                        Không tìm thấy bài học phù hợp
-                      </p>
-                      <p className="text-xs text-sub">
-                        Hãy thử tìm kiếm với từ khóa khác hoặc xóa ô tìm kiếm.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className={EDITORIAL_GRID_5_CLASS}>
-                      {searchFilteredLessons.map((lesson) => (
-                        <HubLessonCardItem
-                          key={lesson.id}
-                          lesson={lesson}
-                          practiceMode={practiceMode}
-                          isSelected={lesson.id === selectedLessonId}
-                          isCompleted={completedLessonIds.includes(lesson.id)}
-                          onSelect={() => onSelectLesson(lesson.id)}
+                    if (items.length > EDITORIAL_PAGE_SIZE) {
+                      return (
+                        <EditorialCarouselRow
+                          key={topic.slug}
+                          headerLeft={headerLeft}
+                          items={items}
+                          ariaLabelPrefix={topic.name}
+                          renderItem={(lesson) => (
+                            <HubLessonCardItem
+                              lesson={lesson}
+                              practiceMode={practiceMode}
+                              isSelected={lesson.id === selectedLessonId}
+                              isCompleted={isLessonCompleted(lesson)}
+                              onSelect={() => onSelectLesson(lesson.id)}
+                            />
+                          )}
                         />
-                      ))}
-                    </div>
-                  )}
-                </motion.div>
-              ) : activeCategoryTab === "basic" ? (
-                <FilteredLevelGrid
-                  keyId="all-basic-view"
-                  badge="A1 - A2"
-                  badgeClassName="text-brand-text"
-                  title="Tất cả bài học cơ bản"
-                  lessons={allBasicLessons}
-                  practiceMode={practiceMode}
-                  selectedLessonId={selectedLessonId}
-                  completedLessonIds={completedLessonIds}
-                  onSelectLesson={onSelectLesson}
-                />
-              ) : activeCategoryTab === "intermediate" ? (
-                <FilteredLevelGrid
-                  keyId="all-intermediate-view"
-                  badge="B1 - B2"
-                  badgeClassName="text-amber-600 dark:text-amber-400"
-                  title="Tất cả bài học trung cấp"
-                  lessons={allIntermediateLessons}
-                  practiceMode={practiceMode}
-                  selectedLessonId={selectedLessonId}
-                  completedLessonIds={completedLessonIds}
-                  onSelectLesson={onSelectLesson}
-                />
-              ) : activeCategoryTab === "advanced" ? (
-                <FilteredLevelGrid
-                  keyId="all-advanced-view"
-                  badge="C1 - C2"
-                  badgeClassName="text-violet-600 dark:text-violet-400"
-                  title="Tất cả bài học nâng cao"
-                  lessons={allAdvancedLessons}
-                  practiceMode={practiceMode}
-                  selectedLessonId={selectedLessonId}
-                  completedLessonIds={completedLessonIds}
-                  onSelectLesson={onSelectLesson}
-                />
-              ) : activeCategoryTab === "completed" ? (
-                <motion.div
-                  key="completed-view"
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-4"
-                >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-theme">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`${SECTION_LEVEL_LABEL_CLASS} text-emerald-600 dark:text-emerald-400`}
+                      );
+                    }
+
+                    return (
+                      <section
+                        key={topic.slug}
+                        className="space-y-3.5 min-w-0"
                       >
-                        ĐÃ HỌC
-                      </span>
-                      <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
-                        Bài học bạn đã hoàn thành
-                      </h2>
-                    </div>
-                    <span className="text-xs font-mono text-muted-theme">
-                      {completedLessons.length} bài
-                    </span>
-                  </div>
+                        <div className="flex items-center gap-2 min-w-0">
+                          {headerLeft}
+                        </div>
 
-                  {completedLessons.length === 0 ? (
-                    <div className="py-16 text-center rounded-2xl bg-surface border border-theme space-y-2">
-                      <CheckCircle2 className="w-10 h-10 mx-auto mb-2 text-emerald-500 opacity-40" />
-                      <p className="font-bold text-sm text-main">
-                        Bạn chưa hoàn thành bài học nào
-                      </p>
-                      <p className="text-xs text-sub">
-                        Hãy chọn một bài học ở mục Cơ bản hoặc Trung cấp để bắt
-                        đầu luyện {isShadowing ? "Shadowing" : "Dictation"} nhé!
-                      </p>
-                    </div>
+                        <div className={EDITORIAL_GRID_5_CLASS}>
+                          {items.map((lesson) => (
+                            <HubLessonCardItem
+                              key={lesson.id}
+                              lesson={lesson}
+                              practiceMode={practiceMode}
+                              isSelected={lesson.id === selectedLessonId}
+                              isCompleted={isLessonCompleted(lesson)}
+                              onSelect={() => onSelectLesson(lesson.id)}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </motion.div>
+              ) : filteredLessons.length === 0 ? (
+                <motion.div
+                  key="audio-empty"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="py-16 px-4 text-center rounded-2xl border border-theme bg-surface space-y-3"
+                >
+                  {selectedTopic === "completed" ? (
+                    <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto opacity-50" />
                   ) : (
-                    <div className={EDITORIAL_GRID_5_CLASS}>
-                      {completedLessons.map((lesson) => (
-                        <HubLessonCardItem
-                          key={lesson.id}
-                          lesson={lesson}
-                          practiceMode={practiceMode}
-                          isSelected={lesson.id === selectedLessonId}
-                          isCompleted={true}
-                          onSelect={() => onSelectLesson(lesson.id)}
-                        />
-                      ))}
-                    </div>
+                    <Headphones className="w-8 h-8 text-muted-theme mx-auto opacity-50" />
                   )}
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-main">
+                      {selectedTopic === "completed"
+                        ? "Bạn chưa hoàn thành bài học nào"
+                        : "Không tìm thấy bài học phù hợp bộ lọc hiện tại"}
+                    </p>
+                    <p className="text-xs text-sub">
+                      {selectedTopic === "completed"
+                        ? `Hãy chọn một bài học ở mục Cơ bản hoặc Giao tiếp để bắt đầu luyện ${
+                            isShadowing ? "Shadowing" : "Dictation"
+                          } nhé!`
+                        : "Hãy xóa bộ lọc hoặc thử từ khóa khác để xem toàn bộ kho bài audio."}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    Xem toàn bộ bài học
+                  </button>
                 </motion.div>
               ) : (
-                <motion.div
-                  key="all-curated-view"
-                  initial={{ opacity: 0, y: 8 }}
+                <motion.section
+                  key={`audio-filtered-${selectedTopic}-${selectedLevel}-${sortBy}`}
+                  initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2 }}
-                  className="space-y-7"
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-4 min-w-0"
                 >
-                  <HorizontalHubRow
-                    badge="A1 - A2"
-                    badgeClassName="text-brand-text"
-                    title="Bài học cơ bản"
-                    subtitle={
-                      isShadowing
-                        ? "Mẫu câu ngắn, dễ nhại âm & bắt nhịp ngữ điệu"
-                        : "Mẫu câu ngắn, giao tiếp nền tảng dễ nghe chép"
-                    }
-                    lessons={displayedBasicLessons}
-                    practiceMode={practiceMode}
-                    selectedLessonId={selectedLessonId}
-                    completedLessonIds={completedLessonIds}
-                    onSelectLesson={onSelectLesson}
-                  />
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <ActiveFilteredIcon className="w-4 h-4 text-brand-text shrink-0" />
+                      <h2 className="text-base sm:text-lg font-bold text-main tracking-tight truncate">
+                        {activeFilteredTitle}
+                      </h2>
+                      <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums shrink-0">
+                        ({filteredLessons.length})
+                      </span>
+                    </div>
+                  </div>
 
-                  <HorizontalHubRow
-                    badge="B1 - B2"
-                    badgeClassName="text-amber-600 dark:text-amber-400"
-                    title="Bài học trung cấp"
-                    subtitle="Giao tiếp công việc & đời sống hàng ngày"
-                    lessons={allIntermediateLessons}
-                    practiceMode={practiceMode}
-                    selectedLessonId={selectedLessonId}
-                    completedLessonIds={completedLessonIds}
-                    onSelectLesson={onSelectLesson}
-                  />
-
-                  <HorizontalHubRow
-                    badge="C1 - C2"
-                    badgeClassName="text-violet-600 dark:text-violet-400"
-                    title="Bài học nâng cao"
-                    subtitle="Học thuật, phỏng vấn & thuyết trình tốc độ tự nhiên"
-                    lessons={displayedAdvancedLessons}
-                    practiceMode={practiceMode}
-                    selectedLessonId={selectedLessonId}
-                    completedLessonIds={completedLessonIds}
-                    onSelectLesson={onSelectLesson}
-                  />
-                </motion.div>
+                  <div className={EDITORIAL_GRID_5_CLASS}>
+                    {filteredLessons.map((lesson) => (
+                      <HubLessonCardItem
+                        key={lesson.id}
+                        lesson={lesson}
+                        practiceMode={practiceMode}
+                        isSelected={lesson.id === selectedLessonId}
+                        isCompleted={isLessonCompleted(lesson)}
+                        onSelect={() => onSelectLesson(lesson.id)}
+                      />
+                    ))}
+                  </div>
+                </motion.section>
               )}
             </AnimatePresence>
-          </>
+          </div>
         )}
       </PageEntranceWrapper>
     </div>
-  );
-}
-
-function FilteredLevelGrid({
-  keyId,
-  badge,
-  badgeClassName,
-  title,
-  lessons,
-  practiceMode,
-  selectedLessonId,
-  completedLessonIds,
-  onSelectLesson,
-}: {
-  keyId: string;
-  badge: string;
-  badgeClassName: string;
-  title: string;
-  lessons: any[];
-  practiceMode: "dictation" | "shadowing";
-  selectedLessonId: string | null;
-  completedLessonIds: string[];
-  onSelectLesson: (lessonId: string) => void;
-}) {
-  return (
-    <motion.div
-      key={keyId}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
-      transition={{ duration: 0.2 }}
-      className="space-y-4"
-    >
-      <div className="flex items-center justify-between pb-2.5 border-b border-theme">
-        <div className="flex items-center gap-2.5">
-          <span className={`${SECTION_LEVEL_LABEL_CLASS} ${badgeClassName}`}>
-            {badge}
-          </span>
-          <h2 className="text-base sm:text-lg font-bold text-main tracking-tight">
-            {title}
-          </h2>
-        </div>
-        <span className="text-xs font-mono text-muted-theme">
-          {lessons.length} bài
-        </span>
-      </div>
-
-      <div className={EDITORIAL_GRID_5_CLASS}>
-        {lessons.map((lesson) => (
-          <HubLessonCardItem
-            key={lesson.id}
-            lesson={lesson}
-            practiceMode={practiceMode}
-            isSelected={lesson.id === selectedLessonId}
-            isCompleted={completedLessonIds.includes(lesson.id)}
-            onSelect={() => onSelectLesson(lesson.id)}
-          />
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-function HorizontalHubRow({
-  badge,
-  badgeClassName,
-  title,
-  subtitle,
-  lessons,
-  practiceMode,
-  selectedLessonId,
-  completedLessonIds,
-  onSelectLesson,
-}: {
-  badge: string;
-  badgeClassName: string;
-  title: string;
-  subtitle: string;
-  lessons: any[];
-  practiceMode: "dictation" | "shadowing";
-  selectedLessonId: string | null;
-  completedLessonIds: string[];
-  onSelectLesson: (lessonId: string) => void;
-}) {
-  return (
-    <EditorialCarouselRow
-      items={lessons}
-      ariaLabelPrefix={title}
-      headerLeft={
-        <>
-          <span className={`${SECTION_LEVEL_LABEL_CLASS} ${badgeClassName}`}>
-            {badge}
-          </span>
-          <h2 className="text-[15px] sm:text-lg font-bold text-main tracking-tight truncate">
-            {title}
-          </h2>
-          <span className="text-xs text-muted-theme hidden md:inline truncate">
-            · {subtitle}
-          </span>
-        </>
-      }
-      renderItem={(lesson) => (
-        <HubLessonCardItem
-          lesson={lesson}
-          practiceMode={practiceMode}
-          isSelected={lesson.id === selectedLessonId}
-          isCompleted={completedLessonIds.includes(lesson.id)}
-          onSelect={() => onSelectLesson(lesson.id)}
-        />
-      )}
-    />
   );
 }
 
@@ -937,20 +1005,39 @@ function HubLessonCardItem({
   onSelect: () => void;
 }) {
   const count = lesson.totalSentences || lesson.transcript?.length || 10;
-  const modeTag = practiceMode === "shadowing" ? "Shadowing" : "Dictation";
+  const modeTag = practiceMode === "shadowing" ? "Nhại âm" : "Nghe chép";
+  const HoverActionIcon = practiceMode === "shadowing" ? Mic : Play;
+  const topicSlug = resolveAudioTopicSlug(lesson);
+
   return (
     <EditorialMediaTile
       media={
-        <LessonCoverImage
-          lesson={lesson}
-          className="w-full h-full object-cover lg:group-hover:scale-105 transition-transform duration-500"
-          showBadge={false}
-        />
+        <div className="relative w-full h-full">
+          <LessonCoverImage
+            lesson={lesson}
+            aspectRatio="aspect-[16/10]"
+            className="w-full h-full object-cover lg:group-hover:scale-[1.03] transition-transform duration-300"
+            showBadge={false}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-slate-950/0 lg:group-hover:bg-slate-950/20 transition-colors duration-200 flex items-center justify-center"
+          >
+            <div className="w-10 h-10 rounded-full bg-surface/95 text-brand-text shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-all duration-200">
+              <HoverActionIcon
+                className={`w-4 h-4 ${
+                  practiceMode === "dictation" ? "fill-current ml-0.5" : ""
+                }`}
+              />
+            </div>
+          </div>
+        </div>
       }
       levelLabel={formatLevelBadge(lesson.level)}
-      categoryLabel={translateCategoryLabel(lesson.category)}
+      categoryLabel={formatAudioCardCategory(lesson.category, topicSlug)}
       durationLabel={lesson.duration || "5 min"}
       title={lesson.title}
+      titleAs="h3"
       countLabel={`${count} câu · ${modeTag}`}
       isSelected={isSelected}
       isCompleted={isCompleted}

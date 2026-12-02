@@ -8,15 +8,17 @@ import {
   setOAuthRedirectCookie,
   setOAuthStateCookie,
 } from "@/infrastructure/auth/oauthState";
+import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const requestedRedirect = req.nextUrl.searchParams.get("redirect");
+  const baseUrl = resolveRequestOrigin(req);
 
   // Mock authentication must be explicitly enabled and is never available in production.
   if (!clientId || clientId.trim() === "") {
     if (process.env.NODE_ENV === "production" || process.env.ENABLE_MOCK_OAUTH !== "true") {
-      return NextResponse.redirect(new URL("/login?error=google_config_missing", req.url));
+      return NextResponse.redirect(new URL("/login?error=google_config_missing", baseUrl));
     }
 
     try {
@@ -40,11 +42,10 @@ export async function GET(req: NextRequest) {
       });
     } catch (error) {
       console.error("Mock Google OAuth error:", error);
-      return NextResponse.redirect(new URL("/login?error=google_dev_failed", req.url));
+      return NextResponse.redirect(new URL("/login?error=google_dev_failed", baseUrl));
     }
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
   const redirectUri = `${baseUrl}/api/auth/google/callback`;
   const state = createOAuthState();
   const params = new URLSearchParams({
@@ -60,7 +61,7 @@ export async function GET(req: NextRequest) {
   const response = NextResponse.redirect(
     `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`
   );
-  setOAuthStateCookie(response, "google", state);
-  setOAuthRedirectCookie(response, "google", requestedRedirect);
+  setOAuthStateCookie(response, "google", state, req);
+  setOAuthRedirectCookie(response, "google", requestedRedirect, req);
   return response;
 }

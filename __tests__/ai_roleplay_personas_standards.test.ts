@@ -66,7 +66,8 @@ describe("AI Roleplay Personas & Adaptive Difficulty Standards", () => {
     );
     expect(src).toContain("isShareModalOpen");
     expect(src).toContain("setIsShareModalOpen");
-    expect(src).toContain("Chia Sẻ Thành Tích");
+    expect(src).toContain("Chia sẻ bảng điểm buổi hội thoại");
+    expect(src).toContain("Chia sẻ");
     expect(src).toContain("<AiConversationShareModal");
   });
 });

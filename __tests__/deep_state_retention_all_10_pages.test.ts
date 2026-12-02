@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { getLocalDateString } from "../shared/utils/dateUtils";
 
 // Trang 1: Grammar
 import { useGrammarProgressStore } from "../stores/grammarProgressStore";
@@ -492,11 +493,14 @@ describe("DEEP VERIFICATION SUITE: 10-Page State Retention & 0ms Instant Render"
   // ─────────────────────────────────────────────────────────────────────────────
   describe("4. Multi-User Session Isolation", () => {
     it("should isolate Dashboard Overview cache strictly by userId", () => {
+      const todayStr = getLocalDateString();
       const aliceData = {
+        todayStr,
         checkin: { isCheckedInToday: true, currentStreak: 12, totalXp: 5000 },
         challenges: [{ id: "alice_q", title: "Alice Quest", isClaimed: true }],
       };
       const bobData = {
+        todayStr,
         checkin: { isCheckedInToday: false, currentStreak: 1, totalXp: 150 },
         challenges: [{ id: "bob_q", title: "Bob Quest", isClaimed: false }],
       };

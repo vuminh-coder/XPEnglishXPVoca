@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Play,
   Pause,
@@ -99,6 +99,7 @@ function StudioWaveformCardComponent({
   className = "",
 }: StudioWaveformCardProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const shouldReduceMotion = useReducedMotion();
   const [internalVolume, setInternalVolume] = useState<number>(() => {
     if (typeof window === "undefined") return 1.0;
     try {
@@ -138,8 +139,9 @@ function StudioWaveformCardComponent({
   const effectiveVolume = isMuted ? 0 : currentVolume;
 
   const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
+    const safeSeconds = Math.max(0, Math.floor(seconds || 0));
+    const mins = Math.floor(safeSeconds / 60);
+    const secs = safeSeconds % 60;
     return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
   };
 
@@ -319,7 +321,7 @@ function StudioWaveformCardComponent({
                   key={i}
                   initial={false}
                   animate={
-                    isPlaying
+                    isPlaying && !shouldReduceMotion
                       ? {
                           scaleY: [
                             0.45 + (amp % 0.25),
@@ -335,7 +337,7 @@ function StudioWaveformCardComponent({
                         }
                   }
                   transition={
-                    isPlaying
+                    isPlaying && !shouldReduceMotion
                       ? {
                           repeat: Infinity,
                           repeatType: "mirror",

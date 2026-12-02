@@ -9,6 +9,7 @@ import {
 import {
   generateUniqueUsername,
   issueAuthSessionToken,
+  resolveRequestOrigin,
   setAuthSessionCookie,
 } from "@/infrastructure/auth/sessionHelpers";
 import { sanitizeDisplayName, sanitizeRedirectPath } from "@/infrastructure/security/validation";
@@ -87,7 +88,7 @@ export async function resolveOrCreateOAuthProfile(
         email: cleanEmail,
         fullName: cleanName,
         username,
-        avatarEmoji: input.avatarEmoji || (input.provider === "facebook" ? "🔥" : "🚀"),
+        ...(input.avatarEmoji ? { avatarEmoji: input.avatarEmoji } : {}),
         avatarUrl: input.avatarUrl || undefined,
         level: 1,
         totalXp: 0,
@@ -161,13 +162,15 @@ export function buildOAuthSuccessResponse(params: {
     }
   }
 
-  const response = NextResponse.redirect(new URL(targetPath, params.req.url));
+  const response = NextResponse.redirect(
+    new URL(targetPath, resolveRequestOrigin(params.req))
+  );
   if (params.useCookieRedirect) {
     consumeOAuthRedirectCookie(params.req, response, params.provider, defaultTarget);
   }
 
   const token = issueAuthSessionToken(params.profile, true);
-  setAuthSessionCookie(response, token, true);
-  clearOAuthStateCookie(response, params.provider);
+  setAuthSessionCookie(response, token, true, params.req);
+  clearOAuthStateCookie(response, params.provider, params.req);
   return response;
 }

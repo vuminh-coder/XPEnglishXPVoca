@@ -281,7 +281,7 @@ export const SEED_LESSONS = [
       {
         id: 1,
         speaker: "Agricultural Inspection Director",
-        text: "Good morning regional growers, this is a announcement from the Department of Organic Standards and Compliance.",
+        text: "Good morning regional growers, this is an announcement from the Department of Organic Standards and Compliance.",
         translation: "Chào buổi sáng các người trồng trọt trong khu vực, đây là thông báo từ Cục Tiêu chuẩn và Tuân thủ Hữu cơ.",
         timestamp: [0, 5.3],
         ipa: "/ɡʊd ˈmɔː.nɪŋ ˈriː.dʒən.əl ˈɡrəʊ.əz ðɪs ɪz ə əˈnaʊns.mənt frəm ðə dɪˈpɑːt.mənt əv ɔːˈɡæn.ɪk ˈstæn.dədz ænd kəmˈplaɪ.əns/"
@@ -3526,7 +3526,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_061",
     title: "Customer Support Resolution & Refund Processing",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -5110,7 +5110,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_043",
     title: "Commercial Lease Negotiation & Building Facilities",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -5462,7 +5462,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_039",
     title: "Mutual Fund Asset Allocation & Risk Diversification",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -5726,7 +5726,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_036",
     title: "Letter of Credit Verification & Payment Guarantee",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -5746,7 +5746,7 @@ export const SEED_LESSONS = [
         id: 2,
         speaker: "International Trade Banker",
         text: "We received the shipping documents submitted by your seller, but our audit revealed two minor discrepancies.",
-        translation: "Chúng tôi đã nhận được bộ chứng từ vận chuyển do bên bán của bà nộp, nhưng kiểm toán của chúng tôi phát hiện hai bất biệt nhỏ.",
+        translation: "Chúng tôi đã nhận được bộ chứng từ vận chuyển do bên bán của bà nộp, nhưng kiểm toán của chúng tôi phát hiện hai điểm sai lệch nhỏ.",
         timestamp: [5.3, 10.7],
         ipa: "/wiː rɪˈsiːvd ðə ˈʃɪp.ɪŋ ˈdɒk.jə.mənts səbˈmɪt.ɪd baɪ jɔːr ˈsel.ər bʌt ˈaʊər ˈɔː.dɪt rɪˈviːld tuː ˈmaɪ.nər dɪˈskrep.ən.siːz/"
       },
@@ -5762,7 +5762,7 @@ export const SEED_LESSONS = [
         id: 4,
         speaker: "International Trade Banker",
         text: "To process the payment, we require an official waiver authorization from your company by 3 PM today.",
-        translation: "Để tiến hành thanh toán, chúng tôi cần văn bản chấp nhận bất biệt chính thức từ công ty bà trước 3 giờ chiều nay.",
+        translation: "Để tiến hành thanh toán, chúng tôi cần văn bản xác nhận chấp nhận sai lệch chính thức từ công ty bà trước 3 giờ chiều nay.",
         timestamp: [16.1, 23.0],
         ipa: "/tuː ˈprəʊ.ses ðə ˈpeɪ.mənt wiː rɪˈkwaɪər æn əˈfɪʃ.əl ˈweɪ.vər ˌɔː.θə.raɪˈzeɪ.ʃən frəm jɔːr ˈkʌm.pə.ni baɪ θriː piː-em təˈdeɪ/"
       }
@@ -5990,7 +5990,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_033",
     title: "Bill of Lading & Freight Forwarding Instructions",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -6018,7 +6018,7 @@ export const SEED_LESSONS = [
         id: 3,
         speaker: "Logistics Specialist",
         text: "The bill of lading states twelve metric tons, whereas our actual net weight is fourteen metric tons.",
-        translation: "Vận đơn ghi 12 tấn mét, trong khi trọng lượng tịnh thực tế của chúng ta là 14 tấn mét.",
+        translation: "Vận đơn ghi 12 tấn, trong khi trọng lượng tịnh thực tế của chúng ta là 14 tấn.",
         timestamp: [10.4, 15.8],
         ipa: "/ðə bɪl əv ˈleɪ.dɪŋ steɪts twelv ˈmet.rɪk tʌnz weərˈæz ˈaʊər ˈæk.tʃu.əl net weɪt ɪz ˌfɔːˈtiːn ˈmet.rɪk tʌnz/"
       },
@@ -6342,7 +6342,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_029",
     title: "Candidate Interview Screening & Recruitment Process",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -6378,7 +6378,7 @@ export const SEED_LESSONS = [
         id: 4,
         speaker: "Talent Acquisition Specialist",
         text: "Please reply to this email by tomorrow evening to confirm your availability and submit your updated portfolio.",
-        translation: "Vui lòng phản hồi email này trước chiều tối mai để xác nhận sự có mặt của bạn và gửi hồ sơ năng lực cập nhật.",
+        translation: "Vui lòng phản hồi email này trước chiều tối mai để xác nhận lịch tham gia và gửi kèm portfolio cập nhật của bạn.",
         timestamp: [15.9, 23.0],
         ipa: "/pliːz rɪˈplaɪ tuː ðɪs ˈiː.meɪl baɪ təˈmɒr.əʊ ˈiːv.nɪŋ tuː kənˈfɜːm jɔːr əˌveɪ.ləˈbɪl.ə.ti ænd səbˈmɪt jɔːr ʌpˈdeɪ.tɪd pɔːtˈfəʊ.li.əʊ/"
       }
@@ -6518,7 +6518,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_027",
     title: "Hotel Reservation Confirmation & Guest Services",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -6870,7 +6870,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_023",
     title: "Agile Sprint Review & Software Release Schedule",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -7398,7 +7398,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_016",
     title: "Client Meeting Schedule & Conference Room Reservation",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:22",
     accent: "en-US",
@@ -7486,7 +7486,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_015",
     title: "Upcoming Office Relocation & Packing Guidelines",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -7953,7 +7953,7 @@ export const SEED_LESSONS = [
       {
         id: 3,
         speaker: "Chief Financial Officer",
-        text: "This growth was primary driven by strong demand for our cloud subscription services.",
+        text: "This growth was primarily driven by strong demand for our cloud subscription services.",
         translation: "Sự tăng trưởng này chủ yếu được thúc đẩy bởi nhu cầu mạnh mẽ đối với các dịch vụ đăng ký điện toán đám mây.",
         timestamp: [10.1, 15.3],
         ipa: "/ðɪs ɡrəʊθ wɒz ˈpraɪ.mər.i ˈdrɪv.ən baɪ strɒŋ dɪˈmɑːnd fɔːr ˈaʊər klaʊd səbˈskrɪp.ʃən ˈsɜː.vɪ.sɪz/"
@@ -8190,7 +8190,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_008",
     title: "Quarterly Sales Meeting & Regional Performance",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -8542,7 +8542,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_004",
     title: "Annual Company Retreat & Location Announcement",
-    category: "TOEIC Part 2",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:22",
     accent: "en-US",
@@ -8630,7 +8630,7 @@ export const SEED_LESSONS = [
   {
     id: "listen_toeic_q3_003",
     title: "Customer Support Training & System Upgrade",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "00:23",
     accent: "en-US",
@@ -8894,7 +8894,7 @@ export const SEED_LESSONS = [
   {
     id: "toeic-p3-01",
     title: "Office Renovation Announcement & Relocation",
-    category: "TOEIC Part 3",
+    category: "TOEIC Part 4",
     level: "Intermediate",
     duration: "03:45",
     accent: "en-US",

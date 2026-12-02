@@ -531,11 +531,15 @@ export const useUserStore = create<UserState>((set, get) => ({
       } catch {}
     }
 
-    // Validate avatar URL: only accept real http(s)/data:image/absolute paths (ignoring legacy mascot default)
+    // Validate avatar URL: only accept real http(s)/data:image/absolute paths (ignoring legacy character assets)
     const isValidAvatarUrl = (url: unknown): url is string => {
       if (typeof url !== "string" || !url.trim()) return false;
       const trimmed = url.trim();
-      if (trimmed === "null" || trimmed === "undefined" || trimmed === "/images/characters/minh.png") {
+      if (
+        trimmed === "null" ||
+        trimmed === "undefined" ||
+        trimmed.toLowerCase().startsWith("/images/characters/")
+      ) {
         return false;
       }
       return (
@@ -655,9 +659,18 @@ export const useUserStore = create<UserState>((set, get) => ({
         try {
           const localUser = JSON.parse(localData);
           const candidateAvatar = localUser.imageUrl || localUser.avatar || localUser.avatarUrl || cachedAvatar || "";
-          const finalAvatar = candidateAvatar === "/images/characters/minh.png" ? "" : candidateAvatar;
+          const finalAvatar =
+            typeof candidateAvatar === "string" &&
+            candidateAvatar.trim().toLowerCase().startsWith("/images/characters/")
+              ? ""
+              : candidateAvatar;
+          const isGuestProfile = !isRealAuthenticatedId(activeUserId);
+          const isLegacyMascotEmoji =
+            localUser.avatarEmoji === "🦉" || localUser.avatarEmoji === "🎓";
           const sanitizedEmoji =
-            localUser.avatarEmoji === "🎓" && !finalAvatar ? "" : localUser.avatarEmoji;
+            isGuestProfile || (isLegacyMascotEmoji && !finalAvatar)
+              ? ""
+              : localUser.avatarEmoji;
           const fullUser: User = {
             ...DEFAULT_LEARNER_USER,
             ...localUser,
@@ -670,6 +683,11 @@ export const useUserStore = create<UserState>((set, get) => ({
             avatar: finalAvatar,
             avatarUrl: finalAvatar,
           };
+          if (fullUser.avatarEmoji !== localUser.avatarEmoji || finalAvatar !== candidateAvatar) {
+            try {
+              localStorage.setItem(`xp_voca_user_${activeUserId}`, JSON.stringify(fullUser));
+            } catch {}
+          }
           set({ user: fullUser, isAuthenticated: false, hasCheckedSession: true });
           useVocabularyStore.getState().loadLearnedWords(activeUserId);
           

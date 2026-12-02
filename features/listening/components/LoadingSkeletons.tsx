@@ -46,7 +46,7 @@ function MediaHubListingHeaderSkeleton({
           <ShimmerBox className="h-7 w-44 sm:w-52 rounded-lg" />
           <ShimmerBox className="hidden md:inline-block h-4 w-64 rounded opacity-70" />
         </div>
-        <div className="inline-flex items-center gap-5 sm:gap-6">
+        <div className="inline-flex items-center gap-5 sm:gap-6 whitespace-nowrap">
           <div className="relative pb-2 pt-0.5 flex items-center gap-1.5">
             <ShimmerBox
               className={`h-4 w-20 rounded ${
@@ -111,8 +111,6 @@ export function ListeningListingSkeleton() {
       {/* 1. MOBILE APP TOP HEADER (lg:hidden) */}
       <AppTopHeaderSkeleton
         className="lg:hidden"
-        showMobileSearch={true}
-        rightDesktopCtaWidth="w-24"
         showGamificationStats={false}
       />
 
@@ -120,38 +118,40 @@ export function ListeningListingSkeleton() {
       <div className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5 pb-24">
         <MediaHubListingHeaderSkeleton activeMediaTab="audio" practiceMode="dictation" />
 
-        {/* FILTER PILLS + DESKTOP SEARCH + TẠO BÀI AI ROW */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-1">
-          <div className="flex items-center gap-1.5 overflow-hidden pb-1 sm:pb-0">
-            <ShimmerBox className="h-7 w-18 rounded-xl bg-brand/20 shrink-0" />
-            <ShimmerBox className="h-7 w-22 rounded-xl shrink-0" />
-            <ShimmerBox className="h-7 w-20 rounded-xl shrink-0" />
-            <ShimmerBox className="h-7 w-18 rounded-xl shrink-0" />
-            <ShimmerBox className="h-7 w-18 rounded-xl shrink-0" />
-            <ShimmerBox className="h-7 w-18 rounded-xl shrink-0" />
+        {/* Filter Row + Topic Chips (Matched with Video Catalog Style) */}
+        <div className="space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <ShimmerBox className="h-9 flex-1 md:max-w-md rounded-xl" />
+            <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+              <div className="flex h-9 items-center gap-1 bg-canvas-subtle p-1 rounded-xl border border-theme">
+                {[1, 2, 3, 4].map((lvl) => (
+                  <ShimmerBox key={lvl} className="h-7 w-12 rounded-lg" />
+                ))}
+              </div>
+              <ShimmerBox className="h-9 w-36 rounded-xl" />
+            </div>
           </div>
-          <div className="hidden lg:flex items-center gap-2 shrink-0">
-            <ShimmerBox className="h-9 w-56 xl:w-68 rounded-xl" />
-            <ShimmerBox className="h-9 w-26 rounded-xl bg-brand/25" />
+
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
+            <ShimmerBox className="h-8 w-24 rounded-xl bg-brand/25 shrink-0" />
+            <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />
+            <ShimmerBox className="h-8 w-32 rounded-xl shrink-0" />
+            <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />
+            <ShimmerBox className="h-8 w-32 rounded-xl shrink-0" />
+            <ShimmerBox className="h-8 w-28 rounded-xl shrink-0" />
           </div>
         </div>
 
-        {/* 3 CURATED EDITORIAL ROWS (A1-A2, B1-B2, C1-C2) */}
-        {[
-          "bg-brand/25",
-          "bg-amber-500/25 dark:bg-amber-400/25",
-          "bg-purple-500/25 dark:bg-purple-400/25",
-        ].map((accentClass, rowIdx) => (
-          <div key={rowIdx} className={`space-y-4 ${rowIdx > 0 ? "pt-2" : ""}`}>
+        {/* Curated Topic Rows */}
+        {[1, 2, 3].map((sectionIdx) => (
+          <div key={sectionIdx} className="space-y-3.5 pt-1">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="pr-2.5 border-r border-theme shrink-0">
-                  <ShimmerBox className={`h-3.5 w-12 rounded ${accentClass}`} />
-                </div>
+              <div className="flex items-center gap-2 min-w-0">
+                <ShimmerBox className="w-4.5 h-4.5 rounded shrink-0 bg-brand/20" />
                 <ShimmerBox className="h-5 w-44 sm:w-56 rounded-md" />
+                <ShimmerBox className="h-3.5 w-8 rounded" />
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <ShimmerBox className="h-3.5 w-6 rounded mr-0.5" />
                 <ShimmerCircle className="w-8 h-8" />
                 <ShimmerCircle className="w-8 h-8" />
               </div>
@@ -202,7 +202,7 @@ export function VideoListingSkeleton() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-hidden pb-0.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5">
             <ShimmerBox className="h-8 w-24 rounded-xl bg-brand/25 shrink-0" />
             <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />
             <ShimmerBox className="h-8 w-36 rounded-xl shrink-0" />

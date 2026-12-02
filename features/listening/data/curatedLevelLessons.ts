@@ -20,34 +20,34 @@ tags: ["Café", "Breakfast", "Food", "Beginner"]
 - pastry /ˈpeɪ.stri/ (n): bánh nướng ngọt. E.g., The bakery offers a wide variety of fresh French pastries.
 
 # TRANSCRIPT
-[00:00.00] Good morning! Welcome to Sunrise Bakery. {Good:0, morning:400, Welcome:800, to:1200, Sunrise:1400, Bakery:1900}
+[00:00.00] [[Barista]] Good morning! Welcome to Sunrise Bakery. {Good:0, morning:400, Welcome:800, to:1200, Sunrise:1400, Bakery:1900}
 :: Việt: Chào buổi sáng! Chào mừng quý khách đến với tiệm bánh Sunrise.
 
-[00:03.50] Hello! I would like a cup of hot black coffee and a fresh butter croissant, please. {Hello:0, I:400, would:600, like:800, a:1000, cup:1200, of:1400, hot:1600, black:1900, coffee:2300, and:2800, a:3000, fresh:3200, butter:3600, croissant:4100, please:4800}
+[00:03.50] [[Customer]] Hello! I would like a cup of hot black coffee and a fresh butter croissant, please. {Hello:0, I:400, would:600, like:800, a:1000, cup:1200, of:1400, hot:1600, black:1900, coffee:2300, and:2800, a:3000, fresh:3200, butter:3600, croissant:4100, please:4800}
 :: Việt: Xin chào! Cho tôi một ly cà phê đen nóng và một chiếc bánh sừng bò bơ tươi nhé.
 
-[00:09.50] Certainly! Would you like that for here or to go? {Certainly:0, Would:700, you:900, like:1100, that:1300, for:1600, here:1800, or:2100, to:2300, go:2500}
+[00:09.50] [[Barista]] Certainly! Would you like that for here or to go? {Certainly:0, Would:700, you:900, like:1100, that:1300, for:1600, here:1800, or:2100, to:2300, go:2500}
 :: Việt: Dạ chắc chắn rồi! Quý khách dùng ở đây hay mang đi ạ?
 
-[00:13.20] To go, please. Also, could I have a little honey on the side? {To:0, go:300, please:600, Also:1200, could:1600, I:1800, have:2000, a:2200, little:2400, honey:2700, on:3100, the:3300, side:3500}
+[00:13.20] [[Customer]] To go, please. Also, could I have a little honey on the side? {To:0, go:300, please:600, Also:1200, could:1600, I:1800, have:2000, a:2200, little:2400, honey:2700, on:3100, the:3300, side:3500}
 :: Việt: Cho tôi mang đi nhé. Ngoài ra, cho tôi xin thêm một chút mật ong riêng được không?
 
-[00:18.00] Of course. That will be five dollars and fifty cents in total. {Of:0, course:300, That:800, will:1100, be:1300, five:1500, dollars:1900, and:2400, fifty:2600, cents:3100, in:3600, total:3800}
+[00:18.00] [[Barista]] Of course. That will be five dollars and fifty cents in total. {Of:0, course:300, That:800, will:1100, be:1300, five:1500, dollars:1900, and:2400, fifty:2600, cents:3100, in:3600, total:3800}
 :: Việt: Vâng được chứ ạ. Tổng cộng của quý khách hết 5 đô la và 50 xu.
 
-[00:23.00] Here is my card. Thank you very much! {Here:0, is:300, my:500, card:700, Thank:1200, you:1500, very:1700, much:2000}
+[00:23.00] [[Customer]] Here is my card. Thank you very much! {Here:0, is:300, my:500, card:700, Thank:1200, you:1500, very:1700, much:2000}
 :: Việt: Thẻ của tôi đây. Cảm ơn bạn rất nhiều!
 
-[00:27.00] You can insert your card into the chip reader right here. {You:0, can:300, insert:600, your:1100, card:1300, into:1700, the:2000, chip:2200, reader:2600, right:3100, here:3400}
+[00:27.00] [[Barista]] You can insert your card into the chip reader right here. {You:0, can:300, insert:600, your:1100, card:1300, into:1700, the:2000, chip:2200, reader:2600, right:3100, here:3400}
 :: Việt: Bạn có thể cắm thẻ vào đầu đọc chip ngay tại đây.
 
-[00:31.50] Perfect, the payment went through. Here is your receipt and order number twelve. {Perfect:0, the:700, payment:900, went:1400, through:1700, Here:2200, is:2500, your:2700, receipt:2900, and:3400, order:3600, number:4000, twelve:4400}
+[00:31.50] [[Barista]] Perfect, the payment went through. Here is your receipt and order number twelve. {Perfect:0, the:700, payment:900, went:1400, through:1700, Here:2200, is:2500, your:2700, receipt:2900, and:3400, order:3600, number:4000, twelve:4400}
 :: Việt: Hoàn tất rồi, thanh toán đã thành công. Đây là hóa đơn và số thứ tự mười hai của bạn.
 
-[00:37.00] Thank you! Where should I wait to pick up my fresh coffee and pastry? {Thank:0, you:300, Where:800, should:1100, I:1300, wait:1500, to:1800, pick:2000, up:2300, my:2500, fresh:2800, coffee:3200, and:3600, pastry:3900}
+[00:37.00] [[Customer]] Thank you! Where should I wait to pick up my fresh coffee and pastry? {Thank:0, you:300, Where:800, should:1100, I:1300, wait:1500, to:1800, pick:2000, up:2300, my:2500, fresh:2800, coffee:3200, and:3600, pastry:3900}
 :: Việt: Cảm ơn bạn! Tôi nên đứng đợi lấy cà phê nóng và bánh ngọt ở đâu?
 
-[00:42.50] Please wait by the pickup counter on the left; the barista will call your number in two minutes. {Please:0, wait:400, by:700, the:900, pickup:1100, counter:1600, on:2100, the:2300, left:2500, the:3100, barista:3300, will:3900, call:4100, your:4400, number:4600, in:5100, two:5300, minutes:5600}
+[00:42.50] [[Barista]] Please wait by the pickup counter on the left; the barista will call your number in two minutes. {Please:0, wait:400, by:700, the:900, pickup:1100, counter:1600, on:2100, the:2300, left:2500, the:3100, barista:3300, will:3900, call:4100, your:4400, number:4600, in:5100, two:5300, minutes:5600}
 :: Việt: Xin vui lòng chờ cạnh quầy nhận đồ bên tay trái; nhân viên pha chế sẽ gọi số của bạn sau hai phút nữa.
 
 # QUIZ
@@ -98,34 +98,34 @@ tags: ["Directions", "Street", "Travel", "Beginner"]
 - courtyard /ˈkɔːrt.jɑːrd/ (n): sân trong, khoảng sân. E.g., People enjoy relaxing in the sunny library courtyard.
 
 # TRANSCRIPT
-[00:00.00] Excuse me, could you tell me where the nearest central library is? {Excuse:0, me:400, could:800, you:1000, tell:1200, me:1400, where:1600, the:1900, nearest:2100, central:2600, library:3100, is:3700}
+[00:00.00] [[Traveler]] Excuse me, could you tell me where the nearest central library is? {Excuse:0, me:400, could:800, you:1000, tell:1200, me:1400, where:1600, the:1900, nearest:2100, central:2600, library:3100, is:3700}
 :: Việt: Xin lỗi, bạn có thể chỉ giúp tôi thư viện trung tâm gần nhất ở đâu không?
 
-[00:05.00] Yes, of course! Walk straight down this street for two blocks until you reach the traffic light. {Yes:0, of:300, course:600, Walk:1100, straight:1400, down:1800, this:2100, street:2400, for:2800, two:3000, blocks:3300, until:3800, you:4200, reach:4400, the:4800, traffic:5000, light:5500}
+[00:05.00] [[Local]] Yes, of course! Walk straight down this street for two blocks until you reach the traffic light. {Yes:0, of:300, course:600, Walk:1100, straight:1400, down:1800, this:2100, street:2400, for:2800, two:3000, blocks:3300, until:3800, you:4200, reach:4400, the:4800, traffic:5000, light:5500}
 :: Việt: Vâng, tất nhiên rồi! Bạn cứ đi thẳng con phố này qua hai dãy nhà cho đến khi gặp đèn giao thông.
 
-[00:11.80] At the traffic light, turn right onto Elm Street. {At:0, the:300, traffic:500, light:1000, turn:1400, right:1700, onto:2100, Elm:2500, Street:2800}
+[00:11.80] [[Local]] At the traffic light, turn right onto Elm Street. {At:0, the:300, traffic:500, light:1000, turn:1400, right:1700, onto:2100, Elm:2500, Street:2800}
 :: Việt: Tại cột đèn giao thông, bạn hãy rẽ phải vào đường Elm nhé.
 
-[00:15.50] The library is a large stone building on your left, right opposite the post office. {The:0, library:300, is:800, a:1000, large:1200, stone:1600, building:2000, on:2500, your:2700, left:2900, right:3400, opposite:3700, the:4300, post:4500, office:4800}
+[00:15.50] [[Local]] The library is a large stone building on your left, right opposite the post office. {The:0, library:300, is:800, a:1000, large:1200, stone:1600, building:2000, on:2500, your:2700, left:2900, right:3400, opposite:3700, the:4300, post:4500, office:4800}
 :: Việt: Thư viện là một tòa nhà lớn bằng đá ở bên tay trái bạn, nằm ngay đối diện bưu điện.
 
-[00:21.50] That sounds very easy to find. How long does it take to walk there? {That:0, sounds:400, very:800, easy:1100, to:1500, find:1700, How:2200, long:2500, does:2800, it:3000, take:3200, to:3500, walk:3700, there:4100}
+[00:21.50] [[Traveler]] That sounds very easy to find. How long does it take to walk there? {That:0, sounds:400, very:800, easy:1100, to:1500, find:1700, How:2200, long:2500, does:2800, it:3000, take:3200, to:3500, walk:3700, there:4100}
 :: Việt: Nghe có vẻ rất dễ tìm. Đi bộ đến đó mất bao lâu vậy bạn?
 
-[00:26.50] It takes only about five minutes. Have a wonderful day! {It:0, takes:300, only:700, about:1000, five:1400, minutes:1800, Have:2400, a:2600, wonderful:2800, day:3400}
+[00:26.50] [[Local]] It takes only about five minutes. Have a wonderful day! {It:0, takes:300, only:700, about:1000, five:1400, minutes:1800, Have:2400, a:2600, wonderful:2800, day:3400}
 :: Việt: Chỉ mất khoảng năm phút thôi. Chúc bạn một ngày tốt lành!
 
-[00:31.00] Thank you so much! Is there a public park or garden nearby where I can sit and read? {Thank:0, you:300, so:600, much:800, Is:1300, there:1500, a:1700, public:1900, park:2400, or:2700, garden:2900, nearby:3400, where:3900, I:4200, can:4400, sit:4700, and:5000, read:5200}
+[00:31.00] [[Traveler]] Thank you so much! Is there a public park or garden nearby where I can sit and read? {Thank:0, you:300, so:600, much:800, Is:1300, there:1500, a:1700, public:1900, park:2400, or:2700, garden:2900, nearby:3400, where:3900, I:4200, can:4400, sit:4700, and:5000, read:5200}
 :: Việt: Cảm ơn bạn rất nhiều! Gần đó có công viên hay hoa viên công cộng nào để tôi có thể ngồi đọc sách không?
 
-[00:37.00] Yes, Central Rose Park is located right behind the library courtyard. {Yes:0, Central:600, Rose:1100, Park:1500, is:1900, located:2100, right:2600, behind:2900, the:3400, library:3600, courtyard:4100}
+[00:37.00] [[Local]] Yes, Central Rose Park is located right behind the library courtyard. {Yes:0, Central:600, Rose:1100, Park:1500, is:1900, located:2100, right:2600, behind:2900, the:3400, library:3600, courtyard:4100}
 :: Việt: Có chứ, Công viên Central Rose nằm ngay sau khoảng sân của thư viện đấy.
 
-[00:42.50] That is wonderful to know. Are bicycles allowed inside the park grounds? {That:0, is:300, wonderful:600, to:1100, know:1300, Are:1800, bicycles:2100, allowed:2700, inside:3200, the:3600, park:3800, grounds:4300}
+[00:42.50] [[Traveler]] That is wonderful to know. Are bicycles allowed inside the park grounds? {That:0, is:300, wonderful:600, to:1100, know:1300, Are:1800, bicycles:2100, allowed:2700, inside:3200, the:3600, park:3800, grounds:4300}
 :: Việt: Thật tuyệt khi biết điều đó. Xe đạp có được phép đi vào trong khuôn viên công viên không bạn?
 
-[00:48.00] Yes, there is a paved bike path along the lake, but you must ride slowly. {Yes:0, there:500, is:700, a:900, paved:1100, bike:1500, path:1800, along:2200, the:2600, lake:2800, but:3300, you:3600, must:3800, ride:4100, slowly:4400}
+[00:48.00] [[Local]] Yes, there is a paved bike path along the lake, but you must ride slowly. {Yes:0, there:500, is:700, a:900, paved:1100, bike:1500, path:1800, along:2200, the:2600, lake:2800, but:3300, you:3600, must:3800, ride:4100, slowly:4400}
 :: Việt: Có, có một lối đi trải nhựa dành cho xe đạp dọc bờ hồ, nhưng bạn phải đi chậm nhé.
 
 # QUIZ
@@ -176,34 +176,34 @@ tags: ["Hotel", "Reception", "Travel", "Beginner"]
 - amenities /əˈmen.ə.t̬iz/ (n): tiện nghi phòng. E.g., The hotel offers premium amenities including a heated pool and fitness center.
 
 # TRANSCRIPT
-[00:00.00] Good afternoon, sir. Welcome to the Royal Garden Hotel. {Good:0, afternoon:400, sir:1000, Welcome:1400, to:1800, the:2000, Royal:2200, Garden:2600, Hotel:3100}
+[00:00.00] [[Receptionist]] Good afternoon, sir. Welcome to the Royal Garden Hotel. {Good:0, afternoon:400, sir:1000, Welcome:1400, to:1800, the:2000, Royal:2200, Garden:2600, Hotel:3100}
 :: Việt: Kính chào quý khách. Chào mừng quý khách đến với Khách sạn Royal Garden.
 
-[00:04.20] Hello! I have a room reservation under the name David Miller. {Hello:0, I:500, have:700, a:900, room:1100, reservation:1400, under:2200, the:2500, name:2700, David:3000, Miller:3400}
+[00:04.20] [[Mr. Miller]] Hello! I have a room reservation under the name David Miller. {Hello:0, I:500, have:700, a:900, room:1100, reservation:1400, under:2200, the:2500, name:2700, David:3000, Miller:3400}
 :: Việt: Xin chào! Tôi có một phòng đã đặt trước dưới tên David Miller.
 
-[00:08.50] Yes, Mr. Miller, we have you booked in a deluxe double room for three nights. {Yes:0, Mr:400, Miller:700, we:1200, have:1400, you:1600, booked:1800, in:2200, a:2400, deluxe:2600, double:3100, room:3500, for:3900, three:4100, nights:4500}
+[00:08.50] [[Receptionist]] Yes, Mr. Miller, we have you booked in a deluxe double room for three nights. {Yes:0, Mr:400, Miller:700, we:1200, have:1400, you:1600, booked:1800, in:2200, a:2400, deluxe:2600, double:3100, room:3500, for:3900, three:4100, nights:4500}
 :: Việt: Vâng thưa ông Miller, chúng tôi đã xếp cho ông một phòng đôi cao cấp trong ba đêm.
 
-[00:14.00] Here are your keycards for room 408 on the fourth floor. {Here:0, are:300, your:500, keycards:700, for:1300, room:1500, four-zero-eight:1800, on:2700, the:2900, fourth:3100, floor:3500}
+[00:14.00] [[Receptionist]] Here are your keycards for room 408 on the fourth floor. {Here:0, are:300, your:500, keycards:700, for:1300, room:1500, four-zero-eight:1800, on:2700, the:2900, fourth:3100, floor:3500}
 :: Việt: Đây là thẻ phòng của ông cho phòng 408 ở tầng bốn ạ.
 
-[00:18.50] The elevators are just past the lounge on your right. {The:0, elevators:300, are:900, just:1100, past:1400, the:1700, lounge:1900, on:2400, your:2600, right:2800}
+[00:18.50] [[Receptionist]] The elevators are just past the lounge on your right. {The:0, elevators:300, are:900, just:1100, past:1400, the:1700, lounge:1900, on:2400, your:2600, right:2800}
 :: Việt: Thang máy ở ngay qua khỏi sảnh chờ phía bên tay phải của ông.
 
-[00:22.50] Breakfast is served from seven to ten in the morning on the ground floor. {Breakfast:0, is:600, served:800, from:1300, seven:1600, to:2000, ten:2200, in:2600, the:2800, morning:3000, on:3500, the:3700, ground:3900, floor:4300}
+[00:22.50] [[Receptionist]] Breakfast is served from seven to ten in the morning on the ground floor. {Breakfast:0, is:600, served:800, from:1300, seven:1600, to:2000, ten:2200, in:2600, the:2800, morning:3000, on:3500, the:3700, ground:3900, floor:4300}
 :: Việt: Bữa sáng được phục vụ từ bảy đến mười giờ sáng tại tầng trệt.
 
-[00:28.00] Thank you very much. Is high-speed wireless internet included with the room? {Thank:0, you:300, very:500, much:800, Is:1300, high-speed:1600, wireless:2200, internet:2700, included:3300, with:3800, the:4000, room:4200}
+[00:28.00] [[Mr. Miller]] Thank you very much. Is high-speed wireless internet included with the room? {Thank:0, you:300, very:500, much:800, Is:1300, high-speed:1600, wireless:2200, internet:2700, included:3300, with:3800, the:4000, room:4200}
 :: Việt: Cảm ơn bạn rất nhiều. Phòng có bao gồm mạng internet không dây tốc độ cao không?
 
-[00:33.50] Yes, complimentary Wi-Fi is available everywhere; the password is printed on your keycard sleeve. {Yes:0, complimentary:600, Wi-Fi:1500, is:2000, available:2200, everywhere:2800, the:3500, password:3800, is:4300, printed:4500, on:5000, your:5200, keycard:5400, sleeve:6000}
+[00:33.50] [[Receptionist]] Yes, complimentary Wi-Fi is available everywhere; the password is printed on your keycard sleeve. {Yes:0, complimentary:600, Wi-Fi:1500, is:2000, available:2200, everywhere:2800, the:3500, password:3800, is:4300, printed:4500, on:5000, your:5200, keycard:5400, sleeve:6000}
 :: Việt: Vâng, Wi-Fi miễn phí có ở khắp nơi; mật khẩu được in ngay trên bao đựng thẻ từ của quý khách.
 
-[00:40.00] Excellent. Could you also arrange a wake-up call for six-thirty tomorrow morning? {Excellent:0, Could:800, you:1000, also:1200, arrange:1500, a:1800, wake-up:2000, call:2400, for:2700, six-thirty:3000, tomorrow:3600, morning:4100}
+[00:40.00] [[Mr. Miller]] Excellent. Could you also arrange a wake-up call for six-thirty tomorrow morning? {Excellent:0, Could:800, you:1000, also:1200, arrange:1500, a:1800, wake-up:2000, call:2400, for:2700, six-thirty:3000, tomorrow:3600, morning:4100}
 :: Việt: Tuyệt vời. Bạn có thể sắp xếp một cuộc gọi báo thức lúc 6 giờ 30 sáng mai giúp tôi được không?
 
-[00:46.50] Absolutely, Mr. Miller, I have scheduled your wake-up call; enjoy your pleasant stay with us! {Absolutely:0, Mr:800, Miller:1100, I:1600, have:1800, scheduled:2000, your:2400, wake-up:2600, call:3000, enjoy:3400, your:3800, pleasant:4000, stay:4500, with:4800, us:5100}
+[00:46.50] [[Receptionist]] Absolutely, Mr. Miller, I have scheduled your wake-up call; enjoy your pleasant stay with us! {Absolutely:0, Mr:800, Miller:1100, I:1600, have:1800, scheduled:2000, your:2400, wake-up:2600, call:3000, enjoy:3400, your:3800, pleasant:4000, stay:4500, with:4800, us:5100}
 :: Việt: Chắc chắn rồi, thưa ông Miller, tôi đã lên lịch cuộc gọi báo thức cho ông; chúc ông có một kỳ nghỉ thật dễ chịu!
 
 # QUIZ
@@ -254,34 +254,34 @@ tags: ["Shopping", "Grocery", "Vegetables", "Beginner"]
 - cash /kæʃ/ (n): tiền mặt. E.g., Will you pay with cash or credit card?
 
 # TRANSCRIPT
-[00:00.00] Hi there! Could you help me find the fresh organic tomatoes? {Hi:0, there:300, Could:800, you:1000, help:1200, me:1400, find:1600, the:1900, fresh:2100, organic:2500, tomatoes:3100}
+[00:00.00] [[Customer]] Hi there! Could you help me find the fresh organic tomatoes? {Hi:0, there:300, Could:800, you:1000, help:1200, me:1400, find:1600, the:1900, fresh:2100, organic:2500, tomatoes:3100}
 :: Việt: Xin chào! Bạn có thể giúp tôi tìm chỗ để cà chua hữu cơ tươi được không?
 
-[00:04.20] Sure thing! They are in the produce section right in aisle two. {Sure:0, thing:300, They:800, are:1000, in:1200, the:1400, produce:1600, section:2100, right:2600, in:2800, aisle:3000, two:3400}
+[00:04.20] [[Store Clerk]] Sure thing! They are in the produce section right in aisle two. {Sure:0, thing:300, They:800, are:1000, in:1200, the:1400, produce:1600, section:2100, right:2600, in:2800, aisle:3000, two:3400}
 :: Việt: Chắc chắn rồi! Chúng ở khu vực rau củ quả ngay tại lối đi số hai nhé.
 
-[00:08.50] Are there any special discounts on vegetables today? {Are:0, there:300, any:500, special:800, discounts:1300, on:1800, vegetables:2000, today:2600}
+[00:08.50] [[Customer]] Are there any special discounts on vegetables today? {Are:0, there:300, any:500, special:800, discounts:1300, on:1800, vegetables:2000, today:2600}
 :: Việt: Hôm nay có chương trình giảm giá đặc biệt nào cho rau củ không bạn?
 
-[00:12.00] Yes! If you buy two cartons of strawberries, you get one free. {Yes:0, If:600, you:800, buy:1000, two:1200, cartons:1500, of:2000, strawberries:2200, you:2900, get:3100, one:3300, free:3600}
+[00:12.00] [[Store Clerk]] Yes! If you buy two cartons of strawberries, you get one free. {Yes:0, If:600, you:800, buy:1000, two:1200, cartons:1500, of:2000, strawberries:2200, you:2900, get:3100, one:3300, free:3600}
 :: Việt: Có chứ! Nếu bạn mua hai hộp dâu tây, bạn sẽ được tặng một hộp miễn phí đấy.
 
-[00:16.80] That is a fantastic deal! I will take some right away. {That:0, is:300, a:500, fantastic:700, deal:1300, I:1700, will:1900, take:2100, some:2400, right:2700, away:3000}
+[00:16.80] [[Customer]] That is a fantastic deal! I will take some right away. {That:0, is:300, a:500, fantastic:700, deal:1300, I:1700, will:1900, take:2100, some:2400, right:2700, away:3000}
 :: Việt: Ưu đãi tuyệt vời quá! Tôi sẽ lấy ngay bây giờ.
 
-[00:20.50] Wonderful! The checkout counters are straight ahead when you are ready. {Wonderful:0, The:800, checkout:1000, counters:1500, are:2000, straight:2200, ahead:2600, when:3000, you:3200, are:3400, ready:3600}
+[00:20.50] [[Store Clerk]] Wonderful! The checkout counters are straight ahead when you are ready. {Wonderful:0, The:800, checkout:1000, counters:1500, are:2000, straight:2200, ahead:2600, when:3000, you:3200, are:3400, ready:3600}
 :: Việt: Tuyệt vời! Các quầy thanh toán ở ngay phía trước khi bạn sẵn sàng tính tiền nhé.
 
-[00:25.50] Excuse me, do you also supply reusable canvas shopping bags here? {Excuse:0, me:400, do:700, you:900, also:1100, supply:1400, reusable:2000, canvas:2600, shopping:3100, bags:3600, here:4100}
+[00:25.50] [[Customer]] Excuse me, do you also supply reusable canvas shopping bags here? {Excuse:0, me:400, do:700, you:900, also:1100, supply:1400, reusable:2000, canvas:2600, shopping:3100, bags:3600, here:4100}
 :: Việt: Xin lỗi, ở đây các bạn có bán túi vải mua sắm tái sử dụng không?
 
-[00:30.80] Yes, eco-friendly shopping bags are hanging by register three for two dollars each. {Yes:0, eco-friendly:500, shopping:1300, bags:1700, are:2000, hanging:2200, by:2700, register:2900, three:3400, for:3800, two:4100, dollars:4400, each:4900}
+[00:30.80] [[Store Clerk]] Yes, eco-friendly shopping bags are hanging by register three for two dollars each. {Yes:0, eco-friendly:500, shopping:1300, bags:1700, are:2000, hanging:2200, by:2700, register:2900, three:3400, for:3800, two:4100, dollars:4400, each:4900}
 :: Việt: Có ạ, những chiếc túi thân thiện với môi trường được treo cạnh quầy thu ngân số ba với giá hai đô la mỗi chiếc.
 
-[00:36.50] Great, do the registers accept contactless mobile payment like Apple Pay? {Great:0, do:600, the:800, registers:1000, accept:1600, contactless:2100, mobile:2800, payment:3300, like:3800, Apple:4100, Pay:4500}
+[00:36.50] [[Customer]] Great, do the registers accept contactless mobile payment like Apple Pay? {Great:0, do:600, the:800, registers:1000, accept:1600, contactless:2100, mobile:2800, payment:3300, like:3800, Apple:4100, Pay:4500}
 :: Việt: Tuyệt, các quầy thu ngân có chấp nhận thanh toán không tiếp xúc trên điện thoại như Apple Pay không?
 
-[00:42.00] Yes, all registers accept mobile wallets, credit cards, and cash. {Yes:0, all:500, registers:800, accept:1400, mobile:1900, wallets:2300, credit:2800, cards:3200, and:3700, cash:4000}
+[00:42.00] [[Store Clerk]] Yes, all registers accept mobile wallets, credit cards, and cash. {Yes:0, all:500, registers:800, accept:1400, mobile:1900, wallets:2300, credit:2800, cards:3200, and:3700, cash:4000}
 :: Việt: Vâng, tất cả các quầy đều chấp nhận ví điện tử di động, thẻ tín dụng và tiền mặt.
 
 # QUIZ
@@ -332,34 +332,34 @@ tags: ["Doctor", "Healthcare", "Appointment", "Beginner"]
 - fasting /ˈfæst.ɪŋ/ (n): việc nhịn ăn (trước xét nghiệm y tế). E.g., Fasting is required for eight hours before cholesterol blood tests.
 
 # TRANSCRIPT
-[00:00.00] Good morning, City Health Clinic. How may I help you today? {Good:0, morning:400, City:800, Health:1100, Clinic:1400, How:1900, may:2100, I:2300, help:2500, you:2700, today:2900}
+[00:00.00] [[Receptionist]] Good morning, City Health Clinic. How may I help you today? {Good:0, morning:400, City:800, Health:1100, Clinic:1400, How:1900, may:2100, I:2300, help:2500, you:2700, today:2900}
 :: Việt: Xin chào, Phòng khám Sức khỏe Thành phố. Tôi có thể giúp gì cho bạn hôm nay?
 
-[00:04.20] Hello, I would like to schedule a routine health check-up with Dr. Watson. {Hello:0, I:500, would:700, like:900, to:1100, schedule:1300, a:1700, routine:1900, health:2300, check-up:2600, with:3200, Dr:3400, Watson:3700}
+[00:04.20] [[Patient]] Hello, I would like to schedule a routine health check-up with Dr. Watson. {Hello:0, I:500, would:700, like:900, to:1100, schedule:1300, a:1700, routine:1900, health:2300, check-up:2600, with:3200, Dr:3400, Watson:3700}
 :: Việt: Xin chào, tôi muốn đặt lịch khám sức khỏe định kỳ với Bác sĩ Watson.
 
-[00:09.00] Dr. Watson has an open slot this Thursday at ten o'clock in the morning. {Dr:0, Watson:300, has:700, an:900, open:1100, slot:1400, this:1800, Thursday:2100, at:2600, ten:2800, o'clock:3100, in:3600, the:3800, morning:4000}
+[00:09.00] [[Receptionist]] Dr. Watson has an open slot this Thursday at ten o'clock in the morning. {Dr:0, Watson:300, has:700, an:900, open:1100, slot:1400, this:1800, Thursday:2100, at:2600, ten:2800, o'clock:3100, in:3600, the:3800, morning:4000}
 :: Việt: Bác sĩ Watson có một khung giờ trống vào Thứ Năm tuần này lúc mười giờ sáng.
 
-[00:14.20] That time works perfectly for me. What documents should I bring? {That:0, time:300, works:600, perfectly:1000, for:1500, me:1700, What:2100, documents:2400, should:2900, I:3100, bring:3300}
+[00:14.20] [[Patient]] That time works perfectly for me. What documents should I bring? {That:0, time:300, works:600, perfectly:1000, for:1500, me:1700, What:2100, documents:2400, should:2900, I:3100, bring:3300}
 :: Việt: Giờ đó hoàn toàn phù hợp với tôi. Tôi nên mang theo những giấy tờ gì ạ?
 
-[00:18.50] Please remember to bring your photo ID and your health insurance card. {Please:0, remember:400, to:800, bring:1000, your:1300, photo:1500, ID:1900, and:2300, your:2500, health:2700, insurance:3000, card:3600}
+[00:18.50] [[Receptionist]] Please remember to bring your photo ID and your health insurance card. {Please:0, remember:400, to:800, bring:1000, your:1300, photo:1500, ID:1900, and:2300, your:2500, health:2700, insurance:3000, card:3600}
 :: Việt: Bạn vui lòng nhớ mang theo căn cước công dân có ảnh và thẻ bảo hiểm y tế nhé.
 
-[00:23.20] Understood. Thank you very much for your helpful guidance! {Understood:0, Thank:800, you:1000, very:1200, much:1400, for:1700, your:1900, helpful:2100, guidance:2600}
+[00:23.20] [[Patient]] Understood. Thank you very much for your helpful guidance! {Understood:0, Thank:800, you:1000, very:1200, much:1400, for:1700, your:1900, helpful:2100, guidance:2600}
 :: Việt: Tôi hiểu rồi. Cảm ơn bạn rất nhiều vì sự hướng dẫn tận tình!
 
-[00:28.00] Do I need to fast before the appointment for any routine blood work? {Do:0, I:200, need:400, to:600, fast:800, before:1200, the:1500, appointment:1800, for:2400, any:2600, routine:2900, blood:3400, work:3800}
+[00:28.00] [[Patient]] Do I need to fast before the appointment for any routine blood work? {Do:0, I:200, need:400, to:600, fast:800, before:1200, the:1500, appointment:1800, for:2400, any:2600, routine:2900, blood:3400, work:3800}
 :: Việt: Tôi có cần phải nhịn ăn trước buổi hẹn để xét nghiệm máu định kỳ không?
 
-[00:33.20] Yes, please refrain from eating solid food for eight hours prior to your visit; drinking water is fine. {Yes:0, please:500, refrain:900, from:1300, eating:1600, solid:2000, food:2400, for:2800, eight:3100, hours:3400, prior:3900, to:4200, your:4400, visit:4700, drinking:5300, water:5700, is:6100, fine:6400}
+[00:33.20] [[Receptionist]] Yes, please refrain from eating solid food for eight hours prior to your visit; drinking water is fine. {Yes:0, please:500, refrain:900, from:1300, eating:1600, solid:2000, food:2400, for:2800, eight:3100, hours:3400, prior:3900, to:4200, your:4400, visit:4700, drinking:5300, water:5700, is:6100, fine:6400}
 :: Việt: Vâng, xin vui lòng không ăn thức ăn đặc trong tám tiếng trước buổi khám; uống nước lọc thì được ạ.
 
-[00:40.00] Got it. Where can patients park their vehicles at the medical center? {Got:0, it:300, Where:800, can:1100, patients:1400, park:1900, their:2200, vehicles:2500, at:3000, the:3200, medical:3400, center:3900}
+[00:40.00] [[Patient]] Got it. Where can patients park their vehicles at the medical center? {Got:0, it:300, Where:800, can:1100, patients:1400, park:1900, their:2200, vehicles:2500, at:3000, the:3200, medical:3400, center:3900}
 :: Việt: Tôi hiểu rồi. Bệnh nhân có thể đỗ xe ở đâu tại trung tâm y tế?
 
-[00:45.50] Free patient parking is available directly behind building B off Maple Avenue. {Free:0, patient:400, parking:800, is:1300, available:1500, directly:2000, behind:2500, building:3000, B:3500, off:3900, Maple:4200, Avenue:4700}
+[00:45.50] [[Receptionist]] Free patient parking is available directly behind building B off Maple Avenue. {Free:0, patient:400, parking:800, is:1300, available:1500, directly:2000, behind:2500, building:3000, B:3500, off:3900, Maple:4200, Avenue:4700}
 :: Việt: Khu đỗ xe miễn phí cho bệnh nhân nằm ngay sau tòa nhà B trên Đại lộ Maple.
 
 # QUIZ

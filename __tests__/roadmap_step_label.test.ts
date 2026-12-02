@@ -52,7 +52,7 @@ describe("getConciseStepLabel", () => {
         unitNumber: 1,
         stepNumber: 5,
       })
-    ).toBe("Luyện nói AI");
+    ).toBe("Hội thoại AI");
 
     expect(
       getConciseStepLabel({

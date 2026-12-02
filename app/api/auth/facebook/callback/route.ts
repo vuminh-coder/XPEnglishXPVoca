@@ -8,10 +8,13 @@ import {
   consumeOAuthRedirectCookie,
   hasValidOAuthState,
 } from "@/infrastructure/auth/oauthState";
+import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
 
 function redirectToLogin(req: NextRequest, error: string) {
-  const response = NextResponse.redirect(new URL(`/login?error=${error}`, req.url));
-  clearOAuthStateCookie(response, "facebook");
+  const response = NextResponse.redirect(
+    new URL(`/login?error=${error}`, resolveRequestOrigin(req))
+  );
+  clearOAuthStateCookie(response, "facebook", req);
   consumeOAuthRedirectCookie(req, response, "facebook", "/dashboard");
   return response;
 }
@@ -35,7 +38,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || req.nextUrl.origin;
+    const baseUrl = resolveRequestOrigin(req);
     const tokenParams = new URLSearchParams({
       client_id: appId,
       client_secret: appSecret,

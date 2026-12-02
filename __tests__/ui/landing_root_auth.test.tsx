@@ -47,11 +47,19 @@ vi.mock("framer-motion", () => {
     "transition",
     "whileTap",
     "whileHover",
+    "whileDrag",
     "layoutId",
     "layout",
     "variants",
     "viewport",
     "whileInView",
+    "drag",
+    "dragConstraints",
+    "dragElastic",
+    "dragMomentum",
+    "onDragStart",
+    "onDrag",
+    "onDragEnd",
   ]);
   const stripMotionProps = (props: Record<string, unknown>) =>
     Object.fromEntries(Object.entries(props).filter(([key]) => !MOTION_KEYS.has(key)));
@@ -81,6 +89,7 @@ vi.mock("framer-motion", () => {
   return {
     motion,
     AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    useReducedMotion: () => true,
   };
 });
 
@@ -108,11 +117,17 @@ describe("Root Landing Page (/) First-Visit Auth Behavior", () => {
     Object.defineProperty(globalThis, "localStorage", { writable: true, value: storageMock });
 
     vi.clearAllMocks();
+    document.documentElement.removeAttribute("data-theme");
+    document.documentElement.removeAttribute("data-theme-id");
+    document.documentElement.removeAttribute("data-palette");
     useUserStore.setState({ user: null, isAuthenticated: false });
   });
 
   afterEach(() => {
     cleanup();
+    document.documentElement.removeAttribute("data-theme");
+    document.documentElement.removeAttribute("data-theme-id");
+    document.documentElement.removeAttribute("data-palette");
     vi.restoreAllMocks();
   });
 
@@ -137,10 +152,101 @@ describe("Root Landing Page (/) First-Visit Auth Behavior", () => {
     expect(screen.getByRole("link", { name: /Đăng nhập/i })).toHaveAttribute("href", "/login");
     expect(screen.getAllByRole("link", { name: /Bắt đầu miễn phí/i }).length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: /Trải nghiệm ngay/i })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByText("10,000+")).toBeInTheDocument();
+    expect(screen.queryByText("3,903+")).not.toBeInTheDocument();
     expect(screen.queryByText(/Học Viên Nói Gì Về XP English/i)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Serendipity" }));
-    expect(screen.getByRole("heading", { level: 2, name: "Serendipity" })).toBeInTheDocument();
+    // Stacked screenshots deck starts on Dashboard without URL chrome or external captions
+    const deck = screen.getByTestId("landing-showcase-deck");
+    expect(deck).toHaveAttribute("data-active-page", "dashboard");
+    expect(deck.getAttribute("data-stack-order")).toMatch(/^dashboard,listening-video,.*exam-prep$/);
+    expect(screen.queryByText(/xpenglish\.vn\//i)).not.toBeInTheDocument();
+    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("1/7");
+
+    // Front card exposes WCAG button semantics, full-bleed 2px theme border, and 8-theme reactive preview paths
+    const dashboardCard = screen.getByTestId("showcase-card-dashboard");
+    expect(dashboardCard).toHaveAttribute("role", "button");
+    expect(dashboardCard).toHaveAttribute("tabindex", "0");
+    expect(dashboardCard.className).toContain("showcase-deck-card-front");
+    expect(dashboardCard.className).toContain("border-2");
+    expect(dashboardCard.className).not.toMatch(/\bp-1\b|\bp-1\.5\b/);
+    const getImgPath = (el: Element | null) =>
+      decodeURIComponent(el?.querySelector("img")?.getAttribute("src") || "");
+
+    expect(deck).toHaveAttribute("data-preview-theme", "blue-light");
+    expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/blue-light/dashboard.webp");
+
+    // Selecting a different theme via the landing ThemePopoverButton updates all cards in sync
+    fireEvent.click(screen.getAllByRole("button", { name: /Đổi giao diện/i })[0]);
+    fireEvent.click(screen.getByRole("radio", { name: /Tím Sáng/i }));
+    await waitFor(() => {
+      expect(deck).toHaveAttribute("data-preview-theme", "purple-light");
+      expect(getImgPath(dashboardCard)).toContain(
+        "/images/landing/previews/purple-light/dashboard.webp"
+      );
+      expect(getImgPath(screen.getByTestId("showcase-card-listening-video"))).toContain(
+        "/images/landing/previews/purple-light/listening-video.webp"
+      );
+    });
+
+    // Dark palette switches cleanly (e.g. pink-dark or blue-dark fallback on data-theme="dark")
+    act(() => {
+      document.documentElement.setAttribute("data-theme-id", "pink-dark");
+      document.documentElement.setAttribute("data-theme", "dark");
+    });
+    await waitFor(() => {
+      expect(deck).toHaveAttribute("data-preview-theme", "pink-dark");
+      expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/pink-dark/dashboard.webp");
+    });
+
+    act(() => {
+      document.documentElement.removeAttribute("data-theme-id");
+      document.documentElement.setAttribute("data-theme", "dark");
+    });
+    await waitFor(() => {
+      expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/blue-dark/dashboard.webp");
+    });
+
+    act(() => {
+      document.documentElement.setAttribute("data-theme-id", "blue-light");
+      document.documentElement.setAttribute("data-theme", "light");
+    });
+    await waitFor(() => {
+      expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/blue-light/dashboard.webp");
+    });
+
+    // Pressing Enter on front card cycles it to the back (1/7 -> 2/7)
+    fireEvent.keyDown(dashboardCard, { key: "Enter" });
+    expect(deck).toHaveAttribute("data-active-page", "listening-video");
+    expect(deck.getAttribute("data-stack-order")).toMatch(/^listening-video,.*dashboard$/);
+    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("2/7");
+
+    // Pressing Space on the new front card advances again (2/7 -> 3/7)
+    const listeningCard = screen.getByTestId("showcase-card-listening-video");
+    fireEvent.keyDown(listeningCard, { key: " " });
+    expect(deck).toHaveAttribute("data-active-page", "reading");
+    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("3/7");
+
+    // Previous button brings the bottom card back to the front
+    fireEvent.click(screen.getByRole("button", { name: /Ảnh trước đó/i }));
+    expect(deck).toHaveAttribute("data-active-page", "listening-video");
+    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("2/7");
+
+    // Clicking the front card moves it down to the back as well
+    fireEvent.click(screen.getByTestId("showcase-card-listening-video"));
+    expect(deck).toHaveAttribute("data-active-page", "reading");
+    expect(deck.getAttribute("data-stack-order")).toMatch(/^reading,.*listening-video$/);
+    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("3/7");
+
+    // Keyboard ArrowRight / ArrowLeft cycling
+    fireEvent.keyDown(deck, { key: "ArrowRight" });
+    expect(deck).toHaveAttribute("data-active-page", "analytics");
+    fireEvent.keyDown(deck, { key: "ArrowLeft" });
+    expect(deck).toHaveAttribute("data-active-page", "reading");
+
+    // Next ("Lướt ảnh tiếp theo") advances cleanly
+    fireEvent.click(screen.getByRole("button", { name: /Lướt ảnh tiếp theo/i }));
+    expect(deck).toHaveAttribute("data-active-page", "analytics");
 
     expect(mockReplace).not.toHaveBeenCalled();
   });

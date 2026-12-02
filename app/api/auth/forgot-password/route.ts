@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { sendPasswordResetEmail } from "@/infrastructure/email/authMailer";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
 import { getTrustedClientIp, isValidEmail } from "@/infrastructure/security/validation";
 
 const UNIFORM_FORGOT_PASSWORD_MESSAGE =
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
         select: { id: true },
       });
 
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || req.nextUrl.origin;
+      const baseUrl = resolveRequestOrigin(req);
       const resetUrl = `${baseUrl}/forgot-password?token=${encodeURIComponent(resetToken)}`;
 
       await sendPasswordResetEmail({

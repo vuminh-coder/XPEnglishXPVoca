@@ -101,7 +101,7 @@ export async function POST(request: Request) {
           create: {
             id: userId,
             fullName: "Học viên XP Voca",
-            avatarEmoji: "🦉",
+            avatarEmoji: null,
             totalXp: 0,
             level: 1,
             title: "Tân Binh",

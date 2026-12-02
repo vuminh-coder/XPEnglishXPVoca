@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Crown, Flame, Pencil, Sparkles, Target } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
 import type { User } from "@/shared/types";
 import type { ProfileStudyGoalSummary } from "../../types";
 
@@ -53,8 +54,8 @@ export function ProfileHeroCard({
   const displayName = getDisplayName(user?.fullName, user?.username);
   const rawPhotoUrl = (user?.avatarUrl || user?.imageUrl || user?.avatar || "").trim();
   const avatarPhotoUrl =
-    rawPhotoUrl && rawPhotoUrl !== "/images/characters/minh.png" ? rawPhotoUrl : "";
-  const activeEmoji = selectedEmoji || user?.avatarEmoji || "🦉";
+    rawPhotoUrl && !rawPhotoUrl.toLowerCase().startsWith("/images/characters/") ? rawPhotoUrl : "";
+  const activeEmoji = selectedEmoji || user?.avatarEmoji || "";
   const frameClass = user?.activeAvatarFrame
     ? FRAME_BORDER_STYLES[user.activeAvatarFrame] || "ring-2 ring-[var(--color-primary-ring)] border-brand-subtle"
     : "border-brand-subtle";
@@ -102,10 +103,16 @@ export function ProfileHeroCard({
                   }`}
                 />
               </>
-            ) : (
+            ) : activeEmoji ? (
               <span className="text-4xl select-none" aria-hidden="true">
                 {activeEmoji}
               </span>
+            ) : (
+              <UserAvatar
+                name={displayName}
+                size="w-full h-full"
+                className="rounded-2xl border-0 text-3xl"
+              />
             )}
           </div>
 

@@ -138,10 +138,14 @@ describe("Auth Pages (/login & /register Unboxed Split UI)", () => {
 
   it("LoginLoading and RegisterLoading render matching skeleton chrome without overflow traps", () => {
     const { unmount } = render(<LoginLoading />);
-    expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(
+      document.querySelectorAll('[class*="animate-shimmer"], .animate-pulse').length
+    ).toBeGreaterThan(0);
     unmount();
 
     render(<RegisterLoading />);
-    expect(document.querySelectorAll(".animate-pulse").length).toBeGreaterThan(0);
+    expect(
+      document.querySelectorAll('[class*="animate-shimmer"], .animate-pulse').length
+    ).toBeGreaterThan(0);
   });
 });

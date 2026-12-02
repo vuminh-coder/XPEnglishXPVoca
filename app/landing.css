@@ -563,5 +563,19 @@
     justify-content: space-between;
     font-size: var(--text-sm);
   }
+
+  /* Hero Stacked Screenshot Border Tokens (adaptive across 8 themes) */
+  .showcase-deck-card-front {
+    border-color: color-mix(in srgb, var(--color-primary) 52%, var(--color-border-strong));
+  }
+  [data-theme="dark"] .showcase-deck-card-front {
+    border-color: color-mix(in srgb, var(--color-primary) 62%, var(--color-primary-border));
+  }
+  .showcase-deck-card-back {
+    border-color: color-mix(in srgb, var(--color-primary) 26%, var(--color-border-strong));
+  }
+  [data-theme="dark"] .showcase-deck-card-back {
+    border-color: color-mix(in srgb, var(--color-primary) 34%, var(--color-border));
+  }
 }
 

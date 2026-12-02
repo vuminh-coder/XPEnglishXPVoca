@@ -146,6 +146,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
             <button
               type="button"
               onClick={onClose}
+              aria-label="Đóng"
               className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             >
               <X className="w-4.5 h-4.5" />

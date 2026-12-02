@@ -66,10 +66,10 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
   }, [heatmapWeeks]);
 
   return (
-    <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-brand-tint/90 via-brand-tint/45 to-canvas-subtle">
+    <div className="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-br from-brand-tint/90 via-brand-tint/45 to-canvas-subtle">
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-5 lg:gap-0">
-        {/* LEFT COLUMN (8/12): 6-Month Calendar Heatmap Matrix */}
-        <div className="lg:col-span-8 lg:pr-7 space-y-3.5 min-w-0 flex flex-col justify-between">
+        {/* LEFT COLUMN (7/12): 6-Month Calendar Heatmap Matrix */}
+        <div className="lg:col-span-7 lg:pr-6 space-y-3 min-w-0 flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
               <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug">
@@ -96,14 +96,14 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
             <>
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
                 <div className="flex items-end gap-2.5 sm:gap-3.5 min-w-max">
-                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] pb-0.5 pr-1 text-[11px] font-bold text-sub font-display shrink-0">
+                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] xl:h-[132px] pb-0.5 pr-1 text-[11px] font-bold text-sub font-display shrink-0">
                     <span>T2</span>
                     <span>T4</span>
                     <span>T6</span>
                     <span className="opacity-0">CN</span>
                   </div>
 
-                  <div className="flex items-start gap-2.5 sm:gap-4">
+                  <div className="flex items-start gap-2.5 sm:gap-3.5 xl:gap-4">
                     {monthList.map((m, mIdx) => (
                       <div key={mIdx} className="space-y-1.5">
                         <div className="text-xs font-bold text-sub font-display text-center">
@@ -115,7 +115,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
                               {Array.from({ length: 7 }).map((_, dIdx) => (
                                 <div
                                   key={dIdx}
-                                  className="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-[3px] relative overflow-hidden bg-surface/85 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/60 dark:before:via-white/10 before:to-transparent"
+                                  className="w-3 h-3 sm:w-3.5 sm:h-3.5 xl:w-4 xl:h-4 rounded-[3px] relative overflow-hidden bg-surface/85 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/60 dark:before:via-white/10 before:to-transparent"
                                 />
                               ))}
                             </div>
@@ -136,14 +136,14 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
             <>
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
                 <div className="flex items-end gap-2.5 sm:gap-3.5 min-w-max">
-                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] pb-0.5 pr-1 text-[11px] font-bold text-sub font-display shrink-0">
+                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] xl:h-[132px] pb-0.5 pr-1 text-[11px] font-bold text-sub font-display shrink-0">
                     <span>T2</span>
                     <span>T4</span>
                     <span>T6</span>
                     <span className="opacity-0">CN</span>
                   </div>
 
-                  <div className="flex items-start gap-2.5 sm:gap-4">
+                  <div className="flex items-start gap-2.5 sm:gap-3.5 xl:gap-4">
                     {monthList.map((m, mIdx) => (
                       <div key={mIdx} className="space-y-1.5">
                         <div className="text-xs font-bold text-sub font-display text-center">
@@ -176,7 +176,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
                                       onFocus={() => onHoverTile({ dateStr: tile.dateStr, count: tile.count })}
                                       onBlur={() => onHoverTile(null)}
                                       onClick={() => onHoverTile({ dateStr: tile.dateStr, count: tile.count })}
-                                      className={`w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-[3px] cursor-pointer transition-transform hover:scale-125 focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] ${tileBg}`}
+                                      className={`w-3 h-3 sm:w-3.5 sm:h-3.5 xl:w-4 xl:h-4 rounded-[3px] cursor-pointer transition-transform hover:scale-125 focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] ${tileBg}`}
                                     />
                                   );
                                 })}
@@ -202,8 +202,8 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
           )}
         </div>
 
-        {/* RIGHT COLUMN (4/12): 6-Month Derived Consistency Insights */}
-        <div className="lg:col-span-4 lg:border-l border-t lg:border-t-0 border-theme pt-4 lg:pt-0 lg:pl-7 flex flex-col justify-between gap-3.5">
+        {/* RIGHT COLUMN (5/12): 6-Month Derived Consistency Insights */}
+        <div className="lg:col-span-5 lg:border-l border-t lg:border-t-0 border-theme pt-4 lg:pt-0 lg:pl-7 flex flex-col justify-between gap-3">
           <div className="space-y-1">
             <h4 className="text-xs font-black uppercase tracking-wider text-brand-text font-display">
               Nhịp Độ 6 Tháng

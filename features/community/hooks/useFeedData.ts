@@ -79,7 +79,7 @@ export function useFeedData(
       author: currentUserName,
       avatar: currentUserAvatar,
       authorAvatar: currentUserAvatar,
-      avatarEmoji: user?.avatarEmoji || "🦉",
+      avatarEmoji: user?.avatarEmoji || "",
       meta: "Vừa xong · " + (user?.title || "Thành viên"),
       content: currentContent,
       vocabTags: Array.from(new Set(tags)),
@@ -184,7 +184,7 @@ export function useFeedData(
       id: optimisticId,
       author: currentUserName,
       avatar: currentUserAvatar,
-      avatarEmoji: user?.avatarEmoji || "🦉",
+      avatarEmoji: user?.avatarEmoji || "",
       content: trimmedText,
       timeAgo: "Vừa xong",
     };

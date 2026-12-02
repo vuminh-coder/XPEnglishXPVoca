@@ -114,12 +114,14 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
     fireEvent.keyDown(dictationTab, { key: "ArrowRight" });
     expect(setModeFilter).toHaveBeenCalledWith("Shadowing");
 
-    // Dashboard-matched context action footer strip (zero <button> inside <a>)
+    // Dashboard-matched context action footer strip (zero <button> inside <a>, unboxed inline link CTA)
     expect(container.querySelectorAll("a button").length).toBe(0);
     expect(screen.getByText("Luyện Nghe Chép Chính Tả")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Nghe ngay/i }).getAttribute("href")).toBe(
-      "/study/listening-speaking?mode=dictation"
-    );
+    const ctaLink = screen.getByRole("link", { name: /Nghe ngay/i });
+    expect(ctaLink.getAttribute("href")).toBe("/study/listening-speaking?mode=dictation");
+    expect(ctaLink.className).not.toContain("border");
+    expect(ctaLink.className).not.toContain("bg-brand-tint");
+    expect(ctaLink.className).not.toContain("px-3");
 
     // Switching modeFilter updates context action strip
     rerender(

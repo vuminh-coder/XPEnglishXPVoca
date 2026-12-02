@@ -425,11 +425,11 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           </div>
         </div>
 
-        {/* ROW 2: Unified Category Tabs (Consistent rounded-xl & tabular count format matching Row 1 + Audio) */}
+        {/* ROW 2: Unified Category Tabs — Single Horizontal Scroll Row */}
         <div
           role="tablist"
           aria-label="Chủ đề video"
-          className="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap pb-0.5 no-scrollbar min-w-0"
+          className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar scroll-smooth min-w-0"
         >
           <button
             type="button"

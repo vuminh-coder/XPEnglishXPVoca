@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
 
     if (!profile) {
       const res = NextResponse.json({ success: false, data: null });
-      clearAuthSessionCookies(res);
+      clearAuthSessionCookies(res, req);
       return res;
     }
 
@@ -70,7 +70,7 @@ export async function GET(req: NextRequest) {
         { success: false, error: "Phiên đăng nhập đã hết hiệu lực.", data: null },
         { status: 401 }
       );
-      clearAuthSessionCookies(revokedRes);
+      clearAuthSessionCookies(revokedRes, req);
       return revokedRes;
     }
 
@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
       success: true,
       data: serializeProfileToAuthUser(profile),
     });
-  } catch (_error) {
+  } catch {
     return NextResponse.json(
       { success: false, error: "Database unavailable", data: null },
       { status: 503 }

@@ -15,14 +15,108 @@ export function resolvePasswordSignature(passwordHash: string | null | undefined
   return crypto.createHash("sha256").update(passwordHash).digest("hex").slice(0, 16);
 }
 
+function isWildcardHostname(hostname: string): boolean {
+  const normalized = hostname.replace(/^\[|\]$/g, "").trim().toLowerCase();
+  return normalized === "" || normalized === "0.0.0.0" || normalized === "::";
+}
+
+function parseSafeHostHeader(rawHeader: string | null | undefined): string | null {
+  if (!rawHeader) return null;
+  const candidate = rawHeader.split(",")[0]?.trim() || "";
+  if (!candidate || candidate.length > 253) return null;
+  const match =
+    /^(?:[a-zA-Z0-9.-]+|\[[0-9a-fA-F:]+\])(?::\d{1,5})?$/.exec(candidate);
+  if (!match) return null;
+  const hostname = candidate.replace(/:\d+$/, "");
+  if (isWildcardHostname(hostname)) return null;
+  return candidate;
+}
+
+/**
+ * Resolves the browser-facing origin (`https://domain` or `http://localhost:3000`).
+ * Never leaks Docker wildcard bind hosts (`0.0.0.0` / `::`) into OAuth redirect_uri or Location headers.
+ */
+export function resolveRequestOrigin(req?: Request): string {
+  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configuredAppUrl) {
+    try {
+      const parsed = new URL(configuredAppUrl);
+      if (!isWildcardHostname(parsed.hostname)) {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore malformed NEXT_PUBLIC_APP_URL
+    }
+  }
+
+  const forwardedProto = req?.headers
+    ?.get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  const safeForwardedHost = parseSafeHostHeader(req?.headers?.get("x-forwarded-host"));
+  const safeHost = parseSafeHostHeader(req?.headers?.get("host"));
+
+  let parsedReqOrigin: string | null = null;
+  let reqProto: "http" | "https" = "http";
+
+  if (req) {
+    const maybeNextUrl = (req as { nextUrl?: { origin?: string } }).nextUrl?.origin;
+    const rawOrigin = maybeNextUrl && maybeNextUrl !== "null" ? maybeNextUrl : req.url;
+    if (rawOrigin) {
+      try {
+        const parsed = new URL(rawOrigin);
+        reqProto = parsed.protocol === "https:" ? "https" : "http";
+        if (!isWildcardHostname(parsed.hostname)) {
+          parsedReqOrigin = parsed.origin;
+        }
+      } catch {
+        // Fallback below
+      }
+    }
+  }
+
+  const proto =
+    forwardedProto === "https" || forwardedProto === "http" ? forwardedProto : reqProto;
+
+  if (safeForwardedHost) {
+    return `${proto}://${safeForwardedHost}`;
+  }
+
+  if (safeHost) {
+    return `${proto}://${safeHost}`;
+  }
+
+  if (parsedReqOrigin) {
+    return parsedReqOrigin;
+  }
+
+  return `http://localhost:${process.env.PORT?.trim() || "3000"}`;
+}
+
+export function isSecureCookieRequest(req?: Request): boolean {
+  if (!req) {
+    return process.env.NODE_ENV === "production";
+  }
+  const forwardedProto = req.headers
+    ?.get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim()
+    .toLowerCase();
+  if (forwardedProto === "https") return true;
+  if (forwardedProto === "http") return false;
+  return resolveRequestOrigin(req).startsWith("https://");
+}
+
 export function setAuthSessionCookie(
   response: NextResponse,
   token: string,
-  rememberMe = true
+  rememberMe = true,
+  req?: Request
 ): void {
   const baseOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookieRequest(req),
     sameSite: "lax" as const,
     path: "/",
   };
@@ -38,10 +132,10 @@ export function setAuthSessionCookie(
   }
 }
 
-export function clearAuthSessionCookies(response: NextResponse): void {
+export function clearAuthSessionCookies(response: NextResponse, req?: Request): void {
   const clearOpts = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureCookieRequest(req),
     sameSite: "lax" as const,
     maxAge: 0,
     path: "/",
@@ -152,7 +246,7 @@ export function serializeProfileToAuthUser(
     currentStreak: profile.currentStreak ?? 0,
     longestStreak: profile.longestStreak ?? 0,
     minutesStudied: profile.minutesStudied ?? 0,
-    avatarEmoji: profile.avatarEmoji || "🦉",
+    avatarEmoji: profile.avatarEmoji || "",
     avatarUrl,
     avatar: avatarUrl,
     imageUrl: avatarUrl,

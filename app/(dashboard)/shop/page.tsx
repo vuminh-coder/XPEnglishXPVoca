@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
+import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
 import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 
 interface ShopItem {
@@ -261,7 +262,7 @@ export default function ShopPage() {
           useAuthStore.setState({
             user: {
               ...user,
-              avatarEmoji: equip ? itemInfo.emoji : "🦉",
+              avatarEmoji: equip ? itemInfo.emoji : "",
             },
           });
         }
@@ -483,19 +484,23 @@ export default function ShopPage() {
               {/* Current Equipped Avatar Box */}
               <div className="p-4 rounded-xl bg-canvas-subtle space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-brand text-white flex items-center justify-center font-black text-2xl shrink-0 font-display">
-                    {user?.avatarEmoji || "🦉"}
-                  </div>
+                  <UserAvatar
+                    avatarUrl={user?.avatarUrl || user?.imageUrl || (user as { avatar?: string })?.avatar}
+                    emoji={user?.avatarEmoji}
+                    name={user?.fullName || user?.username || "Học viên XP Voca"}
+                    size="w-12 h-12"
+                    className="rounded-xl text-2xl shrink-0"
+                  />
                   <div>
                     <h4 className="text-sm font-bold text-main font-display">
                       Avatar Hiện Tại
                     </h4>
                     <p className="text-xs font-medium text-sub">
-                      {user?.avatarEmoji === "🎓" ? "Cú Tốt Nghiệp 🎓"
+                      {user?.avatarEmoji === "🎓" ? "Mũ Cử Nhân 🎓"
                         : user?.avatarEmoji === "🕶️" ? "Kính Cyberpunk 🕶️"
                         : user?.avatarEmoji === "👑" ? "Vương Miện Hoàng Gia 👑"
                         : user?.avatarEmoji === "🦸" ? "Áo Choàng IELTS 8.5+ 🦸"
-                        : "Avatar Mặc Định 🦉"}
+                        : "Avatar Mặc Định"}
                     </p>
                   </div>
                 </div>
