@@ -77,7 +77,37 @@ export function PremiumBentoShowcase({
             </p>
           </div>
 
-          <div className="overflow-x-auto border-y border-theme">
+          {/* Mobile (< sm) Stacked Comparison Cards */}
+          <div className="sm:hidden divide-y divide-[var(--xp-border)] border-y border-theme">
+            {FREE_VS_PRO_COMPARISON.map((row) => (
+              <div key={row.feature} className="py-3 space-y-2">
+                <div>
+                  <div className="text-xs font-bold text-main">{row.feature}</div>
+                  <div className="text-xs font-medium text-sub mt-0.5">{row.detail}</div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs pt-0.5">
+                  <div className="p-2 rounded-lg bg-canvas-subtle border border-theme">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-sub">
+                      Miễn phí
+                    </div>
+                    <div className="font-semibold text-sub mt-0.5">{row.freeValue}</div>
+                  </div>
+                  <div className="p-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/40">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-brand-text inline-flex items-center gap-1">
+                      <Crown className="w-3 h-3 text-amber-500" />
+                      <span>XP Pro VIP</span>
+                    </div>
+                    <div className="font-bold text-emerald-700 dark:text-emerald-300 mt-0.5 flex items-start gap-1">
+                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5 stroke-[2.6]" />
+                      <span>{row.proValue}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto border-y border-theme">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-theme text-[11px] uppercase tracking-wider text-sub">
@@ -176,7 +206,7 @@ export function PremiumBentoShowcase({
               {" · Hoàn tiền 100% trong 7 ngày."}
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               {onSelectPlansTab && (
                 <button
                   type="button"

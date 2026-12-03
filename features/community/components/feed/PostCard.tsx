@@ -176,14 +176,14 @@ export const PostCard: React.FC<PostCardProps> = ({
                   }
                 }}
                 placeholder="Viết bình luận góp ý (+5 XP)..."
-                className="flex-1 h-8 px-3 rounded-xl border border-theme bg-surface-input text-xs text-main placeholder:text-muted-theme focus:outline-none focus:border-brand"
+                className="flex-1 min-w-0 h-9 sm:h-8 px-3 rounded-xl border border-theme bg-surface-input text-base sm:text-xs text-main placeholder:text-muted-theme focus:outline-none focus:border-brand"
               />
               <button
                 type="button"
                 onClick={onAddComment}
                 disabled={!canSendComment}
                 aria-label="Gửi bình luận"
-                className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer disabled:cursor-not-allowed ${
+                className={`h-9 sm:h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed ${
                   canSendComment
                     ? "bg-brand hover:bg-brand-hover text-white"
                     : "bg-canvas-subtle border border-theme text-muted-theme"

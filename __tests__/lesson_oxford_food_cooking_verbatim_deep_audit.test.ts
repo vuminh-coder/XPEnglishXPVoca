@@ -5,30 +5,32 @@ import {
 } from "../features/listening/data/lessons/lesson_oxford_food_cooking";
 
 describe("Oxford Online English: Talk About Food and Cooking (vid_oxford_food_cooking) - Verbatim Deep Audit Suite", () => {
+  const getDialogueSegments = () => {
+    const all = LESSON_OXFORD_FOOD_COOKING.segments;
+    const base = all.findIndex((s) => s.text === "What kind of food do you like?");
+    return all.slice(base);
+  };
+
   it("Audit 1: Opening Food Inquiry & Diverse British Childhood (Segments 1-4)", () => {
-    const segments = LESSON_OXFORD_FOOD_COOKING.segments;
+    const segments = getDialogueSegments();
     expect(segments[0].text).toBe("What kind of food do you like?");
-    expect(segments[0].orderIndex).toBe(1);
     expect(segments[0].keywords).toContain("kind of food");
 
     expect(segments[1].text).toBe("I like a bit of everything, really.");
-    expect(segments[1].orderIndex).toBe(2);
     expect(segments[1].keywords).toContain("a bit of everything");
 
     expect(segments[2].text).toBe("I grew up in the UK, and you can get food from all over the world there.");
-    expect(segments[2].orderIndex).toBe(3);
     expect(segments[2].properNouns).toContain("UK");
 
     expect(segments[3].text).toBe(
       "My mum's cooking is a combination of different cuisines: a bit of French, a bit of Italian, a bit of Indian, and so on."
     );
-    expect(segments[3].orderIndex).toBe(4);
     expect(segments[3].properNouns).toEqual(["French", "Italian", "Indian"]);
     expect(segments[3].keywords).toContain("cuisines");
   });
 
   it("Audit 2: British Staples & Shepherd's Pie vs Sunday Roast (Segments 5-9)", () => {
-    const segments = LESSON_OXFORD_FOOD_COOKING.segments;
+    const segments = getDialogueSegments();
     expect(segments[4].text).toBe("What's British cuisine like?");
     expect(segments[4].properNouns).toContain("British");
 
@@ -50,7 +52,7 @@ describe("Oxford Online English: Talk About Food and Cooking (vid_oxford_food_co
   });
 
   it("Audit 3: Mediterranean Roots, Half-Spanish & Cosmopolitan Berlin (Segments 10-14)", () => {
-    const segments = LESSON_OXFORD_FOOD_COOKING.segments;
+    const segments = getDialogueSegments();
     expect(segments[9].text).toBe("I'm half Spanish, so when I was young we ate a lot of Mediterranean food at home.");
     expect(segments[9].properNouns).toContain("Spanish");
     expect(segments[9].properNouns).toContain("Mediterranean");
@@ -74,7 +76,7 @@ describe("Oxford Online English: Talk About Food and Cooking (vid_oxford_food_co
   });
 
   it("Audit 4: Fresh Ingredients, Seafood, Salads & Pasta Comparison (Segments 15-18)", () => {
-    const segments = LESSON_OXFORD_FOOD_COOKING.segments;
+    const segments = getDialogueSegments();
     expect(segments[14].text).toBe(
       "They both use a lot of fresh ingredients, and there's a lot of seafood, salads, and so on."
     );
@@ -94,7 +96,7 @@ describe("Oxford Online English: Talk About Food and Cooking (vid_oxford_food_co
   });
 
   it("Audit 5: Paella, Albondigas Meatballs & Enthusiastic Agreement (Segments 19-22)", () => {
-    const segments = LESSON_OXFORD_FOOD_COOKING.segments;
+    const segments = getDialogueSegments();
     expect(segments[18].text).toBe("I guess paella is quite well-known.");
     expect(segments[18].keywords).toContain("paella");
 

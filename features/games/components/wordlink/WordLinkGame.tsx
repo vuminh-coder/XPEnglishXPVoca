@@ -816,8 +816,8 @@ export function WordLinkGame({
                         >
                           {rowIdx + 1}
                         </span>
-                        <span className="flex items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
-                          <span className="text-[15px] sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug whitespace-nowrap shrink-0">
+                        <span className="flex flex-wrap sm:flex-nowrap items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
+                          <span className="text-sm sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug break-words sm:whitespace-nowrap text-center">
                             {leftItem.word}
                           </span>
                           {leftItem.phonetic && (

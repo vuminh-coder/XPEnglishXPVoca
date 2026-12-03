@@ -392,7 +392,7 @@ export function PvPLobby({
                       maxLength={6}
                       value={roomCodeInput}
                       onChange={(e) => setRoomCodeInput(e.target.value.toUpperCase())}
-                      className="flex-1 h-11 bg-surface-input border border-theme rounded-xl px-3.5 text-sm font-mono font-bold text-main text-center uppercase tracking-widest focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)]"
+                      className="flex-1 min-w-0 h-11 bg-surface-input border border-theme rounded-xl px-3.5 text-base sm:text-sm font-mono font-bold text-main text-center uppercase tracking-widest focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)]"
                     />
                     <button
                       type="button"

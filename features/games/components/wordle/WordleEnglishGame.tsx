@@ -379,10 +379,10 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
   return (
     <div className="space-y-4 sm:space-y-5 select-none w-full max-w-4xl">
       {/* 1. Top Header Bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-end sm:justify-between gap-2">
         
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
           {/* Mute button */}
           <button
             type="button"
@@ -564,7 +564,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
       )}
 
       {/* 5. Virtual QWERTY Keyboard */}
-      <div className="space-y-1.5 pt-2">
+      <div className="space-y-1.5 pt-2 w-full max-w-md mx-auto">
         {KEYBOARD_ROWS.map((row, rIdx) => (
           <div key={rIdx} className="flex justify-center gap-1 sm:gap-1.5">
             {row.map((key) => {
@@ -589,7 +589,9 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
                   type="button"
                   onClick={() => handleKeyPress(key)}
                   className={`h-10 sm:h-11 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-90 select-none shadow-2xs ${
-                    isAction ? "px-2 sm:px-3 text-[11px] font-black" : "w-8 sm:w-9"
+                    isAction
+                      ? "flex-[1.5] max-w-[54px] px-1.5 sm:flex-none sm:max-w-none sm:px-3 text-[11px] font-black"
+                      : "flex-1 max-w-[34px] sm:flex-none sm:max-w-none sm:w-9"
                   } ${keyStyle}`}
                 >
                   {key === "BACKSPACE" ? (

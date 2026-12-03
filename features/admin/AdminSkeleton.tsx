@@ -10,17 +10,17 @@ export function AdminDashboardSectionsSkeleton() {
   return (
     <>
       {/* 4 KPI Cards (`Card variant="bezel"` + Live DB badge + 3 text elements) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <Card key={i} variant="bezel">
+          <Card key={i} variant="bezel" className="max-sm:!p-3.5">
             <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <ShimmerBox className="h-10 w-10 rounded-xl" />
-                <ShimmerBox className="h-5 w-16 rounded-full" />
+              <div className="flex items-center justify-between gap-1.5">
+                <ShimmerBox className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl shrink-0" />
+                <ShimmerBox className="h-5 w-14 sm:w-16 rounded-full" />
               </div>
               <div className="space-y-1.5 pt-0.5">
-                <ShimmerBox className="h-7 w-20 rounded-lg" />
-                <ShimmerBox className="h-3 w-28 rounded" />
+                <ShimmerBox className="h-7 w-16 sm:w-20 rounded-lg" />
+                <ShimmerBox className="h-3 w-24 sm:w-28 rounded" />
               </div>
             </div>
           </Card>
@@ -28,13 +28,13 @@ export function AdminDashboardSectionsSkeleton() {
       </div>
 
       {/* Pending VIP Approvals Card */}
-      <Card variant="bezel" noPadding className="p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="space-y-1.5">
-            <ShimmerBox className="h-3.5 w-40 rounded" />
-            <ShimmerBox className="h-5 w-48 rounded-lg" />
+      <Card variant="bezel" noPadding className="p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="space-y-1.5 min-w-0">
+            <ShimmerBox className="h-3.5 w-32 sm:w-40 rounded" />
+            <ShimmerBox className="h-5 w-40 sm:w-48 rounded-lg" />
           </div>
-          <ShimmerBox className="h-8 w-20 rounded-xl" />
+          <ShimmerBox className="h-8 w-20 rounded-xl shrink-0" />
         </div>
         <ShimmerBox className="h-18 w-full rounded-xl" />
       </Card>
@@ -88,10 +88,10 @@ export function AdminDashboardSectionsSkeleton() {
           </div>
         </Card>
 
-        <Card variant="bezel" noPadding className="lg:col-span-2 p-5 sm:p-6">
-          <div className="flex items-center justify-between gap-3 mb-4">
-            <ShimmerBox className="h-5 w-44 rounded-lg" />
-            <ShimmerBox className="h-9 w-48 rounded-xl" />
+        <Card variant="bezel" noPadding className="lg:col-span-2 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <ShimmerBox className="h-5 w-32 sm:w-44 rounded-lg" />
+            <ShimmerBox className="h-9 w-28 sm:w-48 rounded-xl" />
           </div>
           <div className="space-y-2.5">
             {[1, 2, 3, 4, 5, 6].map((row) => (

@@ -35,7 +35,7 @@ export function PracticeFlashcardArena({
         className="w-full flex items-center justify-center min-h-0 [perspective:1000px] cursor-pointer group"
       >
         <div
-          className={`w-full h-[270px] sm:h-[310px] rounded-3xl border transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.3)] ${
+          className={`w-full h-[290px] sm:h-[310px] rounded-3xl border transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.3)] ${
             fIsFlipped
               ? "[transform:rotateY(180deg)] bg-surface border-brand/50"
               : "bg-surface border-theme hover:border-brand/50"
@@ -72,7 +72,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Phát âm từ vựng (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
+                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -86,7 +86,7 @@ export function PracticeFlashcardArena({
                     }}
                     title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay (Phím B)"}
                     aria-label="Lưu vào sổ tay"
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                       isCurrentBookmarked
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
                         : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"
@@ -103,8 +103,8 @@ export function PracticeFlashcardArena({
             </div>
 
             {/* Word Centerpiece */}
-            <div className="flex flex-col items-center justify-center space-y-2 py-1 text-center">
-              <h2 className="text-4xl sm:text-5xl font-black font-display text-main tracking-tight">
+            <div className="flex flex-col items-center justify-center space-y-2 py-1 text-center w-full min-w-0">
+              <h2 className="text-3xl min-[375px]:text-4xl sm:text-5xl font-black font-display text-main tracking-tight break-words max-w-full">
                 {currentWord.word}
               </h2>
 
@@ -116,13 +116,13 @@ export function PracticeFlashcardArena({
             </div>
 
             {/* Subtle bottom hint */}
-            <div className="flex items-center justify-center text-[11px] font-semibold text-muted-theme">
+            <div className="flex items-center justify-center text-xs sm:text-[11px] font-semibold text-muted-theme">
               <span>Chạm thẻ để lật</span>
             </div>
           </div>
 
           {/* BACK SIDE (Meaning + Context Example) */}
-          <div className="absolute inset-0 w-full h-full p-5 sm:p-7 flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)] bg-surface rounded-3xl">
+          <div className="absolute inset-0 w-full h-full p-5 sm:p-7 flex flex-col justify-between [backface-visibility:hidden] [transform:rotateY(180deg)] bg-surface rounded-3xl overflow-y-auto">
             {/* Top Ribbon on Back */}
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-muted-theme">
@@ -138,7 +138,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Nghe lại phát âm (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
+                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -152,7 +152,7 @@ export function PracticeFlashcardArena({
                     }}
                     title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay (Phím B)"}
                     aria-label="Lưu vào sổ tay"
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                       isCurrentBookmarked
                         ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
                         : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"
@@ -169,12 +169,12 @@ export function PracticeFlashcardArena({
             </div>
 
             {/* Meaning & Word Reminder Centerpiece */}
-            <div className="flex flex-col items-center justify-center space-y-1.5 py-1 text-center">
-              <h3 className="text-3xl sm:text-4xl font-black font-display text-brand-text leading-snug tracking-tight">
+            <div className="flex flex-col items-center justify-center space-y-1.5 py-1 text-center w-full min-w-0">
+              <h3 className="text-2xl min-[375px]:text-3xl sm:text-4xl font-black font-display text-brand-text leading-snug tracking-tight break-words max-w-full">
                 {currentWord.meaning}
               </h3>
 
-              <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-sub font-mono">
+              <div className="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-bold text-sub font-mono">
                 <span>{currentWord.word}</span>
                 {currentWord.ipa && (
                   <>
@@ -193,7 +193,7 @@ export function PracticeFlashcardArena({
                       e.stopPropagation();
                       onPlayAudio(currentWord.example);
                     }}
-                    className="w-6 h-6 rounded-md bg-brand-tint text-brand-text flex items-center justify-center shrink-0 mt-0.5 hover:bg-brand hover:text-white transition-colors cursor-pointer"
+                    className="w-9 h-9 sm:w-6 sm:h-6 rounded-md bg-brand-tint text-brand-text flex items-center justify-center shrink-0 mt-0.5 hover:bg-brand hover:text-white transition-colors cursor-pointer"
                     title="Nghe câu ví dụ"
                     aria-label="Nghe câu ví dụ"
                   >

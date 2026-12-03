@@ -54,7 +54,7 @@ const AI_MODULES = [
 
 export default function AIHubPage() {
   return (
-    <PageEntranceWrapper className="min-h-screen bg-canvas pb-24 sm:pb-12">
+    <PageEntranceWrapper className="min-h-screen bg-canvas pb-24 md:pb-12">
       {/* ─── 1. STANDARDIZED APPTOPHEADER ─── */}
       <AppTopHeader>
         <AiSuiteNavTabs />

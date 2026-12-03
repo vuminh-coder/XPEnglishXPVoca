@@ -312,7 +312,7 @@ export function LandingShowcaseDeck({
       className="w-full max-w-[700px] lg:max-w-none mx-auto select-none space-y-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-3xl"
     >
       {/* Stacked Screenshot Cards Stage */}
-      <div className="relative w-full pt-8 sm:pt-9 px-0.5 sm:px-2">
+      <div className="relative w-full pt-8 sm:pt-9 px-0.5 sm:px-2 overflow-x-clip">
         {/* Aspect spacer locking 0px CLS */}
         <div
           className="w-full rounded-2xl border-2 border-transparent overflow-hidden invisible pointer-events-none"
@@ -431,12 +431,12 @@ export function LandingShowcaseDeck({
           onClick={bringBackToFront}
           aria-label="Ảnh trước đó"
           title="Ảnh trước đó"
-          className="w-8 h-8 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="w-9 h-9 sm:w-8 sm:h-8 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-1.5" aria-label="Chọn ảnh màn hình">
+        <div className="flex items-center gap-1" aria-label="Chọn ảnh màn hình">
           {slides.map((slide, idx) => {
             const isActive = idx === activeSlideIdx;
             return (
@@ -446,12 +446,16 @@ export function LandingShowcaseDeck({
                 aria-current={isActive ? "step" : undefined}
                 aria-label={slide.imageAlt}
                 onClick={() => focusSlide(idx)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  isActive
-                    ? "w-5 bg-brand"
-                    : "w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400"
-                }`}
-              />
+                className="min-w-[20px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center px-0.5 cursor-pointer"
+              >
+                <span
+                  className={`block h-1.5 rounded-full transition-all ${
+                    isActive
+                      ? "w-5 bg-brand"
+                      : "w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400"
+                  }`}
+                />
+              </button>
             );
           })}
         </div>
@@ -469,7 +473,7 @@ export function LandingShowcaseDeck({
           onClick={() => cycleFrontToBack(1)}
           aria-label="Lướt ảnh tiếp theo"
           title="Lướt ảnh đầu xuống cuối"
-          className="w-8 h-8 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="w-9 h-9 sm:w-8 sm:h-8 rounded-full border border-theme bg-surface hover:bg-surface-hover text-main inline-flex items-center justify-center transition-all active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <ChevronRight className="w-4 h-4" />
         </button>

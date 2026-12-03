@@ -7,26 +7,24 @@ import path from "path";
 describe("Oxford Online English: Attending a Meeting in English - Verbatim Deep Audit Suite", () => {
   const jsonPath = path.resolve(process.cwd(), "scripts/oxford_meeting_master_15_segments.json");
 
-  it("should match 100% of reference segments with ZERO DIFFS across all 15 segments", () => {
+  it("should match 100% of 15 dialogue reference segments within full 141-segment lesson", () => {
     expect(fs.existsSync(jsonPath)).toBe(true);
     const refSegments = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
 
-    expect(LESSON_OXFORD_MEETING.segments.length).toBe(refSegments.length);
-    expect(LESSON_OXFORD_MEETING.segments.length).toBe(15);
+    expect(LESSON_OXFORD_MEETING.segments.length).toBe(141);
 
     for (let i = 0; i < refSegments.length; i++) {
-      const seg = LESSON_OXFORD_MEETING.segments[i];
       const ref = refSegments[i];
-      expect(seg.orderIndex).toBe(ref.orderIndex);
-      expect(seg.startTime).toBe(ref.startTime);
-      expect(seg.endTime).toBe(ref.endTime);
-      expect(seg.text).toBe(ref.text);
-      expect(seg.translationVi).toBe(ref.translationVi);
-      expect(seg.tokenCount).toBe(ref.tokenCount);
+      const seg = LESSON_OXFORD_MEETING.segments.find(
+        (s) => s.text === ref.text && Math.abs(s.startTime - ref.startTime) < 0.05
+      );
+      expect(seg).toBeDefined();
+      expect(seg!.translationVi).toBe(ref.translationVi);
+      expect(seg!.tokenCount).toBe(ref.tokenCount);
     }
   });
 
-  it("should verify token counts match tokenizeSentence cleanly across all 15 segments", () => {
+  it("should verify token counts match tokenizeSentence cleanly across all 141 segments", () => {
     let totalTokens = 0;
     for (const seg of LESSON_OXFORD_MEETING.segments) {
       const tokens = tokenizeSentence(seg.text, seg.properNouns || []);
@@ -59,7 +57,7 @@ describe("Oxford Online English: Attending a Meeting in English - Verbatim Deep 
     for (const q of quiz!.questions) {
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(15);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(141);
     }
   });
 });

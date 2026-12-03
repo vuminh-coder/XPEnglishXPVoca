@@ -5,7 +5,14 @@
  * cancel protection, and mobile-safe fallbacks via /api/tts.
  */
 
-import { unlockMobileAudio } from "./mobileAudio";
+import {
+  unlockMobileAudio,
+  getSharedPlaybackAudio,
+  primeSharedPlaybackAudio,
+  getSharedAudioContext,
+  markSharedAudioPrimed,
+  isMobileBrowser,
+} from "./mobileAudio";
 
 export type TTSMode = "lesson_random" | "us" | "uk" | "au" | "multi_speaker";
 
@@ -113,13 +120,32 @@ function revokeActiveAudioUrl() {
   (window as any)._activeAudioObjectUrl = null;
 }
 
+function stopActiveWebAudio() {
+  if (typeof window === "undefined") return;
+  if ((window as any)._activeWebAudioTimer) {
+    try {
+      clearInterval((window as any)._activeWebAudioTimer);
+    } catch {}
+    (window as any)._activeWebAudioTimer = null;
+  }
+  if ((window as any)._activeWebAudioSource) {
+    try {
+      const src = (window as any)._activeWebAudioSource as AudioBufferSourceNode;
+      src.onended = null;
+      src.stop(0);
+      src.disconnect();
+    } catch {}
+    (window as any)._activeWebAudioSource = null;
+  }
+}
+
 /**
- * Cleanly stop all active SpeechSynthesis and fallback audio playback
+ * Cleanly stop all active SpeechSynthesis, HTMLAudio, and Web Audio fallback playback
  */
 export function stopTTS() {
   if (typeof window === "undefined") return;
 
-  // 0. Invalidate any in-flight /api/tts fetch requests
+  // 0. Invalidate any in-flight /api/tts fetch requests & pending chunk playback
   (window as any)._ttsRequestSeq = ((window as any)._ttsRequestSeq || 0) + 1;
   if ((window as any)._ttsAbortController) {
     try {
@@ -128,7 +154,7 @@ export function stopTTS() {
     (window as any)._ttsAbortController = null;
   }
 
-  // 1. Clear any pending pre-speech 0.3s silence delay timer
+  // 1. Clear any pending delay or speech startup timers
   if ((window as any)._speechDelayTimer) {
     try {
       clearTimeout((window as any)._speechDelayTimer);
@@ -136,10 +162,13 @@ export function stopTTS() {
     (window as any)._speechDelayTimer = null;
   }
 
-  // 2. Immediately cancel and silence browser SpeechSynthesis
+  // 2. Immediately cancel SpeechSynthesis only if active/pending (avoids idle cancel race in Chromium)
   if ("speechSynthesis" in window) {
     try {
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (synth.speaking || synth.pending || (window as any)._activeUtterance) {
+        synth.cancel();
+      }
     } catch {}
   }
 
@@ -148,25 +177,36 @@ export function stopTTS() {
     try {
       const activeUtterance = (window as any)._activeUtterance;
       activeUtterance._isCanceled = true;
+      activeUtterance.onstart = null;
+      activeUtterance.onboundary = null;
       activeUtterance.onend = null;
       activeUtterance.onerror = null;
     } catch {}
     (window as any)._activeUtterance = null;
   }
 
-  // 4. Stop active fallback HTML5 Audio & revoke any blob URL
+  // 4. Stop active HTML5 Audio cleanly while keeping shared unlocked element intact
   if ((window as any)._activeAudio) {
     try {
       const activeAudio = (window as any)._activeAudio as HTMLAudioElement;
       (activeAudio as any)._isCanceled = true;
       activeAudio.onended = null;
       activeAudio.onerror = null;
+      activeAudio.ontimeupdate = null;
+      activeAudio.onplaying = null;
+      activeAudio.onloadedmetadata = null;
+      activeAudio.muted = false;
       activeAudio.pause();
-      activeAudio.currentTime = 0;
-      activeAudio.src = "";
+      if (activeAudio !== getSharedPlaybackAudio()) {
+        activeAudio.currentTime = 0;
+        activeAudio.src = "";
+      }
     } catch {}
     (window as any)._activeAudio = null;
   }
+
+  // 5. Stop any active Web Audio fallback buffer playback
+  stopActiveWebAudio();
   revokeActiveAudioUrl();
 }
 
@@ -277,12 +317,116 @@ export function selectVoiceForContext(lessonId?: string, speakerIndex: number = 
 }
 
 /**
- * Central speak function with seed-based voice randomization, cancel protection, 0.3s pre-speech silence pause, and mobile fallback
+ * Detects mobile/tablet browsers where Web Speech is unreliable (silent without `onerror`)
+ * and where media playback is strictly gated by user gestures.
+ */
+export function isMobileAudioDevice(): boolean {
+  return isMobileBrowser();
+}
+
+/** Max characters per /api/tts request (the server route hard-caps text at 300 chars). */
+export const MAX_TTS_CHUNK_CHARS = 280;
+
+/**
+ * Splits long text into /api/tts-sized chunks at sentence → comma → word boundaries,
+ * so long sentences are read completely instead of being truncated at 300 chars.
+ */
+export function splitTextForTts(text: string, maxChars: number = MAX_TTS_CHUNK_CHARS): string[] {
+  const clean = (text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return [];
+  if (clean.length <= maxChars) return [clean];
+
+  const chunks: string[] = [];
+  let remaining = clean;
+  while (remaining.length > maxChars) {
+    const windowText = remaining.slice(0, maxChars + 1);
+    const minCut = Math.floor(maxChars * 0.4);
+    let cut = Math.max(
+      windowText.lastIndexOf(". "),
+      windowText.lastIndexOf("? "),
+      windowText.lastIndexOf("! ")
+    );
+    if (cut < minCut) cut = Math.max(cut, windowText.lastIndexOf(", "));
+    if (cut < minCut) cut = windowText.lastIndexOf(" ");
+    cut = cut > 0 ? cut + 1 : maxChars;
+
+    const piece = remaining.slice(0, cut).trim();
+    if (piece) chunks.push(piece);
+    remaining = remaining.slice(cut).trim();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
+}
+
+export function buildTtsStreamUrl(text: string, lang: string): string {
+  return `/api/tts?text=${encodeURIComponent(text)}&lang=${lang}`;
+}
+
+function resolveTargetLang(accent: string | undefined, settings: TTSSettings): string {
+  let targetLang = normalizeLanguageCode(accent || settings.fallbackAccent);
+  if (settings.mode === "us") targetLang = "en-US";
+  if (settings.mode === "uk") targetLang = "en-GB";
+  if (settings.mode === "au") targetLang = "en-AU";
+  return targetLang;
+}
+
+function cleanSpeechText(text: string): string {
+  return (text || "").replace(/[^a-zA-Z0-9\s,.?!']/g, "").trim();
+}
+
+// Client-side MP3 cache: prefetched sentences play with 0ms wait & zero network latency on tap
+const CLIENT_TTS_CACHE_MAX = 40;
+interface CachedClientAudioEntry {
+  objectUrl: string | null;
+  buffer: ArrayBuffer | null;
+}
+const clientTtsAudioCache = new Map<string, CachedClientAudioEntry>();
+
+function rememberClientAudio(
+  streamUrl: string,
+  objectUrl: string | null,
+  buffer: ArrayBuffer | null
+) {
+  const existing = clientTtsAudioCache.get(streamUrl);
+  if (existing) {
+    if (objectUrl && existing.objectUrl && existing.objectUrl !== objectUrl) {
+      try {
+        URL.revokeObjectURL(objectUrl);
+      } catch {}
+    } else if (objectUrl && !existing.objectUrl) {
+      existing.objectUrl = objectUrl;
+    }
+    if (buffer && !existing.buffer) {
+      existing.buffer = buffer;
+    }
+    return;
+  }
+
+  clientTtsAudioCache.set(streamUrl, { objectUrl, buffer });
+
+  while (clientTtsAudioCache.size > CLIENT_TTS_CACHE_MAX) {
+    const oldestKey = clientTtsAudioCache.keys().next().value;
+    if (!oldestKey) break;
+    const oldEntry = clientTtsAudioCache.get(oldestKey);
+    clientTtsAudioCache.delete(oldestKey);
+    const shared = getSharedPlaybackAudio();
+    if (oldEntry?.objectUrl && shared?.getAttribute("src") !== oldEntry.objectUrl) {
+      try {
+        URL.revokeObjectURL(oldEntry.objectUrl);
+      } catch {}
+    }
+  }
+}
+
+/**
+ * Central speak function with seed-based voice randomization, cancel protection and mobile-safe playback.
+ * Playback starts synchronously inside the caller's tap handler (no timers / awaits before `play()`),
+ * which is what Mobile Chrome & iOS WebKit require to allow audible playback.
  */
 export function speakLessonText(text: string, options: SpeakOptions = {}) {
   if (typeof window === "undefined") return;
 
-  const cleanText = text.replace(/[^a-zA-Z0-9\s,.?!']/g, "").trim();
+  const cleanText = cleanSpeechText(text);
   if (!cleanText) {
     options.onEnd?.();
     return;
@@ -291,21 +435,13 @@ export function speakLessonText(text: string, options: SpeakOptions = {}) {
   // Stop prior audio cleanly
   stopTTS();
 
-  // 1. Unlock mobile audio synchronously
+  // 1. Unlock mobile AudioContext & speech state synchronously inside the user gesture
   unlockMobileAudio();
 
-  const isMobileDevice =
-    typeof window !== "undefined" &&
-    (window.innerWidth < 768 ||
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-        navigator.userAgent || ""
-      ));
-
-  // 30ms silence cushion on mobile prevents AudioContext pop/buffer underrun, 0ms on desktop
-  const defaultDelay = isMobileDevice ? 30 : 0;
-  const delayMs = options.delayMs ?? defaultDelay;
-
+  // 2. Start immediately by default: any delay would drop the mobile user-gesture token
+  const delayMs = options.delayMs ?? 0;
   if (delayMs > 0) {
+    primeSharedPlaybackAudio();
     (window as any)._speechDelayTimer = setTimeout(() => {
       (window as any)._speechDelayTimer = null;
       executeSpeech(cleanText, options);
@@ -315,8 +451,18 @@ export function speakLessonText(text: string, options: SpeakOptions = {}) {
   }
 }
 
+/** If Desktop Web Speech has not started within this window, treat as silent and switch to MP3. */
+const SPEECH_START_TIMEOUT_MS = 850;
+
 function executeSpeech(cleanText: string, options: SpeakOptions) {
   const settings = getTTSSettings();
+
+  // Mobile Chrome/Safari: Web Speech frequently stays silent without firing onerror → stream server MP3 directly
+  if (isMobileAudioDevice() || !("speechSynthesis" in window)) {
+    fallbackStreamAudio(cleanText, options, settings);
+    return;
+  }
+
   const rawRate = Number(options.rate ?? settings.speed);
   const safeRate = Number.isFinite(rawRate) && rawRate > 0 ? Math.max(0.25, rawRate) : 1.0;
 
@@ -325,76 +471,122 @@ function executeSpeech(cleanText: string, options: SpeakOptions) {
   const pitchDelta = settings.pitchShift ? ((seed % 11) - 5) * 0.01 : 0;
   const effectivePitch = Math.max(0.8, Math.min((options.pitch ?? 1.0) + pitchDelta, 1.2));
 
-  // 2. Try Web Speech API
-  if ("speechSynthesis" in window) {
-    try {
-      const synth = window.speechSynthesis;
+  // Keep the shared <audio> element playable in case desktop Web Speech times out asynchronously
+  primeSharedPlaybackAudio();
 
-      if (synth.paused) {
-        synth.resume();
-      }
+  // Desktop: try Web Speech API first (native word boundaries), MP3 stream as safety net
+  try {
+    const synth = window.speechSynthesis;
 
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.rate = Math.max(0.5, Math.min(safeRate, 1.8));
-      utterance.pitch = effectivePitch;
-      utterance.volume = options.volume ?? 1.0;
+    if (synth.paused) {
+      synth.resume();
+    }
 
-      const selectedProfile = selectVoiceForContext(options.lessonId, options.speakerIndex, options.accent);
-      if (selectedProfile) {
-        utterance.voice = selectedProfile.voice;
-        utterance.lang = selectedProfile.voice.lang;
-      } else {
-        utterance.lang = normalizeLanguageCode(options.accent || settings.fallbackAccent);
-      }
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.rate = Math.max(0.5, Math.min(safeRate, 1.8));
+    utterance.pitch = effectivePitch;
+    utterance.volume = options.volume ?? 1.0;
 
-      // Prevent GC purge on Mobile Safari
-      (window as any)._activeUtterance = utterance;
+    const selectedProfile = selectVoiceForContext(options.lessonId, options.speakerIndex, options.accent);
+    if (selectedProfile) {
+      utterance.voice = selectedProfile.voice;
+      utterance.lang = selectedProfile.voice.lang;
+    } else {
+      utterance.lang = normalizeLanguageCode(options.accent || settings.fallbackAccent);
+    }
 
-      utterance.onboundary = (event: any) => {
-        if (event.name === "word" || event.name === "") {
-          const textBefore = cleanText.substring(0, event.charIndex);
-          const wordIdx = textBefore.trim().split(/\s+/).filter(Boolean).length;
-          options.onWordBoundary?.(event.charIndex, wordIdx);
-        }
-      };
+    // Prevent GC purge
+    (window as any)._activeUtterance = utterance;
 
-      // Watchdog timer to auto-cleanup in case mobile browser hangs onend (scaled inversely by safeRate)
+    let hasStarted = false;
+    let watchdog: ReturnType<typeof setTimeout> | null = null;
+    const isStale = () =>
+      Boolean((utterance as any)._isCanceled) || (window as any)._activeUtterance !== utterance;
+
+    const switchToServerAudio = () => {
+      (utterance as any)._isCanceled = true;
+      utterance.onstart = null;
+      utterance.onboundary = null;
+      utterance.onend = null;
+      utterance.onerror = null;
+      (window as any)._activeUtterance = null;
+      try {
+        synth.cancel();
+      } catch {}
+      fallbackStreamAudio(cleanText, options, settings);
+    };
+
+    // Engine stayed silent (no onstart): switch to server MP3 instead of faking completion
+    const startupTimer = setTimeout(() => {
+      if (hasStarted || isStale()) return;
+      console.warn("WebSpeech did not start, falling back to server TTS stream");
+      switchToServerAudio();
+    }, SPEECH_START_TIMEOUT_MS);
+
+    const markStarted = () => {
+      if (hasStarted) return;
+      hasStarted = true;
+      clearTimeout(startupTimer);
+
+      // Watchdog to auto-cleanup if the browser hangs onend after speaking started
       const baseEstimatedMs = Math.max(1500, (cleanText.length / 10) * 1000 + 1000);
-      const estimatedDurationMs = Math.round(baseEstimatedMs / safeRate);
-      const watchdog = setTimeout(() => {
-        if ((window as any)._activeUtterance === utterance) {
-          (utterance as any)._isCanceled = true;
-          (window as any)._activeUtterance = null;
-          options.onEnd?.();
-        }
-      }, estimatedDurationMs);
-
-      utterance.onend = () => {
-        clearTimeout(watchdog);
-        if ((utterance as any)._isCanceled) return;
+      const estimatedDurationMs = Math.round((baseEstimatedMs / safeRate) * 1.5);
+      watchdog = setTimeout(() => {
+        if (isStale()) return;
+        (utterance as any)._isCanceled = true;
         (window as any)._activeUtterance = null;
         options.onEnd?.();
-      };
+      }, estimatedDurationMs);
+    };
 
-      utterance.onerror = (err: any) => {
-        clearTimeout(watchdog);
-        if ((utterance as any)._isCanceled) return;
-        (window as any)._activeUtterance = null;
+    const clearTimers = () => {
+      clearTimeout(startupTimer);
+      if (watchdog) clearTimeout(watchdog);
+    };
 
-        const errorType = err?.error || "";
-        if (errorType === "canceled" || errorType === "interrupted") {
-          return;
-        }
+    utterance.onstart = () => {
+      markStarted();
+    };
 
-        console.warn("WebSpeech error, falling back to server TTS stream:", err);
-        fallbackStreamAudio(cleanText, options, settings);
-      };
+    utterance.onboundary = (event: any) => {
+      markStarted();
+      if (event.name === "word" || event.name === "") {
+        const textBefore = cleanText.substring(0, event.charIndex);
+        const wordIdx = textBefore.trim().split(/\s+/).filter(Boolean).length;
+        options.onWordBoundary?.(event.charIndex, wordIdx);
+      }
+    };
 
-      synth.speak(utterance);
-      return;
-    } catch (err) {
-      console.warn("Speech synthesis error, fallback to server TTS stream:", err);
-    }
+    utterance.onend = () => {
+      clearTimers();
+      if (isStale()) return;
+      if (!hasStarted) {
+        // Chromium cancel()→speak() race: utterance "ended" without ever speaking
+        switchToServerAudio();
+        return;
+      }
+      (window as any)._activeUtterance = null;
+      options.onEnd?.();
+    };
+
+    utterance.onerror = (err: any) => {
+      clearTimers();
+      if (isStale()) return;
+      (window as any)._activeUtterance = null;
+
+      const errorType = err?.error || "";
+      if (errorType === "canceled" || errorType === "interrupted") {
+        return;
+      }
+
+      console.warn("WebSpeech error, falling back to server TTS stream:", err);
+      fallbackStreamAudio(cleanText, options, settings);
+    };
+
+    synth.speak(utterance);
+    return;
+  } catch (err) {
+    console.warn("Speech synthesis error, fallback to server TTS stream:", err);
   }
 
   // 3. Fallback to Server-Side Audio Stream with selected accent
@@ -402,7 +594,8 @@ function executeSpeech(cleanText: string, options: SpeakOptions) {
 }
 
 /**
- * Fallback MP3 audio stream player using high-res Server TTS Proxy with normalized accent parameters
+ * Server MP3 player (/api/tts proxy) on ONE shared, gesture-unlocked <audio> element,
+ * with Web Audio API (`decodeAudioData`) recovery when <audio>.play() is blocked or stalls.
  */
 function fallbackStreamAudio(text: string, options: SpeakOptions, settings: TTSSettings) {
   const requestSeq = ((window as any)._ttsRequestSeq || 0) + 1;
@@ -424,11 +617,24 @@ function fallbackStreamAudio(text: string, options: SpeakOptions, settings: TTSS
   const isCanceled = () =>
     (window as any)._ttsRequestSeq !== requestSeq || Boolean(controller?.signal.aborted);
 
+  const sharedAudio = getSharedPlaybackAudio();
+
+  const detachHandlers = () => {
+    if (!sharedAudio) return;
+    sharedAudio.onended = null;
+    sharedAudio.onerror = null;
+    sharedAudio.ontimeupdate = null;
+    sharedAudio.onplaying = null;
+    sharedAudio.onloadedmetadata = null;
+  };
+
   const finishError = (err: any) => {
     if (settled || isCanceled()) return;
     settled = true;
+    detachHandlers();
+    stopActiveWebAudio();
     (window as any)._activeAudio = null;
-    revokeActiveAudioUrl();
+    console.warn("[TTS] Audio playback failed:", err);
     if (options.onError) {
       options.onError(err);
     } else {
@@ -436,114 +642,251 @@ function fallbackStreamAudio(text: string, options: SpeakOptions, settings: TTSS
     }
   };
 
-  try {
-    let targetLang = normalizeLanguageCode(options.accent || settings.fallbackAccent);
-    if (settings.mode === "us") targetLang = "en-US";
-    if (settings.mode === "uk") targetLang = "en-GB";
-    if (settings.mode === "au") targetLang = "en-AU";
+  const chunks = splitTextForTts(text);
+  if (chunks.length === 0) {
+    settled = true;
+    options.onEnd?.();
+    return;
+  }
 
-    const rawRate = Number(options.rate ?? settings.speed);
-    const safeRate = Number.isFinite(rawRate) && rawRate > 0 ? Math.max(0.25, rawRate) : 1.0;
-    const playbackRate = Math.max(0.5, Math.min(safeRate, 1.8));
+  const targetLang = resolveTargetLang(options.accent, settings);
+  const rawRate = Number(options.rate ?? settings.speed);
+  const safeRate = Number.isFinite(rawRate) && rawRate > 0 ? Math.max(0.25, rawRate) : 1.0;
+  const playbackRate = Math.max(0.5, Math.min(safeRate, 1.8));
+  const volume = Math.max(0, Math.min(1, options.volume ?? 1.0));
 
-    // Use our ultra-reliable, CORS-free Next.js TTS proxy
-    const streamUrl = `/api/tts?text=${encodeURIComponent(text.slice(0, 300))}&lang=${targetLang}`;
+  // Word-boundary emulation (MP3 playback has no native boundary events)
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const wordEndOffsets: number[] = [];
+  let wordCharsTotal = 0;
+  for (const word of words) {
+    wordCharsTotal += word.length + 1;
+    wordEndOffsets.push(wordCharsTotal);
+  }
+  const totalChunkChars = Math.max(1, chunks.reduce((sum, chunk) => sum + chunk.length, 0));
 
-    const attachAndPlay = (audioSrc: string) => {
-      if (isCanceled()) {
-        revokeActiveAudioUrl();
-        return;
-      }
+  let chunkIndex = 0;
+  let charsBeforeChunk = 0;
+  let lastWordIdx = -1;
 
-      const audio = new Audio(audioSrc);
-      audio.playbackRate = playbackRate;
-      audio.volume = options.volume ?? 1.0;
+  const emitWordProgress = (currentTimeSec: number, durationSec: number) => {
+    if (!options.onWordBoundary || isCanceled() || words.length === 0) return;
+    if (!Number.isFinite(durationSec) || durationSec <= 0) return;
 
-      (window as any)._activeAudio = audio;
+    const chunk = chunks[chunkIndex] || "";
+    const ratioInChunk = Math.min(1, Math.max(0, currentTimeSec / durationSec));
+    const spokenChars = charsBeforeChunk + ratioInChunk * chunk.length;
+    const target = (spokenChars / totalChunkChars) * wordCharsTotal;
+    let wordIdx = wordEndOffsets.findIndex((end) => target < end);
+    if (wordIdx < 0) wordIdx = words.length - 1;
 
-      audio.onended = () => {
-        if ((audio as any)._isCanceled || settled || isCanceled()) return;
-        settled = true;
-        (window as any)._activeAudio = null;
-        revokeActiveAudioUrl();
-        options.onEnd?.();
-      };
+    if (wordIdx !== lastWordIdx) {
+      lastWordIdx = wordIdx;
+      options.onWordBoundary(Math.round(target), wordIdx);
+    }
+  };
 
-      audio.onerror = (err) => {
-        if ((audio as any)._isCanceled) return;
-        finishError(err);
-      };
+  const advanceOrFinish = () => {
+    if (settled || isCanceled()) return;
+    charsBeforeChunk += (chunks[chunkIndex] || "").length;
+    chunkIndex += 1;
+    if (chunkIndex < chunks.length) {
+      playCurrentChunk();
+      return;
+    }
+    settled = true;
+    detachHandlers();
+    stopActiveWebAudio();
+    (window as any)._activeAudio = null;
+    options.onEnd?.();
+  };
 
-      try {
-        const playResult = audio.play();
-        if (playResult && typeof (playResult as Promise<void>).catch === "function") {
-          (playResult as Promise<void>).catch((err) => {
-            if ((audio as any)._isCanceled) return;
-            console.warn("Server audio stream playback failed:", err);
-            finishError(err);
-          });
-        }
-      } catch (err) {
-        if ((audio as any)._isCanceled) return;
-        console.warn("Server audio stream playback threw:", err);
-        finishError(err);
-      }
-    };
-
-    if (
-      typeof fetch === "function" &&
-      typeof URL !== "undefined" &&
-      typeof URL.createObjectURL === "function"
-    ) {
-      void (async () => {
-        try {
-          const res = await fetch(streamUrl, controller ? { signal: controller.signal } : undefined);
-          if (isCanceled()) return;
-          if (!res || !res.ok) {
-            throw new Error(`TTS HTTP ${res?.status ?? "unknown"}`);
-          }
-          const blob = await res.blob();
-          if (isCanceled()) return;
-          if (!blob || blob.size === 0) {
-            throw new Error("Empty TTS audio payload");
-          }
-          const objectUrl = URL.createObjectURL(blob);
-          if (isCanceled()) {
-            try {
-              URL.revokeObjectURL(objectUrl);
-            } catch {}
-            return;
-          }
-          revokeActiveAudioUrl();
-          (window as any)._activeAudioObjectUrl = objectUrl;
-          attachAndPlay(objectUrl);
-        } catch (err: any) {
-          if (err?.name === "AbortError" || isCanceled()) return;
-          console.warn("Server audio stream fetch failed:", err);
-          finishError(err);
-        }
-      })();
+  // Web Audio API recovery when HTMLAudioElement is blocked or fails (uses pre-unlocked AudioContext)
+  const playCurrentChunkViaWebAudio = async (streamUrl: string, originalErr: any) => {
+    if (isCanceled() || settled) return;
+    const ctx = getSharedAudioContext();
+    if (!ctx || typeof fetch !== "function") {
+      finishError(originalErr);
       return;
     }
 
-    attachAndPlay(streamUrl);
-  } catch (err) {
-    console.warn("Fallback audio failed:", err);
-    finishError(err);
-  }
+    try {
+      if (ctx.state === "suspended") {
+        await ctx.resume();
+      }
+
+      let rawBuffer = clientTtsAudioCache.get(streamUrl)?.buffer ?? null;
+      if (!rawBuffer) {
+        const res = await fetch(streamUrl, controller ? { signal: controller.signal } : undefined);
+        if (isCanceled() || settled) return;
+        if (!res || !res.ok) {
+          throw new Error(`TTS HTTP ${res?.status ?? "unknown"}`);
+        }
+        rawBuffer = await res.arrayBuffer();
+        if (isCanceled() || settled) return;
+        if (!rawBuffer || rawBuffer.byteLength === 0) {
+          throw new Error("Empty TTS audio payload");
+        }
+        const blob = new Blob([rawBuffer], { type: "audio/mpeg" });
+        const objectUrl =
+          typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
+            ? URL.createObjectURL(blob)
+            : null;
+        rememberClientAudio(streamUrl, objectUrl, rawBuffer);
+      }
+
+      const decoded = await ctx.decodeAudioData(rawBuffer.slice(0));
+      if (isCanceled() || settled) return;
+
+      stopActiveWebAudio();
+
+      const source = ctx.createBufferSource();
+      source.buffer = decoded;
+      source.playbackRate.value = playbackRate;
+
+      const gainNode = ctx.createGain();
+      gainNode.gain.value = volume;
+
+      source.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      (window as any)._activeWebAudioSource = source;
+      const startedAt = ctx.currentTime;
+      const effectiveDurationSec = Math.max(0.2, decoded.duration / playbackRate);
+
+      if (options.onWordBoundary) {
+        (window as any)._activeWebAudioTimer = setInterval(() => {
+          if (isCanceled() || settled) return;
+          const elapsed = Math.max(0, ctx.currentTime - startedAt);
+          emitWordProgress(elapsed, effectiveDurationSec);
+        }, 90);
+      }
+
+      source.onended = () => {
+        stopActiveWebAudio();
+        if (settled || isCanceled()) return;
+        advanceOrFinish();
+      };
+
+      source.start(0);
+    } catch (webAudioErr) {
+      if ((webAudioErr as any)?.name === "AbortError" || isCanceled()) return;
+      finishError(webAudioErr || originalErr);
+    }
+  };
+
+  const playCurrentChunk = () => {
+    if (isCanceled() || settled) return;
+    const streamUrl = buildTtsStreamUrl(chunks[chunkIndex], targetLang);
+    const cached = clientTtsAudioCache.get(streamUrl);
+    const src = cached?.objectUrl || streamUrl;
+
+    if (!sharedAudio) {
+      void playCurrentChunkViaWebAudio(streamUrl, new Error("HTMLAudioElement not available"));
+      return;
+    }
+
+    const audio: HTMLAudioElement = sharedAudio;
+    let chunkRecovered = false;
+    const triggerRecovery = (err: any) => {
+      if (chunkRecovered || isCanceled() || settled) return;
+      chunkRecovered = true;
+      detachHandlers();
+      (window as any)._activeAudio = null;
+      void playCurrentChunkViaWebAudio(streamUrl, err);
+    };
+
+    const enforceSpeedAndGain = () => {
+      try {
+        audio.muted = false;
+        audio.defaultPlaybackRate = playbackRate;
+        audio.playbackRate = playbackRate;
+        audio.volume = volume;
+      } catch {}
+    };
+
+    audio.onended = () => {
+      if (chunkRecovered) return;
+      advanceOrFinish();
+    };
+    audio.onerror = () => {
+      triggerRecovery(audio.error || new Error("Audio element error"));
+    };
+    audio.ontimeupdate = () => {
+      emitWordProgress(audio.currentTime, audio.duration);
+    };
+    audio.onloadedmetadata = enforceSpeedAndGain;
+    audio.onplaying = () => {
+      enforceSpeedAndGain();
+      markSharedAudioPrimed();
+    };
+
+    (window as any)._activeAudio = audio;
+
+    try {
+      markSharedAudioPrimed();
+      enforceSpeedAndGain();
+      audio.src = src;
+
+      // Called synchronously (zero await before play) to keep the Mobile Chrome/WebKit user gesture
+      const playResult = audio.play();
+      if (playResult && typeof (playResult as Promise<void>).then === "function") {
+        (playResult as Promise<void>)
+          .then(() => {
+            if (!isCanceled() && !settled && !chunkRecovered) {
+              enforceSpeedAndGain();
+            }
+          })
+          .catch((err) => {
+            if (isCanceled() || settled) return;
+            triggerRecovery(err);
+          });
+      }
+    } catch (err) {
+      triggerRecovery(err);
+    }
+  };
+
+  playCurrentChunk();
 }
 
 /**
- * Prefetches and warms the audio cache for an upcoming sentence (0ms next sentence playback)
+ * Prefetches sentence audio into an in-memory MP3 + ArrayBuffer cache (0ms playback on tap)
  */
 export function prefetchAudioSentence(text: string, accent?: string) {
-  if (typeof window === "undefined" || !text) return;
+  if (typeof window === "undefined" || !text || typeof fetch !== "function") return;
   try {
-    const targetLang = normalizeLanguageCode(accent || "en-US");
-    const streamUrl = `/api/tts?text=${encodeURIComponent(text.slice(0, 300))}&lang=${targetLang}`;
-    const p = fetch(streamUrl, { priority: "low" as any });
-    if (p && typeof p.catch === "function") {
-      p.catch(() => {});
-    }
+    const settings = getTTSSettings();
+    const targetLang = resolveTargetLang(accent, settings);
+    const chunks = splitTextForTts(cleanSpeechText(text)).slice(0, 2);
+
+    chunks.forEach((chunk) => {
+      const streamUrl = buildTtsStreamUrl(chunk, targetLang);
+      if (clientTtsAudioCache.has(streamUrl)) return;
+
+      const request = fetch(streamUrl, { priority: "low" } as RequestInit);
+      if (!request || typeof request.then !== "function") return;
+
+      request
+        .then((res: any) =>
+          res && res.ok && typeof res.blob === "function" ? res.blob() : null
+        )
+        .then(async (blob: Blob | null) => {
+          if (!blob || blob.size === 0) return;
+
+          const objectUrl =
+            typeof URL !== "undefined" && typeof URL.createObjectURL === "function"
+              ? URL.createObjectURL(blob)
+              : null;
+          let buffer: ArrayBuffer | null = null;
+          if (typeof blob.arrayBuffer === "function") {
+            try {
+              buffer = await blob.arrayBuffer();
+            } catch {}
+          }
+          rememberClientAudio(streamUrl, objectUrl, buffer);
+        })
+        .catch(() => {});
+    });
   } catch {}
 }

@@ -32,6 +32,8 @@ import {
   MyVocabTabFilter,
 } from "@/stores/vocabularyCatalogStore";
 import { getBasicVocabularyById } from "@/features/vocabulary/data/basicVocabularies";
+import { getAdvancedVocabularyById } from "@/features/vocabulary/data/advancedVocabularies";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { safeSpeakText, stopTTS } from "@/shared/utils/mobileAudio";
 import { playSyntheticAudioFeedback } from "@/features/listening/utils/dictationEngine";
 
@@ -100,11 +102,16 @@ export default function MyVocabularyPage() {
 
   const enrichedLearned = useMemo(() => {
     return learned.map((item) => {
-      if (item.word) return item;
-      const fallback = getBasicVocabularyById(item.vocabId);
+      const normalizedProf =
+        typeof item.proficiency === "number" && item.proficiency > 5
+          ? Math.min(5, Math.max(1, Math.round(item.proficiency / 20)))
+          : Math.min(5, Math.max(0, Number(item.proficiency) || 0));
+      const baseItem = normalizedProf !== item.proficiency ? { ...item, proficiency: normalizedProf } : item;
+      if (baseItem.word) return baseItem;
+      const fallback = getBasicVocabularyById(baseItem.vocabId) || getAdvancedVocabularyById(baseItem.vocabId);
       if (fallback) {
         return {
-          ...item,
+          ...baseItem,
           word: fallback.word,
           phonetic: fallback.phonetic,
           definition: fallback.definition,
@@ -115,7 +122,7 @@ export default function MyVocabularyPage() {
           examples: fallback.examples,
         };
       }
-      return item;
+      return baseItem;
     });
   }, [learned]);
 
@@ -168,7 +175,25 @@ export default function MyVocabularyPage() {
 
   const handleQuickPractice = (vocabId: string) => {
     practiceWord(vocabId, true);
-    awardXp(15);
+    let canAwardWordXp = true;
+    if (typeof window !== "undefined") {
+      try {
+        const uid = user?.id || "local_user";
+        const todayKey = `xp_quick_vocab_reward_${uid}_${getLocalDateString(new Date())}`;
+        const rewardedSet = new Set<string>(JSON.parse(localStorage.getItem(todayKey) || "[]"));
+        if (rewardedSet.has(vocabId)) {
+          canAwardWordXp = false;
+        } else {
+          rewardedSet.add(vocabId);
+          localStorage.setItem(todayKey, JSON.stringify(Array.from(rewardedSet)));
+        }
+      } catch {
+        // Ignore storage quota errors
+      }
+    }
+    if (canAwardWordXp) {
+      awardXp(15);
+    }
     playSyntheticAudioFeedback("correct");
   };
 
@@ -212,7 +237,7 @@ export default function MyVocabularyPage() {
 
   return (
     <PageEntranceWrapper
-      className="min-h-screen bg-canvas space-y-4 pb-24 sm:pb-12 font-sans antialiased text-main select-none"
+      className="min-h-screen bg-canvas space-y-4 pb-24 md:pb-12 font-sans antialiased text-main select-none"
       suppressHydrationWarning
     >
       {/* ─── APP TOP HEADER (56px Baseline with VocabSuiteNavTabs) ─── */}
@@ -250,7 +275,7 @@ export default function MyVocabularyPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto text-xs bg-canvas-subtle border border-theme px-3 py-1.5 rounded-xl">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto text-xs bg-canvas-subtle border border-theme px-3 py-1.5 rounded-xl max-w-full">
             <span className="text-sub font-medium">Đã làm chủ:</span>
             <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
               {masteredWords.length}/{enrichedLearned.length} từ
@@ -327,13 +352,14 @@ export default function MyVocabularyPage() {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Tìm kiếm theo từ vựng hoặc nghĩa tiếng Việt"
               placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..."
-              className="w-full pl-10 pr-9 py-2 rounded-xl bg-surface-input border border-theme text-xs sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
+              className="w-full pl-10 pr-9 py-2 rounded-xl bg-surface-input border border-theme text-base sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer p-0.5 rounded-md hover:bg-surface-hover transition-colors"
+                aria-label="Xóa từ khóa tìm kiếm"
+                className="absolute right-0.5 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer rounded-md hover:bg-surface-hover transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -451,7 +477,7 @@ export default function MyVocabularyPage() {
                       <button
                         type="button"
                         onClick={() => toggleFavorite(v.vocabId)}
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
+                        className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
                           item.isFavorite
                             ? "border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-500"
                             : "border-theme bg-transparent text-muted-theme hover:text-main hover:bg-surface-hover"
@@ -470,15 +496,15 @@ export default function MyVocabularyPage() {
 
                     {/* 2. Word Line with Inline Audio Speaker */}
                     <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-base sm:text-lg font-black text-main group-hover:text-brand-text transition-colors font-display tracking-tight leading-snug line-clamp-2">
+                      <div className="flex items-start justify-between gap-2 min-w-0">
+                        <h3 className="text-base sm:text-lg font-black text-main group-hover:text-brand-text transition-colors font-display tracking-tight leading-snug line-clamp-2 min-w-0 break-words">
                           {v.word}
                         </h3>
 
                         <button
                           type="button"
                           onClick={() => handleSpeak(v.word || "", `word_${v.vocabId}`)}
-                          className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                          className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                             isWordPlaying
                               ? "bg-brand text-white border-brand animate-pulse"
                               : "border-theme bg-canvas-subtle text-sub hover:text-brand-text hover:border-brand-subtle"
@@ -523,7 +549,7 @@ export default function MyVocabularyPage() {
                         <button
                           type="button"
                           onClick={() => handleSpeak(firstExample, `ex_${v.vocabId}`)}
-                          className={`p-1 rounded-md transition-all cursor-pointer shrink-0 ${
+                          className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md transition-all cursor-pointer shrink-0 ${
                             isExamplePlaying
                               ? "text-brand-text bg-brand-tint animate-pulse"
                               : "text-muted-theme hover:text-main"
@@ -566,11 +592,11 @@ export default function MyVocabularyPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickPractice(v.vocabId)}
-                      className="h-7.5 px-3 text-[11px] font-bold text-white bg-brand hover:bg-brand-hover shadow-xs hover:shadow-sm rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 font-display"
+                      className="min-h-[36px] sm:min-h-0 h-9 sm:h-7.5 px-3 text-xs sm:text-[11px] font-bold text-white bg-brand hover:bg-brand-hover shadow-xs hover:shadow-sm rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 font-display"
                       title="Ôn tập nhanh và nhận điểm XP"
                     >
                       <span>Ôn tập</span>
-                      <span className="text-[10px] text-white/80 font-mono">+15 XP</span>
+                      <span className="text-[11px] sm:text-[10px] text-white/80 font-mono">+15 XP</span>
                     </button>
                   </div>
                 </div>

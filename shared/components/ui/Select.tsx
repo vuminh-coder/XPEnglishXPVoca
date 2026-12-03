@@ -55,7 +55,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             id={selectId}
             aria-invalid={Boolean(error)}
             className={cn(
-              "w-full min-h-[44px] appearance-none rounded-xl border-[1.5px] bg-surface-input pl-3.5 pr-10 text-sm font-semibold text-main transition-[background-color,border-color,box-shadow] duration-150 focus:bg-surface focus:outline-none focus:ring-3 cursor-pointer disabled:opacity-50",
+              "w-full min-h-[44px] appearance-none rounded-xl border-[1.5px] bg-surface-input pl-3.5 pr-10 text-base sm:text-sm font-semibold text-main transition-[background-color,border-color,box-shadow] duration-150 focus:bg-surface focus:outline-none focus:ring-3 cursor-pointer disabled:opacity-50",
               error
                 ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
                 : "border-theme hover:border-theme-strong focus:border-brand focus:ring-brand/15",

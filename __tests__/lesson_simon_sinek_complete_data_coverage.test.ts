@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { LESSON_SIMON_SINEK } from "@/features/listening/data/lessons/lesson_simon_sinek";
 
 describe("Simon Sinek: How Great Leaders Inspire Action - Complete Data Coverage Test Suite", () => {
@@ -7,15 +8,15 @@ describe("Simon Sinek: How Great Leaders Inspire Action - Complete Data Coverage
     expect(LESSON_SIMON_SINEK.externalId).toBe("qp0HIF3SfI4");
     expect(LESSON_SIMON_SINEK.slug).toBe("simon-sinek-how-great-leaders-inspire-action");
     expect(LESSON_SIMON_SINEK.categoryId).toBe("cat_ielts_listen");
-    expect(LESSON_SIMON_SINEK.durationSeconds).toBe(350);
-    expect(LESSON_SIMON_SINEK.durationFormatted).toBe("05:50");
+    expect(LESSON_SIMON_SINEK.durationSeconds).toBe(1115);
+    expect(LESSON_SIMON_SINEK.durationFormatted).toBe("18:35");
     expect(LESSON_SIMON_SINEK.cefrLevel).toBe("B2");
     expect(LESSON_SIMON_SINEK.accent).toBe("en-US");
   });
 
-  it("should have exactly 72 master segments with complete fields and 1-indexed orderIndex", () => {
+  it("should have exactly 282 master segments with complete fields and 1-indexed orderIndex", () => {
     expect(LESSON_SIMON_SINEK.segments).toBeDefined();
-    expect(LESSON_SIMON_SINEK.segments.length).toBe(72);
+    expect(LESSON_SIMON_SINEK.segments.length).toBe(282);
 
     for (let i = 0; i < LESSON_SIMON_SINEK.segments.length; i++) {
       const seg = LESSON_SIMON_SINEK.segments[i];
@@ -33,13 +34,11 @@ describe("Simon Sinek: How Great Leaders Inspire Action - Complete Data Coverage
       expect(seg.tokenCount).toBeDefined();
       expect(seg.tokenCount).toBeGreaterThan(0);
 
-      // Verify tokenCount matches regex JS exactly
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 
-  it("should maintain chronological continuity across all 72 segments", () => {
+  it("should maintain chronological continuity across all 282 segments", () => {
     const segments = LESSON_SIMON_SINEK.segments;
     let prevStartTime = -1;
     for (let i = 0; i < segments.length; i++) {
@@ -73,7 +72,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - Complete Data Coverage
       expect(q.targetedConceptVi?.length).toBeGreaterThan(5);
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(72);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(282);
     }
   });
 

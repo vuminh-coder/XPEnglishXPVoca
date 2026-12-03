@@ -214,9 +214,33 @@ export function handlePrismaError(error: unknown): { error: string; status: numb
     };
   }
 
-  const message = error instanceof Error ? error.message : "Internal server error";
+  if (error instanceof Prisma.PrismaClientValidationError) {
+    return {
+      error: "Dữ liệu truy vấn không hợp lệ.",
+      status: 400,
+    };
+  }
+
   return {
-    error: message,
+    error: "Đã xảy ra lỗi hệ thống cơ sở dữ liệu. Vui lòng thử lại sau.",
     status: 500,
   };
+}
+
+/**
+ * Logs full error details server-side and returns a safe client-facing message
+ * without leaking SQL queries, Prisma internals, or connection strings.
+ */
+export function safeApiErrorMessage(
+  error: unknown,
+  fallback = "Đã xảy ra lỗi máy chủ nội bộ. Vui lòng thử lại sau."
+): string {
+  console.error("[API Internal Error]:", error);
+  if (error instanceof Prisma.PrismaClientInitializationError) {
+    return "Hệ thống cơ sở dữ liệu hiện không khả dụng. Vui lòng quay lại sau.";
+  }
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    return "Dữ liệu đã tồn tại trong hệ thống.";
+  }
+  return fallback;
 }

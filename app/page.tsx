@@ -287,7 +287,7 @@ export default function LandingPage() {
                 <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
                 Nền tảng học tiếng Anh thông minh
               </p>
-              <h1 className="text-3xl sm:text-4xl lg:text-[32px] xl:text-[38px] font-display font-extrabold leading-[1.18] tracking-[-0.02em] text-main max-w-[490px]">
+              <h1 className="text-[26px] sm:text-4xl lg:text-[32px] xl:text-[38px] font-display font-extrabold leading-[1.18] tracking-[-0.02em] text-main max-w-[490px]">
                 Chinh phục từ vựng và phản xạ nghe nói cùng{" "}
                 <span className="text-brand-text whitespace-nowrap">
                   XP English
@@ -327,7 +327,7 @@ export default function LandingPage() {
             </div>
 
             {/* Cohesive Low-Noise Metric Strip (60-30-10 Color Discipline) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-5 gap-y-3 pt-4 border-t border-theme max-w-md">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-3 sm:gap-x-5 gap-y-3 pt-4 border-t border-theme max-w-md">
               <div>
                 <div className="text-xl sm:text-[22px] font-display font-extrabold tabular-nums whitespace-nowrap text-brand-text leading-tight">
                   10,000+
@@ -465,7 +465,7 @@ export default function LandingPage() {
 
           {/* Right 6 cols: Color-Coded Hairline Vocab Catalog Directory */}
           <div id="vocab-library" className="scroll-mt-20 lg:col-span-6 space-y-3.5">
-            <div className="flex items-baseline justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
                 <h2 className="text-lg sm:text-[21px] font-display font-bold text-main tracking-tight flex items-center gap-2">
                   <BookOpen className="w-4.5 h-4.5 text-brand-text shrink-0" />
@@ -489,13 +489,13 @@ export default function LandingPage() {
                 <Link
                   key={track.name}
                   href={track.href}
-                  className="py-3 flex items-center justify-between gap-3 group hover:text-brand-text transition-colors"
+                  className="py-3 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 group hover:text-brand-text transition-colors"
                 >
-                  <span className="text-[13px] sm:text-sm font-semibold text-main group-hover:text-brand-text inline-flex items-center gap-2.5 min-w-0 truncate">
+                  <span className="text-[13px] sm:text-sm font-semibold text-main group-hover:text-brand-text inline-flex items-center gap-2.5 min-w-0 sm:truncate">
                     <span className={`w-2 h-2 rounded-full shrink-0 ${track.dot}`} />
-                    <span className="truncate">{track.name}</span>
+                    <span className="sm:truncate">{track.name}</span>
                   </span>
-                  <span className="text-xs sm:text-[13px] font-sans font-medium text-muted-theme shrink-0 tabular-nums">
+                  <span className="text-xs sm:text-[13px] font-sans font-medium text-muted-theme pl-4.5 sm:pl-0 sm:shrink-0 tabular-nums">
                     {track.meta}
                   </span>
                 </Link>
@@ -547,7 +547,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-4 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 shrink-0">
               {hasAuthenticatedUser ? (
                 <Link
                   href="/dashboard"
@@ -593,37 +593,37 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[13px] font-medium">
               <Link
                 href="/vocabulary"
-                className="text-sub hover:text-brand-text transition-colors"
+                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
               >
                 Kho từ vựng
               </Link>
               <Link
                 href="/myvideo"
-                className="text-sub hover:text-brand-text transition-colors"
+                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
               >
                 Video của tôi
               </Link>
               <Link
                 href="/roadmap"
-                className="text-sub hover:text-brand-text transition-colors"
+                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
               >
                 Lộ trình AI
               </Link>
               <Link
                 href="/privacy"
-                className="text-sub hover:text-brand-text transition-colors"
+                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
               >
                 Bảo mật
               </Link>
               <Link
                 href="/terms"
-                className="text-sub hover:text-brand-text transition-colors"
+                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
               >
                 Điều khoản
               </Link>
               <a
                 href="mailto:support@xpenglish.com"
-                className="text-sub hover:text-brand-text transition-colors"
+                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
               >
                 Liên hệ hỗ trợ
               </a>

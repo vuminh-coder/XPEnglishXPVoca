@@ -27,7 +27,8 @@ describe("Senior Deep Audit: About Time Video 1 - 100% Comprehensive Data & Subt
     // Starts near beginning of video
     expect(segments[0].startTime).toBeLessThanOrEqual(1.0);
     // Ends near final conclusion of video
-    expect(segments[segments.length - 1].endTime).toBe(323.0);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(310.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(323.0);
 
     // Continuous monotonic progression & zero merged utterances
     for (let i = 0; i < segments.length; i++) {

@@ -1,6 +1,6 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { calculateLevelProgression, calculateXp, MatchResult, VALID_RESULTS } from "@/shared/utils/xp";
 import { sanitizeInput } from "@/infrastructure/security/validation";
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     const body = await request.json();
-    const { opponent, userScore, oppScore, result } = body;
+    const { opponent, userScore, oppScore, result, durationSeconds } = body;
 
     // Validate required fields
     if (!opponent || userScore === undefined || oppScore === undefined || !result) {
@@ -23,11 +23,25 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid match result" }, { status: 400 });
     }
 
-    // Validate scores are non-negative integers
+    // Validate scores are non-negative bounded integers (max 15 questions on Hard mode, capped at 20)
     const parsedUserScore = parseInt(userScore, 10);
     const parsedOppScore = parseInt(oppScore, 10);
-    if (isNaN(parsedUserScore) || isNaN(parsedOppScore) || parsedUserScore < 0 || parsedOppScore < 0) {
+    if (
+      isNaN(parsedUserScore) ||
+      isNaN(parsedOppScore) ||
+      parsedUserScore < 0 ||
+      parsedOppScore < 0 ||
+      parsedUserScore > 20 ||
+      parsedOppScore > 20
+    ) {
       return NextResponse.json({ error: "Invalid score values" }, { status: 400 });
+    }
+
+    if (durationSeconds !== undefined && durationSeconds !== null) {
+      const parsedDuration = Number(durationSeconds);
+      if (!Number.isFinite(parsedDuration) || (result === "WIN" && parsedDuration < 8)) {
+        return NextResponse.json({ error: "Thời lượng trận đấu không hợp lệ." }, { status: 400 });
+      }
     }
 
     const expectedResult: MatchResult =
@@ -205,9 +219,11 @@ export async function POST(request: Request) {
       coinsAwarded: transactionResult.coinsGained,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Internal server error";
     console.error("POST /api/pvp/match-submit error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể lưu kết quả trận đấu lúc này.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -273,8 +289,10 @@ export async function GET(request: Request) {
       },
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Internal server error";
     console.error("GET /api/pvp/match-submit error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải lịch sử thách đấu lúc này.") },
+      { status: 500 }
+    );
   }
 }

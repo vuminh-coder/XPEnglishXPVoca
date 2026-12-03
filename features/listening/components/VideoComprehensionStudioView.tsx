@@ -348,7 +348,18 @@ export function VideoComprehensionStudioView({
         if (res.ok && data.success && data.summary) {
           setSummaryResult(data.summary);
           if (data.summary.xpEarned > 0) {
-            awardXp(data.summary.xpEarned);
+            if (data.profile) {
+              useAuthStore.getState().updateUserStats({
+                totalXp: data.profile.totalXp,
+                level: data.profile.level,
+                title: data.profile.title,
+                coins: data.profile.coins,
+                minutesStudied: data.profile.minutesStudied,
+              });
+              useAuthStore.getState().syncStreak(true);
+            } else {
+              awardXp(data.summary.xpEarned);
+            }
             addToast({
               title: "Chúc mừng!",
               message: `Bạn đã nhận được +${data.summary.xpEarned} XP Đọc hiểu Video!`,
@@ -411,7 +422,7 @@ export function VideoComprehensionStudioView({
   }
 
   return (
-    <div className="w-full h-screen min-h-screen bg-canvas flex flex-col font-sans select-none overflow-hidden">
+    <div className="w-full h-dvh min-h-dvh lg:h-screen bg-canvas flex flex-col font-sans select-none overflow-hidden">
       {/* 1. STUDIO TOP HEADER (UNIFIED WITH DICTATION & SHADOWING) */}
       <StudioTopHeader
         title={effectiveTitle}
@@ -460,7 +471,7 @@ export function VideoComprehensionStudioView({
       <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 items-stretch min-h-0 overflow-hidden">
         {/* CỘT TRÁI (8/12): KHỐI VIDEO SÁT 100% TỪ DICTATION + CÂU HỎI ĐỌC HIỂU */}
         <div
-          className={`lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-canvas ${
+          className={`lg:col-span-8 min-w-0 px-3.5 sm:px-6 pt-3 pb-8 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-canvas ${
             mobileTab === "video_quiz" ? "block" : "hidden lg:block"
           }`}
         >
@@ -550,21 +561,21 @@ export function VideoComprehensionStudioView({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-                  <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-3 max-w-md mx-auto">
+                  <div className="p-2.5 sm:p-3.5 rounded-xl bg-canvas-subtle border border-theme">
                     <div className="text-xs text-sub font-medium mb-1">
                       {quizLang === "en" ? "Correct" : "Đúng"}
                     </div>
-                    <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
+                    <div className="text-base sm:text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
                       {summaryResult.correctCount} / {quizData?.questions.length}
                     </div>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-canvas-subtle border border-theme">
+                  <div className="p-2.5 sm:p-3.5 rounded-xl bg-canvas-subtle border border-theme">
                     <div className="text-xs text-sub font-medium mb-1">
                       {quizLang === "en" ? "Accuracy" : "Độ chính xác"}
                     </div>
-                    <div className="text-xl font-black text-brand-text font-mono">
+                    <div className="text-base sm:text-xl font-black text-brand-text font-mono">
                       {summaryResult.scorePercentage}%
                     </div>
                   </div>

@@ -258,14 +258,14 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm trò chơi, chính tả, nghe..."
-            className="w-full h-9 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer"
+              className="absolute right-0 sm:right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>

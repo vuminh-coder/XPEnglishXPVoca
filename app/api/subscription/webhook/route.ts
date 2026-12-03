@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 import { PlanKey } from "@/features/premium/types";
 
@@ -107,9 +107,8 @@ export async function POST(req: NextRequest) {
       userId: activation.profile.id,
     });
   } catch (error: any) {
-    console.error("[Subscription Webhook Error]:", error);
     return NextResponse.json(
-      { success: false, error: error?.message || "Webhook processing failed" },
+      { success: false, error: safeApiErrorMessage(error, "Xử lý webhook thất bại.") },
       { status: 500 }
     );
   }

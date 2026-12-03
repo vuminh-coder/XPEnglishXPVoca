@@ -117,29 +117,16 @@ export function ProfileHeroCard({
           </div>
 
           <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-main truncate">
-                  {displayName}
-                </h1>
-                {user?.isPremium && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                    <Crown className="w-3 h-3" />
-                    PRO
-                  </span>
-                )}
-              </div>
-
-              {/* Mobile-only edit action */}
-              <button
-                type="button"
-                onClick={onEditClick}
-                aria-label="Chỉnh sửa hồ sơ"
-                className="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand hover:text-brand-text transition-colors shrink-0"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Sửa
-              </button>
+            <div className="flex flex-wrap items-center gap-2 min-w-0">
+              <h1 className="text-xl min-[375px]:text-2xl sm:text-3xl font-bold tracking-tight text-main break-words">
+                {displayName}
+              </h1>
+              {user?.isPremium && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 shrink-0">
+                  <Crown className="w-3 h-3" />
+                  PRO
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm">
@@ -166,6 +153,19 @@ export function ProfileHeroCard({
                   </span>
                 </>
               )}
+            </div>
+
+            {/* Mobile-only uncrushed edit action */}
+            <div className="sm:hidden pt-1">
+              <button
+                type="button"
+                onClick={onEditClick}
+                aria-label="Chỉnh sửa hồ sơ"
+                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand hover:text-brand-text transition-colors cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+                Chỉnh sửa hồ sơ
+              </button>
             </div>
 
             <p className="text-sm text-sub line-clamp-2">

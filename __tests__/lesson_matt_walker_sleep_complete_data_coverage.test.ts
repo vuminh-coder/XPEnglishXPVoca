@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import {
   LESSON_MATT_WALKER_SLEEP,
   QUIZ_MATT_WALKER_SLEEP,
@@ -58,11 +59,10 @@ describe("Sleep Is Your Superpower - Matt Walker (vid_matt_walker_sleep) - Compl
     }
   });
 
-  it("Test 4: Token Count Precision with Regular Expressions", () => {
+  it("Test 4: Token Count Precision with Workspace Tokenizer", () => {
     const segments = LESSON_MATT_WALKER_SLEEP.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(expectedTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 

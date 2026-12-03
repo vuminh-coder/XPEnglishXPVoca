@@ -211,7 +211,7 @@ export function AiConversationScoreCard({
         </div>
 
         {/* Hairline 4-Axis Metric Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-theme bg-canvas-subtle divide-y sm:divide-y-0 sm:divide-x divide-[var(--xp-border)]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-theme bg-canvas-subtle [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t sm:[&>*:nth-child(even)]:border-l-0 sm:[&>*:nth-child(n+3)]:border-t-0 sm:divide-x divide-[var(--xp-border)]">
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
             <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
               <Target className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -327,7 +327,7 @@ export function AiConversationScoreCard({
                       <button
                         type="button"
                         onClick={() => playAudio(item.betterPhrasing!)}
-                        className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer"
+                        className="text-xs font-bold text-brand-text hover:underline inline-flex items-center justify-center gap-1 min-h-[36px] px-2 -my-1.5 sm:min-h-0 sm:px-0 sm:my-0 rounded-lg shrink-0 cursor-pointer"
                         title="Nghe cách diễn đạt bản xứ"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -389,7 +389,7 @@ export function AiConversationScoreCard({
                   <button
                     type="button"
                     onClick={() => playAudio(m.text)}
-                    className="text-muted-theme hover:text-brand-text shrink-0 p-0.5 cursor-pointer"
+                    className="text-muted-theme hover:text-brand-text shrink-0 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center rounded-lg cursor-pointer"
                     title="Nghe lại câu này"
                   >
                     <Volume2 className="w-3.5 h-3.5" />
@@ -433,11 +433,11 @@ export function AiConversationScoreCard({
 
       {/* Topic Selector Modal */}
       {isTopicModalOpen && allTopics && onSelectTopic && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 bg-black/50 backdrop-blur-xs">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-xl max-h-[85vh] rounded-2xl bg-surface border border-theme shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-xl max-h-[85dvh] rounded-2xl bg-surface border border-theme shadow-2xl flex flex-col overflow-hidden"
           >
             <div className="p-3.5 border-b border-theme flex items-center justify-between">
               <div className="flex items-center gap-2">

@@ -62,7 +62,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center md:pl-64 p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md overflow-y-auto"
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md overflow-y-auto"
         onClick={onClose}
       >
         <motion.div
@@ -71,7 +71,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-5xl rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/90 dark:border-slate-800 shadow-2xl p-4 sm:p-7 space-y-5 sm:space-y-6 select-none font-sans max-h-[90vh] overflow-y-auto"
+          className="w-full max-w-5xl rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/90 dark:border-slate-800 shadow-2xl p-4 sm:p-7 space-y-5 sm:space-y-6 select-none font-sans max-h-[90dvh] overflow-y-auto"
         >
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
@@ -281,8 +281,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             </div>
 
             {/* Font Size Adjuster Toolbar */}
-            <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex items-center gap-1 self-start md:self-auto">
-              <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 uppercase font-mono">
+            <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex flex-wrap items-center gap-1 self-start md:self-auto max-w-full">
+              <span className="text-xs sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 uppercase font-mono">
                 Cỡ chữ:
               </span>
               <button
@@ -476,7 +476,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 </div>
               </div>
               <pre
-                className={`p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-950 text-emerald-800 dark:text-emerald-300 font-mono max-h-96 overflow-y-auto border border-slate-200/80 dark:border-slate-800 shadow-inner selection:bg-emerald-500/20 selection:text-emerald-900 dark:selection:text-emerald-200 ${
+                className={`p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-950 text-emerald-800 dark:text-emerald-300 font-mono max-h-96 overflow-y-auto overflow-x-auto border border-slate-200/80 dark:border-slate-800 shadow-inner selection:bg-emerald-500/20 selection:text-emerald-900 dark:selection:text-emerald-200 ${
                   exportFontSize === "sm"
                     ? "text-xs leading-relaxed"
                     : exportFontSize === "lg"

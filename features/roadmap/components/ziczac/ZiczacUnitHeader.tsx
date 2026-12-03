@@ -163,24 +163,24 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
             onClick={(e) => {
               if (e.target === e.currentTarget) setShowGuidebook(false);
             }}
-            className="fixed inset-0 z-[9000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in"
+            className="fixed inset-0 z-[9000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in"
           >
           <div
             role="dialog"
             aria-modal="true"
             aria-label={`Hướng dẫn ${unitTag}: ${cleanTitle}`}
-            className="bg-surface border border-theme rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto"
+            className="bg-surface border border-theme rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-theme">
-              <div className="flex items-center gap-2 text-sm font-bold font-display text-main">
-                <Sparkles className="w-4 h-4 text-brand-text" />
-                <span>Sổ Tay Hướng Dẫn: {unit.unitTitle}</span>
+            <div className="flex items-center justify-between pb-2 border-b border-theme gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold font-display text-main min-w-0">
+                <Sparkles className="w-4 h-4 text-brand-text shrink-0" />
+                <span className="truncate">Sổ Tay Hướng Dẫn: {unit.unitTitle}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowGuidebook(false)}
                 aria-label="Đóng hướng dẫn"
-                className="w-8 h-8 rounded-xl bg-surface-hover flex items-center justify-center text-sub hover:text-main cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-surface-hover flex items-center justify-center text-sub hover:text-main cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -252,7 +252,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
                         }
                         aria-label={`Nghe phát âm ${item.phrase}`}
                         title="Nghe phát âm mẫu"
-                        className="shrink-0 w-7 h-7 rounded-lg bg-brand-tint hover:bg-brand/20 text-brand-text flex items-center justify-center transition-colors cursor-pointer"
+                        className="shrink-0 w-9 h-9 sm:w-7 sm:h-7 rounded-lg bg-brand-tint hover:bg-brand/20 text-brand-text flex items-center justify-center transition-colors cursor-pointer"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
                       </button>

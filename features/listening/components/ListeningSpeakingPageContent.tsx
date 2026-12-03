@@ -592,7 +592,12 @@ export function ListeningSpeakingPageContent({
       if (htRaw !== null) setHideTranslation(JSON.parse(htRaw));
 
       const volRaw = localStorage.getItem("xp_listening_volume");
-      if (volRaw) setCurrentVolume(parseFloat(volRaw));
+      if (volRaw !== null) {
+        const parsed = parseFloat(volRaw);
+        if (Number.isFinite(parsed)) {
+          setCurrentVolume(Math.max(0, Math.min(1, parsed)));
+        }
+      }
     } catch {}
   }, []);
 
@@ -611,14 +616,21 @@ export function ListeningSpeakingPageContent({
   }, [currentLesson?.accent]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Prefetch sentence N+1 TTS audio
+  // Prefetch current & next sentence TTS audio only when audio/TTS playback applies (0 extra calls in Video mode)
   useEffect(() => {
     if (!currentLesson?.transcript) return;
+    const mediaInfo = resolveLessonMedia(currentLesson);
+    if (mediaInfo.isVideoLesson && mediaDisplayMode !== "audio") return;
+
+    const current = currentLesson.transcript[currentSentenceIndex];
+    if (current?.text) {
+      prefetchAudioSentence(current.text, currentAccent || currentLesson?.accent);
+    }
     const upcoming = currentLesson.transcript[currentSentenceIndex + 1];
     if (upcoming?.text) {
-      prefetchAudioSentence(upcoming.text, currentAccent);
+      prefetchAudioSentence(upcoming.text, currentAccent || currentLesson?.accent);
     }
-  }, [currentLesson, currentSentenceIndex, currentAccent]);
+  }, [currentLesson, currentSentenceIndex, currentAccent, mediaDisplayMode]);
 
   // Fetch Audio Catalog SWR
   useEffect(() => {
@@ -748,6 +760,18 @@ export function ListeningSpeakingPageContent({
           matched = w;
         }
       }
+      // Skip pure-punctuation timing entries (e.g. "–", "—", "-") so karaoke never stalls on punctuation
+      const isPurePunc = (token?: string) =>
+        !token || /^[^a-zA-Z0-9\p{L}]+$/u.test(token.trim());
+      if (matched >= 0 && isPurePunc(words[matched])) {
+        const forward = words.findIndex((wd: string, idx: number) => idx > matched && !isPurePunc(wd));
+        const backward = [...words]
+          .slice(0, matched)
+          .reverse()
+          .findIndex((wd: string) => !isPurePunc(wd));
+        if (forward !== -1) matched = forward;
+        else if (backward !== -1) matched = matched - 1 - backward;
+      }
       nextWordIdx = Math.min(
         words.length - 1,
         Math.max(0, matched < 0 ? 0 : matched)
@@ -869,7 +893,7 @@ export function ListeningSpeakingPageContent({
           const isMatchingLesson =
             cached &&
             cached.id &&
-            cached._timelineRev === "v3_20261125" &&
+            cached._timelineRev === "v4_20261203" &&
             (isSameLessonId(cached.id, queryLessonId) ||
               (canonical && isSameLessonId(cached.id, canonical)));
           if (
@@ -958,7 +982,7 @@ export function ListeningSpeakingPageContent({
           try {
             const payloadToCache = JSON.stringify({
               ...detail,
-              _timelineRev: "v3_20261125",
+              _timelineRev: "v4_20261203",
             });
             localStorage.setItem(detailCacheKey, payloadToCache);
             localStorage.setItem(
@@ -1073,7 +1097,7 @@ export function ListeningSpeakingPageContent({
       currentSentence?.endTime !== undefined &&
       currentSentence.endTime > currentSentence.startTime
         ? Number(
-            (currentSentence.endTime - currentSentence.startTime).toFixed(1)
+            (currentSentence.endTime - currentSentence.startTime).toFixed(3)
           )
         : Math.max(
             3,
@@ -1191,7 +1215,13 @@ export function ListeningSpeakingPageContent({
     [fontSizeLevel, addToast]
   );
 
-  // Audio Playback & TTS
+  // Audio Playback & TTS + YouTube synchronous gesture ref
+  const videoPlaybackControlRef = useRef<{
+    syncTogglePlay: (willPlay: boolean, overrideStartTime?: number, overrideEndTime?: number) => void;
+    rewind5s?: () => void;
+    forward5s?: () => void;
+  } | null>(null);
+
   const handleSpeakSentence = useCallback(
     (text: string, index: number) => {
       speakLessonText(text, {
@@ -1208,6 +1238,16 @@ export function ListeningSpeakingPageContent({
           setActivePlaybackWordIndex(null);
           setSentencePlaybackTime(0);
         },
+        onError: () => {
+          setPlayingSentenceText(null);
+          setActivePlaybackWordIndex(null);
+          setSentencePlaybackTime(0);
+          addToast({
+            type: "warning",
+            title: "Không thể phát âm thanh",
+            message: "Vui lòng chạm lại nút Phát hoặc kiểm tra âm lượng thiết bị.",
+          });
+        },
       });
     },
     [
@@ -1216,21 +1256,30 @@ export function ListeningSpeakingPageContent({
       currentLesson?.accent,
       currentAccent,
       currentVolume,
+      addToast,
     ]
   );
 
   const handleTogglePlayCurrentSentence = useCallback(() => {
     if (!currentSentence) return;
+    const mediaInfo = resolveLessonMedia(currentLesson);
+    const shouldUseTts = !mediaInfo.isVideoLesson || mediaDisplayMode === "audio";
+
     if (playingSentenceText === currentSentence.text) {
-      stopTTS();
+      if (shouldUseTts) {
+        stopTTS();
+      } else {
+        videoPlaybackControlRef.current?.syncTogglePlay(false);
+      }
       setPlayingSentenceText(null);
       setActivePlaybackWordIndex(null);
     } else {
       setPlayingSentenceText(currentSentence.text);
       setActivePlaybackWordIndex(0);
-      const mediaInfo = resolveLessonMedia(currentLesson);
-      if (!mediaInfo.isVideoLesson || mediaDisplayMode === "audio") {
+      if (shouldUseTts) {
         handleSpeakSentence(currentSentence.text, currentSentenceIndex);
+      } else {
+        videoPlaybackControlRef.current?.syncTogglePlay(true);
       }
     }
   }, [
@@ -1265,15 +1314,15 @@ export function ListeningSpeakingPageContent({
   );
 
   const handleRewindAudioSpeech = useCallback(() => {
-    stopTTS();
-    setPlayingSentenceText(null);
     setSentencePlaybackTime(0);
     if (currentSentence?.text) {
-      setTimeout(() => {
-        setPlayingSentenceText(currentSentence.text);
-        handleSpeakSentence(currentSentence.text, currentSentenceIndex);
-      }, 30);
+      setPlayingSentenceText(currentSentence.text);
+      setActivePlaybackWordIndex(0);
+      handleSpeakSentence(currentSentence.text, currentSentenceIndex);
       addToast({ type: "info", title: "Phát lại câu từ đầu" });
+    } else {
+      stopTTS();
+      setPlayingSentenceText(null);
     }
   }, [currentSentence, currentSentenceIndex, handleSpeakSentence, addToast]);
 
@@ -1646,13 +1695,19 @@ export function ListeningSpeakingPageContent({
       setSentencePlaybackTime(0);
       const targetS = currentLesson?.transcript?.[idx];
       if (targetS?.text) {
-        setTimeout(() => {
-          setPlayingSentenceText(targetS.text);
-          const mediaInfo = resolveLessonMedia(currentLesson);
-          if (!mediaInfo.isVideoLesson || mediaDisplayMode === "audio") {
-            handleSpeakSentence(targetS.text, idx);
-          }
-        }, 30);
+        const mediaInfo = resolveLessonMedia(currentLesson);
+        const shouldUseTts = !mediaInfo.isVideoLesson || mediaDisplayMode === "audio";
+        setPlayingSentenceText(targetS.text);
+        setActivePlaybackWordIndex(0);
+        if (shouldUseTts) {
+          handleSpeakSentence(targetS.text, idx);
+        } else {
+          videoPlaybackControlRef.current?.syncTogglePlay(
+            true,
+            targetS.startTime,
+            targetS.endTime
+          );
+        }
       }
     },
     [
@@ -1825,15 +1880,23 @@ export function ListeningSpeakingPageContent({
       } else if (e.code === "ArrowLeft") {
         e.preventDefault();
         if (isCurrentLessonVideo && mediaDisplayMode !== "audio") {
-          setSentencePlaybackTime((prev) => Math.max(0, prev - 5));
-          addToast({ type: "info", title: "Tua lùi 5s" });
+          if (videoPlaybackControlRef.current?.rewind5s) {
+            videoPlaybackControlRef.current.rewind5s();
+          } else {
+            setSentencePlaybackTime((prev) => Math.max(0, prev - 5));
+            addToast({ type: "info", title: "Tua lùi 5s" });
+          }
         } else {
           handleRewindAudioSpeech();
         }
       } else if (e.code === "ArrowRight") {
         e.preventDefault();
-        setSentencePlaybackTime((prev) => prev + 5);
-        addToast({ type: "info", title: "Tua nhanh 5s" });
+        if (isCurrentLessonVideo && mediaDisplayMode !== "audio" && videoPlaybackControlRef.current?.forward5s) {
+          videoPlaybackControlRef.current.forward5s();
+        } else {
+          setSentencePlaybackTime((prev) => prev + 5);
+          addToast({ type: "info", title: "Tua nhanh 5s" });
+        }
       } else if (
         practiceMode === "shadowing" &&
         (((e.key === "w" || e.key === "W" || e.code === "KeyW") &&
@@ -2134,9 +2197,17 @@ export function ListeningSpeakingPageContent({
                   lessonId: currentLesson?.id,
                   accent: currentAccent || currentLesson?.accent,
                   rate: 1.0,
+                  onError: () => {
+                    addToast({
+                      type: "warning",
+                      title: "Không thể phát phát âm từ",
+                      message: "Hãy chạm lại vào biểu tượng loa hoặc kiểm tra âm lượng thiết bị.",
+                    });
+                  },
                 })
               }
               onToast={(t) => addToast(t)}
+              videoControlRef={videoPlaybackControlRef}
               recommendedLessons={recommendedLessons}
             />
           </motion.div>

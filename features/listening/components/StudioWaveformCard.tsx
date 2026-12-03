@@ -104,7 +104,9 @@ function StudioWaveformCardComponent({
     if (typeof window === "undefined") return 1.0;
     try {
       const saved = localStorage.getItem("xp_listening_volume");
-      return saved ? parseFloat(saved) : 1.0;
+      if (saved === null) return 1.0;
+      const parsed = parseFloat(saved);
+      return Number.isFinite(parsed) ? Math.max(0, Math.min(1, parsed)) : 1.0;
     } catch {
       return 1.0;
     }
@@ -112,9 +114,18 @@ function StudioWaveformCardComponent({
   const [isMuted, setIsMuted] = useState(false);
 
   const currentVolume = controlledVolume !== undefined ? controlledVolume : internalVolume;
+  const lastNonZeroVolumeRef = useRef<number>(currentVolume > 0 ? currentVolume : 0.8);
+  useEffect(() => {
+    if (currentVolume > 0) {
+      lastNonZeroVolumeRef.current = currentVolume;
+    }
+  }, [currentVolume]);
 
   const handleVolumeChange = (newVol: number) => {
     const safeVol = Math.max(0, Math.min(1, newVol));
+    if (safeVol > 0) {
+      lastNonZeroVolumeRef.current = safeVol;
+    }
     setInternalVolume(safeVol);
     if (safeVol > 0 && isMuted) setIsMuted(false);
     if (typeof window !== "undefined") {
@@ -125,18 +136,22 @@ function StudioWaveformCardComponent({
     if (onVolumeChange) onVolumeChange(safeVol);
   };
 
+  const effectiveVolume = isMuted ? 0 : currentVolume;
+  const isEffectivelyMuted = effectiveVolume === 0;
+
   const toggleMute = () => {
-    if (isMuted) {
+    if (isEffectivelyMuted) {
+      const restored = currentVolume > 0 ? currentVolume : lastNonZeroVolumeRef.current || 0.8;
       setIsMuted(false);
-      if (currentVolume === 0) handleVolumeChange(0.8);
-      else if (onVolumeChange) onVolumeChange(currentVolume);
+      handleVolumeChange(restored);
     } else {
+      if (currentVolume > 0) {
+        lastNonZeroVolumeRef.current = currentVolume;
+      }
       setIsMuted(true);
       if (onVolumeChange) onVolumeChange(0);
     }
   };
-
-  const effectiveVolume = isMuted ? 0 : currentVolume;
 
   const formatTime = (seconds: number): string => {
     const safeSeconds = Math.max(0, Math.floor(seconds || 0));
@@ -260,7 +275,7 @@ function StudioWaveformCardComponent({
           </button>
 
           {/* Inline Smooth Volume Slider */}
-          <div className="hidden xs:flex items-center gap-1.5 pl-1.5 border-l border-theme">
+          <div className="hidden sm:flex items-center gap-1.5 pl-1.5 border-l border-theme">
             <input
               type="range"
               min="0"

@@ -16,8 +16,8 @@ describe("Anne-Marie & James Arthur: Rewrite The Stars (ff4c64b7-ea82-4963-a4f6-
     expect(lesson.externalId).toBe("pRfmrE0ToTo");
     expect(lesson.cefrLevel).toBe("B1");
     expect(lesson.accent).toBe("en-US");
-    expect(lesson.durationFormatted).toBe("01:45");
-    expect(lesson.durationSeconds).toBe(105);
+    expect(lesson.durationFormatted).toBe("03:47");
+    expect(lesson.durationSeconds).toBe(227);
     expect(lesson.sourceType).toBe("YOUTUBE");
     expect(lesson.supportedTypes).toBe("BOTH");
     expect(lesson.viewCount).toBe(3950);
@@ -25,9 +25,9 @@ describe("Anne-Marie & James Arthur: Rewrite The Stars (ff4c64b7-ea82-4963-a4f6-
     expect(lesson.thumbnailUrl).toBeDefined();
   });
 
-  it("Test 2: Master Segments Volume & Chronological Progression (1-indexed 1..18)", () => {
+  it("Test 2: Master Segments Volume & Chronological Progression (1-indexed 1..43)", () => {
     const segments = LESSON_REWRITE_THE_STARS.segments;
-    expect(segments.length).toBe(18);
+    expect(segments.length).toBe(43);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -37,8 +37,9 @@ describe("Anne-Marie & James Arthur: Rewrite The Stars (ff4c64b7-ea82-4963-a4f6-
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(0.8);
-    expect(segments[segments.length - 1].endTime).toBe(105);
+    expect(segments[0].startTime).toBeLessThanOrEqual(2.0);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(210.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(227.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -68,7 +69,7 @@ describe("Anne-Marie & James Arthur: Rewrite The Stars (ff4c64b7-ea82-4963-a4f6-
       expect(seg.tokenCount).toBe(tokens.length);
       totalTokens += seg.tokenCount!;
     }
-    expect(totalTokens).toBe(184);
+    expect(totalTokens).toBe(369);
   });
 
   it("Test 5: Zero Merged Utterances Standard", () => {

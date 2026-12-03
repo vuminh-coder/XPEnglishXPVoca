@@ -310,7 +310,7 @@ export function DictationWorkspace({
       case 3:
         return "h-14 sm:h-15 text-xl sm:text-2xl font-medium";
       default:
-        return "h-10 sm:h-11 text-sm sm:text-base font-medium";
+        return "h-10 sm:h-11 text-base font-medium";
     }
   }, [fontSizeLevel]);
 
@@ -1098,7 +1098,7 @@ export function DictationWorkspace({
                   }
                   inputRef.current?.focus();
                 }}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer"
+                className="absolute right-1.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer"
                 title="Xóa nội dung"
                 aria-label="Xóa nội dung"
               >

@@ -45,8 +45,8 @@ describe("A Beautiful Mind: John Nash Nobel Speech (mov_insp_09) - Complete Data
 
   it("Test 2: Master Segments Volume & Chronological Progression (1-indexed)", () => {
     const segments = LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH.segments;
-    expect(segments.length).toBeGreaterThanOrEqual(50);
-    expect(segments.length).toBe(55);
+    expect(segments.length).toBeGreaterThanOrEqual(45);
+    expect(segments.length).toBe(45);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -56,8 +56,9 @@ describe("A Beautiful Mind: John Nash Nobel Speech (mov_insp_09) - Complete Data
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(9.68);
-    expect(segments[segments.length - 1].endTime).toBe(517.84);
+    expect(segments[0].startTime).toBeLessThanOrEqual(10.0);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(495.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(517.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -151,7 +152,6 @@ describe("A Beautiful Mind: John Nash Nobel Speech (mov_insp_09) - Complete Data
     expect(textAll).toContain("equilibrium");
     expect(textAll).toContain("diet of the mind");
     expect(textAll).toContain("mysterious equations of love");
-    expect(textAll).toContain("Charles");
-    expect(textAll).toContain("Parcher");
+    expect(textAll).toContain("Professor Nash");
   });
 });

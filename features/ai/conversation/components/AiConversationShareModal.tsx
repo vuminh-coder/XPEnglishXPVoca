@@ -79,12 +79,12 @@ export function AiConversationShareModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
       >
         {/* Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -158,7 +158,7 @@ export function AiConversationShareModal({
             </div>
 
             {/* Big Score & Grade Display */}
-            <div className="p-3 rounded-xl bg-white/10 dark:bg-black/20 border border-white/20 flex items-center justify-between gap-3">
+            <div className="p-3 rounded-xl bg-white/10 dark:bg-black/20 border border-white/20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300">
                   <Trophy className="w-7 h-7" />
@@ -185,7 +185,7 @@ export function AiConversationShareModal({
             </div>
 
             {/* 4 Metrics Strip */}
-            <div className="grid grid-cols-4 gap-1.5 text-center text-white">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-white">
               <div className="p-2 rounded-lg bg-white/10 border border-white/15">
                 <span className="text-xs uppercase font-bold text-blue-200 block">Mục tiêu</span>
                 <span className="text-xs font-black font-mono">{completedGoalsCount}/{currentTopic.goals.length}</span>

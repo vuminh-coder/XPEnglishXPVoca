@@ -313,7 +313,33 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Lời chào của sinh viên khi chào tạm biệt Giáo sư John Nash trên khuôn viên Đại học Princeton.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Goodbye,","start":9.58,"end":10.68},{"word":"have","start":10.68,"end":11.25},{"word":"a","start":11.25,"end":11.34},{"word":"nice","start":11.34,"end":11.46},{"word":"day.","start":11.46,"end":13.86}]
+      "wordTimings": [
+        {
+          "word": "Goodbye,",
+          "start": 9.58,
+          "end": 10.68
+        },
+        {
+          "word": "have",
+          "start": 10.68,
+          "end": 11.25
+        },
+        {
+          "word": "a",
+          "start": 11.25,
+          "end": 11.34
+        },
+        {
+          "word": "nice",
+          "start": 11.34,
+          "end": 11.46
+        },
+        {
+          "word": "day.",
+          "start": 11.46,
+          "end": 13.86
+        }
+      ]
     },
     {
       "orderIndex": 2,
@@ -330,7 +356,28 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Người đàn ông lạ mặt trong âu phục lịch sự tiếp cận John Nash.",
       "tokenCount": 4,
-      "wordTimings": [{"word":"Excuse","start":14.75,"end":15.52},{"word":"me,","start":15.52,"end":15.78},{"word":"Professor","start":15.78,"end":16.94},{"word":"Nash?","start":16.94,"end":17.45}]
+      "wordTimings": [
+        {
+          "word": "Excuse",
+          "start": 14.75,
+          "end": 15.52
+        },
+        {
+          "word": "me,",
+          "start": 15.52,
+          "end": 15.78
+        },
+        {
+          "word": "Professor",
+          "start": 15.78,
+          "end": 16.94
+        },
+        {
+          "word": "Nash?",
+          "start": 16.94,
+          "end": 17.45
+        }
+      ]
     },
     {
       "orderIndex": 3,
@@ -346,7 +393,73 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Phản xạ sinh tồn của Nash: ông phải hỏi sinh viên bên cạnh để xác nhận người lạ kia là người thật hay ảo giác hoang tưởng.",
       "tokenCount": 13,
-      "wordTimings": [{"word":"Can","start":20.77,"end":21.41},{"word":"you","start":21.41,"end":21.53},{"word":"see","start":21.53,"end":25.37},{"word":"him?","start":25.37,"end":29.2},{"word":"Forgive","start":29.2,"end":30.2},{"word":"me,","start":30.2,"end":30.32},{"word":"I'm","start":30.32,"end":30.41},{"word":"just","start":30.41,"end":30.61},{"word":"always","start":30.61,"end":30.8},{"word":"suspicious","start":30.8,"end":31.13},{"word":"of","start":31.13,"end":31.35},{"word":"new","start":31.35,"end":31.38},{"word":"people.","start":31.38,"end":31.41}]
+      "wordTimings": [
+        {
+          "word": "Can",
+          "start": 20.77,
+          "end": 21.41
+        },
+        {
+          "word": "you",
+          "start": 21.41,
+          "end": 21.53
+        },
+        {
+          "word": "see",
+          "start": 21.53,
+          "end": 25.37
+        },
+        {
+          "word": "him?",
+          "start": 25.37,
+          "end": 29.2
+        },
+        {
+          "word": "Forgive",
+          "start": 29.2,
+          "end": 30.2
+        },
+        {
+          "word": "me,",
+          "start": 30.2,
+          "end": 30.32
+        },
+        {
+          "word": "I'm",
+          "start": 30.32,
+          "end": 30.41
+        },
+        {
+          "word": "just",
+          "start": 30.41,
+          "end": 30.61
+        },
+        {
+          "word": "always",
+          "start": 30.61,
+          "end": 30.8
+        },
+        {
+          "word": "suspicious",
+          "start": 30.8,
+          "end": 31.13
+        },
+        {
+          "word": "of",
+          "start": 31.13,
+          "end": 31.35
+        },
+        {
+          "word": "new",
+          "start": 31.35,
+          "end": 31.38
+        },
+        {
+          "word": "people.",
+          "start": 31.38,
+          "end": 31.41
+        }
+      ]
     },
     {
       "orderIndex": 4,
@@ -361,7 +474,53 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Lời khẳng định của sinh viên giúp Nash yên tâm rằng người đối diện hoàn toàn có thật.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"Yes,","start":31.53,"end":31.7},{"word":"I","start":31.7,"end":31.86},{"word":"see","start":31.86,"end":32.03},{"word":"him,","start":32.03,"end":32.19},{"word":"Professor.","start":32.19,"end":32.36},{"word":"See","start":32.36,"end":32.52},{"word":"you","start":32.52,"end":32.69},{"word":"next","start":32.69,"end":33.92},{"word":"week!","start":33.92,"end":35.35}]
+      "wordTimings": [
+        {
+          "word": "Yes,",
+          "start": 31.53,
+          "end": 31.7
+        },
+        {
+          "word": "I",
+          "start": 31.7,
+          "end": 31.86
+        },
+        {
+          "word": "see",
+          "start": 31.86,
+          "end": 32.03
+        },
+        {
+          "word": "him,",
+          "start": 32.03,
+          "end": 32.19
+        },
+        {
+          "word": "Professor.",
+          "start": 32.19,
+          "end": 32.36
+        },
+        {
+          "word": "See",
+          "start": 32.36,
+          "end": 32.52
+        },
+        {
+          "word": "you",
+          "start": 32.52,
+          "end": 32.69
+        },
+        {
+          "word": "next",
+          "start": 32.69,
+          "end": 33.92
+        },
+        {
+          "word": "week!",
+          "start": 33.92,
+          "end": 35.35
+        }
+      ]
     },
     {
       "orderIndex": 5,
@@ -376,7 +535,83 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Sự hóm hỉnh chân thành của John Nash sau khi xác thực thực tại.",
       "tokenCount": 15,
-      "wordTimings": [{"word":"So","start":35.47,"end":36.41},{"word":"now","start":36.41,"end":36.53},{"word":"that","start":36.53,"end":36.59},{"word":"I","start":36.59,"end":36.74},{"word":"know","start":36.74,"end":36.84},{"word":"that","start":36.84,"end":36.95},{"word":"you","start":36.95,"end":37.19},{"word":"are","start":37.19,"end":37.25},{"word":"real,","start":37.25,"end":38.87},{"word":"what","start":38.87,"end":38.99},{"word":"can","start":38.99,"end":39.11},{"word":"I","start":39.11,"end":39.17},{"word":"do","start":39.17,"end":39.29},{"word":"for","start":39.29,"end":39.5},{"word":"you?","start":39.5,"end":40.54}]
+      "wordTimings": [
+        {
+          "word": "So",
+          "start": 35.47,
+          "end": 36.41
+        },
+        {
+          "word": "now",
+          "start": 36.41,
+          "end": 36.53
+        },
+        {
+          "word": "that",
+          "start": 36.53,
+          "end": 36.59
+        },
+        {
+          "word": "I",
+          "start": 36.59,
+          "end": 36.74
+        },
+        {
+          "word": "know",
+          "start": 36.74,
+          "end": 36.84
+        },
+        {
+          "word": "that",
+          "start": 36.84,
+          "end": 36.95
+        },
+        {
+          "word": "you",
+          "start": 36.95,
+          "end": 37.19
+        },
+        {
+          "word": "are",
+          "start": 37.19,
+          "end": 37.25
+        },
+        {
+          "word": "real,",
+          "start": 37.25,
+          "end": 38.87
+        },
+        {
+          "word": "what",
+          "start": 38.87,
+          "end": 38.99
+        },
+        {
+          "word": "can",
+          "start": 38.99,
+          "end": 39.11
+        },
+        {
+          "word": "I",
+          "start": 39.11,
+          "end": 39.17
+        },
+        {
+          "word": "do",
+          "start": 39.17,
+          "end": 39.29
+        },
+        {
+          "word": "for",
+          "start": 39.29,
+          "end": 39.5
+        },
+        {
+          "word": "you?",
+          "start": 39.5,
+          "end": 40.54
+        }
+      ]
     },
     {
       "orderIndex": 6,
@@ -394,7 +629,58 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Đại diện chính thức của Viện Hàn lâm Khoa học Hoàng gia Thụy Điển tự giới thiệu thân phận.",
       "tokenCount": 10,
-      "wordTimings": [{"word":"My","start":41.92,"end":42.47},{"word":"name","start":42.47,"end":42.62},{"word":"is","start":42.62,"end":42.77},{"word":"Thomas","start":42.77,"end":43.16},{"word":"King.","start":43.16,"end":44.77},{"word":"I'm","start":44.68,"end":44.78},{"word":"from","start":44.71,"end":44.79},{"word":"the","start":44.74,"end":44.81},{"word":"Nobel","start":44.77,"end":44.82},{"word":"Committee.","start":44.8,"end":44.83}]
+      "wordTimings": [
+        {
+          "word": "My",
+          "start": 41.92,
+          "end": 42.47
+        },
+        {
+          "word": "name",
+          "start": 42.47,
+          "end": 42.62
+        },
+        {
+          "word": "is",
+          "start": 42.62,
+          "end": 42.77
+        },
+        {
+          "word": "Thomas",
+          "start": 42.77,
+          "end": 43.16
+        },
+        {
+          "word": "King.",
+          "start": 43.16,
+          "end": 44.73
+        },
+        {
+          "word": "I'm",
+          "start": 44.73,
+          "end": 44.75
+        },
+        {
+          "word": "from",
+          "start": 44.75,
+          "end": 44.77
+        },
+        {
+          "word": "the",
+          "start": 44.77,
+          "end": 44.79
+        },
+        {
+          "word": "Nobel",
+          "start": 44.79,
+          "end": 44.81
+        },
+        {
+          "word": "Committee.",
+          "start": 44.81,
+          "end": 44.83
+        }
+      ]
     },
     {
       "orderIndex": 7,
@@ -411,7 +697,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Thông báo mang tính bước ngoặt vinh quang sau nhiều thập kỷ chìm trong bóng tối bệnh tật.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"And","start":44.95,"end":45.05},{"word":"I'm","start":45.05,"end":45.23},{"word":"here","start":45.23,"end":45.41},{"word":"to","start":45.41,"end":45.56},{"word":"tell","start":45.56,"end":45.77},{"word":"you","start":45.77,"end":46.01},{"word":"that","start":46.01,"end":46.28},{"word":"you're","start":46.28,"end":46.94},{"word":"being","start":46.94,"end":47.09},{"word":"considered","start":47.09,"end":47.18},{"word":"for","start":47.18,"end":47.6},{"word":"the","start":47.6,"end":47.78},{"word":"Nobel","start":47.78,"end":48.11},{"word":"Prize.","start":48.11,"end":57.83}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 44.95,
+          "end": 45.05
+        },
+        {
+          "word": "I'm",
+          "start": 45.05,
+          "end": 45.23
+        },
+        {
+          "word": "here",
+          "start": 45.23,
+          "end": 45.41
+        },
+        {
+          "word": "to",
+          "start": 45.41,
+          "end": 45.56
+        },
+        {
+          "word": "tell",
+          "start": 45.56,
+          "end": 45.77
+        },
+        {
+          "word": "you",
+          "start": 45.77,
+          "end": 46.01
+        },
+        {
+          "word": "that",
+          "start": 46.01,
+          "end": 46.28
+        },
+        {
+          "word": "you're",
+          "start": 46.28,
+          "end": 46.94
+        },
+        {
+          "word": "being",
+          "start": 46.94,
+          "end": 47.09
+        },
+        {
+          "word": "considered",
+          "start": 47.09,
+          "end": 47.18
+        },
+        {
+          "word": "for",
+          "start": 47.18,
+          "end": 47.6
+        },
+        {
+          "word": "the",
+          "start": 47.6,
+          "end": 47.78
+        },
+        {
+          "word": "Nobel",
+          "start": 47.78,
+          "end": 48.11
+        },
+        {
+          "word": "Prize.",
+          "start": 48.11,
+          "end": 57.83
+        }
+      ]
     },
     {
       "orderIndex": 8,
@@ -427,7 +784,103 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Cân bằng Nash (Nash Equilibrium) - phát kiến toán học đột phá đoạt giải Nobel Kinh tế 1994.",
       "tokenCount": 19,
-      "wordTimings": [{"word":"I'm","start":58.24,"end":58.46},{"word":"just","start":58.46,"end":58.61},{"word":"a","start":58.61,"end":58.76},{"word":"little","start":58.76,"end":59.44},{"word":"stunned.","start":59.44,"end":60.11},{"word":"Over","start":60.11,"end":60.35},{"word":"the","start":60.35,"end":60.47},{"word":"past","start":60.47,"end":60.59},{"word":"few","start":60.59,"end":60.92},{"word":"years,","start":60.92,"end":60.98},{"word":"your","start":60.98,"end":61.58},{"word":"equilibrium","start":61.58,"end":62.03},{"word":"has","start":62.03,"end":62.39},{"word":"become","start":62.39,"end":62.72},{"word":"a","start":62.72,"end":62.9},{"word":"cornerstone","start":62.9,"end":63.08},{"word":"of","start":63.08,"end":63.44},{"word":"modern","start":63.44,"end":63.65},{"word":"economics.","start":63.65,"end":64.31}]
+      "wordTimings": [
+        {
+          "word": "I'm",
+          "start": 58.24,
+          "end": 58.46
+        },
+        {
+          "word": "just",
+          "start": 58.46,
+          "end": 58.61
+        },
+        {
+          "word": "a",
+          "start": 58.61,
+          "end": 58.76
+        },
+        {
+          "word": "little",
+          "start": 58.76,
+          "end": 59.44
+        },
+        {
+          "word": "stunned.",
+          "start": 59.44,
+          "end": 60.11
+        },
+        {
+          "word": "Over",
+          "start": 60.11,
+          "end": 60.35
+        },
+        {
+          "word": "the",
+          "start": 60.35,
+          "end": 60.47
+        },
+        {
+          "word": "past",
+          "start": 60.47,
+          "end": 60.59
+        },
+        {
+          "word": "few",
+          "start": 60.59,
+          "end": 60.92
+        },
+        {
+          "word": "years,",
+          "start": 60.92,
+          "end": 60.98
+        },
+        {
+          "word": "your",
+          "start": 60.98,
+          "end": 61.58
+        },
+        {
+          "word": "equilibrium",
+          "start": 61.58,
+          "end": 62.03
+        },
+        {
+          "word": "has",
+          "start": 62.03,
+          "end": 62.39
+        },
+        {
+          "word": "become",
+          "start": 62.39,
+          "end": 62.72
+        },
+        {
+          "word": "a",
+          "start": 62.72,
+          "end": 62.9
+        },
+        {
+          "word": "cornerstone",
+          "start": 62.9,
+          "end": 63.08
+        },
+        {
+          "word": "of",
+          "start": 63.08,
+          "end": 63.44
+        },
+        {
+          "word": "modern",
+          "start": 63.44,
+          "end": 63.65
+        },
+        {
+          "word": "economics.",
+          "start": 63.65,
+          "end": 64.31
+        }
+      ]
     },
     {
       "orderIndex": 9,
@@ -442,7 +895,63 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Phản xạ kiêu hãnh của nhà toán học thuần túy đối với các định lý hình học vi phân và phương trình vi phân.",
       "tokenCount": 11,
-      "wordTimings": [{"word":"Well,","start":64.43,"end":65.06},{"word":"certainly","start":65.06,"end":65.63},{"word":"everybody","start":65.63,"end":66.14},{"word":"likes","start":66.14,"end":66.41},{"word":"that","start":66.41,"end":66.53},{"word":"one.","start":66.53,"end":67.73},{"word":"What","start":67.73,"end":68.3},{"word":"about","start":68.3,"end":68.53},{"word":"my","start":68.53,"end":68.76},{"word":"other","start":68.76,"end":68.99},{"word":"work?","start":68.99,"end":69.81}]
+      "wordTimings": [
+        {
+          "word": "Well,",
+          "start": 64.43,
+          "end": 65.06
+        },
+        {
+          "word": "certainly",
+          "start": 65.06,
+          "end": 65.63
+        },
+        {
+          "word": "everybody",
+          "start": 65.63,
+          "end": 66.14
+        },
+        {
+          "word": "likes",
+          "start": 66.14,
+          "end": 66.41
+        },
+        {
+          "word": "that",
+          "start": 66.41,
+          "end": 66.53
+        },
+        {
+          "word": "one.",
+          "start": 66.53,
+          "end": 67.73
+        },
+        {
+          "word": "What",
+          "start": 67.73,
+          "end": 68.3
+        },
+        {
+          "word": "about",
+          "start": 68.3,
+          "end": 68.53
+        },
+        {
+          "word": "my",
+          "start": 68.53,
+          "end": 68.76
+        },
+        {
+          "word": "other",
+          "start": 68.76,
+          "end": 68.99
+        },
+        {
+          "word": "work?",
+          "start": 68.99,
+          "end": 69.81
+        }
+      ]
     },
     {
       "orderIndex": 10,
@@ -461,7 +970,88 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Các ứng dụng thực tiễn khổng lồ của lý thuyết trò chơi Nash trong viễn thông và luật kinh tế.",
       "tokenCount": 16,
-      "wordTimings": [{"word":"The","start":70.6,"end":70.79},{"word":"manifold","start":70.79,"end":71.24},{"word":"embedding?","start":71.24,"end":71.36},{"word":"The","start":71.36,"end":72.26},{"word":"application","start":72.26,"end":73.13},{"word":"of","start":73.13,"end":73.34},{"word":"your","start":73.34,"end":73.69},{"word":"bargaining","start":73.69,"end":74.69},{"word":"problem","start":74.69,"end":75.26},{"word":"to","start":75.26,"end":75.83},{"word":"FCC","start":75.83,"end":76.68},{"word":"bandwidth","start":76.68,"end":77.54},{"word":"auctions","start":77.54,"end":78.03},{"word":"and","start":78.03,"end":78.52},{"word":"antitrust","start":78.52,"end":79.01},{"word":"cases?","start":79.01,"end":79.94}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 70.6,
+          "end": 70.79
+        },
+        {
+          "word": "manifold",
+          "start": 70.79,
+          "end": 71.24
+        },
+        {
+          "word": "embedding?",
+          "start": 71.24,
+          "end": 71.36
+        },
+        {
+          "word": "The",
+          "start": 71.36,
+          "end": 72.26
+        },
+        {
+          "word": "application",
+          "start": 72.26,
+          "end": 73.13
+        },
+        {
+          "word": "of",
+          "start": 73.13,
+          "end": 73.34
+        },
+        {
+          "word": "your",
+          "start": 73.34,
+          "end": 73.69
+        },
+        {
+          "word": "bargaining",
+          "start": 73.69,
+          "end": 74.69
+        },
+        {
+          "word": "problem",
+          "start": 74.69,
+          "end": 75.26
+        },
+        {
+          "word": "to",
+          "start": 75.26,
+          "end": 75.83
+        },
+        {
+          "word": "FCC",
+          "start": 75.83,
+          "end": 76.68
+        },
+        {
+          "word": "bandwidth",
+          "start": 76.68,
+          "end": 77.54
+        },
+        {
+          "word": "auctions",
+          "start": 77.54,
+          "end": 78.03
+        },
+        {
+          "word": "and",
+          "start": 78.03,
+          "end": 78.52
+        },
+        {
+          "word": "antitrust",
+          "start": 78.52,
+          "end": 79.01
+        },
+        {
+          "word": "cases?",
+          "start": 79.01,
+          "end": 79.94
+        }
+      ]
     },
     {
       "orderIndex": 11,
@@ -477,7 +1067,68 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Thomas King khéo léo mời Nash vào phòng trà giảng viên của Princeton.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"Yes,","start":80.35,"end":80.89},{"word":"we","start":80.89,"end":81.42},{"word":"took","start":81.42,"end":81.96},{"word":"all","start":81.96,"end":82.49},{"word":"of","start":82.49,"end":83.03},{"word":"that","start":83.03,"end":83.82},{"word":"into","start":83.82,"end":84.61},{"word":"consideration.","start":84.61,"end":85.4},{"word":"Shall","start":85.4,"end":86.19},{"word":"we","start":86.19,"end":86.98},{"word":"have","start":86.98,"end":87.77},{"word":"tea?","start":87.77,"end":88.56}]
+      "wordTimings": [
+        {
+          "word": "Yes,",
+          "start": 80.35,
+          "end": 80.89
+        },
+        {
+          "word": "we",
+          "start": 80.89,
+          "end": 81.42
+        },
+        {
+          "word": "took",
+          "start": 81.42,
+          "end": 81.96
+        },
+        {
+          "word": "all",
+          "start": 81.96,
+          "end": 82.49
+        },
+        {
+          "word": "of",
+          "start": 82.49,
+          "end": 83.03
+        },
+        {
+          "word": "that",
+          "start": 83.03,
+          "end": 83.82
+        },
+        {
+          "word": "into",
+          "start": 83.82,
+          "end": 84.61
+        },
+        {
+          "word": "consideration.",
+          "start": 84.61,
+          "end": 85.4
+        },
+        {
+          "word": "Shall",
+          "start": 85.4,
+          "end": 86.19
+        },
+        {
+          "word": "we",
+          "start": 86.19,
+          "end": 86.98
+        },
+        {
+          "word": "have",
+          "start": 86.98,
+          "end": 87.77
+        },
+        {
+          "word": "tea?",
+          "start": 87.77,
+          "end": 88.56
+        }
+      ]
     },
     {
       "orderIndex": 12,
@@ -492,7 +1143,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Thói quen thu mình, khép kín của Nash trong nhiều năm để tránh sự kỳ thị của người đời.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"I","start":98.38,"end":101.14},{"word":"don't","start":101.14,"end":102.14},{"word":"go","start":102.14,"end":102.29},{"word":"in","start":102.29,"end":102.41},{"word":"there.","start":102.41,"end":102.53},{"word":"I","start":102.53,"end":102.65},{"word":"usually","start":102.65,"end":103.1},{"word":"just","start":103.1,"end":103.38},{"word":"eat","start":103.38,"end":103.67},{"word":"my","start":103.67,"end":103.82},{"word":"sandwich","start":103.82,"end":104.21},{"word":"in","start":104.21,"end":104.57},{"word":"the","start":104.57,"end":104.66},{"word":"library.","start":104.66,"end":105.73}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 98.38,
+          "end": 101.14
+        },
+        {
+          "word": "don't",
+          "start": 101.14,
+          "end": 102.14
+        },
+        {
+          "word": "go",
+          "start": 102.14,
+          "end": 102.29
+        },
+        {
+          "word": "in",
+          "start": 102.29,
+          "end": 102.41
+        },
+        {
+          "word": "there.",
+          "start": 102.41,
+          "end": 102.53
+        },
+        {
+          "word": "I",
+          "start": 102.53,
+          "end": 102.65
+        },
+        {
+          "word": "usually",
+          "start": 102.65,
+          "end": 103.1
+        },
+        {
+          "word": "just",
+          "start": 103.1,
+          "end": 103.38
+        },
+        {
+          "word": "eat",
+          "start": 103.38,
+          "end": 103.67
+        },
+        {
+          "word": "my",
+          "start": 103.67,
+          "end": 103.82
+        },
+        {
+          "word": "sandwich",
+          "start": 103.82,
+          "end": 104.21
+        },
+        {
+          "word": "in",
+          "start": 104.21,
+          "end": 104.57
+        },
+        {
+          "word": "the",
+          "start": 104.57,
+          "end": 104.66
+        },
+        {
+          "word": "library.",
+          "start": 104.66,
+          "end": 105.73
+        }
+      ]
     },
     {
       "orderIndex": 13,
@@ -509,7 +1231,63 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Lời động viên ấm áp của Thomas King dẫn lối cho Nash bước vào căn phòng danh dự.",
       "tokenCount": 11,
-      "wordTimings": [{"word":"Come","start":105.85,"end":106.79},{"word":"on,","start":106.79,"end":106.94},{"word":"John.","start":106.94,"end":107.42},{"word":"Let's","start":107.42,"end":107.57},{"word":"have","start":107.57,"end":107.78},{"word":"some","start":107.78,"end":107.96},{"word":"tea.","start":107.96,"end":108.12},{"word":"It's","start":108.12,"end":108.29},{"word":"a","start":108.29,"end":108.38},{"word":"big","start":108.38,"end":108.56},{"word":"day.","start":108.56,"end":110.06}]
+      "wordTimings": [
+        {
+          "word": "Come",
+          "start": 105.85,
+          "end": 106.79
+        },
+        {
+          "word": "on,",
+          "start": 106.79,
+          "end": 106.94
+        },
+        {
+          "word": "John.",
+          "start": 106.94,
+          "end": 107.42
+        },
+        {
+          "word": "Let's",
+          "start": 107.42,
+          "end": 107.57
+        },
+        {
+          "word": "have",
+          "start": 107.57,
+          "end": 107.78
+        },
+        {
+          "word": "some",
+          "start": 107.78,
+          "end": 107.96
+        },
+        {
+          "word": "tea.",
+          "start": 107.96,
+          "end": 108.12
+        },
+        {
+          "word": "It's",
+          "start": 108.12,
+          "end": 108.29
+        },
+        {
+          "word": "a",
+          "start": 108.29,
+          "end": 108.38
+        },
+        {
+          "word": "big",
+          "start": 108.38,
+          "end": 108.56
+        },
+        {
+          "word": "day.",
+          "start": 108.56,
+          "end": 110.06
+        }
+      ]
     },
     {
       "orderIndex": 14,
@@ -524,7 +1302,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "'Palate' (khẩu vị, khiếu thưởng thức); tính cách lập dị, tỉ mỉ của giáo sư toán học.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"Most","start":111.07,"end":112.1},{"word":"commercially","start":112.1,"end":112.58},{"word":"available","start":112.58,"end":112.73},{"word":"brands","start":112.73,"end":113.57},{"word":"of","start":113.57,"end":113.75},{"word":"tea","start":113.75,"end":113.84},{"word":"are","start":113.84,"end":113.96},{"word":"not","start":113.96,"end":114.08},{"word":"suitable","start":114.08,"end":114.56},{"word":"to","start":114.56,"end":114.68},{"word":"my","start":114.68,"end":114.77},{"word":"palate,","start":114.77,"end":115.16},{"word":"you","start":115.16,"end":115.28},{"word":"see.","start":115.28,"end":115.95}]
+      "wordTimings": [
+        {
+          "word": "Most",
+          "start": 111.07,
+          "end": 112.1
+        },
+        {
+          "word": "commercially",
+          "start": 112.1,
+          "end": 112.58
+        },
+        {
+          "word": "available",
+          "start": 112.58,
+          "end": 112.73
+        },
+        {
+          "word": "brands",
+          "start": 112.73,
+          "end": 113.57
+        },
+        {
+          "word": "of",
+          "start": 113.57,
+          "end": 113.75
+        },
+        {
+          "word": "tea",
+          "start": 113.75,
+          "end": 113.84
+        },
+        {
+          "word": "are",
+          "start": 113.84,
+          "end": 113.96
+        },
+        {
+          "word": "not",
+          "start": 113.96,
+          "end": 114.08
+        },
+        {
+          "word": "suitable",
+          "start": 114.08,
+          "end": 114.56
+        },
+        {
+          "word": "to",
+          "start": 114.56,
+          "end": 114.68
+        },
+        {
+          "word": "my",
+          "start": 114.68,
+          "end": 114.77
+        },
+        {
+          "word": "palate,",
+          "start": 114.77,
+          "end": 115.16
+        },
+        {
+          "word": "you",
+          "start": 115.16,
+          "end": 115.28
+        },
+        {
+          "word": "see.",
+          "start": 115.28,
+          "end": 115.95
+        }
+      ]
     },
     {
       "orderIndex": 15,
@@ -542,7 +1391,83 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Chi tiết trò chuyện đời thường giúp Nash lấy lại sự tự nhiên trong giao tiếp xã hội.",
       "tokenCount": 15,
-      "wordTimings": [{"word":"There","start":116.46,"end":117.56},{"word":"are","start":117.56,"end":117.65},{"word":"some","start":117.65,"end":117.83},{"word":"northern","start":117.83,"end":118.73},{"word":"Indian","start":118.73,"end":119.06},{"word":"teas","start":119.06,"end":119.24},{"word":"which","start":119.24,"end":120.08},{"word":"often","start":120.08,"end":120.49},{"word":"have","start":120.49,"end":120.89},{"word":"a","start":120.89,"end":121.3},{"word":"distinctive","start":121.3,"end":121.7},{"word":"flavor","start":121.7,"end":122.03},{"word":"that","start":122.03,"end":122.7},{"word":"I","start":122.7,"end":122.73},{"word":"enjoy.","start":122.73,"end":122.76}]
+      "wordTimings": [
+        {
+          "word": "There",
+          "start": 116.46,
+          "end": 117.56
+        },
+        {
+          "word": "are",
+          "start": 117.56,
+          "end": 117.65
+        },
+        {
+          "word": "some",
+          "start": 117.65,
+          "end": 117.83
+        },
+        {
+          "word": "northern",
+          "start": 117.83,
+          "end": 118.73
+        },
+        {
+          "word": "Indian",
+          "start": 118.73,
+          "end": 119.06
+        },
+        {
+          "word": "teas",
+          "start": 119.06,
+          "end": 119.24
+        },
+        {
+          "word": "which",
+          "start": 119.24,
+          "end": 120.08
+        },
+        {
+          "word": "often",
+          "start": 120.08,
+          "end": 120.49
+        },
+        {
+          "word": "have",
+          "start": 120.49,
+          "end": 120.89
+        },
+        {
+          "word": "a",
+          "start": 120.89,
+          "end": 121.3
+        },
+        {
+          "word": "distinctive",
+          "start": 121.3,
+          "end": 121.7
+        },
+        {
+          "word": "flavor",
+          "start": 121.7,
+          "end": 122.03
+        },
+        {
+          "word": "that",
+          "start": 122.03,
+          "end": 122.7
+        },
+        {
+          "word": "I",
+          "start": 122.7,
+          "end": 122.73
+        },
+        {
+          "word": "enjoy.",
+          "start": 122.73,
+          "end": 122.76
+        }
+      ]
     },
     {
       "orderIndex": 16,
@@ -557,7 +1482,68 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Căn phòng trà giảng viên từng là nơi gắn liền với những ám ảnh quá khứ của ông.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"I","start":122.98,"end":123.17},{"word":"have","start":123.17,"end":123.35},{"word":"not","start":123.35,"end":123.59},{"word":"been","start":123.59,"end":123.83},{"word":"in","start":123.83,"end":124.49},{"word":"this","start":124.49,"end":124.58},{"word":"room","start":124.58,"end":124.76},{"word":"for","start":124.76,"end":124.82},{"word":"quite","start":124.82,"end":125.15},{"word":"some","start":125.15,"end":125.36},{"word":"many","start":125.36,"end":125.54},{"word":"years.","start":125.54,"end":126.12}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 122.98,
+          "end": 123.17
+        },
+        {
+          "word": "have",
+          "start": 123.17,
+          "end": 123.35
+        },
+        {
+          "word": "not",
+          "start": 123.35,
+          "end": 123.59
+        },
+        {
+          "word": "been",
+          "start": 123.59,
+          "end": 123.83
+        },
+        {
+          "word": "in",
+          "start": 123.83,
+          "end": 124.49
+        },
+        {
+          "word": "this",
+          "start": 124.49,
+          "end": 124.58
+        },
+        {
+          "word": "room",
+          "start": 124.58,
+          "end": 124.76
+        },
+        {
+          "word": "for",
+          "start": 124.76,
+          "end": 124.82
+        },
+        {
+          "word": "quite",
+          "start": 124.82,
+          "end": 125.15
+        },
+        {
+          "word": "some",
+          "start": 125.15,
+          "end": 125.36
+        },
+        {
+          "word": "many",
+          "start": 125.36,
+          "end": 125.54
+        },
+        {
+          "word": "years.",
+          "start": 125.54,
+          "end": 126.12
+        }
+      ]
     },
     {
       "orderIndex": 17,
@@ -572,7 +1558,58 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Nash cảm ơn người phục vụ trà và ngắm nhìn không gian hoài niệm.",
       "tokenCount": 10,
-      "wordTimings": [{"word":"Thank","start":129.48,"end":130.58},{"word":"you,","start":130.58,"end":130.67},{"word":"young","start":130.67,"end":131.15},{"word":"lady.","start":131.15,"end":133},{"word":"Things","start":133,"end":134},{"word":"have","start":134,"end":134.18},{"word":"certainly","start":134.18,"end":134.39},{"word":"changed","start":134.39,"end":134.6},{"word":"around","start":134.6,"end":135.02},{"word":"here.","start":135.02,"end":136.06}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 129.48,
+          "end": 130.58
+        },
+        {
+          "word": "you,",
+          "start": 130.58,
+          "end": 130.67
+        },
+        {
+          "word": "young",
+          "start": 130.67,
+          "end": 131.15
+        },
+        {
+          "word": "lady.",
+          "start": 131.15,
+          "end": 133
+        },
+        {
+          "word": "Things",
+          "start": 133,
+          "end": 134
+        },
+        {
+          "word": "have",
+          "start": 134,
+          "end": 134.18
+        },
+        {
+          "word": "certainly",
+          "start": 134.18,
+          "end": 134.39
+        },
+        {
+          "word": "changed",
+          "start": 134.39,
+          "end": 134.6
+        },
+        {
+          "word": "around",
+          "start": 134.6,
+          "end": 135.02
+        },
+        {
+          "word": "here.",
+          "start": 135.02,
+          "end": 136.06
+        }
+      ]
     },
     {
       "orderIndex": 18,
@@ -590,7 +1627,73 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Thắc mắc hợp lý của Nash về quy trình bảo mật khắt khe của giải thưởng Nobel.",
       "tokenCount": 13,
-      "wordTimings": [{"word":"I","start":145.5,"end":145.86},{"word":"would","start":145.86,"end":146.86},{"word":"have","start":146.86,"end":146.98},{"word":"thought","start":146.98,"end":147.19},{"word":"the","start":147.19,"end":148.5},{"word":"nominations","start":148.5,"end":149.5},{"word":"for","start":149.5,"end":149.65},{"word":"the","start":149.65,"end":149.71},{"word":"Nobel","start":149.71,"end":150.01},{"word":"Prize","start":150.01,"end":150.25},{"word":"would","start":150.25,"end":150.55},{"word":"be","start":150.55,"end":150.85},{"word":"secret.","start":150.85,"end":151.45}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 145.5,
+          "end": 145.86
+        },
+        {
+          "word": "would",
+          "start": 145.86,
+          "end": 146.86
+        },
+        {
+          "word": "have",
+          "start": 146.86,
+          "end": 146.98
+        },
+        {
+          "word": "thought",
+          "start": 146.98,
+          "end": 147.19
+        },
+        {
+          "word": "the",
+          "start": 147.19,
+          "end": 148.5
+        },
+        {
+          "word": "nominations",
+          "start": 148.5,
+          "end": 149.5
+        },
+        {
+          "word": "for",
+          "start": 149.5,
+          "end": 149.65
+        },
+        {
+          "word": "the",
+          "start": 149.65,
+          "end": 149.71
+        },
+        {
+          "word": "Nobel",
+          "start": 149.71,
+          "end": 150.01
+        },
+        {
+          "word": "Prize",
+          "start": 150.01,
+          "end": 150.25
+        },
+        {
+          "word": "would",
+          "start": 150.25,
+          "end": 150.55
+        },
+        {
+          "word": "be",
+          "start": 150.55,
+          "end": 150.85
+        },
+        {
+          "word": "secret.",
+          "start": 150.85,
+          "end": 151.45
+        }
+      ]
     },
     {
       "orderIndex": 19,
@@ -605,7 +1708,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Nash đặt câu hỏi nghi vấn về sự xuất hiện bất ngờ của Thomas King.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"I","start":151.57,"end":151.93},{"word":"would","start":151.93,"end":152.62},{"word":"have","start":152.62,"end":152.71},{"word":"thought","start":152.71,"end":152.86},{"word":"you","start":152.86,"end":153.01},{"word":"would","start":153.01,"end":153.12},{"word":"only","start":153.12,"end":153.22},{"word":"find","start":153.22,"end":153.34},{"word":"out","start":153.34,"end":153.7},{"word":"if","start":153.7,"end":153.91},{"word":"you","start":153.91,"end":154.03},{"word":"won","start":154.03,"end":154.21},{"word":"or","start":154.21,"end":154.36},{"word":"lost.","start":154.36,"end":155.16}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 151.57,
+          "end": 151.93
+        },
+        {
+          "word": "would",
+          "start": 151.93,
+          "end": 152.62
+        },
+        {
+          "word": "have",
+          "start": 152.62,
+          "end": 152.71
+        },
+        {
+          "word": "thought",
+          "start": 152.71,
+          "end": 152.86
+        },
+        {
+          "word": "you",
+          "start": 152.86,
+          "end": 153.01
+        },
+        {
+          "word": "would",
+          "start": 153.01,
+          "end": 153.12
+        },
+        {
+          "word": "only",
+          "start": 153.12,
+          "end": 153.22
+        },
+        {
+          "word": "find",
+          "start": 153.22,
+          "end": 153.34
+        },
+        {
+          "word": "out",
+          "start": 153.34,
+          "end": 153.7
+        },
+        {
+          "word": "if",
+          "start": 153.7,
+          "end": 153.91
+        },
+        {
+          "word": "you",
+          "start": 153.91,
+          "end": 154.03
+        },
+        {
+          "word": "won",
+          "start": 154.03,
+          "end": 154.21
+        },
+        {
+          "word": "or",
+          "start": 154.21,
+          "end": 154.36
+        },
+        {
+          "word": "lost.",
+          "start": 154.36,
+          "end": 155.16
+        }
+      ]
     },
     {
       "orderIndex": 20,
@@ -620,7 +1794,63 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Thomas King thừa nhận tính chất nhạy cảm liên quan đến tình trạng sức khỏe tâm thần của ứng viên.",
       "tokenCount": 11,
-      "wordTimings": [{"word":"That","start":155.28,"end":156.22},{"word":"is","start":156.22,"end":156.4},{"word":"generally","start":156.4,"end":156.85},{"word":"the","start":156.85,"end":156.99},{"word":"case,","start":156.99,"end":157.12},{"word":"yes.","start":157.12,"end":157.45},{"word":"But","start":157.45,"end":157.66},{"word":"these","start":157.66,"end":157.81},{"word":"are","start":157.81,"end":157.99},{"word":"special","start":157.99,"end":158.17},{"word":"circumstances.","start":158.17,"end":159.21}]
+      "wordTimings": [
+        {
+          "word": "That",
+          "start": 155.28,
+          "end": 156.22
+        },
+        {
+          "word": "is",
+          "start": 156.22,
+          "end": 156.4
+        },
+        {
+          "word": "generally",
+          "start": 156.4,
+          "end": 156.85
+        },
+        {
+          "word": "the",
+          "start": 156.85,
+          "end": 156.99
+        },
+        {
+          "word": "case,",
+          "start": 156.99,
+          "end": 157.12
+        },
+        {
+          "word": "yes.",
+          "start": 157.12,
+          "end": 157.45
+        },
+        {
+          "word": "But",
+          "start": 157.45,
+          "end": 157.66
+        },
+        {
+          "word": "these",
+          "start": 157.66,
+          "end": 157.81
+        },
+        {
+          "word": "are",
+          "start": 157.81,
+          "end": 157.99
+        },
+        {
+          "word": "special",
+          "start": 157.99,
+          "end": 158.17
+        },
+        {
+          "word": "circumstances.",
+          "start": 158.17,
+          "end": 159.21
+        }
+      ]
     },
     {
       "orderIndex": 21,
@@ -638,7 +1868,73 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "'Paramount' (tối thượng, quan trọng bậc nhất); lý do thực sự khiến Ủy ban phải cử người đi thị sát.",
       "tokenCount": 13,
-      "wordTimings": [{"word":"The","start":166.08,"end":166.75},{"word":"awards","start":166.75,"end":167.43},{"word":"are","start":167.43,"end":168.1},{"word":"substantial,","start":168.1,"end":168.78},{"word":"and","start":168.78,"end":169.45},{"word":"the","start":169.45,"end":169.54},{"word":"public","start":169.54,"end":169.63},{"word":"image","start":169.63,"end":169.72},{"word":"of","start":169.72,"end":169.81},{"word":"the","start":169.81,"end":169.9},{"word":"Nobel","start":169.9,"end":169.99},{"word":"is","start":169.99,"end":171.19},{"word":"paramount.","start":171.19,"end":172.38}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 166.08,
+          "end": 166.75
+        },
+        {
+          "word": "awards",
+          "start": 166.75,
+          "end": 167.43
+        },
+        {
+          "word": "are",
+          "start": 167.43,
+          "end": 168.1
+        },
+        {
+          "word": "substantial,",
+          "start": 168.1,
+          "end": 168.78
+        },
+        {
+          "word": "and",
+          "start": 168.78,
+          "end": 169.45
+        },
+        {
+          "word": "the",
+          "start": 169.45,
+          "end": 169.54
+        },
+        {
+          "word": "public",
+          "start": 169.54,
+          "end": 169.63
+        },
+        {
+          "word": "image",
+          "start": 169.63,
+          "end": 169.72
+        },
+        {
+          "word": "of",
+          "start": 169.72,
+          "end": 169.81
+        },
+        {
+          "word": "the",
+          "start": 169.81,
+          "end": 169.9
+        },
+        {
+          "word": "Nobel",
+          "start": 169.9,
+          "end": 169.99
+        },
+        {
+          "word": "is",
+          "start": 169.99,
+          "end": 171.19
+        },
+        {
+          "word": "paramount.",
+          "start": 171.19,
+          "end": 172.38
+        }
+      ]
     },
     {
       "orderIndex": 22,
@@ -653,7 +1949,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Nash nhìn thấu tâm lý đối phương bằng sự thẳng thắn sắc bén và không hề lảng tránh.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"Ah,","start":172.58,"end":172.96},{"word":"I","start":172.96,"end":173.02},{"word":"see.","start":173.02,"end":173.44},{"word":"So","start":173.44,"end":173.65},{"word":"you","start":173.65,"end":173.77},{"word":"came","start":173.77,"end":173.98},{"word":"here","start":173.98,"end":174.04},{"word":"to","start":174.04,"end":174.31},{"word":"find","start":174.31,"end":174.52},{"word":"out","start":174.52,"end":174.67},{"word":"if","start":174.67,"end":174.79},{"word":"I","start":174.79,"end":174.91},{"word":"was","start":174.91,"end":175.06},{"word":"crazy?","start":175.06,"end":176.1}]
+      "wordTimings": [
+        {
+          "word": "Ah,",
+          "start": 172.58,
+          "end": 172.96
+        },
+        {
+          "word": "I",
+          "start": 172.96,
+          "end": 173.02
+        },
+        {
+          "word": "see.",
+          "start": 173.02,
+          "end": 173.44
+        },
+        {
+          "word": "So",
+          "start": 173.44,
+          "end": 173.65
+        },
+        {
+          "word": "you",
+          "start": 173.65,
+          "end": 173.77
+        },
+        {
+          "word": "came",
+          "start": 173.77,
+          "end": 173.98
+        },
+        {
+          "word": "here",
+          "start": 173.98,
+          "end": 174.04
+        },
+        {
+          "word": "to",
+          "start": 174.04,
+          "end": 174.31
+        },
+        {
+          "word": "find",
+          "start": 174.31,
+          "end": 174.52
+        },
+        {
+          "word": "out",
+          "start": 174.52,
+          "end": 174.67
+        },
+        {
+          "word": "if",
+          "start": 174.67,
+          "end": 174.79
+        },
+        {
+          "word": "I",
+          "start": 174.79,
+          "end": 174.91
+        },
+        {
+          "word": "was",
+          "start": 174.91,
+          "end": 175.06
+        },
+        {
+          "word": "crazy?",
+          "start": 175.06,
+          "end": 176.1
+        }
+      ]
     },
     {
       "orderIndex": 23,
@@ -669,7 +2036,103 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Lối hài hước tự trào cay đắng vạch trần định kiến của xã hội về người mắc bệnh tâm thần phân liệt.",
       "tokenCount": 19,
-      "wordTimings": [{"word":"To","start":176.62,"end":176.95},{"word":"find","start":176.95,"end":177.28},{"word":"out","start":177.28,"end":177.49},{"word":"if","start":177.49,"end":177.77},{"word":"I'd","start":177.77,"end":178.05},{"word":"screw","start":178.05,"end":179.05},{"word":"everything","start":179.05,"end":180.53},{"word":"up:","start":180.53,"end":182.01},{"word":"dance","start":182.01,"end":183.01},{"word":"around","start":183.01,"end":183.31},{"word":"the","start":183.31,"end":183.43},{"word":"podium,","start":183.43,"end":183.69},{"word":"strip","start":183.69,"end":184.69},{"word":"naked,","start":184.69,"end":184.84},{"word":"and","start":184.84,"end":185.05},{"word":"squawk","start":185.05,"end":185.41},{"word":"like","start":185.41,"end":185.59},{"word":"a","start":185.59,"end":185.65},{"word":"chicken?","start":185.65,"end":186.23}]
+      "wordTimings": [
+        {
+          "word": "To",
+          "start": 176.62,
+          "end": 176.95
+        },
+        {
+          "word": "find",
+          "start": 176.95,
+          "end": 177.28
+        },
+        {
+          "word": "out",
+          "start": 177.28,
+          "end": 177.49
+        },
+        {
+          "word": "if",
+          "start": 177.49,
+          "end": 177.77
+        },
+        {
+          "word": "I'd",
+          "start": 177.77,
+          "end": 178.05
+        },
+        {
+          "word": "screw",
+          "start": 178.05,
+          "end": 179.05
+        },
+        {
+          "word": "everything",
+          "start": 179.05,
+          "end": 180.53
+        },
+        {
+          "word": "up:",
+          "start": 180.53,
+          "end": 182.01
+        },
+        {
+          "word": "dance",
+          "start": 182.01,
+          "end": 183.01
+        },
+        {
+          "word": "around",
+          "start": 183.01,
+          "end": 183.31
+        },
+        {
+          "word": "the",
+          "start": 183.31,
+          "end": 183.43
+        },
+        {
+          "word": "podium,",
+          "start": 183.43,
+          "end": 183.69
+        },
+        {
+          "word": "strip",
+          "start": 183.69,
+          "end": 184.69
+        },
+        {
+          "word": "naked,",
+          "start": 184.69,
+          "end": 184.84
+        },
+        {
+          "word": "and",
+          "start": 184.84,
+          "end": 185.05
+        },
+        {
+          "word": "squawk",
+          "start": 185.05,
+          "end": 185.41
+        },
+        {
+          "word": "like",
+          "start": 185.41,
+          "end": 185.59
+        },
+        {
+          "word": "a",
+          "start": 185.59,
+          "end": 185.65
+        },
+        {
+          "word": "chicken?",
+          "start": 185.65,
+          "end": 186.23
+        }
+      ]
     },
     {
       "orderIndex": 24,
@@ -684,7 +2147,48 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Câu hỏi trực diện về nỗi lo sợ bẽ mặt quốc tế của ban tổ chức.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"Something","start":186.65,"end":187.75},{"word":"like","start":187.75,"end":188.23},{"word":"that,","start":188.23,"end":188.5},{"word":"yeah.","start":188.5,"end":189.82},{"word":"Would","start":189.82,"end":191.14},{"word":"I","start":191.14,"end":191.41},{"word":"embarrass","start":191.41,"end":191.68},{"word":"you?","start":191.68,"end":195.81}]
+      "wordTimings": [
+        {
+          "word": "Something",
+          "start": 186.65,
+          "end": 187.75
+        },
+        {
+          "word": "like",
+          "start": 187.75,
+          "end": 188.23
+        },
+        {
+          "word": "that,",
+          "start": 188.23,
+          "end": 188.5
+        },
+        {
+          "word": "yeah.",
+          "start": 188.5,
+          "end": 189.82
+        },
+        {
+          "word": "Would",
+          "start": 189.82,
+          "end": 191.14
+        },
+        {
+          "word": "I",
+          "start": 191.14,
+          "end": 191.41
+        },
+        {
+          "word": "embarrass",
+          "start": 191.41,
+          "end": 191.68
+        },
+        {
+          "word": "you?",
+          "start": 191.68,
+          "end": 195.81
+        }
+      ]
     },
     {
       "orderIndex": 25,
@@ -699,7 +2203,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Sự trung thực tuyệt đối của John Nash đối với tình trạng bệnh lý của mình.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"Yes,","start":195.93,"end":196.87},{"word":"it","start":196.87,"end":197.05},{"word":"is","start":197.05,"end":197.17},{"word":"possible.","start":197.17,"end":201.2},{"word":"You","start":201.2,"end":201.71},{"word":"see,","start":201.71,"end":204.31},{"word":"I","start":204.31,"end":204.4},{"word":"am","start":204.4,"end":205.84},{"word":"crazy.","start":205.84,"end":207.28},{"word":"I","start":207.28,"end":207.81},{"word":"take","start":207.81,"end":208.81},{"word":"the","start":208.81,"end":209.06},{"word":"newer","start":209.06,"end":209.32},{"word":"medications.","start":209.32,"end":210.36}]
+      "wordTimings": [
+        {
+          "word": "Yes,",
+          "start": 195.93,
+          "end": 196.87
+        },
+        {
+          "word": "it",
+          "start": 196.87,
+          "end": 197.05
+        },
+        {
+          "word": "is",
+          "start": 197.05,
+          "end": 197.17
+        },
+        {
+          "word": "possible.",
+          "start": 197.17,
+          "end": 201.2
+        },
+        {
+          "word": "You",
+          "start": 201.2,
+          "end": 201.71
+        },
+        {
+          "word": "see,",
+          "start": 201.71,
+          "end": 204.31
+        },
+        {
+          "word": "I",
+          "start": 204.31,
+          "end": 204.4
+        },
+        {
+          "word": "am",
+          "start": 204.4,
+          "end": 205.84
+        },
+        {
+          "word": "crazy.",
+          "start": 205.84,
+          "end": 207.28
+        },
+        {
+          "word": "I",
+          "start": 207.28,
+          "end": 207.81
+        },
+        {
+          "word": "take",
+          "start": 207.81,
+          "end": 208.81
+        },
+        {
+          "word": "the",
+          "start": 208.81,
+          "end": 209.06
+        },
+        {
+          "word": "newer",
+          "start": 209.06,
+          "end": 209.32
+        },
+        {
+          "word": "medications.",
+          "start": 209.32,
+          "end": 210.36
+        }
+      ]
     },
     {
       "orderIndex": 26,
@@ -714,7 +2289,83 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Bí quyết kiên cường kiểm soát tâm thần phân liệt: không phải xóa bỏ hoàn toàn mà là dùng ý chí tỉnh thức từ chối tương tác.",
       "tokenCount": 15,
-      "wordTimings": [{"word":"I","start":213.83,"end":214.02},{"word":"still","start":214.02,"end":214.86},{"word":"see","start":214.86,"end":215.07},{"word":"things","start":215.07,"end":215.34},{"word":"that","start":215.34,"end":215.52},{"word":"are","start":215.52,"end":215.64},{"word":"not","start":215.64,"end":217.35},{"word":"here.","start":217.35,"end":219.07},{"word":"I","start":219.07,"end":219.16},{"word":"just","start":219.16,"end":219.73},{"word":"choose","start":219.73,"end":219.91},{"word":"not","start":219.91,"end":220.12},{"word":"to","start":220.12,"end":220.41},{"word":"acknowledge","start":220.41,"end":220.71},{"word":"them.","start":220.71,"end":221}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 213.83,
+          "end": 214.02
+        },
+        {
+          "word": "still",
+          "start": 214.02,
+          "end": 214.86
+        },
+        {
+          "word": "see",
+          "start": 214.86,
+          "end": 215.07
+        },
+        {
+          "word": "things",
+          "start": 215.07,
+          "end": 215.34
+        },
+        {
+          "word": "that",
+          "start": 215.34,
+          "end": 215.52
+        },
+        {
+          "word": "are",
+          "start": 215.52,
+          "end": 215.64
+        },
+        {
+          "word": "not",
+          "start": 215.64,
+          "end": 217.35
+        },
+        {
+          "word": "here.",
+          "start": 217.35,
+          "end": 219.07
+        },
+        {
+          "word": "I",
+          "start": 219.07,
+          "end": 219.16
+        },
+        {
+          "word": "just",
+          "start": 219.16,
+          "end": 219.73
+        },
+        {
+          "word": "choose",
+          "start": 219.73,
+          "end": 219.91
+        },
+        {
+          "word": "not",
+          "start": 219.91,
+          "end": 220.12
+        },
+        {
+          "word": "to",
+          "start": 220.12,
+          "end": 220.41
+        },
+        {
+          "word": "acknowledge",
+          "start": 220.41,
+          "end": 220.71
+        },
+        {
+          "word": "them.",
+          "start": 220.71,
+          "end": 221
+        }
+      ]
     },
     {
       "orderIndex": 27,
@@ -730,7 +2381,118 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Ẩn dụ 'diet of the mind' (chế độ ăn kiêng cho tâm trí) thể hiện kỷ luật tự giác tột cùng để giữ gìn sự minh mẫn.",
       "tokenCount": 22,
-      "wordTimings": [{"word":"Like","start":223.56,"end":223.89},{"word":"a","start":223.89,"end":224.22},{"word":"diet","start":224.22,"end":224.4},{"word":"of","start":224.4,"end":224.61},{"word":"the","start":224.61,"end":224.7},{"word":"mind,","start":224.7,"end":224.94},{"word":"I","start":224.94,"end":225.18},{"word":"choose","start":225.18,"end":225.42},{"word":"not","start":225.42,"end":225.9},{"word":"to","start":225.9,"end":226.11},{"word":"indulge","start":226.11,"end":226.47},{"word":"certain","start":226.47,"end":226.98},{"word":"appetites:","start":226.98,"end":227.4},{"word":"like","start":227.4,"end":230.12},{"word":"my","start":230.12,"end":231.12},{"word":"appetite","start":231.12,"end":231.6},{"word":"for","start":231.6,"end":233.39},{"word":"patterns,","start":233.39,"end":235.18},{"word":"my","start":235.18,"end":235.42},{"word":"appetite","start":235.42,"end":235.96},{"word":"to","start":235.96,"end":236.23},{"word":"imagine.","start":236.23,"end":237.53}]
+      "wordTimings": [
+        {
+          "word": "Like",
+          "start": 223.56,
+          "end": 223.89
+        },
+        {
+          "word": "a",
+          "start": 223.89,
+          "end": 224.22
+        },
+        {
+          "word": "diet",
+          "start": 224.22,
+          "end": 224.4
+        },
+        {
+          "word": "of",
+          "start": 224.4,
+          "end": 224.61
+        },
+        {
+          "word": "the",
+          "start": 224.61,
+          "end": 224.7
+        },
+        {
+          "word": "mind,",
+          "start": 224.7,
+          "end": 224.94
+        },
+        {
+          "word": "I",
+          "start": 224.94,
+          "end": 225.18
+        },
+        {
+          "word": "choose",
+          "start": 225.18,
+          "end": 225.42
+        },
+        {
+          "word": "not",
+          "start": 225.42,
+          "end": 225.9
+        },
+        {
+          "word": "to",
+          "start": 225.9,
+          "end": 226.11
+        },
+        {
+          "word": "indulge",
+          "start": 226.11,
+          "end": 226.47
+        },
+        {
+          "word": "certain",
+          "start": 226.47,
+          "end": 226.98
+        },
+        {
+          "word": "appetites:",
+          "start": 226.98,
+          "end": 227.4
+        },
+        {
+          "word": "like",
+          "start": 227.4,
+          "end": 230.12
+        },
+        {
+          "word": "my",
+          "start": 230.12,
+          "end": 231.12
+        },
+        {
+          "word": "appetite",
+          "start": 231.12,
+          "end": 231.6
+        },
+        {
+          "word": "for",
+          "start": 231.6,
+          "end": 233.39
+        },
+        {
+          "word": "patterns,",
+          "start": 233.39,
+          "end": 235.18
+        },
+        {
+          "word": "my",
+          "start": 235.18,
+          "end": 235.42
+        },
+        {
+          "word": "appetite",
+          "start": 235.42,
+          "end": 235.96
+        },
+        {
+          "word": "to",
+          "start": 235.96,
+          "end": 236.23
+        },
+        {
+          "word": "imagine.",
+          "start": 236.23,
+          "end": 237.53
+        }
+      ]
     },
     {
       "orderIndex": 28,
@@ -748,7 +2510,53 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Lời chào đón chân thành của đồng nghiệp xóa nhòa mọi khoảng cách và định kiến bệnh tật.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"Professor","start":239.15,"end":240.25},{"word":"Nash,","start":240.25,"end":245.52},{"word":"it's","start":245.52,"end":246.52},{"word":"good","start":246.52,"end":246.76},{"word":"to","start":246.76,"end":246.94},{"word":"have","start":246.94,"end":247.06},{"word":"you","start":247.06,"end":247.3},{"word":"here,","start":247.3,"end":247.48},{"word":"John.","start":247.48,"end":248.52}]
+      "wordTimings": [
+        {
+          "word": "Professor",
+          "start": 239.15,
+          "end": 240.25
+        },
+        {
+          "word": "Nash,",
+          "start": 240.25,
+          "end": 245.52
+        },
+        {
+          "word": "it's",
+          "start": 245.52,
+          "end": 246.52
+        },
+        {
+          "word": "good",
+          "start": 246.52,
+          "end": 246.76
+        },
+        {
+          "word": "to",
+          "start": 246.76,
+          "end": 246.94
+        },
+        {
+          "word": "have",
+          "start": 246.94,
+          "end": 247.06
+        },
+        {
+          "word": "you",
+          "start": 247.06,
+          "end": 247.3
+        },
+        {
+          "word": "here,",
+          "start": 247.3,
+          "end": 247.48
+        },
+        {
+          "word": "John.",
+          "start": 247.48,
+          "end": 248.52
+        }
+      ]
     },
     {
       "orderIndex": 29,
@@ -763,7 +2571,28 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Vị giáo sư thứ hai bước tới đặt chiếc bút tiếp theo.",
       "tokenCount": 4,
-      "wordTimings": [{"word":"It's","start":254.59,"end":255.69},{"word":"an","start":255.69,"end":255.78},{"word":"honor,","start":255.78,"end":255.96},{"word":"sir.","start":255.96,"end":257}]
+      "wordTimings": [
+        {
+          "word": "It's",
+          "start": 254.59,
+          "end": 255.69
+        },
+        {
+          "word": "an",
+          "start": 255.69,
+          "end": 255.78
+        },
+        {
+          "word": "honor,",
+          "start": 255.78,
+          "end": 255.96
+        },
+        {
+          "word": "sir.",
+          "start": 255.96,
+          "end": 257
+        }
+      ]
     },
     {
       "orderIndex": 30,
@@ -778,7 +2607,23 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Từng chiếc bút máy được xếp ngay ngắn, phủ kín mặt bàn trước sự xúc động ngỡ ngàng của Nash.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"A","start":259.65,"end":259.81},{"word":"privilege,","start":259.81,"end":260.56},{"word":"Professor.","start":260.56,"end":261.6}]
+      "wordTimings": [
+        {
+          "word": "A",
+          "start": 259.65,
+          "end": 259.81
+        },
+        {
+          "word": "privilege,",
+          "start": 259.81,
+          "end": 260.56
+        },
+        {
+          "word": "Professor.",
+          "start": 260.56,
+          "end": 261.6
+        }
+      ]
     },
     {
       "orderIndex": 31,
@@ -793,7 +2638,43 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Nash nghẹn ngào nhìn bàn bút máy, và Thomas King mỉm cười biết rằng người đàn ông này xứng đáng nhận giải Nobel hơn bất kỳ ai.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"Thank","start":298.78,"end":299.11},{"word":"you.","start":299.11,"end":299.44},{"word":"That","start":299.44,"end":300.01},{"word":"was","start":300.01,"end":300.19},{"word":"certainly","start":300.19,"end":300.58},{"word":"most","start":300.58,"end":300.73},{"word":"unexpected.","start":300.73,"end":301.77}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 298.78,
+          "end": 299.11
+        },
+        {
+          "word": "you.",
+          "start": 299.11,
+          "end": 299.44
+        },
+        {
+          "word": "That",
+          "start": 299.44,
+          "end": 300.01
+        },
+        {
+          "word": "was",
+          "start": 300.01,
+          "end": 300.19
+        },
+        {
+          "word": "certainly",
+          "start": 300.19,
+          "end": 300.58
+        },
+        {
+          "word": "most",
+          "start": 300.58,
+          "end": 300.73
+        },
+        {
+          "word": "unexpected.",
+          "start": 300.73,
+          "end": 301.77
+        }
+      ]
     },
     {
       "orderIndex": 32,
@@ -809,7 +2690,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Mở đầu bài phát biểu: tóm lược nửa đời cống hiến cho toán học thuần túy của Nash.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"I've","start":328.91,"end":330.01},{"word":"always","start":330.01,"end":330.31},{"word":"believed","start":330.31,"end":330.76},{"word":"in","start":330.76,"end":330.91},{"word":"numbers,","start":330.91,"end":332.22},{"word":"in","start":332.22,"end":333.22},{"word":"the","start":333.22,"end":333.4},{"word":"equations","start":333.4,"end":333.94},{"word":"and","start":333.94,"end":334.21},{"word":"logics","start":334.21,"end":334.36},{"word":"that","start":334.36,"end":334.9},{"word":"lead","start":334.9,"end":335.41},{"word":"to","start":335.41,"end":335.95},{"word":"reason.","start":335.95,"end":336.48}]
+      "wordTimings": [
+        {
+          "word": "I've",
+          "start": 328.91,
+          "end": 330.01
+        },
+        {
+          "word": "always",
+          "start": 330.01,
+          "end": 330.31
+        },
+        {
+          "word": "believed",
+          "start": 330.31,
+          "end": 330.76
+        },
+        {
+          "word": "in",
+          "start": 330.76,
+          "end": 330.91
+        },
+        {
+          "word": "numbers,",
+          "start": 330.91,
+          "end": 332.22
+        },
+        {
+          "word": "in",
+          "start": 332.22,
+          "end": 333.22
+        },
+        {
+          "word": "the",
+          "start": 333.22,
+          "end": 333.4
+        },
+        {
+          "word": "equations",
+          "start": 333.4,
+          "end": 333.94
+        },
+        {
+          "word": "and",
+          "start": 333.94,
+          "end": 334.21
+        },
+        {
+          "word": "logics",
+          "start": 334.21,
+          "end": 334.36
+        },
+        {
+          "word": "that",
+          "start": 334.36,
+          "end": 334.9
+        },
+        {
+          "word": "lead",
+          "start": 334.9,
+          "end": 335.41
+        },
+        {
+          "word": "to",
+          "start": 335.41,
+          "end": 335.95
+        },
+        {
+          "word": "reason.",
+          "start": 335.95,
+          "end": 336.48
+        }
+      ]
     },
     {
       "orderIndex": 33,
@@ -825,7 +2777,88 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Câu hỏi triết học sâu sắc về ranh giới mong manh giữa trí tuệ siêu việt và sự điên rồ.",
       "tokenCount": 16,
-      "wordTimings": [{"word":"But","start":336.63,"end":337.63},{"word":"after","start":337.63,"end":337.96},{"word":"a","start":337.96,"end":338.09},{"word":"lifetime","start":338.09,"end":338.23},{"word":"of","start":338.23,"end":338.5},{"word":"such","start":338.5,"end":338.83},{"word":"pursuits,","start":338.83,"end":339.19},{"word":"I","start":339.19,"end":340.23},{"word":"ask:","start":340.23,"end":342.12},{"word":"what","start":342.12,"end":343.12},{"word":"truly","start":343.12,"end":343.39},{"word":"is","start":343.39,"end":343.54},{"word":"logic?","start":343.54,"end":345.21},{"word":"Who","start":345.21,"end":346.21},{"word":"decides","start":346.21,"end":346.6},{"word":"reason?","start":346.6,"end":347.64}]
+      "wordTimings": [
+        {
+          "word": "But",
+          "start": 336.63,
+          "end": 337.63
+        },
+        {
+          "word": "after",
+          "start": 337.63,
+          "end": 337.96
+        },
+        {
+          "word": "a",
+          "start": 337.96,
+          "end": 338.09
+        },
+        {
+          "word": "lifetime",
+          "start": 338.09,
+          "end": 338.23
+        },
+        {
+          "word": "of",
+          "start": 338.23,
+          "end": 338.5
+        },
+        {
+          "word": "such",
+          "start": 338.5,
+          "end": 338.83
+        },
+        {
+          "word": "pursuits,",
+          "start": 338.83,
+          "end": 339.19
+        },
+        {
+          "word": "I",
+          "start": 339.19,
+          "end": 340.23
+        },
+        {
+          "word": "ask:",
+          "start": 340.23,
+          "end": 342.12
+        },
+        {
+          "word": "what",
+          "start": 342.12,
+          "end": 343.12
+        },
+        {
+          "word": "truly",
+          "start": 343.12,
+          "end": 343.39
+        },
+        {
+          "word": "is",
+          "start": 343.39,
+          "end": 343.54
+        },
+        {
+          "word": "logic?",
+          "start": 343.54,
+          "end": 345.21
+        },
+        {
+          "word": "Who",
+          "start": 345.21,
+          "end": 346.21
+        },
+        {
+          "word": "decides",
+          "start": 346.21,
+          "end": 346.6
+        },
+        {
+          "word": "reason?",
+          "start": 346.6,
+          "end": 347.64
+        }
+      ]
     },
     {
       "orderIndex": 34,
@@ -842,7 +2875,78 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "'Delusional and back' (đi qua cõi hoang tưởng rồi quay về): tóm lược bi kịch và chiến thắng vĩ đại trước bệnh tật.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"My","start":348.66,"end":349.76},{"word":"quest","start":349.76,"end":350.06},{"word":"has","start":350.06,"end":350.24},{"word":"taken","start":350.24,"end":350.57},{"word":"me","start":350.57,"end":350.92},{"word":"through","start":350.92,"end":351.92},{"word":"the","start":351.92,"end":353.79},{"word":"physical,","start":353.79,"end":355.66},{"word":"the","start":355.66,"end":355.99},{"word":"metaphysical,","start":355.99,"end":356.33},{"word":"the","start":356.33,"end":356.66},{"word":"delusional,","start":356.66,"end":358.57},{"word":"and","start":358.57,"end":359.57},{"word":"back.","start":359.57,"end":360.61}]
+      "wordTimings": [
+        {
+          "word": "My",
+          "start": 348.66,
+          "end": 349.76
+        },
+        {
+          "word": "quest",
+          "start": 349.76,
+          "end": 350.06
+        },
+        {
+          "word": "has",
+          "start": 350.06,
+          "end": 350.24
+        },
+        {
+          "word": "taken",
+          "start": 350.24,
+          "end": 350.57
+        },
+        {
+          "word": "me",
+          "start": 350.57,
+          "end": 350.92
+        },
+        {
+          "word": "through",
+          "start": 350.92,
+          "end": 351.92
+        },
+        {
+          "word": "the",
+          "start": 351.92,
+          "end": 353.79
+        },
+        {
+          "word": "physical,",
+          "start": 353.79,
+          "end": 355.66
+        },
+        {
+          "word": "the",
+          "start": 355.66,
+          "end": 355.99
+        },
+        {
+          "word": "metaphysical,",
+          "start": 355.99,
+          "end": 356.33
+        },
+        {
+          "word": "the",
+          "start": 356.33,
+          "end": 356.66
+        },
+        {
+          "word": "delusional,",
+          "start": 356.66,
+          "end": 358.57
+        },
+        {
+          "word": "and",
+          "start": 358.57,
+          "end": 359.57
+        },
+        {
+          "word": "back.",
+          "start": 359.57,
+          "end": 360.61
+        }
+      ]
     },
     {
       "orderIndex": 35,
@@ -857,7 +2961,98 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Cú chuyển hướng ngoạn mục từ định lý toán học sang chân lý tình cảm con người.",
       "tokenCount": 18,
-      "wordTimings": [{"word":"And","start":362.78,"end":363.36},{"word":"I","start":363.36,"end":363.48},{"word":"have","start":363.48,"end":363.57},{"word":"made","start":363.57,"end":363.75},{"word":"the","start":363.75,"end":363.93},{"word":"most","start":363.93,"end":364.05},{"word":"important","start":364.05,"end":364.62},{"word":"discovery","start":364.62,"end":364.8},{"word":"of","start":364.8,"end":365.13},{"word":"my","start":365.13,"end":365.25},{"word":"career,","start":365.25,"end":367.91},{"word":"the","start":367.91,"end":368.91},{"word":"most","start":368.91,"end":369.03},{"word":"important","start":369.03,"end":369.6},{"word":"discovery","start":369.6,"end":369.99},{"word":"of","start":369.99,"end":370.05},{"word":"my","start":370.05,"end":370.2},{"word":"life:","start":370.2,"end":371.24}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 362.78,
+          "end": 363.36
+        },
+        {
+          "word": "I",
+          "start": 363.36,
+          "end": 363.48
+        },
+        {
+          "word": "have",
+          "start": 363.48,
+          "end": 363.57
+        },
+        {
+          "word": "made",
+          "start": 363.57,
+          "end": 363.75
+        },
+        {
+          "word": "the",
+          "start": 363.75,
+          "end": 363.93
+        },
+        {
+          "word": "most",
+          "start": 363.93,
+          "end": 364.05
+        },
+        {
+          "word": "important",
+          "start": 364.05,
+          "end": 364.62
+        },
+        {
+          "word": "discovery",
+          "start": 364.62,
+          "end": 364.8
+        },
+        {
+          "word": "of",
+          "start": 364.8,
+          "end": 365.13
+        },
+        {
+          "word": "my",
+          "start": 365.13,
+          "end": 365.25
+        },
+        {
+          "word": "career,",
+          "start": 365.25,
+          "end": 367.91
+        },
+        {
+          "word": "the",
+          "start": 367.91,
+          "end": 368.91
+        },
+        {
+          "word": "most",
+          "start": 368.91,
+          "end": 369.03
+        },
+        {
+          "word": "important",
+          "start": 369.03,
+          "end": 369.6
+        },
+        {
+          "word": "discovery",
+          "start": 369.6,
+          "end": 369.99
+        },
+        {
+          "word": "of",
+          "start": 369.99,
+          "end": 370.05
+        },
+        {
+          "word": "my",
+          "start": 370.05,
+          "end": 370.2
+        },
+        {
+          "word": "life:",
+          "start": 370.2,
+          "end": 371.24
+        }
+      ]
     },
     {
       "orderIndex": 36,
@@ -873,7 +3068,88 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Luận điểm thăng hoa của tác phẩm: tình yêu thương chính là phương trình vĩ đại nhất bảo vệ tâm trí con người khỏi sự hủy diệt.",
       "tokenCount": 16,
-      "wordTimings": [{"word":"It","start":373.52,"end":374.62},{"word":"is","start":374.62,"end":374.74},{"word":"only","start":374.74,"end":374.95},{"word":"in","start":374.95,"end":375.16},{"word":"the","start":375.16,"end":375.25},{"word":"mysterious","start":375.25,"end":375.73},{"word":"equations","start":375.73,"end":376.21},{"word":"of","start":376.21,"end":376.33},{"word":"love","start":376.33,"end":377.46},{"word":"that","start":377.46,"end":378.58},{"word":"any","start":378.58,"end":378.73},{"word":"logical","start":378.73,"end":379.21},{"word":"reasons","start":379.21,"end":379.66},{"word":"can","start":379.66,"end":379.84},{"word":"be","start":379.84,"end":380.38},{"word":"found.","start":380.38,"end":380.91}]
+      "wordTimings": [
+        {
+          "word": "It",
+          "start": 373.52,
+          "end": 374.62
+        },
+        {
+          "word": "is",
+          "start": 374.62,
+          "end": 374.74
+        },
+        {
+          "word": "only",
+          "start": 374.74,
+          "end": 374.95
+        },
+        {
+          "word": "in",
+          "start": 374.95,
+          "end": 375.16
+        },
+        {
+          "word": "the",
+          "start": 375.16,
+          "end": 375.25
+        },
+        {
+          "word": "mysterious",
+          "start": 375.25,
+          "end": 375.73
+        },
+        {
+          "word": "equations",
+          "start": 375.73,
+          "end": 376.21
+        },
+        {
+          "word": "of",
+          "start": 376.21,
+          "end": 376.33
+        },
+        {
+          "word": "love",
+          "start": 376.33,
+          "end": 377.46
+        },
+        {
+          "word": "that",
+          "start": 377.46,
+          "end": 378.58
+        },
+        {
+          "word": "any",
+          "start": 378.58,
+          "end": 378.73
+        },
+        {
+          "word": "logical",
+          "start": 378.73,
+          "end": 379.21
+        },
+        {
+          "word": "reasons",
+          "start": 379.21,
+          "end": 379.66
+        },
+        {
+          "word": "can",
+          "start": 379.66,
+          "end": 379.84
+        },
+        {
+          "word": "be",
+          "start": 379.84,
+          "end": 380.38
+        },
+        {
+          "word": "found.",
+          "start": 380.38,
+          "end": 380.91
+        }
+      ]
     },
     {
       "orderIndex": 37,
@@ -888,7 +3164,48 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Lời tri ân sâu sắc nhất dành cho người phụ nữ đã không bao giờ từ bỏ ông.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"I","start":384.13,"end":384.46},{"word":"am","start":384.46,"end":384.79},{"word":"only","start":384.79,"end":384.94},{"word":"here","start":384.94,"end":385.21},{"word":"tonight","start":385.21,"end":385.54},{"word":"because","start":385.54,"end":385.66},{"word":"of","start":385.66,"end":385.87},{"word":"you.","start":385.87,"end":388.2}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 384.13,
+          "end": 384.46
+        },
+        {
+          "word": "am",
+          "start": 384.46,
+          "end": 384.79
+        },
+        {
+          "word": "only",
+          "start": 384.79,
+          "end": 384.94
+        },
+        {
+          "word": "here",
+          "start": 384.94,
+          "end": 385.21
+        },
+        {
+          "word": "tonight",
+          "start": 385.21,
+          "end": 385.54
+        },
+        {
+          "word": "because",
+          "start": 385.54,
+          "end": 385.66
+        },
+        {
+          "word": "of",
+          "start": 385.66,
+          "end": 385.87
+        },
+        {
+          "word": "you.",
+          "start": 385.87,
+          "end": 388.2
+        }
+      ]
     },
     {
       "orderIndex": 38,
@@ -903,7 +3220,38 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Khẳng định Alicia là nguồn cội cứu rỗi sinh mạng và lý trí của Nash.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"You","start":388.32,"end":389.26},{"word":"are","start":389.26,"end":389.47},{"word":"the","start":389.47,"end":389.56},{"word":"reason","start":389.56,"end":389.74},{"word":"I","start":389.74,"end":389.98},{"word":"am.","start":389.98,"end":391.02}]
+      "wordTimings": [
+        {
+          "word": "You",
+          "start": 388.32,
+          "end": 389.26
+        },
+        {
+          "word": "are",
+          "start": 389.26,
+          "end": 389.47
+        },
+        {
+          "word": "the",
+          "start": 389.47,
+          "end": 389.56
+        },
+        {
+          "word": "reason",
+          "start": 389.56,
+          "end": 389.74
+        },
+        {
+          "word": "I",
+          "start": 389.74,
+          "end": 389.98
+        },
+        {
+          "word": "am.",
+          "start": 389.98,
+          "end": 391.02
+        }
+      ]
     },
     {
       "orderIndex": 39,
@@ -918,7 +3266,33 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Câu thoại tình cảm kinh điển làm rung động hàng triệu con tim trên toàn thế giới.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"You","start":395.16,"end":396.26},{"word":"are","start":396.26,"end":396.41},{"word":"all","start":396.41,"end":396.62},{"word":"my","start":396.62,"end":396.86},{"word":"reasons.","start":396.86,"end":397.9}]
+      "wordTimings": [
+        {
+          "word": "You",
+          "start": 395.16,
+          "end": 396.26
+        },
+        {
+          "word": "are",
+          "start": 396.26,
+          "end": 396.41
+        },
+        {
+          "word": "all",
+          "start": 396.41,
+          "end": 396.62
+        },
+        {
+          "word": "my",
+          "start": 396.62,
+          "end": 396.86
+        },
+        {
+          "word": "reasons.",
+          "start": 396.86,
+          "end": 397.9
+        }
+      ]
     },
     {
       "orderIndex": 40,
@@ -933,7 +3307,18 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Nash khép lại bài phát biểu giản dị nhưng đầy uy lực.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Thank","start":402.16,"end":402.89},{"word":"you.","start":402.89,"end":403.93}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 402.16,
+          "end": 402.89
+        },
+        {
+          "word": "you.",
+          "start": 402.89,
+          "end": 403.93
+        }
+      ]
     },
     {
       "orderIndex": 41,
@@ -949,7 +3334,68 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Sự chăm sóc ân cần quen thuộc của Alicia dành cho chồng.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"Shall","start":461.87,"end":462.2},{"word":"I","start":462.2,"end":462.53},{"word":"call","start":462.53,"end":463.53},{"word":"for","start":463.53,"end":463.71},{"word":"the","start":463.71,"end":463.77},{"word":"car?","start":463.77,"end":467.52},{"word":"Are","start":467.52,"end":468.52},{"word":"you","start":468.52,"end":468.73},{"word":"ready","start":468.73,"end":469},{"word":"to","start":469,"end":469.18},{"word":"go","start":469.18,"end":469.33},{"word":"now?","start":469.33,"end":469.51}]
+      "wordTimings": [
+        {
+          "word": "Shall",
+          "start": 461.87,
+          "end": 462.2
+        },
+        {
+          "word": "I",
+          "start": 462.2,
+          "end": 462.53
+        },
+        {
+          "word": "call",
+          "start": 462.53,
+          "end": 463.53
+        },
+        {
+          "word": "for",
+          "start": 463.53,
+          "end": 463.71
+        },
+        {
+          "word": "the",
+          "start": 463.71,
+          "end": 463.77
+        },
+        {
+          "word": "car?",
+          "start": 463.77,
+          "end": 467.52
+        },
+        {
+          "word": "Are",
+          "start": 467.52,
+          "end": 468.52
+        },
+        {
+          "word": "you",
+          "start": 468.52,
+          "end": 468.73
+        },
+        {
+          "word": "ready",
+          "start": 468.73,
+          "end": 469
+        },
+        {
+          "word": "to",
+          "start": 469,
+          "end": 469.18
+        },
+        {
+          "word": "go",
+          "start": 469.18,
+          "end": 469.33
+        },
+        {
+          "word": "now?",
+          "start": 469.33,
+          "end": 469.51
+        }
+      ]
     },
     {
       "orderIndex": 42,
@@ -965,7 +3411,58 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Nash mỉm cười thanh thản, sẵn sàng trở về với cuộc sống bình dị.",
       "tokenCount": 10,
-      "wordTimings": [{"word":"Because","start":469.63,"end":470.08},{"word":"I","start":470.08,"end":470.44},{"word":"am.","start":470.44,"end":470.91},{"word":"Yes","start":470.91,"end":471.37},{"word":"indeed,","start":471.37,"end":471.91},{"word":"yes.","start":471.91,"end":473.59},{"word":"Thank","start":473.59,"end":474.1},{"word":"you","start":474.1,"end":474.28},{"word":"so","start":474.28,"end":474.55},{"word":"much.","start":474.55,"end":475.39}]
+      "wordTimings": [
+        {
+          "word": "Because",
+          "start": 469.63,
+          "end": 470.08
+        },
+        {
+          "word": "I",
+          "start": 470.08,
+          "end": 470.44
+        },
+        {
+          "word": "am.",
+          "start": 470.44,
+          "end": 470.91
+        },
+        {
+          "word": "Yes",
+          "start": 470.91,
+          "end": 471.37
+        },
+        {
+          "word": "indeed,",
+          "start": 471.37,
+          "end": 471.91
+        },
+        {
+          "word": "yes.",
+          "start": 471.91,
+          "end": 473.59
+        },
+        {
+          "word": "Thank",
+          "start": 473.59,
+          "end": 474.1
+        },
+        {
+          "word": "you",
+          "start": 474.1,
+          "end": 474.28
+        },
+        {
+          "word": "so",
+          "start": 474.28,
+          "end": 474.55
+        },
+        {
+          "word": "much.",
+          "start": 474.55,
+          "end": 475.39
+        }
+      ]
     },
     {
       "orderIndex": 43,
@@ -982,7 +3479,38 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Alicia lo lắng hỏi han khi thấy ánh mắt chồng dừng lại.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"What","start":480.24,"end":480.91},{"word":"is","start":480.91,"end":481.06},{"word":"it,","start":481.06,"end":481.15},{"word":"John?","start":481.15,"end":481.24},{"word":"What's","start":481.24,"end":482.11},{"word":"wrong?","start":482.11,"end":483.15}]
+      "wordTimings": [
+        {
+          "word": "What",
+          "start": 480.24,
+          "end": 480.91
+        },
+        {
+          "word": "is",
+          "start": 480.91,
+          "end": 481.06
+        },
+        {
+          "word": "it,",
+          "start": 481.06,
+          "end": 481.15
+        },
+        {
+          "word": "John?",
+          "start": 481.15,
+          "end": 481.24
+        },
+        {
+          "word": "What's",
+          "start": 481.24,
+          "end": 482.11
+        },
+        {
+          "word": "wrong?",
+          "start": 482.11,
+          "end": 483.15
+        }
+      ]
     },
     {
       "orderIndex": 44,
@@ -997,7 +3525,13 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Câu trả lời nhẹ nhõm báo hiệu sự giải thoát và chấp nhận bình an.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Nothing.","start":488.93,"end":490.07}]
+      "wordTimings": [
+        {
+          "word": "Nothing.",
+          "start": 488.93,
+          "end": 490.07
+        }
+      ]
     },
     {
       "orderIndex": 45,
@@ -1013,7 +3547,33 @@ export const LESSON_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH: MockVideoLesson = {
       ],
       "explanationAi": "Cách gọi âu yếm John Nash dành cho Alicia, nhắc nhớ tình yêu nồng nàn thuở ban đầu.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Come","start":492.99,"end":493.6},{"word":"with","start":493.6,"end":493.75},{"word":"me,","start":493.75,"end":493.96},{"word":"young","start":493.96,"end":494.2},{"word":"lady.","start":494.2,"end":498.07}]
+      "wordTimings": [
+        {
+          "word": "Come",
+          "start": 492.99,
+          "end": 493.6
+        },
+        {
+          "word": "with",
+          "start": 493.6,
+          "end": 493.75
+        },
+        {
+          "word": "me,",
+          "start": 493.75,
+          "end": 493.96
+        },
+        {
+          "word": "young",
+          "start": 493.96,
+          "end": 494.2
+        },
+        {
+          "word": "lady.",
+          "start": 494.2,
+          "end": 498.07
+        }
+      ]
     }
   ],
   quiz: QUIZ_A_BEAUTIFUL_MIND_NOBEL_PRIZE_SPEECH,

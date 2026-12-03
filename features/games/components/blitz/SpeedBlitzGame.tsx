@@ -403,7 +403,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
                     className={`p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-[13px] font-bold transition-all duration-150 cursor-pointer shadow-2xs ${optStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs sm:text-[11px] font-black flex items-center justify-center shrink-0">
                         {optIdx + 1}
                       </span>
                       <span className="leading-snug">{opt}</span>
@@ -420,7 +420,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
               })}
             </div>
 
-            <p className="text-[11px] text-center text-slate-400 font-semibold">
+            <p className="hidden sm:block text-[11px] text-center text-slate-400 font-semibold">
               Mẹo: Bạn có thể nhấn phím 1, 2, 3, 4 trên bàn phím để trả lời thần tốc
             </p>
           </motion.div>

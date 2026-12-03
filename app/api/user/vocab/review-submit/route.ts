@@ -1,10 +1,22 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { calculateSM2 } from "@/shared/utils/sm2";
 import { ensureVocabularyExists } from "@/infrastructure/database/vocabHelper";
+
+function computeNextSrsProficiency(rawCurrent: number | undefined | null, rating: number): number {
+  const current =
+    typeof rawCurrent === "number" && rawCurrent > 5
+      ? Math.min(5, Math.max(1, Math.round(rawCurrent / 20)))
+      : Math.min(5, Math.max(0, Number(rawCurrent) || 0));
+
+  if (rating >= 3) {
+    return Math.min(5, current + 1);
+  }
+  return Math.max(0, current - 1);
+}
 
 export async function POST(request: Request) {
   try {
@@ -27,7 +39,7 @@ export async function POST(request: Request) {
     const sm2Result = calculateSM2(rating, 1, 2.5, 0);
     const nextReviewDate = new Date();
     nextReviewDate.setDate(nextReviewDate.getDate() + sm2Result.interval);
-    const proficiencyGain = rating >= 3 ? rating * 10 : -10;
+    const fallbackProficiency = computeNextSrsProficiency(1, rating);
 
     // 1. Handle local or guest users without database foreign key violation
     const isLocalUser =
@@ -41,7 +53,7 @@ export async function POST(request: Request) {
         data: {
           userId,
           vocabId,
-          proficiency: Math.min(100, Math.max(0, 50 + proficiencyGain)),
+          proficiency: fallbackProficiency,
           interval: sm2Result.interval,
           easeFactor: sm2Result.easeFactor,
           repetitions: sm2Result.repetitions,
@@ -64,7 +76,7 @@ export async function POST(request: Request) {
         data: {
           userId,
           vocabId,
-          proficiency: Math.min(100, Math.max(0, 50 + proficiencyGain)),
+          proficiency: fallbackProficiency,
           interval: sm2Result.interval,
           easeFactor: sm2Result.easeFactor,
           repetitions: sm2Result.repetitions,
@@ -92,7 +104,7 @@ export async function POST(request: Request) {
         data: {
           userId,
           vocabId,
-          proficiency: Math.min(100, Math.max(0, 50 + proficiencyGain)),
+          proficiency: fallbackProficiency,
           interval: sm2Result.interval,
           easeFactor: sm2Result.easeFactor,
           repetitions: sm2Result.repetitions,
@@ -133,8 +145,7 @@ export async function POST(request: Request) {
     const realNextReviewDate = new Date();
     realNextReviewDate.setDate(realNextReviewDate.getDate() + realSm2Result.interval);
 
-    const currentProficiency = existing?.proficiency ?? 0;
-    const realNewProficiency = Math.min(100, Math.max(0, currentProficiency + proficiencyGain));
+    const realNewProficiency = computeNextSrsProficiency(existing?.proficiency, rating);
 
     const updated = await prisma.userVocabulary.upsert({
       where: {
@@ -191,7 +202,9 @@ export async function POST(request: Request) {
       },
     });
   } catch (error: any) {
-    console.error("POST /api/user/vocab/review-submit error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể cập nhật tiến độ ôn tập SRS.") },
+      { status: 500 }
+    );
   }
 }

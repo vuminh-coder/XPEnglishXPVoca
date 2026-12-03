@@ -107,7 +107,7 @@ export function PracticeWritingArena({
                   isCurrentBookmarked ? "fill-amber-400 stroke-amber-500" : ""
                 }`}
               />
-              <span className="hidden xs:inline">{isCurrentBookmarked ? "Đã lưu" : "Lưu từ"}</span>
+              <span className="hidden sm:inline">{isCurrentBookmarked ? "Đã lưu" : "Lưu từ"}</span>
             </button>
           )}
         </div>

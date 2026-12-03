@@ -84,33 +84,33 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
       <div className="lg:absolute lg:inset-y-0 lg:left-6 lg:right-0 flex flex-col h-full min-h-0">
         {/* Clean Editorial Underline Tabs + Rescue/Export Hairline Actions */}
         <div className="h-[42px] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
-          <div className="flex items-center gap-4 sm:gap-5 h-full min-w-0">
+          <div className="flex items-center gap-3 sm:gap-5 h-full min-w-0 flex-1 overflow-x-auto scrollbar-none pr-1">
             <button
               type="button"
               aria-pressed={rightPanelTab === "subtitles"}
               onClick={() => setRightPanelTab("subtitles")}
-              className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
+              className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display whitespace-nowrap shrink-0 ${
                 rightPanelTab === "subtitles"
                   ? "border-brand text-brand-text"
                   : "border-transparent text-sub hover:text-main"
               }`}
             >
               <BookOpen className="w-4 h-4 shrink-0" />
-              <span className="truncate">Phụ Đề</span>
+              <span>Phụ Đề</span>
             </button>
 
             <button
               type="button"
               aria-pressed={rightPanelTab === "dictation"}
               onClick={() => setRightPanelTab("dictation")}
-              className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
+              className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display whitespace-nowrap shrink-0 ${
                 rightPanelTab === "dictation"
                   ? "border-brand text-brand-text"
                   : "border-transparent text-sub hover:text-main"
               }`}
             >
               <Brain className="w-4 h-4 text-purple-500 dark:text-violet-400 shrink-0" />
-              <span className="truncate">Chép Chính Tả</span>
+              <span>Chép Chính Tả</span>
             </button>
 
             {studySetHook && (
@@ -118,14 +118,14 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
                 type="button"
                 aria-pressed={rightPanelTab === "study-set"}
                 onClick={() => setRightPanelTab("study-set")}
-                className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display ${
+                className={`h-full flex items-center gap-1.5 text-xs sm:text-sm font-bold border-b-2 -mb-px transition-colors cursor-pointer font-display whitespace-nowrap shrink-0 ${
                   rightPanelTab === "study-set"
                     ? "border-brand text-brand-text"
                     : "border-transparent text-sub hover:text-main"
                 }`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span className="truncate">Bộ Thẻ AI</span>
+                <span>Bộ Thẻ AI</span>
               </button>
             )}
           </div>

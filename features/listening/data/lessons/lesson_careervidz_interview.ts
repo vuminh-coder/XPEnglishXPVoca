@@ -283,8 +283,8 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
   sourceType: "YOUTUBE",
   externalId: "ml8HHHgDxiE",
   thumbnailUrl: "https://img.youtube.com/vi/ml8HHHgDxiE/hqdefault.jpg",
-  durationSeconds: 87,
-  durationFormatted: "01:27",
+  durationSeconds: 100,
+  durationFormatted: "01:40",
   cefrLevel: "B1",
   supportedTypes: "BOTH",
   categoryId: "cat_career_business",
@@ -310,7 +310,43 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Tình huống giả định mở đầu đặt người học vào vị trí ứng viên trong phòng phỏng vấn xin việc thực tế.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"Okay,","start":0,"end":0.68},{"word":"you","start":0.68,"end":1.2},{"word":"are","start":1.2,"end":1.52},{"word":"in","start":1.52,"end":1.88},{"word":"a","start":1.88,"end":2},{"word":"job","start":2,"end":2.28},{"word":"interview.","start":2.28,"end":2.78}]
+      "wordTimings": [
+        {
+          "word": "Okay,",
+          "start": 0,
+          "end": 0.68
+        },
+        {
+          "word": "you",
+          "start": 0.68,
+          "end": 1.2
+        },
+        {
+          "word": "are",
+          "start": 1.2,
+          "end": 1.52
+        },
+        {
+          "word": "in",
+          "start": 1.52,
+          "end": 1.88
+        },
+        {
+          "word": "a",
+          "start": 1.88,
+          "end": 2
+        },
+        {
+          "word": "job",
+          "start": 2,
+          "end": 2.28
+        },
+        {
+          "word": "interview.",
+          "start": 2.28,
+          "end": 2.78
+        }
+      ]
     },
     {
       "orderIndex": 2,
@@ -327,7 +363,83 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "'Right at the start' là thành ngữ chỉ thời điểm ngay từ đầu buổi gặp mặt; câu hỏi 'Tell me about yourself' là câu hỏi mở kinh điển nhất trong phỏng vấn tuyển dụng.",
       "tokenCount": 15,
-      "wordTimings": [{"word":"It's","start":2.9,"end":3.08},{"word":"right","start":3.08,"end":3.44},{"word":"at","start":3.44,"end":3.52},{"word":"the","start":3.52,"end":3.64},{"word":"start","start":3.64,"end":4.56},{"word":"and","start":4.56,"end":4.68},{"word":"the","start":4.68,"end":4.8},{"word":"interviewer","start":4.8,"end":5.36},{"word":"says","start":5.36,"end":5.72},{"word":"to","start":5.72,"end":5.84},{"word":"you,","start":5.84,"end":6.4},{"word":"'Tell","start":6.4,"end":6.68},{"word":"me","start":6.68,"end":6.76},{"word":"about","start":6.76,"end":7.04},{"word":"yourself.'","start":7.04,"end":7.46}]
+      "wordTimings": [
+        {
+          "word": "It's",
+          "start": 2.9,
+          "end": 3.08
+        },
+        {
+          "word": "right",
+          "start": 3.08,
+          "end": 3.44
+        },
+        {
+          "word": "at",
+          "start": 3.44,
+          "end": 3.52
+        },
+        {
+          "word": "the",
+          "start": 3.52,
+          "end": 3.64
+        },
+        {
+          "word": "start",
+          "start": 3.64,
+          "end": 4.56
+        },
+        {
+          "word": "and",
+          "start": 4.56,
+          "end": 4.68
+        },
+        {
+          "word": "the",
+          "start": 4.68,
+          "end": 4.8
+        },
+        {
+          "word": "interviewer",
+          "start": 4.8,
+          "end": 5.36
+        },
+        {
+          "word": "says",
+          "start": 5.36,
+          "end": 5.72
+        },
+        {
+          "word": "to",
+          "start": 5.72,
+          "end": 5.84
+        },
+        {
+          "word": "you,",
+          "start": 5.84,
+          "end": 6.4
+        },
+        {
+          "word": "'Tell",
+          "start": 6.4,
+          "end": 6.68
+        },
+        {
+          "word": "me",
+          "start": 6.68,
+          "end": 6.76
+        },
+        {
+          "word": "about",
+          "start": 6.76,
+          "end": 7.04
+        },
+        {
+          "word": "yourself.'",
+          "start": 7.04,
+          "end": 7.46
+        }
+      ]
     },
     {
       "orderIndex": 3,
@@ -343,7 +455,43 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Thành ngữ 'Whatever you do, do not...' dùng để cảnh báo mạnh mẽ một sai lầm chết người cần phải tránh bằng mọi giá.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"Whatever","start":7.58,"end":8.08},{"word":"you","start":8.08,"end":8.24},{"word":"do,","start":8.24,"end":8.92},{"word":"do","start":8.92,"end":9.12},{"word":"not","start":9.12,"end":9.44},{"word":"say","start":9.44,"end":9.72},{"word":"this:","start":9.72,"end":10.14}]
+      "wordTimings": [
+        {
+          "word": "Whatever",
+          "start": 7.58,
+          "end": 8.08
+        },
+        {
+          "word": "you",
+          "start": 8.08,
+          "end": 8.24
+        },
+        {
+          "word": "do,",
+          "start": 8.24,
+          "end": 8.92
+        },
+        {
+          "word": "do",
+          "start": 8.92,
+          "end": 9.12
+        },
+        {
+          "word": "not",
+          "start": 9.12,
+          "end": 9.44
+        },
+        {
+          "word": "say",
+          "start": 9.44,
+          "end": 9.72
+        },
+        {
+          "word": "this:",
+          "start": 9.72,
+          "end": 10.14
+        }
+      ]
     },
     {
       "orderIndex": 4,
@@ -359,7 +507,38 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Sử dụng từ đệm suồng sã như 'Yeah, sure' khi mở lời phỏng vấn sẽ tạo ấn tượng ban đầu thiếu chuyên nghiệp và cẩu thả.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"'Tell","start":10.26,"end":10.56},{"word":"me","start":10.56,"end":10.68},{"word":"about","start":10.68,"end":11},{"word":"yourself.'","start":11,"end":11.92},{"word":"'Yeah,","start":11.92,"end":12.24},{"word":"sure.'","start":12.24,"end":12.7}]
+      "wordTimings": [
+        {
+          "word": "'Tell",
+          "start": 10.26,
+          "end": 10.56
+        },
+        {
+          "word": "me",
+          "start": 10.56,
+          "end": 10.68
+        },
+        {
+          "word": "about",
+          "start": 10.68,
+          "end": 11
+        },
+        {
+          "word": "yourself.'",
+          "start": 11,
+          "end": 11.92
+        },
+        {
+          "word": "'Yeah,",
+          "start": 11.92,
+          "end": 12.24
+        },
+        {
+          "word": "sure.'",
+          "start": 12.24,
+          "end": 12.7
+        }
+      ]
     },
     {
       "orderIndex": 5,
@@ -377,7 +556,43 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Việc mở đầu bằng cách liệt kê máy móc tên và tuổi tác là cách trả lời yếu vì nhà tuyển dụng đã nắm rõ thông tin cơ bản này trên hồ sơ xin việc (CV).",
       "tokenCount": 7,
-      "wordTimings": [{"word":"My","start":12.82,"end":12.92},{"word":"name's","start":12.92,"end":13.2},{"word":"Richard.","start":13.2,"end":13.8},{"word":"I'm","start":13.8,"end":14.16},{"word":"32","start":14.16,"end":14.84},{"word":"years","start":14.84,"end":15.16},{"word":"old.","start":15.16,"end":15.74}]
+      "wordTimings": [
+        {
+          "word": "My",
+          "start": 12.82,
+          "end": 12.92
+        },
+        {
+          "word": "name's",
+          "start": 12.92,
+          "end": 13.2
+        },
+        {
+          "word": "Richard.",
+          "start": 13.2,
+          "end": 13.8
+        },
+        {
+          "word": "I'm",
+          "start": 13.8,
+          "end": 14.16
+        },
+        {
+          "word": "32",
+          "start": 14.16,
+          "end": 14.84
+        },
+        {
+          "word": "years",
+          "start": 14.84,
+          "end": 15.16
+        },
+        {
+          "word": "old.",
+          "start": 15.16,
+          "end": 15.74
+        }
+      ]
     },
     {
       "orderIndex": 6,
@@ -394,7 +609,88 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Những tính từ chung chung như 'happy person' hay lời khẳng định vô căn cứ 'great fit' bị coi là sáo rỗng (cliche) nếu không đi kèm minh chứng hành động cụ thể.",
       "tokenCount": 16,
-      "wordTimings": [{"word":"I'm","start":15.86,"end":16},{"word":"a","start":16,"end":16.08},{"word":"happy","start":16.08,"end":16.44},{"word":"person,","start":16.44,"end":17.36},{"word":"a","start":17.36,"end":17.44},{"word":"good","start":17.44,"end":17.72},{"word":"team","start":17.72,"end":18},{"word":"worker,","start":18,"end":18.6},{"word":"and","start":18.6,"end":19.16},{"word":"I'm","start":19.16,"end":19.32},{"word":"a","start":19.32,"end":19.4},{"word":"great","start":19.4,"end":19.76},{"word":"fit","start":19.76,"end":20},{"word":"for","start":20,"end":20.12},{"word":"this","start":20.12,"end":20.32},{"word":"job.","start":20.32,"end":21.36}]
+      "wordTimings": [
+        {
+          "word": "I'm",
+          "start": 15.86,
+          "end": 16
+        },
+        {
+          "word": "a",
+          "start": 16,
+          "end": 16.08
+        },
+        {
+          "word": "happy",
+          "start": 16.08,
+          "end": 16.44
+        },
+        {
+          "word": "person,",
+          "start": 16.44,
+          "end": 17.36
+        },
+        {
+          "word": "a",
+          "start": 17.36,
+          "end": 17.44
+        },
+        {
+          "word": "good",
+          "start": 17.44,
+          "end": 17.72
+        },
+        {
+          "word": "team",
+          "start": 17.72,
+          "end": 18
+        },
+        {
+          "word": "worker,",
+          "start": 18,
+          "end": 18.6
+        },
+        {
+          "word": "and",
+          "start": 18.6,
+          "end": 19.16
+        },
+        {
+          "word": "I'm",
+          "start": 19.16,
+          "end": 19.32
+        },
+        {
+          "word": "a",
+          "start": 19.32,
+          "end": 19.4
+        },
+        {
+          "word": "great",
+          "start": 19.4,
+          "end": 19.76
+        },
+        {
+          "word": "fit",
+          "start": 19.76,
+          "end": 20
+        },
+        {
+          "word": "for",
+          "start": 20,
+          "end": 20.12
+        },
+        {
+          "word": "this",
+          "start": 20.12,
+          "end": 20.32
+        },
+        {
+          "word": "job.",
+          "start": 20.32,
+          "end": 21.36
+        }
+      ]
     },
     {
       "orderIndex": 7,
@@ -409,7 +705,33 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Tính từ 'terrible' thể hiện sự đánh giá tiêu cực dứt khoát của chuyên gia tuyển dụng đối với câu trả lời thiếu chiều sâu.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"That","start":21.66,"end":22.72},{"word":"was","start":22.72,"end":22.92},{"word":"a","start":22.92,"end":23.04},{"word":"terrible","start":23.04,"end":23.64},{"word":"answer.","start":23.64,"end":24.26}]
+      "wordTimings": [
+        {
+          "word": "That",
+          "start": 21.66,
+          "end": 22.72
+        },
+        {
+          "word": "was",
+          "start": 22.72,
+          "end": 22.92
+        },
+        {
+          "word": "a",
+          "start": 22.92,
+          "end": 23.04
+        },
+        {
+          "word": "terrible",
+          "start": 23.04,
+          "end": 23.64
+        },
+        {
+          "word": "answer.",
+          "start": 23.64,
+          "end": 24.26
+        }
+      ]
     },
     {
       "orderIndex": 8,
@@ -424,7 +746,33 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Cụm động từ 'get hired' mang nghĩa được công ty nhận vào làm việc; ở đây nhấn mạnh hậu quả của việc không chuẩn bị kỹ lưỡng.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"You","start":24.38,"end":24.48},{"word":"will","start":24.48,"end":24.6},{"word":"not","start":24.6,"end":24.88},{"word":"get","start":24.88,"end":25.12},{"word":"hired.","start":25.12,"end":25.74}]
+      "wordTimings": [
+        {
+          "word": "You",
+          "start": 24.38,
+          "end": 24.48
+        },
+        {
+          "word": "will",
+          "start": 24.48,
+          "end": 24.6
+        },
+        {
+          "word": "not",
+          "start": 24.6,
+          "end": 24.88
+        },
+        {
+          "word": "get",
+          "start": 24.88,
+          "end": 25.12
+        },
+        {
+          "word": "hired.",
+          "start": 25.12,
+          "end": 25.74
+        }
+      ]
     },
     {
       "orderIndex": 9,
@@ -441,7 +789,83 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Cấu trúc lời khuyên 'I recommend you talk about...' hướng dẫn ứng viên tập trung trực tiếp vào năng lực chuyên môn cốt lõi thay vì đời tư.",
       "tokenCount": 15,
-      "wordTimings": [{"word":"When","start":25.86,"end":26},{"word":"answering","start":26,"end":26.48},{"word":"'Tell","start":26.48,"end":26.72},{"word":"me","start":26.72,"end":26.84},{"word":"about","start":26.84,"end":27.12},{"word":"yourself',","start":27.12,"end":27.8},{"word":"I","start":27.8,"end":27.92},{"word":"recommend","start":27.92,"end":28.36},{"word":"you","start":28.36,"end":28.52},{"word":"talk","start":28.52,"end":28.8},{"word":"about","start":28.8,"end":29.44},{"word":"the","start":29.44,"end":29.56},{"word":"skills","start":29.56,"end":30.08},{"word":"you","start":30.08,"end":30.2},{"word":"have,","start":30.2,"end":30.66}]
+      "wordTimings": [
+        {
+          "word": "When",
+          "start": 25.86,
+          "end": 26
+        },
+        {
+          "word": "answering",
+          "start": 26,
+          "end": 26.48
+        },
+        {
+          "word": "'Tell",
+          "start": 26.48,
+          "end": 26.72
+        },
+        {
+          "word": "me",
+          "start": 26.72,
+          "end": 26.84
+        },
+        {
+          "word": "about",
+          "start": 26.84,
+          "end": 27.12
+        },
+        {
+          "word": "yourself',",
+          "start": 27.12,
+          "end": 27.8
+        },
+        {
+          "word": "I",
+          "start": 27.8,
+          "end": 27.92
+        },
+        {
+          "word": "recommend",
+          "start": 27.92,
+          "end": 28.36
+        },
+        {
+          "word": "you",
+          "start": 28.36,
+          "end": 28.52
+        },
+        {
+          "word": "talk",
+          "start": 28.52,
+          "end": 28.8
+        },
+        {
+          "word": "about",
+          "start": 28.8,
+          "end": 29.44
+        },
+        {
+          "word": "the",
+          "start": 29.44,
+          "end": 29.56
+        },
+        {
+          "word": "skills",
+          "start": 29.56,
+          "end": 30.08
+        },
+        {
+          "word": "you",
+          "start": 30.08,
+          "end": 30.2
+        },
+        {
+          "word": "have,",
+          "start": 30.2,
+          "end": 30.66
+        }
+      ]
     },
     {
       "orderIndex": 10,
@@ -458,7 +882,73 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "'Bring to the role' nhấn mạnh giá trị đóng góp cho doanh nghiệp; động từ 'attained' (gặt hái, đạt được) thể hiện kết quả công việc cụ thể đã được chứng thực.",
       "tokenCount": 13,
-      "wordTimings": [{"word":"the","start":30.78,"end":30.88},{"word":"experience","start":30.88,"end":31.8},{"word":"you","start":31.8,"end":31.92},{"word":"can","start":31.92,"end":32.04},{"word":"bring","start":32.04,"end":32.28},{"word":"to","start":32.28,"end":32.4},{"word":"the","start":32.4,"end":32.52},{"word":"role,","start":32.52,"end":33.16},{"word":"any","start":33.16,"end":33.44},{"word":"achievements","start":33.44,"end":34.16},{"word":"you","start":34.16,"end":34.28},{"word":"have","start":34.28,"end":34.48},{"word":"attained,","start":34.48,"end":34.94}]
+      "wordTimings": [
+        {
+          "word": "the",
+          "start": 30.78,
+          "end": 30.88
+        },
+        {
+          "word": "experience",
+          "start": 30.88,
+          "end": 31.8
+        },
+        {
+          "word": "you",
+          "start": 31.8,
+          "end": 31.92
+        },
+        {
+          "word": "can",
+          "start": 31.92,
+          "end": 32.04
+        },
+        {
+          "word": "bring",
+          "start": 32.04,
+          "end": 32.28
+        },
+        {
+          "word": "to",
+          "start": 32.28,
+          "end": 32.4
+        },
+        {
+          "word": "the",
+          "start": 32.4,
+          "end": 32.52
+        },
+        {
+          "word": "role,",
+          "start": 32.52,
+          "end": 33.16
+        },
+        {
+          "word": "any",
+          "start": 33.16,
+          "end": 33.44
+        },
+        {
+          "word": "achievements",
+          "start": 33.44,
+          "end": 34.16
+        },
+        {
+          "word": "you",
+          "start": 34.16,
+          "end": 34.28
+        },
+        {
+          "word": "have",
+          "start": 34.28,
+          "end": 34.48
+        },
+        {
+          "word": "attained,",
+          "start": 34.48,
+          "end": 34.94
+        }
+      ]
     },
     {
       "orderIndex": 11,
@@ -474,7 +964,98 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Thuật ngữ kinh doanh 'add value' (gia tăng giá trị) là yếu tố quyết định hàng đầu mà mọi nhà tuyển dụng tìm kiếm ở ứng viên tiềm năng.",
       "tokenCount": 18,
-      "wordTimings": [{"word":"and","start":35.06,"end":35.6},{"word":"the","start":35.6,"end":35.76},{"word":"type","start":35.76,"end":36.08},{"word":"of","start":36.08,"end":36.2},{"word":"person","start":36.2,"end":36.64},{"word":"you","start":36.64,"end":36.92},{"word":"are","start":36.92,"end":37.4},{"word":"or","start":37.4,"end":37.52},{"word":"what","start":37.52,"end":37.76},{"word":"you","start":37.76,"end":37.92},{"word":"will","start":37.92,"end":38.08},{"word":"do","start":38.08,"end":38.32},{"word":"in","start":38.32,"end":38.48},{"word":"the","start":38.48,"end":38.56},{"word":"role","start":38.56,"end":39.08},{"word":"to","start":39.08,"end":39.36},{"word":"add","start":39.36,"end":39.64},{"word":"value.","start":39.64,"end":40.06}]
+      "wordTimings": [
+        {
+          "word": "and",
+          "start": 35.06,
+          "end": 35.6
+        },
+        {
+          "word": "the",
+          "start": 35.6,
+          "end": 35.76
+        },
+        {
+          "word": "type",
+          "start": 35.76,
+          "end": 36.08
+        },
+        {
+          "word": "of",
+          "start": 36.08,
+          "end": 36.2
+        },
+        {
+          "word": "person",
+          "start": 36.2,
+          "end": 36.64
+        },
+        {
+          "word": "you",
+          "start": 36.64,
+          "end": 36.92
+        },
+        {
+          "word": "are",
+          "start": 36.92,
+          "end": 37.4
+        },
+        {
+          "word": "or",
+          "start": 37.4,
+          "end": 37.52
+        },
+        {
+          "word": "what",
+          "start": 37.52,
+          "end": 37.76
+        },
+        {
+          "word": "you",
+          "start": 37.76,
+          "end": 37.92
+        },
+        {
+          "word": "will",
+          "start": 37.92,
+          "end": 38.08
+        },
+        {
+          "word": "do",
+          "start": 38.08,
+          "end": 38.32
+        },
+        {
+          "word": "in",
+          "start": 38.32,
+          "end": 38.48
+        },
+        {
+          "word": "the",
+          "start": 38.48,
+          "end": 38.56
+        },
+        {
+          "word": "role",
+          "start": 38.56,
+          "end": 39.08
+        },
+        {
+          "word": "to",
+          "start": 39.08,
+          "end": 39.36
+        },
+        {
+          "word": "add",
+          "start": 39.36,
+          "end": 39.64
+        },
+        {
+          "word": "value.",
+          "start": 39.64,
+          "end": 40.06
+        }
+      ]
     },
     {
       "orderIndex": 12,
@@ -490,7 +1071,68 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Lời dẫn dắt mang tính khẳng định cao, chuyển sang bài nói mẫu hoàn hảo áp dụng được cho mọi ngành nghề.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"Here","start":40.18,"end":40.4},{"word":"is","start":40.4,"end":40.88},{"word":"the","start":40.88,"end":40.96},{"word":"best","start":40.96,"end":41.36},{"word":"answer","start":41.36,"end":41.88},{"word":"you","start":41.88,"end":42.04},{"word":"can","start":42.04,"end":42.24},{"word":"give","start":42.24,"end":42.72},{"word":"in","start":42.72,"end":43},{"word":"any","start":43,"end":43.24},{"word":"job","start":43.24,"end":43.6},{"word":"interview:","start":43.6,"end":44.58}]
+      "wordTimings": [
+        {
+          "word": "Here",
+          "start": 40.18,
+          "end": 40.4
+        },
+        {
+          "word": "is",
+          "start": 40.4,
+          "end": 40.88
+        },
+        {
+          "word": "the",
+          "start": 40.88,
+          "end": 40.96
+        },
+        {
+          "word": "best",
+          "start": 40.96,
+          "end": 41.36
+        },
+        {
+          "word": "answer",
+          "start": 41.36,
+          "end": 41.88
+        },
+        {
+          "word": "you",
+          "start": 41.88,
+          "end": 42.04
+        },
+        {
+          "word": "can",
+          "start": 42.04,
+          "end": 42.24
+        },
+        {
+          "word": "give",
+          "start": 42.24,
+          "end": 42.72
+        },
+        {
+          "word": "in",
+          "start": 42.72,
+          "end": 43
+        },
+        {
+          "word": "any",
+          "start": 43,
+          "end": 43.24
+        },
+        {
+          "word": "job",
+          "start": 43.24,
+          "end": 43.6
+        },
+        {
+          "word": "interview:",
+          "start": 43.6,
+          "end": 44.58
+        }
+      ]
     },
     {
       "orderIndex": 13,
@@ -505,7 +1147,33 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Lời mời lịch sự từ người phỏng vấn làm bối cảnh để ứng viên bắt đầu phần trình bày chuẩn mực.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"'Please,","start":44.7,"end":45.48},{"word":"tell","start":45.48,"end":45.72},{"word":"me","start":45.72,"end":45.84},{"word":"about","start":45.84,"end":46.16},{"word":"yourself.'","start":46.16,"end":47.34}]
+      "wordTimings": [
+        {
+          "word": "'Please,",
+          "start": 44.7,
+          "end": 45.48
+        },
+        {
+          "word": "tell",
+          "start": 45.48,
+          "end": 45.72
+        },
+        {
+          "word": "me",
+          "start": 45.72,
+          "end": 45.84
+        },
+        {
+          "word": "about",
+          "start": 45.84,
+          "end": 46.16
+        },
+        {
+          "word": "yourself.'",
+          "start": 46.16,
+          "end": 47.34
+        }
+      ]
     },
     {
       "orderIndex": 14,
@@ -521,7 +1189,53 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Mở đầu bằng lời cảm ơn chân thành và lịch thiệp giúp thể hiện thái độ tôn trọng, chuyên nghiệp và bình tĩnh tự tin.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"Thank","start":47.46,"end":47.72},{"word":"you","start":47.72,"end":47.8},{"word":"very","start":47.8,"end":48.04},{"word":"much","start":48.04,"end":48.28},{"word":"for","start":48.28,"end":48.48},{"word":"giving","start":48.48,"end":48.76},{"word":"me","start":48.76,"end":49.08},{"word":"this","start":49.08,"end":49.4},{"word":"opportunity.","start":49.4,"end":50.46}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 47.46,
+          "end": 47.72
+        },
+        {
+          "word": "you",
+          "start": 47.72,
+          "end": 47.8
+        },
+        {
+          "word": "very",
+          "start": 47.8,
+          "end": 48.04
+        },
+        {
+          "word": "much",
+          "start": 48.04,
+          "end": 48.28
+        },
+        {
+          "word": "for",
+          "start": 48.28,
+          "end": 48.48
+        },
+        {
+          "word": "giving",
+          "start": 48.48,
+          "end": 48.76
+        },
+        {
+          "word": "me",
+          "start": 48.76,
+          "end": 49.08
+        },
+        {
+          "word": "this",
+          "start": 49.08,
+          "end": 49.4
+        },
+        {
+          "word": "opportunity.",
+          "start": 49.4,
+          "end": 50.46
+        }
+      ]
     },
     {
       "orderIndex": 15,
@@ -539,7 +1253,53 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Bộ ba phẩm chất giá trị cao: 'disciplined' (tính kỷ luật cao), 'responsive' (nhanh nhạy, phản hồi mau lẹ), 'supportive' (luôn sẵn sàng giúp đỡ cộng sự).",
       "tokenCount": 9,
-      "wordTimings": [{"word":"I","start":50.58,"end":50.64},{"word":"am","start":50.64,"end":50.96},{"word":"a","start":50.96,"end":51.04},{"word":"disciplined,","start":51.04,"end":52.08},{"word":"responsive,","start":52.08,"end":52.96},{"word":"and","start":52.96,"end":53.16},{"word":"supportive","start":53.16,"end":53.76},{"word":"team","start":53.76,"end":54},{"word":"player","start":54,"end":54.62}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 50.58,
+          "end": 50.64
+        },
+        {
+          "word": "am",
+          "start": 50.64,
+          "end": 50.96
+        },
+        {
+          "word": "a",
+          "start": 50.96,
+          "end": 51.04
+        },
+        {
+          "word": "disciplined,",
+          "start": 51.04,
+          "end": 52.08
+        },
+        {
+          "word": "responsive,",
+          "start": 52.08,
+          "end": 52.96
+        },
+        {
+          "word": "and",
+          "start": 52.96,
+          "end": 53.16
+        },
+        {
+          "word": "supportive",
+          "start": 53.16,
+          "end": 53.76
+        },
+        {
+          "word": "team",
+          "start": 53.76,
+          "end": 54
+        },
+        {
+          "word": "player",
+          "start": 54,
+          "end": 54.62
+        }
+      ]
     },
     {
       "orderIndex": 16,
@@ -556,7 +1316,58 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "'Match the job description' (ăn khớp với bảng mô tả công việc) chứng tỏ ứng viên đã nghiên cứu kỹ vị trí ứng tuyển và có mục tiêu rõ ràng.",
       "tokenCount": 10,
-      "wordTimings": [{"word":"with","start":54.74,"end":55.12},{"word":"the","start":55.12,"end":55.24},{"word":"skills","start":55.24,"end":55.72},{"word":"and","start":55.72,"end":55.84},{"word":"knowledge","start":55.84,"end":56.24},{"word":"to","start":56.24,"end":56.44},{"word":"match","start":56.44,"end":56.84},{"word":"the","start":56.84,"end":56.96},{"word":"job","start":56.96,"end":57.24},{"word":"description.","start":57.24,"end":58.22}]
+      "wordTimings": [
+        {
+          "word": "with",
+          "start": 54.74,
+          "end": 55.12
+        },
+        {
+          "word": "the",
+          "start": 55.12,
+          "end": 55.24
+        },
+        {
+          "word": "skills",
+          "start": 55.24,
+          "end": 55.72
+        },
+        {
+          "word": "and",
+          "start": 55.72,
+          "end": 55.84
+        },
+        {
+          "word": "knowledge",
+          "start": 55.84,
+          "end": 56.24
+        },
+        {
+          "word": "to",
+          "start": 56.24,
+          "end": 56.44
+        },
+        {
+          "word": "match",
+          "start": 56.44,
+          "end": 56.84
+        },
+        {
+          "word": "the",
+          "start": 56.84,
+          "end": 56.96
+        },
+        {
+          "word": "job",
+          "start": 56.96,
+          "end": 57.24
+        },
+        {
+          "word": "description.",
+          "start": 57.24,
+          "end": 58.22
+        }
+      ]
     },
     {
       "orderIndex": 17,
@@ -573,7 +1384,68 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Cụm nối trang trọng 'In addition to having...' tạo đòn bẩy để ứng viên chuyển từ bằng cấp lý thuyết sang kinh nghiệm thực chiến.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"In","start":58.34,"end":58.44},{"word":"addition","start":58.44,"end":58.92},{"word":"to","start":58.92,"end":59.12},{"word":"having","start":59.12,"end":59.44},{"word":"the","start":59.44,"end":59.56},{"word":"qualifications","start":59.56,"end":60.52},{"word":"needed","start":60.52,"end":61.24},{"word":"to","start":61.24,"end":61.36},{"word":"excel","start":61.36,"end":61.92},{"word":"in","start":61.92,"end":62.08},{"word":"this","start":62.08,"end":62.32},{"word":"role,","start":62.32,"end":62.98}]
+      "wordTimings": [
+        {
+          "word": "In",
+          "start": 58.34,
+          "end": 58.44
+        },
+        {
+          "word": "addition",
+          "start": 58.44,
+          "end": 58.92
+        },
+        {
+          "word": "to",
+          "start": 58.92,
+          "end": 59.12
+        },
+        {
+          "word": "having",
+          "start": 59.12,
+          "end": 59.44
+        },
+        {
+          "word": "the",
+          "start": 59.44,
+          "end": 59.56
+        },
+        {
+          "word": "qualifications",
+          "start": 59.56,
+          "end": 60.52
+        },
+        {
+          "word": "needed",
+          "start": 60.52,
+          "end": 61.24
+        },
+        {
+          "word": "to",
+          "start": 61.24,
+          "end": 61.36
+        },
+        {
+          "word": "excel",
+          "start": 61.36,
+          "end": 61.92
+        },
+        {
+          "word": "in",
+          "start": 61.92,
+          "end": 62.08
+        },
+        {
+          "word": "this",
+          "start": 62.08,
+          "end": 62.32
+        },
+        {
+          "word": "role,",
+          "start": 62.32,
+          "end": 62.98
+        }
+      ]
     },
     {
       "orderIndex": 18,
@@ -590,7 +1462,68 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Ba kỹ năng chuyển đổi (transferable skills) đắt giá nhất trong mọi tổ chức: cộng tác nhóm, tư duy xử lý sự cố và thái độ phụng sự khách hàng.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"I","start":63.1,"end":63.16},{"word":"have","start":63.16,"end":63.36},{"word":"experience","start":63.36,"end":64.24},{"word":"collaborating","start":64.24,"end":65.04},{"word":"on","start":65.04,"end":65.24},{"word":"teams,","start":65.24,"end":65.96},{"word":"problem-solving,","start":65.96,"end":67.08},{"word":"and","start":67.08,"end":67.24},{"word":"delivering","start":67.24,"end":67.84},{"word":"excellent","start":67.84,"end":68.4},{"word":"customer","start":68.4,"end":68.8},{"word":"service.","start":68.8,"end":69.5}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 63.1,
+          "end": 63.16
+        },
+        {
+          "word": "have",
+          "start": 63.16,
+          "end": 63.36
+        },
+        {
+          "word": "experience",
+          "start": 63.36,
+          "end": 64.24
+        },
+        {
+          "word": "collaborating",
+          "start": 64.24,
+          "end": 65.04
+        },
+        {
+          "word": "on",
+          "start": 65.04,
+          "end": 65.24
+        },
+        {
+          "word": "teams,",
+          "start": 65.24,
+          "end": 65.96
+        },
+        {
+          "word": "problem-solving,",
+          "start": 65.96,
+          "end": 67.08
+        },
+        {
+          "word": "and",
+          "start": 67.08,
+          "end": 67.24
+        },
+        {
+          "word": "delivering",
+          "start": 67.24,
+          "end": 67.84
+        },
+        {
+          "word": "excellent",
+          "start": 67.84,
+          "end": 68.4
+        },
+        {
+          "word": "customer",
+          "start": 68.4,
+          "end": 68.8
+        },
+        {
+          "word": "service.",
+          "start": 68.8,
+          "end": 69.5
+        }
+      ]
     },
     {
       "orderIndex": 19,
@@ -607,7 +1540,103 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "'Work ethic' (đạo đức nghề nghiệp) và 'positive role model' (tấm gương tích cực) tạo lập niềm tin về sự trung thành, tận tụy và sức ảnh hưởng tốt tới văn hóa doanh nghiệp.",
       "tokenCount": 19,
-      "wordTimings": [{"word":"If","start":69.62,"end":69.76},{"word":"you","start":69.76,"end":69.88},{"word":"hire","start":69.88,"end":70.2},{"word":"me,","start":70.2,"end":70.76},{"word":"I","start":70.76,"end":70.92},{"word":"will","start":70.92,"end":71.08},{"word":"demonstrate","start":71.08,"end":71.88},{"word":"a","start":71.88,"end":71.96},{"word":"strong","start":71.96,"end":72.44},{"word":"work","start":72.44,"end":72.8},{"word":"ethic,","start":72.8,"end":73.48},{"word":"be","start":73.48,"end":73.72},{"word":"a","start":73.72,"end":73.84},{"word":"positive","start":73.84,"end":74.44},{"word":"role","start":74.44,"end":74.68},{"word":"model","start":74.68,"end":75},{"word":"for","start":75,"end":75.24},{"word":"your","start":75.24,"end":75.44},{"word":"company,","start":75.44,"end":76.1}]
+      "wordTimings": [
+        {
+          "word": "If",
+          "start": 69.62,
+          "end": 69.76
+        },
+        {
+          "word": "you",
+          "start": 69.76,
+          "end": 69.88
+        },
+        {
+          "word": "hire",
+          "start": 69.88,
+          "end": 70.2
+        },
+        {
+          "word": "me,",
+          "start": 70.2,
+          "end": 70.76
+        },
+        {
+          "word": "I",
+          "start": 70.76,
+          "end": 70.92
+        },
+        {
+          "word": "will",
+          "start": 70.92,
+          "end": 71.08
+        },
+        {
+          "word": "demonstrate",
+          "start": 71.08,
+          "end": 71.88
+        },
+        {
+          "word": "a",
+          "start": 71.88,
+          "end": 71.96
+        },
+        {
+          "word": "strong",
+          "start": 71.96,
+          "end": 72.44
+        },
+        {
+          "word": "work",
+          "start": 72.44,
+          "end": 72.8
+        },
+        {
+          "word": "ethic,",
+          "start": 72.8,
+          "end": 73.48
+        },
+        {
+          "word": "be",
+          "start": 73.48,
+          "end": 73.72
+        },
+        {
+          "word": "a",
+          "start": 73.72,
+          "end": 73.84
+        },
+        {
+          "word": "positive",
+          "start": 73.84,
+          "end": 74.44
+        },
+        {
+          "word": "role",
+          "start": 74.44,
+          "end": 74.68
+        },
+        {
+          "word": "model",
+          "start": 74.68,
+          "end": 75
+        },
+        {
+          "word": "for",
+          "start": 75,
+          "end": 75.24
+        },
+        {
+          "word": "your",
+          "start": 75.24,
+          "end": 75.44
+        },
+        {
+          "word": "company,",
+          "start": 75.44,
+          "end": 76.1
+        }
+      ]
     },
     {
       "orderIndex": 20,
@@ -624,7 +1653,430 @@ export const LESSON_CAREERVIDZ_INTERVIEW: MockVideoLesson = {
       ],
       "explanationAi": "Cụm 'take ownership' (chủ động nhận trách nhiệm) kết hợp khái niệm kinh tế 'return on salary' (lợi tức đầu tư trên quỹ lương) là đòn chốt hạ ngoạn mục, cho thấy tư duy đôi bên cùng có lợi (win-win).",
       "tokenCount": 18,
-      "wordTimings": [{"word":"and","start":76.22,"end":76.36},{"word":"take","start":76.36,"end":76.64},{"word":"ownership","start":76.64,"end":77.32},{"word":"of","start":77.32,"end":77.44},{"word":"my","start":77.44,"end":77.64},{"word":"professional","start":77.64,"end":78.32},{"word":"development","start":78.32,"end":79.12},{"word":"to","start":79.12,"end":79.24},{"word":"ensure","start":79.24,"end":79.72},{"word":"you","start":79.72,"end":79.96},{"word":"always","start":79.96,"end":80.44},{"word":"receive","start":80.44,"end":81.24},{"word":"a","start":81.24,"end":81.36},{"word":"strong","start":81.36,"end":81.84},{"word":"return","start":81.84,"end":82.52},{"word":"on","start":82.52,"end":82.68},{"word":"my","start":82.68,"end":82.92},{"word":"salary.","start":82.92,"end":83.96}]
+      "wordTimings": [
+        {
+          "word": "and",
+          "start": 76.22,
+          "end": 76.36
+        },
+        {
+          "word": "take",
+          "start": 76.36,
+          "end": 76.64
+        },
+        {
+          "word": "ownership",
+          "start": 76.64,
+          "end": 77.32
+        },
+        {
+          "word": "of",
+          "start": 77.32,
+          "end": 77.44
+        },
+        {
+          "word": "my",
+          "start": 77.44,
+          "end": 77.64
+        },
+        {
+          "word": "professional",
+          "start": 77.64,
+          "end": 78.32
+        },
+        {
+          "word": "development",
+          "start": 78.32,
+          "end": 79.12
+        },
+        {
+          "word": "to",
+          "start": 79.12,
+          "end": 79.24
+        },
+        {
+          "word": "ensure",
+          "start": 79.24,
+          "end": 79.72
+        },
+        {
+          "word": "you",
+          "start": 79.72,
+          "end": 79.96
+        },
+        {
+          "word": "always",
+          "start": 79.96,
+          "end": 80.44
+        },
+        {
+          "word": "receive",
+          "start": 80.44,
+          "end": 81.24
+        },
+        {
+          "word": "a",
+          "start": 81.24,
+          "end": 81.36
+        },
+        {
+          "word": "strong",
+          "start": 81.36,
+          "end": 81.84
+        },
+        {
+          "word": "return",
+          "start": 81.84,
+          "end": 82.52
+        },
+        {
+          "word": "on",
+          "start": 82.52,
+          "end": 82.68
+        },
+        {
+          "word": "my",
+          "start": 82.68,
+          "end": 82.92
+        },
+        {
+          "word": "salary.",
+          "start": 82.92,
+          "end": 83.96
+        }
+      ]
+    },
+    {
+      "orderIndex": 21,
+      "startTime": 84.36,
+      "endTime": 88.95,
+      "text": "Please, don't forget to give this reel a like and share it with your friends.",
+      "translationVi": "Xin vui lòng đừng quên thích video ngắn này và chia sẻ nó với bạn bè của bạn.",
+      "ipaUs": "/pliːz doʊnt fərˈɡɛt tuː ɡɪv ðɪs riːl ə laɪk ænd ʃɛr ɪt wɪð jʊər frɛndz/",
+      "properNouns": [],
+      "keywords": [
+        "don't forget",
+        "reel",
+        "share"
+      ],
+      "explanationAi": "Cấu trúc 'forget to do something' dùng để nhắc nhở ai đó đừng quên làm việc gì. Từ 'reel' ở đây chỉ các video ngắn trên mạng xã hội.",
+      "tokenCount": 15,
+      "wordTimings": [
+        {
+          "word": "Please,",
+          "start": 84.36,
+          "end": 84.88
+        },
+        {
+          "word": "don't",
+          "start": 84.88,
+          "end": 85.168
+        },
+        {
+          "word": "forget",
+          "start": 85.168,
+          "end": 85.601
+        },
+        {
+          "word": "to",
+          "start": 85.601,
+          "end": 85.746
+        },
+        {
+          "word": "give",
+          "start": 85.746,
+          "end": 86.034
+        },
+        {
+          "word": "this",
+          "start": 86.034,
+          "end": 86.323
+        },
+        {
+          "word": "reel",
+          "start": 86.323,
+          "end": 86.612
+        },
+        {
+          "word": "a",
+          "start": 86.612,
+          "end": 86.698
+        },
+        {
+          "word": "like",
+          "start": 86.698,
+          "end": 86.987
+        },
+        {
+          "word": "and",
+          "start": 86.987,
+          "end": 87.203
+        },
+        {
+          "word": "share",
+          "start": 87.203,
+          "end": 87.564
+        },
+        {
+          "word": "it",
+          "start": 87.564,
+          "end": 87.709
+        },
+        {
+          "word": "with",
+          "start": 87.709,
+          "end": 87.997
+        },
+        {
+          "word": "your",
+          "start": 87.997,
+          "end": 88.286
+        },
+        {
+          "word": "friends.",
+          "start": 88.286,
+          "end": 88.95
+        }
+      ]
+    },
+    {
+      "orderIndex": 22,
+      "startTime": 89.04,
+      "endTime": 91.55,
+      "text": "If you would like me to write tailored",
+      "translationVi": "Nếu bạn muốn tôi viết các câu trả lời được thiết kế riêng",
+      "ipaUs": "/ɪf juː wʊd laɪk miː tuː raɪt ˈteɪlərd/",
+      "properNouns": [],
+      "keywords": [
+        "would like",
+        "tailored"
+      ],
+      "explanationAi": "Cụm 'would like someone to do something' là cách lịch sự để diễn đạt mong muốn. Tính từ 'tailored' mang nghĩa được may đo, thiết kế riêng cho phù hợp với từng đối tượng.",
+      "tokenCount": 8,
+      "wordTimings": [
+        {
+          "word": "If",
+          "start": 89.04,
+          "end": 89.202
+        },
+        {
+          "word": "you",
+          "start": 89.202,
+          "end": 89.445
+        },
+        {
+          "word": "would",
+          "start": 89.445,
+          "end": 89.85
+        },
+        {
+          "word": "like",
+          "start": 89.85,
+          "end": 90.174
+        },
+        {
+          "word": "me",
+          "start": 90.174,
+          "end": 90.335
+        },
+        {
+          "word": "to",
+          "start": 90.335,
+          "end": 90.497
+        },
+        {
+          "word": "write",
+          "start": 90.497,
+          "end": 90.902
+        },
+        {
+          "word": "tailored",
+          "start": 90.902,
+          "end": 91.55
+        }
+      ]
+    },
+    {
+      "orderIndex": 23,
+      "startTime": 91.64,
+      "endTime": 95.79,
+      "text": "answers for you to the questions you will have to answer at your job",
+      "translationVi": "dành cho bạn đối với những câu hỏi mà bạn sẽ phải trả lời tại buổi",
+      "ipaUs": "/ˈænsərz fɔːr juː tuː ðə ˈkwɛstʃənz juː wɪl hæv tuː ˈænsər æt jʊər dʒɑːb/",
+      "properNouns": [],
+      "keywords": [
+        "answers",
+        "have to"
+      ],
+      "explanationAi": "Cấu trúc 'have to' diễn tả sự bắt buộc phải làm gì đó, rất hay dùng khi nói về các tình huống phỏng vấn công việc.",
+      "tokenCount": 14,
+      "wordTimings": [
+        {
+          "word": "answers",
+          "start": 91.64,
+          "end": 92.168
+        },
+        {
+          "word": "for",
+          "start": 92.168,
+          "end": 92.395
+        },
+        {
+          "word": "you",
+          "start": 92.395,
+          "end": 92.621
+        },
+        {
+          "word": "to",
+          "start": 92.621,
+          "end": 92.772
+        },
+        {
+          "word": "the",
+          "start": 92.772,
+          "end": 92.998
+        },
+        {
+          "word": "questions",
+          "start": 92.998,
+          "end": 93.677
+        },
+        {
+          "word": "you",
+          "start": 93.677,
+          "end": 93.904
+        },
+        {
+          "word": "will",
+          "start": 93.904,
+          "end": 94.205
+        },
+        {
+          "word": "have",
+          "start": 94.205,
+          "end": 94.507
+        },
+        {
+          "word": "to",
+          "start": 94.507,
+          "end": 94.658
+        },
+        {
+          "word": "answer",
+          "start": 94.658,
+          "end": 95.111
+        },
+        {
+          "word": "at",
+          "start": 95.111,
+          "end": 95.262
+        },
+        {
+          "word": "your",
+          "start": 95.262,
+          "end": 95.564
+        },
+        {
+          "word": "job",
+          "start": 95.564,
+          "end": 95.79
+        }
+      ]
+    },
+    {
+      "orderIndex": 24,
+      "startTime": 95.88,
+      "endTime": 98.55,
+      "text": "interview, check out the link in my bio.",
+      "translationVi": "phỏng vấn của bạn, hãy xem đường dẫn ở phần tiểu sử của tôi.",
+      "ipaUs": "/ˈɪntərvjuː tʃɛk aʊt ðə lɪŋk ɪn maɪ ˈbaɪoʊ/",
+      "properNouns": [],
+      "keywords": [
+        "interview",
+        "check out",
+        "bio"
+      ],
+      "explanationAi": "Cụm động từ 'check out' có nghĩa là xem qua hoặc kiểm tra. Từ 'bio' là viết tắt của biography, chỉ phần tiểu sử cá nhân trên các nền tảng mạng xã hội.",
+      "tokenCount": 8,
+      "wordTimings": [
+        {
+          "word": "interview,",
+          "start": 95.88,
+          "end": 96.672
+        },
+        {
+          "word": "check",
+          "start": 96.672,
+          "end": 97.06
+        },
+        {
+          "word": "out",
+          "start": 97.06,
+          "end": 97.293
+        },
+        {
+          "word": "the",
+          "start": 97.293,
+          "end": 97.525
+        },
+        {
+          "word": "link",
+          "start": 97.525,
+          "end": 97.836
+        },
+        {
+          "word": "in",
+          "start": 97.836,
+          "end": 97.991
+        },
+        {
+          "word": "my",
+          "start": 97.991,
+          "end": 98.146
+        },
+        {
+          "word": "bio.",
+          "start": 98.146,
+          "end": 98.55
+        }
+      ]
+    },
+    {
+      "orderIndex": 25,
+      "startTime": 98.64,
+      "endTime": 99.95,
+      "text": "Thank you for watching.",
+      "translationVi": "Cảm ơn các bạn đã theo dõi.",
+      "ipaUs": "/θæŋk juː fɔːr ˈwɑːtʃɪŋ/",
+      "properNouns": [],
+      "keywords": [
+        "Thank you",
+        "watching"
+      ],
+      "explanationAi": "Đây là câu chào kết quen thuộc, trong đó giới từ 'for' đi kèm với danh động từ (V-ing) để chỉ lý do cảm ơn.",
+      "tokenCount": 4,
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 98.64,
+          "end": 98.949
+        },
+        {
+          "word": "you",
+          "start": 98.949,
+          "end": 99.134
+        },
+        {
+          "word": "for",
+          "start": 99.134,
+          "end": 99.32
+        },
+        {
+          "word": "watching.",
+          "start": 99.32,
+          "end": 99.95
+        }
+      ]
     }
   ],
 };

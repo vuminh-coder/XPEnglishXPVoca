@@ -43,6 +43,16 @@ function CheckoutContent() {
       <AppTopHeader
         showGamificationStats={false}
         hideMobileSearch={true}
+        rightMobileContent={
+          <Link
+            href="/premium"
+            aria-label="Quay lại bảng giá"
+            className="h-9 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden min-[360px]:inline">Bảng giá</span>
+          </Link>
+        }
         rightDesktopContent={
           <Link
             href="/premium"
@@ -58,7 +68,7 @@ function CheckoutContent() {
 
       <PageEntranceWrapper className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-theme">
-          <div className="flex items-center gap-2 text-xs font-medium text-sub">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-sub">
             <Link href="/dashboard" className="hover:text-main transition-colors">
               Trang chủ
             </Link>

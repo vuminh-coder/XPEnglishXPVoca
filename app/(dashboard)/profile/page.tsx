@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { Pencil, Share2 } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ProfileSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
@@ -76,10 +77,29 @@ export default function ProfilePage() {
             type="button"
             onClick={handleShareProfile}
             aria-label="Chia sẻ hồ sơ"
-            className="p-2 rounded-xl text-sub hover:text-main transition-colors"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-xl text-sub hover:text-main transition-colors"
           >
             <Share2 className="w-4 h-4" />
           </button>
+        }
+        mobileSubNav={
+          <div className="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto scrollbar-none">
+            <span className="h-9 px-3 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap">
+              Hồ sơ
+            </span>
+            <Link
+              href="/profile/achievements"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
+            >
+              Thành tích
+            </Link>
+            <Link
+              href="/settings"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
+            >
+              Cài đặt
+            </Link>
+          </div>
         }
         rightDesktopContent={
           <div className="flex items-center gap-1.5 shrink-0">
@@ -106,7 +126,7 @@ export default function ProfilePage() {
       </AppTopHeader>
 
       <PageEntranceWrapper>
-        <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-8">
+        <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-20 space-y-8">
           {/* 1. Open Editorial Identity Hero */}
           <ProfileHeroCard
             user={user}

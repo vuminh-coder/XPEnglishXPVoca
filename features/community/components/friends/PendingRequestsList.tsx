@@ -56,7 +56,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
         const sender = req.sender;
         const senderName = formatCleanName(sender?.fullName || sender?.username || "Học viên XP");
         return (
-          <li key={req.id} className="py-3.5 flex items-center justify-between gap-3">
+          <li key={req.id} className="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <UserAvatar
                 avatar={sender?.avatar}
@@ -81,7 +81,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
               <button
                 type="button"
                 onClick={() => onProcessRequest(req.id, "ACCEPT")}
-                className="h-8 px-3 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 border border-emerald-200/90 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="h-9 sm:h-8 px-3 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 border border-emerald-200/90 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Chấp nhận</span>
@@ -90,7 +90,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
                 type="button"
                 onClick={() => onProcessRequest(req.id, "DECLINE")}
                 aria-label={`Từ chối lời mời từ ${senderName}`}
-                className="h-8 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="h-9 sm:h-8 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Từ chối</span>

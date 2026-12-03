@@ -43,6 +43,7 @@ import { PageEntranceWrapper, MotionItem } from '@/shared/components/feedback/Pa
 import { ReviewSkeleton } from '@/features/review';
 import { useStudyTimeTracker } from '@/shared/hooks/useStudyTimeTracker';
 import { getBasicVocabularyById } from '@/features/vocabulary/data/basicVocabularies';
+import { getAdvancedVocabularyById } from '@/features/vocabulary/data/advancedVocabularies';
 
 const BOOKMARK_KEY = 'xp_bookmarked_words';
 
@@ -335,7 +336,12 @@ export function ReviewWorkspace() {
     });
 
     return dueItemsForSelected.map(v => {
-      const fallback = !v.word ? getBasicVocabularyById(v.vocabId) : null;
+      const fallback = !v.word
+        ? getBasicVocabularyById(v.vocabId) || getAdvancedVocabularyById(v.vocabId)
+        : null;
+      const rawProf = v.proficiency ?? 0;
+      const normalizedProf =
+        rawProf > 5 ? Math.min(5, Math.max(1, Math.round(rawProf / 20))) : Math.max(0, rawProf);
       return {
         id: v.vocabId,
         word: v.word || fallback?.word || '',
@@ -349,7 +355,7 @@ export function ReviewWorkspace() {
         examples: v.examples || fallback?.examples || [],
         synonyms: v.synonyms || fallback?.synonyms || [],
         antonyms: v.antonyms || fallback?.antonyms || [],
-        proficiency: v.proficiency ?? 0,
+        proficiency: normalizedProf,
         nextReview: v.nextReview,
       };
     });
@@ -554,7 +560,7 @@ export function ReviewWorkspace() {
                 Phòng Ôn Tập Ngắt Quãng • Spaced Repetition SRS
               </h1>
               <span
-                className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border hidden xs:inline-flex ${
+                className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border hidden sm:inline-flex lg:hidden ${
                   todayDueCount > 0
                     ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20'
                     : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20'
@@ -785,22 +791,22 @@ export function ReviewWorkspace() {
                           }`}
                           title="Bấm để lọc từ Đã Vững (Cấp 4-5)"
                         >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-normal sm:tracking-wider flex items-center gap-1 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                               Đã Vững
                             </span>
-                            <span className="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400">
+                            <span className="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400 shrink-0">
                               {strongPct}%
                             </span>
                           </div>
-                          <div className="mt-0.5 flex items-baseline gap-1">
+                          <div className="mt-0.5 flex flex-wrap items-baseline gap-1">
                             <span className="text-sm sm:text-base font-black font-mono tabular-nums text-main">
                               {strongRetentionCount}
                             </span>
                             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">từ</span>
                             {isMasteredSelected && (
-                              <span className="ml-auto text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                              <span className="ml-auto text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono whitespace-nowrap">
                                 Đang lọc
                               </span>
                             )}
@@ -818,22 +824,22 @@ export function ReviewWorkspace() {
                           }`}
                           title="Bấm để lọc từ Cần Ôn (Cấp 1-3)"
                         >
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider flex items-center gap-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] sm:text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-normal sm:tracking-wider flex items-center gap-1 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                               Cần Ôn
                             </span>
-                            <span className="text-xs font-black font-mono text-amber-600 dark:text-amber-400">
+                            <span className="text-xs font-black font-mono text-amber-600 dark:text-amber-400 shrink-0">
                               {needsPct}%
                             </span>
                           </div>
-                          <div className="mt-0.5 flex items-baseline gap-1">
+                          <div className="mt-0.5 flex flex-wrap items-baseline gap-1">
                             <span className="text-sm sm:text-base font-black font-mono tabular-nums text-slate-900 dark:text-white">
                               {needsReinforceCount}
                             </span>
                             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">từ</span>
                             {isDueSelected && (
-                              <span className="ml-auto text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
+                              <span className="ml-auto text-[11px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 font-mono whitespace-nowrap">
                                 Đang lọc
                               </span>
                             )}
@@ -996,12 +1002,12 @@ export function ReviewWorkspace() {
               </div>
 
               {/* Filter Chips on Right (Rule 14 Wadhah Aloui) */}
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 shrink-0">
+              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5 w-full sm:w-auto min-w-0">
                 {/* Level Quick Pills */}
                 <button
                   type="button"
                   onClick={() => handleProficiencyChange('all')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedProficiency === 'all'
                       ? 'bg-brand text-white shadow-2xs'
                       : 'bg-surface text-sub border border-theme hover:text-main'
@@ -1013,7 +1019,7 @@ export function ReviewWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleProficiencyChange(selectedProficiency === 'due_group' ? 'all' : 'due_group')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedProficiency === 'due_group'
                       ? 'bg-amber-500 text-white shadow-2xs'
                       : 'bg-surface text-sub border border-theme hover:text-main'
@@ -1025,7 +1031,7 @@ export function ReviewWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleProficiencyChange(selectedProficiency === 'mastered_group' ? 'all' : 'mastered_group')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedProficiency === 'mastered_group'
                       ? 'bg-emerald-500 text-white shadow-2xs'
                       : 'bg-surface text-sub border border-theme hover:text-main'
@@ -1039,7 +1045,7 @@ export function ReviewWorkspace() {
                   <button
                     type="button"
                     onClick={() => handleProficiencyChange('all')}
-                    className="px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-brand text-white shadow-2xs flex items-center gap-1.5"
+                    className="min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-brand text-white shadow-2xs flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                     title="Bấm để hủy lọc cấp độ này"
                   >
                     <span>Cấp {selectedProficiency}</span>
@@ -1051,7 +1057,7 @@ export function ReviewWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleBookmarkChange(selectedBookmark === 'bookmark' ? 'all' : 'bookmark')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
                     selectedBookmark === 'bookmark'
                       ? 'bg-rose-500 text-white shadow-2xs'
                       : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
@@ -1486,7 +1492,7 @@ export function ReviewWorkspace() {
       </PageEntranceWrapper>
 
       {/* ─── 4. MOBILE FLOATING THUMB-FRIENDLY ACTION BAR (Rule 13 Wadhah Aloui) ─── */}
-      <div className="fixed bottom-[70px] left-3 right-3 z-30 sm:hidden">
+      <div className="fixed bottom-[calc(58px+env(safe-area-inset-bottom,0px))] left-3 right-16 sm:right-3 z-[290] sm:hidden">
         {rawSelectedDateVocabs.length > 0 ? (
           <Link
             href={`/study/practice?mode=review&date=${selectedDateQueryStr}`}

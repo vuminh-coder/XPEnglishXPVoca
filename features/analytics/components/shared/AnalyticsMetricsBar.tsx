@@ -78,16 +78,16 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       {cards.map((card, idx) => (
         <div
           key={card.label}
-          className={`py-0.5 flex items-center gap-3 ${spanFor(idx)}`}
+          className={`py-0.5 flex items-center gap-2 sm:gap-3 ${spanFor(idx)}`}
         >
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${card.tile}`}>
-            <card.Icon className="w-5 h-5 stroke-[2.2]" />
+          <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${card.tile}`}>
+            <card.Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.2]" />
           </div>
           <div className="min-w-0 flex-1">
             {isLoading ? (
               <ShimmerBox className={`h-6 ${card.skeleton} rounded-lg my-0.5`} />
             ) : (
-              <div className="text-xl font-black font-display text-main leading-tight tabular-nums">
+              <div className="text-base sm:text-xl font-black font-display text-main leading-tight tabular-nums">
                 {card.value}
                 {card.suffix && (
                   <span className="ml-1 text-xs font-bold text-sub font-sans">

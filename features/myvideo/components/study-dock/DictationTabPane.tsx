@@ -238,7 +238,7 @@ export function DictationTabPane({
 
       {/* 3. INPUT ROW & FEEDBACK */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <label htmlFor="dictation-input-field" className="text-xs font-bold text-main">
             Điền từ còn thiếu:
           </label>
@@ -276,7 +276,7 @@ export function DictationTabPane({
             autoComplete="off"
             spellCheck={false}
             placeholder="Nhập từ còn thiếu..."
-            className="flex-1 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-main bg-transparent placeholder:text-muted-theme focus:outline-hidden read-only:opacity-70"
+            className="flex-1 min-w-0 px-2.5 py-1.5 text-base sm:text-sm font-medium text-main bg-transparent placeholder:text-muted-theme focus:outline-hidden read-only:opacity-70"
           />
 
           <button

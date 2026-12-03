@@ -117,6 +117,7 @@ export function usePvPBattle() {
   const matchedOpponentRef = useRef<Opponent | null>(null);
   const isRealPeerRoomRef = useRef(false);
   const submittedMatchRef = useRef(false);
+  const battleStartedAtRef = useRef<number>(0);
 
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const searchDoneTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -201,6 +202,10 @@ export function usePvPBattle() {
           : "LOSE";
 
       try {
+        const durationSeconds =
+          battleStartedAtRef.current > 0
+            ? Math.max(1, Math.round((Date.now() - battleStartedAtRef.current) / 1000))
+            : undefined;
         const res = await fetch("/api/pvp/match-submit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -209,6 +214,7 @@ export function usePvPBattle() {
             userScore: finalUserScore,
             oppScore: finalOppScore,
             result,
+            ...(durationSeconds !== undefined ? { durationSeconds } : {}),
           }),
         });
         const data = await res.json();
@@ -253,6 +259,9 @@ export function usePvPBattle() {
   const handleNextQuestion = useCallback(
     (nextIdx: number) => {
       const activeQs = questionsRef.current;
+      if (nextIdx === 0) {
+        battleStartedAtRef.current = Date.now();
+      }
       if (nextIdx >= activeQs.length) {
         clearAllTimers();
         const finalU = userScoreRef.current;

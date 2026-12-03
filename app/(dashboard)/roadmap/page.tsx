@@ -54,7 +54,7 @@ function RoadmapContent() {
 
   return (
     <PageEntranceWrapper
-      className="space-y-4 pb-16 md:pb-8 px-0 relative select-none font-sans"
+      className="space-y-4 pb-24 md:pb-8 px-0 relative select-none font-sans"
     >
       {/* 1. MOBILE/TABLET TOP HEADER (lg:hidden - Keep Desktop canvas distraction-free while scrolling) */}
       <AppTopHeader

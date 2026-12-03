@@ -10,7 +10,14 @@ import {
 import { verifyEdgeAuthToken } from "@/infrastructure/auth/edgeJwt";
 
 // Routes that strictly require authenticated server session
-const PROTECTED_ROUTES = ["/settings", "/admin", "/profile", "/shop", "/onboarding"];
+const PROTECTED_ROUTES = [
+  "/settings",
+  "/admin",
+  "/profile",
+  "/shop",
+  "/onboarding",
+  "/premium/checkout",
+];
 
 // Admin-only routes requiring role === "ADMIN"
 const ADMIN_ROUTES = ["/admin", "/api/admin"];
@@ -32,7 +39,22 @@ const AUTH_EDGE_SHIELD_CONFIG: Array<{ prefix: string; limit: number; windowMs: 
 const MAX_GENERAL_PAYLOAD_SIZE = 1 * 1024 * 1024; // 1 MB
 const MAX_MEDIA_PAYLOAD_SIZE = 10 * 1024 * 1024; // 10 MB for media upload routes
 
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://s.ytimg.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  "connect-src 'self' https: wss:",
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
 function applySecurityHeaders(response: NextResponse): NextResponse {
+  response.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-XSS-Protection", "1; mode=block");
@@ -49,7 +71,7 @@ export async function proxy(request: NextRequest) {
   // ─── 1. PAYLOAD SIZE VALIDATION (APIs) ───
   if (pathname.startsWith("/api/")) {
     const isMediaUploadRoute =
-      pathname.startsWith("/api/listening/notes") || pathname.startsWith("/api/user/avatar");
+      pathname.startsWith("/api/listening/notes") || pathname.startsWith("/api/user/profile");
     const maxAllowedSize = isMediaUploadRoute ? MAX_MEDIA_PAYLOAD_SIZE : MAX_GENERAL_PAYLOAD_SIZE;
     const contentLength = request.headers.get("content-length");
 

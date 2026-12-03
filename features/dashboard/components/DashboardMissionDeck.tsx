@@ -70,7 +70,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
   return (
     <div id="dashboard-mission-deck" className="space-y-3.5 relative">
       {/* Header Badge & Concise Specs */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-brand-text font-mono font-bold text-xs tracking-wide whitespace-nowrap shrink-0">
           <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0" />
           <span>{badgeText}</span>
@@ -124,9 +124,9 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
       </div>
 
       {/* Progress Bar & Solid Royal Blue Primary CTA */}
-      <div className="flex items-center justify-between gap-3 sm:gap-5 pt-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 pt-1">
         <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1 text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap tabular-nums">
+          <div className="flex items-center justify-between gap-1 text-xs sm:text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap tabular-nums">
             <span>
               Hôm nay:{" "}
               <strong className="font-bold text-slate-900 dark:text-white">
@@ -155,7 +155,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
 
         <Link
           href={targetHref}
-          className="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 font-display"
+          className="w-full sm:w-auto shrink-0 px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 font-display"
         >
           <span>Bắt đầu ngay</span>
           <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:translate-x-0.5 transition-transform stroke-[2.5]" />

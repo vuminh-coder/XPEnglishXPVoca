@@ -13,8 +13,8 @@ describe("Senior Deep Audit: Titanic Video 9 - 100% Comprehensive Pure Data & Su
     expect(lesson.id).toBe("mov_rom_09");
     expect(lesson.slug).toBe("titanic-flying-first-class-dinner-extended");
     expect(lesson.externalId).toBe("OSqS2ESN_ys");
-    expect(lesson.durationSeconds).toBe(321);
-    expect(lesson.durationFormatted).toBe("05:21");
+    expect(lesson.durationSeconds).toBe(521);
+    expect(lesson.durationFormatted).toBe("08:41");
     expect(lesson.durationSeconds).toBeGreaterThanOrEqual(300); // Strict >= 5 minutes condition
     expect(lesson.viewCount).toBeGreaterThanOrEqual(100000); // Popular engagement
     expect(lesson.accent).toContain("American");

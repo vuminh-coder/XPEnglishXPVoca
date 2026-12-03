@@ -106,7 +106,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="group-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -114,20 +114,20 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-theme flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-theme flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center shrink-0 shadow-2xs">
               <Users className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <h2
                   id="group-modal-title"
                   className="text-base sm:text-lg font-black text-main font-display truncate"
                 >
                   {group?.name || "Chi Tiết Nhóm Học"}
                 </h2>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/40 shrink-0">
+                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/40 shrink-0">
                   {group?.themeName || "General"}
                 </span>
               </div>
@@ -141,14 +141,14 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             type="button"
             aria-label="Đóng cửa sổ"
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-4 sm:p-5 space-y-4 max-h-[75vh] overflow-y-auto no-scrollbar">
+        <div className="p-4 sm:p-5 space-y-4 max-h-[75dvh] overflow-y-auto no-scrollbar">
           {loading ? (
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-canvas-subtle space-y-3">
@@ -265,7 +265,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
 
               {/* SECTION 2: GROUP LEADERBOARD */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Trophy className="w-4 h-4 text-amber-500 stroke-[2.2]" />
                     <h3 className="text-xs sm:text-sm font-bold text-main font-display">

@@ -22,12 +22,12 @@ export function ProfileEditorialSkeleton() {
       <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
         {/* Hero Strip */}
         <div className="pb-6 border-b border-theme flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <ShimmerBox className="w-20 h-20 rounded-2xl shrink-0" />
-            <div className="space-y-2.5">
-              <ShimmerBox className="h-7 w-52 rounded-lg" />
-              <ShimmerBox className="h-4 w-64 rounded" />
-              <ShimmerBox className="h-4 w-48 rounded" />
+          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+            <ShimmerBox className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl shrink-0" />
+            <div className="space-y-2.5 min-w-0 flex-1">
+              <ShimmerBox className="h-7 w-40 sm:w-52 max-w-full rounded-lg" />
+              <ShimmerBox className="h-4 w-44 sm:w-64 max-w-full rounded" />
+              <ShimmerBox className="h-4 w-32 sm:w-48 max-w-full rounded" />
             </div>
           </div>
           <div className="lg:w-72 space-y-2">

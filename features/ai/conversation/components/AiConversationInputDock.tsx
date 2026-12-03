@@ -17,6 +17,8 @@ interface AiConversationInputDockProps {
     phrases: string[];
   };
   inputRef?: React.RefObject<HTMLInputElement | null>;
+  isCompactKeyboard?: boolean;
+  onInputFocusChange?: (focused: boolean) => void;
   onMicrophoneToggle: () => void;
   onResetSpeech: () => void;
   onSendMessage: (textToSend?: string) => void;
@@ -32,6 +34,8 @@ export function AiConversationInputDock({
   isAiTyping,
   currentSuggestions,
   inputRef,
+  isCompactKeyboard = false,
+  onInputFocusChange,
   onMicrophoneToggle,
   onResetSpeech,
   onSendMessage,
@@ -66,39 +70,51 @@ export function AiConversationInputDock({
   };
 
   return (
-    <div className="px-3 sm:px-6 pb-2.5 sm:pb-4 pt-2 bg-gradient-to-t from-canvas via-canvas/95 to-transparent shrink-0 select-none">
-      <div className="w-full max-w-3xl mx-auto space-y-2">
-        {/* Inline Suggestion Strip Directly Above Composer Pill */}
-        {(topPhrases.length > 0 || topWords.length > 0) && (
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-0.5 py-0.5">
-            <span className="text-[11px] font-bold text-brand-text uppercase tracking-wider shrink-0 flex items-center gap-1 pr-0.5">
-              <Sparkles className="w-3 h-3" />
-              Gợi ý:
-            </span>
+    <div
+      className={`px-2.5 sm:px-6 ${
+        isCompactKeyboard
+          ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          : "pb-2"
+      } sm:pb-4 pt-1.5 sm:pt-2 bg-gradient-to-t from-canvas via-canvas/95 to-transparent shrink-0 select-none`}
+    >
+      <div className="w-full max-w-3xl mx-auto space-y-1.5 sm:space-y-2">
+        {/* Inline Suggestion Strip on Mobile (< lg; Desktop shows suggestions cleanly in Right Inspector Dock) */}
+        {!isCompactKeyboard && (topPhrases.length > 0 || topWords.length > 0) && (
+          <div className="lg:hidden relative">
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-0.5 pr-6 py-0.5">
+              <span className="text-xs font-bold text-brand-text shrink-0 flex items-center gap-1 pr-0.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                Gợi ý:
+              </span>
 
-            {topPhrases.map((phrase, idx) => (
-              <button
-                key={`sug_p_${idx}`}
-                type="button"
-                onClick={() => handlePickPhrase(phrase)}
-                className="px-2.5 py-1 rounded-full bg-surface hover:bg-brand-tint border border-theme hover:border-brand text-xs font-semibold text-main hover:text-brand-text transition-colors cursor-pointer shrink-0 max-w-[230px] truncate shadow-2xs"
-                title={`Chèn vào ô nhập: "${phrase}"`}
-              >
-                "{phrase}"
-              </button>
-            ))}
+              {topPhrases.map((phrase, idx) => (
+                <button
+                  key={`sug_p_${idx}`}
+                  type="button"
+                  onClick={() => handlePickPhrase(phrase)}
+                  className="min-h-[36px] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-brand/35 hover:border-brand text-xs font-semibold text-main hover:text-brand-text whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                  title={`Chèn vào ô nhập: "${phrase}"`}
+                >
+                  "{phrase}"
+                </button>
+              ))}
 
-            {topWords.map((w, idx) => (
-              <button
-                key={`sug_w_${idx}`}
-                type="button"
-                onClick={() => handlePickWord(w.word)}
-                className="px-2.5 py-1 rounded-full bg-amber-50/90 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 border border-amber-200/80 dark:border-amber-800/50 text-xs font-bold text-amber-800 dark:text-amber-200 transition-colors cursor-pointer shrink-0 flex items-center gap-1"
-                title={w.meaning ? `${w.word} — ${w.meaning} (nhấp để chèn)` : w.word}
-              >
-                <span>{w.word}</span>
-              </button>
-            ))}
+              {topWords.map((w, idx) => (
+                <button
+                  key={`sug_w_${idx}`}
+                  type="button"
+                  onClick={() => handlePickWord(w.word)}
+                  className="min-h-[36px] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-amber-400/60 dark:border-amber-500/45 hover:border-amber-500 text-xs font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+                  title={w.meaning ? `${w.word} — ${w.meaning} (nhấp để chèn)` : w.word}
+                >
+                  <span>{w.word}</span>
+                </button>
+              ))}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-canvas to-transparent"
+            />
           </div>
         )}
 
@@ -134,6 +150,8 @@ export function AiConversationInputDock({
               disabled={isAiTyping}
               value={isRecording ? spokenText : inputText}
               onChange={(e) => setInputText(e.target.value)}
+              onFocus={() => onInputFocusChange?.(true)}
+              onBlur={() => onInputFocusChange?.(false)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !isAiTyping) {
                   e.preventDefault();
@@ -150,7 +168,7 @@ export function AiConversationInputDock({
               aria-label="Nội dung hội thoại tiếng Anh"
               className={`w-full h-9 sm:h-10 bg-transparent border-0 pl-1.5 sm:pl-2 ${
                 inputText || spokenText ? "pr-7" : "pr-2"
-              } text-xs sm:text-sm font-medium text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none`}
+              } text-base sm:text-sm font-medium text-main placeholder:text-sub/75 focus:outline-none`}
             />
             {(inputText || spokenText) && (
               <button
@@ -174,7 +192,7 @@ export function AiConversationInputDock({
             className={`h-9 sm:h-10 px-3 sm:px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-all ${
               hasTextToSubmit && !isAiTyping
                 ? "bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold shadow-xs cursor-pointer"
-                : "bg-canvas-subtle border border-theme border-b-[2px] text-muted-theme font-bold opacity-60 cursor-not-allowed"
+                : "bg-canvas-subtle border border-theme border-b-[2px] text-sub font-bold opacity-75 cursor-not-allowed"
             }`}
             title="Gửi câu trả lời (Phím Enter)"
           >

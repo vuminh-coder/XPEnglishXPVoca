@@ -121,7 +121,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
         onBack={() => router.push("/study/grammar")}
         hideMobileSearch
         leftContent={
-          <span className="text-sm font-bold text-main truncate max-w-[180px]">
+          <span className="text-sm font-bold text-main truncate max-w-full sm:max-w-[260px]">
             {topic.name}
           </span>
         }
@@ -129,7 +129,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
           nextTopic ? (
             <Link
               href={`/study/grammar/${nextTopic.id}`}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 min-h-[36px] px-2 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -139,7 +139,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
       />
 
       {/* Editorial Centered Workspace */}
-      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-6 lg:pb-6 space-y-6">
+      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-24 md:pb-6 space-y-6">
         <GrammarTopicHero
           topic={topic}
           lesson={lessonData}

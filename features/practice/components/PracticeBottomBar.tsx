@@ -103,32 +103,32 @@ export function PracticeBottomBar({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-xl mx-auto">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-3 max-w-xl mx-auto">
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("again")}
-                className="h-10 sm:h-11 px-3 rounded-xl border border-rose-200 hover:border-rose-300 bg-rose-50/90 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:hover:bg-rose-950/70 dark:text-rose-300 font-bold flex items-center justify-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[44px] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-rose-200 hover:border-rose-300 bg-rose-50/90 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:hover:bg-rose-950/70 dark:text-rose-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Cần ôn lại (Phím 1)"
               >
-                <span className="text-xs sm:text-sm font-black font-display">1. Cần ôn lại</span>
+                <span className="text-[11px] sm:text-sm font-black font-display leading-tight">1. Cần ôn lại</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("good")}
-                className="h-10 sm:h-11 px-3 rounded-xl border border-brand-subtle hover:border-brand bg-brand-tint hover:bg-brand/15 text-brand-text font-bold flex items-center justify-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[44px] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-brand-subtle hover:border-brand bg-brand-tint hover:bg-brand/15 text-brand-text font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Đã nhớ (Phím 2)"
               >
-                <span className="text-xs sm:text-sm font-black font-display">2. Đã nhớ</span>
+                <span className="text-[11px] sm:text-sm font-black font-display leading-tight">2. Đã nhớ</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("easy")}
-                className="h-10 sm:h-11 px-3 rounded-xl border border-emerald-200 hover:border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:hover:bg-emerald-950/70 dark:text-emerald-300 font-bold flex items-center justify-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[44px] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-emerald-200 hover:border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:hover:bg-emerald-950/70 dark:text-emerald-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Thuộc lòng (Phím 3)"
               >
-                <span className="text-xs sm:text-sm font-black font-display">3. Thuộc lòng</span>
+                <span className="text-[11px] sm:text-sm font-black font-display leading-tight">3. Thuộc lòng</span>
               </button>
             </div>
           )
@@ -219,7 +219,7 @@ export function PracticeBottomBar({
             </AnimatePresence>
 
             {/* MAIN ACTION BAR ROW */}
-            <div className="flex items-center justify-between gap-3 sm:gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
               <div className="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
                 <div
                   className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center text-white shadow-sm ${
@@ -264,12 +264,12 @@ export function PracticeBottomBar({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
                 {onPlayAudio && (
                   <button
                     type="button"
                     onClick={onPlayAudio}
-                    className={`p-2 transition-transform cursor-pointer hover:scale-110 active:scale-95 shrink-0 ${
+                    className={`min-w-[40px] min-h-[40px] p-2 flex items-center justify-center transition-transform cursor-pointer hover:scale-110 active:scale-95 shrink-0 ${
                       isCorrect
                         ? "text-[#15803d] dark:text-[#86efac] hover:text-[#166534]"
                         : "text-[#be123c] dark:text-[#fda4af] hover:text-[#9f1239]"
@@ -285,7 +285,7 @@ export function PracticeBottomBar({
                   <button
                     type="button"
                     onClick={handleToggleExample}
-                    className={`hidden xs:flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 shrink-0 ${
+                    className={`flex items-center gap-1.5 h-10 sm:h-9 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 shrink-0 ${
                       isExampleExpanded
                         ? isCorrect
                           ? "bg-[#15803d] text-white"
@@ -304,7 +304,7 @@ export function PracticeBottomBar({
                 <button
                   type="button"
                   onClick={onNext}
-                  className={`h-10 sm:h-11 min-w-[120px] sm:min-w-[140px] px-6 sm:px-7 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-all ${
+                  className={`flex-1 sm:flex-none h-10 sm:h-11 min-w-[120px] sm:min-w-[140px] px-5 sm:px-7 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-all ${
                     isCorrect
                       ? "bg-[#00b533] hover:bg-[#009e2c]"
                       : "bg-rose-600 hover:bg-rose-700"

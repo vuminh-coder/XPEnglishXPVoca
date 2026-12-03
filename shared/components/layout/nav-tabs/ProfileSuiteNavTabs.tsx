@@ -42,7 +42,7 @@ export function ProfileSuiteNavTabs({ className = "" }: ProfileSuiteNavTabsProps
   return (
     <nav
       aria-label="Điều hướng hồ sơ"
-      className={`hidden sm:inline-flex items-center gap-5 shrink-0 ${className}`}
+      className={`hidden sm:inline-flex items-center gap-5 min-w-0 max-w-full max-lg:overflow-x-auto max-lg:scrollbar-none ${className}`}
     >
       {tabs.map(({ href, label, active, Icon }) => (
         <Link

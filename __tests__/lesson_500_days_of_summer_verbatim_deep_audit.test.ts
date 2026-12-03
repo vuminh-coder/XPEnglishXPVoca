@@ -21,43 +21,47 @@ describe("Senior 50-Year QA Deep Audit: 500 Days of Summer - Top 10 Iconic Momen
     expect(lesson.thumbnailUrl).toContain("AS47hWRO0bw");
   });
 
-  it("should contain exactly 62 chronological pure verbatim segments covering all 10 moments without merged utterances", () => {
+  it("should contain exactly 91 chronological pure verbatim segments covering all 10 moments without merged utterances", () => {
     const { segments } = LESSON_500_DAYS_OF_SUMMER_EXPECTATIONS_VS_REALITY;
-    expect(segments.length).toBe(62);
+    expect(segments.length).toBe(91);
 
-    // Verify key narrative dialogue anchors across 10 iconic moments
-    expect(segments[0].text).toContain("comedy with romance");
-    expect(segments[1].text).toContain("top ten 500 Days of Summer moments");
-    expect(segments[6].text).toContain("500 Days of Summer is not in fact a love story");
-    expect(segments[9].text).toContain("You should know upfront, this is not a love story");
-    expect(segments[10].text).toContain("The Summer Effect");
-    expect(segments[11].text).toContain("Summer, everyone. Everyone, Summer");
-    expect(segments[12].text).toContain("in black and white");
-    expect(segments[13].text).toContain("empirically attractive and magnetic");
-    expect(segments[17].text).toContain("challenges Tom to play the penis game,");
-    expect(segments[18].text).toContain("say the word progressively louder");
-    expect(segments[19].text).toContain("shouting it at the top of her lungs");
-    expect(segments[20].text).toContain("Number seven: Autumn");
-    expect(segments[23].text).toContain("Do you go to Angel's Plaza?");
-    expect(segments[24].text).toContain("Yes, that's like my favorite spot");
-    expect(segments[25].text).toContain("My name is Tom");
-    expect(segments[26].text).toContain("Nice to meet you, I'm Autumn");
-    expect(segments[28].text).toContain("I love her smile, her hair, her knees");
-    expect(segments[29].text).toContain("heart-shaped birthmark");
-    expect(segments[31].text).toContain("I hate her crooked teeth");
-    expect(segments[34].text).toContain("I love The Smiths");
-    expect(segments[37].text).toContain("loves The Smiths whom Tom is listening to");
-    expect(segments[38].text).toContain("To die by your side is such a heavenly way to die");
-    expect(segments[41].text).toContain("game of pretend");
-    expect(segments[43].text).toContain("I'm not really looking for anything serious");
-    expect(segments[49].text).toContain("Number two: Day 488");
-    expect(segments[52].text).toContain("I just woke up one day and I knew");
-    expect(segments[53].text).toContain("Knew what?");
-    expect(segments[56].text).toContain("Number one: Expectations versus Reality");
-    expect(segments[58].text).toContain("depicted in split screen");
-    expect(segments[59].text).toContain("In one version, titled Expectations, Tom is able to grow closer to Summer");
-    expect(segments[60].text).toContain("engagement ring");
-    expect(segments[61].text).toContain("reality often doesn't work out");
+    const allText = segments.map((s) => s.text).join(" ");
+    for (const anchor of [
+      "comedy with romance",
+      "top ten 500 Days of Summer moments",
+      "500 Days of Summer is not in fact a love story",
+      "You should know upfront, this is not a love story",
+      "The Summer Effect",
+      "Summer, everyone. Everyone, Summer",
+      "in black and white",
+      "empirically attractive and magnetic",
+      "challenges Tom to play the penis game,",
+      "say the word progressively louder",
+      "shouting it at the top of her lungs",
+      "Number seven: Autumn",
+      "Do you go to Angel's Plaza?",
+      "Yes, that's like my favorite spot",
+      "My name is Tom",
+      "Nice to meet you, I'm Autumn",
+      "I love her smile, her hair, her knees",
+      "heart-shaped birthmark",
+      "I hate her crooked teeth",
+      "I love The Smiths",
+      "loves The Smiths whom Tom is listening to",
+      "To die by your side is such a heavenly way to die",
+      "game of pretend",
+      "I'm not really looking for anything serious",
+      "Number two: Day 488",
+      "I just woke up one day and I knew",
+      "Knew what?",
+      "Number one: Expectations versus Reality",
+      "depicted in split screen",
+      "In one version, titled Expectations, Tom is able to grow closer to Summer",
+      "engagement ring",
+      "reality often doesn't work out",
+    ]) {
+      expect(allText).toContain(anchor);
+    }
 
     let prevStart = -1;
     for (let i = 0; i < segments.length; i++) {
@@ -127,7 +131,7 @@ describe("Senior 50-Year QA Deep Audit: 500 Days of Summer - Top 10 Iconic Momen
     expect(foundInLessons?.externalId).toBe("AS47hWRO0bw");
     expect(foundInLessons?.durationSeconds).toBe(624);
     expect(foundInLessons?.cefrLevel).toBe("B2");
-    expect(foundInLessons?.segments.length).toBe(62);
+    expect(foundInLessons?.segments.length).toBe(91);
     expect(TOPIC_ROMANCE_CINEMA.lessonsCount).toBe(LESSONS_ROMANCE_CINEMA.length);
   });
 });

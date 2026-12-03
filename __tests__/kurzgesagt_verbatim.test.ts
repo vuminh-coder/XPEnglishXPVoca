@@ -15,9 +15,9 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
     expect(kurzgesagtLesson?.title).toContain("Interstellar War");
   });
 
-  it("should have exactly 57 calibrated master verbatim segments", () => {
+  it("should have exactly 151 calibrated master verbatim segments", () => {
     expect(kurzgesagtLesson?.segments).toBeDefined();
-    expect(kurzgesagtLesson?.segments?.length).toBe(57);
+    expect(kurzgesagtLesson?.segments?.length).toBe(151);
   });
 
   it("should verify Sentence 1 starts with clean lead-in at 0.50s and correct text", () => {
@@ -82,7 +82,7 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
     }
   });
 
-  it("should tokenize all 57 segments cleanly with DictationWorkspace tokenizer (760 tokens total)", () => {
+  it("should tokenize all 151 segments cleanly with DictationWorkspace tokenizer (1697 tokens total)", () => {
     let totalTokens = 0;
     const segments = kurzgesagtLesson?.segments || [];
     for (const seg of segments) {
@@ -94,10 +94,10 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalTokens).toBe(760);
+    expect(totalTokens).toBe(1697);
   });
 
-  it("should match 100% word-for-word against official YouTube subtitles in json3 (0 diffs across all 57 segments)", () => {
+  it("should match 100% word-for-word against official YouTube subtitles in json3 across first 57 baseline segments", () => {
     const subPath = path.resolve(process.cwd(), "scripts/kurzgesagt_raw.en.json3");
     if (!fs.existsSync(subPath)) return;
 
@@ -170,7 +170,7 @@ describe("Kurzgesagt: How to Win an Interstellar War 100% Verbatim Calibration T
     }
 
     const segments = kurzgesagtLesson?.segments || [];
-    expect(segments.length).toBe(57);
+    expect(segments.length).toBe(151);
 
     for (let i = 0; i < 57; i++) {
       const offText = segMap[i].map((idx) => rawLines[idx].text).join(" ");

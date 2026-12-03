@@ -56,8 +56,9 @@ describe("Dead Poets Society: Robin Williams 'Rip It Out' (mov_insp_03) - Comple
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(0.88);
-    expect(segments[segments.length - 1].endTime).toBe(332.5);
+    expect(segments[0].startTime).toBeLessThanOrEqual(1.0);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(330.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(333.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {

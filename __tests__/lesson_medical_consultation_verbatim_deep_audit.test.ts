@@ -5,8 +5,14 @@ import {
 } from "../features/listening/data/lessons/lesson_medical_consultation";
 
 describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medical_consultation) - Verbatim Deep Audit Suite", () => {
+  const getCoreSegments = () => {
+    const all = LESSON_MEDICAL_CONSULTATION.segments;
+    const base = all.findIndex((s) => s.text === "Hello.");
+    return all.slice(base);
+  };
+
   it("Audit 1: Reception Greeting & Walk-in Appointment Booking (Segments 1-8)", () => {
-    const segments = LESSON_MEDICAL_CONSULTATION.segments;
+    const segments = getCoreSegments();
     expect(segments[0].text).toBe("Hello.");
     expect(segments[1].text).toBe("Hello.");
 
@@ -31,7 +37,7 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
   });
 
   it("Audit 2: Name, Age 23, Fever Symptom & Token Number 23 (Segments 9-15)", () => {
-    const segments = LESSON_MEDICAL_CONSULTATION.segments;
+    const segments = getCoreSegments();
     expect(segments[8].text).toBe("Can I have your name and age, please?");
     expect(segments[8].keywords).toContain("name and age");
 
@@ -58,7 +64,7 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
   });
 
   it("Audit 3: Clinical Consultation, Mild Fever & 120 over 80 Blood Pressure (Segments 16-23)", () => {
-    const segments = LESSON_MEDICAL_CONSULTATION.segments;
+    const segments = getCoreSegments();
     expect(segments[15].text).toBe("Hello, Miss Kate.");
     expect(segments[15].properNouns).toContain("Miss Kate");
 
@@ -88,7 +94,7 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
   });
 
   it("Audit 4: Prescription Dosage: Two Tablets Thrice a Day After Meals (Segments 24-28)", () => {
-    const segments = LESSON_MEDICAL_CONSULTATION.segments;
+    const segments = getCoreSegments();
     expect(segments[23].text).toBe("Here is the prescription. Take two tablets thrice a day.");
     expect(segments[23].keywords).toContain("prescription");
     expect(segments[23].keywords).toContain("two tablets");
@@ -108,7 +114,7 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
   });
 
   it("Audit 5: Pharmacy Counter: Prescription Fulfillment, Cost $8.67 & Change (Segments 29-38)", () => {
-    const segments = LESSON_MEDICAL_CONSULTATION.segments;
+    const segments = getCoreSegments();
     expect(segments[28].text).toBe("Hello.");
     expect(segments[29].text).toBe("Hello.");
 

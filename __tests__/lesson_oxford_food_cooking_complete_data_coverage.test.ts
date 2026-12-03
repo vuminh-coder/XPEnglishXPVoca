@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import {
   LESSON_OXFORD_FOOD_COOKING,
   QUIZ_OXFORD_FOOD_COOKING,
@@ -15,17 +16,17 @@ describe("Oxford Online English: Talk About Food and Cooking (vid_oxford_food_co
     expect(lesson.externalId).toBe("SlTrn13aez4");
     expect(lesson.cefrLevel).toBe("A2");
     expect(lesson.accent).toBe("en-GB");
-    expect(lesson.durationFormatted).toBe("02:02");
-    expect(lesson.durationSeconds).toBe(122);
+    expect(lesson.durationFormatted).toBe("13:56");
+    expect(lesson.durationSeconds).toBe(836);
     expect(lesson.sourceType).toBe("YOUTUBE");
     expect(lesson.supportedTypes).toBe("BOTH");
     expect(lesson.thumbnailUrl).toBeDefined();
     expect(lesson.wpmSpeed).toBe(125);
   });
 
-  it("Test 2: Master Segments Volume & Chronological Progression (22 Segments)", () => {
+  it("Test 2: Master Segments Volume & Chronological Progression (232 Segments)", () => {
     const segments = LESSON_OXFORD_FOOD_COOKING.segments;
-    expect(segments.length).toBe(22);
+    expect(segments.length).toBe(232);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -35,8 +36,9 @@ describe("Oxford Online English: Talk About Food and Cooking (vid_oxford_food_co
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(52.85);
-    expect(segments[segments.length - 1].endTime).toBe(122.20);
+    expect(segments[0].startTime).toBeLessThanOrEqual(2.0);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(824.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(836.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -58,11 +60,10 @@ describe("Oxford Online English: Talk About Food and Cooking (vid_oxford_food_co
     }
   });
 
-  it("Test 4: Token Count Precision with Regular Expressions", () => {
+  it("Test 4: Token Count Precision with Workspace Tokenizer", () => {
     const segments = LESSON_OXFORD_FOOD_COOKING.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(expectedTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 

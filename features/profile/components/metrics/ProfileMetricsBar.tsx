@@ -36,16 +36,16 @@ export function ProfileMetricsBar({
   return (
     <section
       aria-label="Chỉ số học tập cốt lõi"
-      className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5 lg:gap-0 lg:divide-x divide-[var(--xp-border)] pb-6 border-b border-theme"
+      className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-5 lg:gap-0 lg:divide-x divide-[var(--xp-border)] pb-6 border-b border-theme"
     >
       {/* 1. Vocabulary */}
-      <div className="lg:pr-6">
+      <div className="lg:pr-6 min-w-0">
         <div className="flex items-center gap-1.5 text-xs font-medium text-sub">
           <BookOpen className="w-3.5 h-3.5 text-brand-text shrink-0" />
           <span>Từ vựng đã học</span>
         </div>
-        <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-          <span className="text-2xl font-bold text-main">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 tabular-nums">
+          <span className="text-xl sm:text-2xl font-bold text-main">
             {wordsLearned.toLocaleString()}
           </span>
           <span className="text-xs font-medium text-sub">
@@ -61,13 +61,13 @@ export function ProfileMetricsBar({
       </div>
 
       {/* 2. Streak */}
-      <div className="lg:px-6">
+      <div className="lg:px-6 min-w-0">
         <div className="flex items-center gap-1.5 text-xs font-medium text-sub">
           <Flame className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>Chuỗi Streak</span>
         </div>
-        <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-          <span className="text-2xl font-bold text-main">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 tabular-nums">
+          <span className="text-xl sm:text-2xl font-bold text-main">
             {currentStreak}
           </span>
           <span className="text-xs font-medium text-sub">
@@ -80,13 +80,13 @@ export function ProfileMetricsBar({
       </div>
 
       {/* 3. Minutes & Practice */}
-      <div className="lg:px-6">
+      <div className="lg:px-6 min-w-0">
         <div className="flex items-center gap-1.5 text-xs font-medium text-sub">
           <Clock className="w-3.5 h-3.5 text-[#10b981] dark:text-emerald-400 shrink-0" />
           <span>Tổng thời gian học</span>
         </div>
-        <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-          <span className="text-2xl font-bold text-main">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 tabular-nums">
+          <span className="text-xl sm:text-2xl font-bold text-main">
             {totalMinutesStudied.toLocaleString()}
           </span>
           <span className="text-xs font-medium text-sub">
@@ -99,13 +99,13 @@ export function ProfileMetricsBar({
       </div>
 
       {/* 4. Coins & Achievements */}
-      <div className="lg:pl-6">
+      <div className="lg:pl-6 min-w-0">
         <div className="flex items-center gap-1.5 text-xs font-medium text-sub">
           <Coins className="w-3.5 h-3.5 text-amber-500 shrink-0" />
           <span>Vàng & Huy hiệu</span>
         </div>
-        <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
-          <span className="text-2xl font-bold text-main">
+        <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 tabular-nums">
+          <span className="text-xl sm:text-2xl font-bold text-main">
             {coins.toLocaleString()}
           </span>
           <span className="text-xs font-medium text-sub">

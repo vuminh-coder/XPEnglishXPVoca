@@ -373,7 +373,7 @@ export function ListeningListingView({
                             id="new-article-title-input"
                             type="text"
                             required
-                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
+                            className="w-full h-10 px-3.5 text-base sm:text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
                             placeholder="VD: Daily Morning Routine in London..."
                             value={newTitle}
                             onChange={(e) => setNewTitle(e.target.value)}
@@ -390,7 +390,7 @@ export function ListeningListingView({
                           <input
                             id="new-article-thumbnail-input"
                             type="url"
-                            className="w-full h-10 px-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
+                            className="w-full h-10 px-3.5 text-base sm:text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
                             placeholder="https://images.unsplash.com/..."
                             value={newThumbnail}
                             onChange={(e) => setNewThumbnail(e.target.value)}
@@ -409,7 +409,7 @@ export function ListeningListingView({
                           id="new-article-text-textarea"
                           rows={3}
                           required
-                          className="w-full p-3.5 text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
+                          className="w-full p-3.5 text-base sm:text-xs font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-4 focus:ring-[var(--color-primary-ring)] transition-all"
                           placeholder="Today is a beautiful day. I really love learning English with AI..."
                           value={newText}
                           onChange={(e) => setNewText(e.target.value)}
@@ -422,7 +422,7 @@ export function ListeningListingView({
                             aria-label="Chọn Accent"
                             value={newAccent}
                             onChange={(e) => setNewAccent(e.target.value)}
-                            className="h-8 px-3 text-xs font-semibold rounded-lg bg-surface-hover border border-theme text-main"
+                            className="h-10 sm:h-8 px-3 text-base sm:text-xs font-semibold rounded-lg bg-surface-hover border border-theme text-main"
                           >
                             <option value="en-US">US Accent</option>
                             <option value="en-GB">UK Accent</option>

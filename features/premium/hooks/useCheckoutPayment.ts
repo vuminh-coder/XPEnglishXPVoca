@@ -33,6 +33,12 @@ export function useCheckoutPayment() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
+  const [serverOrder, setServerOrder] = useState<{
+    id: string;
+    planKey: PlanKey;
+    transferSyntax: string;
+    vietQrUrl: string;
+  } | null>(null);
 
   // 15:00 countdown timer
   const [timeLeft, setTimeLeft] = useState(15 * 60);
@@ -52,7 +58,7 @@ export function useCheckoutPayment() {
 
   const plan = PLANS[selectedKey];
 
-  const transferContent = useMemo(() => {
+  const fallbackTransferContent = useMemo(() => {
     if (!user?.id) return "XP PRO PROVIP";
     const userIdShort = user.id.startsWith("usr_")
       ? user.id.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase()
@@ -60,23 +66,49 @@ export function useCheckoutPayment() {
     return `XP PRO ${userIdShort}`;
   }, [user]);
 
+  const transferContent =
+    serverOrder && serverOrder.planKey === selectedKey
+      ? serverOrder.transferSyntax
+      : fallbackTransferContent;
+
   const vietQrUrl = useMemo(() => {
-    const bank = "MB";
-    const acc = "0386766688";
-    const name = encodeURIComponent("XP ENGLISH VIP");
+    if (serverOrder && serverOrder.planKey === selectedKey && serverOrder.vietQrUrl) {
+      return serverOrder.vietQrUrl;
+    }
+    const bank = process.env.NEXT_PUBLIC_VIETQR_BANK_ID || "MB";
+    const acc = process.env.NEXT_PUBLIC_VIETQR_ACCOUNT_NO || "0386766688";
+    const name = encodeURIComponent(
+      process.env.NEXT_PUBLIC_VIETQR_ACCOUNT_NAME || "XP ENGLISH VIP"
+    );
     const desc = encodeURIComponent(transferContent);
     return `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${plan.totalPriceNum}&addInfo=${desc}&accountName=${name}`;
-  }, [plan.totalPriceNum, transferContent]);
+  }, [plan.totalPriceNum, transferContent, serverOrder, selectedKey]);
 
-  // Pre-register order with backend if authenticated
+  // Pre-register order with backend and bind authoritative transferSyntax & VietQR URL
   useEffect(() => {
+    let active = true;
     if (user?.id && user.id !== "local_user") {
       fetch("/api/subscription/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ planKey: selectedKey }),
-      }).catch((err) => console.log("[Pre-order notice]:", err));
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (active && json?.success && json?.order?.transferSyntax) {
+            setServerOrder({
+              id: json.order.id,
+              planKey: selectedKey,
+              transferSyntax: json.order.transferSyntax,
+              vietQrUrl: json.order.vietQrUrl,
+            });
+          }
+        })
+        .catch((err) => console.log("[Pre-order notice]:", err));
     }
+    return () => {
+      active = false;
+    };
   }, [selectedKey, user?.id]);
 
   const handleCopy = (text: string, fieldName: string) => {

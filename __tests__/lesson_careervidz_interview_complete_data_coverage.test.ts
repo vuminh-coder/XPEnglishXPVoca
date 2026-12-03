@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { LESSON_CAREERVIDZ_INTERVIEW } from "@/features/listening/data/lessons/lesson_careervidz_interview";
 
 describe("CareerVidz: Tell Me About Yourself - Complete Data Coverage Test Suite", () => {
@@ -7,15 +8,15 @@ describe("CareerVidz: Tell Me About Yourself - Complete Data Coverage Test Suite
     expect(LESSON_CAREERVIDZ_INTERVIEW.externalId).toBe("ml8HHHgDxiE");
     expect(LESSON_CAREERVIDZ_INTERVIEW.slug).toBe("careervidz-tell-me-about-yourself");
     expect(LESSON_CAREERVIDZ_INTERVIEW.categoryId).toBe("cat_career_business");
-    expect(LESSON_CAREERVIDZ_INTERVIEW.durationSeconds).toBe(87);
-    expect(LESSON_CAREERVIDZ_INTERVIEW.durationFormatted).toBe("01:27");
+    expect(LESSON_CAREERVIDZ_INTERVIEW.durationSeconds).toBe(100);
+    expect(LESSON_CAREERVIDZ_INTERVIEW.durationFormatted).toBe("01:40");
     expect(LESSON_CAREERVIDZ_INTERVIEW.cefrLevel).toBe("B1");
     expect(LESSON_CAREERVIDZ_INTERVIEW.accent).toBe("en-GB");
   });
 
-  it("should have exactly 20 master segments with complete fields and 1-indexed orderIndex", () => {
+  it("should have exactly 25 master segments with complete fields and 1-indexed orderIndex", () => {
     expect(LESSON_CAREERVIDZ_INTERVIEW.segments).toBeDefined();
-    expect(LESSON_CAREERVIDZ_INTERVIEW.segments.length).toBe(20);
+    expect(LESSON_CAREERVIDZ_INTERVIEW.segments.length).toBe(25);
 
     for (let i = 0; i < LESSON_CAREERVIDZ_INTERVIEW.segments.length; i++) {
       const seg = LESSON_CAREERVIDZ_INTERVIEW.segments[i];
@@ -33,13 +34,11 @@ describe("CareerVidz: Tell Me About Yourself - Complete Data Coverage Test Suite
       expect(seg.tokenCount).toBeDefined();
       expect(seg.tokenCount).toBeGreaterThan(0);
 
-      // Verify tokenCount matches regex JS exactly
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 
-  it("should maintain chronological continuity across all 20 segments", () => {
+  it("should maintain chronological continuity across all 25 segments", () => {
     const segments = LESSON_CAREERVIDZ_INTERVIEW.segments;
     let prevStartTime = -1;
     for (let i = 0; i < segments.length; i++) {
@@ -73,7 +72,7 @@ describe("CareerVidz: Tell Me About Yourself - Complete Data Coverage Test Suite
       expect(q.targetedConceptVi?.length).toBeGreaterThan(5);
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(20);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(25);
     }
   });
 

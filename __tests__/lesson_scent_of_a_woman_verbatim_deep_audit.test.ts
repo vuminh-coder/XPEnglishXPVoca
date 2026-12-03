@@ -113,22 +113,38 @@ describe("Scent of a Woman: Al Pacino Baird Defense (mov_insp_11) - Verbatim Dee
 
   it("Audit 7: Whispered Bond & Committee Verdict Announcement (Segments 54-61)", () => {
     const segments = LESSON_SCENT_OF_A_WOMAN_AL_PACINO_BAIRD_SCHOOL_DEFENSE.segments;
-    expect(segments[54].text).toBe("How's that for a call, Colonel?");
-    expect(segments[54].properNouns).toContain("Colonel");
+    const col = segments.find((s) => s.text === "How's that for a call, Colonel?")!;
+    expect(col).toBeDefined();
+    expect(col.properNouns).toContain("Colonel");
 
-    expect(segments[55].text).toBe("Nothing like shutting 'em up.");
-    expect(segments[56].text).toContain("closed session");
+    const shut = segments.find((s) => s.text === "Nothing like shutting 'em up.")!;
+    expect(shut).toBeDefined();
 
-    expect(segments[57].text).toBe("Apparently that meeting will be unnecessary, Mr. Trask.");
-    expect(segments[58].text).toContain("The joint student-faculty disciplinary committee needs no further sessions.");
+    const closed = segments.find((s) => s.text.includes("closed session"))!;
+    expect(closed).toBeDefined();
 
-    expect(segments[59].text).toContain("Messrs. Havemeyer, Potter, and Jameson are placed on probation for suspicion of ungentlemanly conduct.");
-    expect(segments[59].properNouns).toEqual(expect.arrayContaining(["Havemeyer", "Potter", "Jameson"]));
+    const trask = segments.find((s) => s.text === "Apparently that meeting will be unnecessary, Mr. Trask.");
+    expect(trask).toBeDefined();
 
-    expect(segments[60].text).toContain("Mr. George Willis Jr. receive neither recognition nor commendation for his cooperation.");
-    expect(segments[60].properNouns).toContain("George Willis Jr.");
+    const joint = segments.find((s) => s.text.includes("The joint student-faculty disciplinary committee needs no further sessions."));
+    expect(joint).toBeDefined();
 
-    expect(segments[61].text).toBe("Mr. Charles Simms is excused from any further response to this incident.");
-    expect(segments[61].properNouns).toContain("Mr. Charles Simms");
+    const probation = segments.find((s) =>
+      s.text.includes("Messrs. Havemeyer, Potter, and Jameson are placed on probation for suspicion of ungentlemanly conduct.")
+    )!;
+    expect(probation).toBeDefined();
+    expect(probation.properNouns).toEqual(expect.arrayContaining(["Havemeyer", "Potter", "Jameson"]));
+
+    const willis = segments.find((s) =>
+      s.text.includes("Mr. George Willis Jr. receive neither recognition nor commendation for his cooperation.")
+    )!;
+    expect(willis).toBeDefined();
+    expect(willis.properNouns).toContain("George Willis Jr.");
+
+    const simms = segments.find((s) =>
+      s.text === "Mr. Charles Simms is excused from any further response to this incident."
+    )!;
+    expect(simms).toBeDefined();
+    expect(simms.properNouns).toContain("Mr. Charles Simms");
   });
 });

@@ -119,7 +119,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={jumpToRandomSubtitle}
-            className="p-1.5 sm:p-2 rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+            className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             title="Tráo câu ngẫu nhiên (Phím S)"
           >
             <Shuffle className="w-4 h-4" />
@@ -128,7 +128,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={jumpToPrevSubtitle}
-            className="p-1.5 sm:p-2 rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+            className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             title="Câu trước (Phím ← / J)"
           >
             <SkipBack className="w-4 h-4 fill-current" />
@@ -137,7 +137,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={togglePlayPause}
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0 mx-0.5"
+            className="w-9 h-9 rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0 mx-0.5"
             title={isPlaying ? "Tạm dừng video (Phím Space)" : "Phát video (Phím Space)"}
           >
             {isPlaying ? (
@@ -150,7 +150,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={jumpToNextSubtitle}
-            className="p-1.5 sm:p-2 rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+            className="w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
             title="Câu sau (Phím → / L)"
           >
             <SkipForward className="w-4 h-4 fill-current" />
@@ -159,7 +159,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
           <button
             type="button"
             onClick={toggleLoopSentence}
-            className={`p-1.5 sm:p-2 rounded-lg transition-colors cursor-pointer ${
+            className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-2 inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
               isLoopingSentence
                 ? "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60"
                 : "text-sub hover:text-main hover:bg-surface-hover"
@@ -184,7 +184,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => changePlaybackSpeed(speed)}
-                className={`py-1 text-[11.5px] sm:text-xs font-mono tabular-nums transition-colors cursor-pointer border-b-2 ${
+                className={`min-h-[36px] sm:min-h-0 px-1 sm:px-0 py-1 text-xs font-mono tabular-nums transition-colors cursor-pointer border-b-2 ${
                   isActive
                     ? "border-brand text-brand-text font-bold"
                     : "border-transparent font-medium text-sub hover:text-main"
@@ -208,8 +208,8 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
             <span className="font-mono font-semibold text-amber-600 dark:text-amber-400 shrink-0">
               {LEVEL_LABELS_VI[activeVideo.level] || activeVideo.level}
             </span>
-            <span className="text-muted-theme shrink-0 hidden xs:inline">·</span>
-            <span className="truncate hidden xs:inline">{activeVideo.authorName}</span>
+            <span className="text-muted-theme shrink-0 hidden sm:inline">·</span>
+            <span className="truncate hidden sm:inline">{activeVideo.authorName}</span>
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
@@ -217,7 +217,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
               href={`https://www.youtube.com/watch?v=${activeVideo.id}`}
               target="_blank"
               rel="noreferrer"
-              className="py-1 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
+              className="min-h-[36px] sm:min-h-0 py-1 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
               title="Mở video trên YouTube gốc"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -226,7 +226,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
             <button
               type="button"
               onClick={() => toggleFavorite(activeVideo.id)}
-              className={`py-1 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+              className={`min-h-[36px] sm:min-h-0 py-1 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                 activeVideo.isFavorite
                   ? "text-amber-600 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-950/40"
                   : "text-sub hover:text-main hover:bg-surface-hover"
@@ -238,7 +238,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
             <button
               type="button"
               onClick={() => onDeleteVideo(activeVideo.id)}
-              className="p-1.5 rounded-lg text-muted-theme hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
+              className="w-9 h-9 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-lg text-muted-theme hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer"
               title="Xóa video"
               aria-label="Xóa video"
             >

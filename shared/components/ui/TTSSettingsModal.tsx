@@ -103,22 +103,22 @@ export function TTSSettingsModal({ isOpen, onClose }: TTSSettingsModalProps) {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-theme bg-surface shadow-2xl p-6"
+          className="relative w-full max-w-lg max-h-[90dvh] flex flex-col overflow-hidden rounded-2xl border border-theme bg-surface shadow-2xl p-4 sm:p-6"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-theme pb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2.5 rounded-xl bg-brand-tint text-brand-text">
+          <div className="flex items-center justify-between border-b border-theme pb-3.5 sm:pb-4 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-2.5 rounded-xl bg-brand-tint text-brand-text shrink-0">
                 <Volume2 className="h-5 w-5" />
               </div>
-              <div>
-                <h3 className="font-bold text-lg text-main">Cài Đặt Giọng Đọc (TTS)</h3>
-                <p className="text-xs text-sub">
+              <div className="min-w-0">
+                <h3 className="font-bold text-base sm:text-lg text-main truncate">Cài Đặt Giọng Đọc (TTS)</h3>
+                <p className="text-xs text-sub truncate">
                   {voiceCount > 0
                     ? `Đã phát hiện ${voiceCount} giọng đọc trên thiết bị`
                     : "Đang kết nối hệ thống giọng đọc thông minh..."}
@@ -127,14 +127,15 @@ export function TTSSettingsModal({ isOpen, onClose }: TTSSettingsModalProps) {
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition"
+              aria-label="Đóng cài đặt giọng đọc"
+              className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition shrink-0"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
           {/* Body */}
-          <div className="my-5 space-y-5">
+          <div className="my-4 sm:my-5 space-y-4 sm:space-y-5 flex-1 min-h-0 overflow-y-auto pr-0.5">
             {/* Mode selection */}
             <div>
               <label className="block text-xs font-semibold text-sub uppercase tracking-wider mb-2.5">

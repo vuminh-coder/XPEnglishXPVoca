@@ -171,6 +171,8 @@ export interface AppTopHeaderProps {
   hideMobileSearch?: boolean;
   /** Custom replacement for the mobile search button (e.g. Share button on Profile page) */
   customMobileSearchReplacement?: React.ReactNode;
+  /** Optional mobile (< sm) horizontal sub-navigation strip rendered cleanly below the 50px top bar */
+  mobileSubNav?: React.ReactNode;
   /** Additional container classes */
   className?: string;
 }
@@ -186,6 +188,7 @@ export function AppTopHeader({
   rightMobileContent,
   hideMobileSearch = false,
   customMobileSearchReplacement,
+  mobileSubNav,
   className = "",
 }: AppTopHeaderProps) {
   const pathname = usePathname();
@@ -255,12 +258,14 @@ export function AppTopHeader({
 
   const userName = user?.fullName || user?.username || "Học viên XP Voca";
 
-  return (
+  const headerBar = (
     <div
-      className={`w-full h-[50px] sm:h-14 bg-navbar backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-theme shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] sticky top-0 z-30 ${className}`}
+      className={`w-full h-[50px] sm:h-14 bg-navbar backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-theme shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] ${
+        mobileSubNav ? "relative" : `sticky top-0 max-lg:z-[var(--z-navbar)] z-30 ${className}`
+      }`}
     >
       {/* ─── LEFT SECTION: Hamburger Toggle / Back + Custom Page Mode Switcher ─── */}
-      <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
         {onBack ? (
           <button
             type="button"
@@ -299,7 +304,7 @@ export function AppTopHeader({
         )}
 
         {/* Custom Mode Switcher Pill / Left Content Slot (Hidden on mobile if on normal page with tabs) */}
-        <div className={`items-center gap-2 sm:gap-3 min-w-0 ${!onBack ? "hidden sm:flex" : "flex"}`}>
+        <div className={`items-center gap-2 sm:gap-3 min-w-0 flex-1 ${!onBack ? "hidden sm:flex" : "flex"}`}>
           {children || leftContent}
         </div>
       </div>
@@ -386,7 +391,7 @@ export function AppTopHeader({
             {/* Coins / Gold Chip */}
             <Link
               href="/shop"
-              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold font-mono text-xs hidden xs:flex items-center gap-1 shadow-2xs hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all cursor-pointer active:scale-95"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold font-mono text-xs hidden sm:flex lg:hidden items-center gap-1 shadow-2xs hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all cursor-pointer active:scale-95"
               title={`Số Vàng hiện có: ${user?.coins ?? 0} Vàng`}
             >
               <Coins className="w-3.5 h-3.5 text-amber-500" />
@@ -406,7 +411,7 @@ export function AppTopHeader({
               setShowUserMenu(!showUserMenu);
               setShowThemeSubmenu(false);
             }}
-            className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer active:scale-95 shrink-0 ${
+            className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer active:scale-95 shrink-0 ${
               showUserMenu ? "ring-2 ring-brand" : ""
             }`}
             title="Menu tài khoản"
@@ -629,7 +634,7 @@ export function AppTopHeader({
               value={searchProps.value}
               onChange={(e) => searchProps.onChange(e.target.value)}
               placeholder={searchProps.placeholder || "Tìm kiếm bài học, chủ đề..."}
-              className="flex-1 h-9 px-1 text-xs sm:text-sm font-medium bg-transparent text-main placeholder:text-muted-theme focus:outline-none"
+              className="flex-1 h-9 px-1 text-base sm:text-sm font-medium bg-transparent text-main placeholder:text-muted-theme focus:outline-none"
             />
             <button
               type="button"
@@ -649,6 +654,19 @@ export function AppTopHeader({
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  );
+
+  if (!mobileSubNav) {
+    return headerBar;
+  }
+
+  return (
+    <div className={`w-full sticky top-0 max-lg:z-[var(--z-navbar)] z-30 shrink-0 ${className}`}>
+      {headerBar}
+      <div className="sm:hidden w-full h-10 bg-navbar/95 backdrop-blur-md border-b border-theme px-2.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+        {mobileSubNav}
+      </div>
     </div>
   );
 }

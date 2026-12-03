@@ -28,14 +28,14 @@ export function CheckoutQrTerminal({
   onConfirmTransfer,
 }: CheckoutQrTerminalProps) {
   return (
-    <div className="p-5 sm:p-6 rounded-2xl bg-surface border-[1.5px] border-theme shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
+    <div className="p-4 sm:p-6 rounded-2xl bg-surface border-[1.5px] border-theme shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-4">
       {/* Method Header */}
-      <div className="flex items-center justify-between border-b border-theme pb-3.5">
-        <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-theme pb-3.5">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <div className="w-9 h-9 rounded-xl bg-brand-tint text-brand-text flex items-center justify-center shadow-2xs border border-brand-subtle shrink-0">
             <QrCode className="w-4.5 h-4.5 stroke-[2.2]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="text-sm sm:text-base font-bold text-main font-display">
               Cổng Quét Mã VietQR Napas 24/7
             </h3>
@@ -59,7 +59,7 @@ export function CheckoutQrTerminal({
           <img
             src={vietQrUrl}
             alt="Mã QR Chuyển Khoản VietQR Napas"
-            className="w-48 h-48 sm:w-56 sm:h-56 object-contain"
+            className="w-40 h-40 min-[375px]:w-44 min-[375px]:h-44 sm:w-56 sm:h-56 object-contain"
           />
         </div>
         <p className="text-xs text-sub font-medium pt-1">
@@ -70,19 +70,19 @@ export function CheckoutQrTerminal({
       {/* 4 Transfer Details (Click-to-Copy) */}
       <div className="space-y-2 text-xs font-medium">
         {/* Bank */}
-        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between">
-          <div>
+        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <div className="text-xs text-sub font-bold uppercase tracking-wider">
               Ngân hàng thụ hưởng
             </div>
-            <div className="font-bold text-main mt-0.5">
+            <div className="font-bold text-main mt-0.5 break-words">
               MB Bank (Ngân Hàng Quân Đội)
             </div>
           </div>
           <button
             type="button"
             onClick={() => onCopy("MB Bank", "Tên ngân hàng")}
-            className="px-2.5 py-1 rounded-full bg-surface hover:bg-surface-hover border border-theme text-sub text-xs font-bold cursor-pointer transition-all flex items-center gap-1"
+            className="min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-full bg-surface hover:bg-surface-hover border border-theme text-sub text-xs font-bold cursor-pointer transition-all inline-flex items-center gap-1 shrink-0"
           >
             <Copy className="w-3 h-3 stroke-[2.2]" />
             <span>Sao chép</span>
@@ -90,19 +90,19 @@ export function CheckoutQrTerminal({
         </div>
 
         {/* Account Number */}
-        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between">
-          <div>
+        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <div className="text-xs text-sub font-bold uppercase tracking-wider">
               Số tài khoản nhận
             </div>
-            <div className="font-bold text-main font-mono text-sm mt-0.5">
+            <div className="font-bold text-main font-mono text-sm mt-0.5 break-all">
               0386766688
             </div>
           </div>
           <button
             type="button"
             onClick={() => onCopy("0386766688", "Số tài khoản")}
-            className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all ${
+            className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 ${
               copiedField === "Số tài khoản"
                 ? "bg-emerald-600 text-white shadow-2xs"
                 : "bg-brand-tint text-brand-text border border-brand-subtle hover:opacity-85"
@@ -113,8 +113,8 @@ export function CheckoutQrTerminal({
         </div>
 
         {/* Amount */}
-        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between">
-          <div>
+        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <div className="text-xs text-sub font-bold uppercase tracking-wider">
               Số tiền chuyển khoản
             </div>
@@ -125,7 +125,7 @@ export function CheckoutQrTerminal({
           <button
             type="button"
             onClick={() => onCopy(String(plan.totalPriceNum), "Số tiền")}
-            className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all ${
+            className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 ${
               copiedField === "Số tiền"
                 ? "bg-emerald-600 text-white shadow-2xs"
                 : "bg-brand-tint text-brand-text border border-brand-subtle hover:opacity-85"
@@ -136,19 +136,19 @@ export function CheckoutQrTerminal({
         </div>
 
         {/* Note / Transfer Content */}
-        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between">
-          <div>
+        <div className="p-3 rounded-xl bg-canvas-subtle flex items-center justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <div className="text-xs text-sub font-bold uppercase tracking-wider">
               Nội dung chuyển khoản (Bắt buộc)
             </div>
-            <div className="font-bold text-amber-600 dark:text-amber-400 font-mono text-sm mt-0.5">
+            <div className="font-bold text-amber-600 dark:text-amber-400 font-mono text-sm mt-0.5 break-all">
               {transferContent}
             </div>
           </div>
           <button
             type="button"
             onClick={() => onCopy(transferContent, "Nội dung chuyển khoản")}
-            className={`px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all ${
+            className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all shrink-0 ${
               copiedField === "Nội dung chuyển khoản"
                 ? "bg-emerald-600 text-white shadow-2xs"
                 : "bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-900/60"

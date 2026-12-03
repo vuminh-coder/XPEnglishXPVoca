@@ -107,7 +107,7 @@ export function StudioTopHeader({
         )}
 
         <h2
-          className="text-sm sm:text-base lg:text-[15px] font-bold font-display text-main truncate min-w-0 max-w-[115px] xs:max-w-[180px] sm:max-w-none"
+          className="text-sm sm:text-base lg:text-[15px] font-bold font-display text-main truncate min-w-0 max-w-[115px] min-[380px]:max-w-[180px] sm:max-w-none"
           title={title}
         >
           {title}
@@ -277,7 +277,7 @@ export function StudioTopHeader({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+            className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
             onClick={(e) => {
               if (e.target === e.currentTarget) {
                 setShowKeyboardModal(false);
@@ -288,7 +288,7 @@ export function StudioTopHeader({
               role="dialog"
               aria-modal="true"
               aria-labelledby="studio-keyboard-modal-title"
-              className="w-full max-w-md max-h-[90vh] overflow-y-auto p-5 rounded-2xl bg-surface border border-theme shadow-2xl space-y-4 font-sans"
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 rounded-2xl bg-surface border border-theme shadow-2xl space-y-4 font-sans"
             >
               <div className="flex items-center justify-between border-b border-theme pb-3">
                 <h3

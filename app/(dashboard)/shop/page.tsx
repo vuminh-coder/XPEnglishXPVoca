@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useAuthStore } from "@/stores/authStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import {
@@ -289,6 +290,41 @@ export default function ShopPage() {
     <div className="min-h-screen bg-canvas space-y-6 pb-24 sm:pb-12 font-sans antialiased text-main" suppressHydrationWarning>
       {/* ─── APP TOP HEADER (56px Baseline) ─── */}
       <AppTopHeader
+        rightMobileContent={
+          <div className="flex items-center gap-1">
+            <span className="h-8 px-2 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold text-xs inline-flex items-center gap-1 tabular-nums">
+              <Coins className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span>{user?.coins ?? 0}</span>
+            </span>
+            <span className="h-8 px-2 rounded-lg bg-brand-tint border border-brand-subtle text-brand-text font-bold text-xs inline-flex items-center gap-1 tabular-nums">
+              <Flame className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+              <span>{user?.streakFreezes || 0}</span>
+            </span>
+          </div>
+        }
+        mobileSubNav={
+          <div className="flex items-center gap-1.5 w-full">
+            <Link
+              href="/shop"
+              className="flex-1 min-h-[34px] px-2.5 rounded-lg bg-surface border border-theme text-brand-text text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+              <span>Cửa hàng</span>
+            </Link>
+            <Link
+              href="/premium"
+              className="flex-1 min-h-[34px] px-2.5 rounded-lg text-sub hover:text-main text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <span>Premium</span>
+            </Link>
+            <Link
+              href="/profile"
+              className="flex-1 min-h-[34px] px-2.5 rounded-lg text-sub hover:text-main text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <span>Hồ sơ</span>
+            </Link>
+          </div>
+        }
         rightDesktopContent={
           <div className="flex items-center gap-2">
             <div className="h-9 px-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800 text-amber-700 dark:text-amber-300 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
@@ -370,38 +406,43 @@ export default function ShopPage() {
                 return (
                   <div
                     key={item.id}
-                    className="p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-3.5 transition-all hover:border-brand-subtle hover:shadow-sm"
+                    className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-3 sm:space-y-3.5 transition-all hover:border-brand-subtle hover:shadow-sm"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3.5 min-w-0">
-                        <div className={`w-11 h-11 rounded-xl ${item.accentBg} flex items-center justify-center shrink-0`}>
+                    <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                      <div className="flex items-start gap-3 sm:gap-3.5 min-w-0 flex-1">
+                        <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${item.accentBg} flex items-center justify-center shrink-0`}>
                           {item.icon}
                         </div>
 
-                        <div className="space-y-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                             <h3 className="text-sm font-bold text-main font-display">
                               {item.name}
                             </h3>
-                            <span className={`px-2.5 py-0.5 rounded-lg text-xs font-bold ${item.accentBg} ${item.accentText}`}>
+                            <span className={`px-2 sm:px-2.5 py-0.5 rounded-lg text-xs font-bold ${item.accentBg} ${item.accentText}`}>
                               {item.tag}
                             </span>
                           </div>
-                          <p className="text-xs sm:text-sm text-sub font-medium leading-relaxed">
+                          <p className="hidden sm:block text-xs sm:text-sm text-sub font-medium leading-relaxed">
                             {item.desc}
                           </p>
                         </div>
                       </div>
 
                       {/* Price Pill */}
-                      <div className="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-xs font-black font-mono tabular-nums shrink-0 flex items-center gap-1">
-                        <Coins className="w-4 h-4 text-amber-500" />
+                      <div className="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-xs font-black font-mono tabular-nums shrink-0 flex items-center gap-1">
+                        <Coins className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500" />
                         <span>{item.cost} Vàng</span>
                       </div>
                     </div>
 
+                    {/* Full-width legible item description on narrow Mobile (< sm) */}
+                    <p className="sm:hidden text-xs text-sub font-medium leading-relaxed">
+                      {item.desc}
+                    </p>
+
                     {/* Action Bar Strip */}
-                    <div className="flex items-center justify-between pt-3 border-t border-theme">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-theme">
                       <span className="text-xs font-medium text-sub">
                         {item.category === "cosmetic"
                           ? isPurchased ? "Đã mở khóa vĩnh viễn" : "Trang phục vĩnh viễn"
@@ -536,7 +577,7 @@ export default function ShopPage() {
               </div>
 
               {/* Active Consumables Inventory Strip */}
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3 pt-1">
                 <div className="p-3 rounded-xl bg-orange-50/70 dark:bg-orange-950/30 flex items-center gap-2.5">
                   <Flame className="w-5 h-5 text-orange-500 shrink-0" />
                   <div className="min-w-0">
@@ -575,21 +616,21 @@ export default function ShopPage() {
 
               <div className="divide-y divide-[var(--xp-border)] text-xs font-medium text-sub">
                 <div className="py-3 flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 truncate">
+                  <span className="flex items-center gap-1.5 sm:truncate">
                     🔥 Điểm danh chuỗi Streak mỗi ngày
                   </span>
                   <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums shrink-0">+15 Vàng</span>
                 </div>
 
                 <div className="py-3 flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 truncate">
+                  <span className="flex items-center gap-1.5 sm:truncate">
                     🎯 Hoàn thành Thử thách Hàng ngày
                   </span>
                   <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums shrink-0">+20 Vàng</span>
                 </div>
 
                 <div className="py-3 flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 truncate">
+                  <span className="flex items-center gap-1.5 sm:truncate">
                     ⚔️ Chiến thắng trận đấu PvP Từ Vựng
                   </span>
                   <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono tabular-nums shrink-0">+50 Vàng</span>

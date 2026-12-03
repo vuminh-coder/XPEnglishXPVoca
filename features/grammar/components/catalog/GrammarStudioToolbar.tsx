@@ -65,7 +65,7 @@ export function GrammarStudioToolbar({
             >
               <span>{tab.label}</span>
               <span
-                className={`text-[11px] tabular-nums ${
+                className={`text-xs sm:text-[11px] tabular-nums ${
                   isActive
                     ? "text-brand-text font-bold"
                     : "text-muted-theme font-medium"
@@ -94,7 +94,7 @@ export function GrammarStudioToolbar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Tìm thì, câu bị động, từ nối..."
-            className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full h-9 pl-8.5 pr-9 sm:pr-8 text-base sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
@@ -102,7 +102,7 @@ export function GrammarStudioToolbar({
               onClick={() => onSearchChange("")}
               aria-label="Xóa tìm kiếm"
               title="Xóa bộ lọc tìm kiếm"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+              className="absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>

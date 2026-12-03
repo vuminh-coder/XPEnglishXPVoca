@@ -47,14 +47,14 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
                 ? "Nhập tên học viên hoặc username để gửi lời mời..."
                 : "Đăng nhập để tìm kiếm bạn đồng hành..."
             }
-            className="w-full h-9 pl-9 pr-8 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand disabled:opacity-60 transition-colors"
+            className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl border border-theme bg-surface-input text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand disabled:opacity-60 transition-colors"
           />
           {friendName.trim().length > 0 && (
             <button
               type="button"
               onClick={() => setFriendName("")}
               aria-label="Xóa từ khóa tìm bạn"
-              className="w-6 h-6 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+              className="w-9 h-9 sm:w-6 sm:h-6 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>

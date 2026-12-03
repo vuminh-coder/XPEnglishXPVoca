@@ -153,7 +153,7 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
     currentSentence?.startTime !== undefined &&
     currentSentence?.endTime !== undefined &&
     currentSentence.endTime > currentSentence.startTime
-      ? Number((currentSentence.endTime - currentSentence.startTime).toFixed(1))
+      ? Number((currentSentence.endTime - currentSentence.startTime).toFixed(3))
       : Math.max(
           3,
           Math.ceil((currentSentence?.text || "").trim().split(/\s+/).filter(Boolean).length / (2.2 * playbackSpeed))

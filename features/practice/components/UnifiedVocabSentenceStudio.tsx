@@ -457,7 +457,7 @@ export function UnifiedVocabSentenceStudio({
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="hidden xs:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
+                className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
               >
                 <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>+{session.totalEarnedXp} XP</span>

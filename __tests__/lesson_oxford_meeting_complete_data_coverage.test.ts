@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { LESSON_OXFORD_MEETING } from "@/features/listening/data/lessons/lesson_oxford_meeting";
 
 describe("Oxford Online English: Attending a Meeting in English - Complete Data Coverage Test Suite", () => {
@@ -7,15 +8,15 @@ describe("Oxford Online English: Attending a Meeting in English - Complete Data 
     expect(LESSON_OXFORD_MEETING.externalId).toBe("NEKZFA7L7Lg");
     expect(LESSON_OXFORD_MEETING.slug).toBe("oxford-attending-a-meeting-in-english");
     expect(LESSON_OXFORD_MEETING.categoryId).toBe("cat_toeic_listen");
-    expect(LESSON_OXFORD_MEETING.durationSeconds).toBe(102);
-    expect(LESSON_OXFORD_MEETING.durationFormatted).toBe("01:42");
+    expect(LESSON_OXFORD_MEETING.durationSeconds).toBe(843);
+    expect(LESSON_OXFORD_MEETING.durationFormatted).toBe("14:03");
     expect(LESSON_OXFORD_MEETING.cefrLevel).toBe("B1");
     expect(LESSON_OXFORD_MEETING.accent).toBe("en-GB");
   });
 
-  it("should have exactly 15 master segments with complete fields and 1-indexed orderIndex", () => {
+  it("should have exactly 141 master segments with complete fields and 1-indexed orderIndex", () => {
     expect(LESSON_OXFORD_MEETING.segments).toBeDefined();
-    expect(LESSON_OXFORD_MEETING.segments.length).toBe(15);
+    expect(LESSON_OXFORD_MEETING.segments.length).toBe(141);
 
     for (let i = 0; i < LESSON_OXFORD_MEETING.segments.length; i++) {
       const seg = LESSON_OXFORD_MEETING.segments[i];
@@ -33,13 +34,11 @@ describe("Oxford Online English: Attending a Meeting in English - Complete Data 
       expect(seg.tokenCount).toBeDefined();
       expect(seg.tokenCount).toBeGreaterThan(0);
 
-      // Verify tokenCount matches regex JS exactly
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 
-  it("should maintain chronological continuity across all 15 segments", () => {
+  it("should maintain chronological continuity across all 141 segments", () => {
     const segments = LESSON_OXFORD_MEETING.segments;
     let prevStartTime = -1;
     for (let i = 0; i < segments.length; i++) {
@@ -73,7 +72,7 @@ describe("Oxford Online English: Attending a Meeting in English - Complete Data 
       expect(q.targetedConceptVi?.length).toBeGreaterThan(5);
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(15);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(141);
     }
   });
 

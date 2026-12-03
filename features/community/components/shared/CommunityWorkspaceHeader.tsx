@@ -144,7 +144,7 @@ export const CommunityWorkspaceHeader: React.FC<CommunityWorkspaceHeaderProps> =
               role="tab"
               aria-selected={isActive}
               onClick={() => onChangeTab(id)}
-              className={`relative pb-2.5 pt-1 text-xs sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+              className={`relative min-h-[36px] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-[13px] flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 isActive
                   ? "border-brand text-brand-text font-extrabold"
                   : "border-transparent text-sub hover:text-main font-semibold"

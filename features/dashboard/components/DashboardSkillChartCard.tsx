@@ -522,7 +522,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   onClick={() =>
                     setSelectedDayIndex(selectedDayIndex === i ? null : i)
                   }
-                  className={`py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-[11px] sm:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  className={`py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     isSelected
                       ? isToday
                         ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
@@ -532,7 +532,10 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                       : "text-sub hover:text-main font-bold border-b-2 border-transparent"
                   }`}
                 >
-                  <span className="leading-tight block font-extrabold">{d.day}</span>
+                  <span className="sm:hidden leading-tight block font-extrabold">
+                    {d.day.replace(/\s*Th\s*/i, "/")}
+                  </span>
+                  <span className="hidden sm:block leading-tight font-extrabold">{d.day}</span>
                 </button>
               );
             })}
@@ -555,7 +558,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
         <Link
           href={subAction.href}
-          className={`shrink-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.buttonClass}`}
+          className={`shrink-0 min-h-[36px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.buttonClass}`}
         >
           <span>{subAction.ctaLabel}</span>
           <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />

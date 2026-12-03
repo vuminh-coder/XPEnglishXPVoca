@@ -4,6 +4,7 @@ import {
   persistReadingAttemptToDatabase,
 } from "@/features/reading/services/readingGradingService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { safeApiErrorMessage } from "@/infrastructure/database/prisma";
 
 export async function POST(
   req: NextRequest,
@@ -37,9 +38,15 @@ export async function POST(
     // 2. Authentication & Database persistence
     const userId = await getAuthenticatedUserId(req);
     let isPersisted = false;
+    let profile = null;
 
     if (userId && !userId.startsWith("guest_")) {
-      isPersisted = await persistReadingAttemptToDatabase(userId, gradingResult.summary);
+      const persistRes = await persistReadingAttemptToDatabase(userId, gradingResult.summary);
+      isPersisted = persistRes.persisted;
+      profile = persistRes.profile || null;
+      if (isPersisted) {
+        gradingResult.summary.xpEarned = persistRes.xpEarned;
+      }
     }
 
     return NextResponse.json(
@@ -48,15 +55,22 @@ export async function POST(
         summary: gradingResult.summary,
         results: gradingResult.results,
         isPersisted,
+        profile,
       },
       { status: 200 }
     );
   } catch (error: any) {
     console.error("[API Reading Submit POST Error]:", error);
+    if (typeof error?.message === "string" && error.message.includes("Reading passage not found")) {
+      return NextResponse.json(
+        { success: false, error: "Không tìm thấy bài đọc yêu cầu." },
+        { status: 404 }
+      );
+    }
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || "Không thể chấm điểm bài đọc lúc này.",
+        error: safeApiErrorMessage(error, "Không thể chấm điểm bài đọc lúc này."),
       },
       { status: 500 }
     );

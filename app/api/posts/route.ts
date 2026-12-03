@@ -1,8 +1,10 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { calculateLevelAndTitle } from "@/shared/utils/xp";
+import { sanitizeInput } from "@/infrastructure/security/validation";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
 
 export async function GET(request: Request) {
   try {
@@ -16,7 +18,7 @@ export async function GET(request: Request) {
     // Build filter condition
     const whereCondition = tagFilter ? { vocabTags: { has: tagFilter } } : {};
 
-    // High-speed SELECT query filtering down columns
+    // High-speed SELECT query filtering down columns (includes avatarUrl so real photos render)
     const posts = await prisma.post.findMany({
       where: whereCondition,
       select: {
@@ -30,6 +32,7 @@ export async function GET(request: Request) {
             fullName: true,
             username: true,
             avatarEmoji: true,
+            avatarUrl: true,
             title: true,
           },
         },
@@ -44,6 +47,7 @@ export async function GET(request: Request) {
                 fullName: true,
                 username: true,
                 avatarEmoji: true,
+                avatarUrl: true,
               },
             },
           },
@@ -126,8 +130,10 @@ export async function GET(request: Request) {
       hasMore: posts.length === limit,
     });
   } catch (error: any) {
-    console.error("GET /api/posts error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải bảng tin cộng đồng.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -138,31 +144,53 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if (isRateLimited(`create_post_${userId}`, 5, 10 * 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn đang đăng bài quá nhanh. Vui lòng đợi ít phút trước khi đăng tiếp." },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { content } = body;
 
-    if (!content || !content.trim()) {
+    if (!content || typeof content !== "string" || !content.trim()) {
       return NextResponse.json({ error: "Content is required" }, { status: 400 });
+    }
+
+    const cleanContent = sanitizeInput(content.trim().slice(0, 2000));
+    if (!cleanContent) {
+      return NextResponse.json({ error: "Nội dung bài viết không hợp lệ." }, { status: 400 });
     }
 
     // Auto extract #Hashtags from post text
     const hashtagRegex = /#[\wÀ-ỹ]+/g;
-    const extractedTags = content.match(hashtagRegex) || [];
-    const uniqueTags: string[] = Array.from(new Set(extractedTags));
+    const extractedTags = cleanContent.match(hashtagRegex) || [];
+    const uniqueTags: string[] = Array.from(new Set(extractedTags)).slice(0, 10);
 
-    // Publishing and its reward are one unit of work. Without a transaction a
-    // network failure could publish a post but skip (or duplicate) its reward.
-    const { post, updatedProfile } = await prisma.$transaction(async (tx) => {
+    // Cap rewarded posts per day to 3 to prevent post-spam XP farming
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const { post, updatedProfile, xpAwarded } = await prisma.$transaction(async (tx) => {
       const profile = await tx.profile.findUnique({
         where: { id: userId },
         select: { id: true, totalXp: true, level: true },
       });
       if (!profile) throw new Error("Profile not found");
 
+      const postsTodayCount =
+        typeof (tx.post as any)?.count === "function"
+          ? await tx.post.count({
+              where: { userId, createdAt: { gte: startOfToday } },
+            })
+          : 0;
+      const postXpReward = postsTodayCount < 3 ? 20 : 0;
+
       const post = await tx.post.create({
         data: {
           userId,
-          content: content.trim(),
+          content: cleanContent,
           vocabTags: uniqueTags as any,
         },
         select: {
@@ -176,14 +204,19 @@ export async function POST(request: Request) {
               fullName: true,
               username: true,
               avatarEmoji: true,
+              avatarUrl: true,
               title: true,
             },
           },
         },
       });
 
+      if (postXpReward <= 0) {
+        return { post, updatedProfile: profile, xpAwarded: 0 };
+      }
+
       // Atomic increment & level recalculation in a single update
-      const newTotalXp = profile.totalXp + 20;
+      const newTotalXp = profile.totalXp + postXpReward;
       const { level: newLevel, title: newTitle } = calculateLevelAndTitle(
         newTotalXp,
         profile.level
@@ -194,7 +227,7 @@ export async function POST(request: Request) {
         select: { id: true, totalXp: true, level: true, title: true },
       });
 
-      return { post, updatedProfile };
+      return { post, updatedProfile, xpAwarded: postXpReward };
     });
 
     // Invalidate dashboard and analytics cache so new XP is reflected immediately
@@ -217,13 +250,15 @@ export async function POST(request: Request) {
       commentsCount: 0,
       liked: false,
       comments: [],
-      xpAwarded: 20,
+      xpAwarded,
       profile: updatedProfile,
     };
 
     return NextResponse.json({ success: true, data: formattedPost });
   } catch (error: any) {
-    console.error("POST /api/posts error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể đăng bài viết lúc này.") },
+      { status: 500 }
+    );
   }
 }

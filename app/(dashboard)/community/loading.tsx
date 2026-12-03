@@ -5,7 +5,7 @@ import { CommunityHeaderSkeleton } from "@/features/community/components/Communi
 export default function CommunityFeedLoading() {
   return (
     <div
-      className="min-h-screen bg-canvas pb-20 sm:pb-12 px-0 font-sans select-none"
+      className="min-h-screen bg-canvas pb-24 md:pb-12 px-0 font-sans select-none"
       aria-busy="true"
       aria-label="Đang tải bảng tin cộng đồng"
     >
@@ -21,7 +21,7 @@ export default function CommunityFeedLoading() {
                 <ShimmerCircle size="w-9 h-9" />
                 <ShimmerBox className="h-[70px] flex-1 rounded-xl border border-theme" />
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pl-12">
+              <div className="flex flex-wrap items-center justify-between gap-2 pl-0 sm:pl-12">
                 <div className="flex flex-wrap gap-2">
                   {[1, 2, 3, 4].map((t) => (
                     <ShimmerBox key={t} className="h-6 w-16 rounded-md" />

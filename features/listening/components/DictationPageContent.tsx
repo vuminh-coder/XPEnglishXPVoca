@@ -396,7 +396,12 @@ export function DictationPageContent({
       if (htRaw !== null) setHideTranslation(JSON.parse(htRaw));
 
       const volRaw = localStorage.getItem("xp_listening_volume");
-      if (volRaw) setCurrentVolume(parseFloat(volRaw));
+      if (volRaw !== null) {
+        const parsed = parseFloat(volRaw);
+        if (Number.isFinite(parsed)) {
+          setCurrentVolume(Math.max(0, Math.min(1, parsed)));
+        }
+      }
     } catch {}
   }, []);
 
@@ -408,14 +413,18 @@ export function DictationPageContent({
   }, [currentLesson?.accent]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Zero-latency Audio Prefetch: Prefetch sentence N+1 in memory
+  // Zero-latency Audio Prefetch: Prefetch sentence N and N+1 in memory when in Audio/TTS mode
   useEffect(() => {
-    if (!currentLesson?.transcript) return;
+    if (!currentLesson?.transcript || isCurrentLessonVideo) return;
+    const current = currentLesson.transcript[currentSentenceIndex];
+    if (current?.text) {
+      prefetchAudioSentence(current.text, currentAccent || currentLesson?.accent);
+    }
     const nextSentence = currentLesson.transcript[currentSentenceIndex + 1];
     if (nextSentence?.text) {
-      prefetchAudioSentence(nextSentence.text, currentAccent);
+      prefetchAudioSentence(nextSentence.text, currentAccent || currentLesson?.accent);
     }
-  }, [currentLesson, currentSentenceIndex, currentAccent]);
+  }, [currentLesson, currentSentenceIndex, currentAccent, isCurrentLessonVideo]);
 
   // 1. SWR Audio Lessons Fetch via useAudioCatalogStore
   useEffect(() => {
@@ -495,7 +504,7 @@ export function DictationPageContent({
           const isMatchingLesson =
             cached &&
             cached.id &&
-            cached._timelineRev === "v3_20261125" &&
+            cached._timelineRev === "v4_20261203" &&
             (isSameLessonId(cached.id, queryLessonId) || (canonical && isSameLessonId(cached.id, canonical)));
           if (isMatchingLesson && Array.isArray(cached.transcript) && cached.transcript.length > 0) {
             setDetailedLessonsMap((prev) => {
@@ -597,7 +606,7 @@ export function DictationPageContent({
           }
 
           try {
-            const payloadToCache = JSON.stringify({ ...detail, _timelineRev: "v3_20261125" });
+            const payloadToCache = JSON.stringify({ ...detail, _timelineRev: "v4_20261203" });
             localStorage.setItem(detailCacheKey, payloadToCache);
             localStorage.setItem(`xp_voca_listening_detail_${detail.id}_${user?.id || "guest"}`, payloadToCache);
             if (rawIdParam) {
@@ -810,7 +819,7 @@ export function DictationPageContent({
       (currentSentence as any)?.startTime !== undefined &&
       (currentSentence as any)?.endTime !== undefined &&
       (currentSentence as any)?.endTime > (currentSentence as any)?.startTime
-        ? Number(((currentSentence as any).endTime - (currentSentence as any).startTime).toFixed(1))
+        ? Number(((currentSentence as any).endTime - (currentSentence as any).startTime).toFixed(3))
         : Math.max(
             3,
             Math.ceil(currentSentence.text.trim().split(/\s+/).length / (2.2 * playbackSpeed))
@@ -1225,8 +1234,17 @@ export function DictationPageContent({
         setPlayingSentenceText(null);
         setSentencePlaybackTime(0);
       },
+      onError: () => {
+        setPlayingSentenceText(null);
+        setSentencePlaybackTime(0);
+        addToast({
+          type: "warning",
+          title: "Không thể phát âm thanh",
+          message: "Vui lòng chạm lại nút Phát hoặc kiểm tra âm lượng thiết bị.",
+        });
+      },
     });
-  }, [playbackSpeed, currentLesson?.id, currentLesson?.accent, currentAccent, currentVolume]);
+  }, [playbackSpeed, currentLesson?.id, currentLesson?.accent, currentAccent, currentVolume, addToast]);
 
   const handleTogglePlayCurrentSentence = useCallback(() => {
     if (!currentSentence) return;
@@ -1457,20 +1475,18 @@ export function DictationPageContent({
         handleTogglePlayCurrentSentence();
       } else if ((e.key === "Control" || (e.ctrlKey && e.code === "KeyR")) && !isTyping && !isInsideDialog) {
         e.preventDefault();
-        stopTTS();
         setSentencePlaybackTime(0);
         const sentence = currentLesson?.transcript?.[currentSentenceIndex];
         if (sentence?.text) {
-          setPlayingSentenceText(null);
-          setTimeout(() => {
-            setPlayingSentenceText(sentence.text);
-            const ytId = extractYouTubeVideoId(
-              currentLesson?.audioUrl || (currentLesson as any)?.videoMetadata?.externalId || currentLesson?.id || ""
-            );
-            if (!ytId && !isCurrentLessonVideo) {
-              handleSpeakSentence(sentence.text, currentSentenceIndex);
-            }
-          }, 30);
+          setPlayingSentenceText(sentence.text);
+          const ytId = extractYouTubeVideoId(
+            currentLesson?.audioUrl || (currentLesson as any)?.videoMetadata?.externalId || currentLesson?.id || ""
+          );
+          if (!ytId && !isCurrentLessonVideo) {
+            handleSpeakSentence(sentence.text, currentSentenceIndex);
+          } else {
+            stopTTS();
+          }
           addToast({ type: "info", title: "Nghe lại câu hiện tại (Ctrl)" });
         }
       } else if (e.code === "Enter" && !isTyping) {
@@ -1487,16 +1503,15 @@ export function DictationPageContent({
           setSentencePlaybackTime((prev) => Math.max(0, prev - 5));
           addToast({ type: "info", title: "Tua lùi 5s" });
         } else {
-          stopTTS();
-          setPlayingSentenceText(null);
           setSentencePlaybackTime(0);
           const sentence = currentLesson?.transcript?.[currentSentenceIndex];
           if (sentence?.text) {
-            setTimeout(() => {
-              setPlayingSentenceText(sentence.text);
-              handleSpeakSentence(sentence.text, currentSentenceIndex);
-            }, 30);
+            setPlayingSentenceText(sentence.text);
+            handleSpeakSentence(sentence.text, currentSentenceIndex);
             addToast({ type: "info", title: "Phát lại câu từ đầu" });
+          } else {
+            stopTTS();
+            setPlayingSentenceText(null);
           }
         }
       } else if (e.code === "ArrowRight" && !isTyping) {

@@ -294,7 +294,30 @@ export default function AdminPage() {
 
   return (
     <div className="min-h-screen bg-canvas space-y-4 pb-24 md:pb-10 font-sans antialiased" suppressHydrationWarning>
-      <AppTopHeader>
+      <AppTopHeader
+        mobileSubNav={
+          <div className="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto scrollbar-none">
+            <span className="h-9 px-3 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle text-xs font-bold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+              <Database className="w-3.5 h-3.5" />
+              <span>Bảng Quản Trị</span>
+            </span>
+            <Link
+              href="/vocabulary"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>Từ Vựng Hệ Thống</span>
+            </Link>
+            <Link
+              href="/analytics"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+            >
+              <BarChart3 className="w-3.5 h-3.5" />
+              <span>Thống Kê Platform</span>
+            </Link>
+          </div>
+        }
+      >
         <HeaderPillContainer>
           <HeaderPillItem
             active
@@ -356,20 +379,20 @@ export default function AdminPage() {
           <AdminDashboardSectionsSkeleton />
         ) : (
           <>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {platformStats.map((stat) => {
                 const Icon = stat.icon;
                 return (
-                  <Card key={stat.label} variant="bezel" hoverable>
-                    <div className="flex items-center justify-between">
-                      <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${stat.accent}`}>
-                        <Icon className="h-5 w-5" />
+                  <Card key={stat.label} variant="bezel" hoverable className="max-sm:!p-3.5">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <div className={`h-9 w-9 sm:h-10 sm:w-10 rounded-xl flex items-center justify-center shrink-0 ${stat.accent}`}>
+                        <Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                       </div>
                       <Badge variant="neutral">Live DB</Badge>
                     </div>
-                    <div className="mt-3">
-                      <div className="text-2xl font-black text-slate-900 dark:text-white">{stat.value}</div>
-                      <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-0.5">{stat.label}</div>
+                    <div className="mt-2.5 sm:mt-3 min-w-0">
+                      <div className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white truncate">{stat.value}</div>
+                      <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mt-0.5 break-words">{stat.label}</div>
                     </div>
                   </Card>
                 );
@@ -403,16 +426,16 @@ export default function AdminPage() {
                       key={order.id}
                       className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-theme bg-canvas-subtle"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-bold text-main">
+                          <span className="text-xs font-bold text-main break-words">
                             {order.user.fullName || "Học viên"} (@{order.user.username || order.userId})
                           </span>
                           <Badge variant="warning">
                             {order.planKey.toUpperCase()} · {order.amount.toLocaleString("vi-VN")}₫
                           </Badge>
                         </div>
-                        <div className="text-xs text-sub font-mono">
+                        <div className="text-xs text-sub font-mono break-all">
                           Nội dung CK: <strong className="text-main">{order.transferSyntax}</strong> · {order.user.email}
                         </div>
                       </div>
@@ -445,12 +468,12 @@ export default function AdminPage() {
                   </div>
                   <Badge variant="primary">7 ngày</Badge>
                 </div>
-                <div className="flex items-end justify-between gap-3 h-40">
+                <div className="flex items-end justify-between gap-2 sm:gap-3 h-40">
                   {dailyActive.map((d) => {
                     const heightPercent = Math.max(8, (d.users / maxDau) * 100);
                     const isMax = d.users > 0 && d.users === maxDau;
                     return (
-                      <div key={d.date} className="flex-1 flex flex-col items-center gap-1.5">
+                      <div key={d.date} className="flex-1 h-full flex flex-col items-center justify-end gap-1.5 min-w-0">
                         <span className="text-xs font-black text-sub">{d.users}</span>
                         <div
                           className={`w-full rounded-t-xl transition-all duration-500 ${
@@ -589,13 +612,13 @@ export default function AdminPage() {
               </Card>
 
               <Card variant="bezel" noPadding className="lg:col-span-2 overflow-hidden">
-                <div className="p-4 border-b border-theme flex items-center justify-between">
+                <div className="p-4 border-b border-theme flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-black text-main">
                     Từ vựng đã lưu trong DB ({vocabs.length})
                   </span>
                   <Badge variant="neutral">{MOCK_THEMES.length} chủ đề</Badge>
                 </div>
-                <div style={{ maxHeight: "480px", overflowY: "auto" }}>
+                <div className="overflow-x-auto" style={{ maxHeight: "480px", overflowY: "auto" }}>
                   <table className="w-full text-left border-collapse">
                     <thead className="sticky top-0 bg-surface z-10">
                       <tr>

@@ -42,7 +42,7 @@ export function ExamWorkspaceTopBar({
           <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0 font-mono tracking-wide">
             {selectedExam.categoryBadge || "EXAM"}
           </span>
-          <h2 className="text-xs sm:text-sm font-bold text-main font-display truncate max-w-[140px] xs:max-w-[200px] sm:max-w-xs md:max-w-md lg:max-w-lg">
+          <h2 className="text-xs sm:text-sm font-bold text-main font-display truncate max-w-[140px] sm:max-w-xs md:max-w-md lg:max-w-lg">
             {selectedExam.title}
           </h2>
         </div>

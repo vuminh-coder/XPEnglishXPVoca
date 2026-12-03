@@ -336,12 +336,12 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
 
       {/* 4. 3D card grid */}
       <div
-        className={`grid gap-2.5 sm:gap-3 ${
+        className={`grid gap-2 sm:gap-3 ${
           difficulty === 4
             ? "grid-cols-2 sm:grid-cols-4"
             : difficulty === 6
             ? "grid-cols-3 sm:grid-cols-4"
-            : "grid-cols-4"
+            : "grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4"
         }`}
       >
         {cards.map((card, index) => {

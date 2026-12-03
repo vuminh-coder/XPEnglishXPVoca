@@ -406,7 +406,7 @@ export default function StudyRoomsPage() {
         </HeaderPillContainer>
       </AppTopHeader>
 
-      <PageEntranceWrapper className="space-y-6">
+      <PageEntranceWrapper className="px-3 sm:px-6 lg:px-8 max-w-[1600px] mx-auto space-y-6">
         {/* ─── WORKSPACE VIEW (IF IN A ROOM) ─── */}
         {activeRoom ? (
           <div className="space-y-6">
@@ -558,9 +558,9 @@ export default function StudyRoomsPage() {
               </div>
 
               {/* Right: Live Chat & AI Mentor Box (7 Cols) */}
-              <div className="lg:col-span-7 flex flex-col h-[560px] bg-surface border border-theme rounded-2xl overflow-hidden shadow-xs">
+              <div className="lg:col-span-7 flex flex-col h-[65dvh] min-h-[380px] lg:h-[560px] bg-surface border border-theme rounded-2xl overflow-hidden shadow-xs">
                 {/* Chat Header */}
-                <div className="p-4 border-b border-theme flex items-center justify-between bg-canvas-subtle">
+                <div className="p-3.5 sm:p-4 border-b border-theme flex flex-wrap items-center justify-between gap-1.5 bg-canvas-subtle">
                   <div className="flex items-center gap-2">
                     <MessageSquare className="w-4 h-4 text-brand-text" />
                     <span className="text-xs sm:text-sm font-black text-main">Trò Chuyện & AI Mentor</span>

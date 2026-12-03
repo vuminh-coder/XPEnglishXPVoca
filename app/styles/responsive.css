@@ -10,7 +10,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .navbar-nav {
     display: none;
   }
@@ -22,7 +22,7 @@
   .left-sidebar.collapsed {
     width: min(86vw, 310px) !important;
     transform: translateX(-100%);
-    z-index: 120 !important;
+    z-index: 400 !important;
   }
   .left-sidebar:not(.open) {
     visibility: hidden;
@@ -35,7 +35,7 @@
     pointer-events: auto !important;
   }
   .sidebar-overlay {
-    z-index: 110 !important;
+    z-index: 390 !important;
   }
   .sidebar-overlay.active {
     display: block;
@@ -95,7 +95,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   :root {
     --sidebar-width: 264px;
   }
@@ -281,6 +281,15 @@
   }
   .landing-footer {
     padding: var(--space-6) var(--space-3);
+  }
+}
+
+/* Prevent iOS Safari / Chrome Mobile auto-zoom when focusing inputs < 16px */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="file"]):not([type="submit"]):not([type="button"]):not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.no-ios-zoom),
+  textarea:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.no-ios-zoom),
+  select:not(.text-lg):not(.text-xl):not(.text-2xl):not(.text-3xl):not(.no-ios-zoom) {
+    font-size: 16px;
   }
 }
 

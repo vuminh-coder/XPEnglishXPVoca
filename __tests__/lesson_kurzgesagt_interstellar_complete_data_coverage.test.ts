@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { LESSON_KURZGESAGT_INTERSTELLAR } from "@/features/listening/data/lessons/lesson_kurzgesagt_interstellar";
 
 describe("Kurzgesagt: How to Win an Interstellar War - Complete Data Coverage Test Suite", () => {
@@ -7,15 +8,15 @@ describe("Kurzgesagt: How to Win an Interstellar War - Complete Data Coverage Te
     expect(LESSON_KURZGESAGT_INTERSTELLAR.externalId).toBe("tybKnGZRwcU");
     expect(LESSON_KURZGESAGT_INTERSTELLAR.slug).toBe("kurzgesagt-interstellar-war");
     expect(LESSON_KURZGESAGT_INTERSTELLAR.categoryId).toBe("cat_science_tech");
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationSeconds).toBe(286);
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationFormatted).toBe("04:46");
+    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationSeconds).toBe(665);
+    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationFormatted).toBe("11:05");
     expect(LESSON_KURZGESAGT_INTERSTELLAR.cefrLevel).toBe("B2");
     expect(LESSON_KURZGESAGT_INTERSTELLAR.accent).toBe("en-US");
   });
 
-  it("should have exactly 58 master segments with complete fields and 1-indexed orderIndex", () => {
+  it("should have exactly 151 master segments with complete fields and 1-indexed orderIndex", () => {
     expect(LESSON_KURZGESAGT_INTERSTELLAR.segments).toBeDefined();
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(58);
+    expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(151);
 
     for (let i = 0; i < LESSON_KURZGESAGT_INTERSTELLAR.segments.length; i++) {
       const seg = LESSON_KURZGESAGT_INTERSTELLAR.segments[i];
@@ -33,13 +34,11 @@ describe("Kurzgesagt: How to Win an Interstellar War - Complete Data Coverage Te
       expect(seg.tokenCount).toBeDefined();
       expect(seg.tokenCount).toBeGreaterThan(0);
 
-      // Verify tokenCount matches regex JS exactly
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 
-  it("should maintain chronological continuity across all 58 segments", () => {
+  it("should maintain chronological continuity across all 151 segments", () => {
     const segments = LESSON_KURZGESAGT_INTERSTELLAR.segments;
     let prevStartTime = -1;
     for (let i = 0; i < segments.length; i++) {
@@ -73,7 +72,7 @@ describe("Kurzgesagt: How to Win an Interstellar War - Complete Data Coverage Te
       expect(q.targetedConceptVi?.length).toBeGreaterThan(5);
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(58);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(151);
     }
   });
 

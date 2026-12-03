@@ -7,12 +7,11 @@ import path from "path";
 describe("CareerVidz: Tell Me About Yourself - Verbatim Deep Audit Suite", () => {
   const jsonPath = path.resolve(process.cwd(), "scripts/careervidz_master_20_segments.json");
 
-  it("should match 100% of reference segments with ZERO DIFFS across all 20 segments", () => {
+  it("should match 100% of opening 20 reference segments with full 25-segment tail completion", () => {
     expect(fs.existsSync(jsonPath)).toBe(true);
     const refSegments = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
 
-    expect(LESSON_CAREERVIDZ_INTERVIEW.segments.length).toBe(refSegments.length);
-    expect(LESSON_CAREERVIDZ_INTERVIEW.segments.length).toBe(20);
+    expect(LESSON_CAREERVIDZ_INTERVIEW.segments.length).toBe(25);
 
     for (let i = 0; i < refSegments.length; i++) {
       const seg = LESSON_CAREERVIDZ_INTERVIEW.segments[i];
@@ -26,7 +25,7 @@ describe("CareerVidz: Tell Me About Yourself - Verbatim Deep Audit Suite", () =>
     }
   });
 
-  it("should verify token counts match tokenizeSentence cleanly across all 20 segments", () => {
+  it("should verify token counts match tokenizeSentence cleanly across all 25 segments", () => {
     let totalTokens = 0;
     for (const seg of LESSON_CAREERVIDZ_INTERVIEW.segments) {
       const tokens = tokenizeSentence(seg.text, seg.properNouns || []);
@@ -59,7 +58,7 @@ describe("CareerVidz: Tell Me About Yourself - Verbatim Deep Audit Suite", () =>
     for (const q of quiz!.questions) {
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(20);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(25);
     }
   });
 });

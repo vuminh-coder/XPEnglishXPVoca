@@ -271,23 +271,23 @@ export function ResultQuestionReviewTab({
           {/* 4. 6-Column Palette Matrix (Styled matching the live exam answer sheet UI) */}
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
             {/* 3 Segmented Legend Badges with Live Counts */}
-            <div className="grid grid-cols-3 gap-1.5">
-              <div className="px-1.5 py-1 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[10.5px] font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
+            <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
+              <div className="px-1.5 py-1 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
                 <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-600 dark:text-emerald-400 stroke-[2.2]" />
                 <span>Đúng: <strong className="font-mono font-bold text-xs">{examResult.correctCount}</strong></span>
               </div>
-              <div className="px-1.5 py-1 rounded-lg bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[10.5px] font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
+              <div className="px-1.5 py-1 rounded-lg bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
                 <XCircle className="w-3 h-3 shrink-0 text-rose-600 dark:text-rose-400 stroke-[2.2]" />
                 <span>Sai: <strong className="font-mono font-bold text-xs">{examResult.incorrectCount}</strong></span>
               </div>
-              <div className="px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 text-[10.5px] font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
+              <div className="px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
                 <AlertCircle className="w-3 h-3 shrink-0 text-slate-500 dark:text-slate-400 stroke-[2.2]" />
                 <span>Bỏ qua: <strong className="font-mono font-bold text-xs">{examResult.skippedCount}</strong></span>
               </div>
             </div>
 
             <div className="max-h-[380px] overflow-y-auto p-1.5 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700 scrollbar-track-transparent bg-slate-50/80 dark:bg-slate-950/80 rounded-xl border border-slate-200/70 dark:border-slate-800">
-              <div className="grid grid-cols-6 gap-1.5">
+              <div className="grid grid-cols-5 sm:grid-cols-6 gap-1.5">
                 {examResult.questionResults
                   .filter((qItem) => {
                     const matchesStatus =
@@ -429,10 +429,10 @@ export function ResultQuestionReviewTab({
             {/* Audio Player Studio with Waveform & Transcript Toggle */}
             {q.audioUrl && (
               <div className="p-3.5 rounded-xl bg-brand-tint border border-brand-subtle space-y-2">
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
                   <div className="flex items-center gap-2">
                     <Headphones
-                      className="w-4 h-4 text-brand-text"
+                      className="w-4 h-4 text-brand-text shrink-0"
                       strokeWidth={1.8}
                     />
                     <span className="text-xs font-bold text-slate-900 dark:text-white font-display">
@@ -440,7 +440,7 @@ export function ResultQuestionReviewTab({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {q.passageText && (
                       <button
                         type="button"
@@ -588,7 +588,7 @@ export function ResultQuestionReviewTab({
 
             {/* DEEP EXPLANATION VAULT */}
             <div className="p-4 sm:p-5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-500/30 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-amber-500" />
                   <h4 className="text-xs sm:text-sm font-bold text-amber-950 dark:text-amber-200 font-display">
@@ -670,7 +670,7 @@ export function ResultQuestionReviewTab({
             </div>
 
             {/* Stepper Navigation Buttons */}
-            <div className="flex items-center justify-between pt-3 border-t border-theme">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-theme">
               <button
                 type="button"
                 disabled={selectedReviewQIndex === 0}
@@ -679,7 +679,7 @@ export function ResultQuestionReviewTab({
                     Math.max(0, prev - 1),
                   )
                 }
-                className="px-4 py-2 rounded-xl bg-surface-hover text-xs font-bold text-main hover:bg-canvas-subtle border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all shadow-2xs font-sans"
+                className="min-h-[36px] px-3.5 sm:px-4 py-2 rounded-xl bg-surface-hover text-xs font-bold text-main hover:bg-canvas-subtle border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all shadow-2xs font-sans"
               >
                 <ChevronLeft className="w-4 h-4" /> Câu Trước
               </button>
@@ -689,7 +689,7 @@ export function ResultQuestionReviewTab({
                   {selectedReviewQIndex + 1} /{" "}
                   {examResult.questionResults.length}
                 </span>
-                <span className="block text-[10px] text-muted-theme font-medium">
+                <span className="hidden sm:block text-[10px] text-muted-theme font-medium">
                   (Dùng phím ← / → để chuyển câu)
                 </span>
               </div>
@@ -708,7 +708,7 @@ export function ResultQuestionReviewTab({
                     ),
                   )
                 }
-                className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
+                className="min-h-[36px] px-3.5 sm:px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
               >
                 Câu Tiếp Theo <ChevronRight className="w-4 h-4" />
               </button>

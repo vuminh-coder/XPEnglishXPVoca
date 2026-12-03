@@ -80,7 +80,7 @@ export default function AnalyticsLoading() {
         </div>
 
         {/* 4. UNBOXED EDITORIAL STUDIO CONTAINER SKELETON */}
-        <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80">
+        <div className="-mx-3 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80">
           {/* 4.1 6-MONTH HEATMAP MATRIX 1:1 SKELETON */}
           <HeatmapMatrixCard
             isLoading={true}

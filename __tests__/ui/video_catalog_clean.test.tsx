@@ -85,7 +85,7 @@ describe("Clean Curated Video Catalog (Data + UI Separation)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("curated dataset has 5 clean categories and 40 unique verified <= 11m YouTube lessons", () => {
+  it("curated dataset has 5 clean categories and 40 unique verified <= 20m YouTube lessons", () => {
     expect(CURATED_VIDEO_CATEGORIES.map((c) => c.slug)).toEqual([
       "daily-conversations",
       "bbc-6-minute",
@@ -105,7 +105,7 @@ describe("Clean Curated Video Catalog (Data + UI Separation)", () => {
 
     for (const lesson of CURATED_VIDEO_LESSONS) {
       expect(lesson.externalId).toMatch(/^[a-zA-Z0-9_-]{11}$/);
-      expect(lesson.durationSeconds).toBeLessThanOrEqual(660);
+      expect(lesson.durationSeconds).toBeLessThanOrEqual(1200);
       expect(lesson.segments.length).toBeGreaterThan(0);
     }
 

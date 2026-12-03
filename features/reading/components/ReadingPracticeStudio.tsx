@@ -466,10 +466,21 @@ export function ReadingPracticeStudio({
           setServerFeedback({
             xpEarned: data.summary.xpEarned,
             accuracy: data.summary.accuracy,
-            persisted: !!data.persisted,
+            persisted: !!(data.isPersisted || data.persisted),
           });
 
-          awardXp(data.summary.xpEarned, "reading");
+          if (data.profile) {
+            useAuthStore.getState().updateUserStats({
+              totalXp: data.profile.totalXp,
+              level: data.profile.level,
+              title: data.profile.title,
+              coins: data.profile.coins,
+              minutesStudied: data.profile.minutesStudied,
+            });
+            useAuthStore.getState().syncStreak(true);
+          } else if (!(data.isPersisted || data.persisted)) {
+            awardXp(data.summary.xpEarned, "reading");
+          }
 
           try {
             const saved = localStorage.getItem("xp_reading_completed_passages");
@@ -596,25 +607,25 @@ export function ReadingPracticeStudio({
           </div>
         }
       >
-        <span className="text-xs sm:text-sm font-bold text-main truncate max-w-[160px] sm:max-w-[280px] font-display">
+        <span className="text-xs sm:text-sm font-bold text-main truncate max-w-full sm:max-w-[280px] font-display">
           {passage.title}
         </span>
       </AppTopHeader>
 
       {/* 1.5. MOBILE VIEWPORT SEGMENTED CAPSULE (< 1024px) */}
-      <div className="block lg:hidden shrink-0 px-4 pt-2.5 pb-2 z-10">
+      <div className="block lg:hidden shrink-0 px-3 sm:px-4 pt-2.5 pb-2 z-10">
         <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-canvas-subtle border border-theme">
           <button
             type="button"
             onClick={() => setMobileViewTab("passage")}
-            className={`h-8 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[36px] px-1 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "passage"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
             }`}
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Bài đọc</span>
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Bài đọc</span>
           </button>
 
           <button
@@ -623,14 +634,14 @@ export function ReadingPracticeStudio({
               setMobileViewTab("questions");
               setActiveRightTab("questions");
             }}
-            className={`h-8 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[36px] px-1 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "questions"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Câu hỏi ({Object.keys(answers).length}/{passage.questions.length})</span>
+            <FileText className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Câu ({Object.keys(answers).length}/{passage.questions.length})</span>
           </button>
 
           <button
@@ -639,14 +650,14 @@ export function ReadingPracticeStudio({
               setMobileViewTab("dictionary");
               setActiveRightTab("dictionary");
             }}
-            className={`h-8 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[36px] px-1 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "dictionary"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
             }`}
           >
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span>Tra từ</span>
+            <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Tra từ</span>
           </button>
         </div>
       </div>
@@ -924,10 +935,10 @@ export function ReadingPracticeStudio({
                   <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3.5 scrollbar-thin">
                     {/* Compact Numeric Step Indicators */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-theme">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-theme shrink-0">
                         Câu {currentQuestionIndex + 1}/{passage.questions.length}
                       </span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 lg:gap-1">
                         {passage.questions.map((item, idx) => {
                           const isCurrent = idx === currentQuestionIndex;
                           const isAnsweredItem = answers[item.id] !== undefined;
@@ -943,7 +954,7 @@ export function ReadingPracticeStudio({
                               type="button"
                               aria-label={`Câu ${idx + 1}`}
                               onClick={() => setCurrentQuestionIndex(idx)}
-                              className={`h-6 min-w-6 px-1.5 rounded-md text-xs font-bold font-mono transition-all cursor-pointer ${
+                              className={`h-9 min-w-9 lg:h-6 lg:min-w-6 px-1.5 rounded-md text-xs font-bold font-mono transition-all cursor-pointer ${
                                 isCorrectItem
                                   ? `bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 ${
                                       isCurrent
@@ -1164,13 +1175,13 @@ export function ReadingPracticeStudio({
                         handleWordClick(dictSearchQuery.trim());
                       }
                     }}
-                    className="w-full h-10 pl-10 pr-20 text-xs sm:text-sm font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
+                    className="w-full h-10 pl-10 pr-20 text-base sm:text-sm font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
                   />
                   {dictSearchQuery.trim() && (
                     <button
                       type="button"
                       onClick={() => handleWordClick(dictSearchQuery.trim())}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 rounded-full bg-brand hover:bg-brand-hover text-white text-xs font-bold cursor-pointer transition-colors"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 sm:py-1 rounded-full bg-brand hover:bg-brand-hover text-white text-xs font-bold cursor-pointer transition-colors"
                     >
                       Tra từ
                     </button>
@@ -1241,11 +1252,11 @@ export function ReadingPracticeStudio({
                       </div>
 
                       {/* Audio Buttons Row */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => speakLessonText(selectedDeepWord.word, { rate: 1.0 })}
-                          className="px-3 py-1.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="min-h-[36px] px-3 py-1.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
                           <span>Nghe chuẩn (1.0x)</span>
@@ -1253,7 +1264,7 @@ export function ReadingPracticeStudio({
                         <button
                           type="button"
                           onClick={() => speakLessonText(selectedDeepWord.word, { rate: 0.75 })}
-                          className="px-3 py-1.5 rounded-full bg-surface-hover hover:bg-surface border border-theme text-sub hover:text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="min-h-[36px] px-3 py-1.5 rounded-full bg-surface-hover hover:bg-surface border border-theme text-sub hover:text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Volume1 className="w-3.5 h-3.5" />
                           <span>Nghe chậm (0.75x)</span>

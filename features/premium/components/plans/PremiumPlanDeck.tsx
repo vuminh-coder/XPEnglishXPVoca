@@ -287,7 +287,7 @@ export function PremiumPlanDeck({
           </div>
 
           {/* 3 timeline phases */}
-          <dl className="grid grid-cols-3 gap-4 pt-3 border-t border-theme text-xs">
+          <dl className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-3 sm:gap-4 pt-3 border-t border-theme text-xs">
             {ROADMAP_PHASES.map((phase) => (
               <div key={phase.step}>
                 <dt className="font-bold text-brand-text">{phase.step}</dt>
@@ -336,13 +336,13 @@ export function PremiumPlanDeck({
             ))}
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-xs text-sub font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-sub font-medium">
             <span>Gói đang chọn: <strong className="text-main">{PLANS[selectedPlanKey].name.split("(")[0].trim()}</strong></span>
             {onOpenFaqTab && (
               <button
                 type="button"
                 onClick={onOpenFaqTab}
-                className="font-semibold text-sub hover:text-brand-text cursor-pointer"
+                className="font-semibold text-sub hover:text-brand-text cursor-pointer min-h-[36px] sm:min-h-0 inline-flex items-center"
               >
                 Hỏi đáp & hoàn tiền →
               </button>

@@ -227,7 +227,7 @@ export function ThemePopoverButton({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
-            className={`absolute top-full mt-2 w-[min(276px,calc(100vw-1.5rem))] p-2.5 rounded-2xl bg-surface border border-theme-strong shadow-[0_14px_34px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.65)] z-50 ${
+            className={`absolute top-full mt-2 w-[min(276px,calc(100vw-1.5rem))] p-2.5 rounded-2xl bg-surface border border-theme-strong shadow-[0_14px_34px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.65)] z-[320] ${
               align === "left" ? "left-0" : "right-0"
             }`}
           >
@@ -310,7 +310,7 @@ export function ThemeVisualCardsGrid() {
     <div
       role="radiogroup"
       aria-label="Chọn bảng màu giao diện"
-      className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+      className="grid grid-cols-2 md:grid-cols-4 gap-3"
     >
       {THEME_OPTIONS.map((option) => {
         const isActive = activeId === option.id;

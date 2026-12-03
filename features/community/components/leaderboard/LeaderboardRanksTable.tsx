@@ -119,8 +119,8 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
                   : "hover:bg-surface-hover"
               }`}
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className="w-8 text-center font-mono font-extrabold text-sm tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <span className="min-w-8 text-center font-mono font-extrabold text-sm tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
                   #{item.rank}
                 </span>
 

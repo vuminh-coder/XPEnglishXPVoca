@@ -62,7 +62,7 @@ export function VoiceControlPanel({
       <Button
         variant="secondary"
         size="sm"
-        className={`rounded-lg font-bold cursor-pointer text-[11px] transition-all duration-300 flex items-center justify-center h-8 px-3 shrink-0 ${
+        className={`rounded-lg font-bold cursor-pointer text-xs sm:text-[11px] transition-all duration-300 flex items-center justify-center h-9 sm:h-8 px-3 shrink-0 ${
           isConnected
             ? isMuted
               ? "bg-rose-50/80 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 hover:bg-rose-100/50"
@@ -104,7 +104,7 @@ export function VoiceControlPanel({
           <Button
             variant="ghost"
             size="sm"
-            className={`rounded-lg h-8 w-8 flex items-center justify-center border transition-all shrink-0 p-0 ${
+            className={`rounded-lg h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center border transition-all shrink-0 p-0 ${
               isDeaf
                 ? "bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/30"
                 : "bg-surface-hover border border-theme text-main hover:bg-surface"
@@ -119,7 +119,7 @@ export function VoiceControlPanel({
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-lg h-8 w-8 flex items-center justify-center border bg-surface-hover border-theme text-main hover:bg-surface shrink-0 p-0"
+            className="rounded-lg h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center border bg-surface-hover border-theme text-main hover:bg-surface shrink-0 p-0"
             onClick={() => setShowSettings(!showSettings)}
             title="Cài đặt Audio & Mic"
           >
@@ -130,7 +130,7 @@ export function VoiceControlPanel({
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-lg h-8 w-8 flex items-center justify-center border bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/30 hover:bg-rose-100/50 shrink-0 p-0"
+            className="rounded-lg h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center border bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/30 hover:bg-rose-100/50 shrink-0 p-0"
             onClick={onDisconnect}
             title="Ngắt kết nối Kênh thoại"
           >
@@ -141,14 +141,15 @@ export function VoiceControlPanel({
 
       {/* Audio Settings Modal / Popover */}
       {showSettings && (
-        <div className="absolute right-0 top-11 z-50 w-72 p-4 bg-surface border border-theme rounded-2xl shadow-2xl space-y-3">
+        <div className="fixed inset-x-3 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] sm:inset-x-auto sm:bottom-auto sm:absolute sm:right-0 sm:top-11 z-[var(--z-modal)] sm:w-72 p-4 bg-surface border border-theme rounded-2xl shadow-2xl space-y-3">
           <div className="flex items-center justify-between border-b pb-2 border-theme">
             <h4 className="text-xs font-black text-main flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-500" /> Cài Đặt Âm Thanh Realtime
             </h4>
             <button
               onClick={() => setShowSettings(false)}
-              className="text-muted-theme hover:text-main text-xs font-bold cursor-pointer"
+              aria-label="Đóng cài đặt âm thanh"
+              className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main text-xs font-bold cursor-pointer"
             >
               ✕
             </button>

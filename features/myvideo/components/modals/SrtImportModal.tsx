@@ -171,7 +171,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center md:pl-64 p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md"
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md"
         onClick={onClose}
       >
         <motion.div
@@ -179,7 +179,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] select-none font-sans"
+          className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] select-none font-sans"
         >
           {/* Modal Header */}
           <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-slate-900">
@@ -499,11 +499,11 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
           </div>
 
           {/* Modal Footer */}
-          <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 rounded-b-2xl">
+          <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0 rounded-b-2xl">
             <button
               type="button"
               onClick={onClose}
-              className="h-9 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
+              className="min-h-[36px] h-9 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
             >
               Hủy Bỏ
             </button>
@@ -513,7 +513,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 type="button"
                 onClick={handleImportTranscript}
                 disabled={isAligningTranscript || rawTranscriptInput.trim().length < 10}
-                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+                className="min-h-[36px] h-9 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
                 {isAligningTranscript ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -527,7 +527,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 type="button"
                 onClick={handleImportSrt}
                 disabled={srtPasteContent.trim().length < 20}
-                className="h-9 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+                className="min-h-[36px] h-9 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
                 <Download className="w-4 h-4" />
                 <span>

@@ -4,10 +4,10 @@ import { LESSON_OXFORD_MEETING, QUIZ_OXFORD_MEETING } from "@/features/listening
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
 describe("Oxford Online English: Attending a Meeting in English - 100% Verbatim Audit", () => {
-  it("should have exactly 15 pure master segments with valid duration and metadata", () => {
-    expect(LESSON_OXFORD_MEETING.segments.length).toBe(15);
+  it("should have exactly 141 pure master segments with valid duration and metadata", () => {
+    expect(LESSON_OXFORD_MEETING.segments.length).toBe(141);
     expect(LESSON_OXFORD_MEETING.externalId).toBe("NEKZFA7L7Lg");
-    expect(LESSON_OXFORD_MEETING.durationSeconds).toBe(102);
+    expect(LESSON_OXFORD_MEETING.durationSeconds).toBe(843);
     expect(LESSON_OXFORD_MEETING.cefrLevel).toBe("B1");
     expect(LESSON_OXFORD_MEETING.accent).toBe("en-GB");
     expect(LESSON_OXFORD_MEETING.categoryId).toBe("cat_toeic_listen");
@@ -56,11 +56,11 @@ describe("Oxford Online English: Attending a Meeting in English - 100% Verbatim 
     expect(totalTokens).toBeGreaterThan(160);
   });
 
-  it("should match mock data in videoCatalogMockData.ts exactly across all 15 segments", () => {
+  it("should match mock data in videoCatalogMockData.ts exactly across all 141 segments", () => {
     const mock = MOCK_VIDEO_LESSONS.find((v) => v.externalId === "NEKZFA7L7Lg");
     expect(mock).toBeDefined();
-    expect(mock?.segments.length).toBe(15);
-    for (let i = 0; i < 15; i++) {
+    expect(mock?.segments.length).toBe(141);
+    for (let i = 0; i < 141; i++) {
       expect(mock?.segments[i].text).toBe(LESSON_OXFORD_MEETING.segments[i].text);
       expect(mock?.segments[i].startTime).toBe(LESSON_OXFORD_MEETING.segments[i].startTime);
       expect(mock?.segments[i].endTime).toBe(LESSON_OXFORD_MEETING.segments[i].endTime);
@@ -90,7 +90,7 @@ describe("Oxford Online English: Attending a Meeting in English - 100% Verbatim 
       expect(q.targetedConceptVi).toBeDefined();
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(15);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(141);
     }
   });
 });

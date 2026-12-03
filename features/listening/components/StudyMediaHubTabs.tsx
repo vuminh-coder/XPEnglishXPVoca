@@ -50,7 +50,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
       >
         <nav
           aria-label="Định dạng học liệu Audio hoặc Video"
-          className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar"
+          className="flex items-center gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar min-w-0"
         >
           {/* TAB 1: AUDIO */}
           <Link

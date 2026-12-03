@@ -1,6 +1,8 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { sanitizeInput } from "@/infrastructure/security/validation";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
 
 export async function POST(
   request: Request,
@@ -12,12 +14,24 @@ export async function POST(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if (isRateLimited(`post_comment_${userId}`, 15, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn đang bình luận quá nhanh. Vui lòng thử lại sau giây lát." },
+        { status: 429 }
+      );
+    }
+
     const { id: postId } = await params;
     const body = await request.json();
     const { content } = body;
 
-    if (!content || !content.trim()) {
+    if (!content || typeof content !== "string" || !content.trim()) {
       return NextResponse.json({ error: "Content is required" }, { status: 400 });
+    }
+
+    const cleanContent = sanitizeInput(content.trim().slice(0, 1000));
+    if (!cleanContent) {
+      return NextResponse.json({ error: "Nội dung bình luận không hợp lệ." }, { status: 400 });
     }
 
     // Check if post exists with selective projection
@@ -30,12 +44,12 @@ export async function POST(
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    // Create comment with selective projection on user
+    // Create comment with selective projection on user (including avatarUrl)
     const comment = await prisma.comment.create({
       data: {
         postId,
         userId,
-        content: content.trim(),
+        content: cleanContent,
       },
       select: {
         id: true,
@@ -46,6 +60,7 @@ export async function POST(
             fullName: true,
             username: true,
             avatarEmoji: true,
+            avatarUrl: true,
           },
         },
       },
@@ -67,6 +82,9 @@ export async function POST(
     return NextResponse.json({ success: true, data: formattedComment });
   } catch (error: any) {
     console.error("POST /api/posts/[id]/comment error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể gửi bình luận lúc này.") },
+      { status: 500 }
+    );
   }
 }

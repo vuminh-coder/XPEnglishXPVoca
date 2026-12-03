@@ -68,6 +68,12 @@ export interface VideoCinemaFrameProps {
   fallbackNotice?: string;
   onEmbedError?: (errorMessage: string) => void;
   onFallbackToAudio?: () => void;
+  /** Optional imperative handle so external tap buttons & keyboard shortcuts keep user gesture and exact seek. */
+  videoControlRef?: React.RefObject<{
+    syncTogglePlay: (willPlay: boolean, overrideStartTime?: number, overrideEndTime?: number) => void;
+    rewind5s?: () => void;
+    forward5s?: () => void;
+  } | null>;
 }
 
 // Global YouTube IFrame API script loader singleton
@@ -144,6 +150,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
   fallbackNotice,
   onEmbedError,
   onFallbackToAudio,
+  videoControlRef,
 }) => {
   const reactId = useId().replace(/[^a-zA-Z0-9]/g, "_");
   const playerContainerId = `yt_cinema_player_${reactId}`;
@@ -159,6 +166,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
   const [isTheaterExpanded, setIsTheaterExpanded] = useState(false);
   const [startedYoutubeId, setStartedYoutubeId] = useState<string | null>(null);
   const [embedError, setEmbedError] = useState<string | null>(null);
+  const [mobileBlockedHint, setMobileBlockedHint] = useState(false);
 
   const hasStartedOnce =
     isPlaying || (Boolean(youtubeId) && startedYoutubeId === youtubeId);
@@ -175,8 +183,9 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
   const isHandlingEndRef = useRef(false);
   const isProgrammaticSeekRef = useRef(false);
   const loopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSyncActionRef = useRef<{ willPlay: boolean; at: number } | null>(null);
 
-  const effectiveDuration = Math.max(1, duration || 6);
+  const effectiveDuration = Math.max(0.4, duration || 6);
 
   // Initialize YouTube IFrame Player
   useEffect(() => {
@@ -240,10 +249,13 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
               if (event.data === 1) {
                 setStartedYoutubeId(youtubeId);
+                setMobileBlockedHint(false);
                 // If YouTube started playing externally, ensure workspace state reflects it
                 if (!isPlayingPropRef.current && onTogglePlay) {
                   onTogglePlay();
                 }
+              } else if (event.data === 3) {
+                setMobileBlockedHint(false);
               } else if (event.data === 2) {
                 // Paused — ignore transient pause emitted while programmatically seeking
                 if (
@@ -293,9 +305,104 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
     };
   }, [youtubeId, playerContainerId]);
 
-  // Handle Play/Pause sync from props
+  // Synchronous Play/Pause directly inside tap handler so Mobile Chrome/WebKit keeps user activation
+  const syncTogglePlay = useCallback(
+    (willPlay: boolean, overrideStartTime?: number, overrideEndTime?: number) => {
+      lastSyncActionRef.current = { willPlay, at: Date.now() };
+      if (willPlay && youtubeId) {
+        setStartedYoutubeId(youtubeId);
+      }
+      setMobileBlockedHint(false);
+
+      if (!playerRef.current || !isPlayerReady) return;
+
+      try {
+        if (willPlay) {
+          const start =
+            typeof overrideStartTime === "number"
+              ? overrideStartTime
+              : currentSentence?.startTime ?? 0;
+          const end =
+            typeof overrideEndTime === "number" && overrideEndTime > start
+              ? overrideEndTime
+              : typeof currentSentence?.endTime === "number" && currentSentence.endTime > start
+                ? currentSentence.endTime
+                : start + effectiveDuration;
+
+          let curTime = 0;
+          try {
+            curTime = playerRef.current.getCurrentTime() || 0;
+          } catch {}
+
+          if (
+            typeof overrideStartTime === "number" ||
+            isHandlingEndRef.current ||
+            curTime >= end - 0.15 ||
+            curTime < start - 0.25
+          ) {
+            isProgrammaticSeekRef.current = true;
+            setTimeout(() => {
+              isProgrammaticSeekRef.current = false;
+            }, 350);
+            playerRef.current.seekTo(start, true);
+            onPlaybackTimeUpdate?.(0);
+          }
+          isHandlingEndRef.current = false;
+
+          playerRef.current.setPlaybackRate(playbackSpeed || 1);
+          playerRef.current.setVolume(Math.round((volume ?? 1) * 100));
+          playerRef.current.playVideo();
+        } else {
+          playerRef.current.pauseVideo();
+        }
+      } catch (err) {
+        console.warn("[VideoCinemaFrame] Sync Play/Pause error:", err);
+      }
+    },
+    [
+      youtubeId,
+      isPlayerReady,
+      currentSentence?.startTime,
+      currentSentence?.endTime,
+      effectiveDuration,
+      playbackSpeed,
+      volume,
+      onPlaybackTimeUpdate,
+    ]
+  );
+
+  // Surface a helpful 1-tap Audio fallback notice if mobile browser blocks cross-origin YT iframe autoplay
+  useEffect(() => {
+    if (!isPlaying || !isPlayerReady || embedError) {
+      return;
+    }
+    const player = playerRef.current;
+    if (!player || typeof player.getPlayerState !== "function") return;
+
+    const timer = setTimeout(() => {
+      try {
+        const state = player.getPlayerState();
+        // -1: unstarted, 5: cued, 2: paused (1 = playing, 3 = buffering)
+        if (state !== 1 && state !== 3 && isPlayingPropRef.current) {
+          setMobileBlockedHint(true);
+        }
+      } catch {}
+    }, 2200);
+
+    return () => {
+      clearTimeout(timer);
+      setMobileBlockedHint(false);
+    };
+  }, [isPlaying, isPlayerReady, embedError]);
+
+  // Handle Play/Pause sync from props (also handles external test/state changes cleanly)
   useEffect(() => {
     if (!playerRef.current || !isPlayerReady) return;
+
+    const recentSync = lastSyncActionRef.current;
+    if (recentSync && recentSync.willPlay === isPlaying && Date.now() - recentSync.at < 450) {
+      return;
+    }
 
     try {
       if (isPlaying) {
@@ -480,6 +587,20 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
     onForward5s?.();
   }, [currentSentence?.startTime, currentSentence?.endTime, playbackTime, effectiveDuration, isPlayerReady, onPlaybackTimeUpdate, onForward5s]);
 
+  useEffect(() => {
+    if (!videoControlRef) return;
+    videoControlRef.current = {
+      syncTogglePlay,
+      rewind5s: handleRewind5s,
+      forward5s: handleForward5s,
+    };
+    return () => {
+      if (videoControlRef.current?.syncTogglePlay === syncTogglePlay) {
+        videoControlRef.current = null;
+      }
+    };
+  }, [videoControlRef, syncTogglePlay, handleRewind5s, handleForward5s]);
+
   const handleProgressBarClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!effectiveDuration || effectiveDuration <= 0) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -567,7 +688,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      setStartedYoutubeId(youtubeId);
+                      syncTogglePlay(true);
                       onTogglePlay?.();
                     }}
                     className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand/90 hover:bg-brand text-white flex items-center justify-center ring-2 ring-white/25 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-95 cursor-pointer"
@@ -633,6 +754,24 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               )}
             </div>
           )}
+
+          {/* Non-blocking Mobile Chrome Autoplay Fallback Hint */}
+          {mobileBlockedHint && isPlaying && !embedError && (
+            <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/88 backdrop-blur-md border border-white/15 text-white text-[11px] shadow-lg">
+              <span className="font-medium text-slate-200">
+                Video chưa tự phát? Chạm trực tiếp vào video hoặc nghe Audio AI:
+              </span>
+              {onFallbackToAudio && (
+                <button
+                  type="button"
+                  onClick={onFallbackToAudio}
+                  className="px-2.5 py-1 rounded-lg bg-brand hover:bg-brand-hover text-white font-bold shrink-0 cursor-pointer"
+                >
+                  Nghe Audio AI
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -661,7 +800,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
         </div>
 
         {/* Transport & Setting Buttons Row */}
-        <div className="grid grid-cols-[auto_1fr_auto] sm:grid-cols-[1fr_auto_1fr] items-center gap-1 sm:gap-2 select-none">
+        <div className="flex flex-wrap items-center justify-between gap-y-2 gap-x-1 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:gap-2 select-none">
           {/* Left Zone: Unboxed Segment Counter */}
           <div className="flex items-center gap-2 justify-start min-w-0">
             <span className="font-mono text-xs font-bold text-brand-text tabular-nums shrink-0">
@@ -704,7 +843,10 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
             {/* Dominant Primary Play Button (Dynamic Theme Brand Button) */}
             <button
               type="button"
-              onClick={onTogglePlay}
+              onClick={() => {
+                syncTogglePlay(!isPlaying);
+                onTogglePlay?.();
+              }}
               className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               title={isPlaying ? "Tạm dừng video (Space)" : "Phát video (Space)"}
             >

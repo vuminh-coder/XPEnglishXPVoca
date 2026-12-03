@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { prisma, safeDbExecute, withPrismaRetry } from "@/infrastructure/database/prisma";
+import { prisma, safeDbExecute, withPrismaRetry, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { getTrustedClientIp } from "@/infrastructure/security/validation";
+import { calculateLevelProgression } from "@/shared/utils/xp";
 
 export const dynamic = "force-dynamic";
 
@@ -98,7 +100,7 @@ export async function GET(request: Request) {
   try {
     await ensureAiSessionsTable();
 
-    const clientIp = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
+    const clientIp = getTrustedClientIp(request);
     if (isRateLimited(`ai_sessions_${clientIp}`, 30, 60 * 1000)) {
       return NextResponse.json({ error: "Too many requests." }, { status: 429 });
     }
@@ -316,6 +318,9 @@ export async function POST(request: Request) {
 
     const nowIso = new Date().toISOString();
 
+    const cappedTimeSeconds = Math.min(3600, Math.max(0, Number(timeSpentSeconds) || 0));
+    const cappedXpEarned = Math.min(80, Math.max(0, Math.round(Number(xpEarned) || 0)));
+
     const sessionRecord: AiSessionPayload = {
       sessionId,
       mode,
@@ -325,34 +330,44 @@ export async function POST(request: Request) {
       overallScore,
       grade,
       evaluationMetrics,
-      timeSpentSeconds: Math.max(0, Number(timeSpentSeconds) || 0),
-      xpEarned: Math.max(0, Number(xpEarned) || 0),
+      timeSpentSeconds: cappedTimeSeconds,
+      xpEarned: cappedXpEarned,
       status,
       createdAt: body.createdAt || nowIso,
       updatedAt: nowIso,
     };
 
-    // 1. Save to in-memory fallback store
+    // 1. Check in-memory fallback store & prior completion state
     if (!sessionMemoryStore[userId]) {
       sessionMemoryStore[userId] = [];
     }
     const existingIdx = sessionMemoryStore[userId].findIndex((s) => s.sessionId === sessionId);
-    if (existingIdx >= 0) {
-      sessionMemoryStore[userId][existingIdx] = sessionRecord;
-    } else {
-      sessionMemoryStore[userId].unshift(sessionRecord);
-      // BUG #7 FIX: Cap memory store to 50 entries per user to prevent memory leak
-      if (sessionMemoryStore[userId].length > 50) {
-        sessionMemoryStore[userId] = sessionMemoryStore[userId].slice(0, 50);
-      }
-    }
+    const wasCompletedInMemory =
+      existingIdx >= 0 && sessionMemoryStore[userId][existingIdx].status === "COMPLETED";
 
-    // 2. Real-time PostgreSQL Neon Upsert
+    // 2. Real-time PostgreSQL Neon Upsert with strict IDOR ownership guard
+    let wasCompletedInDb = false;
     try {
+      const existingDbRows = await withPrismaRetry(() =>
+        (prisma as any).$queryRawUnsafe(
+          `SELECT user_id, status FROM ai_practice_sessions WHERE id = $1 LIMIT 1`,
+          sessionId
+        )
+      );
+      if (Array.isArray(existingDbRows) && existingDbRows.length > 0) {
+        const ownerId = existingDbRows[0]?.user_id;
+        if (ownerId && ownerId !== userId) {
+          return NextResponse.json(
+            { success: false, error: "Forbidden: Bạn không có quyền cập nhật phiên học này." },
+            { status: 403 }
+          );
+        }
+        wasCompletedInDb = existingDbRows[0]?.status === "COMPLETED";
+      }
+
       const messagesJson = JSON.stringify(messages);
       const metricsJson = JSON.stringify(evaluationMetrics || {});
 
-      // BUG #10 FIX: Wrap raw upsert in withPrismaRetry for auto-reconnect when Neon sleeps
       await withPrismaRetry(() =>
         (prisma as any).$executeRawUnsafe(
           `INSERT INTO ai_practice_sessions (
@@ -372,7 +387,8 @@ export async function POST(request: Request) {
              grade = EXCLUDED.grade,
              evaluation_metrics = EXCLUDED.evaluation_metrics,
              xp_earned = EXCLUDED.xp_earned,
-             updated_at = NOW()`,
+             updated_at = NOW()
+           WHERE ai_practice_sessions.user_id = $2`,
           sessionId,
           userId,
           mode,
@@ -382,8 +398,8 @@ export async function POST(request: Request) {
           overallScore,
           grade,
           metricsJson,
-          Math.max(0, Number(timeSpentSeconds) || 0),
-          Math.max(0, Number(xpEarned) || 0),
+          cappedTimeSeconds,
+          cappedXpEarned,
           status
         )
       );
@@ -391,14 +407,25 @@ export async function POST(request: Request) {
       console.warn("[AiSessions] Database upsert notice:", dbErr?.message || dbErr);
     }
 
-    // 3. If session is COMPLETED and user is authenticated, sync to DailySkillPractice & Profile
-    if (status === "COMPLETED" && authUserId && authUserId !== "guest_ai_user") {
+    if (existingIdx >= 0) {
+      sessionMemoryStore[userId][existingIdx] = sessionRecord;
+    } else {
+      sessionMemoryStore[userId].unshift(sessionRecord);
+      if (sessionMemoryStore[userId].length > 50) {
+        sessionMemoryStore[userId] = sessionMemoryStore[userId].slice(0, 50);
+      }
+    }
+
+    // 3. If session transitions to COMPLETED for the first time, sync to DailySkillPractice & Profile once
+    let updatedProfile: any = null;
+    const alreadyCompleted = wasCompletedInDb || wasCompletedInMemory;
+    if (status === "COMPLETED" && !alreadyCompleted && authUserId && authUserId !== "guest_ai_user") {
       try {
         const skillKey = mode === "writing" ? "writing" : "speaking";
         const todayDate = getLocalDateStr();
-        const minutes = Math.max(1, Math.ceil(timeSpentSeconds / 60));
+        const minutes = Math.min(60, Math.max(1, Math.ceil(cappedTimeSeconds / 60)));
 
-        await prisma.$transaction(async (tx) => {
+        updatedProfile = await prisma.$transaction(async (tx) => {
           if ((tx as any).dailySkillPractice) {
             await (tx as any).dailySkillPractice.upsert({
               where: {
@@ -413,20 +440,42 @@ export async function POST(request: Request) {
                 skill: skillKey,
                 date: todayDate,
                 minutes,
-                xpEarned,
+                xpEarned: cappedXpEarned,
               },
               update: {
                 minutes: { increment: minutes },
-                xpEarned: { increment: xpEarned },
+                xpEarned: { increment: cappedXpEarned },
               },
             });
           }
 
-          await tx.profile.update({
+          const currentProfile = await tx.profile.findUnique({
+            where: { id: authUserId },
+            select: { totalXp: true, level: true, title: true, coins: true },
+          });
+          const nextXp = (currentProfile?.totalXp || 0) + cappedXpEarned;
+          const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
+            nextXp,
+            currentProfile?.level || 1,
+            currentProfile?.title
+          );
+
+          return tx.profile.update({
             where: { id: authUserId },
             data: {
               minutesStudied: { increment: minutes },
-              totalXp: { increment: xpEarned },
+              totalXp: { increment: cappedXpEarned },
+              level: newLevel,
+              title: newTitle,
+              ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
+            },
+            select: {
+              id: true,
+              totalXp: true,
+              level: true,
+              title: true,
+              coins: true,
+              minutesStudied: true,
             },
           });
         });
@@ -443,11 +492,12 @@ export async function POST(request: Request) {
       sessionId,
       savedAt: sessionRecord.updatedAt,
       status: sessionRecord.status,
+      xpAwarded: alreadyCompleted ? 0 : cappedXpEarned,
+      profile: updatedProfile,
     });
   } catch (error: any) {
-    console.error("[AiSessions] Error in POST:", error);
     return NextResponse.json(
-      { success: false, error: error?.message || "Lỗi lưu phiên học" },
+      { success: false, error: safeApiErrorMessage(error, "Lỗi lưu phiên học") },
       { status: 500 }
     );
   }

@@ -80,10 +80,10 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
       <div
         className={`grid grid-cols-1 gap-3 ${
           leaders.length === 1
-            ? "sm:grid-cols-1"
+            ? "md:grid-cols-1"
             : leaders.length === 2
             ? "sm:grid-cols-2"
-            : "sm:grid-cols-3"
+            : "md:grid-cols-3"
         }`}
       >
         {leaders.map(({ item, rank, label }) => {

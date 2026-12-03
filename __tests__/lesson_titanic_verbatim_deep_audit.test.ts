@@ -12,8 +12,8 @@ describe("Senior 50-Year QA Deep Audit: Titanic - I'll Never Let Go (Video #9)",
     expect(lesson.id).toBe("mov_rom_09");
     expect(lesson.slug).toBe("titanic-flying-first-class-dinner-extended");
     expect(lesson.externalId).toBe("OSqS2ESN_ys");
-    expect(lesson.durationSeconds).toBe(321);
-    expect(lesson.durationFormatted).toBe("05:21");
+    expect(lesson.durationSeconds).toBe(521);
+    expect(lesson.durationFormatted).toBe("08:41");
     expect(lesson.durationSeconds).toBeGreaterThanOrEqual(300); // Strict >= 5 minutes condition
     expect(lesson.cefrLevel).toBe("B2");
     expect(lesson.categoryId).toBe("cat_romance_cinema");
@@ -118,7 +118,7 @@ describe("Senior 50-Year QA Deep Audit: Titanic - I'll Never Let Go (Video #9)",
     expect(foundInLessons).toBeDefined();
     expect(foundInLessons?.title).toBe(LESSON_TITANIC_FLYING_FIRST_CLASS_DINNER_EXTENDED.title);
     expect(foundInLessons?.externalId).toBe("OSqS2ESN_ys");
-    expect(foundInLessons?.durationSeconds).toBe(321);
+    expect(foundInLessons?.durationSeconds).toBe(521);
     expect(foundInLessons?.cefrLevel).toBe("B2");
     expect(foundInLessons?.segments.length).toBe(56);
     expect(TOPIC_ROMANCE_CINEMA.lessonsCount).toBe(LESSONS_ROMANCE_CINEMA.length);

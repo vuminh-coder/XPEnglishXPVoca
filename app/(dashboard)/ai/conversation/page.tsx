@@ -54,7 +54,65 @@ export default function AiConversationPage() {
   const router = useRouter();
   const { user, awardXp } = useAuthStore();
   const { addToast } = useNotificationStore();
-  const { setSidebarCollapsed } = useUiStore();
+  const { setSidebarCollapsed, setHideBottomNav } = useUiStore();
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+  const [isCompactViewportHeight, setIsCompactViewportHeight] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const baselineHeight = window.innerHeight;
+    const updateViewportMetrics = () => {
+      const mobile = window.innerWidth < 768;
+      setIsMobileViewport(mobile);
+      if (!mobile) {
+        setIsCompactViewportHeight(false);
+        return;
+      }
+      const vvHeight = window.visualViewport?.height ?? window.innerHeight;
+      const shrinkRatio = baselineHeight > 0 ? vvHeight / baselineHeight : 1;
+      setIsCompactViewportHeight(vvHeight < 520 || shrinkRatio < 0.72);
+    };
+    updateViewportMetrics();
+    window.addEventListener("resize", updateViewportMetrics);
+    window.visualViewport?.addEventListener("resize", updateViewportMetrics);
+    return () => {
+      window.removeEventListener("resize", updateViewportMetrics);
+      window.visualViewport?.removeEventListener("resize", updateViewportMetrics);
+    };
+  }, []);
+
+  const isMobileKeyboardOpen =
+    isMobileViewport && (isInputFocused || isCompactViewportHeight);
+  const inputBlurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleInputFocusChange = useCallback((focused: boolean) => {
+    if (inputBlurTimerRef.current) {
+      clearTimeout(inputBlurTimerRef.current);
+      inputBlurTimerRef.current = null;
+    }
+    if (focused) {
+      setIsInputFocused(true);
+    } else {
+      inputBlurTimerRef.current = setTimeout(() => {
+        setIsInputFocused(false);
+        inputBlurTimerRef.current = null;
+      }, 150);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (inputBlurTimerRef.current) {
+        clearTimeout(inputBlurTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    setHideBottomNav(isMobileKeyboardOpen);
+    return () => setHideBottomNav(false);
+  }, [isMobileKeyboardOpen, setHideBottomNav]);
 
   // Auto collapse sidebar for focused studio space
   useEffect(() => {
@@ -107,52 +165,32 @@ export default function AiConversationPage() {
     return (selectedDifficulty || currentTopic.level) as ConversationDifficulty;
   }, [selectedDifficulty, currentTopic.level]);
 
-  // Conversation Messages (Frame 0 Probe - Instant Render 0ms)
-  const [messages, setMessages] = useState<Message[]>(() => {
-    const probe = getInitialConversationSessionProbe();
-    if (probe?.messages && probe.messages.length > 0) {
-      return probe.messages as Message[];
-    }
-    const topic = getConversationTopic(selectedTopicId, customTopic);
-    return [
-      {
-        id: `welcome_${topic.id}`,
-        role: "ai",
-        text: topic.welcomeMessage.text,
-        vietnameseTranslation: topic.welcomeMessage.vi,
-        suggestedWords: topic.suggestedWords,
-        suggestedPhrases: topic.suggestions,
-      },
-    ];
-  });
+  // Conversation Messages (Deterministic SSR-safe defaults; hydrated on client mount)
+  const [messages, setMessages] = useState<Message[]>(() => [
+    {
+      id: `welcome_${DEFAULT_FREE_TALK_TOPIC.id}`,
+      role: "ai",
+      text: DEFAULT_FREE_TALK_TOPIC.welcomeMessage.text,
+      vietnameseTranslation: DEFAULT_FREE_TALK_TOPIC.welcomeMessage.vi,
+      suggestedWords: DEFAULT_FREE_TALK_TOPIC.suggestedWords,
+      suggestedPhrases: DEFAULT_FREE_TALK_TOPIC.suggestions,
+    },
+  ]);
 
   const [inputText, setInputText] = useState("");
   const [isAiTyping, setIsAiTyping] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(() => {
-    const probe = getInitialConversationSessionProbe();
-    return probe?.soundEnabled ?? true;
-  });
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [showTranslations, setShowTranslations] = useState<Record<string, boolean>>({});
   const [serverCompletedGoalIds, setServerCompletedGoalIds] = useState<string[]>([]);
 
-  // Active suggestions & dictionary (Frame 0 Probe)
+  // Active suggestions & dictionary (SSR-safe defaults; updated from store/storage after mount)
   const [currentSuggestions, setCurrentSuggestions] = useState<{
     words: SuggestedWord[];
     phrases: string[];
-  }>(() => {
-    const probe = getInitialConversationSessionProbe();
-    if (
-      probe?.currentSuggestions &&
-      (probe.currentSuggestions.words?.length || probe.currentSuggestions.phrases?.length)
-    ) {
-      return probe.currentSuggestions as { words: SuggestedWord[]; phrases: string[] };
-    }
-    const topic = getConversationTopic(selectedTopicId, customTopic);
-    return {
-      words: topic.suggestedWords,
-      phrases: topic.suggestions,
-    };
-  });
+  }>(() => ({
+    words: DEFAULT_FREE_TALK_TOPIC.suggestedWords,
+    phrases: DEFAULT_FREE_TALK_TOPIC.suggestions,
+  }));
 
   const [selectedWordData, setSelectedWordData] = useState<WordLookupData | null>(null);
   const [showGoalsModal, setShowGoalsModal] = useState(false);
@@ -181,10 +219,37 @@ export default function AiConversationPage() {
     speakerIndex: currentPersona.speakerIndex ?? 1,
   });
 
-  // Background Revalidation from LocalStorage & DB (Non-blocking)
+  // Hydrate cached session/preferences after SSR mount & revalidate from DB cleanly
   useEffect(() => {
-    const ramMessages = useAiSessionStore.getState().conversationSession?.messages;
-    if (!ramMessages || ramMessages.length <= 1) {
+    const probe = getInitialConversationSessionProbe();
+    if (typeof probe?.soundEnabled === "boolean") {
+      setSoundEnabled(probe.soundEnabled);
+    }
+    if (probe?.messages && probe.messages.length > 0) {
+      setMessages(probe.messages as Message[]);
+      if (
+        probe.currentSuggestions &&
+        (probe.currentSuggestions.words?.length || probe.currentSuggestions.phrases?.length)
+      ) {
+        setCurrentSuggestions(
+          probe.currentSuggestions as { words: SuggestedWord[]; phrases: string[] }
+        );
+      } else {
+        const lastAi = [...(probe.messages as Message[])].reverse().find((m) => m.role === "ai");
+        if (lastAi?.suggestedWords?.length || lastAi?.suggestedPhrases?.length) {
+          setCurrentSuggestions({
+            words: lastAi.suggestedWords || [],
+            phrases: lastAi.suggestedPhrases || [],
+          });
+        } else {
+          const probeTopic = getConversationTopic(probe.selectedTopicId, probe.customTopic);
+          setCurrentSuggestions({
+            words: probeTopic.suggestedWords,
+            phrases: probeTopic.suggestions,
+          });
+        }
+      }
+    } else if (!probe) {
       try {
         const localStr = localStorage.getItem("xp_active_conv_session");
         if (localStr) {
@@ -813,14 +878,23 @@ export default function AiConversationPage() {
       evaluation,
     });
 
-    awardXp(evaluation.xpAward, "speaking");
+    const isRealUser = Boolean(
+      user?.id &&
+        user.id !== "local_user" &&
+        !user.id.startsWith("local_user") &&
+        !user.id.startsWith("guest")
+    );
+
+    if (!isRealUser) {
+      awardXp(evaluation.xpAward, "speaking");
+    }
     useAiSessionStore.getState().resetConversationSession();
     try {
       localStorage.removeItem("xp_active_conv_session");
     } catch {}
 
     try {
-      await fetch("/api/ai/sessions", {
+      const sessionRes = await fetch("/api/ai/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -848,6 +922,21 @@ export default function AiConversationPage() {
           status: "COMPLETED",
         }),
       });
+      if (isRealUser && sessionRes.ok) {
+        const sessionJson = await sessionRes.json().catch(() => null);
+        if (sessionJson?.profile) {
+          useAuthStore.getState().updateUserStats({
+            totalXp: sessionJson.profile.totalXp,
+            level: sessionJson.profile.level,
+            title: sessionJson.profile.title,
+            coins: sessionJson.profile.coins,
+            minutesStudied: sessionJson.profile.minutesStudied,
+          });
+          useAuthStore.getState().syncStreak(true);
+        }
+      } else if (isRealUser) {
+        awardXp(evaluation.xpAward, "speaking");
+      }
 
       const itemsToSync = grammarCorrections.filter((g) => g.corrected || g.betterPhrasing);
       if (itemsToSync.length > 0) {
@@ -931,7 +1020,7 @@ export default function AiConversationPage() {
           <button
             type="button"
             onClick={handleOpenHistoryDrawer}
-            className="lg:hidden h-8 px-2.5 rounded-lg text-main hover:text-brand-text hover:bg-surface-hover inline-flex items-center gap-1 text-xs font-bold transition-colors cursor-pointer shrink-0"
+            className="lg:hidden h-9 px-2.5 rounded-lg text-main hover:text-brand-text hover:bg-surface-hover inline-flex items-center gap-1 text-xs font-bold transition-colors cursor-pointer shrink-0"
             title="Lịch sử buổi hội thoại"
             aria-label="Lịch sử buổi hội thoại"
           >
@@ -942,7 +1031,11 @@ export default function AiConversationPage() {
       />
 
       {/* 2. BORDERLESS CHAT CANVAS + SLIM RIGHT UTILITY RAIL */}
-      <div className="flex-1 w-full flex flex-col min-h-0 overflow-hidden pb-[50px] md:pb-0">
+      <div
+        className={`flex-1 w-full flex flex-col min-h-0 overflow-hidden ${
+          isMobileKeyboardOpen ? "pb-0" : "pb-[50px] md:pb-0"
+        }`}
+      >
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 overflow-hidden">
           {/* CỘT TRÁI: BORDERLESS CHAT CANVAS */}
           <section className="flex-1 min-w-0 h-full min-h-0 flex flex-col bg-canvas relative overflow-hidden">
@@ -991,18 +1084,18 @@ export default function AiConversationPage() {
               user={user}
               chatBottomRef={chatBottomRef}
               headerLeftMobileContent={
-                <div className="flex items-center justify-between gap-2 w-full min-w-0">
+                <div className="flex items-center justify-between gap-1 w-full min-w-0">
                   <button
                     type="button"
                     onClick={() => {
                       setTopicModalIncludesTopics(true);
                       setShowTopicModal(true);
                     }}
-                    className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-transparent hover:bg-surface-hover text-main transition-all cursor-pointer active:scale-[0.99] text-xs min-w-0 flex-1 max-w-[235px]"
+                    className="h-9 flex items-center gap-1.5 px-1.5 rounded-lg bg-transparent hover:bg-surface-hover text-main transition-all cursor-pointer active:scale-[0.99] text-xs min-w-0 flex-1"
                     title="Nhấn để tìm hoặc nhập chủ đề hội thoại"
                   >
                     <Search className="w-3.5 h-3.5 text-brand-text shrink-0" strokeWidth={2.2} />
-                    <span className="text-xs font-bold text-sub shrink-0">
+                    <span className="hidden min-[360px]:inline text-xs font-bold text-sub shrink-0">
                       Chủ đề:
                     </span>
                     <span className="font-bold truncate flex-1 text-left">
@@ -1014,7 +1107,7 @@ export default function AiConversationPage() {
                     <button
                       type="button"
                       onClick={handleCyclePersona}
-                      className="px-2 py-1 rounded-lg hover:bg-surface-hover text-xs font-bold text-brand-text flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                      className="h-9 px-2 rounded-lg hover:bg-surface-hover text-xs font-bold text-brand-text flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
                       title={`Nhấn để chuyển giọng AI (${currentPersona.name} · ${currentPersona.countryName})`}
                     >
                       <Bot className="w-3.5 h-3.5 shrink-0" />
@@ -1024,10 +1117,10 @@ export default function AiConversationPage() {
                     <button
                       type="button"
                       onClick={handleCycleDifficulty}
-                      className="px-2 py-1 rounded-lg hover:bg-surface-hover text-xs font-bold text-sub flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
+                      className="h-9 px-2 rounded-lg hover:bg-surface-hover text-xs font-bold text-sub flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
                       title="Nhấn để chuyển cấp độ (Dễ / Vừa / Khó)"
                     >
-                      <SlidersHorizontal className="w-3 h-3 shrink-0 text-slate-500" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-slate-500" />
                       <span>
                         {effectiveDifficulty === "Beginner"
                           ? "Dễ"
@@ -1044,12 +1137,12 @@ export default function AiConversationPage() {
                   <button
                     type="button"
                     onClick={() => setShowGoalsModal(true)}
-                    className="h-7 px-2.5 rounded-lg bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800/50 text-xs font-bold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+                    className="h-9 px-1.5 rounded-lg hover:bg-purple-50/70 dark:hover:bg-purple-950/40 text-purple-700 dark:text-purple-300 text-xs font-bold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
                     title="Xem mục tiêu hội thoại & gợi ý từ vựng"
                   >
-                    <Target className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                    <span>Mục tiêu:</span>
-                    <span className="tabular-nums font-mono font-bold">
+                    <Target className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <span>Mục tiêu</span>
+                    <span className="tabular-nums font-mono font-extrabold">
                       {completedGoalsCount}/{currentTopic.goals.length}
                     </span>
                   </button>
@@ -1058,10 +1151,10 @@ export default function AiConversationPage() {
                     type="button"
                     onClick={handleFinishConversation}
                     disabled={isFinishing}
-                    className="h-7.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 border-b-[2px] border-emerald-800 active:translate-y-[1px] text-white text-xs font-extrabold flex items-center justify-center gap-1 shadow-xs transition-all cursor-pointer disabled:cursor-wait shrink-0"
+                    className="h-9 px-2.5 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 border-b-[2px] border-emerald-800 active:translate-y-[1px] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1 shadow-xs transition-all cursor-pointer disabled:cursor-wait shrink-0"
                     title="Hoàn thành và xem trang đánh giá chi tiết"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4]" />
+                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4] shrink-0" />
                     <span>{isFinishing ? "Đang chấm..." : "Chấm điểm"}</span>
                   </button>
                 </>
@@ -1078,6 +1171,8 @@ export default function AiConversationPage() {
               isAiTyping={isAiTyping}
               currentSuggestions={currentSuggestions}
               inputRef={composerInputRef}
+              isCompactKeyboard={isMobileKeyboardOpen}
+              onInputFocusChange={handleInputFocusChange}
               onMicrophoneToggle={handleMicrophoneToggle}
               onResetSpeech={handleResetSpeech}
               onSendMessage={handleSendMessage}
@@ -1123,7 +1218,7 @@ export default function AiConversationPage() {
       {/* 5. MOBILE GOALS & VOCABULARY BOTTOM SHEET / MODAL */}
       <AnimatePresence>
         {showGoalsModal && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="fixed inset-0 z-[var(--z-modal)] flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1136,19 +1231,19 @@ export default function AiConversationPage() {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: "100%", opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 280 }}
-              className="relative w-full max-w-lg max-h-[85vh] bg-white dark:bg-slate-900 rounded-t-2xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden z-10"
+              className="relative w-full max-w-lg max-h-[85vh] bg-surface rounded-t-2xl sm:rounded-2xl border border-theme shadow-2xl flex flex-col overflow-hidden z-10"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between p-3.5 border-b border-slate-100 dark:border-slate-800 shrink-0">
+              <div className="flex items-center justify-between p-3.5 border-b border-theme shrink-0">
                 <div className="flex items-center gap-2">
                   <span className="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
                     <Target className="w-4 h-4" />
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-main">
                       Mục Tiêu & Từ Vựng Ngữ Cảnh
                     </h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="text-xs text-sub">
                       Đạt {completedGoalsCount}/{currentTopic.goals.length} mục tiêu trong chủ đề này
                     </p>
                   </div>
@@ -1156,15 +1251,17 @@ export default function AiConversationPage() {
                 <button
                   type="button"
                   onClick={() => setShowGoalsModal(false)}
-                  className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Đóng bảng mục tiêu"
+                  className="w-9 h-9 rounded-full bg-canvas-subtle hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Modal Body: Inspector Dock */}
-              <div className="p-3 overflow-y-auto flex-1 min-h-0 space-y-3">
+              <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto flex-1 min-h-0">
                 <AiConversationInspectorDock
+                  embeddedInModal
                   currentTopic={currentTopic}
                   completedGoalIds={completedGoalIds}
                   completedGoalsCount={completedGoalsCount}
@@ -1188,7 +1285,7 @@ export default function AiConversationPage() {
       {/* 6. MOBILE TOPIC & AI SETTINGS BOTTOM SHEET / MODAL */}
       <AnimatePresence>
         {showTopicModal && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="fixed inset-0 z-[var(--z-modal)] flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1226,7 +1323,7 @@ export default function AiConversationPage() {
                   type="button"
                   onClick={() => setShowTopicModal(false)}
                   aria-label="Đóng hộp thoại cài đặt"
-                  className="w-8 h-8 rounded-full bg-canvas-subtle hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-canvas-subtle hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1273,7 +1370,7 @@ export default function AiConversationPage() {
                         }`}
                       >
                         <span className="block font-mono">{spd.label}</span>
-                        <span className="block text-[11px] font-medium opacity-75">{spd.sub}</span>
+                        <span className="block text-xs font-medium opacity-75">{spd.sub}</span>
                       </button>
                     ))}
                   </div>
@@ -1300,7 +1397,7 @@ export default function AiConversationPage() {
                           }`}
                         >
                           <span className="block">{diffLabel}</span>
-                          <span className="block text-[11px] font-medium opacity-75">{diff}</span>
+                          <span className="block text-xs font-medium opacity-75">{diff}</span>
                         </button>
                       );
                     })}
@@ -1312,7 +1409,7 @@ export default function AiConversationPage() {
                   <label className="text-xs font-bold text-main uppercase tracking-wider">
                     Huấn luyện viên AI
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
                     {AI_PERSONAS.map((persona) => {
                       const isSelected = currentPersona.id === persona.id;
                       return (
@@ -1352,11 +1449,11 @@ export default function AiConversationPage() {
               </div>
 
               {/* Modal Bottom Action */}
-              <div className="px-3.5 py-2.5 border-t border-theme bg-canvas-subtle flex items-center justify-end shrink-0">
+              <div className="px-3.5 py-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-theme bg-canvas-subtle flex items-center justify-end shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowTopicModal(false)}
-                  className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold transition-all cursor-pointer"
+                  className="w-full sm:w-auto h-10 sm:h-9.5 px-5 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold transition-all cursor-pointer"
                 >
                   Xong
                 </button>

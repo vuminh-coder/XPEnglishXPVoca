@@ -342,15 +342,15 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm">
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          className="relative w-full max-w-2xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
+          className="relative w-full max-w-2xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
         >
           {/* Modal Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-theme bg-canvas-subtle shrink-0">
+          <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-theme bg-canvas-subtle shrink-0 gap-2">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-brand-tint border border-brand-subtle flex items-center justify-center text-brand-text shrink-0">
                 <Video className="w-5 h-5" />
@@ -368,20 +368,20 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
               type="button"
               onClick={onClose}
               aria-label="Đóng cửa sổ"
-              className="w-8 h-8 rounded-lg border border-theme bg-surface text-sub hover:text-main hover:bg-surface-hover flex items-center justify-center cursor-pointer transition-colors"
+              className="w-9 h-9 rounded-lg border border-theme bg-surface text-sub hover:text-main hover:bg-surface-hover flex items-center justify-center cursor-pointer transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Scrollable Body */}
-          <div className="p-5 overflow-y-auto space-y-5 flex-1">
+          <div className="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
             {/* Direct Mode Tabs (Rule 14: direct 3-value picker, no hidden dropdown) */}
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-canvas-subtle border border-theme">
+            <div className="grid grid-cols-3 gap-1 sm:gap-1.5 p-1 rounded-xl bg-canvas-subtle border border-theme">
               {[
-                { id: "youtube" as const, label: "Auto CC YouTube", icon: Globe },
-                { id: "srt" as const, label: "Nhập .SRT / .VTT", icon: Upload },
-                { id: "transcript" as const, label: "Dán Transcript thật", icon: FileText },
+                { id: "youtube" as const, label: "Auto CC YouTube", shortLabel: "Auto CC", icon: Globe },
+                { id: "srt" as const, label: "Nhập .SRT / .VTT", shortLabel: ".SRT/.VTT", icon: Upload },
+                { id: "transcript" as const, label: "Dán Transcript thật", shortLabel: "Transcript", icon: FileText },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const isSelected = activeTab === tab.id;
@@ -393,14 +393,15 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                       setActiveTab(tab.id);
                       setStatusError(null);
                     }}
-                    className={`py-2 px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                    className={`min-h-[36px] py-2 px-1.5 sm:px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
                       isSelected
                         ? "bg-surface text-brand-text shadow-2xs"
                         : "text-sub hover:text-main"
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{tab.label}</span>
+                    <span className="sm:hidden truncate">{tab.shortLabel}</span>
+                    <span className="hidden sm:inline truncate">{tab.label}</span>
                   </button>
                 );
               })}
@@ -697,16 +698,16 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
           </div>
 
           {/* Sticky Footer with Single Primary Action Button (Rule 13, 18, 19) */}
-          <div className="px-5 py-3.5 border-t border-theme bg-canvas-subtle/80 flex items-center justify-between gap-2 shrink-0">
+          <div className="px-4 sm:px-5 py-3.5 border-t border-theme bg-canvas-subtle/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-theme-strong bg-surface text-xs font-bold text-main hover:bg-surface-hover cursor-pointer"
+              className="min-h-[36px] px-4 py-2 rounded-xl border border-theme-strong bg-surface text-xs font-bold text-main hover:bg-surface-hover cursor-pointer"
             >
               Hủy
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-end gap-2">
               {previewSubtitles.length > 0 && (
                 <button
                   type="button"

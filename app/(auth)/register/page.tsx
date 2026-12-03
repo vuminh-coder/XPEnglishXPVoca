@@ -415,7 +415,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setFullName("")}
                 aria-label={t.clearNameAria}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main p-0.5 rounded transition-colors cursor-pointer"
+                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main rounded transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -451,7 +451,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={() => setEmail("")}
                 aria-label={t.clearEmailAria}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main p-0.5 rounded transition-colors cursor-pointer"
+                className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main rounded transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -493,7 +493,7 @@ export default function RegisterPage() {
               tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? t.hidePwdAria : t.showPwdAria}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main transition-colors p-0.5 cursor-pointer"
+              className="absolute right-1 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main transition-colors cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>

@@ -74,12 +74,33 @@ export default function AchievementsPage() {
 
   return (
     <div className="min-h-screen bg-canvas text-main font-sans antialiased">
-      <AppTopHeader hideMobileSearch={true}>
+      <AppTopHeader
+        hideMobileSearch={true}
+        mobileSubNav={
+          <div className="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto scrollbar-none">
+            <Link
+              href="/profile"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
+            >
+              Hồ sơ
+            </Link>
+            <span className="h-9 px-3 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap">
+              Thành tích
+            </span>
+            <Link
+              href="/settings"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
+            >
+              Cài đặt
+            </Link>
+          </div>
+        }
+      >
         <ProfileSuiteNavTabs />
       </AppTopHeader>
 
       <PageEntranceWrapper>
-        <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 space-y-7">
+        <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-20 space-y-7">
           {/* Editorial Header */}
           <section className="pb-6 border-b border-theme flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-2">
@@ -139,7 +160,7 @@ export default function AchievementsPage() {
             <div
               role="tablist"
               aria-label="Lọc theo trạng thái huy hiệu"
-              className="flex items-center gap-6 border-b border-theme"
+              className="flex items-center gap-4 sm:gap-6 border-b border-theme overflow-x-auto scrollbar-none min-w-0"
             >
               {[
                 { id: "all" as const, label: `Tất cả (${achievements.length})` },
@@ -157,7 +178,7 @@ export default function AchievementsPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setStatusTab(tab.id)}
-                    className={`pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap ${
+                    className={`min-h-[36px] sm:min-h-0 pt-1 pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? "border-brand text-brand-text"
                         : "border-transparent text-sub hover:text-main"

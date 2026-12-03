@@ -351,14 +351,14 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm video theo chủ đề, phim, diễn giả..."
               aria-label="Tìm video theo chủ đề, phim, diễn giả"
-              className="w-full h-9 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-xs sm:text-[13px] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
+              className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-[13px] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main cursor-pointer"
+                className="absolute right-0.5 sm:right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

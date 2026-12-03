@@ -230,7 +230,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
               )}
             </div>
 
-            <div className="py-2.5 flex items-center justify-between gap-3">
+            <div className="py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
                 <Flame className="w-4 h-4 text-amber-500 shrink-0" />
                 <span className="text-xs font-semibold text-main truncate">

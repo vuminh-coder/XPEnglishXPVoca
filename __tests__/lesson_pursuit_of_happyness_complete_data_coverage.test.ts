@@ -35,8 +35,8 @@ describe("The Pursuit of Happyness: Job Interview & Dream Speech (mov_insp_02) -
     expect(lesson.externalId).toBe("pKoH9GkEKxQ");
     expect(lesson.cefrLevel).toBe("B1");
     expect(lesson.accent).toBe("American");
-    expect(lesson.durationFormatted).toBe("20:17");
-    expect(lesson.durationSeconds).toBe(1217);
+    expect(lesson.durationFormatted).toBe("20:18");
+    expect(lesson.durationSeconds).toBe(1218);
     expect(lesson.sourceType).toBe("YOUTUBE");
     expect(lesson.supportedTypes).toBe("BOTH");
     expect(lesson.viewCount).toBe(6914465);

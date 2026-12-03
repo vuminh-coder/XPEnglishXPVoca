@@ -37,10 +37,10 @@ export function CheckoutOrderSummary({
       </div>
 
       {/* Order Details Card */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-theme shadow-2xs space-y-4">
-        <div className="flex items-center justify-between border-b border-theme pb-3">
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-main font-display">
+      <div className="p-4 sm:p-6 rounded-2xl bg-surface border border-theme shadow-2xs space-y-4">
+        <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 border-b border-theme pb-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-sm sm:text-base font-bold text-main font-display break-words">
               {plan.name}
             </h2>
             <p className="text-xs text-sub font-medium">
@@ -48,7 +48,7 @@ export function CheckoutOrderSummary({
             </p>
           </div>
           <span
-            className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider ${
+            className={`px-2.5 py-0.5 rounded-full text-xs sm:text-[10px] font-bold tracking-wider max-w-full sm:shrink-0 text-center leading-snug ${
               plan.badgeType === "hot"
                 ? "bg-amber-500 text-white shadow-2xs"
                 : plan.badgeType === "vip"
@@ -74,16 +74,16 @@ export function CheckoutOrderSummary({
               <span>- {plan.savingsFormatted}</span>
             </div>
           )}
-          <div className="pt-2.5 border-t border-theme flex justify-between items-baseline">
+          <div className="pt-2.5 border-t border-theme flex flex-wrap justify-between items-baseline gap-2">
             <div>
               <span className="text-xs sm:text-sm font-bold text-main">
                 Tổng thanh toán:
               </span>
-              <div className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="text-xs sm:text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                 {plan.dailyCostNote}
               </div>
             </div>
-            <span className="text-2xl sm:text-3xl font-black text-brand-text font-display">
+            <span className="text-xl sm:text-3xl font-black text-brand-text font-display">
               {plan.totalPriceFormatted}
             </span>
           </div>

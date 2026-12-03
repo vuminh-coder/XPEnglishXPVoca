@@ -66,7 +66,7 @@ export function AuthSplitShell({
 
   return (
     <div
-      className="min-h-screen overflow-x-hidden text-main flex flex-col justify-between bg-canvas relative w-full font-sans antialiased select-text"
+      className="min-h-[100dvh] overflow-x-hidden text-main flex flex-col justify-between bg-canvas relative w-full font-sans antialiased select-text"
       onClick={handleContainerClick}
       suppressHydrationWarning
     >
@@ -79,26 +79,12 @@ export function AuthSplitShell({
         <div className="absolute -bottom-24 -right-24 w-[460px] h-[460px] rounded-full bg-amber-500/[0.045] dark:bg-amber-500/10 blur-[110px]" />
       </div>
 
-      {/* Mobile Orientation Warning Overlay (only short rotated phones, never desktop split panes) */}
-      <div
-        className="hidden [@media(max-width:1023px)_and_(orientation:landscape)_and_(max-height:480px)]:flex fixed inset-0 bg-canvas z-50 flex-col items-center justify-center p-6 text-center select-none"
-        aria-hidden="true"
-      >
-        <Smartphone className="h-10 w-10 text-brand-text animate-bounce mb-3 rotate-90" />
-        <h3 className="text-sm font-black text-main font-display">
-          {chrome.rotateTitle}
-        </h3>
-        <p className="text-xs text-sub font-bold mt-1">
-          {chrome.rotateDesc}
-        </p>
-      </div>
-
       {/* Hairline Header Bar */}
-      <header className="w-full h-14 px-4 sm:px-6 lg:px-10 flex justify-between items-center gap-3 bg-navbar border-b border-theme backdrop-blur-md sticky top-0 z-30 select-none">
-        <div className="flex items-center gap-2 shrink-0">
+      <header className="w-full h-14 px-3.5 sm:px-6 lg:px-10 flex justify-between items-center gap-2 sm:gap-3 bg-navbar border-b border-theme backdrop-blur-md sticky top-0 z-30 select-none">
+        <div className="flex items-center gap-2 min-w-0">
           <Link
             href="/"
-            className="text-base sm:text-lg font-black text-main flex items-center gap-1.5 font-display tracking-tight hover:opacity-85 transition-opacity whitespace-nowrap"
+            className="text-[15px] sm:text-lg font-black text-main flex items-center gap-1 sm:gap-1.5 font-display tracking-tight hover:opacity-85 transition-opacity whitespace-nowrap"
             title={chrome.brandTitle}
           >
             <span className="text-brand-text">XP</span> English
@@ -107,25 +93,27 @@ export function AuthSplitShell({
           </Link>
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Unboxed Inline Bilingual Switcher (Rule 14: direct 2-option control, zero box) */}
           <div
             role="group"
             aria-label={chrome.langAria}
-            className="flex items-center gap-1.5 text-xs whitespace-nowrap"
+            className="flex items-center gap-1 sm:gap-1.5 text-xs whitespace-nowrap"
           >
             <Globe className="w-3.5 h-3.5 text-muted-theme mr-0.5 shrink-0" aria-hidden="true" />
             <button
               type="button"
               aria-pressed={lang === "vi"}
+              aria-label="Tiếng Việt"
               onClick={() => onLangChange("vi")}
-              className={`px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
+              className={`min-h-[36px] px-1.5 sm:px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
                 lang === "vi"
                   ? "font-bold text-brand-text"
                   : "font-medium text-sub hover:text-main"
               }`}
             >
-              Tiếng Việt
+              <span className="sm:hidden">VI</span>
+              <span className="hidden sm:inline">Tiếng Việt</span>
             </button>
             <span className="text-theme-strong select-none" aria-hidden="true">
               /
@@ -133,14 +121,16 @@ export function AuthSplitShell({
             <button
               type="button"
               aria-pressed={lang === "en"}
+              aria-label="English"
               onClick={() => onLangChange("en")}
-              className={`px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
+              className={`min-h-[36px] px-1.5 sm:px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
                 lang === "en"
                   ? "font-bold text-brand-text"
                   : "font-medium text-sub hover:text-main"
               }`}
             >
-              English
+              <span className="sm:hidden">EN</span>
+              <span className="hidden sm:inline">English</span>
             </button>
           </div>
         </div>
@@ -148,7 +138,7 @@ export function AuthSplitShell({
 
       {/* Unboxed 2-Column Reading Split */}
       <PageEntranceWrapper
-        className="flex-1 flex flex-col justify-center items-center px-5 py-7 sm:px-8 lg:py-10 w-full max-w-6xl mx-auto z-10"
+        className="flex-1 flex flex-col justify-center items-center px-4 py-5 sm:px-8 sm:py-7 lg:py-10 w-full max-w-6xl mx-auto z-10"
         suppressHydrationWarning
       >
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-center">

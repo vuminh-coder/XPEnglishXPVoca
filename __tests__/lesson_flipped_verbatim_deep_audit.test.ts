@@ -55,7 +55,8 @@ describe("Video #12 (mov_rom_12): Flipped Verbatim & Narrative Climax Audit", ()
     const sycamoreSeg = segments.find((s) => s.text.includes("It was a sycamore tree"));
     expect(sycamoreSeg).toBeDefined();
     expect(sycamoreSeg?.keywords).toContain("sycamore tree");
-    expect(segments[segments.length - 1].orderIndex).toBe(60);
+    expect(segments[segments.length - 1].orderIndex).toBe(segments.length);
+    expect(segments[segments.length - 1].orderIndex).toBe(64);
     expect(segments[segments.length - 1].text).toContain("sycamore tree");
   });
 });

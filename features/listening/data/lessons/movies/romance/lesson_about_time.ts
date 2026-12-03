@@ -314,7 +314,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời mở đầu đầy nghiêm cẩn nhưng chan chứa tình phụ tử của người cha (Bill Nighy), chuẩn bị trao truyền bí mật nhân sinh lớn nhất.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"I","start":0.46,"end":0.72},{"word":"have","start":0.72,"end":0.96},{"word":"something","start":0.96,"end":1.36},{"word":"very","start":1.36,"end":1.68},{"word":"important","start":1.68,"end":2.08},{"word":"to","start":2.08,"end":2.24},{"word":"tell","start":2.24,"end":2.4},{"word":"you.","start":2.4,"end":2.58}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 0.46,
+          "end": 0.72
+        },
+        {
+          "word": "have",
+          "start": 0.72,
+          "end": 0.96
+        },
+        {
+          "word": "something",
+          "start": 0.96,
+          "end": 1.36
+        },
+        {
+          "word": "very",
+          "start": 1.36,
+          "end": 1.68
+        },
+        {
+          "word": "important",
+          "start": 1.68,
+          "end": 2.08
+        },
+        {
+          "word": "to",
+          "start": 2.08,
+          "end": 2.24
+        },
+        {
+          "word": "tell",
+          "start": 2.24,
+          "end": 2.4
+        },
+        {
+          "word": "you.",
+          "start": 2.4,
+          "end": 2.58
+        }
+      ]
     },
     {
       "orderIndex": 2,
@@ -330,7 +371,68 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cách nói hóm hỉnh đặc trưng của người cha người Anh để kích thích trí tò mò của Tim trước khi tiết lộ sự thật.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"Or,","start":2.7,"end":3.04},{"word":"let","start":3.04,"end":3.2},{"word":"me","start":3.2,"end":3.36},{"word":"check,","start":3.36,"end":4.64},{"word":"do","start":4.64,"end":4.88},{"word":"you","start":4.88,"end":5.52},{"word":"want","start":5.52,"end":5.76},{"word":"to","start":5.76,"end":5.92},{"word":"know","start":5.92,"end":6.16},{"word":"the","start":6.16,"end":6.32},{"word":"big","start":6.32,"end":6.88},{"word":"secret,","start":6.88,"end":7.38}]
+      "wordTimings": [
+        {
+          "word": "Or,",
+          "start": 2.7,
+          "end": 3.04
+        },
+        {
+          "word": "let",
+          "start": 3.04,
+          "end": 3.2
+        },
+        {
+          "word": "me",
+          "start": 3.2,
+          "end": 3.36
+        },
+        {
+          "word": "check,",
+          "start": 3.36,
+          "end": 4.64
+        },
+        {
+          "word": "do",
+          "start": 4.64,
+          "end": 4.88
+        },
+        {
+          "word": "you",
+          "start": 4.88,
+          "end": 5.52
+        },
+        {
+          "word": "want",
+          "start": 5.52,
+          "end": 5.76
+        },
+        {
+          "word": "to",
+          "start": 5.76,
+          "end": 5.92
+        },
+        {
+          "word": "know",
+          "start": 5.92,
+          "end": 6.16
+        },
+        {
+          "word": "the",
+          "start": 6.16,
+          "end": 6.32
+        },
+        {
+          "word": "big",
+          "start": 6.32,
+          "end": 6.88
+        },
+        {
+          "word": "secret,",
+          "start": 6.88,
+          "end": 7.38
+        }
+      ]
     },
     {
       "orderIndex": 3,
@@ -347,7 +449,68 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cấu trúc 'would rather + V' diễn tả sự lựa chọn; 'find out for yourself' nhấn mạnh giá trị của sự tự trải nghiệm trong cuộc đời.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"or","start":7.5,"end":7.6},{"word":"would","start":7.6,"end":7.76},{"word":"you","start":7.76,"end":7.92},{"word":"rather","start":7.92,"end":8.16},{"word":"find","start":8.16,"end":8.4},{"word":"it","start":8.4,"end":8.56},{"word":"out","start":8.56,"end":8.64},{"word":"for","start":8.64,"end":8.8},{"word":"yourself","start":8.8,"end":9.12},{"word":"like","start":9.12,"end":9.36},{"word":"I","start":9.36,"end":9.44},{"word":"did?","start":9.44,"end":9.78}]
+      "wordTimings": [
+        {
+          "word": "or",
+          "start": 7.5,
+          "end": 7.6
+        },
+        {
+          "word": "would",
+          "start": 7.6,
+          "end": 7.76
+        },
+        {
+          "word": "you",
+          "start": 7.76,
+          "end": 7.92
+        },
+        {
+          "word": "rather",
+          "start": 7.92,
+          "end": 8.16
+        },
+        {
+          "word": "find",
+          "start": 8.16,
+          "end": 8.4
+        },
+        {
+          "word": "it",
+          "start": 8.4,
+          "end": 8.56
+        },
+        {
+          "word": "out",
+          "start": 8.56,
+          "end": 8.64
+        },
+        {
+          "word": "for",
+          "start": 8.64,
+          "end": 8.8
+        },
+        {
+          "word": "yourself",
+          "start": 8.8,
+          "end": 9.12
+        },
+        {
+          "word": "like",
+          "start": 9.12,
+          "end": 9.36
+        },
+        {
+          "word": "I",
+          "start": 9.36,
+          "end": 9.44
+        },
+        {
+          "word": "did?",
+          "start": 9.44,
+          "end": 9.78
+        }
+      ]
     },
     {
       "orderIndex": 4,
@@ -365,7 +528,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Thán từ cảm thán 'Oh, Christ' thể hiện sự kinh ngạc chân thực của Tim vì nghĩ năng lực du hành thời gian đã là tối hậu.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Oh,","start":9.9,"end":10.24},{"word":"Christ,","start":10.24,"end":10.64},{"word":"there's","start":10.64,"end":10.8},{"word":"another","start":10.8,"end":11.12},{"word":"secret?","start":11.12,"end":12.02}]
+      "wordTimings": [
+        {
+          "word": "Oh,",
+          "start": 9.9,
+          "end": 10.24
+        },
+        {
+          "word": "Christ,",
+          "start": 10.24,
+          "end": 10.64
+        },
+        {
+          "word": "there's",
+          "start": 10.64,
+          "end": 10.8
+        },
+        {
+          "word": "another",
+          "start": 10.8,
+          "end": 11.12
+        },
+        {
+          "word": "secret?",
+          "start": 11.12,
+          "end": 12.02
+        }
+      ]
     },
     {
       "orderIndex": 5,
@@ -380,7 +569,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Người cha hạ giọng, đối lập giữa sự màu nhiệm của phép thuật siêu nhiên với chiều sâu bình dị của trí tuệ cuộc sống.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Less","start":12.14,"end":12.4},{"word":"dramatic.","start":12.4,"end":13.44}]
+      "wordTimings": [
+        {
+          "word": "Less",
+          "start": 12.14,
+          "end": 12.4
+        },
+        {
+          "word": "dramatic.",
+          "start": 12.4,
+          "end": 13.44
+        }
+      ]
     },
     {
       "orderIndex": 6,
@@ -396,7 +596,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Phó từ 'much' bổ nghĩa nhấn mạnh cấp độ so sánh hơn, khẳng định điều sắp nói vượt trội hơn cả việc du hành quá khứ.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Much","start":14.06,"end":14.48},{"word":"more","start":14.48,"end":14.92},{"word":"important.","start":14.92,"end":16.66}]
+      "wordTimings": [
+        {
+          "word": "Much",
+          "start": 14.06,
+          "end": 14.48
+        },
+        {
+          "word": "more",
+          "start": 14.48,
+          "end": 14.92
+        },
+        {
+          "word": "important.",
+          "start": 14.92,
+          "end": 16.66
+        }
+      ]
     },
     {
       "orderIndex": 7,
@@ -412,7 +628,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Hình ảnh ẩn dụ kinh điển 'mothership' (tàu mẹ chỉ huy) tượng trưng cho chân lý nền tảng điều khiển toàn bộ hạnh phúc đời người.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"The","start":16.78,"end":17.04},{"word":"real","start":17.04,"end":18.32},{"word":"mothership.","start":18.32,"end":19.36}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 16.78,
+          "end": 17.04
+        },
+        {
+          "word": "real",
+          "start": 17.04,
+          "end": 18.32
+        },
+        {
+          "word": "mothership.",
+          "start": 18.32,
+          "end": 19.36
+        }
+      ]
     },
     {
       "orderIndex": 8,
@@ -428,7 +660,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm động từ 'go on' có nghĩa khuyến khích ai đó tiếp tục giãi bày một câu chuyện hay thông điệp đang dở dang.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"No,","start":21.62,"end":22},{"word":"go","start":22,"end":22.24},{"word":"on.","start":22.24,"end":23.12},{"word":"Tell","start":23.12,"end":23.36},{"word":"me.","start":23.36,"end":24.58}]
+      "wordTimings": [
+        {
+          "word": "No,",
+          "start": 21.62,
+          "end": 22
+        },
+        {
+          "word": "go",
+          "start": 22,
+          "end": 22.24
+        },
+        {
+          "word": "on.",
+          "start": 22.24,
+          "end": 23.12
+        },
+        {
+          "word": "Tell",
+          "start": 23.12,
+          "end": 23.36
+        },
+        {
+          "word": "me.",
+          "start": 23.36,
+          "end": 24.58
+        }
+      ]
     },
     {
       "orderIndex": 9,
@@ -443,7 +701,28 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời đùa hóm hỉnh đầy tự trào của Tim - một người nắm trong tay siêu năng lực thời gian nhưng vẫn muốn tiết kiệm thì giờ.",
       "tokenCount": 4,
-      "wordTimings": [{"word":"Let's","start":24.7,"end":24.88},{"word":"save","start":24.88,"end":25.12},{"word":"some","start":25.12,"end":28.84},{"word":"time.","start":28.84,"end":29.58}]
+      "wordTimings": [
+        {
+          "word": "Let's",
+          "start": 24.7,
+          "end": 24.88
+        },
+        {
+          "word": "save",
+          "start": 24.88,
+          "end": 25.12
+        },
+        {
+          "word": "some",
+          "start": 25.12,
+          "end": 28.84
+        },
+        {
+          "word": "time.",
+          "start": 28.84,
+          "end": 29.58
+        }
+      ]
     },
     {
       "orderIndex": 10,
@@ -459,7 +738,58 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Giọng tự sự ấm áp của Tim bắt đầu mở ra chương triết lý cốt lõi, chuyển tiếp mượt mà từ đối thoại sang tự sự nội tâm.",
       "tokenCount": 10,
-      "wordTimings": [{"word":"And","start":31.66,"end":31.92},{"word":"so","start":31.92,"end":32.16},{"word":"he","start":32.16,"end":32.32},{"word":"told","start":32.32,"end":32.48},{"word":"me","start":32.48,"end":32.64},{"word":"his","start":32.64,"end":32.88},{"word":"secret","start":32.88,"end":33.36},{"word":"formula","start":33.36,"end":34.32},{"word":"for","start":34.32,"end":34.48},{"word":"happiness.","start":34.48,"end":35.52}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 31.66,
+          "end": 31.92
+        },
+        {
+          "word": "so",
+          "start": 31.92,
+          "end": 32.16
+        },
+        {
+          "word": "he",
+          "start": 32.16,
+          "end": 32.32
+        },
+        {
+          "word": "told",
+          "start": 32.32,
+          "end": 32.48
+        },
+        {
+          "word": "me",
+          "start": 32.48,
+          "end": 32.64
+        },
+        {
+          "word": "his",
+          "start": 32.64,
+          "end": 32.88
+        },
+        {
+          "word": "secret",
+          "start": 32.88,
+          "end": 33.36
+        },
+        {
+          "word": "formula",
+          "start": 33.36,
+          "end": 34.32
+        },
+        {
+          "word": "for",
+          "start": 34.32,
+          "end": 34.48
+        },
+        {
+          "word": "happiness.",
+          "start": 34.48,
+          "end": 35.52
+        }
+      ]
     },
     {
       "orderIndex": 11,
@@ -475,7 +805,43 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm danh từ ghép 'two-part plan' chỉ kế hoạch gồm 2 giai đoạn logic được người cha thiết kế tỉ mỉ.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"Part","start":37.42,"end":37.76},{"word":"one","start":37.76,"end":38},{"word":"of","start":38,"end":38.08},{"word":"the","start":38.08,"end":38.29},{"word":"two","start":38.29,"end":38.51},{"word":"part","start":38.51,"end":38.72},{"word":"plan","start":38.72,"end":39.46}]
+      "wordTimings": [
+        {
+          "word": "Part",
+          "start": 37.42,
+          "end": 37.76
+        },
+        {
+          "word": "one",
+          "start": 37.76,
+          "end": 38
+        },
+        {
+          "word": "of",
+          "start": 38,
+          "end": 38.08
+        },
+        {
+          "word": "the",
+          "start": 38.08,
+          "end": 38.29
+        },
+        {
+          "word": "two",
+          "start": 38.29,
+          "end": 38.51
+        },
+        {
+          "word": "part",
+          "start": 38.51,
+          "end": 38.72
+        },
+        {
+          "word": "plan",
+          "start": 38.72,
+          "end": 39.46
+        }
+      ]
     },
     {
       "orderIndex": 12,
@@ -491,7 +857,58 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Idiom 'get on with' mang ý nghĩa tiếp tục tiến bước và chuyên tâm làm tròn việc thường ngày mà không bận tâm phân tán.",
       "tokenCount": 10,
-      "wordTimings": [{"word":"was","start":39.58,"end":39.76},{"word":"that","start":39.76,"end":39.92},{"word":"I","start":39.92,"end":40},{"word":"should","start":40,"end":40.16},{"word":"just","start":40.16,"end":40.4},{"word":"get","start":40.4,"end":40.64},{"word":"on","start":40.64,"end":40.72},{"word":"with","start":40.72,"end":40.88},{"word":"ordinary","start":40.88,"end":41.36},{"word":"life,","start":41.36,"end":41.78}]
+      "wordTimings": [
+        {
+          "word": "was",
+          "start": 39.58,
+          "end": 39.76
+        },
+        {
+          "word": "that",
+          "start": 39.76,
+          "end": 39.92
+        },
+        {
+          "word": "I",
+          "start": 39.92,
+          "end": 40
+        },
+        {
+          "word": "should",
+          "start": 40,
+          "end": 40.16
+        },
+        {
+          "word": "just",
+          "start": 40.16,
+          "end": 40.4
+        },
+        {
+          "word": "get",
+          "start": 40.4,
+          "end": 40.64
+        },
+        {
+          "word": "on",
+          "start": 40.64,
+          "end": 40.72
+        },
+        {
+          "word": "with",
+          "start": 40.72,
+          "end": 40.88
+        },
+        {
+          "word": "ordinary",
+          "start": 40.88,
+          "end": 41.36
+        },
+        {
+          "word": "life,",
+          "start": 41.36,
+          "end": 41.78
+        }
+      ]
     },
     {
       "orderIndex": 13,
@@ -507,7 +924,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm 'day by day' thể hiện nhịp sống tự nhiên của con người trần thế, không dùng quyền năng thay đổi số phận.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"living","start":41.9,"end":42.16},{"word":"it","start":42.16,"end":42.32},{"word":"day","start":42.32,"end":42.56},{"word":"by","start":42.56,"end":42.8},{"word":"day,","start":42.8,"end":43.04},{"word":"like","start":43.04,"end":43.28},{"word":"anyone","start":43.28,"end":43.76},{"word":"else.","start":43.76,"end":44.8}]
+      "wordTimings": [
+        {
+          "word": "living",
+          "start": 41.9,
+          "end": 42.16
+        },
+        {
+          "word": "it",
+          "start": 42.16,
+          "end": 42.32
+        },
+        {
+          "word": "day",
+          "start": 42.32,
+          "end": 42.56
+        },
+        {
+          "word": "by",
+          "start": 42.56,
+          "end": 42.8
+        },
+        {
+          "word": "day,",
+          "start": 42.8,
+          "end": 43.04
+        },
+        {
+          "word": "like",
+          "start": 43.04,
+          "end": 43.28
+        },
+        {
+          "word": "anyone",
+          "start": 43.28,
+          "end": 43.76
+        },
+        {
+          "word": "else.",
+          "start": 43.76,
+          "end": 44.8
+        }
+      ]
     },
     {
       "orderIndex": 14,
@@ -524,7 +982,63 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Ngữ cảnh văn phòng luật sư London căng thẳng; 'revised paragraph' là đoạn văn vừa chỉnh lý trong hồ sơ tố tụng.",
       "tokenCount": 11,
-      "wordTimings": [{"word":"This","start":50.22,"end":50.88},{"word":"is","start":50.88,"end":51.33},{"word":"our","start":51.33,"end":51.79},{"word":"current","start":51.79,"end":52.24},{"word":"statement","start":52.24,"end":53.28},{"word":"with","start":53.28,"end":53.52},{"word":"a","start":53.52,"end":53.6},{"word":"revised","start":53.6,"end":53.68},{"word":"paragraph","start":53.68,"end":54.16},{"word":"there,","start":54.16,"end":54.64},{"word":"highlighted.","start":54.64,"end":56.57}]
+      "wordTimings": [
+        {
+          "word": "This",
+          "start": 50.22,
+          "end": 50.88
+        },
+        {
+          "word": "is",
+          "start": 50.88,
+          "end": 51.33
+        },
+        {
+          "word": "our",
+          "start": 51.33,
+          "end": 51.79
+        },
+        {
+          "word": "current",
+          "start": 51.79,
+          "end": 52.24
+        },
+        {
+          "word": "statement",
+          "start": 52.24,
+          "end": 53.28
+        },
+        {
+          "word": "with",
+          "start": 53.28,
+          "end": 53.52
+        },
+        {
+          "word": "a",
+          "start": 53.52,
+          "end": 53.6
+        },
+        {
+          "word": "revised",
+          "start": 53.6,
+          "end": 53.68
+        },
+        {
+          "word": "paragraph",
+          "start": 53.68,
+          "end": 54.16
+        },
+        {
+          "word": "there,",
+          "start": 54.16,
+          "end": 54.64
+        },
+        {
+          "word": "highlighted.",
+          "start": 54.64,
+          "end": 56.57
+        }
+      ]
     },
     {
       "orderIndex": 15,
@@ -541,7 +1055,53 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời chất vấn gay gắt, nghiêm khắc của người sếp luật sư tạo áp lực tâm lý nặng nề cho Rupert và Tim.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"Rupert.","start":58.7,"end":59.03},{"word":"Rupert,","start":59.03,"end":59.36},{"word":"is","start":59.36,"end":59.44},{"word":"that","start":59.44,"end":59.52},{"word":"the","start":59.52,"end":59.6},{"word":"best","start":59.6,"end":59.92},{"word":"you","start":59.92,"end":60},{"word":"can","start":60,"end":60.16},{"word":"do?","start":60.16,"end":61.45}]
+      "wordTimings": [
+        {
+          "word": "Rupert.",
+          "start": 58.7,
+          "end": 59.03
+        },
+        {
+          "word": "Rupert,",
+          "start": 59.03,
+          "end": 59.36
+        },
+        {
+          "word": "is",
+          "start": 59.36,
+          "end": 59.44
+        },
+        {
+          "word": "that",
+          "start": 59.44,
+          "end": 59.52
+        },
+        {
+          "word": "the",
+          "start": 59.52,
+          "end": 59.6
+        },
+        {
+          "word": "best",
+          "start": 59.6,
+          "end": 59.92
+        },
+        {
+          "word": "you",
+          "start": 59.92,
+          "end": 60
+        },
+        {
+          "word": "can",
+          "start": 60,
+          "end": 60.16
+        },
+        {
+          "word": "do?",
+          "start": 60.16,
+          "end": 61.45
+        }
+      ]
     },
     {
       "orderIndex": 16,
@@ -557,7 +1117,43 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Phản ứng vội vã, căng thẳng và phục tùng của cấp dưới khi đối mặt với sự phê bình thẳng thừng của sếp.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"No.","start":61.74,"end":62.8},{"word":"Absolutely","start":62.8,"end":63.44},{"word":"not.","start":63.44,"end":63.68},{"word":"We","start":63.68,"end":63.92},{"word":"can","start":63.92,"end":64.64},{"word":"change","start":64.64,"end":64.96},{"word":"that.","start":64.96,"end":65.22}]
+      "wordTimings": [
+        {
+          "word": "No.",
+          "start": 61.74,
+          "end": 62.8
+        },
+        {
+          "word": "Absolutely",
+          "start": 62.8,
+          "end": 63.44
+        },
+        {
+          "word": "not.",
+          "start": 63.44,
+          "end": 63.68
+        },
+        {
+          "word": "We",
+          "start": 63.68,
+          "end": 63.92
+        },
+        {
+          "word": "can",
+          "start": 63.92,
+          "end": 64.64
+        },
+        {
+          "word": "change",
+          "start": 64.64,
+          "end": 64.96
+        },
+        {
+          "word": "that.",
+          "start": 64.96,
+          "end": 65.22
+        }
+      ]
     },
     {
       "orderIndex": 17,
@@ -572,7 +1168,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Phong thái dứt khoát chuyển nhanh đầu việc trong môi trường công sở áp lực cao tại Anh quốc.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Item","start":65.34,"end":65.6},{"word":"number","start":65.6,"end":70.84},{"word":"two.","start":70.84,"end":71.88}]
+      "wordTimings": [
+        {
+          "word": "Item",
+          "start": 65.34,
+          "end": 65.6
+        },
+        {
+          "word": "number",
+          "start": 65.6,
+          "end": 70.84
+        },
+        {
+          "word": "two.",
+          "start": 70.84,
+          "end": 71.88
+        }
+      ]
     },
     {
       "orderIndex": 18,
@@ -588,7 +1200,63 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Câu chào chuẩn mực tại các cửa hàng thức ăn nhanh tại Anh ('eat in' = ăn tại chỗ, 'take away' = mang về).",
       "tokenCount": 11,
-      "wordTimings": [{"word":"Good","start":74.22,"end":74.48},{"word":"afternoon,","start":74.48,"end":75.04},{"word":"sir.","start":75.04,"end":75.17},{"word":"Are","start":75.17,"end":75.31},{"word":"you","start":75.31,"end":75.44},{"word":"eating","start":75.44,"end":75.76},{"word":"in","start":75.76,"end":75.92},{"word":"or","start":75.92,"end":76},{"word":"taking","start":76,"end":76.24},{"word":"away","start":76.24,"end":76.48},{"word":"today?","start":76.48,"end":77.09}]
+      "wordTimings": [
+        {
+          "word": "Good",
+          "start": 74.22,
+          "end": 74.48
+        },
+        {
+          "word": "afternoon,",
+          "start": 74.48,
+          "end": 75.04
+        },
+        {
+          "word": "sir.",
+          "start": 75.04,
+          "end": 75.17
+        },
+        {
+          "word": "Are",
+          "start": 75.17,
+          "end": 75.31
+        },
+        {
+          "word": "you",
+          "start": 75.31,
+          "end": 75.44
+        },
+        {
+          "word": "eating",
+          "start": 75.44,
+          "end": 75.76
+        },
+        {
+          "word": "in",
+          "start": 75.76,
+          "end": 75.92
+        },
+        {
+          "word": "or",
+          "start": 75.92,
+          "end": 76
+        },
+        {
+          "word": "taking",
+          "start": 76,
+          "end": 76.24
+        },
+        {
+          "word": "away",
+          "start": 76.24,
+          "end": 76.48
+        },
+        {
+          "word": "today?",
+          "start": 76.48,
+          "end": 77.09
+        }
+      ]
     },
     {
       "orderIndex": 19,
@@ -604,7 +1272,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim trả lời ngắn gọn, đầu óc còn mải lo âu chuyện công việc nên thiếu đi sự tương tác mắt và nụ cười.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Take","start":77.21,"end":77.44},{"word":"away,","start":77.44,"end":77.78},{"word":"please.","start":77.78,"end":78.12}]
+      "wordTimings": [
+        {
+          "word": "Take",
+          "start": 77.21,
+          "end": 77.44
+        },
+        {
+          "word": "away,",
+          "start": 77.44,
+          "end": 77.78
+        },
+        {
+          "word": "please.",
+          "start": 77.78,
+          "end": 78.12
+        }
+      ]
     },
     {
       "orderIndex": 20,
@@ -619,7 +1303,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Khẩu ngữ quen thuộc của nhân viên phục vụ trẻ tuổi người Anh.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Yeah?","start":78.28,"end":78.56},{"word":"No","start":78.56,"end":78.88},{"word":"problem.","start":78.88,"end":79.94}]
+      "wordTimings": [
+        {
+          "word": "Yeah?",
+          "start": 78.28,
+          "end": 78.56
+        },
+        {
+          "word": "No",
+          "start": 78.56,
+          "end": 78.88
+        },
+        {
+          "word": "problem.",
+          "start": 78.88,
+          "end": 79.94
+        }
+      ]
     },
     {
       "orderIndex": 21,
@@ -635,7 +1335,53 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm 'Lovely' và 'Thank you kindly' là nét văn hóa giao tiếp lịch thiệp, đôn hậu rất đặc trưng của người lao động Anh.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"Lovely,","start":80.06,"end":80.32},{"word":"that's","start":80.32,"end":80.8},{"word":"4.24","start":80.8,"end":81.28},{"word":"then,","start":81.28,"end":81.65},{"word":"please,","start":81.65,"end":82.03},{"word":"sir.","start":82.03,"end":82.4},{"word":"Thank","start":82.4,"end":82.64},{"word":"you","start":82.64,"end":84.84},{"word":"kindly.","start":84.84,"end":85.73}]
+      "wordTimings": [
+        {
+          "word": "Lovely,",
+          "start": 80.06,
+          "end": 80.32
+        },
+        {
+          "word": "that's",
+          "start": 80.32,
+          "end": 80.8
+        },
+        {
+          "word": "4.24",
+          "start": 80.8,
+          "end": 81.28
+        },
+        {
+          "word": "then,",
+          "start": 81.28,
+          "end": 81.65
+        },
+        {
+          "word": "please,",
+          "start": 81.65,
+          "end": 82.03
+        },
+        {
+          "word": "sir.",
+          "start": 82.03,
+          "end": 82.4
+        },
+        {
+          "word": "Thank",
+          "start": 82.4,
+          "end": 82.64
+        },
+        {
+          "word": "you",
+          "start": 82.64,
+          "end": 84.84
+        },
+        {
+          "word": "kindly.",
+          "start": 84.84,
+          "end": 85.73
+        }
+      ]
     },
     {
       "orderIndex": 22,
@@ -651,7 +1397,53 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "'Pence' là đơn vị xu trong hệ thống tiền tệ Bảng Anh (£1 = 100 pence).",
       "tokenCount": 9,
-      "wordTimings": [{"word":"Lovely.","start":85.85,"end":86.49},{"word":"And","start":86.49,"end":86.82},{"word":"there's","start":86.82,"end":87.57},{"word":"your","start":87.57,"end":88},{"word":"change,","start":88,"end":88.64},{"word":"sir.","start":88.64,"end":88.96},{"word":"76","start":88.96,"end":89.18},{"word":"pence","start":89.18,"end":89.72},{"word":"change.","start":89.72,"end":90.36}]
+      "wordTimings": [
+        {
+          "word": "Lovely.",
+          "start": 85.85,
+          "end": 86.49
+        },
+        {
+          "word": "And",
+          "start": 86.49,
+          "end": 86.82
+        },
+        {
+          "word": "there's",
+          "start": 86.82,
+          "end": 87.57
+        },
+        {
+          "word": "your",
+          "start": 87.57,
+          "end": 88
+        },
+        {
+          "word": "change,",
+          "start": 88,
+          "end": 88.64
+        },
+        {
+          "word": "sir.",
+          "start": 88.64,
+          "end": 88.96
+        },
+        {
+          "word": "76",
+          "start": 88.96,
+          "end": 89.18
+        },
+        {
+          "word": "pence",
+          "start": 89.18,
+          "end": 89.72
+        },
+        {
+          "word": "change.",
+          "start": 89.72,
+          "end": 90.36
+        }
+      ]
     },
     {
       "orderIndex": 23,
@@ -666,7 +1458,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời cảm ơn vội vã của Tim trong ngày đầu tiên khi anh đang bị cuốn theo áp lực thời gian.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Thanks.","start":90.48,"end":91.08}]
+      "wordTimings": [
+        {
+          "word": "Thanks.",
+          "start": 90.48,
+          "end": 91.08
+        }
+      ]
     },
     {
       "orderIndex": 24,
@@ -681,7 +1479,28 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Người thu ngân quay sang chào vị khách kế tiếp trong hàng người chờ mua đồ ăn trưa.",
       "tokenCount": 4,
-      "wordTimings": [{"word":"Thank","start":91.18,"end":91.67},{"word":"you.","start":91.67,"end":91.96},{"word":"Hello","start":91.96,"end":92.45},{"word":"there.","start":92.45,"end":92.94}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 91.18,
+          "end": 91.67
+        },
+        {
+          "word": "you.",
+          "start": 91.67,
+          "end": 91.96
+        },
+        {
+          "word": "Hello",
+          "start": 91.96,
+          "end": 92.45
+        },
+        {
+          "word": "there.",
+          "start": 92.45,
+          "end": 92.94
+        }
+      ]
     },
     {
       "orderIndex": 25,
@@ -697,7 +1516,43 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Vòng lặp giao tiếp quen thuộc tại quán ăn tấp nập giữa London.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"Are","start":93.06,"end":95.72},{"word":"you","start":95.6,"end":95.73},{"word":"eating","start":95.63,"end":95.74},{"word":"in","start":95.66,"end":95.75},{"word":"or","start":95.69,"end":95.76},{"word":"taking","start":95.72,"end":95.77},{"word":"away?","start":95.75,"end":95.78}]
+      "wordTimings": [
+        {
+          "word": "Are",
+          "start": 93.06,
+          "end": 95.66
+        },
+        {
+          "word": "you",
+          "start": 95.66,
+          "end": 95.68
+        },
+        {
+          "word": "eating",
+          "start": 95.68,
+          "end": 95.7
+        },
+        {
+          "word": "in",
+          "start": 95.7,
+          "end": 95.72
+        },
+        {
+          "word": "or",
+          "start": 95.72,
+          "end": 95.74
+        },
+        {
+          "word": "taking",
+          "start": 95.74,
+          "end": 95.76
+        },
+        {
+          "word": "away?",
+          "start": 95.76,
+          "end": 95.78
+        }
+      ]
     },
     {
       "orderIndex": 26,
@@ -717,7 +1572,73 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Thuật ngữ pháp lý nghiêm trang tại tòa án Hoàng gia Anh: 'Defendant' (bị cáo), 'fraud' (tội gian lận tài chính).",
       "tokenCount": 13,
-      "wordTimings": [{"word":"Do","start":96,"end":96.16},{"word":"you","start":96.16,"end":96.32},{"word":"find","start":96.32,"end":96.56},{"word":"the","start":96.56,"end":96.64},{"word":"Defendant,","start":96.64,"end":97.2},{"word":"John","start":97.2,"end":97.52},{"word":"Welbeck,","start":97.52,"end":98.08},{"word":"guilty","start":98.08,"end":98.64},{"word":"or","start":98.64,"end":98.8},{"word":"not","start":98.8,"end":99.04},{"word":"guilty","start":99.04,"end":99.44},{"word":"of","start":99.44,"end":99.6},{"word":"fraud?","start":99.6,"end":100.18}]
+      "wordTimings": [
+        {
+          "word": "Do",
+          "start": 96,
+          "end": 96.16
+        },
+        {
+          "word": "you",
+          "start": 96.16,
+          "end": 96.32
+        },
+        {
+          "word": "find",
+          "start": 96.32,
+          "end": 96.56
+        },
+        {
+          "word": "the",
+          "start": 96.56,
+          "end": 96.64
+        },
+        {
+          "word": "Defendant,",
+          "start": 96.64,
+          "end": 97.2
+        },
+        {
+          "word": "John",
+          "start": 97.2,
+          "end": 97.52
+        },
+        {
+          "word": "Welbeck,",
+          "start": 97.52,
+          "end": 98.08
+        },
+        {
+          "word": "guilty",
+          "start": 98.08,
+          "end": 98.64
+        },
+        {
+          "word": "or",
+          "start": 98.64,
+          "end": 98.8
+        },
+        {
+          "word": "not",
+          "start": 98.8,
+          "end": 99.04
+        },
+        {
+          "word": "guilty",
+          "start": 99.04,
+          "end": 99.44
+        },
+        {
+          "word": "of",
+          "start": 99.44,
+          "end": 99.6
+        },
+        {
+          "word": "fraud?",
+          "start": 99.6,
+          "end": 100.18
+        }
+      ]
     },
     {
       "orderIndex": 27,
@@ -732,7 +1653,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Phán quyết giải oan mang tính quyết định số phận của bị cáo do trưởng bồi thẩm đoàn công bố.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Not","start":100.3,"end":100.48},{"word":"guilty.","start":100.48,"end":101.14}]
+      "wordTimings": [
+        {
+          "word": "Not",
+          "start": 100.3,
+          "end": 100.48
+        },
+        {
+          "word": "guilty.",
+          "start": 100.48,
+          "end": 101.14
+        }
+      ]
     },
     {
       "orderIndex": 28,
@@ -748,7 +1680,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Thủ tục xác nhận tính đồng thuận tuyệt đối của bồi thẩm đoàn trước vị thẩm phán.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"And","start":101.26,"end":101.39},{"word":"that","start":101.39,"end":101.52},{"word":"is","start":101.52,"end":101.6},{"word":"the","start":101.6,"end":101.76},{"word":"verdict","start":101.76,"end":102.16},{"word":"of","start":102.16,"end":102.24},{"word":"you","start":102.24,"end":102.48},{"word":"all?","start":102.48,"end":102.9}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 101.26,
+          "end": 101.39
+        },
+        {
+          "word": "that",
+          "start": 101.39,
+          "end": 101.52
+        },
+        {
+          "word": "is",
+          "start": 101.52,
+          "end": 101.6
+        },
+        {
+          "word": "the",
+          "start": 101.6,
+          "end": 101.76
+        },
+        {
+          "word": "verdict",
+          "start": 101.76,
+          "end": 102.16
+        },
+        {
+          "word": "of",
+          "start": 102.16,
+          "end": 102.24
+        },
+        {
+          "word": "you",
+          "start": 102.24,
+          "end": 102.48
+        },
+        {
+          "word": "all?",
+          "start": 102.48,
+          "end": 102.9
+        }
+      ]
     },
     {
       "orderIndex": 29,
@@ -763,7 +1736,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời khẳng định đanh thép của bồi thẩm đoàn khép lại phiên xét xử căng thẳng.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Yes.","start":103.02,"end":103.7}]
+      "wordTimings": [
+        {
+          "word": "Yes.",
+          "start": 103.02,
+          "end": 103.7
+        }
+      ]
     },
     {
       "orderIndex": 30,
@@ -778,7 +1757,38 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Khẩu lệnh lễ nghi của thẩm phán cho phép bồi thẩm đoàn và những người tham dự ngồi xuống.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"Thank","start":103.82,"end":103.92},{"word":"you.","start":103.92,"end":104.24},{"word":"You","start":104.24,"end":104.32},{"word":"may","start":104.32,"end":104.48},{"word":"be","start":104.48,"end":104.65},{"word":"seated.","start":104.65,"end":104.82}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 103.82,
+          "end": 103.92
+        },
+        {
+          "word": "you.",
+          "start": 103.92,
+          "end": 104.24
+        },
+        {
+          "word": "You",
+          "start": 104.24,
+          "end": 104.32
+        },
+        {
+          "word": "may",
+          "start": 104.32,
+          "end": 104.48
+        },
+        {
+          "word": "be",
+          "start": 104.48,
+          "end": 104.65
+        },
+        {
+          "word": "seated.",
+          "start": 104.65,
+          "end": 104.82
+        }
+      ]
     },
     {
       "orderIndex": 31,
@@ -795,7 +1805,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tiếng thở phào nhẹ nhõm vỡ òa của người bị cáo vừa thoát khỏi án tù oan khiên.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Thank","start":104.94,"end":105.12},{"word":"God.","start":105.12,"end":105.78}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 104.94,
+          "end": 105.12
+        },
+        {
+          "word": "God.",
+          "start": 105.12,
+          "end": 105.78
+        }
+      ]
     },
     {
       "orderIndex": 32,
@@ -810,7 +1831,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "'Discharged' trong tố tụng hình sự nghĩa là phóng thích, bãi bỏ mọi biện pháp ngăn chặn giam giữ đối với bị cáo.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Let","start":105.9,"end":106},{"word":"the","start":106,"end":106.16},{"word":"Defendant","start":106.16,"end":106.64},{"word":"be","start":106.64,"end":106.8},{"word":"discharged.","start":106.8,"end":107.84}]
+      "wordTimings": [
+        {
+          "word": "Let",
+          "start": 105.9,
+          "end": 106
+        },
+        {
+          "word": "the",
+          "start": 106,
+          "end": 106.16
+        },
+        {
+          "word": "Defendant",
+          "start": 106.16,
+          "end": 106.64
+        },
+        {
+          "word": "be",
+          "start": 106.64,
+          "end": 106.8
+        },
+        {
+          "word": "discharged.",
+          "start": 106.8,
+          "end": 107.84
+        }
+      ]
     },
     {
       "orderIndex": 33,
@@ -826,7 +1873,28 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Khẩu lệnh trang trọng của thư ký tòa khi hội đồng xét xử rời phòng xử án.",
       "tokenCount": 4,
-      "wordTimings": [{"word":"Be","start":108.86,"end":109.2},{"word":"upstanding","start":109.2,"end":109.84},{"word":"in","start":109.84,"end":112.84},{"word":"court.","start":112.84,"end":113.88}]
+      "wordTimings": [
+        {
+          "word": "Be",
+          "start": 108.86,
+          "end": 109.2
+        },
+        {
+          "word": "upstanding",
+          "start": 109.2,
+          "end": 109.84
+        },
+        {
+          "word": "in",
+          "start": 109.84,
+          "end": 112.84
+        },
+        {
+          "word": "court.",
+          "start": 112.84,
+          "end": 113.88
+        }
+      ]
     },
     {
       "orderIndex": 34,
@@ -841,7 +1909,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Câu hỏi thân mật giữa bạn cùng phòng khi kết thúc một ngày dài mệt mỏi tại London.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Lights","start":124.46,"end":124.96},{"word":"out?","start":124.96,"end":125.7}]
+      "wordTimings": [
+        {
+          "word": "Lights",
+          "start": 124.46,
+          "end": 124.96
+        },
+        {
+          "word": "out?",
+          "start": 124.96,
+          "end": 125.7
+        }
+      ]
     },
     {
       "orderIndex": 35,
@@ -856,7 +1935,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim kiệt sức sau một ngày làm việc ngột ngạt và căng thẳng thần kinh.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Yeah.","start":125.82,"end":127.14}]
+      "wordTimings": [
+        {
+          "word": "Yeah.",
+          "start": 125.82,
+          "end": 127.14
+        }
+      ]
     },
     {
       "orderIndex": 36,
@@ -871,7 +1956,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời đúc kết ngắn ngủi nhưng chân thực về cuộc sống văn phòng bon chen và mỏi mệt.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Tough","start":127.26,"end":127.52},{"word":"day.","start":127.52,"end":128.56}]
+      "wordTimings": [
+        {
+          "word": "Tough",
+          "start": 127.26,
+          "end": 127.52
+        },
+        {
+          "word": "day.",
+          "start": 127.52,
+          "end": 128.56
+        }
+      ]
     },
     {
       "orderIndex": 37,
@@ -889,7 +1985,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Bước ngoặt của câu chuyện; Tim quyết định quay ngược lại thời gian để sống lại chính ngày hôm đó.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"But","start":129.74,"end":130},{"word":"then","start":130,"end":130.32},{"word":"came","start":130.32,"end":130.56},{"word":"part","start":130.56,"end":130.88},{"word":"two","start":130.88,"end":131.2},{"word":"of","start":131.2,"end":131.36},{"word":"Dad's","start":131.36,"end":131.68},{"word":"plan.","start":131.68,"end":132.72}]
+      "wordTimings": [
+        {
+          "word": "But",
+          "start": 129.74,
+          "end": 130
+        },
+        {
+          "word": "then",
+          "start": 130,
+          "end": 130.32
+        },
+        {
+          "word": "came",
+          "start": 130.32,
+          "end": 130.56
+        },
+        {
+          "word": "part",
+          "start": 130.56,
+          "end": 130.88
+        },
+        {
+          "word": "two",
+          "start": 130.88,
+          "end": 131.2
+        },
+        {
+          "word": "of",
+          "start": 131.2,
+          "end": 131.36
+        },
+        {
+          "word": "Dad's",
+          "start": 131.36,
+          "end": 131.68
+        },
+        {
+          "word": "plan.",
+          "start": 131.68,
+          "end": 132.72
+        }
+      ]
     },
     {
       "orderIndex": 38,
@@ -905,7 +2042,68 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Bí quyết cốt lõi: Không phải quay lại để làm giàu hay tránh khó khăn, mà là sống lại cùng một bối cảnh để thay đổi tâm thức.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"He","start":134.06,"end":134.4},{"word":"told","start":134.4,"end":134.64},{"word":"me","start":134.64,"end":134.8},{"word":"to","start":134.8,"end":134.96},{"word":"live","start":134.96,"end":135.2},{"word":"every","start":135.2,"end":135.44},{"word":"day","start":135.44,"end":135.84},{"word":"again","start":135.84,"end":136.8},{"word":"almost","start":136.8,"end":137.28},{"word":"exactly","start":137.28,"end":137.68},{"word":"the","start":137.68,"end":137.84},{"word":"same.","start":137.84,"end":138.88}]
+      "wordTimings": [
+        {
+          "word": "He",
+          "start": 134.06,
+          "end": 134.4
+        },
+        {
+          "word": "told",
+          "start": 134.4,
+          "end": 134.64
+        },
+        {
+          "word": "me",
+          "start": 134.64,
+          "end": 134.8
+        },
+        {
+          "word": "to",
+          "start": 134.8,
+          "end": 134.96
+        },
+        {
+          "word": "live",
+          "start": 134.96,
+          "end": 135.2
+        },
+        {
+          "word": "every",
+          "start": 135.2,
+          "end": 135.44
+        },
+        {
+          "word": "day",
+          "start": 135.44,
+          "end": 135.84
+        },
+        {
+          "word": "again",
+          "start": 135.84,
+          "end": 136.8
+        },
+        {
+          "word": "almost",
+          "start": 136.8,
+          "end": 137.28
+        },
+        {
+          "word": "exactly",
+          "start": 137.28,
+          "end": 137.68
+        },
+        {
+          "word": "the",
+          "start": 137.68,
+          "end": 137.84
+        },
+        {
+          "word": "same.",
+          "start": 137.84,
+          "end": 138.88
+        }
+      ]
     },
     {
       "orderIndex": 39,
@@ -921,7 +2119,58 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "'Tensions and worries' là những rào cản tâm lý khiến con người mù quáng, bỏ lỡ vẻ đẹp của thực tại.",
       "tokenCount": 10,
-      "wordTimings": [{"word":"The","start":139.26,"end":139.52},{"word":"first","start":139.52,"end":139.84},{"word":"time","start":139.84,"end":140.16},{"word":"with","start":140.16,"end":140.4},{"word":"all","start":140.4,"end":140.48},{"word":"the","start":140.48,"end":140.72},{"word":"tensions","start":140.72,"end":141.2},{"word":"and","start":141.2,"end":141.36},{"word":"worries","start":141.36,"end":141.68},{"word":"that","start":141.68,"end":141.78}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 139.26,
+          "end": 139.52
+        },
+        {
+          "word": "first",
+          "start": 139.52,
+          "end": 139.84
+        },
+        {
+          "word": "time",
+          "start": 139.84,
+          "end": 140.16
+        },
+        {
+          "word": "with",
+          "start": 140.16,
+          "end": 140.4
+        },
+        {
+          "word": "all",
+          "start": 140.4,
+          "end": 140.48
+        },
+        {
+          "word": "the",
+          "start": 140.48,
+          "end": 140.72
+        },
+        {
+          "word": "tensions",
+          "start": 140.72,
+          "end": 141.2
+        },
+        {
+          "word": "and",
+          "start": 141.2,
+          "end": 141.36
+        },
+        {
+          "word": "worries",
+          "start": 141.36,
+          "end": 141.68
+        },
+        {
+          "word": "that",
+          "start": 141.68,
+          "end": 141.78
+        }
+      ]
     },
     {
       "orderIndex": 40,
@@ -937,7 +2186,53 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Đỉnh cao triết lý nhân sinh: Hạnh phúc không ở đâu xa mà nằm ở khả năng để tâm cảm nhận sự ngọt ngào của cuộc sống quanh mình.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"stop","start":141.9,"end":142.16},{"word":"us","start":142.16,"end":142.32},{"word":"noticing","start":142.32,"end":142.8},{"word":"how","start":142.8,"end":143.04},{"word":"sweet","start":143.04,"end":143.36},{"word":"the","start":143.36,"end":143.52},{"word":"world","start":143.52,"end":143.84},{"word":"can","start":143.84,"end":144.08},{"word":"be,","start":144.08,"end":144.9}]
+      "wordTimings": [
+        {
+          "word": "stop",
+          "start": 141.9,
+          "end": 142.16
+        },
+        {
+          "word": "us",
+          "start": 142.16,
+          "end": 142.32
+        },
+        {
+          "word": "noticing",
+          "start": 142.32,
+          "end": 142.8
+        },
+        {
+          "word": "how",
+          "start": 142.8,
+          "end": 143.04
+        },
+        {
+          "word": "sweet",
+          "start": 143.04,
+          "end": 143.36
+        },
+        {
+          "word": "the",
+          "start": 143.36,
+          "end": 143.52
+        },
+        {
+          "word": "world",
+          "start": 143.52,
+          "end": 143.84
+        },
+        {
+          "word": "can",
+          "start": 143.84,
+          "end": 144.08
+        },
+        {
+          "word": "be,",
+          "start": 144.08,
+          "end": 144.9
+        }
+      ]
     },
     {
       "orderIndex": 41,
@@ -953,7 +2248,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Từ khóa 'noticing' (để ý, chánh niệm, hiện diện trọn vẹn) là chìa khóa mở cánh cửa bình an nội tại.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"but","start":145.02,"end":145.12},{"word":"the","start":145.12,"end":145.28},{"word":"second","start":145.28,"end":145.68},{"word":"time","start":145.68,"end":146.88},{"word":"noticing.","start":146.88,"end":147.62}]
+      "wordTimings": [
+        {
+          "word": "but",
+          "start": 145.02,
+          "end": 145.12
+        },
+        {
+          "word": "the",
+          "start": 145.12,
+          "end": 145.28
+        },
+        {
+          "word": "second",
+          "start": 145.28,
+          "end": 145.68
+        },
+        {
+          "word": "time",
+          "start": 145.68,
+          "end": 146.88
+        },
+        {
+          "word": "noticing.",
+          "start": 146.88,
+          "end": 147.62
+        }
+      ]
     },
     {
       "orderIndex": 42,
@@ -970,7 +2291,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tiếng đáp chân thành của Tim khi bước vào tủ quần áo để quay về điểm khởi đầu của ngày hôm đó.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Okay,","start":147.74,"end":148.08},{"word":"Dad.","start":148.08,"end":149.12}]
+      "wordTimings": [
+        {
+          "word": "Okay,",
+          "start": 147.74,
+          "end": 148.08
+        },
+        {
+          "word": "Dad.",
+          "start": 148.08,
+          "end": 149.12
+        }
+      ]
     },
     {
       "orderIndex": 43,
@@ -985,7 +2317,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Thành ngữ Anh thông dụng 'give it a go' nghĩa là thử sức thực hiện một điều gì đó với tinh thần cởi mở.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Let's","start":149.74,"end":150},{"word":"give","start":150,"end":150.16},{"word":"it","start":150.16,"end":150.32},{"word":"a","start":150.32,"end":154.84},{"word":"go.","start":154.84,"end":155.43}]
+      "wordTimings": [
+        {
+          "word": "Let's",
+          "start": 149.74,
+          "end": 150
+        },
+        {
+          "word": "give",
+          "start": 150,
+          "end": 150.16
+        },
+        {
+          "word": "it",
+          "start": 150.16,
+          "end": 150.32
+        },
+        {
+          "word": "a",
+          "start": 150.32,
+          "end": 154.84
+        },
+        {
+          "word": "go.",
+          "start": 154.84,
+          "end": 155.43
+        }
+      ]
     },
     {
       "orderIndex": 44,
@@ -1000,7 +2358,38 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Bắt đầu vòng lặp lần thứ hai tại văn phòng luật sư; Tim giờ đây đón nhận tình huống với tâm thế điềm tĩnh, nhẹ nhõm.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"What's","start":155.55,"end":155.88},{"word":"our","start":155.88,"end":156.04},{"word":"statement","start":156.04,"end":156.53},{"word":"at","start":156.53,"end":156.64},{"word":"the","start":156.64,"end":156.8},{"word":"moment?","start":156.8,"end":157.13}]
+      "wordTimings": [
+        {
+          "word": "What's",
+          "start": 155.55,
+          "end": 155.88
+        },
+        {
+          "word": "our",
+          "start": 155.88,
+          "end": 156.04
+        },
+        {
+          "word": "statement",
+          "start": 156.04,
+          "end": 156.53
+        },
+        {
+          "word": "at",
+          "start": 156.53,
+          "end": 156.64
+        },
+        {
+          "word": "the",
+          "start": 156.64,
+          "end": 156.8
+        },
+        {
+          "word": "moment?",
+          "start": 156.8,
+          "end": 157.13
+        }
+      ]
     },
     {
       "orderIndex": 45,
@@ -1015,7 +2404,38 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Rupert vẫn lúng túng đưa tài liệu cho sếp như lần trước.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"This","start":157.25,"end":157.49},{"word":"is","start":157.49,"end":157.62},{"word":"it","start":157.62,"end":157.74},{"word":"with","start":157.74,"end":157.98},{"word":"the","start":157.98,"end":158.16},{"word":"revised...","start":158.16,"end":158.59}]
+      "wordTimings": [
+        {
+          "word": "This",
+          "start": 157.25,
+          "end": 157.49
+        },
+        {
+          "word": "is",
+          "start": 157.49,
+          "end": 157.62
+        },
+        {
+          "word": "it",
+          "start": 157.62,
+          "end": 157.74
+        },
+        {
+          "word": "with",
+          "start": 157.74,
+          "end": 157.98
+        },
+        {
+          "word": "the",
+          "start": 157.98,
+          "end": 158.16
+        },
+        {
+          "word": "revised...",
+          "start": 158.16,
+          "end": 158.59
+        }
+      ]
     },
     {
       "orderIndex": 46,
@@ -1032,7 +2452,68 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Người sếp vẫn trách mắng (gọi nhầm tên hoặc tên Robert), nhưng lần này Tim quan sát cảnh tượng bằng sự thấu hiểu và nụ cười ấm áp.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"Robert,","start":158.71,"end":159.08},{"word":"this","start":159.08,"end":159.33},{"word":"does","start":159.33,"end":159.58},{"word":"not","start":159.58,"end":159.77},{"word":"pass.","start":159.77,"end":160.02},{"word":"Is","start":160.02,"end":160.14},{"word":"this","start":160.14,"end":160.39},{"word":"the","start":160.39,"end":160.57},{"word":"best","start":160.57,"end":160.82},{"word":"you","start":160.82,"end":161.01},{"word":"can","start":161.01,"end":161.2},{"word":"do?","start":161.2,"end":161.32}]
+      "wordTimings": [
+        {
+          "word": "Robert,",
+          "start": 158.71,
+          "end": 159.08
+        },
+        {
+          "word": "this",
+          "start": 159.08,
+          "end": 159.33
+        },
+        {
+          "word": "does",
+          "start": 159.33,
+          "end": 159.58
+        },
+        {
+          "word": "not",
+          "start": 159.58,
+          "end": 159.77
+        },
+        {
+          "word": "pass.",
+          "start": 159.77,
+          "end": 160.02
+        },
+        {
+          "word": "Is",
+          "start": 160.02,
+          "end": 160.14
+        },
+        {
+          "word": "this",
+          "start": 160.14,
+          "end": 160.39
+        },
+        {
+          "word": "the",
+          "start": 160.39,
+          "end": 160.57
+        },
+        {
+          "word": "best",
+          "start": 160.57,
+          "end": 160.82
+        },
+        {
+          "word": "you",
+          "start": 160.82,
+          "end": 161.01
+        },
+        {
+          "word": "can",
+          "start": 161.01,
+          "end": 161.2
+        },
+        {
+          "word": "do?",
+          "start": 161.2,
+          "end": 161.32
+        }
+      ]
     },
     {
       "orderIndex": 47,
@@ -1047,7 +2528,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Thành ngữ 'thrash something out' nghĩa là bàn bạc thấu đáo, tranh luận rốt ráo để tìm ra giải pháp chung.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"I'll","start":161.44,"end":161.67},{"word":"leave","start":161.67,"end":161.96},{"word":"you","start":161.96,"end":162.13},{"word":"two","start":162.13,"end":162.31},{"word":"to","start":162.31,"end":162.42},{"word":"thrash","start":162.42,"end":162.77},{"word":"this","start":162.77,"end":163},{"word":"out.","start":163,"end":163.17}]
+      "wordTimings": [
+        {
+          "word": "I'll",
+          "start": 161.44,
+          "end": 161.67
+        },
+        {
+          "word": "leave",
+          "start": 161.67,
+          "end": 161.96
+        },
+        {
+          "word": "you",
+          "start": 161.96,
+          "end": 162.13
+        },
+        {
+          "word": "two",
+          "start": 162.13,
+          "end": 162.31
+        },
+        {
+          "word": "to",
+          "start": 162.31,
+          "end": 162.42
+        },
+        {
+          "word": "thrash",
+          "start": 162.42,
+          "end": 162.77
+        },
+        {
+          "word": "this",
+          "start": 162.77,
+          "end": 163
+        },
+        {
+          "word": "out.",
+          "start": 163,
+          "end": 163.17
+        }
+      ]
     },
     {
       "orderIndex": 48,
@@ -1062,7 +2584,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tiếng cảm thán hài hước của Tim và đồng nghiệp khi sếp vừa quay gót đi ra ngoài.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Ooh.","start":163.29,"end":163.89}]
+      "wordTimings": [
+        {
+          "word": "Ooh.",
+          "start": 163.29,
+          "end": 163.89
+        }
+      ]
     },
     {
       "orderIndex": 49,
@@ -1077,7 +2605,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Vòng lặp thứ hai tại quán ăn; người thu ngân vẫn chào câu quen thuộc.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Good","start":163.99,"end":164.14},{"word":"afternoon,","start":164.14,"end":164.48},{"word":"sir.","start":164.48,"end":164.59}]
+      "wordTimings": [
+        {
+          "word": "Good",
+          "start": 163.99,
+          "end": 164.14
+        },
+        {
+          "word": "afternoon,",
+          "start": 164.14,
+          "end": 164.48
+        },
+        {
+          "word": "sir.",
+          "start": 164.48,
+          "end": 164.59
+        }
+      ]
     },
     {
       "orderIndex": 50,
@@ -1092,7 +2636,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lần này, Tim mỉm cười rạng rỡ và nhìn thẳng vào mắt cô thu ngân, mở đầu tương tác bằng sự chân thành.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Good","start":164.69,"end":164.87},{"word":"afternoon.","start":164.87,"end":165.29}]
+      "wordTimings": [
+        {
+          "word": "Good",
+          "start": 164.69,
+          "end": 164.87
+        },
+        {
+          "word": "afternoon.",
+          "start": 164.87,
+          "end": 165.29
+        }
+      ]
     },
     {
       "orderIndex": 51,
@@ -1108,7 +2663,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Câu hỏi nghiệp vụ hàng ngày của nhân viên thu ngân.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"Are","start":165.39,"end":165.54},{"word":"you","start":165.54,"end":165.7},{"word":"eating","start":165.7,"end":166},{"word":"in","start":166,"end":166.1},{"word":"or","start":166.1,"end":166.21},{"word":"taking","start":166.21,"end":166.51},{"word":"away","start":166.51,"end":166.72},{"word":"today?","start":166.72,"end":166.97}]
+      "wordTimings": [
+        {
+          "word": "Are",
+          "start": 165.39,
+          "end": 165.54
+        },
+        {
+          "word": "you",
+          "start": 165.54,
+          "end": 165.7
+        },
+        {
+          "word": "eating",
+          "start": 165.7,
+          "end": 166
+        },
+        {
+          "word": "in",
+          "start": 166,
+          "end": 166.1
+        },
+        {
+          "word": "or",
+          "start": 166.1,
+          "end": 166.21
+        },
+        {
+          "word": "taking",
+          "start": 166.21,
+          "end": 166.51
+        },
+        {
+          "word": "away",
+          "start": 166.51,
+          "end": 166.72
+        },
+        {
+          "word": "today?",
+          "start": 166.72,
+          "end": 166.97
+        }
+      ]
     },
     {
       "orderIndex": 52,
@@ -1123,7 +2719,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Giọng điệu của Tim lúc này ấm áp, thư thái và vui tươi hơn hẳn lần một.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Take","start":167.09,"end":167.3},{"word":"away,","start":167.3,"end":167.52},{"word":"please.","start":167.52,"end":167.84}]
+      "wordTimings": [
+        {
+          "word": "Take",
+          "start": 167.09,
+          "end": 167.3
+        },
+        {
+          "word": "away,",
+          "start": 167.3,
+          "end": 167.52
+        },
+        {
+          "word": "please.",
+          "start": 167.52,
+          "end": 167.84
+        }
+      ]
     },
     {
       "orderIndex": 53,
@@ -1138,7 +2750,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Chi tiết nhỏ trong dịch vụ nhưng Tim chú ý lắng nghe trọn vẹn.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Would","start":167.96,"end":168.23},{"word":"you","start":168.23,"end":168.39},{"word":"like","start":168.39,"end":168.6},{"word":"a","start":168.6,"end":168.71},{"word":"bag?","start":168.71,"end":168.87}]
+      "wordTimings": [
+        {
+          "word": "Would",
+          "start": 167.96,
+          "end": 168.23
+        },
+        {
+          "word": "you",
+          "start": 168.23,
+          "end": 168.39
+        },
+        {
+          "word": "like",
+          "start": 168.39,
+          "end": 168.6
+        },
+        {
+          "word": "a",
+          "start": 168.6,
+          "end": 168.71
+        },
+        {
+          "word": "bag?",
+          "start": 168.71,
+          "end": 168.87
+        }
+      ]
     },
     {
       "orderIndex": 54,
@@ -1153,7 +2791,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim từ chối túi một cách lịch thiệp để bảo vệ môi trường và giảm phiền hà cho thu ngân.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"That's","start":168.99,"end":169.35},{"word":"fine.","start":169.35,"end":169.59}]
+      "wordTimings": [
+        {
+          "word": "That's",
+          "start": 168.99,
+          "end": 169.35
+        },
+        {
+          "word": "fine.",
+          "start": 169.35,
+          "end": 169.59
+        }
+      ]
     },
     {
       "orderIndex": 55,
@@ -1168,7 +2817,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Giá tiền bữa ăn trong ngày thứ hai được thanh toán trong bầu không khí vui vẻ.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Lovely.","start":169.69,"end":170.02},{"word":"That's","start":170.02,"end":170.35},{"word":"6.23","start":170.35,"end":170.51},{"word":"then,","start":170.51,"end":170.73},{"word":"please.","start":170.73,"end":171.06}]
+      "wordTimings": [
+        {
+          "word": "Lovely.",
+          "start": 169.69,
+          "end": 170.02
+        },
+        {
+          "word": "That's",
+          "start": 170.02,
+          "end": 170.35
+        },
+        {
+          "word": "6.23",
+          "start": 170.35,
+          "end": 170.51
+        },
+        {
+          "word": "then,",
+          "start": 170.51,
+          "end": 170.73
+        },
+        {
+          "word": "please.",
+          "start": 170.73,
+          "end": 171.06
+        }
+      ]
     },
     {
       "orderIndex": 56,
@@ -1183,7 +2858,43 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời chúc chân thành của cô thu ngân khi cảm nhận được năng lượng tích cực từ nụ cười của Tim.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"And","start":171.28,"end":171.56},{"word":"enjoy","start":171.56,"end":171.84},{"word":"the","start":171.84,"end":172.14},{"word":"rest","start":172.14,"end":172.44},{"word":"of","start":172.44,"end":172.74},{"word":"your","start":172.74,"end":173.04},{"word":"day.","start":173.04,"end":173.34}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 171.28,
+          "end": 171.56
+        },
+        {
+          "word": "enjoy",
+          "start": 171.56,
+          "end": 171.84
+        },
+        {
+          "word": "the",
+          "start": 171.84,
+          "end": 172.14
+        },
+        {
+          "word": "rest",
+          "start": 172.14,
+          "end": 172.44
+        },
+        {
+          "word": "of",
+          "start": 172.44,
+          "end": 172.74
+        },
+        {
+          "word": "your",
+          "start": 172.74,
+          "end": 173.04
+        },
+        {
+          "word": "day.",
+          "start": 173.04,
+          "end": 173.34
+        }
+      ]
     },
     {
       "orderIndex": 57,
@@ -1198,7 +2909,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim chào tạm biệt với nụ cười sảng khoái trên môi.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Thank","start":191.66,"end":196.84},{"word":"you.","start":196.84,"end":197.12},{"word":"Bye-bye.","start":197.12,"end":197.39}]
+      "wordTimings": [
+        {
+          "word": "Thank",
+          "start": 191.66,
+          "end": 196.84
+        },
+        {
+          "word": "you.",
+          "start": 196.84,
+          "end": 197.12
+        },
+        {
+          "word": "Bye-bye.",
+          "start": 197.12,
+          "end": 197.39
+        }
+      ]
     },
     {
       "orderIndex": 58,
@@ -1213,7 +2940,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Năng lượng ấm áp của Tim đã lan tỏa, khiến cô thu ngân tiếp tục tươi cười với khách hàng tiếp theo.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Hello,","start":197.51,"end":197.84},{"word":"there.","start":197.84,"end":198.17}]
+      "wordTimings": [
+        {
+          "word": "Hello,",
+          "start": 197.51,
+          "end": 197.84
+        },
+        {
+          "word": "there.",
+          "start": 197.84,
+          "end": 198.17
+        }
+      ]
     },
     {
       "orderIndex": 59,
@@ -1228,7 +2966,23 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tại tòa án trong lần thứ hai, thay vì căng thẳng lo sợ, Tim nhắc nhở đồng nghiệp hãy chiêm ngưỡng vẻ đẹp xung quanh.",
       "tokenCount": 3,
-      "wordTimings": [{"word":"Look","start":198.29,"end":198.47},{"word":"around","start":198.47,"end":198.75},{"word":"you!","start":198.75,"end":198.89}]
+      "wordTimings": [
+        {
+          "word": "Look",
+          "start": 198.29,
+          "end": 198.47
+        },
+        {
+          "word": "around",
+          "start": 198.47,
+          "end": 198.75
+        },
+        {
+          "word": "you!",
+          "start": 198.75,
+          "end": 198.89
+        }
+      ]
     },
     {
       "orderIndex": 60,
@@ -1243,7 +2997,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Người đồng nghiệp ngạc nhiên vì bình thường ai cũng chỉ biết lo lắng về vụ án.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"What?","start":198.99,"end":199.58}]
+      "wordTimings": [
+        {
+          "word": "What?",
+          "start": 198.99,
+          "end": 199.58
+        }
+      ]
     },
     {
       "orderIndex": 61,
@@ -1258,7 +3018,28 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Câu hỏi tu từ cảm thán về kiến trúc cổ kính tráng lệ của tòa án mà cả hai đã từng mù quáng bỏ lỡ vì âu lo.",
       "tokenCount": 4,
-      "wordTimings": [{"word":"Isn't","start":199.7,"end":200.64},{"word":"this","start":200.64,"end":201.39},{"word":"room","start":201.39,"end":202.13},{"word":"beautiful?","start":202.13,"end":203.82}]
+      "wordTimings": [
+        {
+          "word": "Isn't",
+          "start": 199.7,
+          "end": 200.64
+        },
+        {
+          "word": "this",
+          "start": 200.64,
+          "end": 201.39
+        },
+        {
+          "word": "room",
+          "start": 201.39,
+          "end": 202.13
+        },
+        {
+          "word": "beautiful?",
+          "start": 202.13,
+          "end": 203.82
+        }
+      ]
     },
     {
       "orderIndex": 62,
@@ -1273,7 +3054,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Người đồng nghiệp ngước nhìn lên trần nhà và lần đầu tiên nhận ra vẻ đẹp ấy.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Yeah.","start":203.99,"end":204.7}]
+      "wordTimings": [
+        {
+          "word": "Yeah.",
+          "start": 203.99,
+          "end": 204.7
+        }
+      ]
     },
     {
       "orderIndex": 63,
@@ -1288,7 +3075,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời động viên tràn đầy niềm tin và lạc quan trước thời khắc bồi thẩm đoàn bước vào.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Come","start":204.82,"end":205.62},{"word":"on.","start":205.62,"end":206.02}]
+      "wordTimings": [
+        {
+          "word": "Come",
+          "start": 204.82,
+          "end": 205.62
+        },
+        {
+          "word": "on.",
+          "start": 205.62,
+          "end": 206.02
+        }
+      ]
     },
     {
       "orderIndex": 64,
@@ -1303,7 +3101,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Phán quyết giải thoát bị cáo vang lên một lần nữa.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"Not","start":206.24,"end":206.65},{"word":"guilty.","start":206.65,"end":207.06}]
+      "wordTimings": [
+        {
+          "word": "Not",
+          "start": 206.24,
+          "end": 206.65
+        },
+        {
+          "word": "guilty.",
+          "start": 206.65,
+          "end": 207.06
+        }
+      ]
     },
     {
       "orderIndex": 65,
@@ -1318,7 +3127,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim vung tay reo mừng hân hoan cùng bị cáo, tận hưởng niềm vui trọn vẹn của công lý được thực thi.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Fantastic!","start":207.18,"end":209.39}]
+      "wordTimings": [
+        {
+          "word": "Fantastic!",
+          "start": 207.18,
+          "end": 209.39
+        }
+      ]
     },
     {
       "orderIndex": 66,
@@ -1336,7 +3151,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Mary đón Tim ở nhà và dịu dàng hỏi han bằng thành ngữ 'after all' (hóa ra, rốt cuộc).",
       "tokenCount": 8,
-      "wordTimings": [{"word":"So","start":245.42,"end":245.76},{"word":"not","start":245.76,"end":245.92},{"word":"such","start":245.92,"end":246.16},{"word":"a","start":246.16,"end":246.24},{"word":"bad","start":246.24,"end":246.48},{"word":"day","start":246.48,"end":246.8},{"word":"after","start":246.8,"end":247.12},{"word":"all?","start":247.12,"end":247.54}]
+      "wordTimings": [
+        {
+          "word": "So",
+          "start": 245.42,
+          "end": 245.76
+        },
+        {
+          "word": "not",
+          "start": 245.76,
+          "end": 245.92
+        },
+        {
+          "word": "such",
+          "start": 245.92,
+          "end": 246.16
+        },
+        {
+          "word": "a",
+          "start": 246.16,
+          "end": 246.24
+        },
+        {
+          "word": "bad",
+          "start": 246.24,
+          "end": 246.48
+        },
+        {
+          "word": "day",
+          "start": 246.48,
+          "end": 246.8
+        },
+        {
+          "word": "after",
+          "start": 246.8,
+          "end": 247.12
+        },
+        {
+          "word": "all?",
+          "start": 247.12,
+          "end": 247.54
+        }
+      ]
     },
     {
       "orderIndex": 67,
@@ -1352,7 +3208,38 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim trả lời với tâm trạng thư thái, hạnh phúc sau khi đã sống một ngày trọn vẹn.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"No.","start":247.66,"end":248.09},{"word":"It","start":248.09,"end":248.53},{"word":"was","start":248.53,"end":248.96},{"word":"pretty","start":248.96,"end":249.28},{"word":"good","start":249.28,"end":249.52},{"word":"really.","start":249.52,"end":250.56}]
+      "wordTimings": [
+        {
+          "word": "No.",
+          "start": 247.66,
+          "end": 248.09
+        },
+        {
+          "word": "It",
+          "start": 248.09,
+          "end": 248.53
+        },
+        {
+          "word": "was",
+          "start": 248.53,
+          "end": 248.96
+        },
+        {
+          "word": "pretty",
+          "start": 248.96,
+          "end": 249.28
+        },
+        {
+          "word": "good",
+          "start": 249.28,
+          "end": 249.52
+        },
+        {
+          "word": "really.",
+          "start": 249.52,
+          "end": 250.56
+        }
+      ]
     },
     {
       "orderIndex": 68,
@@ -1368,7 +3255,48 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm 'as it turns out' (hóa ra là, như thực tế chứng minh) thể hiện sự chiêm nghiệm sâu sắc của Tim.",
       "tokenCount": 8,
-      "wordTimings": [{"word":"Very","start":251.66,"end":252},{"word":"good","start":252,"end":252.16},{"word":"day,","start":252.16,"end":252.4},{"word":"actually,","start":252.4,"end":252.96},{"word":"as","start":252.96,"end":253.52},{"word":"it","start":253.52,"end":253.6},{"word":"turns","start":253.6,"end":254},{"word":"out.","start":254,"end":255.04}]
+      "wordTimings": [
+        {
+          "word": "Very",
+          "start": 251.66,
+          "end": 252
+        },
+        {
+          "word": "good",
+          "start": 252,
+          "end": 252.16
+        },
+        {
+          "word": "day,",
+          "start": 252.16,
+          "end": 252.4
+        },
+        {
+          "word": "actually,",
+          "start": 252.4,
+          "end": 252.96
+        },
+        {
+          "word": "as",
+          "start": 252.96,
+          "end": 253.52
+        },
+        {
+          "word": "it",
+          "start": 253.52,
+          "end": 253.6
+        },
+        {
+          "word": "turns",
+          "start": 253.6,
+          "end": 254
+        },
+        {
+          "word": "out.",
+          "start": 254,
+          "end": 255.04
+        }
+      ]
     },
     {
       "orderIndex": 69,
@@ -1383,7 +3311,28 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "'That's a relief' là cách nói thể hiện sự trút bỏ gánh nặng lo âu hoặc nỗi bận lòng.",
       "tokenCount": 4,
-      "wordTimings": [{"word":"Well,","start":255.18,"end":256.64},{"word":"that's","start":256.64,"end":256.96},{"word":"a","start":256.96,"end":257.04},{"word":"relief,","start":257.04,"end":258.08}]
+      "wordTimings": [
+        {
+          "word": "Well,",
+          "start": 255.18,
+          "end": 256.64
+        },
+        {
+          "word": "that's",
+          "start": 256.64,
+          "end": 256.96
+        },
+        {
+          "word": "a",
+          "start": 256.96,
+          "end": 257.04
+        },
+        {
+          "word": "relief,",
+          "start": 257.04,
+          "end": 258.08
+        }
+      ]
     },
     {
       "orderIndex": 70,
@@ -1399,7 +3348,53 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cấu trúc câu điều kiện loại 3 mở đầu cho lời trêu chọc ngọt ngào, hóm hỉnh của Mary.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"because","start":258.54,"end":259.52},{"word":"if","start":259.52,"end":259.68},{"word":"it","start":259.68,"end":259.84},{"word":"had","start":259.84,"end":259.92},{"word":"been","start":259.92,"end":260.16},{"word":"a","start":260.16,"end":260.24},{"word":"very","start":260.24,"end":260.56},{"word":"bad","start":260.56,"end":260.88},{"word":"day,","start":260.88,"end":261.92}]
+      "wordTimings": [
+        {
+          "word": "because",
+          "start": 258.54,
+          "end": 259.52
+        },
+        {
+          "word": "if",
+          "start": 259.52,
+          "end": 259.68
+        },
+        {
+          "word": "it",
+          "start": 259.68,
+          "end": 259.84
+        },
+        {
+          "word": "had",
+          "start": 259.84,
+          "end": 259.92
+        },
+        {
+          "word": "been",
+          "start": 259.92,
+          "end": 260.16
+        },
+        {
+          "word": "a",
+          "start": 260.16,
+          "end": 260.24
+        },
+        {
+          "word": "very",
+          "start": 260.24,
+          "end": 260.56
+        },
+        {
+          "word": "bad",
+          "start": 260.56,
+          "end": 260.88
+        },
+        {
+          "word": "day,",
+          "start": 260.88,
+          "end": 261.92
+        }
+      ]
     },
     {
       "orderIndex": 71,
@@ -1415,7 +3410,93 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời bông đùa tinh nghịch đầy quyến rũ của Mary; 'make up for' nghĩa là đền bù, bù đắp cho tổn thương.",
       "tokenCount": 17,
-      "wordTimings": [{"word":"I","start":262.08,"end":262.24},{"word":"thought","start":262.24,"end":262.48},{"word":"I","start":262.48,"end":262.56},{"word":"might","start":262.56,"end":262.8},{"word":"have","start":262.8,"end":262.88},{"word":"had","start":262.88,"end":263.04},{"word":"to","start":263.04,"end":263.2},{"word":"have","start":263.2,"end":263.28},{"word":"had","start":263.28,"end":263.52},{"word":"sex","start":263.52,"end":263.84},{"word":"with","start":263.84,"end":264},{"word":"you","start":264,"end":264.16},{"word":"to","start":264.16,"end":264.24},{"word":"make","start":264.24,"end":264.56},{"word":"up","start":264.56,"end":264.72},{"word":"for","start":264.72,"end":264.96},{"word":"it.","start":264.96,"end":265.85}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 262.08,
+          "end": 262.24
+        },
+        {
+          "word": "thought",
+          "start": 262.24,
+          "end": 262.48
+        },
+        {
+          "word": "I",
+          "start": 262.48,
+          "end": 262.56
+        },
+        {
+          "word": "might",
+          "start": 262.56,
+          "end": 262.8
+        },
+        {
+          "word": "have",
+          "start": 262.8,
+          "end": 262.88
+        },
+        {
+          "word": "had",
+          "start": 262.88,
+          "end": 263.04
+        },
+        {
+          "word": "to",
+          "start": 263.04,
+          "end": 263.2
+        },
+        {
+          "word": "have",
+          "start": 263.2,
+          "end": 263.28
+        },
+        {
+          "word": "had",
+          "start": 263.28,
+          "end": 263.52
+        },
+        {
+          "word": "sex",
+          "start": 263.52,
+          "end": 263.84
+        },
+        {
+          "word": "with",
+          "start": 263.84,
+          "end": 264
+        },
+        {
+          "word": "you",
+          "start": 264,
+          "end": 264.16
+        },
+        {
+          "word": "to",
+          "start": 264.16,
+          "end": 264.24
+        },
+        {
+          "word": "make",
+          "start": 264.24,
+          "end": 264.56
+        },
+        {
+          "word": "up",
+          "start": 264.56,
+          "end": 264.72
+        },
+        {
+          "word": "for",
+          "start": 264.72,
+          "end": 264.96
+        },
+        {
+          "word": "it.",
+          "start": 264.96,
+          "end": 265.85
+        }
+      ]
     },
     {
       "orderIndex": 72,
@@ -1430,7 +3511,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Mary quay lưng lại giả vờ đi ngủ để trêu Tim.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Goodnight.","start":265.97,"end":268.18}]
+      "wordTimings": [
+        {
+          "word": "Goodnight.",
+          "start": 265.97,
+          "end": 268.18
+        }
+      ]
     },
     {
       "orderIndex": 73,
@@ -1445,7 +3532,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Khoảnh khắc Tim khựng lại một giây để tính toán phản ứng hài hước của mình.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Mmm.","start":271.3,"end":273.46}]
+      "wordTimings": [
+        {
+          "word": "Mmm.",
+          "start": 271.3,
+          "end": 273.46
+        }
+      ]
     },
     {
       "orderIndex": 74,
@@ -1460,7 +3553,43 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Pha 'quay xe' siêu hài hước của Tim; ngay khi nghe thấy phần thưởng bù đắp, anh lập tức đảo ngược 180 độ.",
       "tokenCount": 7,
-      "wordTimings": [{"word":"It","start":273.68,"end":273.84},{"word":"was","start":273.84,"end":274},{"word":"a","start":274,"end":274.08},{"word":"very,","start":274.08,"end":274.48},{"word":"very","start":274.48,"end":274.8},{"word":"bad","start":274.8,"end":275.12},{"word":"day.","start":275.12,"end":276.18}]
+      "wordTimings": [
+        {
+          "word": "It",
+          "start": 273.68,
+          "end": 273.84
+        },
+        {
+          "word": "was",
+          "start": 273.84,
+          "end": 274
+        },
+        {
+          "word": "a",
+          "start": 274,
+          "end": 274.08
+        },
+        {
+          "word": "very,",
+          "start": 274.08,
+          "end": 274.48
+        },
+        {
+          "word": "very",
+          "start": 274.48,
+          "end": 274.8
+        },
+        {
+          "word": "bad",
+          "start": 274.8,
+          "end": 275.12
+        },
+        {
+          "word": "day.",
+          "start": 275.12,
+          "end": 276.18
+        }
+      ]
     },
     {
       "orderIndex": 75,
@@ -1475,7 +3604,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim phóng đại mức độ thảm họa để được người yêu vỗ về yêu thương.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"It","start":276.3,"end":276.4},{"word":"went","start":276.4,"end":276.72},{"word":"very,","start":276.72,"end":277.04},{"word":"very","start":277.04,"end":277.36},{"word":"badly.","start":277.36,"end":278.4}]
+      "wordTimings": [
+        {
+          "word": "It",
+          "start": 276.3,
+          "end": 276.4
+        },
+        {
+          "word": "went",
+          "start": 276.4,
+          "end": 276.72
+        },
+        {
+          "word": "very,",
+          "start": 276.72,
+          "end": 277.04
+        },
+        {
+          "word": "very",
+          "start": 277.04,
+          "end": 277.36
+        },
+        {
+          "word": "badly.",
+          "start": 277.36,
+          "end": 278.4
+        }
+      ]
     },
     {
       "orderIndex": 76,
@@ -1491,7 +3646,38 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Thành ngữ 'get fired' nghĩa là bị sa thải; câu nói bịa đặt hài hước vượt quá mọi thực tế.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"I","start":279.02,"end":279.6},{"word":"got","start":279.6,"end":279.92},{"word":"fired","start":279.92,"end":280.32},{"word":"from","start":280.32,"end":280.48},{"word":"my","start":280.48,"end":280.84},{"word":"job.","start":280.84,"end":281.88}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 279.02,
+          "end": 279.6
+        },
+        {
+          "word": "got",
+          "start": 279.6,
+          "end": 279.92
+        },
+        {
+          "word": "fired",
+          "start": 279.92,
+          "end": 280.32
+        },
+        {
+          "word": "from",
+          "start": 280.32,
+          "end": 280.48
+        },
+        {
+          "word": "my",
+          "start": 280.48,
+          "end": 280.84
+        },
+        {
+          "word": "job.",
+          "start": 280.84,
+          "end": 281.88
+        }
+      ]
     },
     {
       "orderIndex": 77,
@@ -1506,7 +3692,38 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cao trào châm biếm hóm hỉnh đặc trưng của điện ảnh Anh: bịa ra tội ác ghê gớm nhất chỉ để xin sự an ủi của bạn gái.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"And","start":282.14,"end":282.4},{"word":"then","start":282.4,"end":282.64},{"word":"I","start":282.64,"end":282.8},{"word":"killed","start":282.8,"end":283.2},{"word":"a","start":283.2,"end":283.28},{"word":"man.","start":283.28,"end":284.32}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 282.14,
+          "end": 282.4
+        },
+        {
+          "word": "then",
+          "start": 282.4,
+          "end": 282.64
+        },
+        {
+          "word": "I",
+          "start": 282.64,
+          "end": 282.8
+        },
+        {
+          "word": "killed",
+          "start": 282.8,
+          "end": 283.2
+        },
+        {
+          "word": "a",
+          "start": 283.2,
+          "end": 283.28
+        },
+        {
+          "word": "man.",
+          "start": 283.28,
+          "end": 284.32
+        }
+      ]
     },
     {
       "orderIndex": 78,
@@ -1522,7 +3739,38 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Mary cũng hùa theo trò đùa của Tim với giọng điệu đồng cảm giả vờ đầy đáng yêu.",
       "tokenCount": 6,
-      "wordTimings": [{"word":"That","start":290.22,"end":290.56},{"word":"is","start":290.56,"end":290.72},{"word":"a","start":290.72,"end":290.8},{"word":"very","start":290.8,"end":291.12},{"word":"bad","start":291.12,"end":291.36},{"word":"day.","start":291.36,"end":291.94}]
+      "wordTimings": [
+        {
+          "word": "That",
+          "start": 290.22,
+          "end": 290.56
+        },
+        {
+          "word": "is",
+          "start": 290.56,
+          "end": 290.72
+        },
+        {
+          "word": "a",
+          "start": 290.72,
+          "end": 290.8
+        },
+        {
+          "word": "very",
+          "start": 290.8,
+          "end": 291.12
+        },
+        {
+          "word": "bad",
+          "start": 291.12,
+          "end": 291.36
+        },
+        {
+          "word": "day.",
+          "start": 291.36,
+          "end": 291.94
+        }
+      ]
     },
     {
       "orderIndex": 79,
@@ -1537,7 +3785,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Tim tiếp tục diễn sâu vẻ mặt đau khổ giả vờ.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"It's","start":292.06,"end":292.24},{"word":"terrible.","start":292.24,"end":293.06}]
+      "wordTimings": [
+        {
+          "word": "It's",
+          "start": 292.06,
+          "end": 292.24
+        },
+        {
+          "word": "terrible.",
+          "start": 292.24,
+          "end": 293.06
+        }
+      ]
     },
     {
       "orderIndex": 80,
@@ -1552,7 +3811,13 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Mary gật đầu chiều theo trò đùa của người yêu.",
       "tokenCount": 1,
-      "wordTimings": [{"word":"Yeah.","start":293.18,"end":294.16}]
+      "wordTimings": [
+        {
+          "word": "Yeah.",
+          "start": 293.18,
+          "end": 294.16
+        }
+      ]
     },
     {
       "orderIndex": 81,
@@ -1567,7 +3832,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Cấu trúc so sánh bậc nhất 'the worst ... ever' thể hiện đỉnh điểm của thảm cảnh do Tim tự vẽ ra.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"Like","start":294.98,"end":295.36},{"word":"the","start":295.36,"end":295.52},{"word":"worst","start":295.52,"end":295.92},{"word":"day","start":295.92,"end":296.24},{"word":"ever.","start":296.24,"end":298.34}]
+      "wordTimings": [
+        {
+          "word": "Like",
+          "start": 294.98,
+          "end": 295.36
+        },
+        {
+          "word": "the",
+          "start": 295.36,
+          "end": 295.52
+        },
+        {
+          "word": "worst",
+          "start": 295.52,
+          "end": 295.92
+        },
+        {
+          "word": "day",
+          "start": 295.92,
+          "end": 296.24
+        },
+        {
+          "word": "ever.",
+          "start": 296.24,
+          "end": 298.34
+        }
+      ]
     },
     {
       "orderIndex": 82,
@@ -1582,7 +3873,18 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời chia sẻ ngọt ngào của Mary khi dang tay ôm lấy Tim để vỗ về yêu thương.",
       "tokenCount": 2,
-      "wordTimings": [{"word":"So","start":298.46,"end":308.84},{"word":"sorry.","start":308.84,"end":309.73}]
+      "wordTimings": [
+        {
+          "word": "So",
+          "start": 298.46,
+          "end": 308.84
+        },
+        {
+          "word": "sorry.",
+          "start": 308.84,
+          "end": 309.73
+        }
+      ]
     },
     {
       "orderIndex": 83,
@@ -1598,7 +3900,33 @@ export const LESSON_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE: MockVideoLesson = {
       ],
       "explanationAi": "Lời kết lắng đọng và ấm áp nhất của phân đoạn: Dù cuộc đời ngoài kia có ra sao, khi được trở về bên người mình yêu thương, mọi giông bão đều tan biến.",
       "tokenCount": 5,
-      "wordTimings": [{"word":"It's","start":309.85,"end":310.95},{"word":"okay,","start":310.95,"end":312.04},{"word":"I'm","start":312.04,"end":312.86},{"word":"home","start":312.86,"end":313.96},{"word":"now.","start":313.96,"end":314.78}]
+      "wordTimings": [
+        {
+          "word": "It's",
+          "start": 309.85,
+          "end": 310.95
+        },
+        {
+          "word": "okay,",
+          "start": 310.95,
+          "end": 312.04
+        },
+        {
+          "word": "I'm",
+          "start": 312.04,
+          "end": 312.86
+        },
+        {
+          "word": "home",
+          "start": 312.86,
+          "end": 313.96
+        },
+        {
+          "word": "now.",
+          "start": 313.96,
+          "end": 314.78
+        }
+      ]
     }
   ],
 quiz: QUIZ_ABOUT_TIME_EXTRAORDINARY_ORDINARY_LIFE,

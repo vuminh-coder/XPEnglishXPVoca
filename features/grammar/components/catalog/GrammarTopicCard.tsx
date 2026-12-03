@@ -82,19 +82,19 @@ export function GrammarTopicCard({
         </div>
 
         {/* Minimal bottom-left CEFR level tag */}
-        <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-surface/90 border border-theme text-[10px] font-bold tracking-wide text-sub tabular-nums">
+        <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-surface/90 border border-theme text-xs sm:text-[10px] font-bold tracking-wide text-sub tabular-nums">
           {cover.cefr}
         </span>
 
         {/* Top-right status badge only when learned/in progress */}
         {isCompleted && (
-          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50/95 dark:bg-emerald-950/85 border border-emerald-200/90 dark:border-emerald-800/70 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50/95 dark:bg-emerald-950/85 border border-emerald-200/90 dark:border-emerald-800/70 text-xs sm:text-[10px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
             <CheckCircle2 className="w-3 h-3" />
             <span>{status?.score ? `${status.score}%` : "Đã thuộc"}</span>
           </span>
         )}
         {isInProgress && (
-          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-tint border border-brand-subtle text-[10px] font-bold text-brand-text tabular-nums">
+          <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-tint border border-brand-subtle text-xs sm:text-[10px] font-bold text-brand-text tabular-nums">
             <span>Đang học {status?.score ? `· ${status.score}%` : ""}</span>
           </span>
         )}
@@ -102,7 +102,7 @@ export function GrammarTopicCard({
 
       {/* Unboxed Typography directly on warm canvas */}
       <div className="pt-2.5 space-y-0.5">
-        <p className="text-[11px] font-semibold text-sub truncate">
+        <p className="text-xs sm:text-[11px] font-semibold text-sub truncate">
           {topic.focus} · 5 câu
         </p>
         <h3 className="text-sm sm:text-[15px] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-1 leading-snug">

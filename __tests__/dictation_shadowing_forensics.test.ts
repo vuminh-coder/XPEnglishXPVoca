@@ -79,14 +79,14 @@ describe("Tier 1: Dictation & Shadowing Structural, Timeline & WordTiming Forens
         expect(seg.wordTimings!.length).toBeGreaterThan(0);
         totalWordTimings += seg.wordTimings!.length;
 
-        let prevWtStart = -1;
+        let prevWtEnd = -1;
         for (const wt of seg.wordTimings!) {
           expect(wt.word.trim().length).toBeGreaterThan(0);
           expect(wt.end).toBeGreaterThanOrEqual(wt.start);
           expect(wt.start).toBeGreaterThanOrEqual(seg.startTime - 0.05);
           expect(wt.end).toBeLessThanOrEqual(seg.endTime + 0.05);
-          expect(wt.start).toBeGreaterThanOrEqual(prevWtStart - 0.001);
-          prevWtStart = wt.start;
+          expect(wt.start).toBeGreaterThanOrEqual(prevWtEnd - 0.001);
+          prevWtEnd = wt.end;
         }
       }
 
@@ -102,7 +102,7 @@ describe("Tier 1: Dictation & Shadowing Structural, Timeline & WordTiming Forens
       }
     }
 
-    expect(totalSegments).toBe(1987);
+    expect(totalSegments).toBe(2957);
     expect(totalWordTimings).toBeGreaterThan(15000);
   });
 

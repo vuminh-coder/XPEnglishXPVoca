@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-25",
+  "generatedAt": "2026-12-03T05:21:45.522Z",
   "totalVideos": 40,
-  "totalSegments": 1987,
+  "totalSegments": 2957,
   "videos": [
     {
       "id": "vid_airport_checkin",
@@ -17,7 +17,7 @@
       "captionEvidence": "FFMPEG_RMS_AUDIO_BURSTS",
       "calibratedWordTimingsCount": 16,
       "alignMatchRatePercent": 100,
-      "calibratedAt": "2026-11-25"
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_travel_hotel_checkin",
@@ -31,53 +31,53 @@
       "lastEnd": 150.4,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 37,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_travel_restaurant_ordering",
       "externalId": "bgfdqVmVjfk",
       "title": "English for Dining: Ordering Food at a Restaurant",
       "youtubeDurationSeconds": 289,
-      "lessonDurationSeconds": 175,
-      "segmentCount": 53,
-      "totalDictationTokens": 329,
+      "lessonDurationSeconds": 289,
+      "segmentCount": 95,
+      "totalDictationTokens": 535,
       "firstStart": 7.82,
-      "lastEnd": 174.88,
+      "lastEnd": 281.04,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 53,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 95,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_medical_consultation",
       "externalId": "44SL8i8h0dg",
       "title": "Medical English: Doctor Consultation & Pharmacy Prescription",
       "youtubeDurationSeconds": 320,
-      "lessonDurationSeconds": 150,
-      "segmentCount": 38,
-      "totalDictationTokens": 255,
-      "firstStart": 11.9,
-      "lastEnd": 148.72,
+      "lessonDurationSeconds": 320,
+      "segmentCount": 63,
+      "totalDictationTokens": 498,
+      "firstStart": 0.64,
+      "lastEnd": 319.95,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 38,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 63,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_oxford_food_cooking",
       "externalId": "SlTrn13aez4",
       "title": "Oxford Online English: Talk About Food and Cooking in English",
       "youtubeDurationSeconds": 836,
-      "lessonDurationSeconds": 122,
-      "segmentCount": 22,
-      "totalDictationTokens": 227,
-      "firstStart": 52.46,
-      "lastEnd": 122.34,
+      "lessonDurationSeconds": 836,
+      "segmentCount": 232,
+      "totalDictationTokens": 2104,
+      "firstStart": 1.35,
+      "lastEnd": 825.92,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
-      "calibratedWordTimingsCount": 22,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 232,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "575d216f-b275-468e-8a41-c3b26c0ac1ea",
@@ -91,8 +91,8 @@
       "lastEnd": 71.83,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 11,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_bbc_why_we_laugh",
@@ -106,8 +106,8 @@
       "lastEnd": 368.8,
       "captionEvidence": "MANUAL_VTT",
       "calibratedWordTimingsCount": 69,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_bbc_food_and_mood",
@@ -121,8 +121,8 @@
       "lastEnd": 368.74,
       "captionEvidence": "MANUAL_VTT",
       "calibratedWordTimingsCount": 57,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_bbc_laughter_medicine",
@@ -136,8 +136,8 @@
       "lastEnd": 373.92,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 84,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "e4476093-9f0c-4620-a7f3-345d0e6b64db",
@@ -151,8 +151,8 @@
       "lastEnd": 430.98,
       "captionEvidence": "MANUAL_VTT",
       "calibratedWordTimingsCount": 84,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_ted_bilingual_brain",
@@ -166,8 +166,8 @@
       "lastEnd": 288.22,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 39,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_alex_gendler_languages",
@@ -181,8 +181,8 @@
       "lastEnd": 226.56,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 33,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_ted_science_habits",
@@ -196,23 +196,23 @@
       "lastEnd": 281.83,
       "captionEvidence": "MANUAL_VTT",
       "calibratedWordTimingsCount": 32,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "0678a126-f94d-4930-81ce-ebe1e6731e7e",
       "externalId": "UF8uR6Z6KLc",
       "title": "Steve Jobs: How to Live Before You Die (Stanford Commencement Address)",
       "youtubeDurationSeconds": 904,
-      "lessonDurationSeconds": 173,
-      "segmentCount": 18,
-      "totalDictationTokens": 386,
-      "firstStart": 22.39,
-      "lastEnd": 172.95,
+      "lessonDurationSeconds": 904,
+      "segmentCount": 201,
+      "totalDictationTokens": 2286,
+      "firstStart": 7.47,
+      "lastEnd": 900.89,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
-      "calibratedWordTimingsCount": 18,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 201,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_julian_treasure_speak",
@@ -226,38 +226,38 @@
       "lastEnd": 590.46,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 65,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_simon_sinek_golden_circle",
       "externalId": "qp0HIF3SfI4",
       "title": "Simon Sinek: How Great Leaders Inspire Action (The Golden Circle)",
       "youtubeDurationSeconds": 1115,
-      "lessonDurationSeconds": 350,
-      "segmentCount": 72,
-      "totalDictationTokens": 885,
+      "lessonDurationSeconds": 1115,
+      "segmentCount": 282,
+      "totalDictationTokens": 3006,
       "firstStart": 16.16,
-      "lastEnd": 350,
+      "lastEnd": 1077.62,
       "captionEvidence": "MANUAL_VTT",
-      "calibratedWordTimingsCount": 72,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 282,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_careervidz_interview",
       "externalId": "ml8HHHgDxiE",
       "title": "CareerVidz: Tell Me About Yourself (The S.E.A.T. Method)",
       "youtubeDurationSeconds": 100,
-      "lessonDurationSeconds": 87,
-      "segmentCount": 20,
-      "totalDictationTokens": 220,
+      "lessonDurationSeconds": 100,
+      "segmentCount": 25,
+      "totalDictationTokens": 269,
       "firstStart": 0,
-      "lastEnd": 83.96,
+      "lastEnd": 99.95,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 20,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 25,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_business_phone_call",
@@ -271,23 +271,23 @@
       "lastEnd": 79,
       "captionEvidence": "MANUAL_VTT",
       "calibratedWordTimingsCount": 22,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_oxford_business_meeting",
       "externalId": "NEKZFA7L7Lg",
       "title": "Oxford Online English: Attending a Meeting in English - Useful Phrases for Meetings",
       "youtubeDurationSeconds": 843,
-      "lessonDurationSeconds": 102,
-      "segmentCount": 15,
-      "totalDictationTokens": 175,
-      "firstStart": 235.26,
-      "lastEnd": 337.8,
+      "lessonDurationSeconds": 843,
+      "segmentCount": 141,
+      "totalDictationTokens": 1427,
+      "firstStart": 1.58,
+      "lastEnd": 837.72,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
-      "calibratedWordTimingsCount": 15,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 141,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_psychology_of_money",
@@ -301,8 +301,8 @@
       "lastEnd": 46.16,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 16,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "1481dc60-fe8a-4fa9-830b-9a227ede9b6e",
@@ -316,8 +316,8 @@
       "lastEnd": 107,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 31,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_ielts_environmental_sustainability",
@@ -331,8 +331,8 @@
       "lastEnd": 172.88,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 34,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_david_attenborough_planet",
@@ -346,23 +346,23 @@
       "lastEnd": 99,
       "captionEvidence": "MANUAL_VTT",
       "calibratedWordTimingsCount": 14,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "88c4fc17-4445-46f4-82d4-c51fbb56e859",
       "externalId": "tybKnGZRwcU",
       "title": "Kurzgesagt: How to Win an Interstellar War",
       "youtubeDurationSeconds": 665,
-      "lessonDurationSeconds": 286,
-      "segmentCount": 57,
-      "totalDictationTokens": 760,
+      "lessonDurationSeconds": 665,
+      "segmentCount": 151,
+      "totalDictationTokens": 1697,
       "firstStart": 0.5,
-      "lastEnd": 286,
+      "lastEnd": 653.43,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
-      "calibratedWordTimingsCount": 57,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 151,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_rom_08",
@@ -370,14 +370,14 @@
       "title": "500 Days of Summer: Top 10 Iconic Moments & Bittersweet Realities (Full Master Cut)",
       "youtubeDurationSeconds": 624,
       "lessonDurationSeconds": 624,
-      "segmentCount": 62,
-      "totalDictationTokens": 791,
+      "segmentCount": 91,
+      "totalDictationTokens": 1098,
       "firstStart": 0.9,
-      "lastEnd": 604.01,
+      "lastEnd": 623.95,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 62,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 91,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_rom_01",
@@ -391,8 +391,8 @@
       "lastEnd": 314.78,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 83,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_insp_01",
@@ -406,8 +406,8 @@
       "lastEnd": 272.24,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 56,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_insp_03",
@@ -421,8 +421,8 @@
       "lastEnd": 332,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 59,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_sit_01",
@@ -436,8 +436,8 @@
       "lastEnd": 297.93,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 102,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_sit_02",
@@ -445,14 +445,14 @@
       "title": "Friends: The Very Best of Chandler Bing's Sarcasm & Wit (Full Master Cut)",
       "youtubeDurationSeconds": 492,
       "lessonDurationSeconds": 492,
-      "segmentCount": 117,
-      "totalDictationTokens": 1017,
+      "segmentCount": 125,
+      "totalDictationTokens": 1120,
       "firstStart": 2.1,
       "lastEnd": 491.64,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 117,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 125,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_rom_11",
@@ -466,8 +466,8 @@
       "lastEnd": 365.06,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 68,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_rom_06",
@@ -481,8 +481,8 @@
       "lastEnd": 538.13,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 128,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_rom_12",
@@ -490,14 +490,14 @@
       "title": "Flipped: Bryce and Juli's Sycamore Tree & Growing Hearts (Full Master Cut)",
       "youtubeDurationSeconds": 335,
       "lessonDurationSeconds": 335,
-      "segmentCount": 60,
-      "totalDictationTokens": 735,
+      "segmentCount": 64,
+      "totalDictationTokens": 760,
       "firstStart": 1.64,
       "lastEnd": 326.69,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
-      "calibratedWordTimingsCount": 60,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 64,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_insp_07",
@@ -505,14 +505,14 @@
       "title": "Whiplash: 'Not My Tempo' Masterclass & Fletcher's Philosophy",
       "youtubeDurationSeconds": 349,
       "lessonDurationSeconds": 349,
-      "segmentCount": 59,
-      "totalDictationTokens": 425,
+      "segmentCount": 60,
+      "totalDictationTokens": 428,
       "firstStart": 1.02,
       "lastEnd": 337.59,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 59,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 60,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_insp_09",
@@ -526,8 +526,8 @@
       "lastEnd": 498.07,
       "captionEvidence": "AUTO_JSON3",
       "calibratedWordTimingsCount": 45,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_insp_11",
@@ -535,14 +535,14 @@
       "title": "Scent of a Woman: Al Pacino's Legendary Baird School Defense Speech",
       "youtubeDurationSeconds": 489,
       "lessonDurationSeconds": 489,
-      "segmentCount": 62,
-      "totalDictationTokens": 765,
+      "segmentCount": 63,
+      "totalDictationTokens": 778,
       "firstStart": 0.14,
       "lastEnd": 440.29,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 62,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 63,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_sit_12",
@@ -550,14 +550,14 @@
       "title": "Schitt’s Creek: Alexis Rose & David's Most Iconic Sibling Bickering Moments",
       "youtubeDurationSeconds": 315,
       "lessonDurationSeconds": 315,
-      "segmentCount": 71,
-      "totalDictationTokens": 773,
+      "segmentCount": 78,
+      "totalDictationTokens": 874,
       "firstStart": 0,
       "lastEnd": 314,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 71,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 78,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "vid_ratatouille_anton_ego",
@@ -571,23 +571,23 @@
       "lastEnd": 118.93,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 14,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "ff4c64b7-ea82-4963-a4f6-1ff808d929e6",
       "externalId": "pRfmrE0ToTo",
       "title": "Anne-Marie & James Arthur: Rewrite The Stars (The Greatest Showman)",
       "youtubeDurationSeconds": 227,
-      "lessonDurationSeconds": 105,
-      "segmentCount": 18,
-      "totalDictationTokens": 184,
+      "lessonDurationSeconds": 227,
+      "segmentCount": 43,
+      "totalDictationTokens": 369,
       "firstStart": 1.3,
-      "lastEnd": 104.39,
+      "lastEnd": 215.84,
       "captionEvidence": "AUTO_JSON3",
-      "calibratedWordTimingsCount": 18,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "calibratedWordTimingsCount": 43,
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     },
     {
       "id": "mov_ani_11",
@@ -601,8 +601,8 @@
       "lastEnd": 317.93,
       "captionEvidence": "MANUAL_VTT_AND_AUTO_JSON3",
       "calibratedWordTimingsCount": 44,
-      "alignMatchRatePercent": null,
-      "calibratedAt": "2026-11-25"
+      "alignMatchRatePercent": 100,
+      "calibratedAt": "2026-12-03T05:21:45.522Z"
     }
   ]
 }

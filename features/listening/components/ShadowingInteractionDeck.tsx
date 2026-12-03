@@ -212,10 +212,27 @@ function ShadowingInteractionDeckComponent({
           }}
           className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-1.5 px-1.5 w-full min-w-0 touch-pan-x"
         >
-          {currentSentence.text.split(" ").map((word: string, wIdx: number) => {
+          {currentSentence.text
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((word: string, wIdx: number) => {
             const clean = word
               .replace(/[.,/#!$%^&*;:{}=\-_`~()?]/g, "")
               .toLowerCase();
+            const isStandalonePunctuation = /^[^a-zA-Z0-9\p{L}]+$/u.test(word);
+
+            if (isStandalonePunctuation) {
+              return (
+                <span
+                  key={wIdx}
+                  aria-hidden="true"
+                  className="px-1 text-muted-theme font-bold select-none shrink-0"
+                >
+                  {word}
+                </span>
+              );
+            }
 
             const aiWordEval =
               aiAnalysisResult?.wordAccuracy?.[wIdx] ||

@@ -1,10 +1,19 @@
 /**
  * Ultimate Mobile Web Audio & Speech Synthesis Engine
- * Solves iOS Safari Silent Switch, Web Audio Context suspension,
- * Garbage Collection bug, User Gesture Token Loss, and WebSpeech freezes.
+ * Solves iOS/Android WebKit Autoplay policies, Web Audio Context suspension,
+ * Garbage Collection bug, User Gesture Token Loss, and SpeechSynthesis freezes.
  */
 
-let isAudioUnlocked = false;
+import { speakLessonText, stopTTS, type SpeakOptions } from "./ttsEngine";
+export { stopTTS };
+
+const SILENT_WAV_DATA_URI =
+  "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+let sharedAudioContext: AudioContext | null = null;
+let sharedPlaybackAudio: HTMLAudioElement | null = null;
+let isSharedAudioElementPrimed = false;
+let globalUnlockListenersAttached = false;
 
 // Global reference to prevent iOS Safari Garbage Collection from destroying active utterance
 if (typeof window !== "undefined") {
@@ -13,64 +22,191 @@ if (typeof window !== "undefined") {
 }
 
 /**
- * Unlock Web Audio & SpeechSynthesis synchronously on user tap.
- * Plays a micro-silent 0.01s buffer to unlock physical hardware speaker on iOS/Android.
+ * Reliable mobile/tablet browser detection (covers Android Chrome, iOS Chrome/Safari, iPadOS).
  */
-export function unlockMobileAudio() {
-  if (typeof window === "undefined" || isAudioUnlocked) return;
+export function isMobileBrowser(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+  const isTouchMac =
+    typeof navigator !== "undefined" &&
+    navigator.maxTouchPoints > 1 &&
+    /Macintosh/i.test(ua);
+  return (
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) ||
+    isTouchMac ||
+    window.innerWidth < 768
+  );
+}
+
+/**
+ * Return (or lazily create) a single reusable AudioContext across the entire app session
+ * so hardware audio slots are never leaked.
+ */
+export function getSharedAudioContext(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+  if (!AudioCtx) return null;
+
+  if (!sharedAudioContext || sharedAudioContext.state === "closed") {
+    try {
+      sharedAudioContext = new AudioCtx();
+    } catch {
+      return null;
+    }
+  }
+  return sharedAudioContext;
+}
+
+/**
+ * Return (or lazily create) a single reusable HTMLAudioElement for TTS playback.
+ * Reusing the same element preserves the user-gesture unlock grant on Mobile Chrome/WebKit.
+ */
+export function getSharedPlaybackAudio(): HTMLAudioElement | null {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return null;
+  if (!sharedPlaybackAudio) {
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.setAttribute("playsinline", "true");
+    audio.setAttribute("webkit-playsinline", "true");
+    sharedPlaybackAudio = audio;
+  }
+  return sharedPlaybackAudio;
+}
+
+/**
+ * Synchronously prime the shared HTMLAudioElement inside an active user gesture
+ * when playback needs to start asynchronously (e.g. fallback or Web Speech timeout).
+ */
+let primeSeq = 0;
+
+export function primeSharedPlaybackAudio(): void {
+  const audio = getSharedPlaybackAudio();
+  if (!audio || isSharedAudioElementPrimed) return;
+
+  // Do not interrupt if caller is actively playing real content on the shared element
+  if (!audio.paused && audio.currentSrc && audio.currentSrc !== SILENT_WAV_DATA_URI) {
+    isSharedAudioElementPrimed = true;
+    return;
+  }
+
+  const currentPrimeSeq = ++primeSeq;
 
   try {
-    // 1. Resume Web Audio Context & play silent buffer
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (AudioCtx) {
-      const ctx = new AudioCtx();
+    audio.muted = true;
+    audio.src = SILENT_WAV_DATA_URI;
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === "function") {
+      playPromise
+        .then(() => {
+          isSharedAudioElementPrimed = true;
+          // Guard against racing with a synchronous click handler that already assigned real TTS src
+          if (primeSeq === currentPrimeSeq && audio.src === SILENT_WAV_DATA_URI) {
+            try {
+              audio.pause();
+              audio.currentTime = 0;
+            } catch {}
+            audio.muted = false;
+          }
+        })
+        .catch(() => {
+          if (audio.src === SILENT_WAV_DATA_URI) {
+            audio.muted = false;
+          }
+        });
+    } else {
+      isSharedAudioElementPrimed = true;
+      audio.muted = false;
+    }
+  } catch {
+    audio.muted = false;
+  }
+}
+
+export function cancelPendingPrime(): void {
+  primeSeq += 1;
+}
+
+export function markSharedAudioPrimed(): void {
+  isSharedAudioElementPrimed = true;
+  cancelPendingPrime();
+}
+
+// Backward-compatible aliases
+export const getSharedAudioElement = getSharedPlaybackAudio;
+export const primeSharedAudioElement = primeSharedPlaybackAudio;
+
+/**
+ * Unlock Web Audio, SpeechSynthesis, and shared HTMLAudioElement synchronously on user gesture.
+ * Never locks permanently on scroll-only touches where AudioContext stays suspended.
+ */
+export function unlockMobileAudio(): boolean {
+  if (typeof window === "undefined") return false;
+
+  let unlocked = false;
+
+  try {
+    // 1. Resume singleton Web Audio Context & play 1-sample silent buffer
+    const ctx = getSharedAudioContext();
+    if (ctx) {
       if (ctx.state === "suspended") {
         ctx.resume().catch(() => {});
       }
 
-      // Play 1ms silent buffer to wake up DAC
+      if (ctx.state === "running") {
+        unlocked = true;
+      }
+
       try {
         const buffer = ctx.createBuffer(1, 1, 22050);
         const source = ctx.createBufferSource();
         source.buffer = buffer;
         source.connect(ctx.destination);
         source.start(0);
-      } catch (e) {}
+      } catch {}
     }
 
-    // 2. Unlock iOS SpeechSynthesis
+    // 2. Warm up SpeechSynthesis safely
     if ("speechSynthesis" in window) {
-      const synth = window.speechSynthesis;
-      if (synth.paused) {
-        synth.resume();
-      }
-      // Warm up voices cache
-      synth.getVoices();
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.paused) {
+          synth.resume();
+        }
+        synth.getVoices();
+      } catch {}
     }
-
-    isAudioUnlocked = true;
   } catch (err) {
     console.warn("Mobile audio unlock warning:", err);
   }
+
+  return unlocked;
 }
 
-// Attach early global tap listener to unlock audio on first user touch anywhere
-if (typeof window !== "undefined") {
-  const handleFirstInteraction = () => {
-    unlockMobileAudio();
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.resume();
+// Attach valid click/touchend unlock listeners (skip passive touchstart/scroll which cannot unlock audio)
+if (typeof window !== "undefined" && !globalUnlockListenersAttached) {
+  globalUnlockListenersAttached = true;
+
+  const detachUnlockListeners = () => {
+    document.removeEventListener("pointerup", handleValidGesture);
+    document.removeEventListener("touchend", handleValidGesture);
+    document.removeEventListener("click", handleValidGesture);
+  };
+
+  const handleValidGesture = (event?: Event) => {
+    const running = unlockMobileAudio();
+    // Prime <audio> on bubble `click` only (after React button handlers run) to avoid interrupting real `src` on `touchend`
+    if (event?.type === "click") {
+      primeSharedPlaybackAudio();
+    }
+    if ((running || !getSharedAudioContext()) && isSharedAudioElementPrimed) {
+      detachUnlockListeners();
     }
   };
 
-  document.addEventListener("touchstart", handleFirstInteraction, { passive: true, once: true });
-  document.addEventListener("pointerdown", handleFirstInteraction, { passive: true, once: true });
-  document.addEventListener("click", handleFirstInteraction, { passive: true, once: true });
+  document.addEventListener("pointerup", handleValidGesture, { passive: true });
+  document.addEventListener("touchend", handleValidGesture, { passive: true });
+  document.addEventListener("click", handleValidGesture, { passive: true });
 }
-
-import { speakLessonText, stopTTS, SpeakOptions } from "./ttsEngine";
-export { stopTTS };
 
 export function safeSpeakText(
   text: string,
@@ -104,18 +240,23 @@ export function safePlayAudio(audioUrl: string): Promise<void> {
     try {
       unlockMobileAudio();
       const audio = new Audio(audioUrl);
+      audio.setAttribute("playsinline", "true");
       audio.volume = 1.0;
 
       // Keep reference to prevent GC
       (window as any)._activeAudio = audio;
 
       audio.onended = () => {
-        (window as any)._activeAudio = null;
+        if ((window as any)._activeAudio === audio) {
+          (window as any)._activeAudio = null;
+        }
         resolve();
       };
 
       audio.onerror = () => {
-        (window as any)._activeAudio = null;
+        if ((window as any)._activeAudio === audio) {
+          (window as any)._activeAudio = null;
+        }
         resolve();
       };
 
@@ -127,7 +268,9 @@ export function safePlayAudio(audioUrl: string): Promise<void> {
           })
           .catch((err) => {
             console.warn("Mobile audio play blocked:", err);
-            (window as any)._activeAudio = null;
+            if ((window as any)._activeAudio === audio) {
+              (window as any)._activeAudio = null;
+            }
             resolve();
           });
       } else {

@@ -211,8 +211,8 @@ export function ResultAiDiagnosticTab({
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center relative z-10 py-1">
             {/* SVG Radar Polygon To Hơn, Siêu Sắc Nét với Màu Sắc Trục Đồng Bộ Chuẩn Xác (sm:col-span-6) */}
             <div className="sm:col-span-6 flex flex-col items-center justify-center">
-              <div className="relative w-full max-w-[350px] h-[300px] flex items-center justify-center">
-                <svg className="w-full h-full drop-shadow-sm" viewBox="0 0 380 310">
+              <div className="relative w-full max-w-[350px] aspect-[380/310] sm:h-[300px] flex items-center justify-center">
+                <svg className="w-full h-full drop-shadow-sm" viewBox="-14 0 408 310">
                   <defs>
                     {/* Rich Multi-Color Polygon Gradient */}
                     <radialGradient id="radarMultiColorGrad" cx="50%" cy="50%" r="50%">
@@ -347,7 +347,7 @@ export function ResultAiDiagnosticTab({
                           x={tx}
                           y={ty}
                           textAnchor={cfg.anchor}
-                          className={`text-[12px] font-black font-sans ${cfg.fill} select-none tracking-tight drop-shadow-2xs`}
+                          className={`text-[13px] sm:text-[12px] font-black font-sans ${cfg.fill} select-none tracking-tight drop-shadow-2xs`}
                         >
                           {cfg.text}
                         </text>
@@ -581,7 +581,7 @@ export function ResultAiDiagnosticTab({
                   </div>
 
                   {/* Footer Action & Stat */}
-                  <div className="pt-2.5 flex items-center justify-between border-t border-theme text-xs font-sans">
+                  <div className="pt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-theme text-xs font-sans">
                     <span className="text-xs text-sub font-medium">
                       Độ đúng:{" "}
                       <strong className="text-rose-600 dark:text-rose-400 font-mono font-bold">

@@ -315,7 +315,53 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Ẩn dụ 'instrument we all play' xem giọng nói như một nhạc cụ tinh xảo mà bất kỳ ai cũng sử dụng hàng ngày.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"The","start":13.86,"end":14.24},{"word":"human","start":14.24,"end":14.92},{"word":"voice:","start":14.92,"end":15.92},{"word":"It's","start":15.92,"end":16.16},{"word":"the","start":16.16,"end":16.24},{"word":"instrument","start":16.24,"end":16.72},{"word":"we","start":16.72,"end":16.88},{"word":"all","start":16.88,"end":17.04},{"word":"play.","start":17.04,"end":17.77}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 13.86,
+          "end": 14.24
+        },
+        {
+          "word": "human",
+          "start": 14.24,
+          "end": 14.92
+        },
+        {
+          "word": "voice:",
+          "start": 14.92,
+          "end": 15.92
+        },
+        {
+          "word": "It's",
+          "start": 15.92,
+          "end": 16.16
+        },
+        {
+          "word": "the",
+          "start": 16.16,
+          "end": 16.24
+        },
+        {
+          "word": "instrument",
+          "start": 16.24,
+          "end": 16.72
+        },
+        {
+          "word": "we",
+          "start": 16.72,
+          "end": 16.88
+        },
+        {
+          "word": "all",
+          "start": 16.88,
+          "end": 17.04
+        },
+        {
+          "word": "play.",
+          "start": 17.04,
+          "end": 17.77
+        }
+      ]
     },
     {
       "orderIndex": 2,
@@ -332,7 +378,123 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Sự đối lập tu từ giữa 'start a war' (khơi mào chiến tranh) và 'say I love you' nhấn mạnh biên độ cảm xúc và sức mạnh khôn lường của tiếng nói.",
       "tokenCount": 23,
-      "wordTimings": [{"word":"It's","start":18.38,"end":18.72},{"word":"the","start":18.72,"end":18.8},{"word":"most","start":18.8,"end":19.04},{"word":"powerful","start":19.04,"end":19.36},{"word":"sound","start":19.36,"end":19.6},{"word":"in","start":19.6,"end":19.68},{"word":"the","start":19.68,"end":19.76},{"word":"world,","start":19.76,"end":20},{"word":"probably.","start":20,"end":20.4},{"word":"It's","start":20.4,"end":20.56},{"word":"the","start":20.56,"end":20.64},{"word":"only","start":20.64,"end":20.8},{"word":"one","start":20.8,"end":20.96},{"word":"that","start":20.96,"end":21.04},{"word":"can","start":21.04,"end":21.28},{"word":"start","start":21.28,"end":21.52},{"word":"a","start":21.52,"end":21.68},{"word":"war","start":21.68,"end":22.08},{"word":"or","start":22.08,"end":22.32},{"word":"say","start":22.32,"end":22.64},{"word":"\"I","start":22.64,"end":22.8},{"word":"love","start":22.8,"end":23.04},{"word":"you.\"","start":23.04,"end":23.86}]
+      "wordTimings": [
+        {
+          "word": "It's",
+          "start": 18.38,
+          "end": 18.72
+        },
+        {
+          "word": "the",
+          "start": 18.72,
+          "end": 18.8
+        },
+        {
+          "word": "most",
+          "start": 18.8,
+          "end": 19.04
+        },
+        {
+          "word": "powerful",
+          "start": 19.04,
+          "end": 19.36
+        },
+        {
+          "word": "sound",
+          "start": 19.36,
+          "end": 19.6
+        },
+        {
+          "word": "in",
+          "start": 19.6,
+          "end": 19.68
+        },
+        {
+          "word": "the",
+          "start": 19.68,
+          "end": 19.76
+        },
+        {
+          "word": "world,",
+          "start": 19.76,
+          "end": 20
+        },
+        {
+          "word": "probably.",
+          "start": 20,
+          "end": 20.4
+        },
+        {
+          "word": "It's",
+          "start": 20.4,
+          "end": 20.56
+        },
+        {
+          "word": "the",
+          "start": 20.56,
+          "end": 20.64
+        },
+        {
+          "word": "only",
+          "start": 20.64,
+          "end": 20.8
+        },
+        {
+          "word": "one",
+          "start": 20.8,
+          "end": 20.96
+        },
+        {
+          "word": "that",
+          "start": 20.96,
+          "end": 21.04
+        },
+        {
+          "word": "can",
+          "start": 21.04,
+          "end": 21.28
+        },
+        {
+          "word": "start",
+          "start": 21.28,
+          "end": 21.52
+        },
+        {
+          "word": "a",
+          "start": 21.52,
+          "end": 21.68
+        },
+        {
+          "word": "war",
+          "start": 21.68,
+          "end": 22.08
+        },
+        {
+          "word": "or",
+          "start": 22.08,
+          "end": 22.32
+        },
+        {
+          "word": "say",
+          "start": 22.32,
+          "end": 22.64
+        },
+        {
+          "word": "\"I",
+          "start": 22.64,
+          "end": 22.8
+        },
+        {
+          "word": "love",
+          "start": 22.8,
+          "end": 23.04
+        },
+        {
+          "word": "you.\"",
+          "start": 23.04,
+          "end": 23.86
+        }
+      ]
     },
     {
       "orderIndex": 3,
@@ -349,7 +511,108 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'And yet' là liên từ chuyển ý tương phản mạnh mẽ. Cụm 'listen to someone' chỉ sự tập trung lắng nghe và thấu hiểu.",
       "tokenCount": 20,
-      "wordTimings": [{"word":"And","start":23.98,"end":24.08},{"word":"yet","start":24.08,"end":24.32},{"word":"many","start":24.32,"end":24.56},{"word":"people","start":24.56,"end":24.72},{"word":"have","start":24.72,"end":24.88},{"word":"the","start":24.88,"end":25.04},{"word":"experience","start":25.04,"end":25.44},{"word":"that","start":25.44,"end":25.6},{"word":"when","start":25.6,"end":25.76},{"word":"they","start":25.76,"end":25.92},{"word":"speak,","start":25.92,"end":26.48},{"word":"people","start":26.48,"end":26.8},{"word":"don't","start":26.8,"end":27.04},{"word":"listen","start":27.04,"end":27.28},{"word":"to","start":27.28,"end":27.44},{"word":"them.","start":27.44,"end":27.92},{"word":"And","start":27.92,"end":28.4},{"word":"why","start":28.4,"end":28.64},{"word":"is","start":28.64,"end":28.88},{"word":"that?","start":28.88,"end":29.26}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 23.98,
+          "end": 24.08
+        },
+        {
+          "word": "yet",
+          "start": 24.08,
+          "end": 24.32
+        },
+        {
+          "word": "many",
+          "start": 24.32,
+          "end": 24.56
+        },
+        {
+          "word": "people",
+          "start": 24.56,
+          "end": 24.72
+        },
+        {
+          "word": "have",
+          "start": 24.72,
+          "end": 24.88
+        },
+        {
+          "word": "the",
+          "start": 24.88,
+          "end": 25.04
+        },
+        {
+          "word": "experience",
+          "start": 25.04,
+          "end": 25.44
+        },
+        {
+          "word": "that",
+          "start": 25.44,
+          "end": 25.6
+        },
+        {
+          "word": "when",
+          "start": 25.6,
+          "end": 25.76
+        },
+        {
+          "word": "they",
+          "start": 25.76,
+          "end": 25.92
+        },
+        {
+          "word": "speak,",
+          "start": 25.92,
+          "end": 26.48
+        },
+        {
+          "word": "people",
+          "start": 26.48,
+          "end": 26.8
+        },
+        {
+          "word": "don't",
+          "start": 26.8,
+          "end": 27.04
+        },
+        {
+          "word": "listen",
+          "start": 27.04,
+          "end": 27.28
+        },
+        {
+          "word": "to",
+          "start": 27.28,
+          "end": 27.44
+        },
+        {
+          "word": "them.",
+          "start": 27.44,
+          "end": 27.92
+        },
+        {
+          "word": "And",
+          "start": 27.92,
+          "end": 28.4
+        },
+        {
+          "word": "why",
+          "start": 28.4,
+          "end": 28.64
+        },
+        {
+          "word": "is",
+          "start": 28.64,
+          "end": 28.88
+        },
+        {
+          "word": "that?",
+          "start": 28.88,
+          "end": 29.26
+        }
+      ]
     },
     {
       "orderIndex": 4,
@@ -366,7 +629,63 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Speak powerfully' diễn đạt kỹ năng nói dõng dạc, truyền cảm hứng và tác động sâu sắc đến người nghe.",
       "tokenCount": 11,
-      "wordTimings": [{"word":"How","start":29.38,"end":29.52},{"word":"can","start":29.52,"end":29.68},{"word":"we","start":29.68,"end":29.84},{"word":"speak","start":29.84,"end":30.16},{"word":"powerfully","start":30.16,"end":31.12},{"word":"to","start":31.12,"end":31.44},{"word":"make","start":31.44,"end":31.68},{"word":"change","start":31.68,"end":32.32},{"word":"in","start":32.32,"end":32.48},{"word":"the","start":32.48,"end":32.56},{"word":"world?","start":32.56,"end":33.25}]
+      "wordTimings": [
+        {
+          "word": "How",
+          "start": 29.38,
+          "end": 29.52
+        },
+        {
+          "word": "can",
+          "start": 29.52,
+          "end": 29.68
+        },
+        {
+          "word": "we",
+          "start": 29.68,
+          "end": 29.84
+        },
+        {
+          "word": "speak",
+          "start": 29.84,
+          "end": 30.16
+        },
+        {
+          "word": "powerfully",
+          "start": 30.16,
+          "end": 31.12
+        },
+        {
+          "word": "to",
+          "start": 31.12,
+          "end": 31.44
+        },
+        {
+          "word": "make",
+          "start": 31.44,
+          "end": 31.68
+        },
+        {
+          "word": "change",
+          "start": 31.68,
+          "end": 32.32
+        },
+        {
+          "word": "in",
+          "start": 32.32,
+          "end": 32.48
+        },
+        {
+          "word": "the",
+          "start": 32.48,
+          "end": 32.56
+        },
+        {
+          "word": "world?",
+          "start": 32.56,
+          "end": 33.25
+        }
+      ]
     },
     {
       "orderIndex": 5,
@@ -383,7 +702,98 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Move away from something' là cụm động từ chỉ hành động né tránh, từ bỏ hoặc tránh xa một thói quen tiêu cực.",
       "tokenCount": 18,
-      "wordTimings": [{"word":"What","start":33.44,"end":33.68},{"word":"I'd","start":33.68,"end":33.76},{"word":"like","start":33.76,"end":33.92},{"word":"to","start":33.92,"end":34.08},{"word":"suggest,","start":34.08,"end":34.56},{"word":"there","start":34.56,"end":34.8},{"word":"are","start":34.8,"end":35.04},{"word":"a","start":35.04,"end":35.12},{"word":"number","start":35.12,"end":35.36},{"word":"of","start":35.36,"end":35.44},{"word":"habits","start":35.44,"end":35.84},{"word":"that","start":35.84,"end":35.92},{"word":"we","start":35.92,"end":36.08},{"word":"need","start":36.08,"end":36.24},{"word":"to","start":36.24,"end":36.32},{"word":"move","start":36.32,"end":36.56},{"word":"away","start":36.56,"end":36.8},{"word":"from.","start":36.8,"end":36.98}]
+      "wordTimings": [
+        {
+          "word": "What",
+          "start": 33.44,
+          "end": 33.68
+        },
+        {
+          "word": "I'd",
+          "start": 33.68,
+          "end": 33.76
+        },
+        {
+          "word": "like",
+          "start": 33.76,
+          "end": 33.92
+        },
+        {
+          "word": "to",
+          "start": 33.92,
+          "end": 34.08
+        },
+        {
+          "word": "suggest,",
+          "start": 34.08,
+          "end": 34.56
+        },
+        {
+          "word": "there",
+          "start": 34.56,
+          "end": 34.8
+        },
+        {
+          "word": "are",
+          "start": 34.8,
+          "end": 35.04
+        },
+        {
+          "word": "a",
+          "start": 35.04,
+          "end": 35.12
+        },
+        {
+          "word": "number",
+          "start": 35.12,
+          "end": 35.36
+        },
+        {
+          "word": "of",
+          "start": 35.36,
+          "end": 35.44
+        },
+        {
+          "word": "habits",
+          "start": 35.44,
+          "end": 35.84
+        },
+        {
+          "word": "that",
+          "start": 35.84,
+          "end": 35.92
+        },
+        {
+          "word": "we",
+          "start": 35.92,
+          "end": 36.08
+        },
+        {
+          "word": "need",
+          "start": 36.08,
+          "end": 36.24
+        },
+        {
+          "word": "to",
+          "start": 36.24,
+          "end": 36.32
+        },
+        {
+          "word": "move",
+          "start": 36.32,
+          "end": 36.56
+        },
+        {
+          "word": "away",
+          "start": 36.56,
+          "end": 36.8
+        },
+        {
+          "word": "from.",
+          "start": 36.8,
+          "end": 36.98
+        }
+      ]
     },
     {
       "orderIndex": 6,
@@ -400,7 +810,63 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Seven deadly sins' mượn khái niệm 'bảy mối tội đầu' trong thần học để chỉ 7 sai lầm nghiêm trọng nhất hủy hoại khả năng giao tiếp.",
       "tokenCount": 11,
-      "wordTimings": [{"word":"I've","start":37.1,"end":37.76},{"word":"assembled","start":37.76,"end":38.24},{"word":"for","start":38.24,"end":38.4},{"word":"your","start":38.4,"end":38.8},{"word":"pleasure","start":38.8,"end":39.2},{"word":"here","start":39.2,"end":39.44},{"word":"seven","start":39.44,"end":39.84},{"word":"deadly","start":39.84,"end":40.24},{"word":"sins","start":40.24,"end":40.56},{"word":"of","start":40.56,"end":40.72},{"word":"speaking.","start":40.72,"end":41.36}]
+      "wordTimings": [
+        {
+          "word": "I've",
+          "start": 37.1,
+          "end": 37.76
+        },
+        {
+          "word": "assembled",
+          "start": 37.76,
+          "end": 38.24
+        },
+        {
+          "word": "for",
+          "start": 38.24,
+          "end": 38.4
+        },
+        {
+          "word": "your",
+          "start": 38.4,
+          "end": 38.8
+        },
+        {
+          "word": "pleasure",
+          "start": 38.8,
+          "end": 39.2
+        },
+        {
+          "word": "here",
+          "start": 39.2,
+          "end": 39.44
+        },
+        {
+          "word": "seven",
+          "start": 39.44,
+          "end": 39.84
+        },
+        {
+          "word": "deadly",
+          "start": 39.84,
+          "end": 40.24
+        },
+        {
+          "word": "sins",
+          "start": 40.24,
+          "end": 40.56
+        },
+        {
+          "word": "of",
+          "start": 40.56,
+          "end": 40.72
+        },
+        {
+          "word": "speaking.",
+          "start": 40.72,
+          "end": 41.36
+        }
+      ]
     },
     {
       "orderIndex": 7,
@@ -417,7 +883,123 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Exhaustive list' là danh sách thấu đáo, bao quát không bỏ sót điều gì. 'Fall into a habit' nghĩa là vô tình hình thành một thói quen xấu.",
       "tokenCount": 23,
-      "wordTimings": [{"word":"I'm","start":41.48,"end":41.6},{"word":"not","start":41.6,"end":41.76},{"word":"pretending","start":41.76,"end":42.24},{"word":"this","start":42.24,"end":42.4},{"word":"is","start":42.4,"end":42.48},{"word":"an","start":42.48,"end":42.64},{"word":"exhaustive","start":42.64,"end":43.2},{"word":"list,","start":43.2,"end":43.84},{"word":"but","start":43.84,"end":44.48},{"word":"these","start":44.48,"end":44.72},{"word":"seven,","start":44.72,"end":44.96},{"word":"I","start":44.96,"end":45.12},{"word":"think,","start":45.12,"end":45.36},{"word":"are","start":45.36,"end":45.52},{"word":"pretty","start":45.52,"end":45.84},{"word":"large","start":45.84,"end":46.88},{"word":"habits","start":46.88,"end":47.28},{"word":"that","start":47.28,"end":47.44},{"word":"we","start":47.44,"end":47.68},{"word":"can","start":47.68,"end":47.92},{"word":"all","start":47.92,"end":48.08},{"word":"fall","start":48.08,"end":48.4},{"word":"into.","start":48.4,"end":49.05}]
+      "wordTimings": [
+        {
+          "word": "I'm",
+          "start": 41.48,
+          "end": 41.6
+        },
+        {
+          "word": "not",
+          "start": 41.6,
+          "end": 41.76
+        },
+        {
+          "word": "pretending",
+          "start": 41.76,
+          "end": 42.24
+        },
+        {
+          "word": "this",
+          "start": 42.24,
+          "end": 42.4
+        },
+        {
+          "word": "is",
+          "start": 42.4,
+          "end": 42.48
+        },
+        {
+          "word": "an",
+          "start": 42.48,
+          "end": 42.64
+        },
+        {
+          "word": "exhaustive",
+          "start": 42.64,
+          "end": 43.2
+        },
+        {
+          "word": "list,",
+          "start": 43.2,
+          "end": 43.84
+        },
+        {
+          "word": "but",
+          "start": 43.84,
+          "end": 44.48
+        },
+        {
+          "word": "these",
+          "start": 44.48,
+          "end": 44.72
+        },
+        {
+          "word": "seven,",
+          "start": 44.72,
+          "end": 44.96
+        },
+        {
+          "word": "I",
+          "start": 44.96,
+          "end": 45.12
+        },
+        {
+          "word": "think,",
+          "start": 45.12,
+          "end": 45.36
+        },
+        {
+          "word": "are",
+          "start": 45.36,
+          "end": 45.52
+        },
+        {
+          "word": "pretty",
+          "start": 45.52,
+          "end": 45.84
+        },
+        {
+          "word": "large",
+          "start": 45.84,
+          "end": 46.88
+        },
+        {
+          "word": "habits",
+          "start": 46.88,
+          "end": 47.28
+        },
+        {
+          "word": "that",
+          "start": 47.28,
+          "end": 47.44
+        },
+        {
+          "word": "we",
+          "start": 47.44,
+          "end": 47.68
+        },
+        {
+          "word": "can",
+          "start": 47.68,
+          "end": 47.92
+        },
+        {
+          "word": "all",
+          "start": 47.92,
+          "end": 48.08
+        },
+        {
+          "word": "fall",
+          "start": 48.08,
+          "end": 48.4
+        },
+        {
+          "word": "into.",
+          "start": 48.4,
+          "end": 49.05
+        }
+      ]
     },
     {
       "orderIndex": 8,
@@ -434,7 +1016,53 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Speak ill of somebody' là thành ngữ chuẩn nghĩa là nói xấu, rèm pha hoặc bôi nhọ người khác sau lưng.",
       "tokenCount": 9,
-      "wordTimings": [{"word":"First,","start":49.17,"end":50.56},{"word":"gossip.","start":50.56,"end":52},{"word":"Speaking","start":52,"end":52.4},{"word":"ill","start":52.4,"end":52.72},{"word":"of","start":52.72,"end":52.8},{"word":"somebody","start":52.8,"end":53.12},{"word":"who's","start":53.12,"end":53.28},{"word":"not","start":53.28,"end":53.52},{"word":"present.","start":53.52,"end":54.24}]
+      "wordTimings": [
+        {
+          "word": "First,",
+          "start": 49.17,
+          "end": 50.56
+        },
+        {
+          "word": "gossip.",
+          "start": 50.56,
+          "end": 52
+        },
+        {
+          "word": "Speaking",
+          "start": 52,
+          "end": 52.4
+        },
+        {
+          "word": "ill",
+          "start": 52.4,
+          "end": 52.72
+        },
+        {
+          "word": "of",
+          "start": 52.72,
+          "end": 52.8
+        },
+        {
+          "word": "somebody",
+          "start": 52.8,
+          "end": 53.12
+        },
+        {
+          "word": "who's",
+          "start": 53.12,
+          "end": 53.28
+        },
+        {
+          "word": "not",
+          "start": 53.28,
+          "end": 53.52
+        },
+        {
+          "word": "present.",
+          "start": 53.52,
+          "end": 54.24
+        }
+      ]
     },
     {
       "orderIndex": 9,
@@ -451,7 +1079,108 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Know perfectly well' nhấn mạnh sự nhận thức rõ ràng, hiển nhiên không cần bàn cãi.",
       "tokenCount": 20,
-      "wordTimings": [{"word":"Not","start":54.54,"end":54.8},{"word":"a","start":54.8,"end":54.88},{"word":"nice","start":54.88,"end":55.12},{"word":"habit,","start":55.12,"end":55.52},{"word":"and","start":55.52,"end":55.6},{"word":"we","start":55.6,"end":55.76},{"word":"know","start":55.76,"end":56},{"word":"perfectly","start":56,"end":56.32},{"word":"well","start":56.32,"end":56.56},{"word":"the","start":56.56,"end":56.64},{"word":"person","start":56.64,"end":56.96},{"word":"gossiping,","start":56.96,"end":57.68},{"word":"five","start":57.68,"end":57.92},{"word":"minutes","start":57.92,"end":58.24},{"word":"later,","start":58.24,"end":58.88},{"word":"will","start":58.88,"end":59.04},{"word":"be","start":59.04,"end":59.2},{"word":"gossiping","start":59.2,"end":59.92},{"word":"about","start":59.92,"end":60.32},{"word":"us.","start":60.32,"end":60.84}]
+      "wordTimings": [
+        {
+          "word": "Not",
+          "start": 54.54,
+          "end": 54.8
+        },
+        {
+          "word": "a",
+          "start": 54.8,
+          "end": 54.88
+        },
+        {
+          "word": "nice",
+          "start": 54.88,
+          "end": 55.12
+        },
+        {
+          "word": "habit,",
+          "start": 55.12,
+          "end": 55.52
+        },
+        {
+          "word": "and",
+          "start": 55.52,
+          "end": 55.6
+        },
+        {
+          "word": "we",
+          "start": 55.6,
+          "end": 55.76
+        },
+        {
+          "word": "know",
+          "start": 55.76,
+          "end": 56
+        },
+        {
+          "word": "perfectly",
+          "start": 56,
+          "end": 56.32
+        },
+        {
+          "word": "well",
+          "start": 56.32,
+          "end": 56.56
+        },
+        {
+          "word": "the",
+          "start": 56.56,
+          "end": 56.64
+        },
+        {
+          "word": "person",
+          "start": 56.64,
+          "end": 56.96
+        },
+        {
+          "word": "gossiping,",
+          "start": 56.96,
+          "end": 57.68
+        },
+        {
+          "word": "five",
+          "start": 57.68,
+          "end": 57.92
+        },
+        {
+          "word": "minutes",
+          "start": 57.92,
+          "end": 58.24
+        },
+        {
+          "word": "later,",
+          "start": 58.24,
+          "end": 58.88
+        },
+        {
+          "word": "will",
+          "start": 58.88,
+          "end": 59.04
+        },
+        {
+          "word": "be",
+          "start": 59.04,
+          "end": 59.2
+        },
+        {
+          "word": "gossiping",
+          "start": 59.2,
+          "end": 59.92
+        },
+        {
+          "word": "about",
+          "start": 59.92,
+          "end": 60.32
+        },
+        {
+          "word": "us.",
+          "start": 60.32,
+          "end": 60.84
+        }
+      ]
     },
     {
       "orderIndex": 10,
@@ -469,7 +1198,173 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Found wanting' là thành ngữ cổ bắt nguồn từ Kinh Thánh, nghĩa là bị đánh giá là thiếu sót, không đạt chuẩn hoặc không đủ phẩm chất.",
       "tokenCount": 33,
-      "wordTimings": [{"word":"Second,","start":61.67,"end":62.4},{"word":"judging.","start":62.4,"end":63.36},{"word":"We","start":63.36,"end":63.52},{"word":"know","start":63.52,"end":63.76},{"word":"people","start":63.76,"end":64},{"word":"who","start":64,"end":64.4},{"word":"are","start":64.4,"end":64.56},{"word":"like","start":64.56,"end":64.72},{"word":"this","start":64.72,"end":64.96},{"word":"in","start":64.96,"end":65.04},{"word":"conversation,","start":65.04,"end":65.68},{"word":"and","start":65.68,"end":65.76},{"word":"it's","start":65.76,"end":65.92},{"word":"very","start":65.92,"end":66.16},{"word":"hard","start":66.16,"end":66.32},{"word":"to","start":66.32,"end":66.48},{"word":"listen","start":66.48,"end":66.72},{"word":"to","start":66.72,"end":66.88},{"word":"somebody","start":66.88,"end":67.52},{"word":"if","start":67.52,"end":67.92},{"word":"you","start":67.92,"end":68.16},{"word":"know","start":68.16,"end":68.4},{"word":"that","start":68.4,"end":68.56},{"word":"you're","start":68.56,"end":68.72},{"word":"being","start":68.72,"end":69.04},{"word":"judged","start":69.04,"end":69.52},{"word":"and","start":69.52,"end":69.76},{"word":"found","start":69.76,"end":70.08},{"word":"wanting","start":70.08,"end":70.64},{"word":"at","start":70.64,"end":70.72},{"word":"the","start":70.72,"end":70.8},{"word":"same","start":70.8,"end":71.12},{"word":"time.","start":71.12,"end":71.95}]
+      "wordTimings": [
+        {
+          "word": "Second,",
+          "start": 61.67,
+          "end": 62.4
+        },
+        {
+          "word": "judging.",
+          "start": 62.4,
+          "end": 63.36
+        },
+        {
+          "word": "We",
+          "start": 63.36,
+          "end": 63.52
+        },
+        {
+          "word": "know",
+          "start": 63.52,
+          "end": 63.76
+        },
+        {
+          "word": "people",
+          "start": 63.76,
+          "end": 64
+        },
+        {
+          "word": "who",
+          "start": 64,
+          "end": 64.4
+        },
+        {
+          "word": "are",
+          "start": 64.4,
+          "end": 64.56
+        },
+        {
+          "word": "like",
+          "start": 64.56,
+          "end": 64.72
+        },
+        {
+          "word": "this",
+          "start": 64.72,
+          "end": 64.96
+        },
+        {
+          "word": "in",
+          "start": 64.96,
+          "end": 65.04
+        },
+        {
+          "word": "conversation,",
+          "start": 65.04,
+          "end": 65.68
+        },
+        {
+          "word": "and",
+          "start": 65.68,
+          "end": 65.76
+        },
+        {
+          "word": "it's",
+          "start": 65.76,
+          "end": 65.92
+        },
+        {
+          "word": "very",
+          "start": 65.92,
+          "end": 66.16
+        },
+        {
+          "word": "hard",
+          "start": 66.16,
+          "end": 66.32
+        },
+        {
+          "word": "to",
+          "start": 66.32,
+          "end": 66.48
+        },
+        {
+          "word": "listen",
+          "start": 66.48,
+          "end": 66.72
+        },
+        {
+          "word": "to",
+          "start": 66.72,
+          "end": 66.88
+        },
+        {
+          "word": "somebody",
+          "start": 66.88,
+          "end": 67.52
+        },
+        {
+          "word": "if",
+          "start": 67.52,
+          "end": 67.92
+        },
+        {
+          "word": "you",
+          "start": 67.92,
+          "end": 68.16
+        },
+        {
+          "word": "know",
+          "start": 68.16,
+          "end": 68.4
+        },
+        {
+          "word": "that",
+          "start": 68.4,
+          "end": 68.56
+        },
+        {
+          "word": "you're",
+          "start": 68.56,
+          "end": 68.72
+        },
+        {
+          "word": "being",
+          "start": 68.72,
+          "end": 69.04
+        },
+        {
+          "word": "judged",
+          "start": 69.04,
+          "end": 69.52
+        },
+        {
+          "word": "and",
+          "start": 69.52,
+          "end": 69.76
+        },
+        {
+          "word": "found",
+          "start": 69.76,
+          "end": 70.08
+        },
+        {
+          "word": "wanting",
+          "start": 70.08,
+          "end": 70.64
+        },
+        {
+          "word": "at",
+          "start": 70.64,
+          "end": 70.72
+        },
+        {
+          "word": "the",
+          "start": 70.72,
+          "end": 70.8
+        },
+        {
+          "word": "same",
+          "start": 70.8,
+          "end": 71.12
+        },
+        {
+          "word": "time.",
+          "start": 71.12,
+          "end": 71.95
+        }
+      ]
     },
     {
       "orderIndex": 11,
@@ -487,7 +1382,128 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian chia sẻ câu chuyện chân thực về mẹ mình để minh họa rằng năng lượng tiêu cực (negativity) tạo nên rào cản tâm lý khiến người khác ngại lắng nghe.",
       "tokenCount": 24,
-      "wordTimings": [{"word":"Third,","start":72.07,"end":72.88},{"word":"negativity.","start":72.88,"end":74.4},{"word":"You","start":74.4,"end":74.56},{"word":"can","start":74.56,"end":74.72},{"word":"fall","start":74.72,"end":74.96},{"word":"into","start":74.96,"end":75.2},{"word":"this.","start":75.2,"end":75.68},{"word":"My","start":75.68,"end":75.84},{"word":"mother,","start":75.84,"end":76.16},{"word":"in","start":76.16,"end":76.24},{"word":"the","start":76.24,"end":76.32},{"word":"last","start":76.32,"end":76.56},{"word":"years","start":76.56,"end":76.8},{"word":"of","start":76.8,"end":76.88},{"word":"her","start":76.88,"end":77.04},{"word":"life,","start":77.04,"end":77.28},{"word":"became","start":77.28,"end":77.68},{"word":"very","start":77.68,"end":78.08},{"word":"negative,","start":78.08,"end":78.48},{"word":"and","start":78.48,"end":78.56},{"word":"it's","start":78.56,"end":78.72},{"word":"hard","start":78.72,"end":78.88},{"word":"to","start":78.88,"end":79.04},{"word":"listen.","start":79.04,"end":79.3}]
+      "wordTimings": [
+        {
+          "word": "Third,",
+          "start": 72.07,
+          "end": 72.88
+        },
+        {
+          "word": "negativity.",
+          "start": 72.88,
+          "end": 74.4
+        },
+        {
+          "word": "You",
+          "start": 74.4,
+          "end": 74.56
+        },
+        {
+          "word": "can",
+          "start": 74.56,
+          "end": 74.72
+        },
+        {
+          "word": "fall",
+          "start": 74.72,
+          "end": 74.96
+        },
+        {
+          "word": "into",
+          "start": 74.96,
+          "end": 75.2
+        },
+        {
+          "word": "this.",
+          "start": 75.2,
+          "end": 75.68
+        },
+        {
+          "word": "My",
+          "start": 75.68,
+          "end": 75.84
+        },
+        {
+          "word": "mother,",
+          "start": 75.84,
+          "end": 76.16
+        },
+        {
+          "word": "in",
+          "start": 76.16,
+          "end": 76.24
+        },
+        {
+          "word": "the",
+          "start": 76.24,
+          "end": 76.32
+        },
+        {
+          "word": "last",
+          "start": 76.32,
+          "end": 76.56
+        },
+        {
+          "word": "years",
+          "start": 76.56,
+          "end": 76.8
+        },
+        {
+          "word": "of",
+          "start": 76.8,
+          "end": 76.88
+        },
+        {
+          "word": "her",
+          "start": 76.88,
+          "end": 77.04
+        },
+        {
+          "word": "life,",
+          "start": 77.04,
+          "end": 77.28
+        },
+        {
+          "word": "became",
+          "start": 77.28,
+          "end": 77.68
+        },
+        {
+          "word": "very",
+          "start": 77.68,
+          "end": 78.08
+        },
+        {
+          "word": "negative,",
+          "start": 78.08,
+          "end": 78.48
+        },
+        {
+          "word": "and",
+          "start": 78.48,
+          "end": 78.56
+        },
+        {
+          "word": "it's",
+          "start": 78.56,
+          "end": 78.72
+        },
+        {
+          "word": "hard",
+          "start": 78.72,
+          "end": 78.88
+        },
+        {
+          "word": "to",
+          "start": 78.88,
+          "end": 79.04
+        },
+        {
+          "word": "listen.",
+          "start": 79.04,
+          "end": 79.3
+        }
+      ]
     },
     {
       "orderIndex": 12,
@@ -507,7 +1523,148 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Tính từ 'dreadful' mang sắc thái khó chịu, ghê sợ hoặc tồi tệ theo lối nói điển hình của người Anh.",
       "tokenCount": 28,
-      "wordTimings": [{"word":"I","start":79.42,"end":79.6},{"word":"remember","start":79.6,"end":79.92},{"word":"one","start":79.92,"end":80.08},{"word":"day,","start":80.08,"end":80.24},{"word":"I","start":80.24,"end":80.32},{"word":"said","start":80.32,"end":80.48},{"word":"to","start":80.48,"end":80.64},{"word":"her,","start":80.64,"end":81.28},{"word":"\"It's","start":81.28,"end":81.44},{"word":"October","start":81.44,"end":81.8},{"word":"1","start":81.8,"end":82.16},{"word":"today,\"","start":82.16,"end":82.48},{"word":"and","start":82.48,"end":82.56},{"word":"she","start":82.56,"end":82.72},{"word":"said,","start":82.72,"end":82.88},{"word":"\"I","start":82.88,"end":83.04},{"word":"know,","start":83.04,"end":83.28},{"word":"isn't","start":83.28,"end":83.44},{"word":"it","start":83.44,"end":84.84},{"word":"dreadful?\"","start":84.84,"end":87.12},{"word":"It's","start":87.12,"end":87.36},{"word":"hard","start":87.36,"end":87.6},{"word":"to","start":87.6,"end":87.76},{"word":"listen","start":87.76,"end":88.08},{"word":"when","start":88.08,"end":88.24},{"word":"somebody's","start":88.24,"end":88.72},{"word":"that","start":88.72,"end":88.96},{"word":"negative.","start":88.96,"end":89.75}]
+      "wordTimings": [
+        {
+          "word": "I",
+          "start": 79.42,
+          "end": 79.6
+        },
+        {
+          "word": "remember",
+          "start": 79.6,
+          "end": 79.92
+        },
+        {
+          "word": "one",
+          "start": 79.92,
+          "end": 80.08
+        },
+        {
+          "word": "day,",
+          "start": 80.08,
+          "end": 80.24
+        },
+        {
+          "word": "I",
+          "start": 80.24,
+          "end": 80.32
+        },
+        {
+          "word": "said",
+          "start": 80.32,
+          "end": 80.48
+        },
+        {
+          "word": "to",
+          "start": 80.48,
+          "end": 80.64
+        },
+        {
+          "word": "her,",
+          "start": 80.64,
+          "end": 81.28
+        },
+        {
+          "word": "\"It's",
+          "start": 81.28,
+          "end": 81.44
+        },
+        {
+          "word": "October",
+          "start": 81.44,
+          "end": 81.8
+        },
+        {
+          "word": "1",
+          "start": 81.8,
+          "end": 82.16
+        },
+        {
+          "word": "today,\"",
+          "start": 82.16,
+          "end": 82.48
+        },
+        {
+          "word": "and",
+          "start": 82.48,
+          "end": 82.56
+        },
+        {
+          "word": "she",
+          "start": 82.56,
+          "end": 82.72
+        },
+        {
+          "word": "said,",
+          "start": 82.72,
+          "end": 82.88
+        },
+        {
+          "word": "\"I",
+          "start": 82.88,
+          "end": 83.04
+        },
+        {
+          "word": "know,",
+          "start": 83.04,
+          "end": 83.28
+        },
+        {
+          "word": "isn't",
+          "start": 83.28,
+          "end": 83.44
+        },
+        {
+          "word": "it",
+          "start": 83.44,
+          "end": 84.84
+        },
+        {
+          "word": "dreadful?\"",
+          "start": 84.84,
+          "end": 87.12
+        },
+        {
+          "word": "It's",
+          "start": 87.12,
+          "end": 87.36
+        },
+        {
+          "word": "hard",
+          "start": 87.36,
+          "end": 87.6
+        },
+        {
+          "word": "to",
+          "start": 87.6,
+          "end": 87.76
+        },
+        {
+          "word": "listen",
+          "start": 87.76,
+          "end": 88.08
+        },
+        {
+          "word": "when",
+          "start": 88.08,
+          "end": 88.24
+        },
+        {
+          "word": "somebody's",
+          "start": 88.24,
+          "end": 88.72
+        },
+        {
+          "word": "that",
+          "start": 88.72,
+          "end": 88.96
+        },
+        {
+          "word": "negative.",
+          "start": 88.96,
+          "end": 89.75
+        }
+      ]
     },
     {
       "orderIndex": 13,
@@ -527,7 +1684,103 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian tự trào văn hóa Anh bằng cách ví von thói than vãn (complaining) như 'national art' hay 'national sport'.",
       "tokenCount": 19,
-      "wordTimings": [{"word":"And","start":90.83,"end":91.12},{"word":"another","start":91.12,"end":91.52},{"word":"form","start":91.52,"end":91.76},{"word":"of","start":91.76,"end":91.84},{"word":"negativity,","start":91.84,"end":92.56},{"word":"complaining.","start":92.56,"end":93.6},{"word":"Well,","start":93.6,"end":93.92},{"word":"this","start":93.92,"end":94.24},{"word":"is","start":94.24,"end":94.48},{"word":"the","start":94.48,"end":94.8},{"word":"national","start":94.8,"end":95.6},{"word":"art","start":95.6,"end":96},{"word":"of","start":96,"end":96.24},{"word":"the","start":96.24,"end":96.4},{"word":"U.K.","start":96.4,"end":97.52},{"word":"It's","start":97.52,"end":98},{"word":"our","start":98,"end":98.08},{"word":"national","start":98.08,"end":98.48},{"word":"sport.","start":98.48,"end":98.66}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 90.83,
+          "end": 91.12
+        },
+        {
+          "word": "another",
+          "start": 91.12,
+          "end": 91.52
+        },
+        {
+          "word": "form",
+          "start": 91.52,
+          "end": 91.76
+        },
+        {
+          "word": "of",
+          "start": 91.76,
+          "end": 91.84
+        },
+        {
+          "word": "negativity,",
+          "start": 91.84,
+          "end": 92.56
+        },
+        {
+          "word": "complaining.",
+          "start": 92.56,
+          "end": 93.6
+        },
+        {
+          "word": "Well,",
+          "start": 93.6,
+          "end": 93.92
+        },
+        {
+          "word": "this",
+          "start": 93.92,
+          "end": 94.24
+        },
+        {
+          "word": "is",
+          "start": 94.24,
+          "end": 94.48
+        },
+        {
+          "word": "the",
+          "start": 94.48,
+          "end": 94.8
+        },
+        {
+          "word": "national",
+          "start": 94.8,
+          "end": 95.6
+        },
+        {
+          "word": "art",
+          "start": 95.6,
+          "end": 96
+        },
+        {
+          "word": "of",
+          "start": 96,
+          "end": 96.24
+        },
+        {
+          "word": "the",
+          "start": 96.24,
+          "end": 96.4
+        },
+        {
+          "word": "U.K.",
+          "start": 96.4,
+          "end": 97.52
+        },
+        {
+          "word": "It's",
+          "start": 97.52,
+          "end": 98
+        },
+        {
+          "word": "our",
+          "start": 98,
+          "end": 98.08
+        },
+        {
+          "word": "national",
+          "start": 98.08,
+          "end": 98.48
+        },
+        {
+          "word": "sport.",
+          "start": 98.48,
+          "end": 98.66
+        }
+      ]
     },
     {
       "orderIndex": 14,
@@ -545,7 +1798,133 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm 'viral misery' (nỗi đau khổ lây lan như virus) đối lập với 'spreading sunshine and lightness' (lan tỏa sự tươi sáng và nhẹ nhõm).",
       "tokenCount": 25,
-      "wordTimings": [{"word":"We","start":98.78,"end":98.99},{"word":"complain","start":98.99,"end":99.2},{"word":"about","start":99.2,"end":99.44},{"word":"the","start":99.44,"end":99.52},{"word":"weather,","start":99.52,"end":100.16},{"word":"sport,","start":100.16,"end":100.56},{"word":"about","start":100.56,"end":100.72},{"word":"politics,","start":100.72,"end":101.2},{"word":"about","start":101.2,"end":101.44},{"word":"everything,","start":101.44,"end":102},{"word":"but","start":102,"end":102.16},{"word":"actually,","start":102.16,"end":102.48},{"word":"complaining","start":102.48,"end":102.96},{"word":"is","start":102.96,"end":103.12},{"word":"viral","start":103.12,"end":103.6},{"word":"misery.","start":103.6,"end":104.56},{"word":"It's","start":104.56,"end":104.8},{"word":"not","start":104.8,"end":104.96},{"word":"spreading","start":104.96,"end":105.36},{"word":"sunshine","start":105.36,"end":105.92},{"word":"and","start":105.92,"end":106.08},{"word":"lightness","start":106.08,"end":106.48},{"word":"in","start":106.48,"end":106.64},{"word":"the","start":106.64,"end":106.72},{"word":"world.","start":106.72,"end":107.33}]
+      "wordTimings": [
+        {
+          "word": "We",
+          "start": 98.78,
+          "end": 98.99
+        },
+        {
+          "word": "complain",
+          "start": 98.99,
+          "end": 99.2
+        },
+        {
+          "word": "about",
+          "start": 99.2,
+          "end": 99.44
+        },
+        {
+          "word": "the",
+          "start": 99.44,
+          "end": 99.52
+        },
+        {
+          "word": "weather,",
+          "start": 99.52,
+          "end": 100.16
+        },
+        {
+          "word": "sport,",
+          "start": 100.16,
+          "end": 100.56
+        },
+        {
+          "word": "about",
+          "start": 100.56,
+          "end": 100.72
+        },
+        {
+          "word": "politics,",
+          "start": 100.72,
+          "end": 101.2
+        },
+        {
+          "word": "about",
+          "start": 101.2,
+          "end": 101.44
+        },
+        {
+          "word": "everything,",
+          "start": 101.44,
+          "end": 102
+        },
+        {
+          "word": "but",
+          "start": 102,
+          "end": 102.16
+        },
+        {
+          "word": "actually,",
+          "start": 102.16,
+          "end": 102.48
+        },
+        {
+          "word": "complaining",
+          "start": 102.48,
+          "end": 102.96
+        },
+        {
+          "word": "is",
+          "start": 102.96,
+          "end": 103.12
+        },
+        {
+          "word": "viral",
+          "start": 103.12,
+          "end": 103.6
+        },
+        {
+          "word": "misery.",
+          "start": 103.6,
+          "end": 104.56
+        },
+        {
+          "word": "It's",
+          "start": 104.56,
+          "end": 104.8
+        },
+        {
+          "word": "not",
+          "start": 104.8,
+          "end": 104.96
+        },
+        {
+          "word": "spreading",
+          "start": 104.96,
+          "end": 105.36
+        },
+        {
+          "word": "sunshine",
+          "start": 105.36,
+          "end": 105.92
+        },
+        {
+          "word": "and",
+          "start": 105.92,
+          "end": 106.08
+        },
+        {
+          "word": "lightness",
+          "start": 106.08,
+          "end": 106.48
+        },
+        {
+          "word": "in",
+          "start": 106.48,
+          "end": 106.64
+        },
+        {
+          "word": "the",
+          "start": 106.64,
+          "end": 106.72
+        },
+        {
+          "word": "world.",
+          "start": 106.72,
+          "end": 107.33
+        }
+      ]
     },
     {
       "orderIndex": 15,
@@ -562,7 +1941,93 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Blamethrower' là từ ghép sáng tạo hài hước (nhại theo 'flamethrower' - súng phun lửa), chỉ người luôn trút mọi tội lỗi lên đầu người khác.",
       "tokenCount": 17,
-      "wordTimings": [{"word":"Excuses.","start":108.19,"end":110.08},{"word":"We've","start":110.08,"end":110.32},{"word":"all","start":110.32,"end":110.64},{"word":"met","start":110.64,"end":110.88},{"word":"this","start":110.88,"end":111.04},{"word":"guy.","start":111.04,"end":111.36},{"word":"Maybe","start":111.36,"end":111.84},{"word":"we've","start":111.84,"end":112},{"word":"all","start":112,"end":112.16},{"word":"been","start":112.16,"end":112.4},{"word":"this","start":112.4,"end":112.64},{"word":"guy.","start":112.64,"end":112.88},{"word":"Some","start":112.88,"end":113.12},{"word":"people","start":113.12,"end":113.68},{"word":"have","start":113.68,"end":113.92},{"word":"a","start":113.92,"end":114.62},{"word":"blamethrower.","start":114.62,"end":115.32}]
+      "wordTimings": [
+        {
+          "word": "Excuses.",
+          "start": 108.19,
+          "end": 110.08
+        },
+        {
+          "word": "We've",
+          "start": 110.08,
+          "end": 110.32
+        },
+        {
+          "word": "all",
+          "start": 110.32,
+          "end": 110.64
+        },
+        {
+          "word": "met",
+          "start": 110.64,
+          "end": 110.88
+        },
+        {
+          "word": "this",
+          "start": 110.88,
+          "end": 111.04
+        },
+        {
+          "word": "guy.",
+          "start": 111.04,
+          "end": 111.36
+        },
+        {
+          "word": "Maybe",
+          "start": 111.36,
+          "end": 111.84
+        },
+        {
+          "word": "we've",
+          "start": 111.84,
+          "end": 112
+        },
+        {
+          "word": "all",
+          "start": 112,
+          "end": 112.16
+        },
+        {
+          "word": "been",
+          "start": 112.16,
+          "end": 112.4
+        },
+        {
+          "word": "this",
+          "start": 112.4,
+          "end": 112.64
+        },
+        {
+          "word": "guy.",
+          "start": 112.64,
+          "end": 112.88
+        },
+        {
+          "word": "Some",
+          "start": 112.88,
+          "end": 113.12
+        },
+        {
+          "word": "people",
+          "start": 113.12,
+          "end": 113.68
+        },
+        {
+          "word": "have",
+          "start": 113.68,
+          "end": 113.92
+        },
+        {
+          "word": "a",
+          "start": 113.92,
+          "end": 114.62
+        },
+        {
+          "word": "blamethrower.",
+          "start": 114.62,
+          "end": 115.32
+        }
+      ]
     },
     {
       "orderIndex": 16,
@@ -580,7 +2045,143 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Pass it on' (đùn đẩy) và 'take responsibility for actions' (chịu trách nhiệm về hành động) là các diễn đạt thiết yếu về trách nhiệm cá nhân.",
       "tokenCount": 27,
-      "wordTimings": [{"word":"They","start":115.49,"end":115.68},{"word":"just","start":115.68,"end":116.32},{"word":"pass","start":116.32,"end":116.64},{"word":"it","start":116.64,"end":116.8},{"word":"on","start":116.8,"end":116.88},{"word":"to","start":116.88,"end":117.12},{"word":"everybody","start":117.12,"end":117.52},{"word":"else","start":117.52,"end":117.68},{"word":"and","start":117.68,"end":117.84},{"word":"don't","start":117.84,"end":118},{"word":"take","start":118,"end":118.24},{"word":"responsibility","start":118.24,"end":118.88},{"word":"for","start":118.88,"end":119.04},{"word":"their","start":119.04,"end":119.2},{"word":"actions,","start":119.2,"end":119.52},{"word":"and","start":119.52,"end":119.6},{"word":"again,","start":119.6,"end":119.92},{"word":"hard","start":119.92,"end":120.16},{"word":"to","start":120.16,"end":120.32},{"word":"listen","start":120.32,"end":120.48},{"word":"to","start":120.48,"end":120.64},{"word":"somebody","start":120.64,"end":120.96},{"word":"who","start":120.96,"end":121.04},{"word":"is","start":121.04,"end":121.12},{"word":"being","start":121.12,"end":121.36},{"word":"like","start":121.36,"end":121.6},{"word":"that.","start":121.6,"end":122.42}]
+      "wordTimings": [
+        {
+          "word": "They",
+          "start": 115.49,
+          "end": 115.68
+        },
+        {
+          "word": "just",
+          "start": 115.68,
+          "end": 116.32
+        },
+        {
+          "word": "pass",
+          "start": 116.32,
+          "end": 116.64
+        },
+        {
+          "word": "it",
+          "start": 116.64,
+          "end": 116.8
+        },
+        {
+          "word": "on",
+          "start": 116.8,
+          "end": 116.88
+        },
+        {
+          "word": "to",
+          "start": 116.88,
+          "end": 117.12
+        },
+        {
+          "word": "everybody",
+          "start": 117.12,
+          "end": 117.52
+        },
+        {
+          "word": "else",
+          "start": 117.52,
+          "end": 117.68
+        },
+        {
+          "word": "and",
+          "start": 117.68,
+          "end": 117.84
+        },
+        {
+          "word": "don't",
+          "start": 117.84,
+          "end": 118
+        },
+        {
+          "word": "take",
+          "start": 118,
+          "end": 118.24
+        },
+        {
+          "word": "responsibility",
+          "start": 118.24,
+          "end": 118.88
+        },
+        {
+          "word": "for",
+          "start": 118.88,
+          "end": 119.04
+        },
+        {
+          "word": "their",
+          "start": 119.04,
+          "end": 119.2
+        },
+        {
+          "word": "actions,",
+          "start": 119.2,
+          "end": 119.52
+        },
+        {
+          "word": "and",
+          "start": 119.52,
+          "end": 119.6
+        },
+        {
+          "word": "again,",
+          "start": 119.6,
+          "end": 119.92
+        },
+        {
+          "word": "hard",
+          "start": 119.92,
+          "end": 120.16
+        },
+        {
+          "word": "to",
+          "start": 120.16,
+          "end": 120.32
+        },
+        {
+          "word": "listen",
+          "start": 120.32,
+          "end": 120.48
+        },
+        {
+          "word": "to",
+          "start": 120.48,
+          "end": 120.64
+        },
+        {
+          "word": "somebody",
+          "start": 120.64,
+          "end": 120.96
+        },
+        {
+          "word": "who",
+          "start": 120.96,
+          "end": 121.04
+        },
+        {
+          "word": "is",
+          "start": 121.04,
+          "end": 121.12
+        },
+        {
+          "word": "being",
+          "start": 121.12,
+          "end": 121.36
+        },
+        {
+          "word": "like",
+          "start": 121.36,
+          "end": 121.6
+        },
+        {
+          "word": "that.",
+          "start": 121.6,
+          "end": 122.42
+        }
+      ]
     },
     {
       "orderIndex": 17,
@@ -598,7 +2199,78 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Penultimate' nghĩa là vị trí kế chót (thứ 6/7). 'Embroidery' ẩn dụ cho việc thêu hoa dệt gấm, phóng đại sự việc quá mức.",
       "tokenCount": 14,
-      "wordTimings": [{"word":"Penultimate,","start":122.54,"end":123.2},{"word":"the","start":123.2,"end":123.4},{"word":"sixth","start":123.4,"end":123.6},{"word":"of","start":123.6,"end":123.76},{"word":"the","start":123.76,"end":123.84},{"word":"seven,","start":123.84,"end":124.72},{"word":"embroidery,","start":124.72,"end":126.84},{"word":"exaggeration.","start":126.84,"end":128.4},{"word":"It","start":128.4,"end":128.56},{"word":"demeans","start":128.56,"end":128.96},{"word":"our","start":128.96,"end":129.12},{"word":"language,","start":129.12,"end":129.52},{"word":"actually,","start":129.52,"end":129.92},{"word":"sometimes.","start":129.92,"end":130.5}]
+      "wordTimings": [
+        {
+          "word": "Penultimate,",
+          "start": 122.54,
+          "end": 123.2
+        },
+        {
+          "word": "the",
+          "start": 123.2,
+          "end": 123.4
+        },
+        {
+          "word": "sixth",
+          "start": 123.4,
+          "end": 123.6
+        },
+        {
+          "word": "of",
+          "start": 123.6,
+          "end": 123.76
+        },
+        {
+          "word": "the",
+          "start": 123.76,
+          "end": 123.84
+        },
+        {
+          "word": "seven,",
+          "start": 123.84,
+          "end": 124.72
+        },
+        {
+          "word": "embroidery,",
+          "start": 124.72,
+          "end": 126.84
+        },
+        {
+          "word": "exaggeration.",
+          "start": 126.84,
+          "end": 128.4
+        },
+        {
+          "word": "It",
+          "start": 128.4,
+          "end": 128.56
+        },
+        {
+          "word": "demeans",
+          "start": 128.56,
+          "end": 128.96
+        },
+        {
+          "word": "our",
+          "start": 128.96,
+          "end": 129.12
+        },
+        {
+          "word": "language,",
+          "start": 129.12,
+          "end": 129.52
+        },
+        {
+          "word": "actually,",
+          "start": 129.52,
+          "end": 129.92
+        },
+        {
+          "word": "sometimes.",
+          "start": 129.92,
+          "end": 130.5
+        }
+      ]
     },
     {
       "orderIndex": 18,
@@ -616,7 +2288,193 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian phê phán việc lạm dụng những từ cảm thán như 'awesome' làm chai sạn ngôn từ, dẫn đến sự thiếu trung thực.",
       "tokenCount": 37,
-      "wordTimings": [{"word":"For","start":130.62,"end":130.72},{"word":"example,","start":130.72,"end":131.2},{"word":"if","start":131.2,"end":131.36},{"word":"I","start":131.36,"end":131.44},{"word":"see","start":131.44,"end":131.68},{"word":"something","start":131.68,"end":132},{"word":"that","start":132,"end":132.24},{"word":"really","start":132.24,"end":132.56},{"word":"is","start":132.56,"end":132.96},{"word":"awesome,","start":132.96,"end":133.84},{"word":"what","start":133.84,"end":134},{"word":"do","start":134,"end":134.08},{"word":"I","start":134.08,"end":134.24},{"word":"call","start":134.24,"end":134.48},{"word":"it?","start":134.48,"end":137.84},{"word":"And","start":137.84,"end":138},{"word":"then,","start":138,"end":138.16},{"word":"of","start":138.16,"end":138.24},{"word":"course,","start":138.24,"end":138.48},{"word":"this","start":138.48,"end":138.72},{"word":"exaggeration","start":138.72,"end":139.52},{"word":"becomes","start":139.52,"end":140},{"word":"lying,","start":140,"end":140.56},{"word":"and","start":140.56,"end":141.28},{"word":"we","start":141.28,"end":141.44},{"word":"don't","start":141.44,"end":141.6},{"word":"want","start":141.6,"end":141.76},{"word":"to","start":141.76,"end":141.84},{"word":"listen","start":141.84,"end":142.08},{"word":"to","start":142.08,"end":142.16},{"word":"people","start":142.16,"end":142.4},{"word":"we","start":142.4,"end":142.48},{"word":"know","start":142.48,"end":142.64},{"word":"are","start":142.64,"end":142.72},{"word":"lying","start":142.72,"end":143.04},{"word":"to","start":143.04,"end":143.2},{"word":"us.","start":143.2,"end":144.15}]
+      "wordTimings": [
+        {
+          "word": "For",
+          "start": 130.62,
+          "end": 130.72
+        },
+        {
+          "word": "example,",
+          "start": 130.72,
+          "end": 131.2
+        },
+        {
+          "word": "if",
+          "start": 131.2,
+          "end": 131.36
+        },
+        {
+          "word": "I",
+          "start": 131.36,
+          "end": 131.44
+        },
+        {
+          "word": "see",
+          "start": 131.44,
+          "end": 131.68
+        },
+        {
+          "word": "something",
+          "start": 131.68,
+          "end": 132
+        },
+        {
+          "word": "that",
+          "start": 132,
+          "end": 132.24
+        },
+        {
+          "word": "really",
+          "start": 132.24,
+          "end": 132.56
+        },
+        {
+          "word": "is",
+          "start": 132.56,
+          "end": 132.96
+        },
+        {
+          "word": "awesome,",
+          "start": 132.96,
+          "end": 133.84
+        },
+        {
+          "word": "what",
+          "start": 133.84,
+          "end": 134
+        },
+        {
+          "word": "do",
+          "start": 134,
+          "end": 134.08
+        },
+        {
+          "word": "I",
+          "start": 134.08,
+          "end": 134.24
+        },
+        {
+          "word": "call",
+          "start": 134.24,
+          "end": 134.48
+        },
+        {
+          "word": "it?",
+          "start": 134.48,
+          "end": 137.84
+        },
+        {
+          "word": "And",
+          "start": 137.84,
+          "end": 138
+        },
+        {
+          "word": "then,",
+          "start": 138,
+          "end": 138.16
+        },
+        {
+          "word": "of",
+          "start": 138.16,
+          "end": 138.24
+        },
+        {
+          "word": "course,",
+          "start": 138.24,
+          "end": 138.48
+        },
+        {
+          "word": "this",
+          "start": 138.48,
+          "end": 138.72
+        },
+        {
+          "word": "exaggeration",
+          "start": 138.72,
+          "end": 139.52
+        },
+        {
+          "word": "becomes",
+          "start": 139.52,
+          "end": 140
+        },
+        {
+          "word": "lying,",
+          "start": 140,
+          "end": 140.56
+        },
+        {
+          "word": "and",
+          "start": 140.56,
+          "end": 141.28
+        },
+        {
+          "word": "we",
+          "start": 141.28,
+          "end": 141.44
+        },
+        {
+          "word": "don't",
+          "start": 141.44,
+          "end": 141.6
+        },
+        {
+          "word": "want",
+          "start": 141.6,
+          "end": 141.76
+        },
+        {
+          "word": "to",
+          "start": 141.76,
+          "end": 141.84
+        },
+        {
+          "word": "listen",
+          "start": 141.84,
+          "end": 142.08
+        },
+        {
+          "word": "to",
+          "start": 142.08,
+          "end": 142.16
+        },
+        {
+          "word": "people",
+          "start": 142.16,
+          "end": 142.4
+        },
+        {
+          "word": "we",
+          "start": 142.4,
+          "end": 142.48
+        },
+        {
+          "word": "know",
+          "start": 142.48,
+          "end": 142.64
+        },
+        {
+          "word": "are",
+          "start": 142.64,
+          "end": 142.72
+        },
+        {
+          "word": "lying",
+          "start": 142.72,
+          "end": 143.04
+        },
+        {
+          "word": "to",
+          "start": 143.04,
+          "end": 143.2
+        },
+        {
+          "word": "us.",
+          "start": 143.2,
+          "end": 144.15
+        }
+      ]
     },
     {
       "orderIndex": 19,
@@ -635,7 +2493,108 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Conflate' có nghĩa là gộp chung hoặc đánh đồng hai khái niệm khác nhau. 'Listening into the wind' diễn tả việc lắng nghe vô nghĩa, trôi tuột.",
       "tokenCount": 20,
-      "wordTimings": [{"word":"And","start":144.32,"end":144.48},{"word":"finally,","start":144.48,"end":145.6},{"word":"dogmatism.","start":145.6,"end":147.6},{"word":"The","start":147.6,"end":147.76},{"word":"confusion","start":147.76,"end":148.48},{"word":"of","start":148.48,"end":148.72},{"word":"facts","start":148.72,"end":149.84},{"word":"with","start":149.84,"end":150.08},{"word":"opinions.","start":150.08,"end":151.2},{"word":"When","start":151.2,"end":151.36},{"word":"those","start":151.36,"end":151.6},{"word":"two","start":151.6,"end":151.76},{"word":"things","start":151.76,"end":152},{"word":"get","start":152,"end":152.24},{"word":"conflated,","start":152.24,"end":153.44},{"word":"you're","start":153.44,"end":153.6},{"word":"listening","start":153.6,"end":153.92},{"word":"into","start":153.92,"end":154.16},{"word":"the","start":154.16,"end":154.24},{"word":"wind.","start":154.24,"end":154.5}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 144.32,
+          "end": 144.48
+        },
+        {
+          "word": "finally,",
+          "start": 144.48,
+          "end": 145.6
+        },
+        {
+          "word": "dogmatism.",
+          "start": 145.6,
+          "end": 147.6
+        },
+        {
+          "word": "The",
+          "start": 147.6,
+          "end": 147.76
+        },
+        {
+          "word": "confusion",
+          "start": 147.76,
+          "end": 148.48
+        },
+        {
+          "word": "of",
+          "start": 148.48,
+          "end": 148.72
+        },
+        {
+          "word": "facts",
+          "start": 148.72,
+          "end": 149.84
+        },
+        {
+          "word": "with",
+          "start": 149.84,
+          "end": 150.08
+        },
+        {
+          "word": "opinions.",
+          "start": 150.08,
+          "end": 151.2
+        },
+        {
+          "word": "When",
+          "start": 151.2,
+          "end": 151.36
+        },
+        {
+          "word": "those",
+          "start": 151.36,
+          "end": 151.6
+        },
+        {
+          "word": "two",
+          "start": 151.6,
+          "end": 151.76
+        },
+        {
+          "word": "things",
+          "start": 151.76,
+          "end": 152
+        },
+        {
+          "word": "get",
+          "start": 152,
+          "end": 152.24
+        },
+        {
+          "word": "conflated,",
+          "start": 152.24,
+          "end": 153.44
+        },
+        {
+          "word": "you're",
+          "start": 153.44,
+          "end": 153.6
+        },
+        {
+          "word": "listening",
+          "start": 153.6,
+          "end": 153.92
+        },
+        {
+          "word": "into",
+          "start": 153.92,
+          "end": 154.16
+        },
+        {
+          "word": "the",
+          "start": 154.16,
+          "end": 154.24
+        },
+        {
+          "word": "wind.",
+          "start": 154.24,
+          "end": 154.5
+        }
+      ]
     },
     {
       "orderIndex": 20,
@@ -653,7 +2612,108 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Bombard someone with something' là ẩn dụ quân sự miêu tả việc dồn dập áp đặt quan điểm khiến người đối diện ngột ngạt.",
       "tokenCount": 20,
-      "wordTimings": [{"word":"You","start":154.62,"end":154.71},{"word":"know,","start":154.71,"end":154.8},{"word":"somebody","start":154.8,"end":155.12},{"word":"is","start":155.12,"end":155.2},{"word":"bombarding","start":155.2,"end":155.76},{"word":"you","start":155.76,"end":155.92},{"word":"with","start":155.92,"end":156.08},{"word":"their","start":156.08,"end":156.24},{"word":"opinions","start":156.24,"end":156.64},{"word":"as","start":156.64,"end":156.88},{"word":"if","start":156.88,"end":156.96},{"word":"they","start":156.96,"end":157.04},{"word":"were","start":157.04,"end":157.2},{"word":"true.","start":157.2,"end":157.92},{"word":"It's","start":157.92,"end":158.16},{"word":"difficult","start":158.16,"end":158.56},{"word":"to","start":158.56,"end":158.72},{"word":"listen","start":158.72,"end":159.36},{"word":"to","start":159.36,"end":159.52},{"word":"that.","start":159.52,"end":160.42}]
+      "wordTimings": [
+        {
+          "word": "You",
+          "start": 154.62,
+          "end": 154.71
+        },
+        {
+          "word": "know,",
+          "start": 154.71,
+          "end": 154.8
+        },
+        {
+          "word": "somebody",
+          "start": 154.8,
+          "end": 155.12
+        },
+        {
+          "word": "is",
+          "start": 155.12,
+          "end": 155.2
+        },
+        {
+          "word": "bombarding",
+          "start": 155.2,
+          "end": 155.76
+        },
+        {
+          "word": "you",
+          "start": 155.76,
+          "end": 155.92
+        },
+        {
+          "word": "with",
+          "start": 155.92,
+          "end": 156.08
+        },
+        {
+          "word": "their",
+          "start": 156.08,
+          "end": 156.24
+        },
+        {
+          "word": "opinions",
+          "start": 156.24,
+          "end": 156.64
+        },
+        {
+          "word": "as",
+          "start": 156.64,
+          "end": 156.88
+        },
+        {
+          "word": "if",
+          "start": 156.88,
+          "end": 156.96
+        },
+        {
+          "word": "they",
+          "start": 156.96,
+          "end": 157.04
+        },
+        {
+          "word": "were",
+          "start": 157.04,
+          "end": 157.2
+        },
+        {
+          "word": "true.",
+          "start": 157.2,
+          "end": 157.92
+        },
+        {
+          "word": "It's",
+          "start": 157.92,
+          "end": 158.16
+        },
+        {
+          "word": "difficult",
+          "start": 158.16,
+          "end": 158.56
+        },
+        {
+          "word": "to",
+          "start": 158.56,
+          "end": 158.72
+        },
+        {
+          "word": "listen",
+          "start": 158.72,
+          "end": 159.36
+        },
+        {
+          "word": "to",
+          "start": 159.36,
+          "end": 159.52
+        },
+        {
+          "word": "that.",
+          "start": 159.52,
+          "end": 160.42
+        }
+      ]
     },
     {
       "orderIndex": 21,
@@ -671,7 +2731,163 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian chuyển đổi mạch diễn thuyết từ phê phán 7 tật xấu sang xây dựng giải pháp tích cực.",
       "tokenCount": 31,
-      "wordTimings": [{"word":"So","start":160.54,"end":160.64},{"word":"here","start":160.64,"end":160.88},{"word":"they","start":160.88,"end":161.04},{"word":"are,","start":161.04,"end":161.68},{"word":"seven","start":161.68,"end":162.48},{"word":"deadly","start":162.48,"end":162.8},{"word":"sins","start":162.8,"end":163.12},{"word":"of","start":163.12,"end":163.2},{"word":"speaking.","start":163.2,"end":163.76},{"word":"These","start":163.76,"end":164},{"word":"are","start":164,"end":164.08},{"word":"things","start":164.08,"end":164.48},{"word":"I","start":164.48,"end":164.64},{"word":"think","start":164.64,"end":164.88},{"word":"we","start":164.88,"end":165.04},{"word":"need","start":165.04,"end":165.2},{"word":"to","start":165.2,"end":165.44},{"word":"avoid.","start":165.44,"end":166.32},{"word":"But","start":166.32,"end":166.48},{"word":"is","start":166.48,"end":166.64},{"word":"there","start":166.64,"end":166.72},{"word":"a","start":166.72,"end":166.8},{"word":"positive","start":166.8,"end":167.6},{"word":"way","start":167.6,"end":167.76},{"word":"to","start":167.76,"end":167.92},{"word":"think","start":167.92,"end":168.08},{"word":"about","start":168.08,"end":168.32},{"word":"this?","start":168.32,"end":169.04},{"word":"Yes,","start":169.04,"end":169.28},{"word":"there","start":169.28,"end":169.52},{"word":"is.","start":169.52,"end":170.15}]
+      "wordTimings": [
+        {
+          "word": "So",
+          "start": 160.54,
+          "end": 160.64
+        },
+        {
+          "word": "here",
+          "start": 160.64,
+          "end": 160.88
+        },
+        {
+          "word": "they",
+          "start": 160.88,
+          "end": 161.04
+        },
+        {
+          "word": "are,",
+          "start": 161.04,
+          "end": 161.68
+        },
+        {
+          "word": "seven",
+          "start": 161.68,
+          "end": 162.48
+        },
+        {
+          "word": "deadly",
+          "start": 162.48,
+          "end": 162.8
+        },
+        {
+          "word": "sins",
+          "start": 162.8,
+          "end": 163.12
+        },
+        {
+          "word": "of",
+          "start": 163.12,
+          "end": 163.2
+        },
+        {
+          "word": "speaking.",
+          "start": 163.2,
+          "end": 163.76
+        },
+        {
+          "word": "These",
+          "start": 163.76,
+          "end": 164
+        },
+        {
+          "word": "are",
+          "start": 164,
+          "end": 164.08
+        },
+        {
+          "word": "things",
+          "start": 164.08,
+          "end": 164.48
+        },
+        {
+          "word": "I",
+          "start": 164.48,
+          "end": 164.64
+        },
+        {
+          "word": "think",
+          "start": 164.64,
+          "end": 164.88
+        },
+        {
+          "word": "we",
+          "start": 164.88,
+          "end": 165.04
+        },
+        {
+          "word": "need",
+          "start": 165.04,
+          "end": 165.2
+        },
+        {
+          "word": "to",
+          "start": 165.2,
+          "end": 165.44
+        },
+        {
+          "word": "avoid.",
+          "start": 165.44,
+          "end": 166.32
+        },
+        {
+          "word": "But",
+          "start": 166.32,
+          "end": 166.48
+        },
+        {
+          "word": "is",
+          "start": 166.48,
+          "end": 166.64
+        },
+        {
+          "word": "there",
+          "start": 166.64,
+          "end": 166.72
+        },
+        {
+          "word": "a",
+          "start": 166.72,
+          "end": 166.8
+        },
+        {
+          "word": "positive",
+          "start": 166.8,
+          "end": 167.6
+        },
+        {
+          "word": "way",
+          "start": 167.6,
+          "end": 167.76
+        },
+        {
+          "word": "to",
+          "start": 167.76,
+          "end": 167.92
+        },
+        {
+          "word": "think",
+          "start": 167.92,
+          "end": 168.08
+        },
+        {
+          "word": "about",
+          "start": 168.08,
+          "end": 168.32
+        },
+        {
+          "word": "this?",
+          "start": 168.32,
+          "end": 169.04
+        },
+        {
+          "word": "Yes,",
+          "start": 169.04,
+          "end": 169.28
+        },
+        {
+          "word": "there",
+          "start": 169.28,
+          "end": 169.52
+        },
+        {
+          "word": "is.",
+          "start": 169.52,
+          "end": 170.15
+        }
+      ]
     },
     {
       "orderIndex": 22,
@@ -689,7 +2905,168 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Cornerstone' và 'foundation' là các ẩn dụ kiến trúc chỉ nền móng thiết yếu để xây dựng một phong cách giao tiếp thuyết phục.",
       "tokenCount": 32,
-      "wordTimings": [{"word":"I'd","start":170.3,"end":170.56},{"word":"like","start":170.56,"end":170.72},{"word":"to","start":170.72,"end":171.12},{"word":"suggest","start":171.12,"end":171.6},{"word":"that","start":171.6,"end":171.76},{"word":"there","start":171.76,"end":171.92},{"word":"are","start":171.92,"end":172.08},{"word":"four","start":172.08,"end":172.48},{"word":"really","start":172.48,"end":172.88},{"word":"powerful","start":172.88,"end":173.84},{"word":"cornerstones,","start":173.84,"end":174.64},{"word":"foundations,","start":174.64,"end":175.92},{"word":"that","start":175.92,"end":176.08},{"word":"we","start":176.08,"end":176.24},{"word":"can","start":176.24,"end":176.4},{"word":"stand","start":176.4,"end":176.8},{"word":"on","start":176.8,"end":177.2},{"word":"if","start":177.2,"end":177.36},{"word":"we","start":177.36,"end":177.44},{"word":"want","start":177.44,"end":177.68},{"word":"our","start":177.68,"end":177.84},{"word":"speech","start":177.84,"end":178.48},{"word":"to","start":178.48,"end":178.64},{"word":"be","start":178.64,"end":178.88},{"word":"powerful","start":178.88,"end":179.76},{"word":"and","start":179.76,"end":179.92},{"word":"to","start":179.92,"end":180.08},{"word":"make","start":180.08,"end":180.32},{"word":"change","start":180.32,"end":180.64},{"word":"in","start":180.64,"end":180.72},{"word":"the","start":180.72,"end":180.88},{"word":"world.","start":180.88,"end":181.77}]
+      "wordTimings": [
+        {
+          "word": "I'd",
+          "start": 170.3,
+          "end": 170.56
+        },
+        {
+          "word": "like",
+          "start": 170.56,
+          "end": 170.72
+        },
+        {
+          "word": "to",
+          "start": 170.72,
+          "end": 171.12
+        },
+        {
+          "word": "suggest",
+          "start": 171.12,
+          "end": 171.6
+        },
+        {
+          "word": "that",
+          "start": 171.6,
+          "end": 171.76
+        },
+        {
+          "word": "there",
+          "start": 171.76,
+          "end": 171.92
+        },
+        {
+          "word": "are",
+          "start": 171.92,
+          "end": 172.08
+        },
+        {
+          "word": "four",
+          "start": 172.08,
+          "end": 172.48
+        },
+        {
+          "word": "really",
+          "start": 172.48,
+          "end": 172.88
+        },
+        {
+          "word": "powerful",
+          "start": 172.88,
+          "end": 173.84
+        },
+        {
+          "word": "cornerstones,",
+          "start": 173.84,
+          "end": 174.64
+        },
+        {
+          "word": "foundations,",
+          "start": 174.64,
+          "end": 175.92
+        },
+        {
+          "word": "that",
+          "start": 175.92,
+          "end": 176.08
+        },
+        {
+          "word": "we",
+          "start": 176.08,
+          "end": 176.24
+        },
+        {
+          "word": "can",
+          "start": 176.24,
+          "end": 176.4
+        },
+        {
+          "word": "stand",
+          "start": 176.4,
+          "end": 176.8
+        },
+        {
+          "word": "on",
+          "start": 176.8,
+          "end": 177.2
+        },
+        {
+          "word": "if",
+          "start": 177.2,
+          "end": 177.36
+        },
+        {
+          "word": "we",
+          "start": 177.36,
+          "end": 177.44
+        },
+        {
+          "word": "want",
+          "start": 177.44,
+          "end": 177.68
+        },
+        {
+          "word": "our",
+          "start": 177.68,
+          "end": 177.84
+        },
+        {
+          "word": "speech",
+          "start": 177.84,
+          "end": 178.48
+        },
+        {
+          "word": "to",
+          "start": 178.48,
+          "end": 178.64
+        },
+        {
+          "word": "be",
+          "start": 178.64,
+          "end": 178.88
+        },
+        {
+          "word": "powerful",
+          "start": 178.88,
+          "end": 179.76
+        },
+        {
+          "word": "and",
+          "start": 179.76,
+          "end": 179.92
+        },
+        {
+          "word": "to",
+          "start": 179.92,
+          "end": 180.08
+        },
+        {
+          "word": "make",
+          "start": 180.08,
+          "end": 180.32
+        },
+        {
+          "word": "change",
+          "start": 180.32,
+          "end": 180.64
+        },
+        {
+          "word": "in",
+          "start": 180.64,
+          "end": 180.72
+        },
+        {
+          "word": "the",
+          "start": 180.72,
+          "end": 180.88
+        },
+        {
+          "word": "world.",
+          "start": 180.88,
+          "end": 181.77
+        }
+      ]
     },
     {
       "orderIndex": 23,
@@ -709,7 +3086,183 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian chơi chữ thú vị giữa danh từ 'hail' (mưa đá) và động từ 'hail' (hoan nghênh, chào đón nồng nhiệt).",
       "tokenCount": 35,
-      "wordTimings": [{"word":"Fortunately,","start":182.14,"end":182.96},{"word":"these","start":182.96,"end":183.12},{"word":"things","start":183.12,"end":183.36},{"word":"spell","start":183.36,"end":183.68},{"word":"a","start":183.68,"end":183.76},{"word":"word.","start":183.76,"end":184.48},{"word":"The","start":184.48,"end":184.64},{"word":"word","start":184.64,"end":184.88},{"word":"is","start":184.88,"end":185.04},{"word":"\"hail,\"","start":185.04,"end":185.52},{"word":"and","start":185.52,"end":185.6},{"word":"it","start":185.6,"end":185.76},{"word":"has","start":185.76,"end":185.92},{"word":"a","start":185.92,"end":186},{"word":"great","start":186,"end":186.16},{"word":"definition","start":186.16,"end":186.96},{"word":"as","start":186.96,"end":187.12},{"word":"well.","start":187.12,"end":187.52},{"word":"I'm","start":187.52,"end":187.68},{"word":"not","start":187.68,"end":187.84},{"word":"talking","start":187.84,"end":188.08},{"word":"about","start":188.08,"end":188.24},{"word":"the","start":188.24,"end":188.4},{"word":"stuff","start":188.4,"end":188.56},{"word":"that","start":188.56,"end":188.8},{"word":"falls","start":188.8,"end":189.04},{"word":"from","start":189.04,"end":189.2},{"word":"the","start":189.2,"end":189.28},{"word":"sky","start":189.28,"end":189.52},{"word":"and","start":189.52,"end":189.68},{"word":"hits","start":189.68,"end":189.92},{"word":"you","start":189.92,"end":190.08},{"word":"on","start":190.08,"end":190.16},{"word":"the","start":190.16,"end":190.24},{"word":"head.","start":190.24,"end":190.82}]
+      "wordTimings": [
+        {
+          "word": "Fortunately,",
+          "start": 182.14,
+          "end": 182.96
+        },
+        {
+          "word": "these",
+          "start": 182.96,
+          "end": 183.12
+        },
+        {
+          "word": "things",
+          "start": 183.12,
+          "end": 183.36
+        },
+        {
+          "word": "spell",
+          "start": 183.36,
+          "end": 183.68
+        },
+        {
+          "word": "a",
+          "start": 183.68,
+          "end": 183.76
+        },
+        {
+          "word": "word.",
+          "start": 183.76,
+          "end": 184.48
+        },
+        {
+          "word": "The",
+          "start": 184.48,
+          "end": 184.64
+        },
+        {
+          "word": "word",
+          "start": 184.64,
+          "end": 184.88
+        },
+        {
+          "word": "is",
+          "start": 184.88,
+          "end": 185.04
+        },
+        {
+          "word": "\"hail,\"",
+          "start": 185.04,
+          "end": 185.52
+        },
+        {
+          "word": "and",
+          "start": 185.52,
+          "end": 185.6
+        },
+        {
+          "word": "it",
+          "start": 185.6,
+          "end": 185.76
+        },
+        {
+          "word": "has",
+          "start": 185.76,
+          "end": 185.92
+        },
+        {
+          "word": "a",
+          "start": 185.92,
+          "end": 186
+        },
+        {
+          "word": "great",
+          "start": 186,
+          "end": 186.16
+        },
+        {
+          "word": "definition",
+          "start": 186.16,
+          "end": 186.96
+        },
+        {
+          "word": "as",
+          "start": 186.96,
+          "end": 187.12
+        },
+        {
+          "word": "well.",
+          "start": 187.12,
+          "end": 187.52
+        },
+        {
+          "word": "I'm",
+          "start": 187.52,
+          "end": 187.68
+        },
+        {
+          "word": "not",
+          "start": 187.68,
+          "end": 187.84
+        },
+        {
+          "word": "talking",
+          "start": 187.84,
+          "end": 188.08
+        },
+        {
+          "word": "about",
+          "start": 188.08,
+          "end": 188.24
+        },
+        {
+          "word": "the",
+          "start": 188.24,
+          "end": 188.4
+        },
+        {
+          "word": "stuff",
+          "start": 188.4,
+          "end": 188.56
+        },
+        {
+          "word": "that",
+          "start": 188.56,
+          "end": 188.8
+        },
+        {
+          "word": "falls",
+          "start": 188.8,
+          "end": 189.04
+        },
+        {
+          "word": "from",
+          "start": 189.04,
+          "end": 189.2
+        },
+        {
+          "word": "the",
+          "start": 189.2,
+          "end": 189.28
+        },
+        {
+          "word": "sky",
+          "start": 189.28,
+          "end": 189.52
+        },
+        {
+          "word": "and",
+          "start": 189.52,
+          "end": 189.68
+        },
+        {
+          "word": "hits",
+          "start": 189.68,
+          "end": 189.92
+        },
+        {
+          "word": "you",
+          "start": 189.92,
+          "end": 190.08
+        },
+        {
+          "word": "on",
+          "start": 190.08,
+          "end": 190.16
+        },
+        {
+          "word": "the",
+          "start": 190.16,
+          "end": 190.24
+        },
+        {
+          "word": "head.",
+          "start": 190.24,
+          "end": 190.82
+        }
+      ]
     },
     {
       "orderIndex": 24,
@@ -727,7 +3280,198 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm 'acclaim enthusiastically' giải thích tầng nghĩa tích cực của từ 'hail', biểu thị sự đón nhận nồng nhiệt từ người nghe.",
       "tokenCount": 38,
-      "wordTimings": [{"word":"I'm","start":190.94,"end":191.12},{"word":"talking","start":191.12,"end":191.36},{"word":"about","start":191.36,"end":191.52},{"word":"this","start":191.52,"end":191.76},{"word":"definition,","start":191.76,"end":192.32},{"word":"to","start":192.32,"end":193.04},{"word":"greet","start":193.04,"end":193.36},{"word":"or","start":193.36,"end":193.52},{"word":"acclaim","start":193.52,"end":194.08},{"word":"enthusiastically,","start":194.08,"end":194.96},{"word":"which","start":194.96,"end":195.12},{"word":"is","start":195.12,"end":195.52},{"word":"how","start":195.52,"end":195.57},{"word":"I","start":195.57,"end":195.63},{"word":"think","start":195.63,"end":195.68},{"word":"our","start":195.68,"end":195.84},{"word":"words","start":195.84,"end":196.08},{"word":"will","start":196.08,"end":196.24},{"word":"be","start":196.24,"end":196.4},{"word":"received","start":196.4,"end":197.28},{"word":"if","start":197.28,"end":197.44},{"word":"we","start":197.44,"end":197.6},{"word":"stand","start":197.6,"end":197.84},{"word":"on","start":197.84,"end":198},{"word":"these","start":198,"end":198.16},{"word":"four","start":198.16,"end":198.4},{"word":"things.","start":198.4,"end":198.64},{"word":"So","start":198.64,"end":198.72},{"word":"what","start":198.72,"end":198.88},{"word":"do","start":198.88,"end":199.04},{"word":"they","start":199.04,"end":199.2},{"word":"stand","start":199.2,"end":199.44},{"word":"for?","start":199.44,"end":200.48},{"word":"See","start":200.48,"end":200.64},{"word":"if","start":200.64,"end":200.8},{"word":"you","start":200.8,"end":200.88},{"word":"can","start":200.88,"end":201.04},{"word":"guess.","start":201.04,"end":201.94}]
+      "wordTimings": [
+        {
+          "word": "I'm",
+          "start": 190.94,
+          "end": 191.12
+        },
+        {
+          "word": "talking",
+          "start": 191.12,
+          "end": 191.36
+        },
+        {
+          "word": "about",
+          "start": 191.36,
+          "end": 191.52
+        },
+        {
+          "word": "this",
+          "start": 191.52,
+          "end": 191.76
+        },
+        {
+          "word": "definition,",
+          "start": 191.76,
+          "end": 192.32
+        },
+        {
+          "word": "to",
+          "start": 192.32,
+          "end": 193.04
+        },
+        {
+          "word": "greet",
+          "start": 193.04,
+          "end": 193.36
+        },
+        {
+          "word": "or",
+          "start": 193.36,
+          "end": 193.52
+        },
+        {
+          "word": "acclaim",
+          "start": 193.52,
+          "end": 194.08
+        },
+        {
+          "word": "enthusiastically,",
+          "start": 194.08,
+          "end": 194.96
+        },
+        {
+          "word": "which",
+          "start": 194.96,
+          "end": 195.12
+        },
+        {
+          "word": "is",
+          "start": 195.12,
+          "end": 195.52
+        },
+        {
+          "word": "how",
+          "start": 195.52,
+          "end": 195.57
+        },
+        {
+          "word": "I",
+          "start": 195.57,
+          "end": 195.63
+        },
+        {
+          "word": "think",
+          "start": 195.63,
+          "end": 195.68
+        },
+        {
+          "word": "our",
+          "start": 195.68,
+          "end": 195.84
+        },
+        {
+          "word": "words",
+          "start": 195.84,
+          "end": 196.08
+        },
+        {
+          "word": "will",
+          "start": 196.08,
+          "end": 196.24
+        },
+        {
+          "word": "be",
+          "start": 196.24,
+          "end": 196.4
+        },
+        {
+          "word": "received",
+          "start": 196.4,
+          "end": 197.28
+        },
+        {
+          "word": "if",
+          "start": 197.28,
+          "end": 197.44
+        },
+        {
+          "word": "we",
+          "start": 197.44,
+          "end": 197.6
+        },
+        {
+          "word": "stand",
+          "start": 197.6,
+          "end": 197.84
+        },
+        {
+          "word": "on",
+          "start": 197.84,
+          "end": 198
+        },
+        {
+          "word": "these",
+          "start": 198,
+          "end": 198.16
+        },
+        {
+          "word": "four",
+          "start": 198.16,
+          "end": 198.4
+        },
+        {
+          "word": "things.",
+          "start": 198.4,
+          "end": 198.64
+        },
+        {
+          "word": "So",
+          "start": 198.64,
+          "end": 198.72
+        },
+        {
+          "word": "what",
+          "start": 198.72,
+          "end": 198.88
+        },
+        {
+          "word": "do",
+          "start": 198.88,
+          "end": 199.04
+        },
+        {
+          "word": "they",
+          "start": 199.04,
+          "end": 199.2
+        },
+        {
+          "word": "stand",
+          "start": 199.2,
+          "end": 199.44
+        },
+        {
+          "word": "for?",
+          "start": 199.44,
+          "end": 200.48
+        },
+        {
+          "word": "See",
+          "start": 200.48,
+          "end": 200.64
+        },
+        {
+          "word": "if",
+          "start": 200.64,
+          "end": 200.8
+        },
+        {
+          "word": "you",
+          "start": 200.8,
+          "end": 200.88
+        },
+        {
+          "word": "can",
+          "start": 200.88,
+          "end": 201.04
+        },
+        {
+          "word": "guess.",
+          "start": 201.04,
+          "end": 201.94
+        }
+      ]
     },
     {
       "orderIndex": 25,
@@ -747,7 +3491,83 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Honesty' là chữ cái đầu tiên của mô hình HAIL, định nghĩa ngắn gọn là 'straight and clear' (ngay thẳng và sáng tỏ).",
       "tokenCount": 15,
-      "wordTimings": [{"word":"The","start":202.14,"end":202.48},{"word":"H,","start":202.48,"end":203.36},{"word":"honesty,","start":203.36,"end":204},{"word":"of","start":204,"end":204.16},{"word":"course,","start":204.16,"end":205.52},{"word":"being","start":205.52,"end":205.76},{"word":"true","start":205.76,"end":206.16},{"word":"in","start":206.16,"end":206.24},{"word":"what","start":206.24,"end":206.4},{"word":"you","start":206.4,"end":206.56},{"word":"say,","start":206.56,"end":206.72},{"word":"being","start":206.72,"end":206.96},{"word":"straight","start":206.96,"end":207.28},{"word":"and","start":207.28,"end":207.44},{"word":"clear.","start":207.44,"end":208.17}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 202.14,
+          "end": 202.48
+        },
+        {
+          "word": "H,",
+          "start": 202.48,
+          "end": 203.36
+        },
+        {
+          "word": "honesty,",
+          "start": 203.36,
+          "end": 204
+        },
+        {
+          "word": "of",
+          "start": 204,
+          "end": 204.16
+        },
+        {
+          "word": "course,",
+          "start": 204.16,
+          "end": 205.52
+        },
+        {
+          "word": "being",
+          "start": 205.52,
+          "end": 205.76
+        },
+        {
+          "word": "true",
+          "start": 205.76,
+          "end": 206.16
+        },
+        {
+          "word": "in",
+          "start": 206.16,
+          "end": 206.24
+        },
+        {
+          "word": "what",
+          "start": 206.24,
+          "end": 206.4
+        },
+        {
+          "word": "you",
+          "start": 206.4,
+          "end": 206.56
+        },
+        {
+          "word": "say,",
+          "start": 206.56,
+          "end": 206.72
+        },
+        {
+          "word": "being",
+          "start": 206.72,
+          "end": 206.96
+        },
+        {
+          "word": "straight",
+          "start": 206.96,
+          "end": 207.28
+        },
+        {
+          "word": "and",
+          "start": 207.28,
+          "end": 207.44
+        },
+        {
+          "word": "clear.",
+          "start": 207.44,
+          "end": 208.17
+        }
+      ]
     },
     {
       "orderIndex": 26,
@@ -768,7 +3588,153 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Standing in your own truth' là cách nói thi vị về việc sống thật và tự tin với bản ngã độc bản của chính mình.",
       "tokenCount": 29,
-      "wordTimings": [{"word":"The","start":208.29,"end":208.56},{"word":"A","start":208.56,"end":208.88},{"word":"is","start":208.88,"end":209.04},{"word":"authenticity,","start":209.04,"end":210.56},{"word":"just","start":210.56,"end":211.2},{"word":"being","start":211.2,"end":211.44},{"word":"yourself.","start":211.44,"end":212.4},{"word":"A","start":212.4,"end":212.48},{"word":"friend","start":212.48,"end":212.72},{"word":"of","start":212.72,"end":212.8},{"word":"mine","start":212.8,"end":213.04},{"word":"described","start":213.04,"end":213.44},{"word":"it","start":213.44,"end":213.6},{"word":"as","start":213.6,"end":213.84},{"word":"standing","start":213.84,"end":214.32},{"word":"in","start":214.32,"end":214.48},{"word":"your","start":214.48,"end":214.64},{"word":"own","start":214.64,"end":214.88},{"word":"truth,","start":214.88,"end":215.36},{"word":"which","start":215.36,"end":215.52},{"word":"I","start":215.52,"end":215.6},{"word":"think","start":215.6,"end":215.76},{"word":"is","start":215.76,"end":215.92},{"word":"a","start":215.92,"end":216},{"word":"lovely","start":216,"end":216.24},{"word":"way","start":216.24,"end":216.4},{"word":"to","start":216.4,"end":216.56},{"word":"put","start":216.56,"end":216.8},{"word":"it.","start":216.8,"end":217.36}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 208.29,
+          "end": 208.56
+        },
+        {
+          "word": "A",
+          "start": 208.56,
+          "end": 208.88
+        },
+        {
+          "word": "is",
+          "start": 208.88,
+          "end": 209.04
+        },
+        {
+          "word": "authenticity,",
+          "start": 209.04,
+          "end": 210.56
+        },
+        {
+          "word": "just",
+          "start": 210.56,
+          "end": 211.2
+        },
+        {
+          "word": "being",
+          "start": 211.2,
+          "end": 211.44
+        },
+        {
+          "word": "yourself.",
+          "start": 211.44,
+          "end": 212.4
+        },
+        {
+          "word": "A",
+          "start": 212.4,
+          "end": 212.48
+        },
+        {
+          "word": "friend",
+          "start": 212.48,
+          "end": 212.72
+        },
+        {
+          "word": "of",
+          "start": 212.72,
+          "end": 212.8
+        },
+        {
+          "word": "mine",
+          "start": 212.8,
+          "end": 213.04
+        },
+        {
+          "word": "described",
+          "start": 213.04,
+          "end": 213.44
+        },
+        {
+          "word": "it",
+          "start": 213.44,
+          "end": 213.6
+        },
+        {
+          "word": "as",
+          "start": 213.6,
+          "end": 213.84
+        },
+        {
+          "word": "standing",
+          "start": 213.84,
+          "end": 214.32
+        },
+        {
+          "word": "in",
+          "start": 214.32,
+          "end": 214.48
+        },
+        {
+          "word": "your",
+          "start": 214.48,
+          "end": 214.64
+        },
+        {
+          "word": "own",
+          "start": 214.64,
+          "end": 214.88
+        },
+        {
+          "word": "truth,",
+          "start": 214.88,
+          "end": 215.36
+        },
+        {
+          "word": "which",
+          "start": 215.36,
+          "end": 215.52
+        },
+        {
+          "word": "I",
+          "start": 215.52,
+          "end": 215.6
+        },
+        {
+          "word": "think",
+          "start": 215.6,
+          "end": 215.76
+        },
+        {
+          "word": "is",
+          "start": 215.76,
+          "end": 215.92
+        },
+        {
+          "word": "a",
+          "start": 215.92,
+          "end": 216
+        },
+        {
+          "word": "lovely",
+          "start": 216,
+          "end": 216.24
+        },
+        {
+          "word": "way",
+          "start": 216.24,
+          "end": 216.4
+        },
+        {
+          "word": "to",
+          "start": 216.4,
+          "end": 216.56
+        },
+        {
+          "word": "put",
+          "start": 216.56,
+          "end": 216.8
+        },
+        {
+          "word": "it.",
+          "start": 216.8,
+          "end": 217.36
+        }
+      ]
     },
     {
       "orderIndex": 27,
@@ -789,7 +3755,98 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Being your word' nghĩa là lời nói đi đôi với việc làm, phẩm chất cốt lõi của uy tín và sự chính trực.",
       "tokenCount": 18,
-      "wordTimings": [{"word":"The","start":217.48,"end":217.68},{"word":"I","start":217.68,"end":218},{"word":"is","start":218,"end":218.24},{"word":"integrity,","start":218.24,"end":219.68},{"word":"being","start":219.68,"end":219.92},{"word":"your","start":219.92,"end":220.08},{"word":"word,","start":220.08,"end":220.32},{"word":"actually","start":220.32,"end":220.64},{"word":"doing","start":220.64,"end":220.88},{"word":"what","start":220.88,"end":221.12},{"word":"you","start":221.12,"end":221.28},{"word":"say,","start":221.28,"end":221.76},{"word":"and","start":221.76,"end":221.92},{"word":"being","start":221.92,"end":222.16},{"word":"somebody","start":222.16,"end":222.48},{"word":"people","start":222.48,"end":222.72},{"word":"can","start":222.72,"end":222.96},{"word":"trust.","start":222.96,"end":223.84}]
+      "wordTimings": [
+        {
+          "word": "The",
+          "start": 217.48,
+          "end": 217.68
+        },
+        {
+          "word": "I",
+          "start": 217.68,
+          "end": 218
+        },
+        {
+          "word": "is",
+          "start": 218,
+          "end": 218.24
+        },
+        {
+          "word": "integrity,",
+          "start": 218.24,
+          "end": 219.68
+        },
+        {
+          "word": "being",
+          "start": 219.68,
+          "end": 219.92
+        },
+        {
+          "word": "your",
+          "start": 219.92,
+          "end": 220.08
+        },
+        {
+          "word": "word,",
+          "start": 220.08,
+          "end": 220.32
+        },
+        {
+          "word": "actually",
+          "start": 220.32,
+          "end": 220.64
+        },
+        {
+          "word": "doing",
+          "start": 220.64,
+          "end": 220.88
+        },
+        {
+          "word": "what",
+          "start": 220.88,
+          "end": 221.12
+        },
+        {
+          "word": "you",
+          "start": 221.12,
+          "end": 221.28
+        },
+        {
+          "word": "say,",
+          "start": 221.28,
+          "end": 221.76
+        },
+        {
+          "word": "and",
+          "start": 221.76,
+          "end": 221.92
+        },
+        {
+          "word": "being",
+          "start": 221.92,
+          "end": 222.16
+        },
+        {
+          "word": "somebody",
+          "start": 222.16,
+          "end": 222.48
+        },
+        {
+          "word": "people",
+          "start": 222.48,
+          "end": 222.72
+        },
+        {
+          "word": "can",
+          "start": 222.72,
+          "end": 222.96
+        },
+        {
+          "word": "trust.",
+          "start": 222.96,
+          "end": 223.84
+        }
+      ]
     },
     {
       "orderIndex": 28,
@@ -810,7 +3867,108 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian định nghĩa 'Love' trong giao tiếp là thiện ý hướng thiện (wishing people well) thay vì tình cảm lãng mạn thông thường.",
       "tokenCount": 20,
-      "wordTimings": [{"word":"And","start":224.22,"end":224.48},{"word":"the","start":224.48,"end":224.72},{"word":"L","start":224.72,"end":225.6},{"word":"is","start":225.6,"end":225.84},{"word":"love.","start":225.84,"end":227.2},{"word":"I","start":227.2,"end":227.36},{"word":"don't","start":227.36,"end":227.52},{"word":"mean","start":227.52,"end":227.68},{"word":"romantic","start":227.68,"end":228.24},{"word":"love,","start":228.24,"end":229.28},{"word":"but","start":229.28,"end":229.44},{"word":"I","start":229.44,"end":229.52},{"word":"do","start":229.52,"end":229.68},{"word":"mean","start":229.68,"end":229.92},{"word":"wishing","start":229.92,"end":230.24},{"word":"people","start":230.24,"end":230.64},{"word":"well,","start":230.64,"end":232.08},{"word":"for","start":232.08,"end":232.24},{"word":"two","start":232.24,"end":232.4},{"word":"reasons.","start":232.4,"end":232.58}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 224.22,
+          "end": 224.48
+        },
+        {
+          "word": "the",
+          "start": 224.48,
+          "end": 224.72
+        },
+        {
+          "word": "L",
+          "start": 224.72,
+          "end": 225.6
+        },
+        {
+          "word": "is",
+          "start": 225.6,
+          "end": 225.84
+        },
+        {
+          "word": "love.",
+          "start": 225.84,
+          "end": 227.2
+        },
+        {
+          "word": "I",
+          "start": 227.2,
+          "end": 227.36
+        },
+        {
+          "word": "don't",
+          "start": 227.36,
+          "end": 227.52
+        },
+        {
+          "word": "mean",
+          "start": 227.52,
+          "end": 227.68
+        },
+        {
+          "word": "romantic",
+          "start": 227.68,
+          "end": 228.24
+        },
+        {
+          "word": "love,",
+          "start": 228.24,
+          "end": 229.28
+        },
+        {
+          "word": "but",
+          "start": 229.28,
+          "end": 229.44
+        },
+        {
+          "word": "I",
+          "start": 229.44,
+          "end": 229.52
+        },
+        {
+          "word": "do",
+          "start": 229.52,
+          "end": 229.68
+        },
+        {
+          "word": "mean",
+          "start": 229.68,
+          "end": 229.92
+        },
+        {
+          "word": "wishing",
+          "start": 229.92,
+          "end": 230.24
+        },
+        {
+          "word": "people",
+          "start": 230.24,
+          "end": 230.64
+        },
+        {
+          "word": "well,",
+          "start": 230.64,
+          "end": 232.08
+        },
+        {
+          "word": "for",
+          "start": 232.08,
+          "end": 232.24
+        },
+        {
+          "word": "two",
+          "start": 232.24,
+          "end": 232.4
+        },
+        {
+          "word": "reasons.",
+          "start": 232.4,
+          "end": 232.58
+        }
+      ]
     },
     {
       "orderIndex": 29,
@@ -828,7 +3986,138 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Ví dụ hóm hỉnh 'my goodness, you look ugly this morning' cho thấy sự thật thà trần trụi nếu thiếu vắng lòng trắc ẩn sẽ trở thành sự tàn nhẫn.",
       "tokenCount": 26,
-      "wordTimings": [{"word":"First","start":232.7,"end":232.96},{"word":"of","start":232.96,"end":233.12},{"word":"all,","start":233.12,"end":233.28},{"word":"I","start":233.28,"end":233.36},{"word":"think","start":233.36,"end":233.84},{"word":"absolute","start":233.84,"end":234.4},{"word":"honesty","start":234.4,"end":234.88},{"word":"may","start":234.88,"end":235.04},{"word":"not","start":235.04,"end":235.2},{"word":"be","start":235.2,"end":235.36},{"word":"what","start":235.36,"end":235.52},{"word":"we","start":235.52,"end":235.6},{"word":"want.","start":235.6,"end":235.84},{"word":"I","start":235.84,"end":235.92},{"word":"mean,","start":235.92,"end":236.08},{"word":"my","start":236.08,"end":236.24},{"word":"goodness,","start":236.24,"end":236.56},{"word":"you","start":236.56,"end":236.72},{"word":"look","start":236.72,"end":236.88},{"word":"ugly","start":236.88,"end":237.2},{"word":"this","start":237.2,"end":237.36},{"word":"morning.","start":237.36,"end":238.84},{"word":"Perhaps","start":238.84,"end":240},{"word":"that's","start":240,"end":240.24},{"word":"not","start":240.24,"end":240.48},{"word":"necessary.","start":240.48,"end":241.85}]
+      "wordTimings": [
+        {
+          "word": "First",
+          "start": 232.7,
+          "end": 232.96
+        },
+        {
+          "word": "of",
+          "start": 232.96,
+          "end": 233.12
+        },
+        {
+          "word": "all,",
+          "start": 233.12,
+          "end": 233.28
+        },
+        {
+          "word": "I",
+          "start": 233.28,
+          "end": 233.36
+        },
+        {
+          "word": "think",
+          "start": 233.36,
+          "end": 233.84
+        },
+        {
+          "word": "absolute",
+          "start": 233.84,
+          "end": 234.4
+        },
+        {
+          "word": "honesty",
+          "start": 234.4,
+          "end": 234.88
+        },
+        {
+          "word": "may",
+          "start": 234.88,
+          "end": 235.04
+        },
+        {
+          "word": "not",
+          "start": 235.04,
+          "end": 235.2
+        },
+        {
+          "word": "be",
+          "start": 235.2,
+          "end": 235.36
+        },
+        {
+          "word": "what",
+          "start": 235.36,
+          "end": 235.52
+        },
+        {
+          "word": "we",
+          "start": 235.52,
+          "end": 235.6
+        },
+        {
+          "word": "want.",
+          "start": 235.6,
+          "end": 235.84
+        },
+        {
+          "word": "I",
+          "start": 235.84,
+          "end": 235.92
+        },
+        {
+          "word": "mean,",
+          "start": 235.92,
+          "end": 236.08
+        },
+        {
+          "word": "my",
+          "start": 236.08,
+          "end": 236.24
+        },
+        {
+          "word": "goodness,",
+          "start": 236.24,
+          "end": 236.56
+        },
+        {
+          "word": "you",
+          "start": 236.56,
+          "end": 236.72
+        },
+        {
+          "word": "look",
+          "start": 236.72,
+          "end": 236.88
+        },
+        {
+          "word": "ugly",
+          "start": 236.88,
+          "end": 237.2
+        },
+        {
+          "word": "this",
+          "start": 237.2,
+          "end": 237.36
+        },
+        {
+          "word": "morning.",
+          "start": 237.36,
+          "end": 238.84
+        },
+        {
+          "word": "Perhaps",
+          "start": 238.84,
+          "end": 240
+        },
+        {
+          "word": "that's",
+          "start": 240,
+          "end": 240.24
+        },
+        {
+          "word": "not",
+          "start": 240.24,
+          "end": 240.48
+        },
+        {
+          "word": "necessary.",
+          "start": 240.48,
+          "end": 241.85
+        }
+      ]
     },
     {
       "orderIndex": 30,
@@ -846,7 +4135,203 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Tempered with' nghĩa là được tiết chế hoặc dung hòa. Trạng từ 'simultaneously' nhấn mạnh tính bất khả thi khi vừa muốn điều tốt đẹp lại vừa phán xét ai đó.",
       "tokenCount": 39,
-      "wordTimings": [{"word":"Tempered","start":242.02,"end":242.8},{"word":"with","start":242.8,"end":243.04},{"word":"love,","start":243.04,"end":243.44},{"word":"of","start":243.44,"end":243.52},{"word":"course,","start":243.52,"end":243.76},{"word":"honesty","start":243.76,"end":244.32},{"word":"is","start":244.32,"end":244.4},{"word":"a","start":244.4,"end":244.48},{"word":"great","start":244.48,"end":244.8},{"word":"thing.","start":244.8,"end":245.44},{"word":"But","start":245.44,"end":245.68},{"word":"also,","start":245.68,"end":246.32},{"word":"if","start":246.32,"end":246.48},{"word":"you're","start":246.48,"end":246.8},{"word":"really","start":246.8,"end":247.12},{"word":"wishing","start":247.12,"end":247.44},{"word":"somebody","start":247.44,"end":247.84},{"word":"well,","start":247.84,"end":248.64},{"word":"it's","start":248.64,"end":248.88},{"word":"very","start":248.88,"end":249.12},{"word":"hard","start":249.12,"end":249.36},{"word":"to","start":249.36,"end":249.52},{"word":"judge","start":249.52,"end":249.76},{"word":"them","start":249.76,"end":249.92},{"word":"at","start":249.92,"end":250.08},{"word":"the","start":250.08,"end":250.16},{"word":"same","start":250.16,"end":250.4},{"word":"time.","start":250.4,"end":251.28},{"word":"I'm","start":251.28,"end":251.52},{"word":"not","start":251.52,"end":251.68},{"word":"even","start":251.68,"end":251.84},{"word":"sure","start":251.84,"end":252.08},{"word":"you","start":252.08,"end":252.16},{"word":"can","start":252.16,"end":252.32},{"word":"do","start":252.32,"end":252.48},{"word":"those","start":252.48,"end":252.72},{"word":"two","start":252.72,"end":252.88},{"word":"things","start":252.88,"end":253.6},{"word":"simultaneously.","start":253.6,"end":254.81}]
+      "wordTimings": [
+        {
+          "word": "Tempered",
+          "start": 242.02,
+          "end": 242.8
+        },
+        {
+          "word": "with",
+          "start": 242.8,
+          "end": 243.04
+        },
+        {
+          "word": "love,",
+          "start": 243.04,
+          "end": 243.44
+        },
+        {
+          "word": "of",
+          "start": 243.44,
+          "end": 243.52
+        },
+        {
+          "word": "course,",
+          "start": 243.52,
+          "end": 243.76
+        },
+        {
+          "word": "honesty",
+          "start": 243.76,
+          "end": 244.32
+        },
+        {
+          "word": "is",
+          "start": 244.32,
+          "end": 244.4
+        },
+        {
+          "word": "a",
+          "start": 244.4,
+          "end": 244.48
+        },
+        {
+          "word": "great",
+          "start": 244.48,
+          "end": 244.8
+        },
+        {
+          "word": "thing.",
+          "start": 244.8,
+          "end": 245.44
+        },
+        {
+          "word": "But",
+          "start": 245.44,
+          "end": 245.68
+        },
+        {
+          "word": "also,",
+          "start": 245.68,
+          "end": 246.32
+        },
+        {
+          "word": "if",
+          "start": 246.32,
+          "end": 246.48
+        },
+        {
+          "word": "you're",
+          "start": 246.48,
+          "end": 246.8
+        },
+        {
+          "word": "really",
+          "start": 246.8,
+          "end": 247.12
+        },
+        {
+          "word": "wishing",
+          "start": 247.12,
+          "end": 247.44
+        },
+        {
+          "word": "somebody",
+          "start": 247.44,
+          "end": 247.84
+        },
+        {
+          "word": "well,",
+          "start": 247.84,
+          "end": 248.64
+        },
+        {
+          "word": "it's",
+          "start": 248.64,
+          "end": 248.88
+        },
+        {
+          "word": "very",
+          "start": 248.88,
+          "end": 249.12
+        },
+        {
+          "word": "hard",
+          "start": 249.12,
+          "end": 249.36
+        },
+        {
+          "word": "to",
+          "start": 249.36,
+          "end": 249.52
+        },
+        {
+          "word": "judge",
+          "start": 249.52,
+          "end": 249.76
+        },
+        {
+          "word": "them",
+          "start": 249.76,
+          "end": 249.92
+        },
+        {
+          "word": "at",
+          "start": 249.92,
+          "end": 250.08
+        },
+        {
+          "word": "the",
+          "start": 250.08,
+          "end": 250.16
+        },
+        {
+          "word": "same",
+          "start": 250.16,
+          "end": 250.4
+        },
+        {
+          "word": "time.",
+          "start": 250.4,
+          "end": 251.28
+        },
+        {
+          "word": "I'm",
+          "start": 251.28,
+          "end": 251.52
+        },
+        {
+          "word": "not",
+          "start": 251.52,
+          "end": 251.68
+        },
+        {
+          "word": "even",
+          "start": 251.68,
+          "end": 251.84
+        },
+        {
+          "word": "sure",
+          "start": 251.84,
+          "end": 252.08
+        },
+        {
+          "word": "you",
+          "start": 252.08,
+          "end": 252.16
+        },
+        {
+          "word": "can",
+          "start": 252.16,
+          "end": 252.32
+        },
+        {
+          "word": "do",
+          "start": 252.32,
+          "end": 252.48
+        },
+        {
+          "word": "those",
+          "start": 252.48,
+          "end": 252.72
+        },
+        {
+          "word": "two",
+          "start": 252.72,
+          "end": 252.88
+        },
+        {
+          "word": "things",
+          "start": 252.88,
+          "end": 253.6
+        },
+        {
+          "word": "simultaneously.",
+          "start": 253.6,
+          "end": 254.81
+        }
+      ]
     },
     {
       "orderIndex": 31,
@@ -866,7 +4351,143 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian chuyển chủ đề từ nội dung thông điệp (what you say) sang hình thức và kỹ thuật truyền tải âm thanh (how you say it).",
       "tokenCount": 27,
-      "wordTimings": [{"word":"So","start":255.21,"end":255.6},{"word":"hail.","start":255.6,"end":257.04},{"word":"Also,","start":257.04,"end":257.52},{"word":"now","start":257.52,"end":257.68},{"word":"that's","start":257.68,"end":258},{"word":"what","start":258,"end":258.24},{"word":"you","start":258.24,"end":258.4},{"word":"say,","start":258.4,"end":258.56},{"word":"and","start":258.56,"end":258.72},{"word":"it's","start":258.72,"end":258.88},{"word":"like","start":258.88,"end":259.04},{"word":"the","start":259.04,"end":259.12},{"word":"old","start":259.12,"end":259.36},{"word":"song,","start":259.36,"end":259.6},{"word":"it","start":259.6,"end":259.76},{"word":"is","start":259.76,"end":259.92},{"word":"what","start":259.92,"end":260.08},{"word":"you","start":260.08,"end":260.24},{"word":"say,","start":260.24,"end":260.48},{"word":"it's","start":260.48,"end":260.64},{"word":"also","start":260.64,"end":261.04},{"word":"the","start":261.04,"end":261.2},{"word":"way","start":261.2,"end":261.36},{"word":"that","start":261.36,"end":261.52},{"word":"you","start":261.52,"end":261.76},{"word":"say","start":261.76,"end":261.92},{"word":"it.","start":261.92,"end":262.5}]
+      "wordTimings": [
+        {
+          "word": "So",
+          "start": 255.21,
+          "end": 255.6
+        },
+        {
+          "word": "hail.",
+          "start": 255.6,
+          "end": 257.04
+        },
+        {
+          "word": "Also,",
+          "start": 257.04,
+          "end": 257.52
+        },
+        {
+          "word": "now",
+          "start": 257.52,
+          "end": 257.68
+        },
+        {
+          "word": "that's",
+          "start": 257.68,
+          "end": 258
+        },
+        {
+          "word": "what",
+          "start": 258,
+          "end": 258.24
+        },
+        {
+          "word": "you",
+          "start": 258.24,
+          "end": 258.4
+        },
+        {
+          "word": "say,",
+          "start": 258.4,
+          "end": 258.56
+        },
+        {
+          "word": "and",
+          "start": 258.56,
+          "end": 258.72
+        },
+        {
+          "word": "it's",
+          "start": 258.72,
+          "end": 258.88
+        },
+        {
+          "word": "like",
+          "start": 258.88,
+          "end": 259.04
+        },
+        {
+          "word": "the",
+          "start": 259.04,
+          "end": 259.12
+        },
+        {
+          "word": "old",
+          "start": 259.12,
+          "end": 259.36
+        },
+        {
+          "word": "song,",
+          "start": 259.36,
+          "end": 259.6
+        },
+        {
+          "word": "it",
+          "start": 259.6,
+          "end": 259.76
+        },
+        {
+          "word": "is",
+          "start": 259.76,
+          "end": 259.92
+        },
+        {
+          "word": "what",
+          "start": 259.92,
+          "end": 260.08
+        },
+        {
+          "word": "you",
+          "start": 260.08,
+          "end": 260.24
+        },
+        {
+          "word": "say,",
+          "start": 260.24,
+          "end": 260.48
+        },
+        {
+          "word": "it's",
+          "start": 260.48,
+          "end": 260.64
+        },
+        {
+          "word": "also",
+          "start": 260.64,
+          "end": 261.04
+        },
+        {
+          "word": "the",
+          "start": 261.04,
+          "end": 261.2
+        },
+        {
+          "word": "way",
+          "start": 261.2,
+          "end": 261.36
+        },
+        {
+          "word": "that",
+          "start": 261.36,
+          "end": 261.52
+        },
+        {
+          "word": "you",
+          "start": 261.52,
+          "end": 261.76
+        },
+        {
+          "word": "say",
+          "start": 261.76,
+          "end": 261.92
+        },
+        {
+          "word": "it.",
+          "start": 261.92,
+          "end": 262.5
+        }
+      ]
     },
     {
       "orderIndex": 32,
@@ -884,7 +4505,118 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Toolbox' là hình ảnh ẩn dụ cho tập hợp các kỹ thuật điều khiển giọng nói (register, timbre, prosody, pace, pitch, volume).",
       "tokenCount": 22,
-      "wordTimings": [{"word":"You","start":262.62,"end":262.72},{"word":"have","start":262.72,"end":262.96},{"word":"an","start":262.96,"end":263.2},{"word":"amazing","start":263.2,"end":263.76},{"word":"toolbox.","start":263.76,"end":264.32},{"word":"This","start":264.32,"end":264.64},{"word":"instrument","start":264.64,"end":265.12},{"word":"is","start":265.12,"end":265.28},{"word":"incredible,","start":265.28,"end":266.24},{"word":"and","start":266.24,"end":266.4},{"word":"yet","start":266.4,"end":266.56},{"word":"this","start":266.56,"end":266.72},{"word":"is","start":266.72,"end":266.8},{"word":"a","start":266.8,"end":266.96},{"word":"toolbox","start":266.96,"end":267.36},{"word":"that","start":267.36,"end":267.6},{"word":"very","start":267.6,"end":267.84},{"word":"few","start":267.84,"end":268},{"word":"people","start":268,"end":268.24},{"word":"have","start":268.24,"end":268.4},{"word":"ever","start":268.4,"end":268.72},{"word":"opened.","start":268.72,"end":269.46}]
+      "wordTimings": [
+        {
+          "word": "You",
+          "start": 262.62,
+          "end": 262.72
+        },
+        {
+          "word": "have",
+          "start": 262.72,
+          "end": 262.96
+        },
+        {
+          "word": "an",
+          "start": 262.96,
+          "end": 263.2
+        },
+        {
+          "word": "amazing",
+          "start": 263.2,
+          "end": 263.76
+        },
+        {
+          "word": "toolbox.",
+          "start": 263.76,
+          "end": 264.32
+        },
+        {
+          "word": "This",
+          "start": 264.32,
+          "end": 264.64
+        },
+        {
+          "word": "instrument",
+          "start": 264.64,
+          "end": 265.12
+        },
+        {
+          "word": "is",
+          "start": 265.12,
+          "end": 265.28
+        },
+        {
+          "word": "incredible,",
+          "start": 265.28,
+          "end": 266.24
+        },
+        {
+          "word": "and",
+          "start": 266.24,
+          "end": 266.4
+        },
+        {
+          "word": "yet",
+          "start": 266.4,
+          "end": 266.56
+        },
+        {
+          "word": "this",
+          "start": 266.56,
+          "end": 266.72
+        },
+        {
+          "word": "is",
+          "start": 266.72,
+          "end": 266.8
+        },
+        {
+          "word": "a",
+          "start": 266.8,
+          "end": 266.96
+        },
+        {
+          "word": "toolbox",
+          "start": 266.96,
+          "end": 267.36
+        },
+        {
+          "word": "that",
+          "start": 267.36,
+          "end": 267.6
+        },
+        {
+          "word": "very",
+          "start": 267.6,
+          "end": 267.84
+        },
+        {
+          "word": "few",
+          "start": 267.84,
+          "end": 268
+        },
+        {
+          "word": "people",
+          "start": 268,
+          "end": 268.24
+        },
+        {
+          "word": "have",
+          "start": 268.24,
+          "end": 268.4
+        },
+        {
+          "word": "ever",
+          "start": 268.4,
+          "end": 268.72
+        },
+        {
+          "word": "opened.",
+          "start": 268.72,
+          "end": 269.46
+        }
+      ]
     },
     {
       "orderIndex": 33,
@@ -902,7 +4634,193 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Have a little rummage' là cụm từ rất đặc trưng của tiếng Anh-Anh, nghĩa là lục tìm, xới tìm đồ vật trong một không gian chứa.",
       "tokenCount": 37,
-      "wordTimings": [{"word":"I'd","start":269.58,"end":269.68},{"word":"like","start":269.68,"end":269.84},{"word":"to","start":269.84,"end":269.92},{"word":"have","start":269.92,"end":270.08},{"word":"a","start":270.08,"end":270.16},{"word":"little","start":270.16,"end":270.32},{"word":"rummage","start":270.32,"end":270.72},{"word":"in","start":270.72,"end":270.88},{"word":"there","start":270.88,"end":271.36},{"word":"with","start":271.36,"end":271.52},{"word":"you","start":271.52,"end":271.6},{"word":"now","start":271.6,"end":271.76},{"word":"and","start":271.76,"end":271.84},{"word":"just","start":271.84,"end":272},{"word":"pull","start":272,"end":272.16},{"word":"a","start":272.16,"end":272.24},{"word":"few","start":272.24,"end":272.48},{"word":"tools","start":272.48,"end":272.8},{"word":"out","start":272.8,"end":273.04},{"word":"that","start":273.04,"end":273.2},{"word":"you","start":273.2,"end":273.28},{"word":"might","start":273.28,"end":273.44},{"word":"like","start":273.44,"end":273.68},{"word":"to","start":273.68,"end":273.76},{"word":"take","start":273.76,"end":274},{"word":"away","start":274,"end":274.24},{"word":"and","start":274.24,"end":274.32},{"word":"play","start":274.32,"end":274.56},{"word":"with,","start":274.56,"end":275.28},{"word":"which","start":275.28,"end":275.52},{"word":"will","start":275.52,"end":275.68},{"word":"increase","start":275.68,"end":276},{"word":"the","start":276,"end":276.08},{"word":"power","start":276.08,"end":276.32},{"word":"of","start":276.32,"end":276.48},{"word":"your","start":276.48,"end":276.64},{"word":"speaking.","start":276.64,"end":278.18}]
+      "wordTimings": [
+        {
+          "word": "I'd",
+          "start": 269.58,
+          "end": 269.68
+        },
+        {
+          "word": "like",
+          "start": 269.68,
+          "end": 269.84
+        },
+        {
+          "word": "to",
+          "start": 269.84,
+          "end": 269.92
+        },
+        {
+          "word": "have",
+          "start": 269.92,
+          "end": 270.08
+        },
+        {
+          "word": "a",
+          "start": 270.08,
+          "end": 270.16
+        },
+        {
+          "word": "little",
+          "start": 270.16,
+          "end": 270.32
+        },
+        {
+          "word": "rummage",
+          "start": 270.32,
+          "end": 270.72
+        },
+        {
+          "word": "in",
+          "start": 270.72,
+          "end": 270.88
+        },
+        {
+          "word": "there",
+          "start": 270.88,
+          "end": 271.36
+        },
+        {
+          "word": "with",
+          "start": 271.36,
+          "end": 271.52
+        },
+        {
+          "word": "you",
+          "start": 271.52,
+          "end": 271.6
+        },
+        {
+          "word": "now",
+          "start": 271.6,
+          "end": 271.76
+        },
+        {
+          "word": "and",
+          "start": 271.76,
+          "end": 271.84
+        },
+        {
+          "word": "just",
+          "start": 271.84,
+          "end": 272
+        },
+        {
+          "word": "pull",
+          "start": 272,
+          "end": 272.16
+        },
+        {
+          "word": "a",
+          "start": 272.16,
+          "end": 272.24
+        },
+        {
+          "word": "few",
+          "start": 272.24,
+          "end": 272.48
+        },
+        {
+          "word": "tools",
+          "start": 272.48,
+          "end": 272.8
+        },
+        {
+          "word": "out",
+          "start": 272.8,
+          "end": 273.04
+        },
+        {
+          "word": "that",
+          "start": 273.04,
+          "end": 273.2
+        },
+        {
+          "word": "you",
+          "start": 273.2,
+          "end": 273.28
+        },
+        {
+          "word": "might",
+          "start": 273.28,
+          "end": 273.44
+        },
+        {
+          "word": "like",
+          "start": 273.44,
+          "end": 273.68
+        },
+        {
+          "word": "to",
+          "start": 273.68,
+          "end": 273.76
+        },
+        {
+          "word": "take",
+          "start": 273.76,
+          "end": 274
+        },
+        {
+          "word": "away",
+          "start": 274,
+          "end": 274.24
+        },
+        {
+          "word": "and",
+          "start": 274.24,
+          "end": 274.32
+        },
+        {
+          "word": "play",
+          "start": 274.32,
+          "end": 274.56
+        },
+        {
+          "word": "with,",
+          "start": 274.56,
+          "end": 275.28
+        },
+        {
+          "word": "which",
+          "start": 275.28,
+          "end": 275.52
+        },
+        {
+          "word": "will",
+          "start": 275.52,
+          "end": 275.68
+        },
+        {
+          "word": "increase",
+          "start": 275.68,
+          "end": 276
+        },
+        {
+          "word": "the",
+          "start": 276,
+          "end": 276.08
+        },
+        {
+          "word": "power",
+          "start": 276.08,
+          "end": 276.32
+        },
+        {
+          "word": "of",
+          "start": 276.32,
+          "end": 276.48
+        },
+        {
+          "word": "your",
+          "start": 276.48,
+          "end": 276.64
+        },
+        {
+          "word": "speaking.",
+          "start": 276.64,
+          "end": 278.18
+        }
+      ]
     },
     {
       "orderIndex": 34,
@@ -920,7 +4838,113 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Register' trong thanh nhạc và ngữ âm học chỉ âm vực hoặc quãng giọng. 'Falsetto' là giọng gió, giọng giả thanh ở nốt cao.",
       "tokenCount": 21,
-      "wordTimings": [{"word":"Register,","start":278.3,"end":278.8},{"word":"for","start":278.8,"end":278.96},{"word":"example.","start":278.96,"end":279.92},{"word":"Now,","start":279.92,"end":280.4},{"word":"falsetto","start":280.4,"end":281.04},{"word":"register","start":281.04,"end":281.52},{"word":"may","start":281.52,"end":281.76},{"word":"not","start":281.76,"end":281.92},{"word":"be","start":281.92,"end":282.08},{"word":"very","start":282.08,"end":282.32},{"word":"useful","start":282.32,"end":282.88},{"word":"most","start":282.88,"end":283.12},{"word":"of","start":283.12,"end":283.28},{"word":"the","start":283.28,"end":283.36},{"word":"time,","start":283.36,"end":284.24},{"word":"but","start":284.24,"end":284.56},{"word":"there's","start":284.56,"end":284.8},{"word":"a","start":284.8,"end":284.88},{"word":"register","start":284.88,"end":285.44},{"word":"in","start":285.44,"end":285.6},{"word":"between.","start":285.6,"end":286.1}]
+      "wordTimings": [
+        {
+          "word": "Register,",
+          "start": 278.3,
+          "end": 278.8
+        },
+        {
+          "word": "for",
+          "start": 278.8,
+          "end": 278.96
+        },
+        {
+          "word": "example.",
+          "start": 278.96,
+          "end": 279.92
+        },
+        {
+          "word": "Now,",
+          "start": 279.92,
+          "end": 280.4
+        },
+        {
+          "word": "falsetto",
+          "start": 280.4,
+          "end": 281.04
+        },
+        {
+          "word": "register",
+          "start": 281.04,
+          "end": 281.52
+        },
+        {
+          "word": "may",
+          "start": 281.52,
+          "end": 281.76
+        },
+        {
+          "word": "not",
+          "start": 281.76,
+          "end": 281.92
+        },
+        {
+          "word": "be",
+          "start": 281.92,
+          "end": 282.08
+        },
+        {
+          "word": "very",
+          "start": 282.08,
+          "end": 282.32
+        },
+        {
+          "word": "useful",
+          "start": 282.32,
+          "end": 282.88
+        },
+        {
+          "word": "most",
+          "start": 282.88,
+          "end": 283.12
+        },
+        {
+          "word": "of",
+          "start": 283.12,
+          "end": 283.28
+        },
+        {
+          "word": "the",
+          "start": 283.28,
+          "end": 283.36
+        },
+        {
+          "word": "time,",
+          "start": 283.36,
+          "end": 284.24
+        },
+        {
+          "word": "but",
+          "start": 284.24,
+          "end": 284.56
+        },
+        {
+          "word": "there's",
+          "start": 284.56,
+          "end": 284.8
+        },
+        {
+          "word": "a",
+          "start": 284.8,
+          "end": 284.88
+        },
+        {
+          "word": "register",
+          "start": 284.88,
+          "end": 285.44
+        },
+        {
+          "word": "in",
+          "start": 285.44,
+          "end": 285.6
+        },
+        {
+          "word": "between.",
+          "start": 285.6,
+          "end": 286.1
+        }
+      ]
     },
     {
       "orderIndex": 35,
@@ -937,7 +4961,123 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Voice coach' là chuyên gia huấn luyện phát âm và ngữ điệu. 'Locate your voice' nghĩa là nhận biết vị trí đặt âm thanh trong cơ thể.",
       "tokenCount": 23,
-      "wordTimings": [{"word":"I'm","start":286.22,"end":286.32},{"word":"not","start":286.32,"end":286.48},{"word":"going","start":286.48,"end":286.56},{"word":"to","start":286.56,"end":286.64},{"word":"get","start":286.64,"end":286.8},{"word":"very","start":286.8,"end":286.96},{"word":"technical","start":286.96,"end":287.28},{"word":"about","start":287.28,"end":287.44},{"word":"this","start":287.44,"end":287.6},{"word":"for","start":287.6,"end":287.76},{"word":"any","start":287.76,"end":287.92},{"word":"of","start":287.92,"end":288},{"word":"you","start":288,"end":288.08},{"word":"who","start":288.08,"end":288.24},{"word":"are","start":288.24,"end":288.32},{"word":"voice","start":288.32,"end":288.56},{"word":"coaches.","start":288.56,"end":289.36},{"word":"You","start":289.36,"end":289.52},{"word":"can","start":289.52,"end":289.68},{"word":"locate","start":289.68,"end":290.16},{"word":"your","start":290.16,"end":290.32},{"word":"voice,","start":290.32,"end":290.56},{"word":"however.","start":290.56,"end":291.14}]
+      "wordTimings": [
+        {
+          "word": "I'm",
+          "start": 286.22,
+          "end": 286.32
+        },
+        {
+          "word": "not",
+          "start": 286.32,
+          "end": 286.48
+        },
+        {
+          "word": "going",
+          "start": 286.48,
+          "end": 286.56
+        },
+        {
+          "word": "to",
+          "start": 286.56,
+          "end": 286.64
+        },
+        {
+          "word": "get",
+          "start": 286.64,
+          "end": 286.8
+        },
+        {
+          "word": "very",
+          "start": 286.8,
+          "end": 286.96
+        },
+        {
+          "word": "technical",
+          "start": 286.96,
+          "end": 287.28
+        },
+        {
+          "word": "about",
+          "start": 287.28,
+          "end": 287.44
+        },
+        {
+          "word": "this",
+          "start": 287.44,
+          "end": 287.6
+        },
+        {
+          "word": "for",
+          "start": 287.6,
+          "end": 287.76
+        },
+        {
+          "word": "any",
+          "start": 287.76,
+          "end": 287.92
+        },
+        {
+          "word": "of",
+          "start": 287.92,
+          "end": 288
+        },
+        {
+          "word": "you",
+          "start": 288,
+          "end": 288.08
+        },
+        {
+          "word": "who",
+          "start": 288.08,
+          "end": 288.24
+        },
+        {
+          "word": "are",
+          "start": 288.24,
+          "end": 288.32
+        },
+        {
+          "word": "voice",
+          "start": 288.32,
+          "end": 288.56
+        },
+        {
+          "word": "coaches.",
+          "start": 288.56,
+          "end": 289.36
+        },
+        {
+          "word": "You",
+          "start": 289.36,
+          "end": 289.52
+        },
+        {
+          "word": "can",
+          "start": 289.52,
+          "end": 289.68
+        },
+        {
+          "word": "locate",
+          "start": 289.68,
+          "end": 290.16
+        },
+        {
+          "word": "your",
+          "start": 290.16,
+          "end": 290.32
+        },
+        {
+          "word": "voice,",
+          "start": 290.32,
+          "end": 290.56
+        },
+        {
+          "word": "however.",
+          "start": 290.56,
+          "end": 291.14
+        }
+      ]
     },
     {
       "orderIndex": 36,
@@ -955,7 +5095,178 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian trực quan hóa các vị trí cộng hưởng âm thanh: giọng mũi (nasal voice) và giọng họng (throat voice).",
       "tokenCount": 34,
-      "wordTimings": [{"word":"So","start":291.26,"end":291.36},{"word":"if","start":291.36,"end":291.52},{"word":"I","start":291.52,"end":291.6},{"word":"talk","start":291.6,"end":291.84},{"word":"up","start":291.84,"end":292},{"word":"here","start":292,"end":292.24},{"word":"in","start":292.24,"end":292.32},{"word":"my","start":292.32,"end":292.56},{"word":"nose,","start":292.56,"end":292.96},{"word":"you","start":292.96,"end":293.04},{"word":"can","start":293.04,"end":293.12},{"word":"hear","start":293.12,"end":293.36},{"word":"the","start":293.36,"end":293.44},{"word":"difference.","start":293.44,"end":293.76},{"word":"If","start":293.76,"end":293.92},{"word":"I","start":293.92,"end":294},{"word":"go","start":294,"end":294.16},{"word":"down","start":294.16,"end":294.4},{"word":"here","start":294.4,"end":294.56},{"word":"in","start":294.56,"end":294.72},{"word":"my","start":294.72,"end":294.88},{"word":"throat,","start":294.88,"end":295.28},{"word":"which","start":295.28,"end":295.52},{"word":"is","start":295.52,"end":295.6},{"word":"where","start":295.6,"end":296.08},{"word":"most","start":296.08,"end":296.32},{"word":"of","start":296.32,"end":296.48},{"word":"us","start":296.48,"end":296.64},{"word":"speak","start":296.64,"end":296.88},{"word":"from","start":296.88,"end":297.2},{"word":"most","start":297.2,"end":297.52},{"word":"of","start":297.52,"end":297.6},{"word":"the","start":297.6,"end":297.76},{"word":"time.","start":297.76,"end":298.81}]
+      "wordTimings": [
+        {
+          "word": "So",
+          "start": 291.26,
+          "end": 291.36
+        },
+        {
+          "word": "if",
+          "start": 291.36,
+          "end": 291.52
+        },
+        {
+          "word": "I",
+          "start": 291.52,
+          "end": 291.6
+        },
+        {
+          "word": "talk",
+          "start": 291.6,
+          "end": 291.84
+        },
+        {
+          "word": "up",
+          "start": 291.84,
+          "end": 292
+        },
+        {
+          "word": "here",
+          "start": 292,
+          "end": 292.24
+        },
+        {
+          "word": "in",
+          "start": 292.24,
+          "end": 292.32
+        },
+        {
+          "word": "my",
+          "start": 292.32,
+          "end": 292.56
+        },
+        {
+          "word": "nose,",
+          "start": 292.56,
+          "end": 292.96
+        },
+        {
+          "word": "you",
+          "start": 292.96,
+          "end": 293.04
+        },
+        {
+          "word": "can",
+          "start": 293.04,
+          "end": 293.12
+        },
+        {
+          "word": "hear",
+          "start": 293.12,
+          "end": 293.36
+        },
+        {
+          "word": "the",
+          "start": 293.36,
+          "end": 293.44
+        },
+        {
+          "word": "difference.",
+          "start": 293.44,
+          "end": 293.76
+        },
+        {
+          "word": "If",
+          "start": 293.76,
+          "end": 293.92
+        },
+        {
+          "word": "I",
+          "start": 293.92,
+          "end": 294
+        },
+        {
+          "word": "go",
+          "start": 294,
+          "end": 294.16
+        },
+        {
+          "word": "down",
+          "start": 294.16,
+          "end": 294.4
+        },
+        {
+          "word": "here",
+          "start": 294.4,
+          "end": 294.56
+        },
+        {
+          "word": "in",
+          "start": 294.56,
+          "end": 294.72
+        },
+        {
+          "word": "my",
+          "start": 294.72,
+          "end": 294.88
+        },
+        {
+          "word": "throat,",
+          "start": 294.88,
+          "end": 295.28
+        },
+        {
+          "word": "which",
+          "start": 295.28,
+          "end": 295.52
+        },
+        {
+          "word": "is",
+          "start": 295.52,
+          "end": 295.6
+        },
+        {
+          "word": "where",
+          "start": 295.6,
+          "end": 296.08
+        },
+        {
+          "word": "most",
+          "start": 296.08,
+          "end": 296.32
+        },
+        {
+          "word": "of",
+          "start": 296.32,
+          "end": 296.48
+        },
+        {
+          "word": "us",
+          "start": 296.48,
+          "end": 296.64
+        },
+        {
+          "word": "speak",
+          "start": 296.64,
+          "end": 296.88
+        },
+        {
+          "word": "from",
+          "start": 296.88,
+          "end": 297.2
+        },
+        {
+          "word": "most",
+          "start": 297.2,
+          "end": 297.52
+        },
+        {
+          "word": "of",
+          "start": 297.52,
+          "end": 297.6
+        },
+        {
+          "word": "the",
+          "start": 297.6,
+          "end": 297.76
+        },
+        {
+          "word": "time.",
+          "start": 297.76,
+          "end": 298.81
+        }
+      ]
     },
     {
       "orderIndex": 37,
@@ -972,7 +5283,98 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Chest voice' (giọng ngực) mang lại độ trầm ấm, quyền uy và 'weight' (sức nặng tâm lý) trong nghệ thuật hùng biện.",
       "tokenCount": 18,
-      "wordTimings": [{"word":"But","start":298.96,"end":299.44},{"word":"if","start":299.44,"end":299.6},{"word":"you","start":299.6,"end":299.68},{"word":"want","start":299.68,"end":300},{"word":"weight,","start":300,"end":300.72},{"word":"you","start":300.72,"end":300.88},{"word":"need","start":300.88,"end":301.04},{"word":"to","start":301.04,"end":301.12},{"word":"go","start":301.12,"end":301.36},{"word":"down","start":301.36,"end":301.6},{"word":"here","start":301.6,"end":301.92},{"word":"to","start":301.92,"end":302.08},{"word":"the","start":302.08,"end":302.24},{"word":"chest.","start":302.24,"end":302.96},{"word":"You","start":302.96,"end":303.12},{"word":"hear","start":303.12,"end":303.28},{"word":"the","start":303.28,"end":303.36},{"word":"difference?","start":303.36,"end":304.58}]
+      "wordTimings": [
+        {
+          "word": "But",
+          "start": 298.96,
+          "end": 299.44
+        },
+        {
+          "word": "if",
+          "start": 299.44,
+          "end": 299.6
+        },
+        {
+          "word": "you",
+          "start": 299.6,
+          "end": 299.68
+        },
+        {
+          "word": "want",
+          "start": 299.68,
+          "end": 300
+        },
+        {
+          "word": "weight,",
+          "start": 300,
+          "end": 300.72
+        },
+        {
+          "word": "you",
+          "start": 300.72,
+          "end": 300.88
+        },
+        {
+          "word": "need",
+          "start": 300.88,
+          "end": 301.04
+        },
+        {
+          "word": "to",
+          "start": 301.04,
+          "end": 301.12
+        },
+        {
+          "word": "go",
+          "start": 301.12,
+          "end": 301.36
+        },
+        {
+          "word": "down",
+          "start": 301.36,
+          "end": 301.6
+        },
+        {
+          "word": "here",
+          "start": 301.6,
+          "end": 301.92
+        },
+        {
+          "word": "to",
+          "start": 301.92,
+          "end": 302.08
+        },
+        {
+          "word": "the",
+          "start": 302.08,
+          "end": 302.24
+        },
+        {
+          "word": "chest.",
+          "start": 302.24,
+          "end": 302.96
+        },
+        {
+          "word": "You",
+          "start": 302.96,
+          "end": 303.12
+        },
+        {
+          "word": "hear",
+          "start": 303.12,
+          "end": 303.28
+        },
+        {
+          "word": "the",
+          "start": 303.28,
+          "end": 303.36
+        },
+        {
+          "word": "difference?",
+          "start": 303.36,
+          "end": 304.58
+        }
+      ]
     },
     {
       "orderIndex": 38,
@@ -991,7 +5393,108 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Khái niệm tâm lý học xã hội: con người có xu hướng liên hệ tần số trầm sâu với năng lực lãnh đạo và tính thẩm quyền ('depth with power and authority').",
       "tokenCount": 20,
-      "wordTimings": [{"word":"We","start":304.7,"end":304.8},{"word":"vote","start":304.8,"end":305.04},{"word":"for","start":305.04,"end":305.28},{"word":"politicians","start":305.28,"end":306.4},{"word":"with","start":306.4,"end":306.56},{"word":"lower","start":306.56,"end":306.88},{"word":"voices,","start":306.88,"end":307.76},{"word":"it's","start":307.76,"end":308},{"word":"true,","start":308,"end":308.88},{"word":"because","start":308.88,"end":309.12},{"word":"we","start":309.12,"end":309.36},{"word":"associate","start":309.36,"end":310.08},{"word":"depth","start":310.08,"end":310.8},{"word":"with","start":310.8,"end":311.04},{"word":"power","start":311.04,"end":312.24},{"word":"and","start":312.24,"end":312.4},{"word":"with","start":312.4,"end":312.64},{"word":"authority.","start":312.64,"end":314.48},{"word":"That's","start":314.48,"end":314.8},{"word":"register.","start":314.8,"end":315.95}]
+      "wordTimings": [
+        {
+          "word": "We",
+          "start": 304.7,
+          "end": 304.8
+        },
+        {
+          "word": "vote",
+          "start": 304.8,
+          "end": 305.04
+        },
+        {
+          "word": "for",
+          "start": 305.04,
+          "end": 305.28
+        },
+        {
+          "word": "politicians",
+          "start": 305.28,
+          "end": 306.4
+        },
+        {
+          "word": "with",
+          "start": 306.4,
+          "end": 306.56
+        },
+        {
+          "word": "lower",
+          "start": 306.56,
+          "end": 306.88
+        },
+        {
+          "word": "voices,",
+          "start": 306.88,
+          "end": 307.76
+        },
+        {
+          "word": "it's",
+          "start": 307.76,
+          "end": 308
+        },
+        {
+          "word": "true,",
+          "start": 308,
+          "end": 308.88
+        },
+        {
+          "word": "because",
+          "start": 308.88,
+          "end": 309.12
+        },
+        {
+          "word": "we",
+          "start": 309.12,
+          "end": 309.36
+        },
+        {
+          "word": "associate",
+          "start": 309.36,
+          "end": 310.08
+        },
+        {
+          "word": "depth",
+          "start": 310.08,
+          "end": 310.8
+        },
+        {
+          "word": "with",
+          "start": 310.8,
+          "end": 311.04
+        },
+        {
+          "word": "power",
+          "start": 311.04,
+          "end": 312.24
+        },
+        {
+          "word": "and",
+          "start": 312.24,
+          "end": 312.4
+        },
+        {
+          "word": "with",
+          "start": 312.4,
+          "end": 312.64
+        },
+        {
+          "word": "authority.",
+          "start": 312.64,
+          "end": 314.48
+        },
+        {
+          "word": "That's",
+          "start": 314.48,
+          "end": 314.8
+        },
+        {
+          "word": "register.",
+          "start": 314.8,
+          "end": 315.95
+        }
+      ]
     },
     {
       "orderIndex": 39,
@@ -1009,7 +5512,138 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Timbre' (âm sắc, màu giọng) được ví von sinh động như 'hot chocolate' (đậm đà, êm dịu, ngọt ngào).",
       "tokenCount": 26,
-      "wordTimings": [{"word":"Then","start":316.13,"end":316.23},{"word":"we","start":316.23,"end":316.32},{"word":"have","start":316.32,"end":316.84},{"word":"timbre.","start":316.84,"end":317.36},{"word":"It's","start":317.36,"end":317.6},{"word":"the","start":317.6,"end":317.92},{"word":"way","start":317.92,"end":318.08},{"word":"your","start":318.08,"end":318.24},{"word":"voice","start":318.24,"end":318.56},{"word":"feels.","start":318.56,"end":319.28},{"word":"Again,","start":319.28,"end":319.52},{"word":"the","start":319.52,"end":319.68},{"word":"research","start":319.68,"end":320.08},{"word":"shows","start":320.08,"end":320.32},{"word":"that","start":320.32,"end":320.4},{"word":"we","start":320.4,"end":320.56},{"word":"prefer","start":320.56,"end":320.96},{"word":"voices","start":320.96,"end":321.36},{"word":"which","start":321.36,"end":321.6},{"word":"are","start":321.6,"end":321.76},{"word":"rich,","start":321.76,"end":322.56},{"word":"smooth,","start":322.56,"end":323.52},{"word":"warm,","start":323.52,"end":324.4},{"word":"like","start":324.4,"end":324.8},{"word":"hot","start":324.8,"end":325.04},{"word":"chocolate.","start":325.04,"end":325.98}]
+      "wordTimings": [
+        {
+          "word": "Then",
+          "start": 316.13,
+          "end": 316.23
+        },
+        {
+          "word": "we",
+          "start": 316.23,
+          "end": 316.32
+        },
+        {
+          "word": "have",
+          "start": 316.32,
+          "end": 316.84
+        },
+        {
+          "word": "timbre.",
+          "start": 316.84,
+          "end": 317.36
+        },
+        {
+          "word": "It's",
+          "start": 317.36,
+          "end": 317.6
+        },
+        {
+          "word": "the",
+          "start": 317.6,
+          "end": 317.92
+        },
+        {
+          "word": "way",
+          "start": 317.92,
+          "end": 318.08
+        },
+        {
+          "word": "your",
+          "start": 318.08,
+          "end": 318.24
+        },
+        {
+          "word": "voice",
+          "start": 318.24,
+          "end": 318.56
+        },
+        {
+          "word": "feels.",
+          "start": 318.56,
+          "end": 319.28
+        },
+        {
+          "word": "Again,",
+          "start": 319.28,
+          "end": 319.52
+        },
+        {
+          "word": "the",
+          "start": 319.52,
+          "end": 319.68
+        },
+        {
+          "word": "research",
+          "start": 319.68,
+          "end": 320.08
+        },
+        {
+          "word": "shows",
+          "start": 320.08,
+          "end": 320.32
+        },
+        {
+          "word": "that",
+          "start": 320.32,
+          "end": 320.4
+        },
+        {
+          "word": "we",
+          "start": 320.4,
+          "end": 320.56
+        },
+        {
+          "word": "prefer",
+          "start": 320.56,
+          "end": 320.96
+        },
+        {
+          "word": "voices",
+          "start": 320.96,
+          "end": 321.36
+        },
+        {
+          "word": "which",
+          "start": 321.36,
+          "end": 321.6
+        },
+        {
+          "word": "are",
+          "start": 321.6,
+          "end": 321.76
+        },
+        {
+          "word": "rich,",
+          "start": 321.76,
+          "end": 322.56
+        },
+        {
+          "word": "smooth,",
+          "start": 322.56,
+          "end": 323.52
+        },
+        {
+          "word": "warm,",
+          "start": 323.52,
+          "end": 324.4
+        },
+        {
+          "word": "like",
+          "start": 324.4,
+          "end": 324.8
+        },
+        {
+          "word": "hot",
+          "start": 324.8,
+          "end": 325.04
+        },
+        {
+          "word": "chocolate.",
+          "start": 325.04,
+          "end": 325.98
+        }
+      ]
     },
     {
       "orderIndex": 40,
@@ -1026,7 +5660,118 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Not the end of the world' là thành ngữ phổ biến mang hàm ý trấn an rằng mọi việc hoàn toàn có thể khắc phục được.",
       "tokenCount": 22,
-      "wordTimings": [{"word":"Well","start":326.46,"end":326.8},{"word":"if","start":326.8,"end":326.88},{"word":"that's","start":326.88,"end":327.12},{"word":"not","start":327.12,"end":327.36},{"word":"you,","start":327.36,"end":328.56},{"word":"that's","start":328.56,"end":328.8},{"word":"not","start":328.8,"end":328.96},{"word":"the","start":328.96,"end":329.04},{"word":"end","start":329.04,"end":329.2},{"word":"of","start":329.2,"end":329.28},{"word":"the","start":329.28,"end":329.36},{"word":"world,","start":329.36,"end":329.92},{"word":"because","start":329.92,"end":330.16},{"word":"you","start":330.16,"end":330.32},{"word":"can","start":330.32,"end":330.56},{"word":"train.","start":330.56,"end":331.28},{"word":"Go","start":331.28,"end":332.47},{"word":"and","start":332.38,"end":332.48},{"word":"get","start":332.41,"end":332.49},{"word":"a","start":332.44,"end":332.51},{"word":"voice","start":332.47,"end":332.52},{"word":"coach.","start":332.5,"end":332.53}]
+      "wordTimings": [
+        {
+          "word": "Well",
+          "start": 326.46,
+          "end": 326.8
+        },
+        {
+          "word": "if",
+          "start": 326.8,
+          "end": 326.88
+        },
+        {
+          "word": "that's",
+          "start": 326.88,
+          "end": 327.12
+        },
+        {
+          "word": "not",
+          "start": 327.12,
+          "end": 327.36
+        },
+        {
+          "word": "you,",
+          "start": 327.36,
+          "end": 328.56
+        },
+        {
+          "word": "that's",
+          "start": 328.56,
+          "end": 328.8
+        },
+        {
+          "word": "not",
+          "start": 328.8,
+          "end": 328.96
+        },
+        {
+          "word": "the",
+          "start": 328.96,
+          "end": 329.04
+        },
+        {
+          "word": "end",
+          "start": 329.04,
+          "end": 329.2
+        },
+        {
+          "word": "of",
+          "start": 329.2,
+          "end": 329.28
+        },
+        {
+          "word": "the",
+          "start": 329.28,
+          "end": 329.36
+        },
+        {
+          "word": "world,",
+          "start": 329.36,
+          "end": 329.92
+        },
+        {
+          "word": "because",
+          "start": 329.92,
+          "end": 330.16
+        },
+        {
+          "word": "you",
+          "start": 330.16,
+          "end": 330.32
+        },
+        {
+          "word": "can",
+          "start": 330.32,
+          "end": 330.56
+        },
+        {
+          "word": "train.",
+          "start": 330.56,
+          "end": 331.28
+        },
+        {
+          "word": "Go",
+          "start": 331.28,
+          "end": 332.43
+        },
+        {
+          "word": "and",
+          "start": 332.43,
+          "end": 332.45
+        },
+        {
+          "word": "get",
+          "start": 332.45,
+          "end": 332.47
+        },
+        {
+          "word": "a",
+          "start": 332.47,
+          "end": 332.49
+        },
+        {
+          "word": "voice",
+          "start": 332.49,
+          "end": 332.51
+        },
+        {
+          "word": "coach.",
+          "start": 332.51,
+          "end": 332.53
+        }
+      ]
     },
     {
       "orderIndex": 41,
@@ -1044,7 +5789,118 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Ba trụ cột vật lý điều chỉnh âm sắc: 'breathing' (kiểm soát hơi thở), 'posture' (tư thế đứng mở rộng lồng ngực), và 'exercises' (các bài tập giãn cơ quan phát âm).",
       "tokenCount": 22,
-      "wordTimings": [{"word":"And","start":332.65,"end":332.96},{"word":"there","start":332.96,"end":333.04},{"word":"are","start":333.04,"end":333.2},{"word":"amazing","start":333.2,"end":333.6},{"word":"things","start":333.6,"end":333.84},{"word":"you","start":333.84,"end":333.92},{"word":"can","start":333.92,"end":334},{"word":"do","start":334,"end":334.16},{"word":"with","start":334.16,"end":334.32},{"word":"breathing,","start":334.32,"end":334.72},{"word":"with","start":334.72,"end":334.96},{"word":"posture,","start":334.96,"end":335.68},{"word":"and","start":335.68,"end":335.76},{"word":"with","start":335.76,"end":336},{"word":"exercises","start":336,"end":336.88},{"word":"to","start":336.88,"end":337.04},{"word":"improve","start":337.04,"end":337.28},{"word":"the","start":337.28,"end":337.44},{"word":"timbre","start":337.44,"end":338},{"word":"of","start":338,"end":338.08},{"word":"your","start":338.08,"end":338.24},{"word":"voice.","start":338.24,"end":339.26}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 332.65,
+          "end": 332.96
+        },
+        {
+          "word": "there",
+          "start": 332.96,
+          "end": 333.04
+        },
+        {
+          "word": "are",
+          "start": 333.04,
+          "end": 333.2
+        },
+        {
+          "word": "amazing",
+          "start": 333.2,
+          "end": 333.6
+        },
+        {
+          "word": "things",
+          "start": 333.6,
+          "end": 333.84
+        },
+        {
+          "word": "you",
+          "start": 333.84,
+          "end": 333.92
+        },
+        {
+          "word": "can",
+          "start": 333.92,
+          "end": 334
+        },
+        {
+          "word": "do",
+          "start": 334,
+          "end": 334.16
+        },
+        {
+          "word": "with",
+          "start": 334.16,
+          "end": 334.32
+        },
+        {
+          "word": "breathing,",
+          "start": 334.32,
+          "end": 334.72
+        },
+        {
+          "word": "with",
+          "start": 334.72,
+          "end": 334.96
+        },
+        {
+          "word": "posture,",
+          "start": 334.96,
+          "end": 335.68
+        },
+        {
+          "word": "and",
+          "start": 335.68,
+          "end": 335.76
+        },
+        {
+          "word": "with",
+          "start": 335.76,
+          "end": 336
+        },
+        {
+          "word": "exercises",
+          "start": 336,
+          "end": 336.88
+        },
+        {
+          "word": "to",
+          "start": 336.88,
+          "end": 337.04
+        },
+        {
+          "word": "improve",
+          "start": 337.04,
+          "end": 337.28
+        },
+        {
+          "word": "the",
+          "start": 337.28,
+          "end": 337.44
+        },
+        {
+          "word": "timbre",
+          "start": 337.44,
+          "end": 338
+        },
+        {
+          "word": "of",
+          "start": 338,
+          "end": 338.08
+        },
+        {
+          "word": "your",
+          "start": 338.08,
+          "end": 338.24
+        },
+        {
+          "word": "voice.",
+          "start": 338.24,
+          "end": 339.26
+        }
+      ]
     },
     {
       "orderIndex": 42,
@@ -1063,7 +5919,138 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Prosody' (ngữ điệu, tiết tấu lời nói) đóng vai trò 'meta-language' (siêu ngôn ngữ) giúp người nghe nắm bắt thái độ và cảm xúc ngầm ẩn.",
       "tokenCount": 26,
-      "wordTimings": [{"word":"Then","start":339.44,"end":339.84},{"word":"prosody.","start":339.84,"end":340.48},{"word":"I","start":340.48,"end":340.64},{"word":"love","start":340.64,"end":341.04},{"word":"prosody.","start":341.04,"end":341.44},{"word":"This","start":341.44,"end":341.6},{"word":"is","start":341.6,"end":341.68},{"word":"the","start":341.68,"end":341.84},{"word":"sing-song,","start":341.84,"end":342.32},{"word":"the","start":342.32,"end":342.88},{"word":"meta-language","start":342.88,"end":343.44},{"word":"that","start":343.44,"end":343.6},{"word":"we","start":343.6,"end":343.76},{"word":"use","start":343.76,"end":344},{"word":"in","start":344,"end":344.08},{"word":"order","start":344.08,"end":344.4},{"word":"to","start":344.4,"end":344.64},{"word":"impart","start":344.64,"end":345.2},{"word":"meaning.","start":345.2,"end":345.52},{"word":"It's","start":345.52,"end":345.76},{"word":"root","start":345.76,"end":346.08},{"word":"one","start":346.08,"end":346.4},{"word":"for","start":346.4,"end":346.56},{"word":"meaning","start":346.56,"end":347.04},{"word":"in","start":347.04,"end":347.28},{"word":"conversation.","start":347.28,"end":348.23}]
+      "wordTimings": [
+        {
+          "word": "Then",
+          "start": 339.44,
+          "end": 339.84
+        },
+        {
+          "word": "prosody.",
+          "start": 339.84,
+          "end": 340.48
+        },
+        {
+          "word": "I",
+          "start": 340.48,
+          "end": 340.64
+        },
+        {
+          "word": "love",
+          "start": 340.64,
+          "end": 341.04
+        },
+        {
+          "word": "prosody.",
+          "start": 341.04,
+          "end": 341.44
+        },
+        {
+          "word": "This",
+          "start": 341.44,
+          "end": 341.6
+        },
+        {
+          "word": "is",
+          "start": 341.6,
+          "end": 341.68
+        },
+        {
+          "word": "the",
+          "start": 341.68,
+          "end": 341.84
+        },
+        {
+          "word": "sing-song,",
+          "start": 341.84,
+          "end": 342.32
+        },
+        {
+          "word": "the",
+          "start": 342.32,
+          "end": 342.88
+        },
+        {
+          "word": "meta-language",
+          "start": 342.88,
+          "end": 343.44
+        },
+        {
+          "word": "that",
+          "start": 343.44,
+          "end": 343.6
+        },
+        {
+          "word": "we",
+          "start": 343.6,
+          "end": 343.76
+        },
+        {
+          "word": "use",
+          "start": 343.76,
+          "end": 344
+        },
+        {
+          "word": "in",
+          "start": 344,
+          "end": 344.08
+        },
+        {
+          "word": "order",
+          "start": 344.08,
+          "end": 344.4
+        },
+        {
+          "word": "to",
+          "start": 344.4,
+          "end": 344.64
+        },
+        {
+          "word": "impart",
+          "start": 344.64,
+          "end": 345.2
+        },
+        {
+          "word": "meaning.",
+          "start": 345.2,
+          "end": 345.52
+        },
+        {
+          "word": "It's",
+          "start": 345.52,
+          "end": 345.76
+        },
+        {
+          "word": "root",
+          "start": 345.76,
+          "end": 346.08
+        },
+        {
+          "word": "one",
+          "start": 346.08,
+          "end": 346.4
+        },
+        {
+          "word": "for",
+          "start": 346.4,
+          "end": 346.56
+        },
+        {
+          "word": "meaning",
+          "start": 346.56,
+          "end": 347.04
+        },
+        {
+          "word": "in",
+          "start": 347.04,
+          "end": 347.28
+        },
+        {
+          "word": "conversation.",
+          "start": 347.28,
+          "end": 348.23
+        }
+      ]
     },
     {
       "orderIndex": 43,
@@ -1081,7 +6068,168 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Gốc từ Hy Lạp 'monotone' (mono = một, tone = tông giọng) giải thích trạng thái nói đều đều ru ngủ người nghe.",
       "tokenCount": 32,
-      "wordTimings": [{"word":"People","start":348.35,"end":348.72},{"word":"who","start":348.72,"end":348.88},{"word":"speak","start":348.88,"end":349.2},{"word":"all","start":349.2,"end":349.36},{"word":"on","start":349.36,"end":349.52},{"word":"one","start":349.52,"end":350},{"word":"note","start":350,"end":350.56},{"word":"are","start":350.56,"end":350.8},{"word":"really","start":350.8,"end":351.12},{"word":"quite","start":351.12,"end":351.36},{"word":"hard","start":351.36,"end":351.68},{"word":"to","start":351.68,"end":351.84},{"word":"listen","start":351.84,"end":352.16},{"word":"to","start":352.16,"end":352.64},{"word":"if","start":352.64,"end":352.8},{"word":"they","start":352.8,"end":352.96},{"word":"don't","start":352.96,"end":353.12},{"word":"have","start":353.12,"end":353.28},{"word":"any","start":353.28,"end":353.52},{"word":"prosody","start":353.52,"end":354},{"word":"at","start":354,"end":354.16},{"word":"all.","start":354.16,"end":355.04},{"word":"That's","start":355.04,"end":355.28},{"word":"where","start":355.28,"end":355.44},{"word":"the","start":355.44,"end":355.6},{"word":"word","start":355.6,"end":356.4},{"word":"\"monotonic\"","start":356.4,"end":357.12},{"word":"comes","start":357.12,"end":357.36},{"word":"from,","start":357.36,"end":357.52},{"word":"or","start":357.52,"end":357.68},{"word":"monotonous,","start":357.68,"end":358.48},{"word":"monotone.","start":358.48,"end":359.66}]
+      "wordTimings": [
+        {
+          "word": "People",
+          "start": 348.35,
+          "end": 348.72
+        },
+        {
+          "word": "who",
+          "start": 348.72,
+          "end": 348.88
+        },
+        {
+          "word": "speak",
+          "start": 348.88,
+          "end": 349.2
+        },
+        {
+          "word": "all",
+          "start": 349.2,
+          "end": 349.36
+        },
+        {
+          "word": "on",
+          "start": 349.36,
+          "end": 349.52
+        },
+        {
+          "word": "one",
+          "start": 349.52,
+          "end": 350
+        },
+        {
+          "word": "note",
+          "start": 350,
+          "end": 350.56
+        },
+        {
+          "word": "are",
+          "start": 350.56,
+          "end": 350.8
+        },
+        {
+          "word": "really",
+          "start": 350.8,
+          "end": 351.12
+        },
+        {
+          "word": "quite",
+          "start": 351.12,
+          "end": 351.36
+        },
+        {
+          "word": "hard",
+          "start": 351.36,
+          "end": 351.68
+        },
+        {
+          "word": "to",
+          "start": 351.68,
+          "end": 351.84
+        },
+        {
+          "word": "listen",
+          "start": 351.84,
+          "end": 352.16
+        },
+        {
+          "word": "to",
+          "start": 352.16,
+          "end": 352.64
+        },
+        {
+          "word": "if",
+          "start": 352.64,
+          "end": 352.8
+        },
+        {
+          "word": "they",
+          "start": 352.8,
+          "end": 352.96
+        },
+        {
+          "word": "don't",
+          "start": 352.96,
+          "end": 353.12
+        },
+        {
+          "word": "have",
+          "start": 353.12,
+          "end": 353.28
+        },
+        {
+          "word": "any",
+          "start": 353.28,
+          "end": 353.52
+        },
+        {
+          "word": "prosody",
+          "start": 353.52,
+          "end": 354
+        },
+        {
+          "word": "at",
+          "start": 354,
+          "end": 354.16
+        },
+        {
+          "word": "all.",
+          "start": 354.16,
+          "end": 355.04
+        },
+        {
+          "word": "That's",
+          "start": 355.04,
+          "end": 355.28
+        },
+        {
+          "word": "where",
+          "start": 355.28,
+          "end": 355.44
+        },
+        {
+          "word": "the",
+          "start": 355.44,
+          "end": 355.6
+        },
+        {
+          "word": "word",
+          "start": 355.6,
+          "end": 356.4
+        },
+        {
+          "word": "\"monotonic\"",
+          "start": 356.4,
+          "end": 357.12
+        },
+        {
+          "word": "comes",
+          "start": 357.12,
+          "end": 357.36
+        },
+        {
+          "word": "from,",
+          "start": 357.36,
+          "end": 357.52
+        },
+        {
+          "word": "or",
+          "start": 357.52,
+          "end": 357.68
+        },
+        {
+          "word": "monotonous,",
+          "start": 357.68,
+          "end": 358.48
+        },
+        {
+          "word": "monotone.",
+          "start": 358.48,
+          "end": 359.66
+        }
+      ]
     },
     {
       "orderIndex": 44,
@@ -1099,7 +6247,143 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Hiện tượng ngôn ngữ học 'upspeak' hoặc 'high rising terminal' (lên giọng cuối câu trần thuật) làm giảm sự quyết đoán và uy lực của thông điệp.",
       "tokenCount": 27,
-      "wordTimings": [{"word":"Also,","start":360.21,"end":360.64},{"word":"we","start":360.64,"end":360.8},{"word":"have","start":360.8,"end":361.28},{"word":"repetitive","start":361.28,"end":361.84},{"word":"prosody","start":361.84,"end":362.4},{"word":"now","start":362.4,"end":362.64},{"word":"coming","start":362.64,"end":362.96},{"word":"in,","start":362.96,"end":363.6},{"word":"where","start":363.6,"end":363.84},{"word":"every","start":363.84,"end":364.08},{"word":"sentence","start":364.08,"end":364.48},{"word":"ends","start":364.48,"end":364.72},{"word":"as","start":364.72,"end":364.88},{"word":"if","start":364.88,"end":365.04},{"word":"it","start":365.04,"end":365.12},{"word":"were","start":365.12,"end":365.28},{"word":"a","start":365.28,"end":365.36},{"word":"question","start":365.36,"end":366.24},{"word":"when","start":366.24,"end":366.4},{"word":"it's","start":366.4,"end":366.56},{"word":"actually","start":366.56,"end":366.88},{"word":"not","start":366.88,"end":367.04},{"word":"a","start":367.04,"end":367.12},{"word":"question,","start":367.12,"end":367.44},{"word":"it's","start":367.44,"end":367.6},{"word":"a","start":367.6,"end":367.68},{"word":"statement?","start":367.68,"end":368.79}]
+      "wordTimings": [
+        {
+          "word": "Also,",
+          "start": 360.21,
+          "end": 360.64
+        },
+        {
+          "word": "we",
+          "start": 360.64,
+          "end": 360.8
+        },
+        {
+          "word": "have",
+          "start": 360.8,
+          "end": 361.28
+        },
+        {
+          "word": "repetitive",
+          "start": 361.28,
+          "end": 361.84
+        },
+        {
+          "word": "prosody",
+          "start": 361.84,
+          "end": 362.4
+        },
+        {
+          "word": "now",
+          "start": 362.4,
+          "end": 362.64
+        },
+        {
+          "word": "coming",
+          "start": 362.64,
+          "end": 362.96
+        },
+        {
+          "word": "in,",
+          "start": 362.96,
+          "end": 363.6
+        },
+        {
+          "word": "where",
+          "start": 363.6,
+          "end": 363.84
+        },
+        {
+          "word": "every",
+          "start": 363.84,
+          "end": 364.08
+        },
+        {
+          "word": "sentence",
+          "start": 364.08,
+          "end": 364.48
+        },
+        {
+          "word": "ends",
+          "start": 364.48,
+          "end": 364.72
+        },
+        {
+          "word": "as",
+          "start": 364.72,
+          "end": 364.88
+        },
+        {
+          "word": "if",
+          "start": 364.88,
+          "end": 365.04
+        },
+        {
+          "word": "it",
+          "start": 365.04,
+          "end": 365.12
+        },
+        {
+          "word": "were",
+          "start": 365.12,
+          "end": 365.28
+        },
+        {
+          "word": "a",
+          "start": 365.28,
+          "end": 365.36
+        },
+        {
+          "word": "question",
+          "start": 365.36,
+          "end": 366.24
+        },
+        {
+          "word": "when",
+          "start": 366.24,
+          "end": 366.4
+        },
+        {
+          "word": "it's",
+          "start": 366.4,
+          "end": 366.56
+        },
+        {
+          "word": "actually",
+          "start": 366.56,
+          "end": 366.88
+        },
+        {
+          "word": "not",
+          "start": 366.88,
+          "end": 367.04
+        },
+        {
+          "word": "a",
+          "start": 367.04,
+          "end": 367.12
+        },
+        {
+          "word": "question,",
+          "start": 367.12,
+          "end": 367.44
+        },
+        {
+          "word": "it's",
+          "start": 367.44,
+          "end": 367.6
+        },
+        {
+          "word": "a",
+          "start": 367.6,
+          "end": 367.68
+        },
+        {
+          "word": "statement?",
+          "start": 367.68,
+          "end": 368.79
+        }
+      ]
     },
     {
       "orderIndex": 45,
@@ -1116,7 +6400,148 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Break a habit' là cụm động từ chuẩn chỉ việc chấm dứt hoặc thay đổi một thói quen xấu đã ăn sâu vào tiềm thức.",
       "tokenCount": 28,
-      "wordTimings": [{"word":"And","start":370.94,"end":371.2},{"word":"if","start":371.2,"end":371.44},{"word":"you","start":371.44,"end":371.84},{"word":"repeat","start":371.84,"end":372.16},{"word":"that","start":372.16,"end":372.32},{"word":"one,","start":372.32,"end":373.04},{"word":"it's","start":373.04,"end":373.28},{"word":"actually","start":373.28,"end":373.6},{"word":"restricting","start":373.6,"end":374.16},{"word":"your","start":374.16,"end":374.32},{"word":"ability","start":374.32,"end":374.8},{"word":"to","start":374.8,"end":374.96},{"word":"communicate","start":374.96,"end":375.52},{"word":"through","start":375.52,"end":375.76},{"word":"prosody,","start":375.76,"end":376.24},{"word":"which","start":376.24,"end":376.4},{"word":"I","start":376.4,"end":376.56},{"word":"think","start":376.56,"end":376.8},{"word":"is","start":376.8,"end":376.96},{"word":"a","start":376.96,"end":377.12},{"word":"shame,","start":377.12,"end":378.08},{"word":"so","start":378.08,"end":378.32},{"word":"let's","start":378.32,"end":378.56},{"word":"try","start":378.56,"end":378.72},{"word":"and","start":378.72,"end":378.96},{"word":"break","start":378.96,"end":379.2},{"word":"that","start":379.2,"end":379.44},{"word":"habit.","start":379.44,"end":380.12}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 370.94,
+          "end": 371.2
+        },
+        {
+          "word": "if",
+          "start": 371.2,
+          "end": 371.44
+        },
+        {
+          "word": "you",
+          "start": 371.44,
+          "end": 371.84
+        },
+        {
+          "word": "repeat",
+          "start": 371.84,
+          "end": 372.16
+        },
+        {
+          "word": "that",
+          "start": 372.16,
+          "end": 372.32
+        },
+        {
+          "word": "one,",
+          "start": 372.32,
+          "end": 373.04
+        },
+        {
+          "word": "it's",
+          "start": 373.04,
+          "end": 373.28
+        },
+        {
+          "word": "actually",
+          "start": 373.28,
+          "end": 373.6
+        },
+        {
+          "word": "restricting",
+          "start": 373.6,
+          "end": 374.16
+        },
+        {
+          "word": "your",
+          "start": 374.16,
+          "end": 374.32
+        },
+        {
+          "word": "ability",
+          "start": 374.32,
+          "end": 374.8
+        },
+        {
+          "word": "to",
+          "start": 374.8,
+          "end": 374.96
+        },
+        {
+          "word": "communicate",
+          "start": 374.96,
+          "end": 375.52
+        },
+        {
+          "word": "through",
+          "start": 375.52,
+          "end": 375.76
+        },
+        {
+          "word": "prosody,",
+          "start": 375.76,
+          "end": 376.24
+        },
+        {
+          "word": "which",
+          "start": 376.24,
+          "end": 376.4
+        },
+        {
+          "word": "I",
+          "start": 376.4,
+          "end": 376.56
+        },
+        {
+          "word": "think",
+          "start": 376.56,
+          "end": 376.8
+        },
+        {
+          "word": "is",
+          "start": 376.8,
+          "end": 376.96
+        },
+        {
+          "word": "a",
+          "start": 376.96,
+          "end": 377.12
+        },
+        {
+          "word": "shame,",
+          "start": 377.12,
+          "end": 378.08
+        },
+        {
+          "word": "so",
+          "start": 378.08,
+          "end": 378.32
+        },
+        {
+          "word": "let's",
+          "start": 378.32,
+          "end": 378.56
+        },
+        {
+          "word": "try",
+          "start": 378.56,
+          "end": 378.72
+        },
+        {
+          "word": "and",
+          "start": 378.72,
+          "end": 378.96
+        },
+        {
+          "word": "break",
+          "start": 378.96,
+          "end": 379.2
+        },
+        {
+          "word": "that",
+          "start": 379.2,
+          "end": 379.44
+        },
+        {
+          "word": "habit.",
+          "start": 379.44,
+          "end": 380.12
+        }
+      ]
     },
     {
       "orderIndex": 46,
@@ -1134,7 +6559,168 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Sự biến hóa về 'pace' (tốc độ nói) và 'silence' (khoảng lặng nghệ thuật) là công cụ kịch tính hàng đầu để thu hút sự chú ý của thính giả.",
       "tokenCount": 32,
-      "wordTimings": [{"word":"Pace.","start":381.22,"end":381.84},{"word":"I","start":381.84,"end":382},{"word":"can","start":382,"end":382.08},{"word":"get","start":382.08,"end":382.24},{"word":"very","start":382.24,"end":382.56},{"word":"excited","start":382.56,"end":382.88},{"word":"by","start":382.88,"end":383.04},{"word":"saying","start":383.04,"end":383.28},{"word":"something","start":383.28,"end":383.52},{"word":"really","start":383.52,"end":383.92},{"word":"quickly,","start":383.92,"end":384.48},{"word":"or","start":384.48,"end":385.04},{"word":"I","start":385.04,"end":385.2},{"word":"can","start":385.2,"end":385.44},{"word":"slow","start":385.44,"end":386.16},{"word":"right","start":386.16,"end":386.48},{"word":"down","start":386.48,"end":387.2},{"word":"to","start":387.2,"end":387.36},{"word":"emphasize,","start":387.36,"end":388.88},{"word":"and","start":388.88,"end":389.04},{"word":"at","start":389.04,"end":389.12},{"word":"the","start":389.12,"end":389.28},{"word":"end","start":389.28,"end":389.44},{"word":"of","start":389.44,"end":389.52},{"word":"that,","start":389.52,"end":389.76},{"word":"of","start":389.76,"end":389.84},{"word":"course,","start":389.84,"end":390},{"word":"is","start":390,"end":390.16},{"word":"our","start":390.16,"end":390.32},{"word":"old","start":390.32,"end":390.48},{"word":"friend","start":390.48,"end":392.28},{"word":"silence.","start":392.28,"end":392.34}]
+      "wordTimings": [
+        {
+          "word": "Pace.",
+          "start": 381.22,
+          "end": 381.84
+        },
+        {
+          "word": "I",
+          "start": 381.84,
+          "end": 382
+        },
+        {
+          "word": "can",
+          "start": 382,
+          "end": 382.08
+        },
+        {
+          "word": "get",
+          "start": 382.08,
+          "end": 382.24
+        },
+        {
+          "word": "very",
+          "start": 382.24,
+          "end": 382.56
+        },
+        {
+          "word": "excited",
+          "start": 382.56,
+          "end": 382.88
+        },
+        {
+          "word": "by",
+          "start": 382.88,
+          "end": 383.04
+        },
+        {
+          "word": "saying",
+          "start": 383.04,
+          "end": 383.28
+        },
+        {
+          "word": "something",
+          "start": 383.28,
+          "end": 383.52
+        },
+        {
+          "word": "really",
+          "start": 383.52,
+          "end": 383.92
+        },
+        {
+          "word": "quickly,",
+          "start": 383.92,
+          "end": 384.48
+        },
+        {
+          "word": "or",
+          "start": 384.48,
+          "end": 385.04
+        },
+        {
+          "word": "I",
+          "start": 385.04,
+          "end": 385.2
+        },
+        {
+          "word": "can",
+          "start": 385.2,
+          "end": 385.44
+        },
+        {
+          "word": "slow",
+          "start": 385.44,
+          "end": 386.16
+        },
+        {
+          "word": "right",
+          "start": 386.16,
+          "end": 386.48
+        },
+        {
+          "word": "down",
+          "start": 386.48,
+          "end": 387.2
+        },
+        {
+          "word": "to",
+          "start": 387.2,
+          "end": 387.36
+        },
+        {
+          "word": "emphasize,",
+          "start": 387.36,
+          "end": 388.88
+        },
+        {
+          "word": "and",
+          "start": 388.88,
+          "end": 389.04
+        },
+        {
+          "word": "at",
+          "start": 389.04,
+          "end": 389.12
+        },
+        {
+          "word": "the",
+          "start": 389.12,
+          "end": 389.28
+        },
+        {
+          "word": "end",
+          "start": 389.28,
+          "end": 389.44
+        },
+        {
+          "word": "of",
+          "start": 389.44,
+          "end": 389.52
+        },
+        {
+          "word": "that,",
+          "start": 389.52,
+          "end": 389.76
+        },
+        {
+          "word": "of",
+          "start": 389.76,
+          "end": 389.84
+        },
+        {
+          "word": "course,",
+          "start": 389.84,
+          "end": 390
+        },
+        {
+          "word": "is",
+          "start": 390,
+          "end": 390.16
+        },
+        {
+          "word": "our",
+          "start": 390.16,
+          "end": 390.32
+        },
+        {
+          "word": "old",
+          "start": 390.32,
+          "end": 390.48
+        },
+        {
+          "word": "friend",
+          "start": 390.48,
+          "end": 392.28
+        },
+        {
+          "word": "silence.",
+          "start": 392.28,
+          "end": 392.34
+        }
+      ]
     },
     {
       "orderIndex": 47,
@@ -1152,7 +6738,148 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Ums and ahs' (từ đệm ngắc ngứ) là thói quen xấu khi người nói sợ sự im lặng; Julian khuyên hãy tự tin biến im lặng thành khoảng dừng quyền lực (pregnant pause).",
       "tokenCount": 28,
-      "wordTimings": [{"word":"There's","start":394.3,"end":394.56},{"word":"nothing","start":394.56,"end":394.8},{"word":"wrong","start":394.8,"end":395.04},{"word":"with","start":395.04,"end":395.12},{"word":"a","start":395.12,"end":395.2},{"word":"bit","start":395.2,"end":395.36},{"word":"of","start":395.36,"end":395.44},{"word":"silence","start":395.44,"end":396.48},{"word":"in","start":396.48,"end":396.64},{"word":"a","start":396.64,"end":396.72},{"word":"talk,","start":396.72,"end":397.04},{"word":"is","start":397.04,"end":397.12},{"word":"there?","start":397.12,"end":398.4},{"word":"We","start":398.4,"end":398.56},{"word":"don't","start":398.56,"end":398.72},{"word":"have","start":398.72,"end":398.88},{"word":"to","start":398.88,"end":399.04},{"word":"fill","start":399.04,"end":399.2},{"word":"it","start":399.2,"end":399.28},{"word":"with","start":399.28,"end":399.44},{"word":"ums","start":399.44,"end":400.16},{"word":"and","start":400.16,"end":400.69},{"word":"ahs.","start":400.69,"end":401.23},{"word":"It","start":401.23,"end":401.76},{"word":"can","start":401.76,"end":401.92},{"word":"be","start":401.92,"end":402.08},{"word":"very","start":402.08,"end":402.32},{"word":"powerful.","start":402.32,"end":403.2}]
+      "wordTimings": [
+        {
+          "word": "There's",
+          "start": 394.3,
+          "end": 394.56
+        },
+        {
+          "word": "nothing",
+          "start": 394.56,
+          "end": 394.8
+        },
+        {
+          "word": "wrong",
+          "start": 394.8,
+          "end": 395.04
+        },
+        {
+          "word": "with",
+          "start": 395.04,
+          "end": 395.12
+        },
+        {
+          "word": "a",
+          "start": 395.12,
+          "end": 395.2
+        },
+        {
+          "word": "bit",
+          "start": 395.2,
+          "end": 395.36
+        },
+        {
+          "word": "of",
+          "start": 395.36,
+          "end": 395.44
+        },
+        {
+          "word": "silence",
+          "start": 395.44,
+          "end": 396.48
+        },
+        {
+          "word": "in",
+          "start": 396.48,
+          "end": 396.64
+        },
+        {
+          "word": "a",
+          "start": 396.64,
+          "end": 396.72
+        },
+        {
+          "word": "talk,",
+          "start": 396.72,
+          "end": 397.04
+        },
+        {
+          "word": "is",
+          "start": 397.04,
+          "end": 397.12
+        },
+        {
+          "word": "there?",
+          "start": 397.12,
+          "end": 398.4
+        },
+        {
+          "word": "We",
+          "start": 398.4,
+          "end": 398.56
+        },
+        {
+          "word": "don't",
+          "start": 398.56,
+          "end": 398.72
+        },
+        {
+          "word": "have",
+          "start": 398.72,
+          "end": 398.88
+        },
+        {
+          "word": "to",
+          "start": 398.88,
+          "end": 399.04
+        },
+        {
+          "word": "fill",
+          "start": 399.04,
+          "end": 399.2
+        },
+        {
+          "word": "it",
+          "start": 399.2,
+          "end": 399.28
+        },
+        {
+          "word": "with",
+          "start": 399.28,
+          "end": 399.44
+        },
+        {
+          "word": "ums",
+          "start": 399.44,
+          "end": 400.16
+        },
+        {
+          "word": "and",
+          "start": 400.16,
+          "end": 400.69
+        },
+        {
+          "word": "ahs.",
+          "start": 400.69,
+          "end": 401.23
+        },
+        {
+          "word": "It",
+          "start": 401.23,
+          "end": 401.76
+        },
+        {
+          "word": "can",
+          "start": 401.76,
+          "end": 401.92
+        },
+        {
+          "word": "be",
+          "start": 401.92,
+          "end": 402.08
+        },
+        {
+          "word": "very",
+          "start": 402.08,
+          "end": 402.32
+        },
+        {
+          "word": "powerful.",
+          "start": 402.32,
+          "end": 403.2
+        }
+      ]
     },
     {
       "orderIndex": 48,
@@ -1170,7 +6897,203 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Delivery' trong nghệ thuật diễn thuyết là phong cách thể hiện và phát âm thông điệp trước công chúng.",
       "tokenCount": 39,
-      "wordTimings": [{"word":"Of","start":403.72,"end":403.92},{"word":"course,","start":403.92,"end":404.24},{"word":"pitch","start":404.24,"end":404.88},{"word":"often","start":404.88,"end":405.2},{"word":"goes","start":405.2,"end":405.44},{"word":"along","start":405.44,"end":405.68},{"word":"with","start":405.68,"end":405.84},{"word":"pace","start":405.84,"end":406.08},{"word":"to","start":406.08,"end":406.24},{"word":"indicate","start":406.24,"end":406.56},{"word":"arousal,","start":406.56,"end":407.04},{"word":"but","start":407.04,"end":407.12},{"word":"you","start":407.12,"end":407.2},{"word":"can","start":407.2,"end":407.36},{"word":"do","start":407.36,"end":407.44},{"word":"it","start":407.44,"end":407.52},{"word":"just","start":407.52,"end":407.68},{"word":"with","start":407.68,"end":407.92},{"word":"pitch.","start":407.92,"end":408.56},{"word":"Where","start":408.56,"end":408.72},{"word":"did","start":408.72,"end":408.88},{"word":"you","start":408.88,"end":409.04},{"word":"leave","start":409.04,"end":409.2},{"word":"my","start":409.2,"end":409.44},{"word":"keys?","start":409.44,"end":410.32},{"word":"Where","start":410.32,"end":410.48},{"word":"did","start":410.48,"end":410.64},{"word":"you","start":410.64,"end":410.72},{"word":"leave","start":410.72,"end":410.96},{"word":"my","start":410.96,"end":411.12},{"word":"keys?","start":411.12,"end":411.84},{"word":"So,","start":411.84,"end":412.56},{"word":"slightly","start":412.56,"end":412.88},{"word":"different","start":412.88,"end":414},{"word":"meaning","start":414,"end":414.32},{"word":"in","start":414.32,"end":414.48},{"word":"those","start":414.48,"end":414.72},{"word":"two","start":414.72,"end":414.88},{"word":"deliveries.","start":414.88,"end":415.98}]
+      "wordTimings": [
+        {
+          "word": "Of",
+          "start": 403.72,
+          "end": 403.92
+        },
+        {
+          "word": "course,",
+          "start": 403.92,
+          "end": 404.24
+        },
+        {
+          "word": "pitch",
+          "start": 404.24,
+          "end": 404.88
+        },
+        {
+          "word": "often",
+          "start": 404.88,
+          "end": 405.2
+        },
+        {
+          "word": "goes",
+          "start": 405.2,
+          "end": 405.44
+        },
+        {
+          "word": "along",
+          "start": 405.44,
+          "end": 405.68
+        },
+        {
+          "word": "with",
+          "start": 405.68,
+          "end": 405.84
+        },
+        {
+          "word": "pace",
+          "start": 405.84,
+          "end": 406.08
+        },
+        {
+          "word": "to",
+          "start": 406.08,
+          "end": 406.24
+        },
+        {
+          "word": "indicate",
+          "start": 406.24,
+          "end": 406.56
+        },
+        {
+          "word": "arousal,",
+          "start": 406.56,
+          "end": 407.04
+        },
+        {
+          "word": "but",
+          "start": 407.04,
+          "end": 407.12
+        },
+        {
+          "word": "you",
+          "start": 407.12,
+          "end": 407.2
+        },
+        {
+          "word": "can",
+          "start": 407.2,
+          "end": 407.36
+        },
+        {
+          "word": "do",
+          "start": 407.36,
+          "end": 407.44
+        },
+        {
+          "word": "it",
+          "start": 407.44,
+          "end": 407.52
+        },
+        {
+          "word": "just",
+          "start": 407.52,
+          "end": 407.68
+        },
+        {
+          "word": "with",
+          "start": 407.68,
+          "end": 407.92
+        },
+        {
+          "word": "pitch.",
+          "start": 407.92,
+          "end": 408.56
+        },
+        {
+          "word": "Where",
+          "start": 408.56,
+          "end": 408.72
+        },
+        {
+          "word": "did",
+          "start": 408.72,
+          "end": 408.88
+        },
+        {
+          "word": "you",
+          "start": 408.88,
+          "end": 409.04
+        },
+        {
+          "word": "leave",
+          "start": 409.04,
+          "end": 409.2
+        },
+        {
+          "word": "my",
+          "start": 409.2,
+          "end": 409.44
+        },
+        {
+          "word": "keys?",
+          "start": 409.44,
+          "end": 410.32
+        },
+        {
+          "word": "Where",
+          "start": 410.32,
+          "end": 410.48
+        },
+        {
+          "word": "did",
+          "start": 410.48,
+          "end": 410.64
+        },
+        {
+          "word": "you",
+          "start": 410.64,
+          "end": 410.72
+        },
+        {
+          "word": "leave",
+          "start": 410.72,
+          "end": 410.96
+        },
+        {
+          "word": "my",
+          "start": 410.96,
+          "end": 411.12
+        },
+        {
+          "word": "keys?",
+          "start": 411.12,
+          "end": 411.84
+        },
+        {
+          "word": "So,",
+          "start": 411.84,
+          "end": 412.56
+        },
+        {
+          "word": "slightly",
+          "start": 412.56,
+          "end": 412.88
+        },
+        {
+          "word": "different",
+          "start": 412.88,
+          "end": 414
+        },
+        {
+          "word": "meaning",
+          "start": 414,
+          "end": 414.32
+        },
+        {
+          "word": "in",
+          "start": 414.32,
+          "end": 414.48
+        },
+        {
+          "word": "those",
+          "start": 414.48,
+          "end": 414.72
+        },
+        {
+          "word": "two",
+          "start": 414.72,
+          "end": 414.88
+        },
+        {
+          "word": "deliveries.",
+          "start": 414.88,
+          "end": 415.98
+        }
+      ]
     },
     {
       "orderIndex": 49,
@@ -1188,7 +7111,158 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Startle someone' là làm ai đó giật thót mình. Việc chuyển đột ngột sang âm lượng nhỏ ('getting very quiet') buộc thính giả phải tập trung lắng nghe tuyệt đối.",
       "tokenCount": 30,
-      "wordTimings": [{"word":"And","start":416.16,"end":416.64},{"word":"finally,","start":416.64,"end":417.04},{"word":"volume.","start":417.04,"end":418.32},{"word":"I","start":418.32,"end":418.48},{"word":"can","start":418.48,"end":418.64},{"word":"get","start":418.64,"end":419.04},{"word":"really","start":419.04,"end":419.44},{"word":"excited","start":419.44,"end":420.88},{"word":"by","start":420.88,"end":421.2},{"word":"using","start":421.2,"end":421.52},{"word":"volume.","start":421.52,"end":421.84},{"word":"Sorry","start":421.84,"end":422},{"word":"about","start":422,"end":422.16},{"word":"that,","start":422.16,"end":422.32},{"word":"if","start":422.32,"end":422.48},{"word":"I","start":422.48,"end":422.56},{"word":"startled","start":422.56,"end":422.96},{"word":"anybody.","start":422.96,"end":424.08},{"word":"Or,","start":424.08,"end":424.32},{"word":"I","start":424.32,"end":424.4},{"word":"can","start":424.4,"end":424.56},{"word":"have","start":424.56,"end":424.8},{"word":"you","start":424.8,"end":425.04},{"word":"really","start":425.04,"end":425.44},{"word":"pay","start":425.44,"end":425.68},{"word":"attention","start":425.68,"end":426.24},{"word":"by","start":426.24,"end":426.4},{"word":"getting","start":426.4,"end":426.72},{"word":"very","start":426.72,"end":427.04},{"word":"quiet.","start":427.04,"end":427.64}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 416.16,
+          "end": 416.64
+        },
+        {
+          "word": "finally,",
+          "start": 416.64,
+          "end": 417.04
+        },
+        {
+          "word": "volume.",
+          "start": 417.04,
+          "end": 418.32
+        },
+        {
+          "word": "I",
+          "start": 418.32,
+          "end": 418.48
+        },
+        {
+          "word": "can",
+          "start": 418.48,
+          "end": 418.64
+        },
+        {
+          "word": "get",
+          "start": 418.64,
+          "end": 419.04
+        },
+        {
+          "word": "really",
+          "start": 419.04,
+          "end": 419.44
+        },
+        {
+          "word": "excited",
+          "start": 419.44,
+          "end": 420.88
+        },
+        {
+          "word": "by",
+          "start": 420.88,
+          "end": 421.2
+        },
+        {
+          "word": "using",
+          "start": 421.2,
+          "end": 421.52
+        },
+        {
+          "word": "volume.",
+          "start": 421.52,
+          "end": 421.84
+        },
+        {
+          "word": "Sorry",
+          "start": 421.84,
+          "end": 422
+        },
+        {
+          "word": "about",
+          "start": 422,
+          "end": 422.16
+        },
+        {
+          "word": "that,",
+          "start": 422.16,
+          "end": 422.32
+        },
+        {
+          "word": "if",
+          "start": 422.32,
+          "end": 422.48
+        },
+        {
+          "word": "I",
+          "start": 422.48,
+          "end": 422.56
+        },
+        {
+          "word": "startled",
+          "start": 422.56,
+          "end": 422.96
+        },
+        {
+          "word": "anybody.",
+          "start": 422.96,
+          "end": 424.08
+        },
+        {
+          "word": "Or,",
+          "start": 424.08,
+          "end": 424.32
+        },
+        {
+          "word": "I",
+          "start": 424.32,
+          "end": 424.4
+        },
+        {
+          "word": "can",
+          "start": 424.4,
+          "end": 424.56
+        },
+        {
+          "word": "have",
+          "start": 424.56,
+          "end": 424.8
+        },
+        {
+          "word": "you",
+          "start": 424.8,
+          "end": 425.04
+        },
+        {
+          "word": "really",
+          "start": 425.04,
+          "end": 425.44
+        },
+        {
+          "word": "pay",
+          "start": 425.44,
+          "end": 425.68
+        },
+        {
+          "word": "attention",
+          "start": 425.68,
+          "end": 426.24
+        },
+        {
+          "word": "by",
+          "start": 426.24,
+          "end": 426.4
+        },
+        {
+          "word": "getting",
+          "start": 426.4,
+          "end": 426.72
+        },
+        {
+          "word": "very",
+          "start": 426.72,
+          "end": 427.04
+        },
+        {
+          "word": "quiet.",
+          "start": 427.04,
+          "end": 427.64
+        }
+      ]
     },
     {
       "orderIndex": 50,
@@ -1206,7 +7280,138 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Sodcasting' là tiếng lóng của người Anh chỉ hành vi bật nhạc hoặc nói quá to ở nơi công cộng gây phiền hà cho người khác.",
       "tokenCount": 26,
-      "wordTimings": [{"word":"Some","start":428.61,"end":428.88},{"word":"people","start":428.88,"end":429.2},{"word":"broadcast","start":429.2,"end":429.84},{"word":"the","start":429.84,"end":429.92},{"word":"whole","start":429.92,"end":430.24},{"word":"time.","start":430.24,"end":430.56},{"word":"Try","start":430.56,"end":430.88},{"word":"not","start":430.88,"end":431.12},{"word":"to","start":431.12,"end":431.28},{"word":"do","start":431.28,"end":431.44},{"word":"that.","start":431.44,"end":432.08},{"word":"That's","start":432.08,"end":432.32},{"word":"called","start":432.32,"end":433.92},{"word":"sodcasting,","start":433.92,"end":435.52},{"word":"imposing","start":435.52,"end":436.08},{"word":"your","start":436.08,"end":436.32},{"word":"sound","start":436.32,"end":436.72},{"word":"on","start":436.72,"end":436.88},{"word":"people","start":436.88,"end":437.2},{"word":"around","start":437.2,"end":437.52},{"word":"you","start":437.52,"end":437.92},{"word":"carelessly","start":437.92,"end":438.72},{"word":"and","start":438.72,"end":439.04},{"word":"inconsiderately.","start":439.04,"end":439.92},{"word":"Not","start":439.92,"end":440.08},{"word":"nice.","start":440.08,"end":441.03}]
+      "wordTimings": [
+        {
+          "word": "Some",
+          "start": 428.61,
+          "end": 428.88
+        },
+        {
+          "word": "people",
+          "start": 428.88,
+          "end": 429.2
+        },
+        {
+          "word": "broadcast",
+          "start": 429.2,
+          "end": 429.84
+        },
+        {
+          "word": "the",
+          "start": 429.84,
+          "end": 429.92
+        },
+        {
+          "word": "whole",
+          "start": 429.92,
+          "end": 430.24
+        },
+        {
+          "word": "time.",
+          "start": 430.24,
+          "end": 430.56
+        },
+        {
+          "word": "Try",
+          "start": 430.56,
+          "end": 430.88
+        },
+        {
+          "word": "not",
+          "start": 430.88,
+          "end": 431.12
+        },
+        {
+          "word": "to",
+          "start": 431.12,
+          "end": 431.28
+        },
+        {
+          "word": "do",
+          "start": 431.28,
+          "end": 431.44
+        },
+        {
+          "word": "that.",
+          "start": 431.44,
+          "end": 432.08
+        },
+        {
+          "word": "That's",
+          "start": 432.08,
+          "end": 432.32
+        },
+        {
+          "word": "called",
+          "start": 432.32,
+          "end": 433.92
+        },
+        {
+          "word": "sodcasting,",
+          "start": 433.92,
+          "end": 435.52
+        },
+        {
+          "word": "imposing",
+          "start": 435.52,
+          "end": 436.08
+        },
+        {
+          "word": "your",
+          "start": 436.08,
+          "end": 436.32
+        },
+        {
+          "word": "sound",
+          "start": 436.32,
+          "end": 436.72
+        },
+        {
+          "word": "on",
+          "start": 436.72,
+          "end": 436.88
+        },
+        {
+          "word": "people",
+          "start": 436.88,
+          "end": 437.2
+        },
+        {
+          "word": "around",
+          "start": 437.2,
+          "end": 437.52
+        },
+        {
+          "word": "you",
+          "start": 437.52,
+          "end": 437.92
+        },
+        {
+          "word": "carelessly",
+          "start": 437.92,
+          "end": 438.72
+        },
+        {
+          "word": "and",
+          "start": 438.72,
+          "end": 439.04
+        },
+        {
+          "word": "inconsiderately.",
+          "start": 439.04,
+          "end": 439.92
+        },
+        {
+          "word": "Not",
+          "start": 439.92,
+          "end": 440.08
+        },
+        {
+          "word": "nice.",
+          "start": 440.08,
+          "end": 441.03
+        }
+      ]
     },
     {
       "orderIndex": 51,
@@ -1224,7 +7429,243 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Thành ngữ 'come into play' nghĩa là bắt đầu phát huy tác dụng hoặc có ảnh hưởng quan trọng trong hoàn cảnh thực tế.",
       "tokenCount": 47,
-      "wordTimings": [{"word":"Of","start":441.15,"end":441.6},{"word":"course,","start":441.6,"end":442},{"word":"where","start":442,"end":442.16},{"word":"this","start":442.16,"end":442.4},{"word":"all","start":442.4,"end":442.56},{"word":"comes","start":442.56,"end":442.8},{"word":"into","start":442.8,"end":442.96},{"word":"play","start":442.96,"end":443.2},{"word":"most","start":443.2,"end":443.44},{"word":"of","start":443.44,"end":443.6},{"word":"all","start":443.6,"end":444},{"word":"is","start":444,"end":444.16},{"word":"when","start":444.16,"end":444.32},{"word":"you've","start":444.32,"end":444.48},{"word":"got","start":444.48,"end":444.64},{"word":"something","start":444.64,"end":445.04},{"word":"really","start":445.04,"end":445.36},{"word":"important","start":445.36,"end":445.68},{"word":"to","start":445.68,"end":445.76},{"word":"do.","start":445.76,"end":445.92},{"word":"It","start":445.92,"end":446},{"word":"might","start":446,"end":446.16},{"word":"be","start":446.16,"end":446.32},{"word":"standing","start":446.32,"end":446.64},{"word":"on","start":446.64,"end":446.72},{"word":"a","start":446.72,"end":446.88},{"word":"stage","start":446.88,"end":447.28},{"word":"like","start":447.28,"end":447.52},{"word":"this","start":447.52,"end":447.76},{"word":"and","start":447.76,"end":447.84},{"word":"giving","start":447.84,"end":448.08},{"word":"a","start":448.08,"end":448.16},{"word":"talk","start":448.16,"end":448.4},{"word":"to","start":448.4,"end":448.56},{"word":"people.","start":448.56,"end":449.12},{"word":"It","start":449.12,"end":449.2},{"word":"might","start":449.2,"end":449.36},{"word":"be","start":449.36,"end":449.6},{"word":"proposing","start":449.6,"end":450.08},{"word":"marriage,","start":450.08,"end":451.6},{"word":"asking","start":451.6,"end":452},{"word":"for","start":452,"end":452.16},{"word":"a","start":452.16,"end":452.24},{"word":"raise,","start":452.24,"end":453.92},{"word":"a","start":453.92,"end":454},{"word":"wedding","start":454,"end":454.32},{"word":"speech.","start":454.32,"end":454.58}]
+      "wordTimings": [
+        {
+          "word": "Of",
+          "start": 441.15,
+          "end": 441.6
+        },
+        {
+          "word": "course,",
+          "start": 441.6,
+          "end": 442
+        },
+        {
+          "word": "where",
+          "start": 442,
+          "end": 442.16
+        },
+        {
+          "word": "this",
+          "start": 442.16,
+          "end": 442.4
+        },
+        {
+          "word": "all",
+          "start": 442.4,
+          "end": 442.56
+        },
+        {
+          "word": "comes",
+          "start": 442.56,
+          "end": 442.8
+        },
+        {
+          "word": "into",
+          "start": 442.8,
+          "end": 442.96
+        },
+        {
+          "word": "play",
+          "start": 442.96,
+          "end": 443.2
+        },
+        {
+          "word": "most",
+          "start": 443.2,
+          "end": 443.44
+        },
+        {
+          "word": "of",
+          "start": 443.44,
+          "end": 443.6
+        },
+        {
+          "word": "all",
+          "start": 443.6,
+          "end": 444
+        },
+        {
+          "word": "is",
+          "start": 444,
+          "end": 444.16
+        },
+        {
+          "word": "when",
+          "start": 444.16,
+          "end": 444.32
+        },
+        {
+          "word": "you've",
+          "start": 444.32,
+          "end": 444.48
+        },
+        {
+          "word": "got",
+          "start": 444.48,
+          "end": 444.64
+        },
+        {
+          "word": "something",
+          "start": 444.64,
+          "end": 445.04
+        },
+        {
+          "word": "really",
+          "start": 445.04,
+          "end": 445.36
+        },
+        {
+          "word": "important",
+          "start": 445.36,
+          "end": 445.68
+        },
+        {
+          "word": "to",
+          "start": 445.68,
+          "end": 445.76
+        },
+        {
+          "word": "do.",
+          "start": 445.76,
+          "end": 445.92
+        },
+        {
+          "word": "It",
+          "start": 445.92,
+          "end": 446
+        },
+        {
+          "word": "might",
+          "start": 446,
+          "end": 446.16
+        },
+        {
+          "word": "be",
+          "start": 446.16,
+          "end": 446.32
+        },
+        {
+          "word": "standing",
+          "start": 446.32,
+          "end": 446.64
+        },
+        {
+          "word": "on",
+          "start": 446.64,
+          "end": 446.72
+        },
+        {
+          "word": "a",
+          "start": 446.72,
+          "end": 446.88
+        },
+        {
+          "word": "stage",
+          "start": 446.88,
+          "end": 447.28
+        },
+        {
+          "word": "like",
+          "start": 447.28,
+          "end": 447.52
+        },
+        {
+          "word": "this",
+          "start": 447.52,
+          "end": 447.76
+        },
+        {
+          "word": "and",
+          "start": 447.76,
+          "end": 447.84
+        },
+        {
+          "word": "giving",
+          "start": 447.84,
+          "end": 448.08
+        },
+        {
+          "word": "a",
+          "start": 448.08,
+          "end": 448.16
+        },
+        {
+          "word": "talk",
+          "start": 448.16,
+          "end": 448.4
+        },
+        {
+          "word": "to",
+          "start": 448.4,
+          "end": 448.56
+        },
+        {
+          "word": "people.",
+          "start": 448.56,
+          "end": 449.12
+        },
+        {
+          "word": "It",
+          "start": 449.12,
+          "end": 449.2
+        },
+        {
+          "word": "might",
+          "start": 449.2,
+          "end": 449.36
+        },
+        {
+          "word": "be",
+          "start": 449.36,
+          "end": 449.6
+        },
+        {
+          "word": "proposing",
+          "start": 449.6,
+          "end": 450.08
+        },
+        {
+          "word": "marriage,",
+          "start": 450.08,
+          "end": 451.6
+        },
+        {
+          "word": "asking",
+          "start": 451.6,
+          "end": 452
+        },
+        {
+          "word": "for",
+          "start": 452,
+          "end": 452.16
+        },
+        {
+          "word": "a",
+          "start": 452.16,
+          "end": 452.24
+        },
+        {
+          "word": "raise,",
+          "start": 452.24,
+          "end": 453.92
+        },
+        {
+          "word": "a",
+          "start": 453.92,
+          "end": 454
+        },
+        {
+          "word": "wedding",
+          "start": 454,
+          "end": 454.32
+        },
+        {
+          "word": "speech.",
+          "start": 454.32,
+          "end": 454.58
+        }
+      ]
     },
     {
       "orderIndex": 52,
@@ -1242,7 +7683,203 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'You owe it to yourself' là lời khuyên mạnh mẽ: bạn có bổn phận với chính bản thân mình phải chuẩn bị kỹ càng.",
       "tokenCount": 39,
-      "wordTimings": [{"word":"Whatever","start":454.7,"end":455.04},{"word":"it","start":455.04,"end":455.2},{"word":"is,","start":455.2,"end":455.84},{"word":"if","start":455.84,"end":456},{"word":"it's","start":456,"end":456.24},{"word":"really","start":456.24,"end":456.48},{"word":"important,","start":456.48,"end":456.88},{"word":"you","start":456.88,"end":457.04},{"word":"owe","start":457.04,"end":457.28},{"word":"it","start":457.28,"end":457.36},{"word":"to","start":457.36,"end":457.52},{"word":"yourself","start":457.52,"end":458.48},{"word":"to","start":458.48,"end":458.64},{"word":"look","start":458.64,"end":458.88},{"word":"at","start":458.88,"end":459.04},{"word":"this","start":459.04,"end":459.44},{"word":"toolbox","start":459.44,"end":460.48},{"word":"and","start":460.48,"end":460.56},{"word":"the","start":460.56,"end":460.88},{"word":"engine","start":460.88,"end":461.44},{"word":"that","start":461.44,"end":461.6},{"word":"it's","start":461.6,"end":461.84},{"word":"going","start":461.84,"end":461.92},{"word":"to","start":461.92,"end":462},{"word":"work","start":462,"end":462.24},{"word":"on,","start":462.24,"end":462.48},{"word":"and","start":462.48,"end":462.56},{"word":"no","start":462.56,"end":462.8},{"word":"engine","start":462.8,"end":463.12},{"word":"works","start":463.12,"end":463.36},{"word":"well","start":463.36,"end":463.6},{"word":"without","start":463.6,"end":463.92},{"word":"being","start":463.92,"end":464.16},{"word":"warmed","start":464.16,"end":464.48},{"word":"up.","start":464.48,"end":465.52},{"word":"Warm","start":465.52,"end":465.76},{"word":"up","start":465.76,"end":466},{"word":"your","start":466,"end":466.16},{"word":"voice.","start":466.16,"end":467.21}]
+      "wordTimings": [
+        {
+          "word": "Whatever",
+          "start": 454.7,
+          "end": 455.04
+        },
+        {
+          "word": "it",
+          "start": 455.04,
+          "end": 455.2
+        },
+        {
+          "word": "is,",
+          "start": 455.2,
+          "end": 455.84
+        },
+        {
+          "word": "if",
+          "start": 455.84,
+          "end": 456
+        },
+        {
+          "word": "it's",
+          "start": 456,
+          "end": 456.24
+        },
+        {
+          "word": "really",
+          "start": 456.24,
+          "end": 456.48
+        },
+        {
+          "word": "important,",
+          "start": 456.48,
+          "end": 456.88
+        },
+        {
+          "word": "you",
+          "start": 456.88,
+          "end": 457.04
+        },
+        {
+          "word": "owe",
+          "start": 457.04,
+          "end": 457.28
+        },
+        {
+          "word": "it",
+          "start": 457.28,
+          "end": 457.36
+        },
+        {
+          "word": "to",
+          "start": 457.36,
+          "end": 457.52
+        },
+        {
+          "word": "yourself",
+          "start": 457.52,
+          "end": 458.48
+        },
+        {
+          "word": "to",
+          "start": 458.48,
+          "end": 458.64
+        },
+        {
+          "word": "look",
+          "start": 458.64,
+          "end": 458.88
+        },
+        {
+          "word": "at",
+          "start": 458.88,
+          "end": 459.04
+        },
+        {
+          "word": "this",
+          "start": 459.04,
+          "end": 459.44
+        },
+        {
+          "word": "toolbox",
+          "start": 459.44,
+          "end": 460.48
+        },
+        {
+          "word": "and",
+          "start": 460.48,
+          "end": 460.56
+        },
+        {
+          "word": "the",
+          "start": 460.56,
+          "end": 460.88
+        },
+        {
+          "word": "engine",
+          "start": 460.88,
+          "end": 461.44
+        },
+        {
+          "word": "that",
+          "start": 461.44,
+          "end": 461.6
+        },
+        {
+          "word": "it's",
+          "start": 461.6,
+          "end": 461.84
+        },
+        {
+          "word": "going",
+          "start": 461.84,
+          "end": 461.92
+        },
+        {
+          "word": "to",
+          "start": 461.92,
+          "end": 462
+        },
+        {
+          "word": "work",
+          "start": 462,
+          "end": 462.24
+        },
+        {
+          "word": "on,",
+          "start": 462.24,
+          "end": 462.48
+        },
+        {
+          "word": "and",
+          "start": 462.48,
+          "end": 462.56
+        },
+        {
+          "word": "no",
+          "start": 462.56,
+          "end": 462.8
+        },
+        {
+          "word": "engine",
+          "start": 462.8,
+          "end": 463.12
+        },
+        {
+          "word": "works",
+          "start": 463.12,
+          "end": 463.36
+        },
+        {
+          "word": "well",
+          "start": 463.36,
+          "end": 463.6
+        },
+        {
+          "word": "without",
+          "start": 463.6,
+          "end": 463.92
+        },
+        {
+          "word": "being",
+          "start": 463.92,
+          "end": 464.16
+        },
+        {
+          "word": "warmed",
+          "start": 464.16,
+          "end": 464.48
+        },
+        {
+          "word": "up.",
+          "start": 464.48,
+          "end": 465.52
+        },
+        {
+          "word": "Warm",
+          "start": 465.52,
+          "end": 465.76
+        },
+        {
+          "word": "up",
+          "start": 465.76,
+          "end": 466
+        },
+        {
+          "word": "your",
+          "start": 466,
+          "end": 466.16
+        },
+        {
+          "word": "voice.",
+          "start": 466.16,
+          "end": 467.21
+        }
+      ]
     },
     {
       "orderIndex": 53,
@@ -1260,7 +7897,253 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Khởi động thanh quản ('vocal warm-up') giải phóng căng thẳng ở cơ hoành, cổ và môi trước khi phát biểu trước công chúng.",
       "tokenCount": 49,
-      "wordTimings": [{"word":"Actually,","start":467.38,"end":468.32},{"word":"let","start":468.32,"end":468.48},{"word":"me","start":468.48,"end":468.56},{"word":"show","start":468.56,"end":468.72},{"word":"you","start":468.72,"end":468.8},{"word":"how","start":468.8,"end":468.96},{"word":"to","start":468.96,"end":469.04},{"word":"do","start":469.04,"end":469.12},{"word":"that.","start":469.12,"end":469.28},{"word":"Would","start":469.28,"end":469.44},{"word":"you","start":469.44,"end":469.6},{"word":"all","start":469.6,"end":469.76},{"word":"like","start":469.76,"end":469.92},{"word":"to","start":469.92,"end":470.08},{"word":"stand","start":470.08,"end":470.48},{"word":"up","start":470.48,"end":470.96},{"word":"for","start":470.96,"end":471.12},{"word":"a","start":471.12,"end":471.2},{"word":"moment?","start":471.2,"end":472.64},{"word":"I'm","start":472.64,"end":472.8},{"word":"going","start":472.8,"end":472.96},{"word":"to","start":472.96,"end":473.04},{"word":"show","start":473.04,"end":473.2},{"word":"you","start":473.2,"end":473.28},{"word":"the","start":473.28,"end":473.44},{"word":"six","start":473.44,"end":473.76},{"word":"vocal","start":473.76,"end":474.08},{"word":"warm-up","start":474.08,"end":474.56},{"word":"exercises","start":474.56,"end":475.52},{"word":"that","start":475.52,"end":475.84},{"word":"I","start":475.84,"end":476},{"word":"do","start":476,"end":476.48},{"word":"before","start":476.48,"end":476.96},{"word":"every","start":476.96,"end":477.2},{"word":"talk","start":477.2,"end":477.52},{"word":"I","start":477.52,"end":477.68},{"word":"ever","start":477.68,"end":477.92},{"word":"do.","start":477.92,"end":478.45},{"word":"Any","start":478.45,"end":478.99},{"word":"time","start":478.99,"end":479.52},{"word":"you're","start":479.52,"end":479.6},{"word":"going","start":479.6,"end":479.68},{"word":"to","start":479.68,"end":479.76},{"word":"talk","start":479.76,"end":479.92},{"word":"to","start":479.92,"end":480.08},{"word":"anybody","start":480.08,"end":480.4},{"word":"important,","start":480.4,"end":480.8},{"word":"do","start":480.8,"end":481.04},{"word":"these.","start":481.04,"end":481.62}]
+      "wordTimings": [
+        {
+          "word": "Actually,",
+          "start": 467.38,
+          "end": 468.32
+        },
+        {
+          "word": "let",
+          "start": 468.32,
+          "end": 468.48
+        },
+        {
+          "word": "me",
+          "start": 468.48,
+          "end": 468.56
+        },
+        {
+          "word": "show",
+          "start": 468.56,
+          "end": 468.72
+        },
+        {
+          "word": "you",
+          "start": 468.72,
+          "end": 468.8
+        },
+        {
+          "word": "how",
+          "start": 468.8,
+          "end": 468.96
+        },
+        {
+          "word": "to",
+          "start": 468.96,
+          "end": 469.04
+        },
+        {
+          "word": "do",
+          "start": 469.04,
+          "end": 469.12
+        },
+        {
+          "word": "that.",
+          "start": 469.12,
+          "end": 469.28
+        },
+        {
+          "word": "Would",
+          "start": 469.28,
+          "end": 469.44
+        },
+        {
+          "word": "you",
+          "start": 469.44,
+          "end": 469.6
+        },
+        {
+          "word": "all",
+          "start": 469.6,
+          "end": 469.76
+        },
+        {
+          "word": "like",
+          "start": 469.76,
+          "end": 469.92
+        },
+        {
+          "word": "to",
+          "start": 469.92,
+          "end": 470.08
+        },
+        {
+          "word": "stand",
+          "start": 470.08,
+          "end": 470.48
+        },
+        {
+          "word": "up",
+          "start": 470.48,
+          "end": 470.96
+        },
+        {
+          "word": "for",
+          "start": 470.96,
+          "end": 471.12
+        },
+        {
+          "word": "a",
+          "start": 471.12,
+          "end": 471.2
+        },
+        {
+          "word": "moment?",
+          "start": 471.2,
+          "end": 472.64
+        },
+        {
+          "word": "I'm",
+          "start": 472.64,
+          "end": 472.8
+        },
+        {
+          "word": "going",
+          "start": 472.8,
+          "end": 472.96
+        },
+        {
+          "word": "to",
+          "start": 472.96,
+          "end": 473.04
+        },
+        {
+          "word": "show",
+          "start": 473.04,
+          "end": 473.2
+        },
+        {
+          "word": "you",
+          "start": 473.2,
+          "end": 473.28
+        },
+        {
+          "word": "the",
+          "start": 473.28,
+          "end": 473.44
+        },
+        {
+          "word": "six",
+          "start": 473.44,
+          "end": 473.76
+        },
+        {
+          "word": "vocal",
+          "start": 473.76,
+          "end": 474.08
+        },
+        {
+          "word": "warm-up",
+          "start": 474.08,
+          "end": 474.56
+        },
+        {
+          "word": "exercises",
+          "start": 474.56,
+          "end": 475.52
+        },
+        {
+          "word": "that",
+          "start": 475.52,
+          "end": 475.84
+        },
+        {
+          "word": "I",
+          "start": 475.84,
+          "end": 476
+        },
+        {
+          "word": "do",
+          "start": 476,
+          "end": 476.48
+        },
+        {
+          "word": "before",
+          "start": 476.48,
+          "end": 476.96
+        },
+        {
+          "word": "every",
+          "start": 476.96,
+          "end": 477.2
+        },
+        {
+          "word": "talk",
+          "start": 477.2,
+          "end": 477.52
+        },
+        {
+          "word": "I",
+          "start": 477.52,
+          "end": 477.68
+        },
+        {
+          "word": "ever",
+          "start": 477.68,
+          "end": 477.92
+        },
+        {
+          "word": "do.",
+          "start": 477.92,
+          "end": 478.45
+        },
+        {
+          "word": "Any",
+          "start": 478.45,
+          "end": 478.99
+        },
+        {
+          "word": "time",
+          "start": 478.99,
+          "end": 479.52
+        },
+        {
+          "word": "you're",
+          "start": 479.52,
+          "end": 479.6
+        },
+        {
+          "word": "going",
+          "start": 479.6,
+          "end": 479.68
+        },
+        {
+          "word": "to",
+          "start": 479.68,
+          "end": 479.76
+        },
+        {
+          "word": "talk",
+          "start": 479.76,
+          "end": 479.92
+        },
+        {
+          "word": "to",
+          "start": 479.92,
+          "end": 480.08
+        },
+        {
+          "word": "anybody",
+          "start": 480.08,
+          "end": 480.4
+        },
+        {
+          "word": "important,",
+          "start": 480.4,
+          "end": 480.8
+        },
+        {
+          "word": "do",
+          "start": 480.8,
+          "end": 481.04
+        },
+        {
+          "word": "these.",
+          "start": 481.04,
+          "end": 481.62
+        }
+      ]
     },
     {
       "orderIndex": 54,
@@ -1278,7 +8161,98 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Bài tập thở cơ hoành (deep diaphragmatic breathing) kết hợp tiếng thở dài để giải tỏa áp lực lồng ngực.",
       "tokenCount": 18,
-      "wordTimings": [{"word":"First,","start":481.74,"end":482.08},{"word":"arms","start":482.08,"end":482.48},{"word":"up,","start":482.48,"end":483.76},{"word":"deep","start":483.76,"end":484},{"word":"breath","start":484,"end":484.32},{"word":"in,","start":484.32,"end":484.72},{"word":"and","start":484.72,"end":485.36},{"word":"sigh","start":485.36,"end":485.68},{"word":"out,","start":485.68,"end":486.36},{"word":"ahhhhh,","start":486.36,"end":487.04},{"word":"like","start":487.04,"end":487.28},{"word":"that.","start":487.28,"end":487.68},{"word":"One","start":487.68,"end":487.84},{"word":"more","start":487.84,"end":488.08},{"word":"time:","start":488.08,"end":489.68},{"word":"ahhhh,","start":489.68,"end":491.28},{"word":"very","start":491.28,"end":491.52},{"word":"good.","start":491.52,"end":492.27}]
+      "wordTimings": [
+        {
+          "word": "First,",
+          "start": 481.74,
+          "end": 482.08
+        },
+        {
+          "word": "arms",
+          "start": 482.08,
+          "end": 482.48
+        },
+        {
+          "word": "up,",
+          "start": 482.48,
+          "end": 483.76
+        },
+        {
+          "word": "deep",
+          "start": 483.76,
+          "end": 484
+        },
+        {
+          "word": "breath",
+          "start": 484,
+          "end": 484.32
+        },
+        {
+          "word": "in,",
+          "start": 484.32,
+          "end": 484.72
+        },
+        {
+          "word": "and",
+          "start": 484.72,
+          "end": 485.36
+        },
+        {
+          "word": "sigh",
+          "start": 485.36,
+          "end": 485.68
+        },
+        {
+          "word": "out,",
+          "start": 485.68,
+          "end": 486.36
+        },
+        {
+          "word": "ahhhhh,",
+          "start": 486.36,
+          "end": 487.04
+        },
+        {
+          "word": "like",
+          "start": 487.04,
+          "end": 487.28
+        },
+        {
+          "word": "that.",
+          "start": 487.28,
+          "end": 487.68
+        },
+        {
+          "word": "One",
+          "start": 487.68,
+          "end": 487.84
+        },
+        {
+          "word": "more",
+          "start": 487.84,
+          "end": 488.08
+        },
+        {
+          "word": "time:",
+          "start": 488.08,
+          "end": 489.68
+        },
+        {
+          "word": "ahhhh,",
+          "start": 489.68,
+          "end": 491.28
+        },
+        {
+          "word": "very",
+          "start": 491.28,
+          "end": 491.52
+        },
+        {
+          "word": "good.",
+          "start": 491.52,
+          "end": 492.27
+        }
+      ]
     },
     {
       "orderIndex": 55,
@@ -1295,7 +8269,123 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Âm đôi môi bật hơi /b/ kích hoạt tuần hoàn máu và sự dẻo dai của cơ môi trước khi phát âm.",
       "tokenCount": 23,
-      "wordTimings": [{"word":"Now","start":492.39,"end":492.45},{"word":"we're","start":492.45,"end":492.51},{"word":"going","start":492.51,"end":492.58},{"word":"to","start":492.58,"end":492.64},{"word":"warm","start":492.64,"end":492.88},{"word":"up","start":492.88,"end":493.12},{"word":"our","start":493.12,"end":493.6},{"word":"lips,","start":493.6,"end":494.08},{"word":"and","start":494.08,"end":494.16},{"word":"we're","start":494.16,"end":494.32},{"word":"going","start":494.32,"end":494.48},{"word":"to","start":494.48,"end":494.56},{"word":"go","start":494.56,"end":495},{"word":"Ba,","start":495,"end":495.43},{"word":"Ba,","start":495.43,"end":495.87},{"word":"Ba,","start":495.87,"end":496.3},{"word":"Ba,","start":496.3,"end":496.74},{"word":"Ba,","start":496.74,"end":497.17},{"word":"Ba,","start":497.17,"end":497.61},{"word":"Ba,","start":497.61,"end":498.04},{"word":"Ba.","start":498.04,"end":498.48},{"word":"Very","start":498.48,"end":498.8},{"word":"good.","start":498.8,"end":499.3}]
+      "wordTimings": [
+        {
+          "word": "Now",
+          "start": 492.39,
+          "end": 492.45
+        },
+        {
+          "word": "we're",
+          "start": 492.45,
+          "end": 492.51
+        },
+        {
+          "word": "going",
+          "start": 492.51,
+          "end": 492.58
+        },
+        {
+          "word": "to",
+          "start": 492.58,
+          "end": 492.64
+        },
+        {
+          "word": "warm",
+          "start": 492.64,
+          "end": 492.88
+        },
+        {
+          "word": "up",
+          "start": 492.88,
+          "end": 493.12
+        },
+        {
+          "word": "our",
+          "start": 493.12,
+          "end": 493.6
+        },
+        {
+          "word": "lips,",
+          "start": 493.6,
+          "end": 494.08
+        },
+        {
+          "word": "and",
+          "start": 494.08,
+          "end": 494.16
+        },
+        {
+          "word": "we're",
+          "start": 494.16,
+          "end": 494.32
+        },
+        {
+          "word": "going",
+          "start": 494.32,
+          "end": 494.48
+        },
+        {
+          "word": "to",
+          "start": 494.48,
+          "end": 494.56
+        },
+        {
+          "word": "go",
+          "start": 494.56,
+          "end": 495
+        },
+        {
+          "word": "Ba,",
+          "start": 495,
+          "end": 495.43
+        },
+        {
+          "word": "Ba,",
+          "start": 495.43,
+          "end": 495.87
+        },
+        {
+          "word": "Ba,",
+          "start": 495.87,
+          "end": 496.3
+        },
+        {
+          "word": "Ba,",
+          "start": 496.3,
+          "end": 496.74
+        },
+        {
+          "word": "Ba,",
+          "start": 496.74,
+          "end": 497.17
+        },
+        {
+          "word": "Ba,",
+          "start": 497.17,
+          "end": 497.61
+        },
+        {
+          "word": "Ba,",
+          "start": 497.61,
+          "end": 498.04
+        },
+        {
+          "word": "Ba.",
+          "start": 498.04,
+          "end": 498.48
+        },
+        {
+          "word": "Very",
+          "start": 498.48,
+          "end": 498.8
+        },
+        {
+          "word": "good.",
+          "start": 498.8,
+          "end": 499.3
+        }
+      ]
     },
     {
       "orderIndex": 56,
@@ -1312,7 +8402,98 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Kỹ thuật rung môi ('lip trill' hay 'lip roll') là bài tập thư giãn cơ miệng kinh điển của các ca sĩ và diễn giả chuyên nghiệp.",
       "tokenCount": 18,
-      "wordTimings": [{"word":"And","start":499.42,"end":499.52},{"word":"now,","start":499.52,"end":501.24},{"word":"brrrrrrrrrr,","start":501.24,"end":502.96},{"word":"just","start":502.96,"end":503.12},{"word":"like","start":503.12,"end":503.28},{"word":"when","start":503.28,"end":503.44},{"word":"you","start":503.44,"end":503.52},{"word":"were","start":503.52,"end":503.6},{"word":"a","start":503.6,"end":503.68},{"word":"kid.","start":503.68,"end":504.28},{"word":"Brrrr.","start":504.28,"end":504.88},{"word":"Now","start":504.88,"end":505.04},{"word":"your","start":505.04,"end":505.28},{"word":"lips","start":505.28,"end":505.6},{"word":"should","start":505.6,"end":505.76},{"word":"be","start":505.76,"end":505.92},{"word":"coming","start":505.92,"end":506.24},{"word":"alive.","start":506.24,"end":506.77}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 499.42,
+          "end": 499.52
+        },
+        {
+          "word": "now,",
+          "start": 499.52,
+          "end": 501.24
+        },
+        {
+          "word": "brrrrrrrrrr,",
+          "start": 501.24,
+          "end": 502.96
+        },
+        {
+          "word": "just",
+          "start": 502.96,
+          "end": 503.12
+        },
+        {
+          "word": "like",
+          "start": 503.12,
+          "end": 503.28
+        },
+        {
+          "word": "when",
+          "start": 503.28,
+          "end": 503.44
+        },
+        {
+          "word": "you",
+          "start": 503.44,
+          "end": 503.52
+        },
+        {
+          "word": "were",
+          "start": 503.52,
+          "end": 503.6
+        },
+        {
+          "word": "a",
+          "start": 503.6,
+          "end": 503.68
+        },
+        {
+          "word": "kid.",
+          "start": 503.68,
+          "end": 504.28
+        },
+        {
+          "word": "Brrrr.",
+          "start": 504.28,
+          "end": 504.88
+        },
+        {
+          "word": "Now",
+          "start": 504.88,
+          "end": 505.04
+        },
+        {
+          "word": "your",
+          "start": 505.04,
+          "end": 505.28
+        },
+        {
+          "word": "lips",
+          "start": 505.28,
+          "end": 505.6
+        },
+        {
+          "word": "should",
+          "start": 505.6,
+          "end": 505.76
+        },
+        {
+          "word": "be",
+          "start": 505.76,
+          "end": 505.92
+        },
+        {
+          "word": "coming",
+          "start": 505.92,
+          "end": 506.24
+        },
+        {
+          "word": "alive.",
+          "start": 506.24,
+          "end": 506.77
+        }
+      ]
     },
     {
       "orderIndex": 57,
@@ -1330,7 +8511,133 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Âm /l/ đánh vào đầu vòm họng giúp giải phóng đầu lưỡi để phát âm chuẩn xác từng phụ âm.",
       "tokenCount": 25,
-      "wordTimings": [{"word":"We're","start":506.89,"end":506.96},{"word":"going","start":506.96,"end":507.12},{"word":"to","start":507.12,"end":507.2},{"word":"do","start":507.2,"end":507.36},{"word":"the","start":507.36,"end":507.52},{"word":"tongue","start":507.52,"end":507.76},{"word":"next","start":507.76,"end":508.4},{"word":"with","start":508.4,"end":508.72},{"word":"exaggerated","start":508.72,"end":509.16},{"word":"la,","start":509.16,"end":509.6},{"word":"la,","start":509.6,"end":510.04},{"word":"la,","start":510.04,"end":510.48},{"word":"la,","start":510.48,"end":510.92},{"word":"la,","start":510.92,"end":511.36},{"word":"la,","start":511.36,"end":511.8},{"word":"la,","start":511.8,"end":512.24},{"word":"la,","start":512.24,"end":512.68},{"word":"la.","start":512.68,"end":513.12},{"word":"Beautiful.","start":513.12,"end":513.6},{"word":"You're","start":513.6,"end":513.76},{"word":"getting","start":513.76,"end":514},{"word":"really","start":514,"end":514.16},{"word":"good","start":514.16,"end":514.32},{"word":"at","start":514.32,"end":514.4},{"word":"this.","start":514.4,"end":514.98}]
+      "wordTimings": [
+        {
+          "word": "We're",
+          "start": 506.89,
+          "end": 506.96
+        },
+        {
+          "word": "going",
+          "start": 506.96,
+          "end": 507.12
+        },
+        {
+          "word": "to",
+          "start": 507.12,
+          "end": 507.2
+        },
+        {
+          "word": "do",
+          "start": 507.2,
+          "end": 507.36
+        },
+        {
+          "word": "the",
+          "start": 507.36,
+          "end": 507.52
+        },
+        {
+          "word": "tongue",
+          "start": 507.52,
+          "end": 507.76
+        },
+        {
+          "word": "next",
+          "start": 507.76,
+          "end": 508.4
+        },
+        {
+          "word": "with",
+          "start": 508.4,
+          "end": 508.72
+        },
+        {
+          "word": "exaggerated",
+          "start": 508.72,
+          "end": 509.16
+        },
+        {
+          "word": "la,",
+          "start": 509.16,
+          "end": 509.6
+        },
+        {
+          "word": "la,",
+          "start": 509.6,
+          "end": 510.04
+        },
+        {
+          "word": "la,",
+          "start": 510.04,
+          "end": 510.48
+        },
+        {
+          "word": "la,",
+          "start": 510.48,
+          "end": 510.92
+        },
+        {
+          "word": "la,",
+          "start": 510.92,
+          "end": 511.36
+        },
+        {
+          "word": "la,",
+          "start": 511.36,
+          "end": 511.8
+        },
+        {
+          "word": "la,",
+          "start": 511.8,
+          "end": 512.24
+        },
+        {
+          "word": "la,",
+          "start": 512.24,
+          "end": 512.68
+        },
+        {
+          "word": "la.",
+          "start": 512.68,
+          "end": 513.12
+        },
+        {
+          "word": "Beautiful.",
+          "start": 513.12,
+          "end": 513.6
+        },
+        {
+          "word": "You're",
+          "start": 513.6,
+          "end": 513.76
+        },
+        {
+          "word": "getting",
+          "start": 513.76,
+          "end": 514
+        },
+        {
+          "word": "really",
+          "start": 514,
+          "end": 514.16
+        },
+        {
+          "word": "good",
+          "start": 514.16,
+          "end": 514.32
+        },
+        {
+          "word": "at",
+          "start": 514.32,
+          "end": 514.4
+        },
+        {
+          "word": "this.",
+          "start": 514.4,
+          "end": 514.98
+        }
+      ]
     },
     {
       "orderIndex": 58,
@@ -1348,7 +8655,68 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Cách ví von 'champagne for the tongue' miêu tả cảm giác tê rần sảng khoái khi thực hiện kỹ thuật cuộn lưỡi rung âm R.",
       "tokenCount": 12,
-      "wordTimings": [{"word":"And","start":515.1,"end":515.61},{"word":"then,","start":515.61,"end":516.12},{"word":"roll","start":516.12,"end":516.63},{"word":"an","start":516.63,"end":517.14},{"word":"R:","start":517.14,"end":517.65},{"word":"Rrrrrrr.","start":517.65,"end":518.16},{"word":"That's","start":518.16,"end":518.4},{"word":"like","start":518.4,"end":518.64},{"word":"champagne","start":518.64,"end":519.12},{"word":"for","start":519.12,"end":519.28},{"word":"the","start":519.28,"end":519.36},{"word":"tongue.","start":519.36,"end":520.09}]
+      "wordTimings": [
+        {
+          "word": "And",
+          "start": 515.1,
+          "end": 515.61
+        },
+        {
+          "word": "then,",
+          "start": 515.61,
+          "end": 516.12
+        },
+        {
+          "word": "roll",
+          "start": 516.12,
+          "end": 516.63
+        },
+        {
+          "word": "an",
+          "start": 516.63,
+          "end": 517.14
+        },
+        {
+          "word": "R:",
+          "start": 517.14,
+          "end": 517.65
+        },
+        {
+          "word": "Rrrrrrr.",
+          "start": 517.65,
+          "end": 518.16
+        },
+        {
+          "word": "That's",
+          "start": 518.16,
+          "end": 518.4
+        },
+        {
+          "word": "like",
+          "start": 518.4,
+          "end": 518.64
+        },
+        {
+          "word": "champagne",
+          "start": 518.64,
+          "end": 519.12
+        },
+        {
+          "word": "for",
+          "start": 519.12,
+          "end": 519.28
+        },
+        {
+          "word": "the",
+          "start": 519.28,
+          "end": 519.36
+        },
+        {
+          "word": "tongue.",
+          "start": 519.36,
+          "end": 520.09
+        }
+      ]
     },
     {
       "orderIndex": 59,
@@ -1366,7 +8734,173 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Vocal siren' là kỹ thuật trượt âm mượt mà giữa các quãng giọng từ cao xuống thấp để mở rộng âm vực.",
       "tokenCount": 33,
-      "wordTimings": [{"word":"Finally,","start":520.21,"end":520.8},{"word":"and","start":520.8,"end":520.96},{"word":"if","start":520.96,"end":521.12},{"word":"I","start":521.12,"end":521.2},{"word":"can","start":521.2,"end":521.36},{"word":"only","start":521.36,"end":521.68},{"word":"do","start":521.68,"end":521.92},{"word":"one,","start":521.92,"end":522.56},{"word":"the","start":522.56,"end":522.72},{"word":"pros","start":522.72,"end":523.04},{"word":"call","start":523.04,"end":523.28},{"word":"this","start":523.28,"end":523.44},{"word":"the","start":523.44,"end":523.68},{"word":"siren.","start":523.68,"end":524.24},{"word":"It's","start":524.24,"end":524.48},{"word":"really","start":524.48,"end":524.72},{"word":"good.","start":524.72,"end":525.2},{"word":"It","start":525.2,"end":525.44},{"word":"starts","start":525.44,"end":525.68},{"word":"with","start":525.68,"end":525.92},{"word":"\"we\"","start":525.92,"end":526.24},{"word":"and","start":526.24,"end":526.32},{"word":"goes","start":526.32,"end":526.56},{"word":"to","start":526.56,"end":526.72},{"word":"\"aw.\"","start":526.72,"end":526.88},{"word":"The","start":526.88,"end":527.04},{"word":"\"we\"","start":527.04,"end":527.2},{"word":"is","start":527.2,"end":527.28},{"word":"high,","start":527.28,"end":527.52},{"word":"the","start":527.52,"end":527.68},{"word":"\"aw\"","start":527.68,"end":527.84},{"word":"is","start":527.84,"end":528},{"word":"low.","start":528,"end":528.48}]
+      "wordTimings": [
+        {
+          "word": "Finally,",
+          "start": 520.21,
+          "end": 520.8
+        },
+        {
+          "word": "and",
+          "start": 520.8,
+          "end": 520.96
+        },
+        {
+          "word": "if",
+          "start": 520.96,
+          "end": 521.12
+        },
+        {
+          "word": "I",
+          "start": 521.12,
+          "end": 521.2
+        },
+        {
+          "word": "can",
+          "start": 521.2,
+          "end": 521.36
+        },
+        {
+          "word": "only",
+          "start": 521.36,
+          "end": 521.68
+        },
+        {
+          "word": "do",
+          "start": 521.68,
+          "end": 521.92
+        },
+        {
+          "word": "one,",
+          "start": 521.92,
+          "end": 522.56
+        },
+        {
+          "word": "the",
+          "start": 522.56,
+          "end": 522.72
+        },
+        {
+          "word": "pros",
+          "start": 522.72,
+          "end": 523.04
+        },
+        {
+          "word": "call",
+          "start": 523.04,
+          "end": 523.28
+        },
+        {
+          "word": "this",
+          "start": 523.28,
+          "end": 523.44
+        },
+        {
+          "word": "the",
+          "start": 523.44,
+          "end": 523.68
+        },
+        {
+          "word": "siren.",
+          "start": 523.68,
+          "end": 524.24
+        },
+        {
+          "word": "It's",
+          "start": 524.24,
+          "end": 524.48
+        },
+        {
+          "word": "really",
+          "start": 524.48,
+          "end": 524.72
+        },
+        {
+          "word": "good.",
+          "start": 524.72,
+          "end": 525.2
+        },
+        {
+          "word": "It",
+          "start": 525.2,
+          "end": 525.44
+        },
+        {
+          "word": "starts",
+          "start": 525.44,
+          "end": 525.68
+        },
+        {
+          "word": "with",
+          "start": 525.68,
+          "end": 525.92
+        },
+        {
+          "word": "\"we\"",
+          "start": 525.92,
+          "end": 526.24
+        },
+        {
+          "word": "and",
+          "start": 526.24,
+          "end": 526.32
+        },
+        {
+          "word": "goes",
+          "start": 526.32,
+          "end": 526.56
+        },
+        {
+          "word": "to",
+          "start": 526.56,
+          "end": 526.72
+        },
+        {
+          "word": "\"aw.\"",
+          "start": 526.72,
+          "end": 526.88
+        },
+        {
+          "word": "The",
+          "start": 526.88,
+          "end": 527.04
+        },
+        {
+          "word": "\"we\"",
+          "start": 527.04,
+          "end": 527.2
+        },
+        {
+          "word": "is",
+          "start": 527.2,
+          "end": 527.28
+        },
+        {
+          "word": "high,",
+          "start": 527.28,
+          "end": 527.52
+        },
+        {
+          "word": "the",
+          "start": 527.52,
+          "end": 527.68
+        },
+        {
+          "word": "\"aw\"",
+          "start": 527.68,
+          "end": 527.84
+        },
+        {
+          "word": "is",
+          "start": 527.84,
+          "end": 528
+        },
+        {
+          "word": "low.",
+          "start": 528,
+          "end": 528.48
+        }
+      ]
     },
     {
       "orderIndex": 60,
@@ -1384,7 +8918,93 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Give someone a round of applause' là thành ngữ kinh điển mời khán giả vỗ tay tán thưởng.",
       "tokenCount": 17,
-      "wordTimings": [{"word":"So","start":528.6,"end":530.72},{"word":"you","start":530.72,"end":532.84},{"word":"go,","start":532.84,"end":533.55},{"word":"weeeaawww,","start":533.55,"end":534.25},{"word":"weeeaawww.","start":534.25,"end":534.96},{"word":"Fantastic.","start":534.96,"end":535.52},{"word":"Give","start":535.52,"end":535.68},{"word":"yourselves","start":535.68,"end":536},{"word":"a","start":536,"end":536.08},{"word":"round","start":536.08,"end":536.24},{"word":"of","start":536.24,"end":536.4},{"word":"applause.","start":536.4,"end":536.8},{"word":"Take","start":536.8,"end":537.04},{"word":"a","start":537.04,"end":537.12},{"word":"seat,","start":537.12,"end":537.36},{"word":"thank","start":537.36,"end":537.52},{"word":"you.","start":537.52,"end":538.35}]
+      "wordTimings": [
+        {
+          "word": "So",
+          "start": 528.6,
+          "end": 530.72
+        },
+        {
+          "word": "you",
+          "start": 530.72,
+          "end": 532.84
+        },
+        {
+          "word": "go,",
+          "start": 532.84,
+          "end": 533.55
+        },
+        {
+          "word": "weeeaawww,",
+          "start": 533.55,
+          "end": 534.25
+        },
+        {
+          "word": "weeeaawww.",
+          "start": 534.25,
+          "end": 534.96
+        },
+        {
+          "word": "Fantastic.",
+          "start": 534.96,
+          "end": 535.52
+        },
+        {
+          "word": "Give",
+          "start": 535.52,
+          "end": 535.68
+        },
+        {
+          "word": "yourselves",
+          "start": 535.68,
+          "end": 536
+        },
+        {
+          "word": "a",
+          "start": 536,
+          "end": 536.08
+        },
+        {
+          "word": "round",
+          "start": 536.08,
+          "end": 536.24
+        },
+        {
+          "word": "of",
+          "start": 536.24,
+          "end": 536.4
+        },
+        {
+          "word": "applause.",
+          "start": 536.4,
+          "end": 536.8
+        },
+        {
+          "word": "Take",
+          "start": 536.8,
+          "end": 537.04
+        },
+        {
+          "word": "a",
+          "start": 537.04,
+          "end": 537.12
+        },
+        {
+          "word": "seat,",
+          "start": 537.12,
+          "end": 537.36
+        },
+        {
+          "word": "thank",
+          "start": 537.36,
+          "end": 537.52
+        },
+        {
+          "word": "you.",
+          "start": 537.52,
+          "end": 538.35
+        }
+      ]
     },
     {
       "orderIndex": 61,
@@ -1402,7 +9022,163 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "'Put something in context' nghĩa là đặt một vấn đề vào bức tranh tổng thể sâu rộng hơn để nhìn nhận đúng giá trị.",
       "tokenCount": 31,
-      "wordTimings": [{"word":"Next","start":539.58,"end":539.92},{"word":"time","start":539.92,"end":540.16},{"word":"you","start":540.16,"end":540.32},{"word":"speak,","start":540.32,"end":540.96},{"word":"do","start":540.96,"end":541.12},{"word":"those","start":541.12,"end":541.52},{"word":"in","start":541.52,"end":541.68},{"word":"advance.","start":541.68,"end":542.32},{"word":"Now","start":542.32,"end":542.64},{"word":"let","start":542.64,"end":542.8},{"word":"me","start":542.8,"end":542.88},{"word":"just","start":542.88,"end":543.12},{"word":"put","start":543.12,"end":543.28},{"word":"this","start":543.28,"end":543.44},{"word":"in","start":543.44,"end":543.6},{"word":"context","start":543.6,"end":544.08},{"word":"to","start":544.08,"end":544.24},{"word":"close.","start":544.24,"end":545.2},{"word":"This","start":545.2,"end":545.44},{"word":"is","start":545.44,"end":545.6},{"word":"a","start":545.6,"end":545.76},{"word":"serious","start":545.76,"end":546.24},{"word":"point","start":546.24,"end":546.56},{"word":"here.","start":546.56,"end":547.52},{"word":"This","start":547.52,"end":547.76},{"word":"is","start":547.76,"end":548},{"word":"where","start":548,"end":548.24},{"word":"we","start":548.24,"end":548.4},{"word":"are","start":548.4,"end":548.56},{"word":"now,","start":548.56,"end":548.88},{"word":"right?","start":548.88,"end":549.02}]
+      "wordTimings": [
+        {
+          "word": "Next",
+          "start": 539.58,
+          "end": 539.92
+        },
+        {
+          "word": "time",
+          "start": 539.92,
+          "end": 540.16
+        },
+        {
+          "word": "you",
+          "start": 540.16,
+          "end": 540.32
+        },
+        {
+          "word": "speak,",
+          "start": 540.32,
+          "end": 540.96
+        },
+        {
+          "word": "do",
+          "start": 540.96,
+          "end": 541.12
+        },
+        {
+          "word": "those",
+          "start": 541.12,
+          "end": 541.52
+        },
+        {
+          "word": "in",
+          "start": 541.52,
+          "end": 541.68
+        },
+        {
+          "word": "advance.",
+          "start": 541.68,
+          "end": 542.32
+        },
+        {
+          "word": "Now",
+          "start": 542.32,
+          "end": 542.64
+        },
+        {
+          "word": "let",
+          "start": 542.64,
+          "end": 542.8
+        },
+        {
+          "word": "me",
+          "start": 542.8,
+          "end": 542.88
+        },
+        {
+          "word": "just",
+          "start": 542.88,
+          "end": 543.12
+        },
+        {
+          "word": "put",
+          "start": 543.12,
+          "end": 543.28
+        },
+        {
+          "word": "this",
+          "start": 543.28,
+          "end": 543.44
+        },
+        {
+          "word": "in",
+          "start": 543.44,
+          "end": 543.6
+        },
+        {
+          "word": "context",
+          "start": 543.6,
+          "end": 544.08
+        },
+        {
+          "word": "to",
+          "start": 544.08,
+          "end": 544.24
+        },
+        {
+          "word": "close.",
+          "start": 544.24,
+          "end": 545.2
+        },
+        {
+          "word": "This",
+          "start": 545.2,
+          "end": 545.44
+        },
+        {
+          "word": "is",
+          "start": 545.44,
+          "end": 545.6
+        },
+        {
+          "word": "a",
+          "start": 545.6,
+          "end": 545.76
+        },
+        {
+          "word": "serious",
+          "start": 545.76,
+          "end": 546.24
+        },
+        {
+          "word": "point",
+          "start": 546.24,
+          "end": 546.56
+        },
+        {
+          "word": "here.",
+          "start": 546.56,
+          "end": 547.52
+        },
+        {
+          "word": "This",
+          "start": 547.52,
+          "end": 547.76
+        },
+        {
+          "word": "is",
+          "start": 547.76,
+          "end": 548
+        },
+        {
+          "word": "where",
+          "start": 548,
+          "end": 548.24
+        },
+        {
+          "word": "we",
+          "start": 548.24,
+          "end": 548.4
+        },
+        {
+          "word": "are",
+          "start": 548.4,
+          "end": 548.56
+        },
+        {
+          "word": "now,",
+          "start": 548.56,
+          "end": 548.88
+        },
+        {
+          "word": "right?",
+          "start": 548.88,
+          "end": 549.02
+        }
+      ]
     },
     {
       "orderIndex": 62,
@@ -1420,7 +9196,168 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian Treasure là chuyên gia âm học nổi tiếng; ông nêu bật nghịch lý hiện đại: tiếng ồn (noise) và phòng ốc kém âm học (bad acoustics) làm hao tổn sự chú ý.",
       "tokenCount": 32,
-      "wordTimings": [{"word":"We","start":549.14,"end":549.28},{"word":"speak","start":549.28,"end":549.6},{"word":"not","start":549.6,"end":549.84},{"word":"very","start":549.84,"end":550.08},{"word":"well","start":550.08,"end":550.52},{"word":"to","start":550.52,"end":550.96},{"word":"people","start":550.96,"end":551.2},{"word":"who","start":551.2,"end":551.36},{"word":"simply","start":551.36,"end":551.68},{"word":"aren't","start":551.68,"end":551.84},{"word":"listening","start":551.84,"end":552.24},{"word":"in","start":552.24,"end":552.48},{"word":"an","start":552.48,"end":552.64},{"word":"environment","start":552.64,"end":553.12},{"word":"that's","start":553.12,"end":553.52},{"word":"all","start":553.52,"end":553.68},{"word":"about","start":553.68,"end":553.92},{"word":"noise","start":553.92,"end":554.24},{"word":"and","start":554.24,"end":554.4},{"word":"bad","start":554.4,"end":554.56},{"word":"acoustics.","start":554.56,"end":555.12},{"word":"I","start":555.12,"end":555.28},{"word":"have","start":555.28,"end":555.76},{"word":"talked","start":555.76,"end":556.08},{"word":"about","start":556.08,"end":556.32},{"word":"that","start":556.32,"end":556.56},{"word":"on","start":556.56,"end":556.72},{"word":"this","start":556.72,"end":556.96},{"word":"stage","start":556.96,"end":557.28},{"word":"in","start":557.28,"end":557.44},{"word":"different","start":557.44,"end":558.16},{"word":"phases.","start":558.16,"end":558.71}]
+      "wordTimings": [
+        {
+          "word": "We",
+          "start": 549.14,
+          "end": 549.28
+        },
+        {
+          "word": "speak",
+          "start": 549.28,
+          "end": 549.6
+        },
+        {
+          "word": "not",
+          "start": 549.6,
+          "end": 549.84
+        },
+        {
+          "word": "very",
+          "start": 549.84,
+          "end": 550.08
+        },
+        {
+          "word": "well",
+          "start": 550.08,
+          "end": 550.52
+        },
+        {
+          "word": "to",
+          "start": 550.52,
+          "end": 550.96
+        },
+        {
+          "word": "people",
+          "start": 550.96,
+          "end": 551.2
+        },
+        {
+          "word": "who",
+          "start": 551.2,
+          "end": 551.36
+        },
+        {
+          "word": "simply",
+          "start": 551.36,
+          "end": 551.68
+        },
+        {
+          "word": "aren't",
+          "start": 551.68,
+          "end": 551.84
+        },
+        {
+          "word": "listening",
+          "start": 551.84,
+          "end": 552.24
+        },
+        {
+          "word": "in",
+          "start": 552.24,
+          "end": 552.48
+        },
+        {
+          "word": "an",
+          "start": 552.48,
+          "end": 552.64
+        },
+        {
+          "word": "environment",
+          "start": 552.64,
+          "end": 553.12
+        },
+        {
+          "word": "that's",
+          "start": 553.12,
+          "end": 553.52
+        },
+        {
+          "word": "all",
+          "start": 553.52,
+          "end": 553.68
+        },
+        {
+          "word": "about",
+          "start": 553.68,
+          "end": 553.92
+        },
+        {
+          "word": "noise",
+          "start": 553.92,
+          "end": 554.24
+        },
+        {
+          "word": "and",
+          "start": 554.24,
+          "end": 554.4
+        },
+        {
+          "word": "bad",
+          "start": 554.4,
+          "end": 554.56
+        },
+        {
+          "word": "acoustics.",
+          "start": 554.56,
+          "end": 555.12
+        },
+        {
+          "word": "I",
+          "start": 555.12,
+          "end": 555.28
+        },
+        {
+          "word": "have",
+          "start": 555.28,
+          "end": 555.76
+        },
+        {
+          "word": "talked",
+          "start": 555.76,
+          "end": 556.08
+        },
+        {
+          "word": "about",
+          "start": 556.08,
+          "end": 556.32
+        },
+        {
+          "word": "that",
+          "start": 556.32,
+          "end": 556.56
+        },
+        {
+          "word": "on",
+          "start": 556.56,
+          "end": 556.72
+        },
+        {
+          "word": "this",
+          "start": 556.72,
+          "end": 556.96
+        },
+        {
+          "word": "stage",
+          "start": 556.96,
+          "end": 557.28
+        },
+        {
+          "word": "in",
+          "start": 557.28,
+          "end": 557.44
+        },
+        {
+          "word": "different",
+          "start": 557.44,
+          "end": 558.16
+        },
+        {
+          "word": "phases.",
+          "start": 558.16,
+          "end": 558.71
+        }
+      ]
     },
     {
       "orderIndex": 63,
@@ -1438,7 +9375,133 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Cụm 'fit for purpose' mang nghĩa hoàn toàn phù hợp và đáp ứng xuất sắc công năng thiết kế. 'Listening consciously' là lắng nghe bằng toàn bộ tâm trí.",
       "tokenCount": 25,
-      "wordTimings": [{"word":"What","start":558.83,"end":559.12},{"word":"would","start":559.12,"end":559.28},{"word":"the","start":559.28,"end":559.36},{"word":"world","start":559.36,"end":559.6},{"word":"be","start":559.6,"end":559.84},{"word":"like","start":559.84,"end":560.64},{"word":"if","start":560.64,"end":560.8},{"word":"we","start":560.8,"end":560.96},{"word":"were","start":560.96,"end":561.12},{"word":"speaking","start":561.12,"end":561.52},{"word":"powerfully","start":561.52,"end":562.32},{"word":"to","start":562.32,"end":562.48},{"word":"people","start":562.48,"end":562.72},{"word":"who","start":562.72,"end":562.88},{"word":"were","start":562.88,"end":563.04},{"word":"listening","start":563.04,"end":563.44},{"word":"consciously","start":563.44,"end":564.56},{"word":"in","start":564.56,"end":564.72},{"word":"environments","start":564.72,"end":565.2},{"word":"which","start":565.2,"end":565.44},{"word":"were","start":565.44,"end":565.68},{"word":"actually","start":565.68,"end":566.16},{"word":"fit","start":566.16,"end":566.4},{"word":"for","start":566.4,"end":566.56},{"word":"purpose?","start":566.56,"end":567.52}]
+      "wordTimings": [
+        {
+          "word": "What",
+          "start": 558.83,
+          "end": 559.12
+        },
+        {
+          "word": "would",
+          "start": 559.12,
+          "end": 559.28
+        },
+        {
+          "word": "the",
+          "start": 559.28,
+          "end": 559.36
+        },
+        {
+          "word": "world",
+          "start": 559.36,
+          "end": 559.6
+        },
+        {
+          "word": "be",
+          "start": 559.6,
+          "end": 559.84
+        },
+        {
+          "word": "like",
+          "start": 559.84,
+          "end": 560.64
+        },
+        {
+          "word": "if",
+          "start": 560.64,
+          "end": 560.8
+        },
+        {
+          "word": "we",
+          "start": 560.8,
+          "end": 560.96
+        },
+        {
+          "word": "were",
+          "start": 560.96,
+          "end": 561.12
+        },
+        {
+          "word": "speaking",
+          "start": 561.12,
+          "end": 561.52
+        },
+        {
+          "word": "powerfully",
+          "start": 561.52,
+          "end": 562.32
+        },
+        {
+          "word": "to",
+          "start": 562.32,
+          "end": 562.48
+        },
+        {
+          "word": "people",
+          "start": 562.48,
+          "end": 562.72
+        },
+        {
+          "word": "who",
+          "start": 562.72,
+          "end": 562.88
+        },
+        {
+          "word": "were",
+          "start": 562.88,
+          "end": 563.04
+        },
+        {
+          "word": "listening",
+          "start": 563.04,
+          "end": 563.44
+        },
+        {
+          "word": "consciously",
+          "start": 563.44,
+          "end": 564.56
+        },
+        {
+          "word": "in",
+          "start": 564.56,
+          "end": 564.72
+        },
+        {
+          "word": "environments",
+          "start": 564.72,
+          "end": 565.2
+        },
+        {
+          "word": "which",
+          "start": 565.2,
+          "end": 565.44
+        },
+        {
+          "word": "were",
+          "start": 565.44,
+          "end": 565.68
+        },
+        {
+          "word": "actually",
+          "start": 565.68,
+          "end": 566.16
+        },
+        {
+          "word": "fit",
+          "start": 566.16,
+          "end": 566.4
+        },
+        {
+          "word": "for",
+          "start": 566.4,
+          "end": 566.56
+        },
+        {
+          "word": "purpose?",
+          "start": 566.56,
+          "end": 567.52
+        }
+      ]
     },
     {
       "orderIndex": 64,
@@ -1456,7 +9519,163 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Cấu trúc điệp từ 'consciously' nhấn mạnh tầm quan trọng của chánh niệm và sự tỉnh thức trong việc kiến tạo thế giới âm thanh.",
       "tokenCount": 31,
-      "wordTimings": [{"word":"Or","start":567.64,"end":567.76},{"word":"to","start":567.76,"end":567.92},{"word":"make","start":567.92,"end":568.08},{"word":"that","start":568.08,"end":568.32},{"word":"a","start":568.32,"end":568.4},{"word":"bit","start":568.4,"end":568.64},{"word":"larger,","start":568.64,"end":570.56},{"word":"what","start":570.56,"end":570.72},{"word":"would","start":570.72,"end":570.88},{"word":"the","start":570.88,"end":570.96},{"word":"world","start":570.96,"end":571.12},{"word":"be","start":571.12,"end":571.36},{"word":"like","start":571.36,"end":571.68},{"word":"if","start":571.68,"end":571.84},{"word":"we","start":571.84,"end":571.92},{"word":"were","start":571.92,"end":572.16},{"word":"creating","start":572.16,"end":572.64},{"word":"sound","start":572.64,"end":572.88},{"word":"consciously","start":572.88,"end":574.24},{"word":"and","start":574.24,"end":574.4},{"word":"consuming","start":574.4,"end":575.04},{"word":"sound","start":575.04,"end":575.36},{"word":"consciously","start":575.36,"end":576.24},{"word":"and","start":576.24,"end":576.4},{"word":"designing","start":576.4,"end":576.88},{"word":"all","start":576.88,"end":577.04},{"word":"our","start":577.04,"end":577.2},{"word":"environments","start":577.2,"end":578.16},{"word":"consciously","start":578.16,"end":578.64},{"word":"for","start":578.64,"end":578.88},{"word":"sound?","start":578.88,"end":579.46}]
+      "wordTimings": [
+        {
+          "word": "Or",
+          "start": 567.64,
+          "end": 567.76
+        },
+        {
+          "word": "to",
+          "start": 567.76,
+          "end": 567.92
+        },
+        {
+          "word": "make",
+          "start": 567.92,
+          "end": 568.08
+        },
+        {
+          "word": "that",
+          "start": 568.08,
+          "end": 568.32
+        },
+        {
+          "word": "a",
+          "start": 568.32,
+          "end": 568.4
+        },
+        {
+          "word": "bit",
+          "start": 568.4,
+          "end": 568.64
+        },
+        {
+          "word": "larger,",
+          "start": 568.64,
+          "end": 570.56
+        },
+        {
+          "word": "what",
+          "start": 570.56,
+          "end": 570.72
+        },
+        {
+          "word": "would",
+          "start": 570.72,
+          "end": 570.88
+        },
+        {
+          "word": "the",
+          "start": 570.88,
+          "end": 570.96
+        },
+        {
+          "word": "world",
+          "start": 570.96,
+          "end": 571.12
+        },
+        {
+          "word": "be",
+          "start": 571.12,
+          "end": 571.36
+        },
+        {
+          "word": "like",
+          "start": 571.36,
+          "end": 571.68
+        },
+        {
+          "word": "if",
+          "start": 571.68,
+          "end": 571.84
+        },
+        {
+          "word": "we",
+          "start": 571.84,
+          "end": 571.92
+        },
+        {
+          "word": "were",
+          "start": 571.92,
+          "end": 572.16
+        },
+        {
+          "word": "creating",
+          "start": 572.16,
+          "end": 572.64
+        },
+        {
+          "word": "sound",
+          "start": 572.64,
+          "end": 572.88
+        },
+        {
+          "word": "consciously",
+          "start": 572.88,
+          "end": 574.24
+        },
+        {
+          "word": "and",
+          "start": 574.24,
+          "end": 574.4
+        },
+        {
+          "word": "consuming",
+          "start": 574.4,
+          "end": 575.04
+        },
+        {
+          "word": "sound",
+          "start": 575.04,
+          "end": 575.36
+        },
+        {
+          "word": "consciously",
+          "start": 575.36,
+          "end": 576.24
+        },
+        {
+          "word": "and",
+          "start": 576.24,
+          "end": 576.4
+        },
+        {
+          "word": "designing",
+          "start": 576.4,
+          "end": 576.88
+        },
+        {
+          "word": "all",
+          "start": 576.88,
+          "end": 577.04
+        },
+        {
+          "word": "our",
+          "start": 577.04,
+          "end": 577.2
+        },
+        {
+          "word": "environments",
+          "start": 577.2,
+          "end": 578.16
+        },
+        {
+          "word": "consciously",
+          "start": 578.16,
+          "end": 578.64
+        },
+        {
+          "word": "for",
+          "start": 578.64,
+          "end": 578.88
+        },
+        {
+          "word": "sound?",
+          "start": 578.88,
+          "end": 579.46
+        }
+      ]
     },
     {
       "orderIndex": 65,
@@ -1474,7 +9693,138 @@ export const LESSON_JULIAN_TREASURE: MockVideoLesson = {
       ],
       "explanationAi": "Julian kết thúc bằng khẩu hiệu kinh điển của TED: 'an idea worth spreading' (ý tưởng đáng lan tỏa), nâng tầm nghệ thuật nói lên mức độ kiến tạo văn minh nhân loại.",
       "tokenCount": 26,
-      "wordTimings": [{"word":"That","start":579.58,"end":579.68},{"word":"would","start":579.68,"end":579.84},{"word":"be","start":579.84,"end":580.08},{"word":"a","start":580.08,"end":580.16},{"word":"world","start":580.16,"end":580.4},{"word":"that","start":580.4,"end":580.56},{"word":"does","start":580.56,"end":581.12},{"word":"sound","start":581.12,"end":581.36},{"word":"beautiful,","start":581.36,"end":582.64},{"word":"and","start":582.64,"end":582.8},{"word":"one","start":582.8,"end":583.04},{"word":"where","start":583.04,"end":583.36},{"word":"understanding","start":583.36,"end":584.88},{"word":"would","start":584.88,"end":585.04},{"word":"be","start":585.04,"end":585.2},{"word":"the","start":585.2,"end":585.52},{"word":"norm,","start":585.52,"end":586.56},{"word":"and","start":586.56,"end":586.8},{"word":"that","start":586.8,"end":587.52},{"word":"is","start":587.52,"end":587.6},{"word":"an","start":587.6,"end":587.76},{"word":"idea","start":587.76,"end":588.08},{"word":"worth","start":588.08,"end":588.32},{"word":"spreading.","start":588.32,"end":589.28},{"word":"Thank","start":589.28,"end":589.52},{"word":"you.","start":589.52,"end":590.46}]
+      "wordTimings": [
+        {
+          "word": "That",
+          "start": 579.58,
+          "end": 579.68
+        },
+        {
+          "word": "would",
+          "start": 579.68,
+          "end": 579.84
+        },
+        {
+          "word": "be",
+          "start": 579.84,
+          "end": 580.08
+        },
+        {
+          "word": "a",
+          "start": 580.08,
+          "end": 580.16
+        },
+        {
+          "word": "world",
+          "start": 580.16,
+          "end": 580.4
+        },
+        {
+          "word": "that",
+          "start": 580.4,
+          "end": 580.56
+        },
+        {
+          "word": "does",
+          "start": 580.56,
+          "end": 581.12
+        },
+        {
+          "word": "sound",
+          "start": 581.12,
+          "end": 581.36
+        },
+        {
+          "word": "beautiful,",
+          "start": 581.36,
+          "end": 582.64
+        },
+        {
+          "word": "and",
+          "start": 582.64,
+          "end": 582.8
+        },
+        {
+          "word": "one",
+          "start": 582.8,
+          "end": 583.04
+        },
+        {
+          "word": "where",
+          "start": 583.04,
+          "end": 583.36
+        },
+        {
+          "word": "understanding",
+          "start": 583.36,
+          "end": 584.88
+        },
+        {
+          "word": "would",
+          "start": 584.88,
+          "end": 585.04
+        },
+        {
+          "word": "be",
+          "start": 585.04,
+          "end": 585.2
+        },
+        {
+          "word": "the",
+          "start": 585.2,
+          "end": 585.52
+        },
+        {
+          "word": "norm,",
+          "start": 585.52,
+          "end": 586.56
+        },
+        {
+          "word": "and",
+          "start": 586.56,
+          "end": 586.8
+        },
+        {
+          "word": "that",
+          "start": 586.8,
+          "end": 587.52
+        },
+        {
+          "word": "is",
+          "start": 587.52,
+          "end": 587.6
+        },
+        {
+          "word": "an",
+          "start": 587.6,
+          "end": 587.76
+        },
+        {
+          "word": "idea",
+          "start": 587.76,
+          "end": 588.08
+        },
+        {
+          "word": "worth",
+          "start": 588.08,
+          "end": 588.32
+        },
+        {
+          "word": "spreading.",
+          "start": 588.32,
+          "end": 589.28
+        },
+        {
+          "word": "Thank",
+          "start": 589.28,
+          "end": 589.52
+        },
+        {
+          "word": "you.",
+          "start": 589.52,
+          "end": 590.46
+        }
+      ]
     }
   ],
 };

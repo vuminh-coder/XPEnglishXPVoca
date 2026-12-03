@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId, requireAdminUser } from "@/infrastructure/auth/auth";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
@@ -58,9 +58,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // 3. Admin manual approval flow
+    // 3. Admin manual approval or rejection flow
     const adminCheck = await requireAdminUser(req);
     if (adminCheck.authorized) {
+      if (body?.action === "reject" && orderId) {
+        await prisma.subscriptionOrder.updateMany({
+          where: { id: orderId, status: "pending" },
+          data: { status: "cancelled" },
+        });
+        return NextResponse.json({
+          success: true,
+          message: "Đã hủy đơn nâng cấp VIP chờ đối soát.",
+        });
+      }
+
       const targetUserId = requestedUserId || callerId;
       const activation = await activateVerifiedSubscription({
         orderId,
@@ -120,9 +131,8 @@ export async function POST(req: NextRequest) {
       { status: 403 }
     );
   } catch (error: any) {
-    console.error("[Subscription Confirm API Error]:", error);
     return NextResponse.json(
-      { error: "Confirmation Failed", message: error.message },
+      { error: safeApiErrorMessage(error, "Xác nhận thanh toán thất bại.") },
       { status: 500 }
     );
   }

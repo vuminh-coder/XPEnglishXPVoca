@@ -15,6 +15,7 @@ import {
 import { Topic, AiPersona, ConversationDifficulty } from "../types";
 import { DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
 import { getTopicSuggestions, normalizeSearchText } from "../utils/topicHelpers";
+import { AiConversationTopicPicker } from "./AiConversationTopicPicker";
 
 interface AiConversationTopBarProps {
   currentTopic: Topic;
@@ -94,9 +95,9 @@ export function AiConversationTopBar({
 
   return (
     <div className="relative z-30 border-b border-slate-200/80 dark:border-slate-800/80 px-3 xl:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900">
-      {/* Left: Unboxed Inline Topic Search + Persona + Difficulty */}
+      {/* Left: Inline Topic Search + Dropdown Suggestions + Persona + Difficulty */}
       <div className="flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-1 min-w-0 max-w-[320px] h-8.5 px-2.5 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover transition-colors">
+        <div className="relative flex items-center gap-1.5 flex-1 min-w-0 max-w-[340px] h-9 px-2.5 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover focus-within:ring-1 focus-within:ring-[var(--color-primary-ring)] transition-all">
           <label
             htmlFor="conv-topic-inline-input"
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 cursor-text select-none"
@@ -134,9 +135,9 @@ export function AiConversationTopBar({
             onBlur={() => {
               resetTopicEditor();
             }}
-            placeholder="Tìm hoặc nhập chủ đề..."
-            title="Nhấp để tìm hoặc nhập chủ đề bất kỳ (Enter để bắt đầu)"
-            className="flex-1 min-w-0 bg-transparent border-0 p-0 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-medium focus:outline-none"
+            placeholder={`Tìm hoặc nhập mới (${currentTopic.name})...`}
+            title="Nhấp để tìm, chọn từ danh sách hoặc nhập chủ đề bất kỳ (Enter để bắt đầu)"
+            className="flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-medium focus:outline-none"
           />
 
           {isEditingTopic && (
@@ -171,6 +172,31 @@ export function AiConversationTopBar({
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            </div>
+          )}
+
+          {/* Desktop Topic Dropdown (allows searching AND browsing/scrolling topic suggestions) */}
+          {isEditingTopic && (
+            <div
+              onMouseDown={(e) => e.preventDefault()}
+              className="absolute left-0 top-full mt-1.5 w-[min(360px,90vw)] max-h-80 overflow-y-auto rounded-2xl bg-surface border border-theme shadow-xl p-3 z-[var(--z-dropdown)]"
+            >
+              <AiConversationTopicPicker
+                allTopics={allTopics}
+                currentTopicId={currentTopic.id}
+                externalQuery={topicDraft}
+                hideSearchInput
+                onSelectTopic={(topic) => {
+                  onSelectTopic?.(topic);
+                  resetTopicEditor();
+                  inputRef.current?.blur();
+                }}
+                onSelectCustomTopic={(title) => {
+                  onSelectCustomTopic?.(title);
+                  resetTopicEditor();
+                  inputRef.current?.blur();
+                }}
+              />
             </div>
           )}
         </div>

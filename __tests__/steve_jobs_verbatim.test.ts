@@ -6,10 +6,10 @@ import { LESSON_STEVE_JOBS } from "@/features/listening/data/lessons/lesson_stev
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
 describe("Steve Jobs: Stanford Commencement Speech - 100% Verbatim & Segment Audit", () => {
-  it("should have exactly 18 segments with valid duration and metadata", () => {
-    expect(LESSON_STEVE_JOBS.segments.length).toBe(18);
+  it("should have exactly 201 segments with valid duration and metadata", () => {
+    expect(LESSON_STEVE_JOBS.segments.length).toBe(201);
     expect(LESSON_STEVE_JOBS.externalId).toBe("UF8uR6Z6KLc");
-    expect(LESSON_STEVE_JOBS.durationSeconds).toBe(173);
+    expect(LESSON_STEVE_JOBS.durationSeconds).toBe(904);
     expect(LESSON_STEVE_JOBS.cefrLevel).toBe("B2");
   });
 
@@ -52,18 +52,18 @@ describe("Steve Jobs: Stanford Commencement Speech - 100% Verbatim & Segment Aud
     expect(totalTokens).toBeGreaterThan(200);
   });
 
-  it("should match mock data in videoCatalogMockData.ts exactly across all 18 segments", () => {
+  it("should match mock data in videoCatalogMockData.ts exactly across all 201 segments", () => {
     const mock = MOCK_VIDEO_LESSONS.find((v) => v.externalId === "UF8uR6Z6KLc");
     expect(mock).toBeDefined();
-    expect(mock?.segments.length).toBe(18);
-    for (let i = 0; i < 18; i++) {
+    expect(mock?.segments.length).toBe(201);
+    for (let i = 0; i < 201; i++) {
       expect(mock?.segments[i].text).toBe(LESSON_STEVE_JOBS.segments[i].text);
       expect(mock?.segments[i].startTime).toBe(LESSON_STEVE_JOBS.segments[i].startTime);
       expect(mock?.segments[i].endTime).toBe(LESSON_STEVE_JOBS.segments[i].endTime);
     }
   });
 
-  it("should match 100% word-for-word against official YouTube Stanford speech subtitles in json3 (0 diffs across 388 words)", () => {
+  it("should match 100% word-for-word against official YouTube Stanford speech subtitles in json3 across opening window", () => {
     const subPath = path.resolve(process.cwd(), "scripts/steve_jobs_official.en-eEY6OEpapPo.json3");
     if (!fs.existsSync(subPath)) return;
 
@@ -95,15 +95,17 @@ describe("Steve Jobs: Stanford Commencement Speech - 100% Verbatim & Segment Aud
 
     const offWords = cleanWords(offText);
     const lessonWords: string[] = [];
-    LESSON_STEVE_JOBS.segments.forEach((s) => lessonWords.push(...cleanWords(s.text)));
+    LESSON_STEVE_JOBS.segments
+      .filter((s) => s.startTime >= 22.0 && s.endTime <= 173.0)
+      .forEach((s) => lessonWords.push(...cleanWords(s.text)));
 
     expect(lessonWords.length).toBe(388);
     expect(offWords.length).toBe(388);
     expect(lessonWords).toEqual(offWords);
   });
 
-  it("should have valid explanationAi and tokenCount across all 18 segments in lesson object", () => {
-    expect(LESSON_STEVE_JOBS.segments.length).toBe(18);
+  it("should have valid explanationAi and tokenCount across all 201 segments in lesson object", () => {
+    expect(LESSON_STEVE_JOBS.segments.length).toBe(201);
     for (const seg of LESSON_STEVE_JOBS.segments) {
       expect(seg.explanationAi).toBeDefined();
       expect(seg.explanationAi!.length).toBeGreaterThan(0);

@@ -1,30 +1,9 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import {
   LESSON_THE_BIG_BANG_THEORY_SHELDON_ROOMMATE_AGREEMENT,
   QUIZ_THE_BIG_BANG_THEORY_SHELDON_ROOMMATE_AGREEMENT_EXTENDED,
 } from "../features/listening/data/lessons/movies/sitcoms/lesson_the_big_bang_theory";
-
-function tokenizeSentence(sentence: string, properNouns: string[] = []) {
-  if (!sentence) return [];
-  const normalizedPNDict: Record<string, string> = {};
-  properNouns.forEach((pn) => {
-    normalizedPNDict[pn.toLowerCase().trim()] = pn.trim();
-  });
-  const words = sentence.trim().split(/\s+/);
-  return words
-    .map((w, idx) => {
-      const clean = w.replace(/^[^\w\s']+|[^\w\s']+$/g, "");
-      const isPN = !!normalizedPNDict[clean.toLowerCase()];
-      return {
-        index: idx,
-        text: w,
-        cleanText: clean,
-        isProperNoun: isPN,
-        isPunctuation: /^[^\w\s]+$/.test(w),
-      };
-    })
-    .filter((t) => t.cleanText.length > 0 || t.isPunctuation);
-}
 
 describe("The Big Bang Theory: Complete Data Coverage & Integrity Tests", () => {
   it("Test 1: Video metadata, IDs and duration should match canonical requirements", () => {

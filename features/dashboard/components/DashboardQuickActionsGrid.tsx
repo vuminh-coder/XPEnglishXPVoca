@@ -104,17 +104,17 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
                 href={action.href}
                 className="group flex items-center justify-between gap-2 sm:gap-2.5 p-2.5 sm:p-3.5 rounded-xl bg-slate-100/75 hover:bg-slate-200/75 dark:bg-surface/80 dark:hover:bg-surface-hover transition-colors duration-150 relative h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+                <div className="flex flex-col items-start min-[375px]:flex-row min-[375px]:items-center gap-1.5 min-[375px]:gap-2 sm:gap-3 min-w-0 flex-1">
                   <div
                     className={`w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl ${action.gradient} flex items-center justify-center shrink-0`}
                   >
                     <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.2]" />
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 w-full flex-1">
                     <h4 className="text-xs sm:text-sm font-bold text-main font-display truncate group-hover:text-brand-text transition-colors leading-tight">
                       {action.title}
                     </h4>
-                    <p className="text-[11px] sm:text-xs font-medium text-sub truncate mt-0.5 leading-tight">
+                    <p className="text-xs font-medium text-sub truncate mt-0.5 leading-tight">
                       {action.badge}
                     </p>
                   </div>

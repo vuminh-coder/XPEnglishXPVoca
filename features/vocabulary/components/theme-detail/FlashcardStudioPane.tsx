@@ -224,28 +224,28 @@ export function FlashcardStudioPane({
             <motion.div
               animate={{ rotateY: isFlipped ? 180 : 0 }}
               transition={{ type: "spring", stiffness: 75, damping: 16 }}
-              className="relative w-full min-h-[290px] sm:min-h-[330px] rounded-2xl cursor-pointer select-none [transform-style:preserve-3d]"
+              className="relative w-full min-h-[320px] sm:min-h-[330px] rounded-2xl cursor-pointer select-none [transform-style:preserve-3d]"
               onClick={() => setIsFlipped(!isFlipped)}
             >
               {/* FRONT SIDE: Active Recall (English only) */}
               <div
-                className="absolute inset-0 bg-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between text-center border border-theme [backface-visibility:hidden]"
+                className="absolute inset-0 bg-surface rounded-2xl p-4 sm:p-8 flex flex-col justify-between text-center border border-theme [backface-visibility:hidden]"
                 style={{ transform: "rotateY(0deg)" }}
               >
                 <div className="w-full flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-brand-text">
+                  <span className="font-semibold text-brand-text truncate">
                     {posInfo.labelVn} ·{" "}
                     <span className="font-mono text-muted-theme">{posInfo.labelEn}</span>
                   </span>
 
-                  <span className="inline-flex items-center gap-1.5 text-muted-theme font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-muted-theme font-medium shrink-0">
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Nhấn để lật (Space)</span>
+                    <span>Nhấn để lật <span className="hidden sm:inline">(Space)</span></span>
                   </span>
                 </div>
 
-                <div className="my-auto py-4 space-y-3">
-                  <h2 className="text-4xl sm:text-5xl font-black text-main font-display tracking-tight capitalize select-text">
+                <div className="my-auto py-3 sm:py-4 space-y-2.5 sm:space-y-3">
+                  <h2 className="text-2xl min-[375px]:text-3xl sm:text-5xl font-black text-main font-display tracking-tight capitalize select-text break-words">
                     {isWordMasked ? getMaskedWord(activeVocab.word) : activeVocab.word}
                   </h2>
 
@@ -287,22 +287,22 @@ export function FlashcardStudioPane({
 
               {/* BACK SIDE: Unboxed Bilingual Definitions & Hairline Examples */}
               <div
-                className="absolute inset-0 bg-surface text-main rounded-2xl p-6 sm:p-8 flex flex-col justify-between text-left border border-theme [backface-visibility:hidden]"
+                className="absolute inset-0 bg-surface text-main rounded-2xl p-4 sm:p-8 flex flex-col justify-between text-left border border-theme [backface-visibility:hidden]"
                 style={{ transform: "rotateY(180deg)" }}
               >
-                <div className="w-full flex items-center justify-between border-b border-theme pb-2.5 text-xs">
-                  <span className="font-bold uppercase tracking-wider text-sub">
+                <div className="w-full flex items-center justify-between border-b border-theme pb-2 sm:pb-2.5 text-xs shrink-0">
+                  <span className="font-bold uppercase tracking-wider text-sub truncate">
                     Nghĩa & Ví dụ · {posInfo.labelVn}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-muted-theme font-medium">
+                  <span className="inline-flex items-center gap-1.5 text-muted-theme font-medium shrink-0">
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Lật lại</span>
                   </span>
                 </div>
 
-                <div className="my-auto py-3 space-y-3 overflow-y-auto max-h-[225px] pr-1 no-scrollbar">
+                <div className="my-auto py-2.5 sm:py-3 space-y-2.5 sm:space-y-3 overflow-y-auto flex-1 min-h-0 pr-1 no-scrollbar">
                   <div>
-                    <h3 className="text-2xl sm:text-3xl font-black text-brand-text font-display">
+                    <h3 className="text-xl sm:text-3xl font-black text-brand-text font-display break-words">
                       {parsedVn.main}
                     </h3>
                     {parsedVn.note && (
@@ -347,19 +347,19 @@ export function FlashcardStudioPane({
                   )}
                 </div>
 
-                <div className="w-full pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
+                <div className="w-full pt-2 sm:pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onSpeak(activeVocab.word);
                     }}
-                    className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-brand-text" />
                     <span>Nghe lại</span>
                   </button>
-                  <span className="text-[11px] text-muted-theme font-mono">
+                  <span className="text-xs sm:text-[11px] text-muted-theme font-mono min-w-0 truncate">
                     {activeVocab.word} {activeVocab.phonetic || ""}
                   </span>
                 </div>
@@ -368,35 +368,37 @@ export function FlashcardStudioPane({
           </div>
 
           {/* Single Action Row below Card (Rule 18: 1 Primary CTA) */}
-          <div className="flex items-center justify-between gap-2.5 pt-1">
+          <div className="flex items-center justify-between gap-2 sm:gap-2.5 pt-1">
             <button
               type="button"
               onClick={onPrev}
-              className="h-9 px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              aria-label="Từ trước"
+              className="h-9 min-w-[36px] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span className="hidden xs:inline">Từ trước</span>
+              <span className="hidden sm:inline">Từ trước</span>
             </button>
 
             <button
               type="button"
               onClick={() => onMarkLearned(activeVocab.id)}
-              className={`h-9 px-4 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+              className={`h-9 px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                 isLearned
                   ? "bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
                   : "bg-brand hover:bg-brand-hover text-white"
               }`}
             >
-              <Check className="w-4 h-4" />
+              <Check className="w-4 h-4 shrink-0" />
               <span>{isLearned ? "Đã thuộc từ này" : "Đánh dấu đã thuộc"}</span>
             </button>
 
             <button
               type="button"
               onClick={onNext}
-              className="h-9 px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              aria-label="Tiếp theo"
+              className="h-9 min-w-[36px] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
-              <span className="hidden xs:inline">Tiếp theo</span>
+              <span className="hidden sm:inline">Tiếp theo</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

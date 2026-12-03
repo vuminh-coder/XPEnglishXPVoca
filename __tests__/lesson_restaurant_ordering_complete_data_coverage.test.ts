@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import {
   LESSON_RESTAURANT_ORDERING,
   QUIZ_RESTAURANT_ORDERING,
@@ -15,8 +16,8 @@ describe("English for Dining: Ordering Food at a Restaurant (vid_travel_restaura
     expect(lesson.externalId).toBe("bgfdqVmVjfk");
     expect(lesson.cefrLevel).toBe("A2");
     expect(lesson.accent).toBe("en-US");
-    expect(lesson.durationFormatted).toBe("02:55");
-    expect(lesson.durationSeconds).toBe(175);
+    expect(lesson.durationFormatted).toBe("04:49");
+    expect(lesson.durationSeconds).toBe(289);
     expect(lesson.sourceType).toBe("YOUTUBE");
     expect(lesson.supportedTypes).toBe("BOTH");
     expect(lesson.viewCount).toBe(224000);
@@ -25,7 +26,7 @@ describe("English for Dining: Ordering Food at a Restaurant (vid_travel_restaura
 
   it("Test 2: Master Segments Volume & Chronological Progression", () => {
     const segments = LESSON_RESTAURANT_ORDERING.segments;
-    expect(segments.length).toBe(53);
+    expect(segments.length).toBe(95);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -35,8 +36,9 @@ describe("English for Dining: Ordering Food at a Restaurant (vid_travel_restaura
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(7.92);
-    expect(segments[segments.length - 1].endTime).toBe(174.50);
+    expect(segments[0].startTime).toBeLessThanOrEqual(8.5);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(280.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(289.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -58,11 +60,10 @@ describe("English for Dining: Ordering Food at a Restaurant (vid_travel_restaura
     }
   });
 
-  it("Test 4: Token Count Precision with Regular Expressions", () => {
+  it("Test 4: Token Count Precision with Workspace Tokenizer", () => {
     const segments = LESSON_RESTAURANT_ORDERING.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(expectedTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 

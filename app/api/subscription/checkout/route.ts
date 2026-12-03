@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
 
@@ -52,9 +52,8 @@ export async function GET(req: NextRequest) {
       orders,
     });
   } catch (error: any) {
-    console.error("[Subscription Checkout Status Error]:", error);
     return NextResponse.json(
-      { error: "Internal Server Error", message: error.message },
+      { error: safeApiErrorMessage(error, "Không thể tải trạng thái thanh toán.") },
       { status: 500 }
     );
   }
@@ -122,10 +121,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Generate standard VietQR format
-    const bank = "MB";
-    const acc = "0386766688";
-    const name = encodeURIComponent("XP ENGLISH VIP");
+    // Generate standard VietQR format using configurable receiver credentials
+    const bank = process.env.VIETQR_BANK_ID?.trim() || "MB";
+    const acc = process.env.VIETQR_ACCOUNT_NO?.trim() || "0386766688";
+    const name = encodeURIComponent(
+      process.env.VIETQR_ACCOUNT_NAME?.trim() || "XP ENGLISH VIP"
+    );
     const desc = encodeURIComponent(order.transferSyntax);
     const vietQrUrl = `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${order.amount}&addInfo=${desc}&accountName=${name}`;
 
@@ -143,9 +144,8 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: any) {
-    console.error("[Subscription Checkout API Error]:", error);
     return NextResponse.json(
-      { error: "Internal Server Error", message: error.message },
+      { error: safeApiErrorMessage(error, "Không thể khởi tạo phiên thanh toán.") },
       { status: 500 }
     );
   }

@@ -12,6 +12,62 @@ const inFlightTtsMap = new Map<string, Promise<ArrayBuffer>>();
 const MAX_TTS_CACHE_ITEMS = 500;
 const TTS_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
+/**
+ * Serve audio/mpeg with full HTTP Byte-Range (206 Partial Content) & Content-Length support.
+ * Required by iOS WebKit / AVPlayer and Android Chrome <audio> elements for direct streaming.
+ */
+function buildAudioRangeResponse(
+  req: NextRequest,
+  buffer: ArrayBuffer,
+  cacheStatus: string
+): NextResponse {
+  const totalLength = buffer.byteLength;
+  const rangeHeader = req.headers.get("range");
+  const baseHeaders: Record<string, string> = {
+    "Content-Type": "audio/mpeg",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Accept-Ranges": "bytes",
+    "X-Cache": cacheStatus,
+  };
+
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+    if (match) {
+      const start = match[1] ? Number(match[1]) : 0;
+      const requestedEnd = match[2] ? Number(match[2]) : totalLength - 1;
+      const end = Math.min(totalLength - 1, requestedEnd);
+
+      if (!Number.isFinite(start) || !Number.isFinite(end) || start >= totalLength || start > end) {
+        return new NextResponse(null, {
+          status: 416,
+          headers: {
+            ...baseHeaders,
+            "Content-Range": `bytes */${totalLength}`,
+          },
+        });
+      }
+
+      const chunk = buffer.slice(start, end + 1);
+      return new NextResponse(chunk, {
+        status: 206,
+        headers: {
+          ...baseHeaders,
+          "Content-Range": `bytes ${start}-${end}/${totalLength}`,
+          "Content-Length": String(chunk.byteLength),
+        },
+      });
+    }
+  }
+
+  return new NextResponse(buffer, {
+    status: 200,
+    headers: {
+      ...baseHeaders,
+      "Content-Length": String(totalLength),
+    },
+  });
+}
+
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -38,27 +94,13 @@ export async function GET(req: NextRequest) {
     // 1. Check in-memory buffer cache (0ms instant response)
     const cached = ttsBufferCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < TTS_CACHE_TTL_MS) {
-      return new NextResponse(cached.buffer, {
-        headers: {
-          "Content-Type": "audio/mpeg",
-          "Cache-Control": "public, max-age=31536000, immutable",
-          "Accept-Ranges": "bytes",
-          "X-Cache": "HIT",
-        },
-      });
+      return buildAudioRangeResponse(req, cached.buffer, "HIT");
     }
 
     // 2. In-flight request coalescing
     if (inFlightTtsMap.has(cacheKey)) {
       const inFlightBuffer = await inFlightTtsMap.get(cacheKey)!;
-      return new NextResponse(inFlightBuffer, {
-        headers: {
-          "Content-Type": "audio/mpeg",
-          "Cache-Control": "public, max-age=31536000, immutable",
-          "Accept-Ranges": "bytes",
-          "X-Cache": "IN_FLIGHT_COALESCED",
-        },
-      });
+      return buildAudioRangeResponse(req, inFlightBuffer, "IN_FLIGHT_COALESCED");
     }
 
     // 3. Fetch from Google TTS with customized desktop User-Agent to avoid mobile 403 blocking
@@ -111,14 +153,7 @@ export async function GET(req: NextRequest) {
     }
     ttsBufferCache.set(cacheKey, { buffer: audioBuffer, timestamp: Date.now() });
 
-    return new NextResponse(audioBuffer, {
-      headers: {
-        "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=31536000, immutable",
-        "Accept-Ranges": "bytes",
-        "X-Cache": "MISS",
-      },
-    });
+    return buildAudioRangeResponse(req, audioBuffer, "MISS");
   } catch (error: any) {
     console.error("[TTS API Error]:", error);
     return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });

@@ -47,7 +47,7 @@ export function ShopSuiteNavTabs({ className = "" }: ShopSuiteNavTabsProps) {
   return (
     <nav
       aria-label="Điều hướng cửa hàng và hội viên"
-      className={`hidden sm:inline-flex items-center gap-5 shrink-0 ${className}`}
+      className={`hidden sm:inline-flex items-center gap-5 min-w-0 max-w-full max-lg:overflow-x-auto max-lg:scrollbar-none ${className}`}
     >
       {tabs.map(({ href, label, active, Icon, inactiveIconClass }) => (
         <Link

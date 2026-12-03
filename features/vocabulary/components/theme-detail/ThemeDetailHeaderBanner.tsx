@@ -126,7 +126,7 @@ export function ThemeDetailHeaderBanner({
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-slate-900 dark:text-white font-display tracking-tight leading-tight">
+            <h1 className="text-xl sm:text-2xl lg:text-[26px] font-extrabold text-slate-900 dark:text-white font-display tracking-tight leading-tight break-words">
               {theme.name}
             </h1>
 

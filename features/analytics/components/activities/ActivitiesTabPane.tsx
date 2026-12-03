@@ -43,7 +43,7 @@ export const ActivitiesTabPane: React.FC<ActivitiesTabPaneProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.11, ease: [0.2, 0, 0, 1] }}
-      className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80"
+      className="-mx-3 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80"
     >
       <HeatmapMatrixCard
         isLoading={isLoading}

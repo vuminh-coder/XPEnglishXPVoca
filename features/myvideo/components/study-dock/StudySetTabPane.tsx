@@ -132,43 +132,43 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
   return (
     <div className="space-y-3.5">
       {/* 1. SUB-TABS SELECTOR */}
-      <div className="flex items-center justify-between gap-2 p-1 bg-canvas-subtle rounded-xl border border-theme">
+      <div className="flex items-center justify-between gap-2 p-1 bg-canvas-subtle rounded-xl border border-theme overflow-x-auto scrollbar-none">
         <button
           type="button"
           onClick={() => setSubTab("flashcards")}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             subTab === "flashcards"
               ? "bg-surface text-brand-text shadow-sm"
               : "text-sub hover:text-main"
           }`}
         >
-          <Layers className="w-3.5 h-3.5" />
+          <Layers className="w-3.5 h-3.5 shrink-0" />
           <span>Thẻ Từ ({studySet.flashcards.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setSubTab("quiz")}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             subTab === "quiz"
               ? "bg-surface text-purple-600 dark:text-purple-400 shadow-sm"
               : "text-sub hover:text-main"
           }`}
         >
-          <HelpCircle className="w-3.5 h-3.5" />
+          <HelpCircle className="w-3.5 h-3.5 shrink-0" />
           <span>Video Quiz ({studySet.quizzes.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setSubTab("summary")}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             subTab === "summary"
               ? "bg-surface text-amber-600 dark:text-amber-400 shadow-sm"
               : "text-sub hover:text-main"
           }`}
         >
-          <FileText className="w-3.5 h-3.5" />
+          <FileText className="w-3.5 h-3.5 shrink-0" />
           <span>Tóm Tắt</span>
         </button>
       </div>

@@ -9,58 +9,22 @@ import { normalizeConversationPersonaId } from "../data/aiPersonas";
 import { fetchConversationHistorySessions } from "../utils/evaluation";
 import type { Message, PastSession, Topic } from "../types";
 
+function buildFreshSessionId(): string {
+  return `ai_conv_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+}
+
 export function useAiConversationSession() {
-  const [selectedTopicId, setSelectedTopicId] = useState<string>(() => {
-    const probe = getInitialConversationSessionProbe();
-    return probe?.selectedTopicId || DEFAULT_FREE_TALK_TOPIC.id;
-  });
-  const [customTopic, setCustomTopic] = useState<Topic | null>(() => {
-    const probe = getInitialConversationSessionProbe();
-    return probe?.customTopic || null;
-  });
-  const [selectedPersonaId, setSelectedPersonaId] = useState<string>(() => {
-    const probe = getInitialConversationSessionProbe();
-    if (probe?.selectedPersonaId) {
-      return normalizeConversationPersonaId(probe.selectedPersonaId);
-    }
-    if (typeof window !== "undefined") {
-      const saved =
-        localStorage.getItem("xp_voca_ai_conversation_persona") ||
-        localStorage.getItem("xp_voca_ai_tutor_persona");
-      return normalizeConversationPersonaId(saved);
-    }
-    return "native_friend";
-  });
-  const [speechSpeed, setSpeechSpeed] = useState<number>(() => {
-    const probe = getInitialConversationSessionProbe();
-    if (typeof probe?.speechSpeed === "number") return probe.speechSpeed;
-    if (typeof window !== "undefined") {
-      const saved =
-        localStorage.getItem("xp_voca_ai_conversation_speed") ||
-        localStorage.getItem("xp_voca_ai_tutor_speed");
-      const parsed = saved ? parseFloat(saved) : NaN;
-      if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 2.0) return parsed;
-    }
-    return 1.0;
-  });
+  // Deterministic SSR-safe defaults; client preferences & cached session hydrate on mount cleanly
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(DEFAULT_FREE_TALK_TOPIC.id);
+  const [customTopic, setCustomTopic] = useState<Topic | null>(null);
+  const [selectedPersonaId, setSelectedPersonaId] = useState<string>("native_friend");
+  const [speechSpeed, setSpeechSpeed] = useState<number>(1.0);
   const [selectedDifficulty, setSelectedDifficulty] = useState<
     "Beginner" | "Intermediate" | "Advanced" | null
-  >(() => {
-    const probe = getInitialConversationSessionProbe();
-    return probe?.selectedDifficulty || null;
-  });
-  const [sessionId, setSessionId] = useState<string>(() => {
-    const probe = getInitialConversationSessionProbe();
-    return probe?.sessionId || `ai_conv_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-  });
-  const [elapsedTime, setElapsedTime] = useState(() => {
-    const probe = getInitialConversationSessionProbe();
-    return probe?.elapsedTime ?? 0;
-  });
-  const [isSessionCompleted, setIsSessionCompleted] = useState(() => {
-    const probe = getInitialConversationSessionProbe();
-    return probe?.isSessionCompleted ?? false;
-  });
+  >(null);
+  const [sessionId, setSessionId] = useState<string>("ai_conv_init");
+  const [elapsedTime, setElapsedTime] = useState(0);
+  const [isSessionCompleted, setIsSessionCompleted] = useState(false);
 
   // History drawer state
   const [isHistoryDrawerOpen, setIsHistoryDrawerOpen] = useState(false);
@@ -69,6 +33,7 @@ export function useAiConversationSession() {
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
   // Refs to avoid stale closures in syncActiveSessionToDb
+  const hasHydratedPrefsRef = useRef(false);
   const sessionIdRef = useRef(sessionId);
   const elapsedTimeRef = useRef(0);
   const selectedTopicIdRef = useRef(selectedTopicId);
@@ -77,6 +42,50 @@ export function useAiConversationSession() {
   const speechSpeedRef = useRef(speechSpeed);
   const hasUserInteractedRef = useRef(false);
   const activeTimeRef = useRef(0);
+
+  // Hydrate stored preferences & cached active session after SSR mount (0 hydration mismatch)
+  /* eslint-disable react-hooks/set-state-in-effect -- Client-only localStorage/store hydration after mount */
+  useEffect(() => {
+    const probe = getInitialConversationSessionProbe();
+
+    if (probe?.selectedTopicId) setSelectedTopicId(probe.selectedTopicId);
+    if (probe?.customTopic) setCustomTopic(probe.customTopic);
+
+    if (probe?.selectedPersonaId) {
+      setSelectedPersonaId(normalizeConversationPersonaId(probe.selectedPersonaId));
+    } else {
+      try {
+        const saved =
+          localStorage.getItem("xp_voca_ai_conversation_persona") ||
+          localStorage.getItem("xp_voca_ai_tutor_persona");
+        if (saved) setSelectedPersonaId(normalizeConversationPersonaId(saved));
+      } catch {}
+    }
+
+    if (typeof probe?.speechSpeed === "number") {
+      setSpeechSpeed(probe.speechSpeed);
+    } else {
+      try {
+        const saved =
+          localStorage.getItem("xp_voca_ai_conversation_speed") ||
+          localStorage.getItem("xp_voca_ai_tutor_speed");
+        const parsed = saved ? parseFloat(saved) : NaN;
+        if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 2.0) {
+          setSpeechSpeed(parsed);
+        }
+      } catch {}
+    }
+
+    if (probe?.selectedDifficulty) setSelectedDifficulty(probe.selectedDifficulty);
+    setSessionId(probe?.sessionId || buildFreshSessionId());
+    if (typeof probe?.elapsedTime === "number") setElapsedTime(probe.elapsedTime);
+    if (typeof probe?.isSessionCompleted === "boolean") {
+      setIsSessionCompleted(probe.isSessionCompleted);
+    }
+
+    hasHydratedPrefsRef.current = true;
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     sessionIdRef.current = sessionId;
@@ -92,12 +101,14 @@ export function useAiConversationSession() {
   }, [customTopic]);
   useEffect(() => {
     selectedPersonaIdRef.current = selectedPersonaId;
+    if (!hasHydratedPrefsRef.current) return;
     try {
       localStorage.setItem("xp_voca_ai_conversation_persona", selectedPersonaId);
     } catch {}
   }, [selectedPersonaId]);
   useEffect(() => {
     speechSpeedRef.current = speechSpeed;
+    if (!hasHydratedPrefsRef.current) return;
     try {
       localStorage.setItem("xp_voca_ai_conversation_speed", String(speechSpeed));
     } catch {}

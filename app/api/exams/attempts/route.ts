@@ -1,10 +1,11 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
 import { calculateExamResult, UserExamAnswers } from "@/features/exam-prep/utils/examScoringEngine";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { calculateLevelProgression } from "@/shared/utils/xp";
 
 export async function POST(request: Request) {
   try {
@@ -43,27 +44,53 @@ export async function POST(request: Request) {
     let examType = "TOEIC";
     let isIelts = false;
 
-    if (!officialPaper) {
+    const isAiGeneratedExam =
+      !officialPaper &&
+      typeof examId === "string" &&
+      examId.startsWith("ai_exam_") &&
+      Array.isArray(answers) &&
+      answers.length > 0;
+
+    if (!officialPaper && !isAiGeneratedExam) {
       return NextResponse.json(
         { error: "Không tìm thấy đề thi hợp lệ trong ngân hàng đề chuẩn." },
         { status: 404 }
       );
     }
 
-    examTitle = officialPaper.title;
-    examType = officialPaper.type;
-    isIelts = officialPaper.type.includes("IELTS");
-    verifiedMaxScore = officialPaper.maxScore;
-    verifiedTotalQuestions = officialPaper.questions.length;
+    if (officialPaper) {
+      examTitle = officialPaper.title;
+      examType = officialPaper.type;
+      isIelts = officialPaper.type.includes("IELTS");
+      verifiedMaxScore = officialPaper.maxScore;
+      verifiedTotalQuestions = officialPaper.questions.length;
 
-    const scoredSummary = calculateExamResult(
-      officialPaper,
-      unifiedAnswers,
-      Math.max(1, Number(timeSpentSeconds) || 1)
-    );
+      const scoredSummary = calculateExamResult(
+        officialPaper,
+        unifiedAnswers,
+        Math.max(1, Number(timeSpentSeconds) || 1)
+      );
 
-    verifiedScaledScore = scoredSummary.scaledScore;
-    verifiedAccuracyPercent = scoredSummary.accuracyPercent;
+      verifiedScaledScore = scoredSummary.scaledScore;
+      verifiedAccuracyPercent = scoredSummary.accuracyPercent;
+    } else {
+      const cappedAnswers = answers.slice(0, 100);
+      verifiedTotalQuestions = cappedAnswers.length;
+      const correctCount = cappedAnswers.filter(
+        (a: any) =>
+          typeof a?.userChoice === "string" &&
+          typeof a?.correctAnswer === "string" &&
+          a.userChoice === a.correctAnswer
+      ).length;
+      verifiedAccuracyPercent = Math.round((correctCount / verifiedTotalQuestions) * 100);
+      examTitle = typeof body.examTitle === "string" ? body.examTitle.slice(0, 180) : "AI Generated Practice Exam";
+      examType = typeof body.examType === "string" ? body.examType.slice(0, 40) : "TOEIC_MINI";
+      isIelts = examType.includes("IELTS");
+      verifiedMaxScore = isIelts ? 9 : 990;
+      verifiedScaledScore = isIelts
+        ? Math.round((verifiedAccuracyPercent / 100) * 9 * 2) / 2
+        : Math.min(990, Math.max(10, Math.round(((verifiedAccuracyPercent / 100) * 990) / 5) * 5));
+    }
 
     // Anti-Bot & Speed Limit Check: Prevent instant 0-second script flooding
     const safeTimeSpent = Math.max(5, Math.min(18000, Number(timeSpentSeconds) || 60));
@@ -135,17 +162,41 @@ export async function POST(request: Request) {
         },
       });
 
-      // 3.4. Server-Calculated XP & Coin rewards (Cap limits applied)
+      // 3.4. Server-Calculated XP & Coin rewards (Cap limits applied; stricter cap for AI-generated mini tests)
       const practiceMinutes = Math.min(180, Math.ceil(safeTimeSpent / 60));
-      const xpToAdd = Math.min(150, Math.round(verifiedAccuracyPercent * 1.0 + 20));
-      const coinsToAdd = Math.min(50, Math.round(verifiedAccuracyPercent * 0.2 + 10));
+      const xpCap = isAiGeneratedExam ? 60 : 150;
+      const coinCap = isAiGeneratedExam ? 20 : 50;
+      const xpToAdd = Math.min(xpCap, Math.round(verifiedAccuracyPercent * 1.0 + 20));
+      const coinsToAdd = Math.min(coinCap, Math.round(verifiedAccuracyPercent * 0.2 + 10));
 
-      await tx.profile.update({
+      const currentProfile = await tx.profile.findUnique({
+        where: { id: userId },
+        select: { totalXp: true, level: true, title: true },
+      });
+      const nextTotalXp = (currentProfile?.totalXp || 0) + xpToAdd;
+      const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
+        nextTotalXp,
+        currentProfile?.level || 1,
+        currentProfile?.title
+      );
+      const totalCoinsToAdd = coinsToAdd + levelUpCoins;
+
+      const updatedProfile = await tx.profile.update({
         where: { id: userId },
         data: {
           totalXp: { increment: xpToAdd },
-          coins: { increment: coinsToAdd },
+          level: newLevel,
+          title: newTitle,
+          coins: { increment: totalCoinsToAdd },
           minutesStudied: { increment: practiceMinutes },
+        },
+        select: {
+          id: true,
+          totalXp: true,
+          level: true,
+          title: true,
+          coins: true,
+          minutesStudied: true,
         },
       });
 
@@ -178,7 +229,7 @@ export async function POST(request: Request) {
         },
       });
 
-      return { attempt, xpToAdd, coinsToAdd };
+      return { attempt, xpToAdd, coinsToAdd: totalCoinsToAdd, profile: updatedProfile };
     });
 
     invalidateDashboardCache(userId);
@@ -191,12 +242,12 @@ export async function POST(request: Request) {
       accuracyPercent: verifiedAccuracyPercent,
       xpAwarded: savedAttempt.xpToAdd,
       coinsAwarded: savedAttempt.coinsToAdd,
+      profile: savedAttempt.profile,
       message: "Đã chấm điểm và lưu kết quả bài thi thành công vào hệ thống.",
     });
   } catch (error: any) {
-    console.error("Save Exam Attempt Error:", error);
     return NextResponse.json(
-      { error: error.message || "Lỗi khi chấm điểm bài thi." },
+      { error: safeApiErrorMessage(error, "Lỗi khi chấm điểm bài thi.") },
       { status: 500 }
     );
   }

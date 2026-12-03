@@ -59,6 +59,11 @@ export interface DictationVideoBlockProps {
   mediaDisplayMode?: MediaDisplayMode;
   onMediaDisplayModeChange?: (mode: MediaDisplayMode) => void;
   viewportVariant?: "studio" | "cinema";
+  videoControlRef?: React.RefObject<{
+    syncTogglePlay: (willPlay: boolean, overrideStartTime?: number, overrideEndTime?: number) => void;
+    rewind5s?: () => void;
+    forward5s?: () => void;
+  } | null>;
   className?: string;
 }
 
@@ -111,6 +116,7 @@ export const DictationVideoBlock: React.FC<DictationVideoBlockProps> = React.mem
     mediaDisplayMode = "video",
     onMediaDisplayModeChange,
     viewportVariant = "studio",
+    videoControlRef,
     className = "",
   }) {
     const wordCount = currentSentence?.text
@@ -143,6 +149,7 @@ export const DictationVideoBlock: React.FC<DictationVideoBlockProps> = React.mem
           onMediaDisplayModeChange={onMediaDisplayModeChange}
           viewportVariant={viewportVariant}
           onToast={onToast}
+          videoControlRef={videoControlRef}
           className="w-full"
         />
 

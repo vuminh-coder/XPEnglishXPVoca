@@ -13,6 +13,7 @@ interface AiConversationInspectorDockProps {
     phrases: string[];
   };
   isOpeningTurn?: boolean;
+  embeddedInModal?: boolean;
   onWordClick: (word: string) => void;
   onInsertPhrase?: (phrase: string) => void;
   onSendMessage?: (phrase: string) => void;
@@ -24,16 +25,23 @@ export function AiConversationInspectorDock({
   completedGoalsCount,
   currentSuggestions,
   isOpeningTurn = false,
+  embeddedInModal = false,
   onWordClick,
   onInsertPhrase,
   onSendMessage,
 }: AiConversationInspectorDockProps) {
   return (
-    <aside className="hidden lg:flex lg:flex-col w-[288px] xl:w-[304px] shrink-0 border-l border-theme bg-surface h-full min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin select-none">
+    <aside
+      className={
+        embeddedInModal
+          ? "flex flex-col w-full space-y-5 select-none"
+          : "hidden lg:flex lg:flex-col w-[288px] xl:w-[304px] shrink-0 border-l border-theme bg-surface h-full min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin select-none"
+      }
+    >
       {/* 1. MỤC TIÊU GIAO TIẾP (Flat Checklist, No Box-in-Box) */}
       <div className="space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-theme">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wider text-sub font-display flex items-center gap-1.5">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-sub font-display flex items-center gap-1.5">
             <Target className="w-3.5 h-3.5 text-brand-text" />
             <span>Mục tiêu giao tiếp</span>
           </h2>
@@ -80,7 +88,7 @@ export function AiConversationInspectorDock({
       {currentSuggestions.words.length > 0 && (
         <div className="pt-4 border-t border-theme space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold text-sub font-display uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-extrabold text-sub font-display uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-brand-text" /> Từ vựng ngữ cảnh
             </span>
             <span className="text-xs font-medium text-muted-theme">
@@ -118,7 +126,7 @@ export function AiConversationInspectorDock({
       {currentSuggestions.phrases.length > 0 && (
         <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
               <Lightbulb className="w-3.5 h-3.5 text-amber-500" />{" "}
               {isOpeningTurn ? "Mẫu câu mở đầu" : "Mẫu câu gợi ý"}
             </span>
@@ -149,7 +157,7 @@ export function AiConversationInspectorDock({
       {/* 4. MẸO GIAO TIẾP (Flat Left Accent Note) */}
       {currentTopic.advice && (
         <div className="pt-4 border-t border-theme space-y-1.5 shrink-0">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-sub flex items-center gap-1.5">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-sub flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-brand-text" />
             <span>Mẹo giao tiếp</span>
           </span>

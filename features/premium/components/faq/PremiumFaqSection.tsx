@@ -142,7 +142,7 @@ export function PremiumFaqSection({
                 type="button"
                 onClick={onRefreshOrders}
                 disabled={isLoadingOrders}
-                className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isLoadingOrders ? "animate-spin" : ""}`} />
                 <span>Làm mới</span>
@@ -163,9 +163,9 @@ export function PremiumFaqSection({
               ))}
             </div>
           ) : orders.length > 0 ? (
-            <div className="overflow-x-auto border-y border-theme">
-              <table className="w-full text-left border-collapse text-xs">
-                <thead>
+            <div className="border-y border-theme sm:overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs block sm:table">
+                <thead className="hidden sm:table-header-group">
                   <tr className="border-b border-theme text-[11px] uppercase tracking-wider text-sub">
                     <th scope="col" className="py-2 pr-3 font-bold">Mã giao dịch</th>
                     <th scope="col" className="py-2 px-3 font-bold">Gói cước</th>
@@ -173,22 +173,25 @@ export function PremiumFaqSection({
                     <th scope="col" className="py-2 pl-3 font-bold text-right">Trạng thái</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--xp-border)]">
+                <tbody className="divide-y divide-[var(--xp-border)] block sm:table-row-group">
                   {orders.map((ord) => {
                     const isCompleted = ord.status === "completed";
                     const pName = PLANS[ord.planKey as PlanKey]?.name.split("(")[0].trim() || ord.planKey;
                     return (
-                      <tr key={ord.id}>
-                        <td className="py-2.5 pr-3 font-mono font-bold text-main whitespace-nowrap">
+                      <tr
+                        key={ord.id}
+                        className="grid grid-cols-2 sm:table-row gap-x-2 gap-y-1.5 py-3 sm:py-0"
+                      >
+                        <td className="sm:table-cell sm:py-2.5 sm:pr-3 font-mono font-bold text-main break-all sm:whitespace-nowrap">
                           {ord.transferSyntax}
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-sub whitespace-nowrap">
+                        <td className="order-3 sm:order-none sm:table-cell sm:py-2.5 sm:px-3 font-medium text-sub sm:whitespace-nowrap">
                           {pName}
                         </td>
-                        <td className="py-2.5 px-3 font-bold text-main tabular-nums whitespace-nowrap">
+                        <td className="order-2 sm:order-none sm:table-cell text-right sm:text-left sm:py-2.5 sm:px-3 font-bold text-main tabular-nums whitespace-nowrap">
                           {ord.amount.toLocaleString("vi-VN")} đ
                         </td>
-                        <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                        <td className="order-4 sm:order-none sm:table-cell sm:py-2.5 sm:pl-3 text-right whitespace-nowrap">
                           {isCompleted ? (
                             <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
                               <Check className="w-3.5 h-3.5 stroke-[2.6]" /> Hoàn tất
@@ -196,7 +199,7 @@ export function PremiumFaqSection({
                           ) : (
                             <Link
                               href={`/premium/checkout?plan=${ord.planKey}`}
-                              className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                              className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline min-h-[36px] sm:min-h-0"
                             >
                               <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
                             </Link>
@@ -312,7 +315,7 @@ export function PremiumFaqSection({
                         transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-4 pr-8 text-xs sm:text-[13px] text-sub leading-relaxed font-medium">
+                        <p className="pb-4 pr-2 sm:pr-8 text-xs sm:text-[13px] text-sub leading-relaxed font-medium">
                           {faq.a}
                         </p>
                       </motion.div>

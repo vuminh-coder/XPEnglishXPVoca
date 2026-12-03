@@ -88,6 +88,6 @@ describe("Tier 3: 100% Dictation & Shadowing Scoring Simulation (All 1,987 Video
     expect(evaluateShadowingSpeech({ targetText: "100% ready", recognizedText: "one hundred percent ready" }).overallScore).toBeGreaterThanOrEqual(90);
     expect(evaluateShadowingSpeech({ targetText: "¿Hablas español? 你会说中文吗？", recognizedText: "hablas espanol" }).overallScore).toBe(100);
 
-    expect(evaluatedSegments).toBe(1987);
+    expect(evaluatedSegments).toBe(2957);
   });
 });

@@ -69,7 +69,10 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
           const mappedList = json.data.map((c: any) => ({
             userId: c.userId,
             vocabId: c.vocabId,
-            proficiency: c.proficiency,
+            proficiency:
+              typeof c.proficiency === "number" && c.proficiency > 5
+                ? Math.min(5, Math.max(1, Math.round(c.proficiency / 20)))
+                : Math.min(5, Math.max(0, Number(c.proficiency) || 0)),
             lastPracticed: c.lastPracticed,
             nextReview: c.nextReview,
             isFavorite: c.isFavorite,
@@ -110,17 +113,10 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     set({ learned: updatedList });
 
     if (user) {
-      const activeSavedCount = updatedList.filter(l => (l.userId === user.id || l.userId === 'local_user') && (l.isFavorite || (l.proficiency && l.proficiency > 0))).length;
+      const activeSavedCount = updatedList.filter(l => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))).length;
       useUserStore.setState({ user: { ...user, wordsLearned: activeSavedCount } });
       if (typeof window !== 'undefined') {
         localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify({ ...user, wordsLearned: activeSavedCount }));
-      }
-      if (user.id !== "local_user" && !user.id.startsWith("local_user") && user.id !== "u1") {
-        safeFetch("/api/user/profile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ wordsLearned: activeSavedCount }),
-        });
       }
     }
 
@@ -166,17 +162,10 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     set({ learned: updatedList });
 
     if (user) {
-      const activeSavedCount = updatedList.filter(l => (l.userId === user.id || l.userId === 'local_user') && (l.isFavorite || (l.proficiency && l.proficiency > 0))).length;
+      const activeSavedCount = updatedList.filter(l => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))).length;
       useUserStore.setState({ user: { ...user, wordsLearned: activeSavedCount } });
       if (typeof window !== 'undefined') {
         localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify({ ...user, wordsLearned: activeSavedCount }));
-      }
-      if (user.id !== "local_user" && !user.id.startsWith("local_user") && user.id !== "u1") {
-        safeFetch("/api/user/profile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ wordsLearned: activeSavedCount }),
-        });
       }
     }
 

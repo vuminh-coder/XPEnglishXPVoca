@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
+import { unlockMobileAudio } from "@/shared/utils/mobileAudio";
 import {
   expandNumericOrAliasTokens,
   calculateLevenshteinSimilarity,
@@ -113,6 +114,7 @@ export function useShadowingAudioRecorder({
 
   // Internal WebRTC & AudioContext refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const userAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const recordingTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -159,6 +161,12 @@ export function useShadowingAudioRecorder({
         try {
           mediaRecorderRef.current.stop();
         } catch {}
+      }
+      if (mediaStreamRef.current) {
+        try {
+          mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+        } catch {}
+        mediaStreamRef.current = null;
       }
       if (audioContextRef.current) {
         try {
@@ -516,6 +524,7 @@ export function useShadowingAudioRecorder({
           autoGainControl: true,
         },
       });
+      mediaStreamRef.current = stream;
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
       audioChunksRef.current = [];
@@ -575,6 +584,9 @@ export function useShadowingAudioRecorder({
         const url = URL.createObjectURL(audioBlob);
         setUserAudioUrl(url);
         stream.getTracks().forEach((track) => track.stop());
+        if (mediaStreamRef.current === stream) {
+          mediaStreamRef.current = null;
+        }
         setLiveAudioEnergy(0);
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("xp:audio-energy", { detail: 0 }));
@@ -691,12 +703,23 @@ export function useShadowingAudioRecorder({
     setIsPlayingUserAudio(false);
   }, [stopTTS, setPlayingSentenceText]);
 
-  // Replay user's recorded audio
+  // Replay user's recorded audio (mobile-safe gesture unlock & promise catch)
   const playUserAudio = useCallback(() => {
-    if (userAudioPlayerRef.current && userAudioUrl) {
-      userAudioPlayerRef.current.currentTime = 0;
-      userAudioPlayerRef.current.play();
-      setIsPlayingUserAudio(true);
+    unlockMobileAudio();
+    const player = userAudioPlayerRef.current;
+    if (player && userAudioUrl) {
+      try {
+        player.currentTime = 0;
+        const playPromise = player.play();
+        setIsPlayingUserAudio(true);
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            setIsPlayingUserAudio(false);
+          });
+        }
+      } catch {
+        setIsPlayingUserAudio(false);
+      }
     }
   }, [userAudioUrl]);
 

@@ -4,10 +4,10 @@ import { LESSON_MEDICAL_CONSULTATION } from "@/features/listening/data/lessons/l
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
 describe("Medical English: Doctor Consultation - 100% Verbatim Audit", () => {
-  it("should have exactly 38 segments with valid duration and metadata", () => {
-    expect(LESSON_MEDICAL_CONSULTATION.segments.length).toBe(38);
+  it("should have exactly 63 segments with valid duration and metadata", () => {
+    expect(LESSON_MEDICAL_CONSULTATION.segments.length).toBe(63);
     expect(LESSON_MEDICAL_CONSULTATION.externalId).toBe("44SL8i8h0dg");
-    expect(LESSON_MEDICAL_CONSULTATION.durationSeconds).toBe(150);
+    expect(LESSON_MEDICAL_CONSULTATION.durationSeconds).toBe(320);
     expect(LESSON_MEDICAL_CONSULTATION.cefrLevel).toBe("A2");
     expect(LESSON_MEDICAL_CONSULTATION.accent).toBe("en-US");
     expect(LESSON_MEDICAL_CONSULTATION.categoryId).toBe("cat_daily_conv");
@@ -54,11 +54,11 @@ describe("Medical English: Doctor Consultation - 100% Verbatim Audit", () => {
     expect(totalTokens).toBeGreaterThan(0);
   });
 
-  it("should match mock data in videoCatalogMockData.ts exactly across all 38 segments", () => {
+  it("should match mock data in videoCatalogMockData.ts exactly across all 63 segments", () => {
     const mock = MOCK_VIDEO_LESSONS.find((v) => v.externalId === "44SL8i8h0dg");
     expect(mock).toBeDefined();
-    expect(mock?.segments.length).toBe(38);
-    for (let i = 0; i < 38; i++) {
+    expect(mock?.segments.length).toBe(63);
+    for (let i = 0; i < 63; i++) {
       expect(mock?.segments[i].text).toBe(LESSON_MEDICAL_CONSULTATION.segments[i].text);
       expect(mock?.segments[i].startTime).toBe(LESSON_MEDICAL_CONSULTATION.segments[i].startTime);
       expect(mock?.segments[i].endTime).toBe(LESSON_MEDICAL_CONSULTATION.segments[i].endTime);
@@ -87,7 +87,7 @@ describe("Medical English: Doctor Consultation - 100% Verbatim Audit", () => {
       expect(q.targetedConceptVi).toBeDefined();
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(38);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(63);
     }
   });
 });

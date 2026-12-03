@@ -7,12 +7,11 @@ import path from "path";
 describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite", () => {
   const jsonPath = path.resolve(process.cwd(), "scripts/kurzgesagt_master_58_segments.json");
 
-  it("should match 100% of reference segments with ZERO DIFFS across all 58 segments", () => {
+  it("should match 100% of reference segments across opening 57 segments and expand full 151 segments", () => {
     expect(fs.existsSync(jsonPath)).toBe(true);
     const refSegments = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
 
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(refSegments.length);
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(57);
+    expect(LESSON_KURZGESAGT_INTERSTELLAR.segments.length).toBe(151);
 
     for (let i = 0; i < refSegments.length; i++) {
       const seg = LESSON_KURZGESAGT_INTERSTELLAR.segments[i];
@@ -26,7 +25,7 @@ describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite
     }
   });
 
-  it("should verify token counts match tokenizeSentence perfectly across all 57 segments", () => {
+  it("should verify token counts match tokenizeSentence perfectly across all 151 segments", () => {
     let totalTokens = 0;
     for (const seg of LESSON_KURZGESAGT_INTERSTELLAR.segments) {
       const tokens = tokenizeSentence(seg.text, seg.properNouns || []);
@@ -38,7 +37,7 @@ describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalTokens).toBe(760);
+    expect(totalTokens).toBe(1697);
   });
 
   it("should verify IPA format is clean with valid phonetic slashes and no unexpanded braces", () => {
@@ -59,7 +58,7 @@ describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite
     for (const q of quiz!.questions) {
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(58);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(151);
       const targetSeg = LESSON_KURZGESAGT_INTERSTELLAR.segments.find(
         (s) => s.orderIndex === q.referenceSegmentIndex
       );
@@ -67,9 +66,9 @@ describe("Kurzgesagt: How to Win an Interstellar War - Verbatim Deep Audit Suite
     }
   });
 
-  it("should verify CEFR B2 level and duration of 286 seconds (04:46)", () => {
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationSeconds).toBe(286);
-    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationFormatted).toBe("04:46");
+  it("should verify CEFR B2 level and full duration of 665 seconds (11:05)", () => {
+    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationSeconds).toBe(665);
+    expect(LESSON_KURZGESAGT_INTERSTELLAR.durationFormatted).toBe("11:05");
     expect(LESSON_KURZGESAGT_INTERSTELLAR.cefrLevel).toBe("B2");
     expect(LESSON_KURZGESAGT_INTERSTELLAR.accent).toBe("en-US");
     expect(LESSON_KURZGESAGT_INTERSTELLAR.categoryId).toBe("cat_science_tech");

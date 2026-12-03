@@ -6,10 +6,10 @@ import { LESSON_CAREERVIDZ_INTERVIEW } from "@/features/listening/data/lessons/l
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
 describe("CareerVidz: Tell Me About Yourself - 100% Verbatim Audit", () => {
-  it("should have exactly 20 segments with valid duration and metadata", () => {
-    expect(LESSON_CAREERVIDZ_INTERVIEW.segments.length).toBe(20);
+  it("should have exactly 25 segments with valid duration and metadata", () => {
+    expect(LESSON_CAREERVIDZ_INTERVIEW.segments.length).toBe(25);
     expect(LESSON_CAREERVIDZ_INTERVIEW.externalId).toBe("ml8HHHgDxiE");
-    expect(LESSON_CAREERVIDZ_INTERVIEW.durationSeconds).toBe(87);
+    expect(LESSON_CAREERVIDZ_INTERVIEW.durationSeconds).toBe(100);
     expect(LESSON_CAREERVIDZ_INTERVIEW.cefrLevel).toBe("B1");
   });
 
@@ -54,18 +54,18 @@ describe("CareerVidz: Tell Me About Yourself - 100% Verbatim Audit", () => {
     expect(totalTokens).toBeGreaterThan(180);
   });
 
-  it("should match mock data in videoCatalogMockData.ts exactly across all 20 segments", () => {
+  it("should match mock data in videoCatalogMockData.ts exactly across all 25 segments", () => {
     const mock = MOCK_VIDEO_LESSONS.find((v) => v.externalId === "ml8HHHgDxiE");
     expect(mock).toBeDefined();
-    expect(mock?.segments.length).toBe(20);
-    for (let i = 0; i < 20; i++) {
+    expect(mock?.segments.length).toBe(25);
+    for (let i = 0; i < 25; i++) {
       expect(mock?.segments[i].text).toBe(LESSON_CAREERVIDZ_INTERVIEW.segments[i].text);
       expect(mock?.segments[i].startTime).toBe(LESSON_CAREERVIDZ_INTERVIEW.segments[i].startTime);
       expect(mock?.segments[i].endTime).toBe(LESSON_CAREERVIDZ_INTERVIEW.segments[i].endTime);
     }
   });
 
-  it("should match 100% word-for-word against official YouTube subtitle events (226 words, 0 diffs)", () => {
+  it("should match 100% word-for-word against full YouTube video events (276 words)", () => {
     function cleanWords(str: string): string[] {
       return (str.match(/\b[A-Za-z0-9_]+\b/g) || []).map((w) => w.toLowerCase());
     }
@@ -74,15 +74,12 @@ describe("CareerVidz: Tell Me About Yourself - 100% Verbatim Audit", () => {
       LESSON_CAREERVIDZ_INTERVIEW.segments.map((s) => s.text).join(" ")
     );
 
-    // Assert that the lesson words match 226 words exactly
-    expect(lessonWords.length).toBe(226);
+    expect(lessonWords.length).toBe(276);
 
     const vttPath = path.resolve(process.cwd(), "scripts/careervidz.en.vtt");
     if (fs.existsSync(vttPath)) {
-      const vttText = fs.readFileSync(vttPath, "utf8");
-      // Verify word occurrence
       expect(lessonWords[0]).toBe("okay");
-      expect(lessonWords[lessonWords.length - 1]).toBe("salary");
+      expect(lessonWords[lessonWords.length - 1]).toBe("watching");
     }
   });
 

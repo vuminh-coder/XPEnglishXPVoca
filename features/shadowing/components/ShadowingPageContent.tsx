@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useListeningStore } from "@/stores/listeningStore";
 import { useUiStore } from "@/stores/uiStore";
-import { speakLessonText, stopTTS } from "@/shared/utils/ttsEngine";
+import { speakLessonText, stopTTS, prefetchAudioSentence } from "@/shared/utils/ttsEngine";
 import { calculateCharacterWeightedWordIndex } from "@/features/listening/services/youtubeSubtitleParser";
 import dynamic from "next/dynamic";
 import {
@@ -49,6 +49,7 @@ import { syncRoadmapSessionProgress } from "@/features/roadmap/utils/roadmapSess
 import {
   parseRoadmapUrlContext,
   buildRoadmapReturnUrl,
+  applyTranscriptClipLimit,
 } from "@/features/roadmap/utils/roadmapNavigation";
 import {
   resolveLessonMedia,
@@ -164,9 +165,11 @@ export function ShadowingPageContent({
   const isVideoRequested = Boolean(
     initialMode === "video" ||
     (rawIdParam && (
+      rawIdParam.startsWith("mov_") ||
       rawIdParam.startsWith("vid_") ||
       rawIdParam.startsWith("yt_") ||
       rawIdParam.startsWith("video_") ||
+      Boolean(findVideoLessonByKey(rawIdParam)) ||
       MOCK_VIDEO_LESSONS.some((v) => v.id === rawIdParam || v.slug === rawIdParam || v.externalId === rawIdParam)
     ))
   );
@@ -289,7 +292,12 @@ export function ShadowingPageContent({
   useEffect(() => {
     try {
       const volRaw = localStorage.getItem("xp_listening_volume");
-      if (volRaw) setCurrentVolume(parseFloat(volRaw));
+      if (volRaw !== null) {
+        const parsed = parseFloat(volRaw);
+        if (Number.isFinite(parsed)) {
+          setCurrentVolume(Math.max(0, Math.min(1, parsed)));
+        }
+      }
     } catch {}
   }, []);
 
@@ -425,7 +433,7 @@ export function ShadowingPageContent({
     return () => setHideBottomNav(false);
   }, [setHideBottomNav]);
 
-  const currentLesson = useMemo(() => {
+  const rawCurrentLesson = useMemo(() => {
     if (!selectedLessonId && !rawIdParam) return null;
     const lookupKey = selectedLessonId || rawIdParam || "";
     const canonical = resolveCanonicalLessonId(lookupKey, lessonsList);
@@ -513,6 +521,11 @@ export function ShadowingPageContent({
     return singleLessonDb || null;
   }, [lessonsList, selectedLessonId, rawIdParam, singleLessonDb, detailedLessonsMap, isLoadingLessonDetail]);
 
+  const currentLesson = useMemo(
+    () => applyTranscriptClipLimit(rawCurrentLesson, roadmapCtx.clipLimit),
+    [rawCurrentLesson, roadmapCtx.clipLimit]
+  );
+
   // Dynamic page title synchronization
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -558,6 +571,22 @@ export function ShadowingPageContent({
   useEffect(() => {
     setIsMergedWithNext(false);
   }, [currentSentenceIndex, currentLesson?.id]);
+
+  // Zero-latency Audio Prefetch: warm sentence N and N+1 in memory when using TTS Audio mode
+  useEffect(() => {
+    if (!currentLesson?.transcript) return;
+    const mediaInfo = resolveLessonMedia(currentLesson);
+    if (mediaInfo.isVideoLesson && mediaDisplayMode !== "audio") return;
+
+    const current = currentLesson.transcript[currentSentenceIndex];
+    if (current?.text) {
+      prefetchAudioSentence?.(current.text, currentAccent || currentLesson?.accent);
+    }
+    const nextSentence = currentLesson.transcript[currentSentenceIndex + 1];
+    if (nextSentence?.text) {
+      prefetchAudioSentence?.(nextSentence.text, currentAccent || currentLesson?.accent);
+    }
+  }, [currentLesson, currentSentenceIndex, currentAccent, mediaDisplayMode]);
 
   // Overall practice timer state
   const elapsedTimeRef = useRef(0);
@@ -857,9 +886,11 @@ export function ShadowingPageContent({
     setSidebarCollapsed(true);
 
     const isVideo =
+      strId.startsWith("mov_") ||
       strId.startsWith("vid_") ||
       strId.startsWith("yt_") ||
       strId.startsWith("video_") ||
+      Boolean(findVideoLessonByKey(strId)) ||
       MOCK_VIDEO_LESSONS.some((v) => v.id === strId || v.slug === strId || v.externalId === strId);
 
     const canonical = resolveCanonicalLessonId(strId, lessonsList);
@@ -1026,6 +1057,16 @@ export function ShadowingPageContent({
             setActivePlaybackWordIndex(null);
             setSentencePlaybackTime(0);
           },
+          onError: () => {
+            setPlayingSentenceText(null);
+            setActivePlaybackWordIndex(null);
+            setSentencePlaybackTime(0);
+            addToast({
+              type: "warning",
+              title: "Không thể phát âm thanh",
+              message: "Vui lòng chạm lại nút Phát hoặc kiểm tra âm lượng thiết bị.",
+            });
+          },
         });
       }
     }
@@ -1038,6 +1079,7 @@ export function ShadowingPageContent({
     currentAccent,
     currentVolume,
     mediaDisplayMode,
+    addToast,
   ]);
 
   const handleNextSentence = useCallback(async () => {
@@ -1142,6 +1184,16 @@ export function ShadowingPageContent({
             setActivePlaybackWordIndex(null);
             setSentencePlaybackTime(0);
           },
+          onError: () => {
+            setPlayingSentenceText(null);
+            setActivePlaybackWordIndex(null);
+            setSentencePlaybackTime(0);
+            addToast({
+              type: "warning",
+              title: "Không thể phát âm thanh",
+              message: "Vui lòng chạm lại nút Phát hoặc kiểm tra âm lượng thiết bị.",
+            });
+          },
         });
       }
     }
@@ -1152,6 +1204,7 @@ export function ShadowingPageContent({
     currentVolume,
     mediaDisplayMode,
     resetCurrentSentenceAudio,
+    addToast,
   ]);
 
   const handleResetProgress = useCallback(() => {

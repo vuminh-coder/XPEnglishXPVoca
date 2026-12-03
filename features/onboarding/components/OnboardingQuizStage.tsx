@@ -184,7 +184,7 @@ export function OnboardingQuizStage({
                     >
                       {letter}
                     </span>
-                    <span className="truncate">{option}</span>
+                    <span className="break-words text-left leading-snug">{option}</span>
                   </div>
                   {isSelected && (
                     <CheckCircle2 className="w-4.5 h-4.5 text-brand-text shrink-0" />
@@ -210,7 +210,7 @@ export function OnboardingQuizStage({
               <button
                 type="button"
                 onClick={onSkipToQuickGoal}
-                className="text-xs font-semibold text-sub hover:text-brand-text transition-colors cursor-pointer"
+                className="min-h-[36px] inline-flex items-center text-xs font-semibold text-sub hover:text-brand-text transition-colors cursor-pointer"
               >
                 Tự chọn trình độ
               </button>
@@ -291,7 +291,7 @@ export function OnboardingQuizStage({
             })}
           </div>
 
-          <div className="pt-3 border-t border-theme text-xs text-sub space-y-1">
+          <div className="hidden lg:block pt-3 border-t border-theme text-xs text-sub space-y-1">
             <p className="font-semibold text-main">Phím tắt nhanh</p>
             <p>Phím A–D hoặc 1–4 để chọn đáp án · Enter để sang câu tiếp · ← / → để chuyển câu.</p>
           </div>

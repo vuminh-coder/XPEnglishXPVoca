@@ -44,14 +44,14 @@ export function PremiumCheckoutSkeleton() {
 
           {/* Right Column (7/12): VietQR Terminal (QR + 4 Bank/Account/Amount/Content rows + CTA) */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-2xl bg-surface border border-theme p-6 space-y-4">
-              <div className="flex justify-between items-center">
-                <ShimmerBox className="h-6 w-48 rounded" />
+            <div className="rounded-2xl bg-surface border border-theme p-4 sm:p-6 space-y-4">
+              <div className="flex flex-wrap justify-between items-center gap-2">
+                <ShimmerBox className="h-6 w-36 sm:w-48 rounded" />
                 <ShimmerBox className="h-6 w-20 rounded-xl" />
               </div>
 
-              <div className="h-56 rounded-2xl bg-canvas-subtle flex items-center justify-center">
-                <ShimmerBox className="w-44 h-44 rounded-xl" />
+              <div className="h-48 sm:h-56 rounded-2xl bg-canvas-subtle flex items-center justify-center">
+                <ShimmerBox className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl" />
               </div>
 
               <div className="space-y-2">

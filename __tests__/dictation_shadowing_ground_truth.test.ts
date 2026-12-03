@@ -11,9 +11,9 @@ describe("Tier 2: YouTube & FFMPEG Ground-Truth Manifest Parity (40/40 Videos)",
   );
   const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 
-  it("contains all 40 videos and 1,987 segments matching calibrated catalog", () => {
+  it("contains all 40 videos and 2,957 segments matching calibrated catalog", () => {
     expect(manifest.totalVideos).toBe(40);
-    expect(manifest.totalSegments).toBe(1987);
+    expect(manifest.totalSegments).toBe(2957);
     expect(manifest.videos.length).toBe(40);
   });
 

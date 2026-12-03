@@ -37,6 +37,11 @@ export interface StudioMediaPlayerContainerProps {
   onMediaDisplayModeChange?: (mode: MediaDisplayMode) => void;
   viewportVariant?: "studio" | "cinema";
   onToast?: (toast: { type: "info" | "success" | "error"; title: string; message?: string }) => void;
+  videoControlRef?: React.RefObject<{
+    syncTogglePlay: (willPlay: boolean, overrideStartTime?: number, overrideEndTime?: number) => void;
+    rewind5s?: () => void;
+    forward5s?: () => void;
+  } | null>;
   className?: string;
 }
 
@@ -76,6 +81,7 @@ export const StudioMediaPlayerContainer: React.FC<StudioMediaPlayerContainerProp
     onMediaDisplayModeChange,
     viewportVariant = "studio",
     onToast,
+    videoControlRef,
     className = "",
   }) {
     const mediaInfo = resolveLessonMedia(currentLesson);
@@ -168,6 +174,7 @@ export const StudioMediaPlayerContainer: React.FC<StudioMediaPlayerContainerProp
                 ? () => onMediaDisplayModeChange("audio")
                 : undefined
             }
+            videoControlRef={videoControlRef}
           />
         ) : (
           <StudioWaveformCard

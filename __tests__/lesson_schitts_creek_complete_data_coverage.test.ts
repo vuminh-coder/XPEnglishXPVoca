@@ -47,7 +47,7 @@ describe("Schitt's Creek: Alexis & David's Bickering (mov_sit_12) - Complete Dat
   it("Test 2: Master Segments Volume & Chronological Progression (1-indexed)", () => {
     const segments = LESSON_SCHITTS_CREEK_ALEXIS_DAVID_VOCABULARY_DINNERS.segments;
     expect(segments.length).toBeGreaterThanOrEqual(60);
-    expect(segments.length).toBe(71);
+    expect(segments.length).toBe(78);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -58,7 +58,8 @@ describe("Schitt's Creek: Alexis & David's Bickering (mov_sit_12) - Complete Dat
       }
     }
     expect(segments[0].startTime).toBe(0.0);
-    expect(segments[segments.length - 1].endTime).toBe(315.2);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(310.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(315.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {

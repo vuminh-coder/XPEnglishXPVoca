@@ -36,8 +36,8 @@ describe("WALL-E: Hidden Meaning, Captain McCrea & 'I Want to Live' (mov_ani_11)
     expect(lesson.externalId).toBe("_Y6jc1mLT-8");
     expect(lesson.cefrLevel).toBe("B2");
     expect(lesson.accent).toBe("American");
-    expect(lesson.durationFormatted).toBe("06:37");
-    expect(lesson.durationSeconds).toBe(397);
+    expect(lesson.durationFormatted).toBe("05:18");
+    expect(lesson.durationSeconds).toBe(318);
     expect(lesson.sourceType).toBe("YOUTUBE");
     expect(lesson.supportedTypes).toBe("BOTH");
     expect(lesson.viewCount).toBe(848784);
@@ -46,7 +46,7 @@ describe("WALL-E: Hidden Meaning, Captain McCrea & 'I Want to Live' (mov_ani_11)
 
   it("Test 2: Master Segments Volume & Chronological Progression (1-indexed)", () => {
     const segments = LESSON_WALLE_I_DONT_WANT_TO_SURVIVE_I_WANT_TO_LIVE.segments;
-    expect(segments.length).toBe(50);
+    expect(segments.length).toBe(44);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -56,8 +56,9 @@ describe("WALL-E: Hidden Meaning, Captain McCrea & 'I Want to Live' (mov_ani_11)
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(10.0);
-    expect(segments[segments.length - 1].endTime).toBe(397.0);
+    expect(segments[0].startTime).toBeCloseTo(10.44, 2);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(317.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(318.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {

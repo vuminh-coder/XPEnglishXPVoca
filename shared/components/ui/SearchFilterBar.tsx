@@ -47,14 +47,14 @@ export const SearchFilterBar = ({
           value={searchValue}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full h-11 pl-10 pr-10 text-sm font-medium rounded-xl bg-surface-input border-[1.5px] border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand focus:ring-3 focus:ring-brand/15 transition-all"
+          className="w-full h-11 pl-10 pr-10 text-base sm:text-sm font-medium rounded-xl bg-surface-input border-[1.5px] border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand focus:ring-3 focus:ring-brand/15 transition-all"
         />
         {searchValue && (
           <button
             type="button"
             onClick={() => onSearchChange("")}
             aria-label="Xóa từ khóa tìm kiếm"
-            className="absolute right-3 p-1.5 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+            className="absolute right-1.5 sm:right-3 w-9 h-9 sm:w-auto sm:h-auto sm:p-1.5 inline-flex items-center justify-center rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

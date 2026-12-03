@@ -72,11 +72,11 @@ function MediaHubListingHeaderSkeleton({
 
       {/* StudyMediaHubTabs (Audio Tiêu Chuẩn | Kho Video Tuyển Chọn) */}
       <div className="flex items-center justify-between gap-4 border-b border-theme">
-        <div className="flex items-center gap-5 sm:gap-7">
-          <div className="relative pb-3 pt-1 flex items-center gap-2">
+        <div className="flex items-center gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar min-w-0">
+          <div className="relative pb-3 pt-1 flex items-center gap-2 shrink-0">
             <ShimmerBox className="w-4 h-4 rounded" />
             <ShimmerBox
-              className={`h-4 w-32 rounded ${
+              className={`h-4 w-24 sm:w-32 rounded ${
                 activeMediaTab === "audio" ? "bg-brand/25" : "opacity-65"
               }`}
             />
@@ -84,10 +84,10 @@ function MediaHubListingHeaderSkeleton({
               <span className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-brand" />
             )}
           </div>
-          <div className="relative pb-3 pt-1 flex items-center gap-2">
+          <div className="relative pb-3 pt-1 flex items-center gap-2 shrink-0">
             <ShimmerBox className="w-4 h-4 rounded" />
             <ShimmerBox
-              className={`h-4 w-36 rounded ${
+              className={`h-4 w-28 sm:w-36 rounded ${
                 activeMediaTab === "video" ? "bg-brand/25" : "opacity-65"
               }`}
             />

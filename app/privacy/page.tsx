@@ -9,15 +9,15 @@ export const metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-canvas text-main py-10 sm:py-14 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="min-h-[100dvh] bg-canvas text-main py-8 sm:py-14 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Top Header */}
-        <div className="flex items-center justify-between gap-3 pb-5 border-b border-theme">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pb-5 border-b border-theme">
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-theme border-b-2 border-b-theme-strong text-xs font-bold text-brand-text hover:bg-surface-hover transition-all active:translate-y-[1px] cursor-pointer"
+              className="min-h-[36px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-theme border-b-2 border-b-theme-strong text-xs font-bold text-brand-text hover:bg-surface-hover transition-all active:translate-y-[1px] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4" /> Quay lại trang chủ
             </Link>
@@ -39,7 +39,7 @@ export default function PrivacyPolicyPage() {
         </div>
 
         {/* Content sections in Agency Stage Card */}
-        <div className="p-6 sm:p-8 bg-surface border border-theme rounded-2xl shadow-md space-y-6 text-xs sm:text-sm leading-relaxed text-sub">
+        <div className="p-4 sm:p-8 bg-surface border border-theme rounded-2xl shadow-md space-y-6 text-xs sm:text-sm leading-relaxed text-sub">
           <section className="space-y-2">
             <h2 className="text-base font-bold text-main flex items-center gap-2 font-display">
               <span className="w-2.5 h-2.5 rounded-full bg-brand" /> 1. Dữ Liệu Thu Thập Khi Đăng Nhập

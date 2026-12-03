@@ -301,7 +301,7 @@ export function ToastContainer() {
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-20 right-3 sm:bottom-auto sm:top-16 sm:right-6 z-[9999] flex flex-col items-end gap-2 pointer-events-none"
+      className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] right-3 sm:bottom-auto sm:top-16 sm:right-6 z-[9999] flex flex-col items-end gap-2 pointer-events-none"
     >
       {toasts.map((toast, index) => {
         const visual = getToastVisual(toast);

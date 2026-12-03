@@ -99,7 +99,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
             <input
               id="ai-prompt-input"
               type="text"
-              className="flex-1 min-w-0 h-10 px-3.5 text-xs sm:text-sm font-medium rounded-xl bg-surface border border-theme text-main focus:outline-none focus:border-purple-600 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-500/15 transition-all placeholder:text-slate-400"
+              className="flex-1 min-w-0 h-10 px-3.5 text-base sm:text-sm font-medium rounded-xl bg-surface border border-theme text-main focus:outline-none focus:border-purple-600 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-500/15 transition-all placeholder:text-slate-400"
               placeholder="Hỏi từ vựng, ngữ pháp hoặc dịch..."
               value={aiQuestion}
               onChange={(e) => setAiQuestion(e.target.value)}
@@ -141,7 +141,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 key={chip}
                 type="button"
                 onClick={() => setAiQuestion(chip)}
-                className="px-2.5 py-1 rounded-full bg-surface hover:bg-purple-100/90 border border-purple-200/80 dark:bg-surface dark:hover:bg-purple-900/60 dark:border-purple-700/60 text-purple-700 dark:text-purple-300 text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer max-w-full text-left leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                className="min-h-[36px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-full bg-surface hover:bg-purple-100/90 border border-purple-200/80 dark:bg-surface dark:hover:bg-purple-900/60 dark:border-purple-700/60 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors cursor-pointer max-w-full text-left leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
               >
                 {chip}
               </button>
@@ -189,7 +189,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 <button
                   type="button"
                   onClick={() => speakLessonText(aiAnswer, { rate: 1.0 })}
-                  className="px-2 py-1 rounded-md text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 bg-purple-100/70 dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/70 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                  className="min-h-[36px] sm:min-h-0 px-2.5 sm:px-2 py-1 rounded-md text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 bg-purple-100/70 dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/70 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
                   title="Nghe phát âm"
                 >
                   <Volume2 className="w-3.5 h-3.5" />

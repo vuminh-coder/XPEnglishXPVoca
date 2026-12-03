@@ -55,7 +55,7 @@ export function generateContextualFallbackQuiz(
       explanation: expEn,
       explanationEn: expEn,
       explanationVi: expVi,
-      referenceSegmentIndex: 0,
+      referenceSegmentIndex: segments[0]?.orderIndex ?? 1,
       targetedConcept: "Ý chính toàn bài (Main Idea)",
       targetedConceptEn: "Main Idea",
       targetedConceptVi: "Ý chính toàn bài",
@@ -241,7 +241,7 @@ For every question, provide:
 2. optionsEn (English) and optionsVi (Vietnamese): Array of 4 answer options (no A/B/C/D prefixes).
 3. correctAnswer: The index of the correct answer (0, 1, 2, or 3) — identical for both languages.
 4. explanationEn (English) and explanationVi (Vietnamese): Detailed explanation citing the specific English transcript segment.
-5. referenceSegmentIndex: 0-based sentence index in the transcript.
+5. referenceSegmentIndex: 1-based sentence index (matching [Segment N] above, from 1 to N).
 6. targetedConceptEn & targetedConceptVi: Tested skill (Main Idea / Ý chính, Detailed Fact / Thông tin chi tiết, Vocabulary in Context / Từ vựng ngữ cảnh, Inference & Conclusion / Suy luận).
 
 Strict JSON format:
@@ -256,14 +256,14 @@ Strict JSON format:
       "correctAnswer": 0,
       "explanationEn": "...",
       "explanationVi": "...",
-      "referenceSegmentIndex": 0,
+      "referenceSegmentIndex": 1,
       "targetedConceptEn": "...",
       "targetedConceptVi": "..."
     }
   ]
 }`;
 
-    const modelsToTry = ["gemini-2.0-flash", "gemini-1.5-flash"];
+    const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
     for (const modelName of modelsToTry) {
       try {
         const response = await fetch(

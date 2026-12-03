@@ -32,16 +32,16 @@ export default function ShopLoading() {
             </div>
 
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="p-5 rounded-2xl bg-surface border border-theme space-y-3.5 shadow-xs">
-                <div className="flex justify-between items-start gap-3">
-                  <div className="flex gap-3.5 min-w-0">
-                    <ShimmerBox className="w-11 h-11 rounded-xl bg-amber-500/20 shrink-0" />
-                    <div className="space-y-1.5 min-w-0">
-                      <ShimmerBox className="h-4 w-40 rounded-lg" />
-                      <ShimmerBox className="h-3 w-64 max-w-full rounded-md" />
+              <div key={i} className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme space-y-3.5 shadow-xs">
+                <div className="flex justify-between items-start gap-2.5 sm:gap-3">
+                  <div className="flex gap-3 sm:gap-3.5 min-w-0 flex-1">
+                    <ShimmerBox className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-500/20 shrink-0" />
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <ShimmerBox className="h-4 w-28 sm:w-40 max-w-full rounded-lg" />
+                      <ShimmerBox className="h-3 w-full max-w-[16rem] rounded-md" />
                     </div>
                   </div>
-                  <ShimmerBox className="h-7 w-20 bg-amber-500/20 rounded-xl shrink-0" />
+                  <ShimmerBox className="h-7 w-16 sm:w-20 bg-amber-500/20 rounded-xl shrink-0" />
                 </div>
                 <div className="pt-3 border-t border-theme flex justify-between items-center">
                   <ShimmerBox className="h-3.5 w-24 rounded-md" />

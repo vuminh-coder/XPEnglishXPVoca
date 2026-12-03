@@ -1588,6 +1588,26 @@ export const ADVANCED_VOCABULARY_THEMES: AdvancedTheme[] = [
  */
 export const ADVANCED_VOCABULARIES: AdvancedVocabularyItem[] = MOCK_VOCABULARIES as AdvancedVocabularyItem[];
 
+let advancedVocabMapCache: Map<string, AdvancedVocabularyItem> | null = null;
+
+function getAdvancedVocabMap(): Map<string, AdvancedVocabularyItem> {
+  if (!advancedVocabMapCache) {
+    advancedVocabMapCache = new Map();
+    for (const item of ADVANCED_VOCABULARIES) {
+      advancedVocabMapCache.set(item.id, item);
+    }
+  }
+  return advancedVocabMapCache;
+}
+
+/**
+ * O(1) lookup for an advanced vocabulary item by ID
+ */
+export function getAdvancedVocabularyById(id: string): AdvancedVocabularyItem | undefined {
+  if (!id) return undefined;
+  return getAdvancedVocabMap().get(id);
+}
+
 /**
  * Helper to get advanced vocabularies filtered by themeId
  */

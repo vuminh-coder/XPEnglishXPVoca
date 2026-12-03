@@ -14,6 +14,13 @@ const ITEM_COSTS: Record<string, number> = {
   ielts_champion_cape: 350,
 };
 
+const COSMETIC_ITEM_IDS = new Set([
+  "premium_owl",
+  "cyber_glasses",
+  "golden_badge",
+  "ielts_champion_cape",
+]);
+
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
@@ -39,6 +46,15 @@ export async function POST(request: Request) {
 
     // Execute database updates atomically with conditional balance guard against TOCTOU races
     const result = await prisma.$transaction(async (tx) => {
+      if (COSMETIC_ITEM_IDS.has(itemId) && (tx as any).purchaseLog?.findFirst) {
+        const alreadyOwned = await tx.purchaseLog.findFirst({
+          where: { userId, itemId },
+          select: { id: true },
+        });
+        if (alreadyOwned) {
+          throw new Error("Already owned cosmetic");
+        }
+      }
       const profile = await tx.profile.findUnique({
         where: { id: userId },
         select: { coins: true, streakFreezes: true, doubleXpUntil: true },
@@ -137,6 +153,12 @@ export async function POST(request: Request) {
     }
     if (error.message === "Insufficient coins") {
       return NextResponse.json({ error: "Insufficient coins" }, { status: 400 });
+    }
+    if (error.message === "Already owned cosmetic") {
+      return NextResponse.json(
+        { error: "Bạn đã sở hữu trang phục vĩnh viễn này rồi." },
+        { status: 409 }
+      );
     }
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }

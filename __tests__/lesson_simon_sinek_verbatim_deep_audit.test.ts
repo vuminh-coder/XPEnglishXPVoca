@@ -7,12 +7,11 @@ import path from "path";
 describe("Simon Sinek: How Great Leaders Inspire Action - Verbatim Deep Audit Suite", () => {
   const jsonPath = path.resolve(process.cwd(), "scripts/simon_sinek_master_segments.json");
 
-  it("should match 100% of reference segments with ZERO DIFFS", () => {
+  it("should match 100% of opening 72 reference segments and cover all 282 full-talk segments", () => {
     expect(fs.existsSync(jsonPath)).toBe(true);
     const refSegments = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
 
-    expect(LESSON_SIMON_SINEK.segments.length).toBe(refSegments.length);
-    expect(LESSON_SIMON_SINEK.segments.length).toBe(72);
+    expect(LESSON_SIMON_SINEK.segments.length).toBe(282);
 
     for (let i = 0; i < refSegments.length; i++) {
       const seg = LESSON_SIMON_SINEK.segments[i];
@@ -26,7 +25,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - Verbatim Deep Audit Su
     }
   });
 
-  it("should verify token counts match tokenizeSentence perfectly across all 72 segments", () => {
+  it("should verify token counts match tokenizeSentence perfectly across all 282 segments", () => {
     let totalTokens = 0;
     for (const seg of LESSON_SIMON_SINEK.segments) {
       const tokens = tokenizeSentence(seg.text, seg.properNouns || []);
@@ -38,7 +37,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - Verbatim Deep Audit Su
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalTokens).toBe(885);
+    expect(totalTokens).toBe(3006);
   });
 
   it("should verify IPA format is clean with valid phonetic slashes and no unexpanded braces", () => {
@@ -59,7 +58,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - Verbatim Deep Audit Su
     for (const q of quiz!.questions) {
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(72);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(282);
       const targetSeg = LESSON_SIMON_SINEK.segments.find(
         (s) => s.orderIndex === q.referenceSegmentIndex
       );
@@ -67,9 +66,9 @@ describe("Simon Sinek: How Great Leaders Inspire Action - Verbatim Deep Audit Su
     }
   });
 
-  it("should verify CEFR B2 level and duration of 350 seconds (05:50)", () => {
-    expect(LESSON_SIMON_SINEK.durationSeconds).toBe(350);
-    expect(LESSON_SIMON_SINEK.durationFormatted).toBe("05:50");
+  it("should verify CEFR B2 level and full duration of 1115 seconds (18:35)", () => {
+    expect(LESSON_SIMON_SINEK.durationSeconds).toBe(1115);
+    expect(LESSON_SIMON_SINEK.durationFormatted).toBe("18:35");
     expect(LESSON_SIMON_SINEK.cefrLevel).toBe("B2");
     expect(LESSON_SIMON_SINEK.accent).toBe("en-US");
     expect(LESSON_SIMON_SINEK.categoryId).toBe("cat_ielts_listen");

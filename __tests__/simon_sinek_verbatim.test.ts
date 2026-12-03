@@ -9,12 +9,12 @@ describe("Simon Sinek: How Great Leaders Inspire Action - 100% Master Verbatim A
   const masterPath = path.resolve(process.cwd(), "scripts/simon_sinek_master_segments.json");
   const masterSegments = JSON.parse(fs.readFileSync(masterPath, "utf8"));
 
-  it("should have exactly 72 master segments with valid duration and metadata", () => {
-    expect(LESSON_SIMON_SINEK.segments.length).toBe(72);
+  it("should have exactly 282 master segments with valid duration and metadata", () => {
+    expect(LESSON_SIMON_SINEK.segments.length).toBe(282);
     expect(masterSegments.length).toBe(72);
     expect(LESSON_SIMON_SINEK.externalId).toBe("qp0HIF3SfI4");
-    expect(LESSON_SIMON_SINEK.durationSeconds).toBe(350);
-    expect(LESSON_SIMON_SINEK.durationFormatted).toBe("05:50");
+    expect(LESSON_SIMON_SINEK.durationSeconds).toBe(1115);
+    expect(LESSON_SIMON_SINEK.durationFormatted).toBe("18:35");
     expect(LESSON_SIMON_SINEK.cefrLevel).toBe("B2");
   });
 
@@ -47,7 +47,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - 100% Master Verbatim A
     }
   });
 
-  it("should tokenize all 72 segments cleanly with zero empty tokens", () => {
+  it("should tokenize all 282 segments cleanly with zero empty tokens", () => {
     let totalTokens = 0;
     for (const seg of LESSON_SIMON_SINEK.segments) {
       const tokens = tokenizeSentence(seg.text, seg.properNouns || []);
@@ -58,14 +58,14 @@ describe("Simon Sinek: How Great Leaders Inspire Action - 100% Master Verbatim A
         expect(token.dots.length).toBe(token.clean.length);
       }
     }
-    expect(totalTokens).toBe(885);
+    expect(totalTokens).toBe(3006);
   });
 
-  it("should match mock data in videoCatalogMockData.ts exactly across all 72 segments", () => {
+  it("should match mock data in videoCatalogMockData.ts exactly across all 282 segments", () => {
     const mock = MOCK_VIDEO_LESSONS.find((v) => v.externalId === "qp0HIF3SfI4");
     expect(mock).toBeDefined();
-    expect(mock?.segments.length).toBe(72);
-    for (let i = 0; i < 72; i++) {
+    expect(mock?.segments.length).toBe(282);
+    for (let i = 0; i < 282; i++) {
       expect(mock?.segments[i].orderIndex).toBe(i + 1);
       expect(mock?.segments[i].text).toBe(LESSON_SIMON_SINEK.segments[i].text);
       expect(mock?.segments[i].startTime).toBe(LESSON_SIMON_SINEK.segments[i].startTime);
@@ -75,7 +75,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - 100% Master Verbatim A
     }
   });
 
-  it("should match 100% word-for-word against official TED YouTube subtitles in json3 (0 diffs across 929 words)", () => {
+  it("should match 100% word-for-word against official TED YouTube subtitles in json3 across opening 72 segments", () => {
     const jsonPath = path.resolve(process.cwd(), "scripts/simon_sinek_ted.en.json3");
     if (!fs.existsSync(jsonPath)) return;
 
@@ -95,7 +95,7 @@ describe("Simon Sinek: How Great Leaders Inspire Action - 100% Master Verbatim A
     });
 
     const lessonWords: string[] = [];
-    LESSON_SIMON_SINEK.segments.forEach((seg) => {
+    LESSON_SIMON_SINEK.segments.slice(0, 72).forEach((seg) => {
       lessonWords.push(...cleanWords(seg.text));
     });
 

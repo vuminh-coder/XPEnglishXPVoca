@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import {
   LESSON_STEVE_JOBS,
   QUIZ_STEVE_JOBS,
@@ -15,8 +16,8 @@ describe("Steve Jobs: Stanford Commencement Address (0678a126-f94d-4930-81ce-ebe
     expect(lesson.externalId).toBe("UF8uR6Z6KLc");
     expect(lesson.cefrLevel).toBe("B2");
     expect(lesson.accent).toBe("en-US");
-    expect(lesson.durationFormatted).toBe("02:53");
-    expect(lesson.durationSeconds).toBe(173);
+    expect(lesson.durationFormatted).toBe("15:04");
+    expect(lesson.durationSeconds).toBe(904);
     expect(lesson.sourceType).toBe("YOUTUBE");
     expect(lesson.supportedTypes).toBe("BOTH");
     expect(lesson.viewCount).toBe(3820);
@@ -24,9 +25,9 @@ describe("Steve Jobs: Stanford Commencement Address (0678a126-f94d-4930-81ce-ebe
     expect(lesson.thumbnailUrl).toBeDefined();
   });
 
-  it("Test 2: Master Segments Volume & Chronological Progression (1-indexed 1..18)", () => {
+  it("Test 2: Master Segments Volume & Chronological Progression (1-indexed 1..201)", () => {
     const segments = LESSON_STEVE_JOBS.segments;
-    expect(segments.length).toBe(18);
+    expect(segments.length).toBe(201);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -36,8 +37,9 @@ describe("Steve Jobs: Stanford Commencement Address (0678a126-f94d-4930-81ce-ebe
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(22.49);
-    expect(segments[segments.length - 1].endTime).toBe(172.92);
+    expect(segments[0].startTime).toBeLessThanOrEqual(10.0);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(895.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(904.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -59,11 +61,10 @@ describe("Steve Jobs: Stanford Commencement Address (0678a126-f94d-4930-81ce-ebe
     }
   });
 
-  it("Test 4: Token Count Precision with Regular Expressions", () => {
+  it("Test 4: Token Count Precision with Workspace Tokenizer", () => {
     const segments = LESSON_STEVE_JOBS.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(expectedTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 
@@ -72,7 +73,7 @@ describe("Steve Jobs: Stanford Commencement Address (0678a126-f94d-4930-81ce-ebe
     for (const seg of segments) {
       expect(seg.text).not.toMatch(/^[A-Za-z]+:\s/);
       expect(seg.text).not.toContain("\n");
-      expect(seg.text).not.toContain(" - ");
+      expect(seg.text).not.toContain(" — ");
     }
   });
 

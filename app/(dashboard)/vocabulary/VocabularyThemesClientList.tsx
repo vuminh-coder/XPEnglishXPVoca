@@ -182,6 +182,7 @@ export default function VocabularyThemesClientList({
       {/* Mobile-only Global Navigation & Search Header */}
       <AppTopHeader
         className="lg:hidden"
+        hideMobileSearch={true}
         leftContent={
           <span className="sm:hidden text-sm font-bold text-main tracking-tight">
             Kho từ vựng
@@ -198,7 +199,7 @@ export default function VocabularyThemesClientList({
       </AppTopHeader>
 
       {/* Main Centered Unboxed Editorial Catalog Workspace */}
-      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-16 space-y-5">
+      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-4 sm:pt-5 lg:pt-7 pb-24 md:pb-16 space-y-5">
         {/* Editorial Title Header + Live Counter + Single Primary CTA */}
         <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5">
           <div className="min-w-0">
@@ -306,7 +307,7 @@ export default function VocabularyThemesClientList({
                     ? "Tìm tài chính, công nghệ, y tế..."
                     : "Tìm trong các chủ đề đang học..."
                 }
-                className="w-full h-9 pl-8.5 pr-8 text-xs sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+                className="w-full h-9 pl-8.5 pr-8 text-base sm:text-sm rounded-lg bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
               />
               {search && (
                 <button
@@ -314,7 +315,7 @@ export default function VocabularyThemesClientList({
                   onClick={() => setSearchQuery("")}
                   aria-label="Xóa tìm kiếm"
                   title="Xóa tìm kiếm"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+                  className="absolute right-0.5 sm:right-2 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -342,7 +343,7 @@ export default function VocabularyThemesClientList({
                 onClick={() =>
                   handleSelectTab(levelMode === "basic" ? "advanced" : "basic")
                 }
-                className="h-8 px-3.5 rounded-lg bg-canvas-subtle border border-theme text-xs font-semibold text-brand-text hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                className="h-9 sm:h-8 px-3.5 rounded-lg bg-canvas-subtle border border-theme text-xs font-semibold text-brand-text hover:border-brand/40 inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               >
                 <span>
                   Chuyển sang{" "}

@@ -500,7 +500,7 @@ export function SentenceBuilderGame({
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="hidden xs:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
+                className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
               >
                 <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>+{score} XP</span>
@@ -686,9 +686,9 @@ export function SentenceBuilderGame({
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.15 }}
-                className="flex items-center justify-between gap-3 sm:gap-4"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4"
               >
-                <div className="flex-1 min-w-0 flex items-center gap-3">
+                <div className="flex-1 min-w-0 flex items-center gap-3 w-full">
                   <div
                     className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center text-white ${
                       feedback === "correct"
@@ -748,7 +748,7 @@ export function SentenceBuilderGame({
                   type="button"
                   onClick={handleContinue}
                   autoFocus
-                  className={`h-10 sm:h-11 min-w-[120px] sm:min-w-[140px] px-5 sm:px-7 rounded-xl text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
+                  className={`w-full sm:w-auto h-10 sm:h-11 min-w-[120px] sm:min-w-[140px] px-5 sm:px-7 rounded-xl text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
                     feedback === "correct"
                       ? "bg-[#00b533] hover:bg-[#009e2c]"
                       : "bg-rose-600 hover:bg-rose-700"

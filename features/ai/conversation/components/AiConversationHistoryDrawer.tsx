@@ -40,20 +40,20 @@ export function AiConversationHistoryDrawer({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/35 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-slate-950/40 backdrop-blur-[2px]">
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 28, stiffness: 240 }}
+            transition={{ duration: 0.18, ease: [0.32, 0.72, 0, 1] }}
             className="w-full max-w-md h-full bg-surface border-l border-theme shadow-2xl flex flex-col min-h-0"
           >
             {/* Flat Header */}
-            <div className="px-4 sm:px-5 py-3.5 border-b border-theme flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-5 py-3 border-b border-theme flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <History className="w-4.5 h-4.5 text-brand-text shrink-0" />
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-main font-display leading-tight">
+                  <h3 className="text-sm font-bold text-main font-display leading-tight truncate">
                     Lịch sử hội thoại AI
                   </h3>
                   <p className="text-xs text-sub mt-0.5">
@@ -67,7 +67,7 @@ export function AiConversationHistoryDrawer({
                   onClose();
                   onSelectPastSession(null);
                 }}
-                className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center shrink-0"
                 aria-label="Đóng lịch sử"
               >
                 <X className="w-4.5 h-4.5" />

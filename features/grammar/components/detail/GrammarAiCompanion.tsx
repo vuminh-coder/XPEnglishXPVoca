@@ -132,7 +132,7 @@ export function GrammarAiCompanion({
               key={`mini-${idx}`}
               type="button"
               onClick={() => onSendMessage(promptText)}
-              className="text-[11px] font-semibold text-sub hover:text-brand-text underline underline-offset-4 cursor-pointer transition-colors"
+              className="text-xs sm:text-[11px] font-semibold text-sub hover:text-brand-text underline underline-offset-4 cursor-pointer transition-colors"
             >
               {promptText}
             </button>
@@ -144,7 +144,7 @@ export function GrammarAiCompanion({
       <div className="space-y-2 pt-3 border-t border-theme">
         <label
           htmlFor="grammar-ai-input"
-          className="block text-[11px] font-semibold text-sub"
+          className="block text-xs sm:text-[11px] font-semibold text-sub"
         >
           Đặt câu hỏi ngữ pháp
         </label>
@@ -157,17 +157,17 @@ export function GrammarAiCompanion({
             onKeyDown={handleKeyDown}
             disabled={chatLoading}
             placeholder="Ví dụ: Khi nào dùng câu này trong Part 5 TOEIC?"
-            className="w-full rounded-lg bg-surface-input border border-theme px-3 py-2 text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-none transition-colors"
+            className="w-full rounded-lg bg-surface-input border border-theme px-3 py-2 text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-none transition-colors"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-muted-theme">
+            <span className="text-xs sm:text-[11px] text-muted-theme">
               Nhấn Enter để gửi
             </span>
             <button
               type="button"
               onClick={() => onSendMessage(chatInput)}
               disabled={!chatInput.trim() || chatLoading}
-              className="h-8 px-3 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-surface-hover disabled:text-muted-theme text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="h-9 sm:h-8 px-3 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-surface-hover disabled:text-muted-theme text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               {chatLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

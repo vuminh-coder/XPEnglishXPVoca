@@ -125,13 +125,36 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
     };
   }, [userId]);
 
+  // Track steps already rewarded in this client session/localStorage to block toggle-off/on XP farming
+  const hasStepClaimedReward = useCallback((stepId: string, uid?: string | null) => {
+    if (typeof window === "undefined") return false;
+    try {
+      const key = `xp_ziczac_rewarded_steps_${uid || "guest"}`;
+      const arr: string[] = JSON.parse(localStorage.getItem(key) || "[]");
+      return arr.includes(stepId);
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const markStepClaimedReward = useCallback((stepId: string, uid?: string | null) => {
+    if (typeof window === "undefined") return;
+    try {
+      const key = `xp_ziczac_rewarded_steps_${uid || "guest"}`;
+      const set = new Set<string>(JSON.parse(localStorage.getItem(key) || "[]"));
+      set.add(stepId);
+      localStorage.setItem(key, JSON.stringify(Array.from(set)));
+    } catch {}
+  }, []);
+
   // Toggle Ziczac step completed
   const handleToggleStepCompleted = useCallback(
     (stepId: string) => {
       const step = stepByIdMap.get(stepId);
       const willBeCompleted = !completedStepIds.has(stepId);
-      const total = step?.totalSessions || (step?.isCheckpoint ? 1 : 2);
+      const total = step?.totalSessions || (step?.isCheckpoint ? 1 : 3);
       const currentUserId = useAuthStore.getState().user?.id;
+      const alreadyRewarded = hasStepClaimedReward(stepId, currentUserId);
 
       const nextCompleted = new Set(completedStepIds);
       if (willBeCompleted) {
@@ -159,10 +182,15 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
 
       if (willBeCompleted) {
         const xp = step ? step.xpReward : 25;
-        useAuthStore.getState().awardXp(xp);
+        if (!alreadyRewarded) {
+          markStepClaimedReward(stepId, currentUserId);
+          useAuthStore.getState().awardXp(xp);
+        }
         useNotificationStore.getState().addToast({
           type: "success",
-          title: `🎉 +${xp} XP ${step?.isCheckpoint ? "CỘT MỐC TỔNG HỢP" : "BÀI HỌC"} HOÀN THÀNH!`,
+          title: alreadyRewarded
+            ? `✅ ${step?.isCheckpoint ? "CỘT MỐC TỔNG HỢP" : "BÀI HỌC"} ĐÃ HOÀN THÀNH!`
+            : `🎉 +${xp} XP ${step?.isCheckpoint ? "CỘT MỐC TỔNG HỢP" : "BÀI HỌC"} HOÀN THÀNH!`,
           message: `Đã hoàn thành ${step ? step.title : "chặng học"}.`,
         });
       } else {
@@ -173,7 +201,7 @@ export function useRoadmapManager(options: { includeLegacyPlan?: boolean } = {})
         });
       }
     },
-    [stepByIdMap, completedStepIds, stepSessions]
+    [stepByIdMap, completedStepIds, stepSessions, hasStepClaimedReward, markStepClaimedReward]
   );
 
   // Compute step session progress in O(1)

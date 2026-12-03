@@ -106,7 +106,7 @@ export function AiConversationTopicPicker({
             <span className="block text-xs font-bold truncate">
               Trò chuyện tự do (Nói mọi chủ đề)
             </span>
-            <span className="block text-[11px] opacity-80 truncate">
+            <span className="block text-xs opacity-80 truncate">
               Muốn nói về chủ đề nào thì nói về chủ đề ấy
             </span>
           </span>
@@ -125,21 +125,21 @@ export function AiConversationTopicPicker({
               Hội thoại về &ldquo;{cleanQuery}&rdquo;
             </span>
           </span>
-          <span className="text-[11px] font-semibold opacity-80 shrink-0 inline-flex items-center gap-1">
+          <span className="text-xs font-semibold opacity-80 shrink-0 inline-flex items-center gap-1">
             <CornerDownLeft className="w-3 h-3" /> Enter
           </span>
         </button>
       )}
 
       <div className="flex items-center justify-between gap-2 pt-0.5">
-        <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-theme">
+        <span className="text-xs font-extrabold uppercase tracking-wider text-muted-theme">
           {cleanQuery ? "Chủ đề có sẵn phù hợp" : "Gợi ý chủ đề"}
         </span>
         {!cleanQuery && (
           <button
             type="button"
             onClick={() => setSeed((s) => s + 1)}
-            className="text-[11px] font-bold text-brand-text hover:underline inline-flex items-center gap-1 cursor-pointer"
+            className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1 cursor-pointer"
           >
             <Shuffle className="w-3 h-3" /> Gợi ý khác
           </button>
@@ -166,7 +166,7 @@ export function AiConversationTopicPicker({
                 <span className="block text-xs font-bold text-main truncate">
                   {topic.name}
                 </span>
-                <span className="block text-[11px] text-muted-theme font-medium truncate">
+                <span className="block text-xs text-muted-theme font-medium truncate">
                   {topic.nameEn} · {topic.level}
                 </span>
               </span>
@@ -177,7 +177,7 @@ export function AiConversationTopicPicker({
 
       {customIdeas.length > 0 && (
         <div className="pt-1 space-y-1">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-muted-theme">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-muted-theme">
             Hoặc thử tình huống mới
           </span>
           <div className="flex flex-wrap gap-1.5">

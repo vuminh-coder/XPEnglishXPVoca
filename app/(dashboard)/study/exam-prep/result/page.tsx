@@ -323,6 +323,32 @@ Yêu cầu phân tích chi tiết:
       <AppTopHeader
         className="lg:hidden"
         onBack={handleReturnToHub}
+        mobileSubNav={
+          <div className="flex items-center gap-1 w-full">
+            {[
+              { id: "OVERVIEW" as const, label: "1. Điểm Số", Icon: BarChart3, color: "text-blue-500" },
+              { id: "REVIEW" as const, label: "2. Lời Giải", Icon: BookOpen, color: "text-emerald-500" },
+              { id: "DIAGNOSTIC" as const, label: "3. Lộ Trình AI", Icon: Brain, color: "text-purple-500" },
+            ].map(({ id, label, Icon, color }) => {
+              const active = reportTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setReportTab(id)}
+                  className={`flex-1 min-h-[36px] px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
+                    active
+                      ? "bg-surface text-main shadow-2xs border border-theme"
+                      : "text-sub hover:text-main"
+                  }`}
+                >
+                  <Icon className={`w-3.5 h-3.5 shrink-0 ${color}`} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        }
       >
         <HeaderPillContainer>
           <HeaderPillItem

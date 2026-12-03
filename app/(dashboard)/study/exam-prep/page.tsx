@@ -129,21 +129,30 @@ function ExamPrepContent() {
       console.warn("Session storage save error:", e);
     }
 
-    // Award XP & Coins to Global User Store
-    if (awardXp && result.xpAwarded) {
-      awardXp(result.xpAwarded);
-    }
-    if (awardCoins && result.coinsAwarded) {
-      awardCoins(result.coinsAwarded);
-    }
-    if (addPracticeTime && timeSpentSeconds > 0) {
-      const isIeltsSpeaking = selectedExam.type.includes("IELTS") && selectedExam.title.toLowerCase().includes("speaking");
-      const isIeltsWriting = selectedExam.type.includes("IELTS") && selectedExam.title.toLowerCase().includes("writing");
-      const examSkill = isIeltsSpeaking ? "speaking" : isIeltsWriting ? "writing" : "dictation";
-      addPracticeTime(Math.max(1, Math.round(timeSpentSeconds / 60)), examSkill);
+    const isRealUser = Boolean(
+      user?.id &&
+        user.id !== "local_user" &&
+        !user.id.startsWith("local_user") &&
+        !user.id.startsWith("guest")
+    );
+
+    // Award XP & Coins locally immediately only for Guest sessions; authenticated sessions sync authoritatively from /api/exams/attempts to prevent Double-XP
+    if (!isRealUser) {
+      if (awardXp && result.xpAwarded) {
+        awardXp(result.xpAwarded);
+      }
+      if (awardCoins && result.coinsAwarded) {
+        awardCoins(result.coinsAwarded);
+      }
+      if (addPracticeTime && timeSpentSeconds > 0) {
+        const isIeltsSpeaking = selectedExam.type.includes("IELTS") && selectedExam.title.toLowerCase().includes("speaking");
+        const isIeltsWriting = selectedExam.type.includes("IELTS") && selectedExam.title.toLowerCase().includes("writing");
+        const examSkill = isIeltsSpeaking ? "speaking" : isIeltsWriting ? "writing" : "dictation";
+        addPracticeTime(Math.max(1, Math.round(timeSpentSeconds / 60)), examSkill);
+      }
     }
 
-    // Persist attempt to Backend PostgreSQL Database
+    // Persist attempt to Backend PostgreSQL Database (Single Source of Truth for XP/Coins/Minutes)
     try {
       fetch("/api/exams/attempts", {
         method: "POST",
@@ -169,7 +178,21 @@ function ExamPrepContent() {
             section: qr.section,
           })),
         }),
-      }).catch((err) => console.warn("Backend exam persistence notice:", err));
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (isRealUser && json?.success && json?.profile) {
+            useUserStore.getState().updateUserStats({
+              totalXp: json.profile.totalXp,
+              level: json.profile.level,
+              title: json.profile.title,
+              coins: json.profile.coins,
+              minutesStudied: json.profile.minutesStudied,
+            });
+            useUserStore.getState().syncStreak(true);
+          }
+        })
+        .catch((err) => console.warn("Backend exam persistence notice:", err));
     } catch (e) {
       console.warn("Async save error:", e);
     }

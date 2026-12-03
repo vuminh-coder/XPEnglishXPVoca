@@ -65,12 +65,12 @@ export function PremiumMetricsStrip() {
         >
           <span
             aria-hidden="true"
-            className={`w-9 h-9 rounded-xl ${wellClass} shrink-0 flex items-center justify-center`}
+            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl ${wellClass} shrink-0 flex items-center justify-center`}
           >
-            <Icon className="w-4.5 h-4.5 stroke-[2.1]" />
+            <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.1]" />
           </span>
           <div className="min-w-0">
-            <dd className="text-sm sm:text-base font-black text-main font-display tabular-nums leading-tight">
+            <dd className="text-[13px] min-[375px]:text-sm sm:text-base font-black text-main font-display tabular-nums leading-tight break-words">
               {value}
             </dd>
             <dt className="text-xs font-medium text-sub leading-snug mt-0.5">

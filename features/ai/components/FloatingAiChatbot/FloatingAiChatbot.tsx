@@ -93,25 +93,33 @@ export default function FloatingAiChatbot() {
       let initY = bubblePosition.y;
 
       if (initX === 0 && initY === 0) {
-        initX = screenW - BUBBLE_SIZE - PADDING;
-        initY = screenH - BUBBLE_SIZE - 90;
+        initX = Math.max(PADDING, screenW - BUBBLE_SIZE - PADDING);
+        initY = Math.max(PADDING + 52, screenH - BUBBLE_SIZE - (screenW < 768 ? 104 : 90));
       } else {
         // Keep the bubble anchored cleanly to its snapped screen edge across viewport resizes
         initX =
           bubblePosition.side === "left"
             ? PADDING
             : Math.max(PADDING, screenW - BUBBLE_SIZE - PADDING);
-        initY = Math.max(PADDING + 40, Math.min(initY, screenH - BUBBLE_SIZE - PADDING - 40));
+        const bottomReserve = screenW < 768 ? 104 : PADDING + 40;
+        initY = Math.max(PADDING + 52, Math.min(initY, screenH - BUBBLE_SIZE - bottomReserve));
       }
 
       motionX.set(initX);
       motionY.set(initY);
+      if (typeof springX.jump === "function") {
+        springX.jump(initX);
+        springY.jump(initY);
+      } else {
+        springX.set(initX);
+        springY.set(initY);
+      }
     };
 
     clampPosition();
     window.addEventListener("resize", clampPosition);
     return () => window.removeEventListener("resize", clampPosition);
-  }, [mounted, bubblePosition.x, bubblePosition.y, bubblePosition.side, motionX, motionY]);
+  }, [mounted, bubblePosition.x, bubblePosition.y, bubblePosition.side, motionX, motionY, springX, springY]);
 
   // Snap to edge handler with live DOM bounding box detection
   const handleSnapToEdge = () => {
@@ -352,7 +360,7 @@ export default function FloatingAiChatbot() {
               zIndex: 100,
               height: "min(560px, calc(100dvh - 48px))",
             }}
-            className="w-[94vw] sm:w-[392px] max-w-[calc(100vw-24px)] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
+            className="w-[94vw] sm:w-[392px] max-w-[calc(100vw-24px)] max-md:!z-[350] max-md:!bottom-[calc(62px+env(safe-area-inset-bottom,0px))] max-md:!h-[min(520px,calc(100dvh-132px))] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
           >
             {/* Minimalist Agency Header */}
             <ChatbotHeader />

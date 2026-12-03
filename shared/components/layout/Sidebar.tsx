@@ -182,6 +182,21 @@ function SidebarNavInner({
   const userMenuRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
+    if (!sidebarOpen || typeof window === "undefined") return;
+    if (window.innerWidth >= 1024) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") toggleSidebar();
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [sidebarOpen, toggleSidebar]);
+
+  React.useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
         userMenuRef.current &&

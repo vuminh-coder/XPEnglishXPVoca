@@ -65,7 +65,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
                 ? "Bạn vừa học được từ vựng hay mẹo nhớ nào hôm nay? (Thêm #hashtag để phân loại)"
                 : "Đăng nhập để chia sẻ bài viết và nhận +20 XP..."
             }
-            className="w-full rounded-xl border border-theme bg-surface-input px-3 py-2 text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[70px] transition-colors"
+            className="w-full rounded-xl border border-theme bg-surface-input px-3 py-2 text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[70px] transition-colors"
           />
         </div>
       </div>
@@ -77,7 +77,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
               key={tag}
               type="button"
               onClick={() => handleAppendTag(tag)}
-              className="text-xs font-semibold text-sub hover:text-brand-text cursor-pointer transition-colors"
+              className="py-1 text-xs font-semibold text-sub hover:text-brand-text cursor-pointer transition-colors"
             >
               {tag}
             </button>
@@ -87,7 +87,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
         {!isAuthenticatedUser ? (
           <Link
             href="/login"
-            className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center transition-colors"
+            className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center transition-colors"
           >
             Đăng nhập để đăng bài
           </Link>
@@ -96,7 +96,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
             type="button"
             onClick={onCreatePost}
             disabled={!canSubmit}
-            className={`h-8 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed ${
+            className={`h-9 sm:h-8 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed ${
               canSubmit
                 ? "bg-brand hover:bg-brand-hover text-white"
                 : "bg-canvas-subtle border border-theme text-muted-theme"

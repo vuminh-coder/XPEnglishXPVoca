@@ -82,7 +82,7 @@ export function VocabularyListPane({
               >
                 <span>
                   {f.label}{" "}
-                  <span className="text-[11px] opacity-75 font-semibold">({f.count})</span>
+                  <span className="text-xs sm:text-[11px] opacity-75 font-semibold">({f.count})</span>
                 </span>
                 {active && (
                   <motion.span
@@ -106,14 +106,14 @@ export function VocabularyListPane({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm từ vựng, phiên âm hoặc nghĩa..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl border border-theme bg-surface-input text-[13px] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full pl-9 pr-9 sm:pr-8 py-2 rounded-xl border border-theme bg-surface-input text-base sm:text-[13px] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main p-0.5 cursor-pointer"
+              className="absolute right-0.5 sm:right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>

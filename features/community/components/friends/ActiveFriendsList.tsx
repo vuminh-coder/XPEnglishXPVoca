@@ -61,7 +61,7 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
         const isConfirming = confirmingId === friend.id;
 
         return (
-          <li key={friend.id} className="py-3.5 flex items-center justify-between gap-3">
+          <li key={friend.id} className="py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <UserAvatar
                 avatar={friend.avatar}
@@ -91,14 +91,14 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
                       setConfirmingId(null);
                       onRemoveFriend(friend.id);
                     }}
-                    className="h-8 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer transition-colors"
+                    className="h-9 sm:h-8 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Xác nhận
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmingId(null)}
-                    className="h-8 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold cursor-pointer transition-colors"
+                    className="h-9 sm:h-8 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold cursor-pointer transition-colors"
                   >
                     Hủy
                   </button>
@@ -108,7 +108,7 @@ export const ActiveFriendsList: React.FC<ActiveFriendsListProps> = ({
                   type="button"
                   onClick={() => setConfirmingId(friend.id)}
                   aria-label={`Hủy kết bạn với ${cleanName}`}
-                  className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-theme hover:border-rose-200 dark:hover:border-rose-800 text-sub hover:text-rose-600 dark:hover:text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-theme hover:border-rose-200 dark:hover:border-rose-800 text-sub hover:text-rose-600 dark:hover:text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <UserMinus className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Hủy kết bạn</span>

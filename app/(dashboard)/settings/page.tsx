@@ -154,15 +154,34 @@ export default function SettingsPage() {
   };
 
   const inputClass =
-    "w-full h-11 px-3.5 text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all";
+    "w-full h-11 px-3.5 text-base sm:text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all";
 
   return (
     <div
-      className="min-h-screen bg-canvas pb-20 font-sans antialiased text-main"
+      className="min-h-screen bg-canvas pb-24 md:pb-20 font-sans antialiased text-main"
       suppressHydrationWarning
     >
       <AppTopHeader
         hideMobileSearch={true}
+        mobileSubNav={
+          <div className="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto scrollbar-none">
+            <Link
+              href="/profile"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
+            >
+              Hồ sơ
+            </Link>
+            <Link
+              href="/profile/achievements"
+              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
+            >
+              Thành tích
+            </Link>
+            <span className="h-9 px-3 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap">
+              Cài đặt
+            </span>
+          </div>
+        }
         rightDesktopContent={
           <Link
             href="/profile"

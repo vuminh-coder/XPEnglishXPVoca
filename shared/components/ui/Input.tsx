@@ -56,7 +56,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             aria-invalid={Boolean(error)}
             className={cn(
-              "w-full min-h-[44px] rounded-xl border-[1.5px] bg-surface-input text-sm font-medium text-main placeholder:text-muted-theme transition-[background-color,border-color,box-shadow] duration-150 focus:bg-surface focus:outline-none focus:ring-3 disabled:opacity-50 disabled:cursor-not-allowed",
+              "w-full min-h-[44px] rounded-xl border-[1.5px] bg-surface-input text-base sm:text-sm font-medium text-main placeholder:text-muted-theme transition-[background-color,border-color,box-shadow] duration-150 focus:bg-surface focus:outline-none focus:ring-3 disabled:opacity-50 disabled:cursor-not-allowed",
               leftIcon ? "pl-10" : "pl-3.5",
               rightSlot ? "pr-10" : "pr-3.5",
               error

@@ -5,6 +5,8 @@ import {
 } from "../data/readingMockData";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { calculateLevelProgression } from "@/shared/utils/xp";
 
 export interface ReadingQuestionGradingResult {
   questionId: string;
@@ -159,33 +161,116 @@ export function gradeReadingPassageAttempt(
   };
 }
 
+export interface ReadingPersistResult {
+  persisted: boolean;
+  xpEarned: number;
+  profile?: {
+    id: string;
+    totalXp: number;
+    level: number;
+    title: string;
+    coins: number;
+    minutesStudied: number;
+  } | null;
+}
+
 /**
  * Persists the graded attempt and user rewards into the PostgreSQL database via Prisma.
- * Increments Profile total XP, study minutes, and upserts DailySkillPractice for reading.
+ * Enforces anti-cheat caps (<= 30 mins, repeat-passage XP cap via ReadingProgress),
+ * computes level progression, and returns authoritative Profile stats.
  */
 export async function persistReadingAttemptToDatabase(
   userId: string,
   summary: ReadingGradingSummary
-): Promise<boolean> {
+): Promise<ReadingPersistResult> {
   if (!userId || userId.startsWith("guest_")) {
-    return false; // Skip database persistence for unauthenticated guest sessions
+    return { persisted: false, xpEarned: summary.xpEarned, profile: null };
   }
 
   try {
-    const todayStr = new Date().toISOString().split("T")[0];
-    const minutesStudied = Math.max(1, Math.round(summary.timeSpentSeconds / 60));
+    const todayStr = getLocalDateString(new Date());
+    const minutesStudied = Math.min(30, Math.max(1, Math.round(summary.timeSpentSeconds / 60)));
 
-    await prisma.$transaction(async (tx) => {
-      // 1. Update Profile totals
-      await tx.profile.update({
+    const txResult = await prisma.$transaction(async (tx) => {
+      let existingProgress: { bestScore: number; xpClaimed: boolean } | null = null;
+      if ((tx as any).readingProgress?.findUnique) {
+        existingProgress = await (tx as any).readingProgress.findUnique({
+          where: {
+            userId_passageId: {
+              userId,
+              passageId: summary.passageId,
+            },
+          },
+          select: { bestScore: true, xpClaimed: true },
+        });
+      }
+
+      const effectiveXp = existingProgress?.xpClaimed
+        ? Math.min(5, Math.max(0, summary.xpEarned))
+        : Math.min(120, Math.max(0, summary.xpEarned));
+
+      if ((tx as any).readingProgress?.upsert) {
+        await (tx as any).readingProgress.upsert({
+          where: {
+            userId_passageId: {
+              userId,
+              passageId: summary.passageId,
+            },
+          },
+          create: {
+            userId,
+            passageId: summary.passageId,
+            bestScore: summary.scorePercentage,
+            xpClaimed: effectiveXp > 0,
+            completedAt: new Date(),
+          },
+          update: {
+            bestScore: Math.max(existingProgress?.bestScore ?? 0, summary.scorePercentage),
+            xpClaimed: Boolean(existingProgress?.xpClaimed || effectiveXp > 0),
+            completedAt: new Date(),
+          },
+        });
+      }
+
+      const currentProfile = await tx.profile.findUnique({
         where: { id: userId },
-        data: {
-          totalXp: { increment: summary.xpEarned },
-          minutesStudied: { increment: minutesStudied },
+        select: {
+          id: true,
+          totalXp: true,
+          level: true,
+          title: true,
+          coins: true,
+          minutesStudied: true,
         },
       });
 
-      // 2. Upsert DailySkillPractice entry for "reading"
+      const baseXp = currentProfile?.totalXp ?? 0;
+      const newTotalXp = baseXp + effectiveXp;
+      const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
+        newTotalXp,
+        currentProfile?.level ?? 1,
+        currentProfile?.title ?? "Tân Binh"
+      );
+
+      const updatedProfile = await tx.profile.update({
+        where: { id: userId },
+        data: {
+          totalXp: newTotalXp,
+          level: newLevel,
+          title: newTitle,
+          ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
+          minutesStudied: { increment: minutesStudied },
+        },
+        select: {
+          id: true,
+          totalXp: true,
+          level: true,
+          title: true,
+          coins: true,
+          minutesStudied: true,
+        },
+      });
+
       await tx.dailySkillPractice.upsert({
         where: {
           userId_skill_date: {
@@ -198,22 +283,27 @@ export async function persistReadingAttemptToDatabase(
           userId,
           date: todayStr,
           skill: "reading",
-          xpEarned: summary.xpEarned,
+          xpEarned: effectiveXp,
           minutes: minutesStudied,
         },
         update: {
-          xpEarned: { increment: summary.xpEarned },
+          xpEarned: { increment: effectiveXp },
           minutes: { increment: minutesStudied },
         },
       });
+
+      return { updatedProfile, effectiveXp };
     });
 
-    // Invalidate cached dashboard metrics
     invalidateDashboardCache(userId);
-    return true;
+    return {
+      persisted: true,
+      xpEarned: txResult.effectiveXp,
+      profile: txResult.updatedProfile,
+    };
   } catch (err) {
     console.warn("[Reading Backend DB Persist Error]:", err);
-    return false;
+    return { persisted: false, xpEarned: summary.xpEarned, profile: null };
   }
 }
 
@@ -236,7 +326,7 @@ export async function getUserReadingStats(userId?: string | null): Promise<{
   }
 
   try {
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = getLocalDateString(new Date());
 
     const allPractice = await prisma.dailySkillPractice.findMany({
       where: {

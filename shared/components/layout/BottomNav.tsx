@@ -116,78 +116,80 @@ export default function BottomNav() {
         <SearchQuerySync onSearchChange={setSearchStr} />
       </Suspense>
       <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 h-[50px] pb-[env(safe-area-inset-bottom,0px)] bg-navbar backdrop-blur-xl border-t border-theme z-[var(--z-navbar)] flex items-center justify-around px-1 shadow-[0_-2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.4)] select-none"
-      aria-label="Mobile navigation"
-    >
-      {tabs.map((tab) => {
-        const isActive =
-          pathname === tab.path ||
-          (tab.path !== "/dashboard" && pathname?.startsWith(tab.path)) ||
-          (tab.path === "/study/listening-speaking" &&
-            (pathname?.startsWith("/study/dictation") ||
-              pathname?.startsWith("/study/shadowing") ||
-              pathname?.startsWith("/study/listening")));
-        const Icon = tab.icon;
+        className="md:hidden fixed bottom-0 left-0 right-0 pb-[env(safe-area-inset-bottom,0px)] bg-navbar backdrop-blur-xl border-t border-theme z-[var(--z-navbar)] shadow-[0_-2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.4)] select-none"
+        aria-label="Mobile navigation"
+      >
+        <div className="h-[50px] flex items-center justify-around px-1">
+          {tabs.map((tab) => {
+            const isActive =
+              pathname === tab.path ||
+              (tab.path !== "/dashboard" && pathname?.startsWith(tab.path)) ||
+              (tab.path === "/study/listening-speaking" &&
+                (pathname?.startsWith("/study/dictation") ||
+                  pathname?.startsWith("/study/shadowing") ||
+                  pathname?.startsWith("/study/listening")));
+            const Icon = tab.icon;
 
-        return (
-          <Link
-            key={tab.path}
-            href={tab.path}
-            aria-current={isActive ? "page" : undefined}
-            aria-label={tab.name}
-            title={tab.name}
-            onMouseEnter={() => prefetchRouteData(tab.path)}
-            onTouchStart={() => prefetchRouteData(tab.path)}
-            className="relative flex items-center justify-center flex-1 h-full cursor-pointer transition-transform duration-150 active:scale-90 group"
-          >
-            {/* Top Active Indicator Bar */}
-            {isActive && (
-              <motion.div
-                layoutId="fbBottomNavActiveBar"
-                className="absolute top-0 inset-x-2.5 sm:inset-x-3.5 h-[2.5px] bg-brand rounded-b-full shadow-xs"
-                transition={{ type: "spring", stiffness: 450, damping: 35 }}
-              />
-            )}
-
-            <div className="relative flex items-center justify-center">
-              {tab.isProfile ? (
-                <div
-                  className={`rounded-full p-[2px] transition-all duration-200 flex items-center justify-center bg-surface ${
-                    isActive
-                      ? "border-2 border-brand ring-2 ring-brand/20 shadow-xs"
-                      : "border-2 border-theme-strong group-hover:border-brand/60 opacity-85 group-hover:opacity-100"
-                  }`}
-                >
-                  <UserAvatar
-                    avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
-                    imageUrl={user?.imageUrl}
-                    avatar={(user as any)?.avatar}
-                    emoji={user?.avatarEmoji}
-                    name={userName}
-                    size="w-6 h-6"
-                    loading={isSessionLoading}
+            return (
+              <Link
+                key={tab.path}
+                href={tab.path}
+                aria-current={isActive ? "page" : undefined}
+                aria-label={tab.name}
+                title={tab.name}
+                onMouseEnter={() => prefetchRouteData(tab.path)}
+                onTouchStart={() => prefetchRouteData(tab.path)}
+                className="relative flex items-center justify-center flex-1 h-full cursor-pointer transition-transform duration-150 active:scale-90 group"
+              >
+                {/* Top Active Indicator Bar */}
+                {isActive && (
+                  <motion.div
+                    layoutId="fbBottomNavActiveBar"
+                    className="absolute top-0 inset-x-2.5 sm:inset-x-3.5 h-[2.5px] bg-brand rounded-b-full shadow-xs"
+                    transition={{ type: "spring", stiffness: 450, damping: 35 }}
                   />
-                </div>
-              ) : (
-                <Icon
-                  className={`w-[22px] h-[22px] transition-all duration-200 ${
-                    isActive
-                      ? "text-brand-text stroke-[2.3] scale-105"
-                      : "text-muted-theme stroke-[1.8] group-hover:text-main"
-                  }`}
-                />
-              )}
+                )}
 
-              {/* Optional notification count badge */}
-              {tab.badge && tab.badge > 0 ? (
-                <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#f43f5e] text-white text-[9px] font-bold font-mono flex items-center justify-center border border-surface shadow-2xs pointer-events-none">
-                  {tab.badge}
-                </span>
-              ) : null}
-            </div>
-          </Link>
-        );
-      })}
+                <div className="relative flex items-center justify-center">
+                  {tab.isProfile ? (
+                    <div
+                      className={`rounded-full p-[2px] transition-all duration-200 flex items-center justify-center bg-surface ${
+                        isActive
+                          ? "border-2 border-brand ring-2 ring-brand/20 shadow-xs"
+                          : "border-2 border-theme-strong group-hover:border-brand/60 opacity-85 group-hover:opacity-100"
+                      }`}
+                    >
+                      <UserAvatar
+                        avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
+                        imageUrl={user?.imageUrl}
+                        avatar={(user as any)?.avatar}
+                        emoji={user?.avatarEmoji}
+                        name={userName}
+                        size="w-6 h-6"
+                        loading={isSessionLoading}
+                      />
+                    </div>
+                  ) : (
+                    <Icon
+                      className={`w-[22px] h-[22px] transition-all duration-200 ${
+                        isActive
+                          ? "text-brand-text stroke-[2.3] scale-105"
+                          : "text-muted-theme stroke-[1.8] group-hover:text-main"
+                      }`}
+                    />
+                  )}
+
+                  {/* Optional notification count badge */}
+                  {tab.badge && tab.badge > 0 ? (
+                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#f43f5e] text-white text-[9px] font-bold font-mono flex items-center justify-center border border-surface shadow-2xs pointer-events-none">
+                      {tab.badge}
+                    </span>
+                  ) : null}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
     </>
   );

@@ -23,11 +23,11 @@ export default function AdminLoading() {
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-2 max-w-2xl flex-1">
-              <div className="flex items-center gap-2">
-                <ShimmerBox className="h-5 w-36 rounded-md bg-white/25" />
-                <ShimmerBox className="h-4 w-40 rounded bg-white/20" />
+              <div className="flex flex-wrap items-center gap-2">
+                <ShimmerBox className="h-5 w-32 sm:w-36 rounded-md bg-white/25" />
+                <ShimmerBox className="h-4 w-36 sm:w-40 rounded bg-white/20" />
               </div>
-              <ShimmerBox className="h-8 w-64 rounded-lg bg-white/30" />
+              <ShimmerBox className="h-8 w-48 sm:w-64 max-w-full rounded-lg bg-white/30" />
               <ShimmerBox className="h-4 w-full max-w-lg rounded bg-white/20" />
             </div>
             <ShimmerBox className="hidden lg:block h-16 w-48 rounded-xl bg-white/15 border border-white/20 shrink-0" />

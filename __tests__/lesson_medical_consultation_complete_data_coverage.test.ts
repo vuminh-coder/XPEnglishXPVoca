@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import {
   LESSON_MEDICAL_CONSULTATION,
   QUIZ_MEDICAL_CONSULTATION,
@@ -15,8 +16,8 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
     expect(lesson.externalId).toBe("44SL8i8h0dg");
     expect(lesson.cefrLevel).toBe("A2");
     expect(lesson.accent).toBe("en-US");
-    expect(lesson.durationFormatted).toBe("02:30");
-    expect(lesson.durationSeconds).toBe(150);
+    expect(lesson.durationFormatted).toBe("05:20");
+    expect(lesson.durationSeconds).toBe(320);
     expect(lesson.sourceType).toBe("YOUTUBE");
     expect(lesson.supportedTypes).toBe("BOTH");
     expect(lesson.viewCount).toBe(215000);
@@ -25,7 +26,7 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
 
   it("Test 2: Master Segments Volume & Chronological Progression", () => {
     const segments = LESSON_MEDICAL_CONSULTATION.segments;
-    expect(segments.length).toBe(38);
+    expect(segments.length).toBe(63);
 
     for (let i = 0; i < segments.length; i++) {
       const seg = segments[i];
@@ -35,8 +36,9 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(12.00);
-    expect(segments[segments.length - 1].endTime).toBe(148.48);
+    expect(segments[0].startTime).toBeLessThanOrEqual(1.0);
+    expect(segments[segments.length - 1].endTime).toBeGreaterThanOrEqual(315.0);
+    expect(segments[segments.length - 1].endTime).toBeLessThanOrEqual(320.0);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -58,11 +60,10 @@ describe("Medical English: Doctor Consultation & Pharmacy Prescription (vid_medi
     }
   });
 
-  it("Test 4: Token Count Precision with Regular Expressions", () => {
+  it("Test 4: Token Count Precision with Workspace Tokenizer", () => {
     const segments = LESSON_MEDICAL_CONSULTATION.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(expectedTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 

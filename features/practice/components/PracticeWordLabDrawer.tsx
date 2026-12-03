@@ -49,7 +49,7 @@ export function PracticeWordLabDrawer({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 80, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
-            className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-50 w-full max-w-lg bg-surface border-2 border-theme rounded-3xl shadow-2xl p-4 sm:p-6 overflow-hidden flex flex-col gap-4 max-h-[85vh]"
+            className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:w-full sm:left-1/2 sm:-translate-x-1/2 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-[var(--z-modal)] max-w-lg bg-surface border-2 border-theme rounded-3xl shadow-2xl p-4 sm:p-6 overflow-hidden flex flex-col gap-4 max-h-[85dvh]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-theme pb-3">

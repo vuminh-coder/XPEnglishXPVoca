@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useUserStore } from "@/stores/userStore";
 import { Post } from "../types";
 
 const INITIAL_COMMENTS = 3;
@@ -99,8 +100,21 @@ export function useFeedData(
       });
       const data = await res.json();
       if (res.ok && data.success && data.data) {
-        awardXp(20);
-        addToast({ type: "success", title: "Thành công", message: "Đã đăng bài viết! +20 XP" });
+        const xpEarned = typeof data.data.xpAwarded === "number" ? data.data.xpAwarded : 20;
+        if (data.data.profile) {
+          useUserStore.getState().updateUserStats({
+            totalXp: data.data.profile.totalXp,
+            level: data.data.profile.level,
+            ...(data.data.profile.title ? { title: data.data.profile.title } : {}),
+          });
+        } else if (!isAuthenticatedUser && xpEarned > 0) {
+          awardXp(xpEarned);
+        }
+        addToast({
+          type: "success",
+          title: "Thành công",
+          message: xpEarned > 0 ? `Đã đăng bài viết! +${xpEarned} XP` : "Đã đăng bài viết!",
+        });
         setPosts((prev) =>
           prev.map((p) =>
             p.id === tempId

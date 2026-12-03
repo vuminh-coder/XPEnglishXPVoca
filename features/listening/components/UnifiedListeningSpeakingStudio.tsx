@@ -122,6 +122,11 @@ export interface UnifiedListeningSpeakingStudioProps {
     title: string;
     message?: string;
   }) => void;
+  videoControlRef?: React.RefObject<{
+    syncTogglePlay: (willPlay: boolean, overrideStartTime?: number, overrideEndTime?: number) => void;
+    rewind5s?: () => void;
+    forward5s?: () => void;
+  } | null>;
   recommendedLessons: any[];
 }
 
@@ -202,6 +207,7 @@ function UnifiedListeningSpeakingStudioComponent({
   onCloseWordLookup,
   onSpeakWord,
   onToast,
+  videoControlRef,
   recommendedLessons,
 }: UnifiedListeningSpeakingStudioProps) {
   const mediaInfo = resolveLessonMedia(currentLesson);
@@ -231,7 +237,7 @@ function UnifiedListeningSpeakingStudioComponent({
     currentSentence?.startTime !== undefined &&
     currentSentence?.endTime !== undefined &&
     currentSentence.endTime > currentSentence.startTime
-      ? Number((currentSentence.endTime - currentSentence.startTime).toFixed(1))
+      ? Number((currentSentence.endTime - currentSentence.startTime).toFixed(3))
       : Math.max(
           3,
           Math.ceil(
@@ -352,6 +358,7 @@ function UnifiedListeningSpeakingStudioComponent({
                 mediaDisplayMode={mediaDisplayMode}
                 onMediaDisplayModeChange={onMediaDisplayModeChange}
                 onToast={onToast}
+                videoControlRef={videoControlRef}
               />
 
               {/* 3.2 META STATUS ROW */}

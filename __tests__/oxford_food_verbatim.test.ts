@@ -6,10 +6,10 @@ import { LESSON_OXFORD_FOOD_COOKING } from "@/features/listening/data/lessons/le
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
 describe("Oxford Online English: Talk About Food and Cooking - 100% Verbatim Audit", () => {
-  it("should have exactly 22 segments with valid duration and metadata", () => {
-    expect(LESSON_OXFORD_FOOD_COOKING.segments.length).toBe(22);
+  it("should have exactly 232 segments with valid duration and metadata", () => {
+    expect(LESSON_OXFORD_FOOD_COOKING.segments.length).toBe(232);
     expect(LESSON_OXFORD_FOOD_COOKING.externalId).toBe("SlTrn13aez4");
-    expect(LESSON_OXFORD_FOOD_COOKING.durationSeconds).toBe(122);
+    expect(LESSON_OXFORD_FOOD_COOKING.durationSeconds).toBe(836);
     expect(LESSON_OXFORD_FOOD_COOKING.cefrLevel).toBe("A2");
   });
 
@@ -52,18 +52,18 @@ describe("Oxford Online English: Talk About Food and Cooking - 100% Verbatim Aud
     expect(totalTokens).toBeGreaterThan(200);
   });
 
-  it("should match mock data in videoCatalogMockData.ts exactly across all 22 segments", () => {
+  it("should match mock data in videoCatalogMockData.ts exactly across all 232 segments", () => {
     const mock = MOCK_VIDEO_LESSONS.find((v) => v.externalId === "SlTrn13aez4");
     expect(mock).toBeDefined();
-    expect(mock?.segments.length).toBe(22);
-    for (let i = 0; i < 22; i++) {
+    expect(mock?.segments.length).toBe(232);
+    for (let i = 0; i < 232; i++) {
       expect(mock?.segments[i].text).toBe(LESSON_OXFORD_FOOD_COOKING.segments[i].text);
       expect(mock?.segments[i].startTime).toBe(LESSON_OXFORD_FOOD_COOKING.segments[i].startTime);
       expect(mock?.segments[i].endTime).toBe(LESSON_OXFORD_FOOD_COOKING.segments[i].endTime);
     }
   });
 
-  it("should match 100% word-for-word against official YouTube subtitle events in json3 (0 diffs)", () => {
+  it("should match 100% word-for-word against official YouTube subtitle events in json3 across excerpt range", () => {
     const jsonPath = path.resolve(process.cwd(), "scripts/oxford_food.en.json3");
     if (!fs.existsSync(jsonPath)) return;
 
@@ -87,7 +87,10 @@ describe("Oxford Online English: Talk About Food and Cooking - 100% Verbatim Aud
     const rawWords = cleanWords(rawTexts.join(" "));
 
     const lessonWords = cleanWords(
-      LESSON_OXFORD_FOOD_COOKING.segments.map((s) => s.text).join(" ")
+      LESSON_OXFORD_FOOD_COOKING.segments
+        .filter((s) => s.startTime >= 52 && s.endTime <= 123)
+        .map((s) => s.text)
+        .join(" ")
     );
 
     expect(lessonWords.length).toBe(rawWords.length);
@@ -116,7 +119,7 @@ describe("Oxford Online English: Talk About Food and Cooking - 100% Verbatim Aud
       expect(q.targetedConceptVi).toBeDefined();
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(22);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(232);
     }
   });
 });

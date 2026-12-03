@@ -15,9 +15,10 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const favoriteParam = searchParams.get("favorite");
     const dueParam = searchParams.get("due");
-    const limit = Math.min(200, Math.max(1, parseInt(searchParams.get("limit") || "200", 10)));
+    const limit = Math.min(1000, Math.max(1, parseInt(searchParams.get("limit") || "500", 10) || 500));
+    const offset = Math.max(0, parseInt(searchParams.get("offset") || "0", 10) || 0);
 
-    const cacheKey = `user_vocab:${userId}:${favoriteParam || "all"}:${dueParam || "all"}:${limit}`;
+    const cacheKey = `user_vocab:${userId}:${favoriteParam || "all"}:${dueParam || "all"}:${limit}:${offset}`;
     const cached = memoryCache.get<any[]>(cacheKey);
     if (cached) {
       return NextResponse.json(
@@ -67,15 +68,19 @@ export async function GET(request: Request) {
         },
       },
       take: limit,
+      ...(offset > 0 ? { skip: offset } : {}),
     });
 
-    // Convert BigInt id to String/Number for JSON serialization
+    // Convert BigInt id to String/Number for JSON serialization and normalize legacy >5 proficiency
     const serializedData = vocabList
       .filter(v => v.vocabulary !== null)
       .map(v => ({
         userId: v.userId,
         vocabId: v.vocabId,
-        proficiency: v.proficiency,
+        proficiency:
+          v.proficiency > 5
+            ? Math.min(5, Math.max(1, Math.round(v.proficiency / 20)))
+            : Math.max(0, v.proficiency),
         isFavorite: v.isFavorite,
         lastPracticed: v.lastPracticed ? v.lastPracticed.toISOString() : null,
         nextReview: v.nextReview ? v.nextReview.toISOString() : null,
@@ -129,13 +134,18 @@ export async function POST(request: Request) {
       userId === "local_user" ||
       userId.startsWith("local_user");
 
+    const clampedProficiency =
+      proficiency !== undefined
+        ? Math.min(5, Math.max(0, Math.round(Number(proficiency) || 0)))
+        : undefined;
+
     if (isLocalUser) {
       return NextResponse.json({
         success: true,
         data: {
           userId,
           vocabId,
-          proficiency: proficiency ?? 0,
+          proficiency: clampedProficiency ?? 0,
           isFavorite: Boolean(isFavorite),
           lastPracticed: lastPracticed || new Date().toISOString(),
           nextReview: nextReview || null,
@@ -199,7 +209,7 @@ export async function POST(request: Request) {
         },
       },
       update: {
-        proficiency: proficiency !== undefined ? proficiency : undefined,
+        proficiency: clampedProficiency,
         isFavorite: isFavorite !== undefined ? isFavorite : undefined,
         lastPracticed: lastPracticed ? new Date(lastPracticed) : undefined,
         nextReview: nextReview ? new Date(nextReview) : undefined,
@@ -207,7 +217,7 @@ export async function POST(request: Request) {
       create: {
         userId: userId,
         vocabId: targetVocab.id,
-        proficiency: proficiency !== undefined ? proficiency : 0,
+        proficiency: clampedProficiency ?? 0,
         isFavorite: isFavorite !== undefined ? isFavorite : false,
         lastPracticed: lastPracticed ? new Date(lastPracticed) : null,
         nextReview: nextReview ? new Date(nextReview) : null,
