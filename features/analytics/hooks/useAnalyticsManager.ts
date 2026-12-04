@@ -11,10 +11,15 @@ import {
 import { useAnalyticsCatalogStore } from "@/stores/analyticsCatalogStore";
 import { SkillMode, AnalyticsTabType, AnalyticsStats, LeaderboardUser } from "../types";
 import { SKILL_THEMES } from "../constants";
-import { getRollingMonthList } from "../utils/months";
+import { getRollingMonthList, ROLLING_30D_TODAY_INDEX } from "../utils/months";
 
 export function useAnalyticsManager() {
   const { user } = useUserStore();
+  const isGuestUser =
+    !user?.id ||
+    user.id === "local_user" ||
+    user.id.startsWith("local_user") ||
+    user.id.startsWith("guest");
 
   // Frame 0 Session Probes from in-memory catalog store
   const [activeTab, setActiveTabState] = useState<AnalyticsTabType>(() => {
@@ -34,12 +39,12 @@ export function useAnalyticsManager() {
   };
 
   const [apiRank, setApiRank] = useState<string>(() => {
-    return useAnalyticsCatalogStore.getState().cache.stats?.weeklyRank || "#1";
+    return useAnalyticsCatalogStore.getState().cache.stats?.weeklyRank || "";
   });
 
   // Active day index for 30-day line charts
   const [selectedDayIndex, setSelectedDayIndexState] = useState<number | null>(() => {
-    return useAnalyticsCatalogStore.getState().session.selectedDayIndex ?? 4;
+    return useAnalyticsCatalogStore.getState().session.selectedDayIndex ?? ROLLING_30D_TODAY_INDEX;
   });
   const setSelectedDayIndex = (idx: number | null) => {
     setSelectedDayIndexState(idx);
@@ -57,12 +62,6 @@ export function useAnalyticsManager() {
       return next;
     });
   };
-
-  // Active hover tile for 6-month heatmap
-  const [hoveredHeatmapTile, setHoveredHeatmapTile] = useState<{
-    dateStr: string;
-    count: number;
-  } | null>(null);
 
   const { learned } = useVocabularyStore();
 
@@ -140,10 +139,6 @@ export function useAnalyticsManager() {
     return Math.max(localCount, user?.wordsLearned || 0, apiStats?.wordsLearned || 0);
   }, [learned, user, apiStats]);
 
-  const longestStreak = useMemo(() => {
-    return Math.max(user?.longestStreak || 0, user?.currentStreak || 0, apiStats?.longestStreak ?? 0);
-  }, [user, apiStats]);
-
   const minutesStudied = useMemo(() => {
     const mins = Math.max(user?.minutesStudied || 0, apiStats?.minutesStudied || 0);
     return `${mins}m`;
@@ -154,7 +149,7 @@ export function useAnalyticsManager() {
     return `${xp.toLocaleString()} XP`;
   }, [user, apiStats]);
 
-  const weeklyRank = apiStats?.weeklyRank || apiRank || "#1";
+  const weeklyRank = isGuestUser ? "--" : apiStats?.weeklyRank || apiRank || "--";
 
   // Skill-Specific Analytics Computation for modeFilter merging DB + Local Cache
   const activeSkillData = useMemo(() => {
@@ -189,6 +184,25 @@ export function useAnalyticsManager() {
       totalActivities: localHeatmap.totalActivities,
     };
   }, [user, apiHeatmapData]);
+
+  const longestStreak = useMemo(() => {
+    if (isGuestUser) {
+      let bestRun = 0;
+      let currentRun = 0;
+      for (const week of heatmapWeeks) {
+        for (const day of week) {
+          if (day && day.count > 0) {
+            currentRun += 1;
+            if (currentRun > bestRun) bestRun = currentRun;
+          } else {
+            currentRun = 0;
+          }
+        }
+      }
+      return Math.max(apiStats?.longestStreak ?? 0, bestRun);
+    }
+    return Math.max(user?.longestStreak || 0, user?.currentStreak || 0, apiStats?.longestStreak ?? 0);
+  }, [isGuestUser, user, apiStats, heatmapWeeks]);
 
   // Memoized Leaderboard Data Processor
   const processedLeaderboard: LeaderboardUser[] = useMemo(() => {
@@ -246,8 +260,6 @@ export function useAnalyticsManager() {
     setVisibleLeaderboardCount,
     selectedDayIndex,
     setSelectedDayIndex,
-    hoveredHeatmapTile,
-    setHoveredHeatmapTile,
     dates,
     minutesValues,
     xpValues,

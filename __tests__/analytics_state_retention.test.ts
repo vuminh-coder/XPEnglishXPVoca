@@ -21,7 +21,7 @@ describe("Analytics Page State Retention & 0ms Instant Render Architecture", () 
       expect(session).toEqual(DEFAULT_ANALYTICS_SESSION);
       expect(session.activeTab).toBe("ACTIVITIES");
       expect(session.modeFilter).toBe("Dictation");
-      expect(session.selectedDayIndex).toBe(4);
+      expect(session.selectedDayIndex).toBe(7);
       expect(session.visibleLeaderboardCount).toBe(8);
     });
   });

@@ -10,8 +10,6 @@ interface ActivitiesTabPaneProps {
   totalActivities: number;
   monthList: { name: string; startIndex: number }[];
   heatmapWeeks: any[][];
-  hoveredHeatmapTile: { dateStr: string; count: number } | null;
-  onHoverTile: (tile: { dateStr: string; count: number } | null) => void;
   modeFilter: SkillMode;
   setModeFilter: (mode: SkillMode) => void;
   currentTheme: SkillThemeConfig;
@@ -26,8 +24,6 @@ export const ActivitiesTabPane: React.FC<ActivitiesTabPaneProps> = ({
   totalActivities,
   monthList,
   heatmapWeeks,
-  hoveredHeatmapTile,
-  onHoverTile,
   modeFilter,
   setModeFilter,
   currentTheme,
@@ -38,20 +34,21 @@ export const ActivitiesTabPane: React.FC<ActivitiesTabPaneProps> = ({
 }) => {
   return (
     <motion.div
+      id="analytics-tabpanel-activities"
+      role="tabpanel"
+      aria-labelledby="analytics-tab-activities"
       key="activities-tab"
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }}
       transition={{ duration: 0.11, ease: [0.2, 0, 0, 1] }}
-      className="-mx-3 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80"
+      className="-mx-3 sm:-mx-6 lg:mx-0 border-t lg:border-b border-theme divide-y divide-[var(--xp-border)]"
     >
       <HeatmapMatrixCard
         isLoading={isLoading}
         totalActivities={totalActivities}
         monthList={monthList}
         heatmapWeeks={heatmapWeeks}
-        hoveredHeatmapTile={hoveredHeatmapTile}
-        onHoverTile={onHoverTile}
       />
 
       <SkillAnalyticsCard

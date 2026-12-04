@@ -1,4 +1,9 @@
 // lib/store/skillChartStore.ts
+import {
+  ROLLING_30D_BUCKET_RANGES,
+  ROLLING_30D_TODAY_INDEX,
+} from "@/features/analytics/utils/months";
+
 export type SkillType = "dictation" | "shadowing" | "speaking" | "vocab" | "writing";
 
 export interface SkillDayData {
@@ -343,18 +348,9 @@ export function get30DaySkillAnalytics(
   const validUserId = userId || "guest";
   const today = new Date();
 
-  // 19 days past (-19..-1), TODAY (0), 10 days future (+1..+10) - Exactly 8 time milestones with interval bucketing
-  const bucketRanges: { startOffset: number; endOffset: number; dateOffset: number }[] = [
-    { startOffset: -21, endOffset: -17, dateOffset: -19 },
-    { startOffset: -16, endOffset: -12, dateOffset: -14 },
-    { startOffset: -11, endOffset: -7,  dateOffset: -9 },
-    { startOffset: -6,  endOffset: -2,  dateOffset: -4 },
-    { startOffset: -1,  endOffset: 0,   dateOffset: 0 },
-    { startOffset: 1,   endOffset: 3,   dateOffset: 3 },
-    { startOffset: 4,   endOffset: 6,   dateOffset: 6 },
-    { startOffset: 7,   endOffset: 10,  dateOffset: 10 },
-  ];
-  const todayIndex = 4; // Index 4 is "Hôm nay"
+  // 8 historical buckets spanning -29..0, ending at Hôm nay (index 7)
+  const bucketRanges = ROLLING_30D_BUCKET_RANGES;
+  const todayIndex = ROLLING_30D_TODAY_INDEX;
 
   const dates: string[] = [];
   const minutes: number[] = [];

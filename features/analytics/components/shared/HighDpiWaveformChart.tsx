@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { TrendingUp, Sparkles } from "lucide-react";
 import {
@@ -28,7 +28,7 @@ interface HighDpiWaveformChartProps {
   animationKey?: string;
 }
 
-export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
+export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.memo(({
   title,
   values,
   chartType,
@@ -43,6 +43,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
 }) => {
   const { ref, width: svgW } = useChartWidth();
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const axisRef = useRef<HTMLDivElement>(null);
 
   const padLeft = CHART_PAD_LEFT;
   const padRight = CHART_PAD_RIGHT;
@@ -53,7 +54,6 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
 
   const maxDataVal = Math.max(...values, 0);
   const totalDataVal = values.reduce((a, b) => a + b, 0);
-  // Divisible-by-20 scaling matches Dashboard's 5-step quarter grid ticks cleanly
   const defaultMax = isXpChart ? 40 : 60;
   const dynamicMax =
     maxDataVal > defaultMax ? Math.ceil(maxDataVal / 20) * 20 : defaultMax;
@@ -66,7 +66,6 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
     0,
   ];
 
-  // Interpolate Y-coordinates smoothly over 320ms just like DashboardSkillChartCard
   const targetYPoints = useMemo(
     () =>
       values.map((val) => {
@@ -95,7 +94,8 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
   );
 
   const detectedTodayIdx = dates.findIndex((d) => d === "Hôm nay");
-  const todayIdx = detectedTodayIdx >= 0 ? detectedTodayIdx : 4;
+  const todayIdx =
+    detectedTodayIdx >= 0 ? detectedTodayIdx : Math.max(0, dates.length - 1);
   const activeIdx =
     selectedDayIndex !== null && selectedDayIndex < points.length
       ? selectedDayIndex
@@ -125,15 +125,22 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
 
   const HeaderIcon = isXpChart ? Sparkles : TrendingUp;
   const headerIconBoxClass = isXpChart
-    ? "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+    ? "bg-[var(--color-success-tint)] text-[var(--color-success-text)]"
     : "bg-brand-tint text-brand-text";
   const headerTotalClass = isXpChart
-    ? "font-bold font-mono text-emerald-600 dark:text-emerald-400"
-    : "font-bold font-mono text-brand-text";
+    ? "font-bold font-sans text-[var(--color-success-text)] tabular-nums"
+    : "font-bold font-sans text-brand-text tabular-nums";
+
+  const focusAxisButton = (idx: number) => {
+    const clamped = Math.max(0, Math.min(dates.length - 1, idx));
+    onSelectDayIndex(clamped);
+    const btn = axisRef.current?.querySelectorAll<HTMLButtonElement>("button")[clamped];
+    btn?.focus();
+  };
 
   return (
     <div className="flex-1 space-y-3.5 min-w-0" style={accentStyle}>
-      {/* Upper Header: Exact Dashboard Icon Tile + Inline Total + Animated Peak Readout */}
+      {/* Upper Header: Icon Tile + Inline Total + Active & Peak Readout */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div
@@ -146,7 +153,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
               {title}
             </h4>
             <span className="text-[0.6875rem] font-medium text-sub block tabular-nums">
-              Tổng:{" "}
+              Tổng{" "}
               <span suppressHydrationWarning className={headerTotalClass}>
                 {totalDataVal.toLocaleString()} {unit}
               </span>
@@ -161,31 +168,32 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -2 }}
             transition={{ duration: 0.16 }}
-            className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-mono shrink-0"
+            className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-sans shrink-0"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--chart-accent)] dark:bg-[var(--chart-accent-dark)] shrink-0" />
-            <span suppressHydrationWarning className="font-semibold text-sub tabular-nums">
+            <span suppressHydrationWarning className="font-medium text-sub tabular-nums flex items-center gap-2.5">
               {activePoint && (
-                <span className="inline">
-                  {activePoint.date}:{" "}
-                  <span className="font-extrabold text-[var(--chart-accent)] dark:text-[var(--chart-accent-dark)]">
+                <span>
+                  {activePoint.date}{" "}
+                  <span className="font-bold text-[var(--chart-accent)] dark:text-[var(--chart-accent-dark)]">
                     {activePoint.val.toLocaleString()}
                     {shortUnit}
                   </span>
-                  <span className="hidden sm:inline mx-1.5 text-muted-theme/60">·</span>
                 </span>
               )}
-              Đỉnh:{" "}
-              <span className="font-extrabold text-main">
-                {maxDataVal.toLocaleString()}
-                {shortUnit}
+              <span className="hidden sm:inline text-sub">
+                Cao nhất{" "}
+                <span className="font-bold text-main">
+                  {maxDataVal.toLocaleString()}
+                  {shortUnit}
+                </span>
               </span>
             </span>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Unboxed Interactive SVG Waveform Canvas Matching Dashboard */}
+      {/* Unboxed Interactive SVG Waveform Canvas */}
       <div className="relative pt-2 pb-0.5 bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden">
         <div ref={ref} className="w-full relative" style={{ height: CHART_HEIGHT }}>
           <svg
@@ -219,7 +227,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
               </linearGradient>
             </defs>
 
-            {/* Grid Lines (5 Steps matching Dashboard: 100%, 75%, 50%, 25%, 0 baseline) */}
+            {/* Grid Lines (5 Steps) */}
             {ySteps.map((step, sIdx) => {
               const y = CHART_Y_COORDS[sIdx];
               const isBaseline = sIdx === 4;
@@ -231,11 +239,11 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                     x2={chartEndX}
                     y2={y}
                     stroke="currentColor"
-                    strokeOpacity={isBaseline ? 0.9 : 0.6}
+                    strokeOpacity={isBaseline ? 0.55 : 0.7}
                     className={
                       isBaseline
-                        ? "text-slate-300/90 dark:text-slate-700"
-                        : "text-slate-200 dark:text-slate-800"
+                        ? "text-[var(--color-border-strong)]"
+                        : "text-[var(--color-border)]"
                     }
                     strokeDasharray={isBaseline ? undefined : "2 4"}
                   />
@@ -245,7 +253,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                     textAnchor="end"
                     dominantBaseline="central"
                     fontSize={11}
-                    className="fill-slate-400 dark:fill-slate-500 font-mono font-bold tabular-nums"
+                    className="fill-[var(--color-text-muted)] font-sans font-semibold tabular-nums"
                   >
                     {step}
                     {isXpChart ? "" : "m"}
@@ -272,7 +280,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
               className="stroke-[var(--chart-accent)] dark:stroke-[var(--chart-accent-dark)] transition-colors duration-300"
             />
 
-            {/* Subtle Solid Hover Node (Zero white dots) */}
+            {/* Subtle Solid Hover Node */}
             {hoveredIdx !== null && hoveredIdx !== activeIdx && points[hoveredIdx] && (
               <circle
                 cx={points[hoveredIdx].x}
@@ -322,44 +330,37 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                   dominantBaseline="central"
                   fill={themeColor}
                   fontSize={12.5}
-                  className="font-mono font-black tracking-tight tabular-nums select-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
+                  className="font-sans font-bold tracking-tight tabular-nums select-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
                 >
                   {activeLabel}
                 </text>
               </g>
             )}
 
-            {/* Accessible Interactive Hitboxes (touch / click / hover / keyboard) */}
-            {points.map((p, idx) => (
+            {/* Pointer Hitboxes (Keyboard accessibility lives on the 8 axis buttons below) */}
+            {points.map((_, idx) => (
               <rect
                 key={`col-hitbox-${idx}`}
-                role="button"
-                tabIndex={0}
-                aria-label={`${p.date || "Ngày"}: ${p.val} ${unit}`}
+                aria-hidden="true"
                 x={padLeft + idx * colWidth}
                 y="0"
                 width={colWidth}
                 height={CHART_HEIGHT}
                 fill="transparent"
-                className="cursor-pointer focus:outline-none focus-visible:fill-blue-500/15"
+                className="cursor-pointer"
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
                 onClick={() =>
                   onSelectDayIndex(selectedDayIndex === idx ? null : idx)
                 }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelectDayIndex(selectedDayIndex === idx ? null : idx);
-                  }
-                }}
               />
             ))}
           </svg>
         </div>
 
-        {/* 8 Interactive Column Buttons Matching Dashboard Button Pill Style */}
+        {/* 8 Interactive Column Buttons with Arrow Key Navigation */}
         <div
+          ref={axisRef}
           style={{ paddingLeft: padLeft, paddingRight: padRight }}
           className="grid grid-cols-8 text-center pt-0 pb-1.5 gap-0"
         >
@@ -368,8 +369,8 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
             const isToday = i === todayIdx;
 
             const activeNonTodayClass = isXpChart
-              ? "text-emerald-700 dark:text-emerald-400 font-black border-b-2 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30"
-              : "text-brand-text font-black border-b-2 border-brand bg-brand-tint/60";
+              ? "text-[var(--color-success-text)] font-bold border-b-2 border-[var(--color-success)] bg-[var(--color-success-tint)]/70"
+              : "text-brand-text font-bold border-b-2 border-brand bg-brand-tint/60";
 
             return (
               <button
@@ -380,20 +381,35 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                 }
                 onMouseEnter={() => setHoveredIdx(i)}
                 onMouseLeave={() => setHoveredIdx(null)}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight") {
+                    e.preventDefault();
+                    focusAxisButton(i + 1);
+                  } else if (e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    focusAxisButton(i - 1);
+                  } else if (e.key === "Home") {
+                    e.preventDefault();
+                    focusAxisButton(0);
+                  } else if (e.key === "End") {
+                    e.preventDefault();
+                    focusAxisButton(dates.length - 1);
+                  }
+                }}
                 aria-pressed={isSelected}
                 title={isToday ? "Hôm nay" : dateLabel}
                 aria-label={isToday ? "Hôm nay" : `Ngày ${dateLabel}`}
-                className={`min-h-[2.25rem] sm:min-h-0 py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`min-h-[2.25rem] sm:min-h-0 min-w-0 py-1.5 px-1 rounded-t-lg text-center transition-all cursor-pointer font-sans text-[0.6875rem] tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isSelected
                     ? isToday
-                      ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"
+                      ? "text-[var(--color-warning-text)] font-bold border-b-2 border-[var(--color-warning)] bg-[var(--color-warning-tint)]/70"
                       : activeNonTodayClass
                     : isToday
-                    ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-transparent hover:bg-surface-hover/60"
-                    : "text-sub hover:text-main font-bold border-b-2 border-transparent hover:bg-surface-hover/60"
+                    ? "text-[var(--color-warning-text)] font-bold border-b-2 border-transparent hover:bg-surface-hover/60"
+                    : "text-sub hover:text-main font-semibold border-b-2 border-transparent hover:bg-surface-hover/60"
                 }`}
               >
-                <span className="leading-tight block font-extrabold whitespace-nowrap">
+                <span className="leading-tight block truncate">
                   {isToday ? (
                     <>
                       <span className="sm:hidden">Nay</span>
@@ -413,4 +429,6 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
       </div>
     </div>
   );
-};
+});
+
+HighDpiWaveformChart.displayName = "HighDpiWaveformChart";

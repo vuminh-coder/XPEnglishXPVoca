@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
+import {
+  ROLLING_30D_BUCKET_RANGES,
+  getRolling30DayMilestoneDates,
+} from "@/features/analytics/utils/months";
 
 export const dynamic = "force-dynamic";
 
@@ -47,24 +51,12 @@ export async function GET(request: Request) {
       );
     }
 
-    // 1. GENERATE 30-DAY MILESTONE DATES (-19, -14, -9, -4, 0 [Hôm nay], +3, +6, +10)
-    const offsets = [-19, -14, -9, -4, 0, 3, 6, 10];
-    const milestoneDates: string[] = [];
-    const milestoneIsoDates: string[] = [];
-
-    offsets.forEach((offset) => {
+    // 1. GENERATE 30-DAY MILESTONE DATES (-28, -24, -20, -16, -12, -8, -4, 0 [Hôm nay])
+    const milestoneDates = getRolling30DayMilestoneDates(today);
+    const milestoneIsoDates = ROLLING_30D_BUCKET_RANGES.map((range) => {
       const d = new Date(today);
-      d.setDate(d.getDate() + offset);
-      const dayNum = d.getDate();
-      const monthNum = d.getMonth() + 1;
-      const iso = getLocalDateStr(d);
-
-      milestoneIsoDates.push(iso);
-      if (offset === 0) {
-        milestoneDates.push("Hôm nay");
-      } else {
-        milestoneDates.push(`${dayNum}/${monthNum}`);
-      }
+      d.setDate(d.getDate() + range.dateOffset);
+      return getLocalDateStr(d);
     });
 
     // Initialize per-skill series maps
@@ -183,7 +175,7 @@ export async function GET(request: Request) {
       // Compute weekly rank:
       // If user has > 0 weekly XP, run a highly selective scalar COUNT query inside PostgreSQL engine.
       // This completely ELIMINATES the old unbounded full-table groupBy download of all users.
-      let weeklyRankStr = "#1";
+      let weeklyRankStr = "--";
       if (userWeeklyXp > 0) {
         try {
           const higherUsersResult = await prisma.$queryRaw<{ count: number }[]>`
@@ -199,7 +191,7 @@ export async function GET(request: Request) {
           weeklyRankStr = `#${higherCount + 1}`;
         } catch (rawError) {
           console.warn("[analytics] Fallback scalar rank count:", rawError);
-          weeklyRankStr = "#1";
+          weeklyRankStr = "--";
         }
       } else {
         // No practice recorded this week yet: calculate rank based on all-time totalXp
@@ -211,7 +203,7 @@ export async function GET(request: Request) {
           });
           weeklyRankStr = `#${higherXpProfiles + 1}`;
         } catch {
-          weeklyRankStr = "#1";
+          weeklyRankStr = "--";
         }
       }
 
@@ -226,12 +218,12 @@ export async function GET(request: Request) {
     }, "Analytics Single Root Query");
 
     const profile = dbData?.profile;
-    const weeklyRankStr = dbData?.weeklyRankStr || "#1";
+    const weeklyRankStr = dbData?.weeklyRankStr || "--";
     const finalWordsLearned = dbData?.wordsLearnedCount || 0;
     const totalXp = profile?.totalXp || 0;
     const minutesStudied = profile?.minutesStudied || 0;
-    const currentStreak = profile?.currentStreak || 1;
-    const longestStreak = profile?.longestStreak || profile?.currentStreak || 1;
+    const currentStreak = profile?.currentStreak ?? 0;
+    const longestStreak = profile?.longestStreak ?? profile?.currentStreak ?? 0;
 
     // Practice date mapping
     const practiceDateMap: Record<
@@ -322,33 +314,10 @@ export async function GET(request: Request) {
     // Buckets correspond to 8 points on the SVG waveform chart:
     // Bucket 0: d-21 to d-17 (centered at -19)
     // Bucket 1: d-16 to d-12 (centered at -14)
-    // Bucket 2: d-11 to d-7  (centered at -9)
-    // Bucket 3: d-6 to d-2   (centered at -4)
-    // Bucket 4: d-1 to d-0   (yesterday & today - "Hôm nay")
-    // Bucket 5..7: future projection
-    const bucketRanges: { startOffset: number; endOffset: number }[] = [
-      { startOffset: -21, endOffset: -17 },
-      { startOffset: -16, endOffset: -12 },
-      { startOffset: -11, endOffset: -7 },
-      { startOffset: -6, endOffset: -2 },
-      { startOffset: -1, endOffset: 0 },
-      { startOffset: 1, endOffset: 3 },
-      { startOffset: 4, endOffset: 6 },
-      { startOffset: 7, endOffset: 10 },
-    ];
+    // 5. AGGREGATE 30-DAY SERIES FROM REAL DAILY PRACTICE BUCKETS (-29 to 0)
+    const bucketRanges = ROLLING_30D_BUCKET_RANGES;
 
     bucketRanges.forEach((range, mIdx) => {
-      if (range.startOffset > 0) {
-        // Future milestones remain 0
-        overallMinutes[mIdx] = 0;
-        overallXp[mIdx] = 0;
-        VALID_SKILLS.forEach((sk) => {
-          perSkillMinutes[sk][mIdx] = 0;
-          perSkillXp[sk][mIdx] = 0;
-        });
-        return;
-      }
-
       let bucketMinutes = 0;
       let bucketXp = 0;
       const skillMins: Record<SkillKey, number> = { dictation: 0, shadowing: 0, speaking: 0, vocab: 0, writing: 0 };
@@ -469,15 +438,15 @@ export async function GET(request: Request) {
         success: true,
         data: {
           stats: {
-            currentStreak: 1,
-            longestStreak: 1,
+            currentStreak: 0,
+            longestStreak: 0,
             wordsLearned: 0,
             minutesStudied: 0,
             totalXp: 0,
-            weeklyRank: "#1",
+            weeklyRank: "--",
           },
           series: {
-            dates: ["26/7", "31/7", "5/8", "10/8", "Hôm nay", "17/8", "20/8", "24/8"],
+            dates: getRolling30DayMilestoneDates(),
             minutesSeries: [0, 0, 0, 0, 0, 0, 0, 0],
             xpSeries: [0, 0, 0, 0, 0, 0, 0, 0],
           },

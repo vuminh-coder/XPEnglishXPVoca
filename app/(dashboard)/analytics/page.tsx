@@ -26,8 +26,6 @@ export default function AnalyticsPage() {
     setVisibleLeaderboardCount,
     selectedDayIndex,
     setSelectedDayIndex,
-    hoveredHeatmapTile,
-    setHoveredHeatmapTile,
     dates,
     savedWords,
     longestStreak,
@@ -86,8 +84,6 @@ export default function AnalyticsPage() {
               totalActivities={totalActivities}
               monthList={monthList}
               heatmapWeeks={heatmapWeeks}
-              hoveredHeatmapTile={hoveredHeatmapTile}
-              onHoverTile={setHoveredHeatmapTile}
               modeFilter={modeFilter}
               setModeFilter={setModeFilter}
               currentTheme={currentTheme}

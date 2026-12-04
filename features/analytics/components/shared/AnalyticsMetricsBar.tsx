@@ -20,21 +20,23 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
   totalXp,
   weeklyRank,
 }) => {
+  const isUnranked = !weeklyRank || weeklyRank === "--";
+
   const cards = [
     {
       label: "Chuỗi dài nhất",
       value: longestStreak,
       suffix: "ngày",
       Icon: Flame,
-      tile: "bg-amber-500/12 dark:bg-amber-500/18 text-amber-600 dark:text-amber-400",
+      tile: "bg-[var(--color-warning-tint)] text-[var(--color-warning-text)]",
       skeleton: "w-14",
     },
     {
-      label: "Vốn từ đã tích lũy",
+      label: "Vốn từ đã lưu",
       value: savedWords,
       suffix: "từ",
       Icon: BookmarkCheck,
-      tile: "bg-emerald-500/12 dark:bg-emerald-500/18 text-emerald-600 dark:text-emerald-400",
+      tile: "bg-[var(--color-success-tint)] text-[var(--color-success-text)]",
       skeleton: "w-16",
     },
     {
@@ -46,19 +48,19 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
       skeleton: "w-12",
     },
     {
-      label: "Tổng điểm tích lũy",
+      label: "Tổng điểm XP",
       value: totalXp,
       suffix: "",
       Icon: Target,
-      tile: "bg-purple-500/12 dark:bg-purple-500/18 text-purple-600 dark:text-purple-400",
+      tile: "bg-[var(--color-secondary-tint)] text-[var(--color-secondary)]",
       skeleton: "w-20",
     },
     {
       label: "Hạng của bạn",
-      value: weeklyRank,
-      suffix: "Tuần",
+      value: isUnranked ? "--" : weeklyRank,
+      suffix: isUnranked ? "Chưa xếp hạng" : "Tuần",
       Icon: Trophy,
-      tile: "bg-rose-500/12 dark:bg-rose-500/18 text-rose-600 dark:text-rose-400",
+      tile: "bg-[var(--color-warning-tint)] text-[var(--color-warning-text)]",
       skeleton: "w-16",
     },
   ];
@@ -90,13 +92,13 @@ export const AnalyticsMetricsBar: React.FC<AnalyticsMetricsBarProps> = ({
               <div className="text-base sm:text-xl font-black font-display text-main leading-tight tabular-nums">
                 {card.value}
                 {card.suffix && (
-                  <span className="ml-1 text-xs font-bold text-sub font-sans">
+                  <span className="ml-1.5 text-xs font-semibold text-sub font-sans">
                     {card.suffix}
                   </span>
                 )}
               </div>
             )}
-            <div className="text-xs text-slate-500 dark:text-slate-400 font-bold leading-tight mt-0.5">
+            <div className="text-xs text-sub font-semibold leading-tight mt-0.5 truncate">
               {card.label}
             </div>
           </div>

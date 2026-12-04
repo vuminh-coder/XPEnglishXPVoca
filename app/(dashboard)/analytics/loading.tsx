@@ -7,7 +7,7 @@ import {
   SkillAnalyticsCard,
   SKILL_THEMES,
 } from "@/features/analytics";
-import { getRollingMonthList } from "@/features/analytics/utils/months";
+import { getRollingMonthList, ROLLING_30D_TODAY_INDEX } from "@/features/analytics/utils/months";
 import { get30DaySkillAnalytics } from "@/stores/skillChartStore";
 
 import { BarChart3, Trophy, Flame, BookmarkCheck, Clock, Target } from "lucide-react";
@@ -26,7 +26,7 @@ export default function AnalyticsLoading() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-theme">
           <div className="min-w-0 pb-1 sm:pb-3">
             <h1 className="text-xl sm:text-2xl font-black text-main font-display leading-tight">
-              Thống Kê Học Tập
+              Thống kê học tập
             </h1>
             <p className="text-xs font-medium text-sub leading-tight mt-0.5">
               Theo dõi tiến độ, thời lượng luyện tập và thứ hạng của bạn
@@ -36,11 +36,11 @@ export default function AnalyticsLoading() {
           <div className="flex items-center gap-6 sm:gap-7 shrink-0 -mb-px overflow-x-auto no-scrollbar">
             <div className="pb-2.5 sm:pb-3 pt-1 text-xs sm:text-sm font-extrabold text-brand-text border-b-2 border-brand flex items-center gap-1.5 whitespace-nowrap">
               <BarChart3 className="w-4 h-4 shrink-0" />
-              <span>Hoạt Động Của Tôi</span>
+              <span>Hoạt động của tôi</span>
             </div>
             <div className="pb-2.5 sm:pb-3 pt-1 text-xs sm:text-sm font-semibold text-sub border-b-2 border-transparent flex items-center gap-1.5 whitespace-nowrap">
-              <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-              <span>Bảng Xếp Hạng XP</span>
+              <Trophy className="w-4 h-4 text-[var(--color-warning-text)] shrink-0" />
+              <span>Bảng xếp hạng XP</span>
             </div>
           </div>
         </div>
@@ -48,11 +48,11 @@ export default function AnalyticsLoading() {
         {/* 3. HERO TOP 5 METRICS SKELETON (1:1 with AnalyticsMetricsBar tonal wells + icons) */}
         <div className="py-1 grid grid-cols-2 sm:grid-cols-6 xl:grid-cols-5 gap-x-4 gap-y-3.5 sm:gap-x-5 xl:gap-0 xl:divide-x xl:divide-[var(--xp-border)]">
           {[
-            { label: "Chuỗi dài nhất", Icon: Flame, bg: "bg-amber-500/12 dark:bg-amber-500/18 text-amber-600 dark:text-amber-400", w: "w-14" },
-            { label: "Vốn từ đã tích lũy", Icon: BookmarkCheck, bg: "bg-emerald-500/12 dark:bg-emerald-500/18 text-emerald-600 dark:text-emerald-400", w: "w-16" },
+            { label: "Chuỗi dài nhất", Icon: Flame, bg: "bg-[var(--color-warning-tint)] text-[var(--color-warning-text)]", w: "w-14" },
+            { label: "Vốn từ đã lưu", Icon: BookmarkCheck, bg: "bg-[var(--color-success-tint)] text-[var(--color-success-text)]", w: "w-16" },
             { label: "Thời gian học", Icon: Clock, bg: "bg-brand-tint text-brand-text", w: "w-12" },
-            { label: "Tổng điểm tích lũy", Icon: Target, bg: "bg-purple-500/12 dark:bg-purple-500/18 text-purple-600 dark:text-purple-400", w: "w-20" },
-            { label: "Hạng của bạn", Icon: Trophy, bg: "bg-rose-500/12 dark:bg-rose-500/18 text-rose-600 dark:text-rose-400", w: "w-16" },
+            { label: "Tổng điểm XP", Icon: Target, bg: "bg-[var(--color-secondary-tint)] text-[var(--color-secondary)]", w: "w-20" },
+            { label: "Hạng của bạn", Icon: Trophy, bg: "bg-[var(--color-warning-tint)] text-[var(--color-warning-text)]", w: "w-16" },
           ].map((card, idx) => (
             <div
               key={card.label}
@@ -71,7 +71,7 @@ export default function AnalyticsLoading() {
               </div>
               <div className="min-w-0 flex-1">
                 <ShimmerBox className={`h-6 ${card.w} rounded-lg my-0.5`} />
-                <div className="text-xs text-slate-500 dark:text-slate-400 font-bold leading-tight mt-0.5 truncate">
+                <div className="text-xs text-sub font-semibold leading-tight mt-0.5 truncate">
                   {card.label}
                 </div>
               </div>
@@ -80,15 +80,13 @@ export default function AnalyticsLoading() {
         </div>
 
         {/* 4. UNBOXED EDITORIAL STUDIO CONTAINER SKELETON */}
-        <div className="-mx-3 sm:-mx-6 lg:mx-0 border-t lg:border-b border-slate-200/80 dark:border-slate-800/80 divide-y divide-slate-200/80 dark:divide-slate-800/80">
+        <div className="-mx-3 sm:-mx-6 lg:mx-0 border-t lg:border-b border-theme divide-y divide-[var(--xp-border)]">
           {/* 4.1 6-MONTH HEATMAP MATRIX 1:1 SKELETON */}
           <HeatmapMatrixCard
             isLoading={true}
             totalActivities={0}
             monthList={monthList}
             heatmapWeeks={[]}
-            hoveredHeatmapTile={null}
-            onHoverTile={() => {}}
           />
 
           {/* 4.2 SKILL ANALYTICS 30-DAY CHARTS 1:1 SKELETON */}
@@ -99,7 +97,7 @@ export default function AnalyticsLoading() {
             currentTheme={SKILL_THEMES.Dictation}
             activeSkillData={{ minutes: [0, 0, 0, 0, 0, 0, 0, 0], xp: [0, 0, 0, 0, 0, 0, 0, 0] }}
             dates={dates}
-            selectedDayIndex={4}
+            selectedDayIndex={ROLLING_30D_TODAY_INDEX}
             setSelectedDayIndex={() => {}}
           />
         </div>

@@ -4,6 +4,10 @@ import {
   AnalyticsTabType,
   AnalyticsStats,
 } from "@/features/analytics/types";
+import {
+  ROLLING_30D_TODAY_INDEX,
+  getRolling30DayMilestoneDates,
+} from "@/features/analytics/utils/months";
 
 export const ANALYTICS_CACHE_TTL_MS = 3 * 60 * 1000; // 3 minutes
 
@@ -17,7 +21,7 @@ export interface AnalyticsCatalogSession {
 export const DEFAULT_ANALYTICS_SESSION: AnalyticsCatalogSession = {
   activeTab: "ACTIVITIES",
   modeFilter: "Dictation",
-  selectedDayIndex: 4,
+  selectedDayIndex: ROLLING_30D_TODAY_INDEX,
   visibleLeaderboardCount: 8,
 };
 
@@ -35,7 +39,7 @@ export interface AnalyticsCacheData {
 
 export const INITIAL_ANALYTICS_CACHE: AnalyticsCacheData = {
   stats: null,
-  dates: ["26/7", "31/7", "5/8", "10/8", "Hôm nay", "17/8", "20/8", "24/8"],
+  dates: getRolling30DayMilestoneDates(),
   minutesValues: [0, 0, 0, 0, 0, 0, 0, 0],
   xpValues: [0, 0, 0, 0, 0, 0, 0, 0],
   perSkill: null,

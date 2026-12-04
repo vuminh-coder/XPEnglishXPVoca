@@ -2,6 +2,7 @@
 import React from "react";
 import { TrendingUp, Sparkles } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { getRolling30DayMilestoneDates } from "../../utils/months";
 import {
   CHART_HEIGHT,
   CHART_PAD_LEFT,
@@ -18,7 +19,7 @@ interface WaveformChartSkeletonProps {
   chartType?: "MINUTES" | "XP";
 }
 
-const DEFAULT_DATES = ["26/7", "31/7", "5/8", "10/8", "Hôm nay", "17/8", "20/8", "24/8"];
+const DEFAULT_DATES = getRolling30DayMilestoneDates();
 
 export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
   title,
@@ -33,7 +34,7 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
   const ySteps = isXpChart ? [40, 30, 20, 10, 0] : [60, 45, 30, 15, 0];
   const HeaderIcon = isXpChart ? Sparkles : TrendingUp;
   const headerIconBoxClass = isXpChart
-    ? "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+    ? "bg-[var(--color-success-tint)] text-[var(--color-success-text)]"
     : "bg-brand-tint text-brand-text";
 
   return (
@@ -75,11 +76,11 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
                     x2={svgW - CHART_PAD_RIGHT}
                     y2={y}
                     stroke="currentColor"
-                    strokeOpacity={isBaseline ? 0.9 : 0.6}
+                    strokeOpacity={isBaseline ? 0.55 : 0.7}
                     className={
                       isBaseline
-                        ? "text-slate-300/90 dark:text-slate-700"
-                        : "text-slate-200 dark:text-slate-800"
+                        ? "text-[var(--color-border-strong)]"
+                        : "text-[var(--color-border)]"
                     }
                     strokeDasharray={isBaseline ? undefined : "2 4"}
                   />
@@ -89,7 +90,7 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
                     textAnchor="end"
                     dominantBaseline="central"
                     fontSize={11}
-                    className="fill-slate-400/70 dark:fill-slate-500/70 font-mono font-bold tabular-nums"
+                    className="fill-[var(--color-text-muted)]/70 font-sans font-semibold tabular-nums"
                   >
                     {step}
                     {isXpChart ? "" : "m"}

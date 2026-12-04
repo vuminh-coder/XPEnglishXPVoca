@@ -141,10 +141,29 @@ describe("Analytics & Experience Points Performance Standards", () => {
       expect(json.data.stats.minutesStudied).toBe(220);
       expect(json.data.stats.currentStreak).toBe(10);
       expect(json.data.stats.longestStreak).toBe(15);
+      expect(json.data.series.dates).toHaveLength(8);
+      expect(json.data.series.dates[7]).toBe("Hôm nay");
+      expect(json.data.series.isoDates.every((iso: string) => iso <= todayStr)).toBe(true);
       expect(json.data.series.minutesSeries).toBeDefined();
       expect(json.data.series.xpSeries).toBeDefined();
       expect(json.data.perSkill.dictation).toBeDefined();
       expect(json.data.heatmap.weeks).toHaveLength(24);
+    });
+
+    it("should return honest unranked '--' and 0 streak for guest/local_user without future chart dates", async () => {
+      mockAuth.userId = null;
+      const todayStr = getLocalDateString(new Date());
+
+      const res = await getAnalytics(new Request("http://localhost/api/user/analytics"));
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.success).toBe(true);
+      expect(json.data.stats.weeklyRank).toBe("--");
+      expect(json.data.stats.currentStreak).toBe(0);
+      expect(json.data.stats.longestStreak).toBe(0);
+      expect(json.data.series.dates[7]).toBe("Hôm nay");
+      expect(json.data.series.isoDates.every((iso: string) => iso <= todayStr)).toBe(true);
     });
 
     it("should return cached response with X-Cache HIT on subsequent calls without querying DB", async () => {

@@ -20,13 +20,18 @@ export const LeaderboardListView: React.FC<LeaderboardListViewProps> = ({
 
   return (
     <div className="lg:col-span-7 lg:border-l border-t lg:border-t-0 border-theme flex flex-col min-w-0 px-4 sm:px-6 py-5 sm:py-6 bg-canvas">
-      <div className="text-xs font-bold text-sub uppercase tracking-wider mb-2.5 font-display">
-        Danh Sách Học Viên Khác
+      <div className="text-xs sm:text-sm font-bold text-sub mb-2.5 font-display">
+        Học viên khác
       </div>
 
       {others.length === 0 ? (
-        <div className="flex-1 min-h-[7.5rem] rounded-xl border border-dashed border-theme-strong bg-canvas-subtle/50 flex items-center justify-center p-4 text-center text-xs font-semibold text-sub">
-          Chưa có thêm học viên nào trên bảng xếp hạng tuần này.
+        <div className="flex-1 flex flex-col items-center justify-center py-8 px-4 text-center space-y-1">
+          <p className="text-xs sm:text-sm font-semibold text-main">
+            Chưa có thêm học viên trong tuần này
+          </p>
+          <p className="text-xs text-sub">
+            Hãy luyện thêm để ghi tên vào danh sách tuần này
+          </p>
         </div>
       ) : (
         <div
@@ -50,7 +55,7 @@ export const LeaderboardListView: React.FC<LeaderboardListViewProps> = ({
               }`}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className="w-7 text-center font-black font-mono text-sub shrink-0 text-xs tabular-nums">
+                <span className="w-7 text-center font-bold font-sans text-sub shrink-0 text-xs tabular-nums">
                   #{item.rank}
                 </span>
                 <UserAvatar
@@ -60,25 +65,24 @@ export const LeaderboardListView: React.FC<LeaderboardListViewProps> = ({
                   size="w-8 h-8"
                 />
                 <div className="min-w-0">
-                  <div className="font-extrabold text-main font-display flex flex-wrap items-center gap-1.5 text-sm leading-tight break-words">
+                  <div className="font-bold text-main font-display flex flex-wrap items-center gap-1.5 text-sm leading-tight break-words">
                     {item.fullName}
                     {item.isSelf && (
-                      <span className="text-[0.6875rem] px-1.5 py-0.5 rounded-md bg-brand text-white font-bold leading-none">
+                      <span className="text-[0.6875rem] px-1.5 py-0.5 rounded-md bg-brand text-[var(--color-primary-contrast)] font-bold leading-none">
                         Bạn
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-1.5 mt-0.5 text-xs font-semibold text-sub">
-                    <span className="text-brand-text font-bold tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-2 mt-0.5 text-xs font-medium text-sub">
+                    <span className="text-brand-text font-semibold tabular-nums">
                       Cấp {item.level || 1}
                     </span>
-                    <span className="text-muted-theme/50">·</span>
                     <span>{item.title || "Học viên"}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="font-black font-mono text-brand-text text-sm shrink-0 tabular-nums whitespace-nowrap">
+              <div className="font-bold font-sans text-brand-text text-sm shrink-0 tabular-nums whitespace-nowrap">
                 {item.xp?.toLocaleString()} XP
               </div>
             </div>

@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck2, Flame, Sparkles } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
@@ -16,8 +16,6 @@ interface HeatmapMatrixCardProps {
   totalActivities: number;
   monthList: { name: string; startIndex: number }[];
   heatmapWeeks: HeatmapTileData[][];
-  hoveredHeatmapTile: { dateStr: string; count: number } | null;
-  onHoverTile: (tile: { dateStr: string; count: number } | null) => void;
 }
 
 const TILE_COLORS = [
@@ -27,8 +25,10 @@ const TILE_COLORS = [
   "bg-brand",
 ];
 
+const Y_AXIS_DAY_LABELS = ["T2", "", "T4", "", "T6", "", ""];
+
 const LegendScale = () => (
-  <div className="flex items-center gap-1.5 font-display shrink-0 text-xs font-semibold text-sub select-none">
+  <div className="flex items-center gap-1.5 font-sans shrink-0 text-xs font-semibold text-sub select-none">
     <span>Ít</span>
     <div className="flex items-center gap-1">
       {TILE_COLORS.map((c, i) => (
@@ -39,14 +39,19 @@ const LegendScale = () => (
   </div>
 );
 
-export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
+export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
   isLoading,
   totalActivities,
   monthList,
   heatmapWeeks,
-  hoveredHeatmapTile,
-  onHoverTile,
 }) => {
+  const [hoveredTile, setHoveredTile] = useState<{ dateStr: string; count: number } | null>(null);
+  const [selectedTile, setSelectedTile] = useState<{ dateStr: string; count: number } | null>(null);
+  const [focusedPos, setFocusedPos] = useState<{ week: number; day: number }>({ week: 0, day: 0 });
+  const gridContainerRef = useRef<HTMLDivElement>(null);
+
+  const activeTile = hoveredTile ?? selectedTile;
+
   const insights = useMemo(() => {
     const allTiles = heatmapWeeks.flat().filter(Boolean);
     const activeDays = allTiles.filter((t) => t.count > 0).length;
@@ -65,8 +70,49 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
     };
   }, [heatmapWeeks]);
 
+  const moveFocusTo = (nextWeek: number, nextDay: number) => {
+    const maxWeek = Math.max(0, heatmapWeeks.length - 1);
+    const w = Math.max(0, Math.min(maxWeek, nextWeek));
+    const maxDay = Math.max(0, (heatmapWeeks[w]?.length ?? 7) - 1);
+    const d = Math.max(0, Math.min(maxDay, nextDay));
+    setFocusedPos({ week: w, day: d });
+    const targetBtn = gridContainerRef.current?.querySelector<HTMLButtonElement>(
+      `[data-heatmap-cell="${w}-${d}"]`
+    );
+    targetBtn?.focus();
+    const tile = heatmapWeeks[w]?.[d];
+    if (tile) {
+      setHoveredTile({ dateStr: tile.dateStr, count: tile.count });
+    }
+  };
+
+  const handleCellKeyDown = (e: React.KeyboardEvent, w: number, d: number) => {
+    const maxWeek = Math.max(0, heatmapWeeks.length - 1);
+    const maxDay = Math.max(0, (heatmapWeeks[w]?.length ?? 7) - 1);
+
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      moveFocusTo(w + 1, d);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      moveFocusTo(w - 1, d);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      moveFocusTo(w, d + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      moveFocusTo(w, d - 1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      moveFocusTo(0, d);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      moveFocusTo(maxWeek, maxDay);
+    }
+  };
+
   return (
-    <div className="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-br from-brand-tint/90 via-brand-tint/45 to-canvas-subtle">
+    <div className="px-4 sm:px-6 py-4 sm:py-5 bg-gradient-to-br from-brand-tint/85 via-brand-tint/40 to-canvas-subtle">
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-5 lg:gap-0">
         {/* LEFT COLUMN (7/12): 6-Month Calendar Heatmap Matrix */}
         <div className="lg:col-span-7 lg:pr-6 space-y-3 min-w-0 flex flex-col justify-between">
@@ -83,9 +129,9 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
             {isLoading ? (
               <ShimmerBox className="h-5 w-32 rounded-md" />
             ) : (
-              <div className="text-xs font-mono tabular-nums whitespace-nowrap flex items-center gap-1.5">
+              <div className="text-xs font-sans tabular-nums whitespace-nowrap flex items-center gap-1.5">
                 <span className="text-sub font-semibold">Tổng:</span>
-                <span className="font-extrabold text-brand-text">
+                <span className="font-bold text-brand-text">
                   {totalActivities} hoạt động
                 </span>
               </div>
@@ -95,27 +141,28 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
           {isLoading ? (
             <>
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
-                <div className="flex items-end gap-2.5 sm:gap-3.5 min-w-max">
-                  <div className="flex flex-col justify-between h-[5.875rem] sm:h-[7.375rem] xl:h-[8.25rem] pb-0.5 pr-1 text-[0.6875rem] font-bold text-sub font-display shrink-0">
-                    <span>T2</span>
-                    <span>T4</span>
-                    <span>T6</span>
-                    <span className="opacity-0">CN</span>
+                <div className="flex items-end gap-2 sm:gap-2.5 min-w-max">
+                  <div className="flex flex-col gap-[3px] 2xl:gap-1 pr-1 text-[0.6875rem] font-semibold text-sub font-sans shrink-0">
+                    {Y_AXIS_DAY_LABELS.map((lbl, i) => (
+                      <span key={i} className="h-3 sm:h-3.5 2xl:h-4 flex items-center leading-none">
+                        {lbl}
+                      </span>
+                    ))}
                   </div>
 
-                  <div className="flex items-start gap-2.5 sm:gap-3.5 xl:gap-4">
+                  <div className="flex items-start gap-2 xl:gap-2.5 2xl:gap-3">
                     {monthList.map((m, mIdx) => (
                       <div key={mIdx} className="space-y-1.5">
-                        <div className="text-xs font-bold text-sub font-display text-center">
+                        <div className="text-xs font-semibold text-sub font-sans text-center">
                           {m.name}
                         </div>
-                        <div className="flex items-center gap-1 sm:gap-1.5">
+                        <div className="flex items-center gap-[3px] 2xl:gap-1">
                           {Array.from({ length: 4 }).map((_, wInMonth) => (
-                            <div key={wInMonth} className="flex flex-col gap-1 sm:gap-1.5">
+                            <div key={wInMonth} className="flex flex-col gap-[3px] 2xl:gap-1">
                               {Array.from({ length: 7 }).map((_, dIdx) => (
                                 <div
                                   key={dIdx}
-                                  className="w-3 h-3 sm:w-3.5 sm:h-3.5 xl:w-4 xl:h-4 rounded-[3px] relative overflow-hidden bg-surface/85 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/60 dark:before:via-white/10 before:to-transparent"
+                                  className="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4 rounded-[3px] relative overflow-hidden bg-surface/85 before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/60 dark:before:via-white/10 before:to-transparent"
                                 />
                               ))}
                             </div>
@@ -135,27 +182,36 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
           ) : (
             <>
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
-                <div className="flex items-end gap-2.5 sm:gap-3.5 min-w-max">
-                  <div className="flex flex-col justify-between h-[5.875rem] sm:h-[7.375rem] xl:h-[8.25rem] pb-0.5 pr-1 text-[0.6875rem] font-bold text-sub font-display shrink-0">
-                    <span>T2</span>
-                    <span>T4</span>
-                    <span>T6</span>
-                    <span className="opacity-0">CN</span>
+                <div
+                  ref={gridContainerRef}
+                  role="grid"
+                  aria-label="Ma trận hoạt động học tập 6 tháng"
+                  className="flex items-end gap-2 sm:gap-2.5 min-w-max"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="flex flex-col gap-[3px] 2xl:gap-1 pr-1 text-[0.6875rem] font-semibold text-sub font-sans shrink-0"
+                  >
+                    {Y_AXIS_DAY_LABELS.map((lbl, i) => (
+                      <span key={i} className="h-3 sm:h-3.5 2xl:h-4 flex items-center leading-none">
+                        {lbl}
+                      </span>
+                    ))}
                   </div>
 
-                  <div className="flex items-start gap-2.5 sm:gap-3.5 xl:gap-4">
+                  <div className="flex items-start gap-2 xl:gap-2.5 2xl:gap-3">
                     {monthList.map((m, mIdx) => (
                       <div key={mIdx} className="space-y-1.5">
-                        <div className="text-xs font-bold text-sub font-display text-center">
+                        <div className="text-xs font-semibold text-sub font-sans text-center">
                           {m.name}
                         </div>
-                        <div className="flex items-center gap-1 sm:gap-1.5">
+                        <div className="flex items-center gap-[3px] 2xl:gap-1">
                           {Array.from({ length: 4 }).map((_, wInMonth) => {
                             const globalWeekIdx = mIdx * 4 + wInMonth;
                             const weekTiles = heatmapWeeks[globalWeekIdx] || [];
 
                             return (
-                              <div key={wInMonth} className="flex flex-col gap-1 sm:gap-1.5">
+                              <div key={wInMonth} role="row" className="flex flex-col gap-[3px] 2xl:gap-1">
                                 {weekTiles.map((tile, dIdx) => {
                                   const tileBg =
                                     tile.intensity === 3
@@ -165,18 +221,40 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
                                       : tile.intensity === 1
                                       ? "bg-brand/35"
                                       : "bg-surface/90 border border-theme";
+                                  const isFocusable =
+                                    globalWeekIdx === focusedPos.week && dIdx === focusedPos.day;
+                                  const isSelected = selectedTile?.dateStr === tile.dateStr;
 
                                   return (
                                     <button
                                       key={dIdx}
                                       type="button"
+                                      role="gridcell"
+                                      data-heatmap-cell={`${globalWeekIdx}-${dIdx}`}
+                                      tabIndex={isFocusable ? 0 : -1}
+                                      aria-selected={isSelected}
                                       aria-label={`${tile.dateStr}: ${tile.count} hoạt động`}
-                                      onMouseEnter={() => onHoverTile({ dateStr: tile.dateStr, count: tile.count })}
-                                      onMouseLeave={() => onHoverTile(null)}
-                                      onFocus={() => onHoverTile({ dateStr: tile.dateStr, count: tile.count })}
-                                      onBlur={() => onHoverTile(null)}
-                                      onClick={() => onHoverTile({ dateStr: tile.dateStr, count: tile.count })}
-                                      className={`w-3 h-3 sm:w-3.5 sm:h-3.5 xl:w-4 xl:h-4 rounded-[3px] cursor-pointer transition-transform hover:scale-125 focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] ${tileBg}`}
+                                      onMouseEnter={() =>
+                                        setHoveredTile({ dateStr: tile.dateStr, count: tile.count })
+                                      }
+                                      onMouseLeave={() => setHoveredTile(null)}
+                                      onFocus={() => {
+                                        setFocusedPos({ week: globalWeekIdx, day: dIdx });
+                                        setHoveredTile({ dateStr: tile.dateStr, count: tile.count });
+                                      }}
+                                      onBlur={() => setHoveredTile(null)}
+                                      onKeyDown={(e) => handleCellKeyDown(e, globalWeekIdx, dIdx)}
+                                      onClick={() => {
+                                        setFocusedPos({ week: globalWeekIdx, day: dIdx });
+                                        setSelectedTile((prev) =>
+                                          prev?.dateStr === tile.dateStr
+                                            ? null
+                                            : { dateStr: tile.dateStr, count: tile.count }
+                                        );
+                                      }}
+                                      className={`w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4 rounded-[3px] cursor-pointer transition-transform hover:scale-125 focus-visible:outline-2 focus-visible:outline-[var(--color-primary-ring)] ${
+                                        isSelected ? "ring-2 ring-[var(--color-primary)] ring-offset-1 ring-offset-transparent" : ""
+                                      } ${tileBg}`}
                                     />
                                   );
                                 })}
@@ -192,9 +270,9 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-sub pt-2.5 border-t border-theme">
                 <span className="tabular-nums text-xs font-semibold truncate">
-                  {hoveredHeatmapTile
-                    ? `${hoveredHeatmapTile.dateStr}: ${hoveredHeatmapTile.count} hoạt động hoàn thành`
-                    : `${totalActivities} hoạt động đã hoàn thành trong 6 tháng qua`}
+                  {activeTile
+                    ? `${activeTile.dateStr}: ${activeTile.count} hoạt động hoàn thành`
+                    : "Chạm hoặc di chuột vào ô để xem từng ngày"}
                 </span>
                 <LegendScale />
               </div>
@@ -205,8 +283,8 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
         {/* RIGHT COLUMN (5/12): 6-Month Derived Consistency Insights */}
         <div className="lg:col-span-5 lg:border-l border-t lg:border-t-0 border-theme pt-4 lg:pt-0 lg:pl-7 flex flex-col justify-between gap-3">
           <div className="space-y-1">
-            <h4 className="text-xs font-black uppercase tracking-wider text-brand-text font-display">
-              Nhịp Độ 6 Tháng
+            <h4 className="text-xs sm:text-sm font-bold text-brand-text font-display leading-snug">
+              Nhịp độ 6 tháng
             </h4>
             <p className="text-xs text-sub leading-relaxed">
               Thống kê thực tế từ lịch sử luyện tập của bạn
@@ -224,7 +302,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
               {isLoading ? (
                 <ShimmerBox className="h-4 w-14 rounded" />
               ) : (
-                <span className="text-xs sm:text-sm font-black font-mono text-main tabular-nums shrink-0">
+                <span className="text-xs sm:text-sm font-bold font-sans text-main tabular-nums shrink-0">
                   {insights.activeDays} ngày
                 </span>
               )}
@@ -232,7 +310,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
 
             <div className="py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <Flame className="w-4 h-4 text-amber-500 shrink-0" />
+                <Flame className="w-4 h-4 text-[var(--color-warning-text)] shrink-0" />
                 <span className="text-xs font-semibold text-main truncate">
                   Ngày cao điểm
                 </span>
@@ -240,7 +318,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
               {isLoading ? (
                 <ShimmerBox className="h-4 w-20 rounded" />
               ) : (
-                <span className="text-xs sm:text-sm font-black font-mono text-main tabular-nums shrink-0">
+                <span className="text-xs sm:text-sm font-bold font-sans text-main tabular-nums shrink-0">
                   {insights.peakCount > 0 ? `${insights.peakCount} (${insights.peakDate})` : "0 hoạt động"}
                 </span>
               )}
@@ -248,7 +326,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
 
             <div className="py-2.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
-                <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <Sparkles className="w-4 h-4 text-[var(--color-success-text)] shrink-0" />
                 <span className="text-xs font-semibold text-main truncate">
                   {monthList[monthList.length - 1]?.name || "Tháng này"}
                 </span>
@@ -256,7 +334,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
               {isLoading ? (
                 <ShimmerBox className="h-4 w-16 rounded" />
               ) : (
-                <span className="text-xs sm:text-sm font-black font-mono text-emerald-700 dark:text-emerald-400 tabular-nums shrink-0">
+                <span className="text-xs sm:text-sm font-bold font-sans text-[var(--color-success-text)] tabular-nums shrink-0">
                   {insights.recentMonthTotal} hoạt động
                 </span>
               )}
@@ -265,7 +343,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
 
           <div className="pt-1 flex items-center justify-between gap-2">
             <span className="text-[0.6875rem] font-medium text-sub">
-              Duy trì mỗi ngày để tô xanh lịch học
+              Giữ nhịp mỗi ngày để lấp đầy lịch học
             </span>
             <Link
               href="/study/practice"
@@ -279,4 +357,6 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
       </div>
     </div>
   );
-};
+});
+
+HeatmapMatrixCard.displayName = "HeatmapMatrixCard";

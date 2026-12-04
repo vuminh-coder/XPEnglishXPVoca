@@ -22,12 +22,12 @@ interface SkillAnalyticsCardProps {
 const ANALYTICS_SKILL_TABS = [
   { id: "Dictation" as const, domId: "dictation", label: "Dictation", shortLabel: "Dictation", Icon: Headphones },
   { id: "Shadowing" as const, domId: "shadowing", label: "Shadowing", shortLabel: "Shadowing", Icon: Mic },
-  { id: "Nói" as const, domId: "speaking", label: "Hội thoại AI", shortLabel: "Hội thoại", Icon: Wand2, isAiSplit: true },
+  { id: "Nói" as const, domId: "speaking", label: "Hội thoại AI", shortLabel: "Hội thoại", Icon: Wand2 },
   { id: "Từ vựng" as const, domId: "vocab", label: "Luyện từ vựng", shortLabel: "Từ vựng", Icon: BookOpen },
   { id: "Viết" as const, domId: "writing", label: "Ghép câu", shortLabel: "Ghép câu", Icon: Puzzle },
 ] as const;
 
-export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
+export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = React.memo(({
   isLoading,
   modeFilter,
   setModeFilter,
@@ -49,7 +49,7 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 border-b border-theme">
         <div className="min-w-0 pb-0.5 lg:pb-3">
           <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug">
-            Phân tích thời lượng & XP theo kỹ năng
+            Thời lượng và XP theo kỹ năng
           </h3>
           <p className="text-xs font-medium text-sub leading-tight mt-0.5">
             Theo dõi chi tiết 30 ngày gần nhất
@@ -93,22 +93,8 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                {"isAiSplit" in tab && tab.isAiSplit ? (
-                  <>
-                    <span className="sm:hidden">{tab.shortLabel}</span>
-                    <span className="hidden sm:inline">
-                      Hội thoại{" "}
-                      <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-black">
-                        AI
-                      </span>
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="sm:hidden">{tab.shortLabel}</span>
-                    <span className="hidden sm:inline">{tab.label}</span>
-                  </>
-                )}
+                <span className="sm:hidden">{tab.shortLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
               </button>
             );
           })}
@@ -152,7 +138,7 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
           {isLoading ? (
             <WaveformChartSkeleton
               title="Điểm XP tích lũy"
-              themeColor="#10b981"
+              themeColor="var(--color-success-text)"
               unit="XP"
               dates={dates}
               chartType="XP"
@@ -162,8 +148,8 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
               title="Điểm XP tích lũy"
               values={activeSkillData.xp}
               chartType="XP"
-              themeColor="#10b981"
-              darkThemeColor="#34d399"
+              themeColor="var(--color-success-text)"
+              darkThemeColor="var(--color-success-text)"
               gradientId="xpAnalyticsGradientBig"
               unit="XP"
               dates={dates}
@@ -198,4 +184,6 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
       </div>
     </div>
   );
-};
+});
+
+SkillAnalyticsCard.displayName = "SkillAnalyticsCard";

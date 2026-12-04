@@ -24,6 +24,9 @@ export const LeaderboardTabPane: React.FC<LeaderboardTabPaneProps> = ({
 }) => {
   return (
     <motion.div
+      id="analytics-tabpanel-leaderboard"
+      role="tabpanel"
+      aria-labelledby="analytics-tab-leaderboard"
       key="leaderboard-container"
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
@@ -35,41 +38,40 @@ export const LeaderboardTabPane: React.FC<LeaderboardTabPaneProps> = ({
       <div className="px-4 sm:px-6 py-4 bg-canvas-subtle/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold text-main font-display flex items-center gap-2">
-            <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-            Bảng Xếp Hạng Thành Tích XP
+            <Trophy className="w-4 h-4 text-[var(--color-warning-text)] shrink-0" />
+            Bảng xếp hạng thành tích XP
           </h2>
           <p className="text-xs text-sub mt-0.5">
             Xếp hạng dựa trên tổng điểm kinh nghiệm kiếm được qua các hoạt động học tập
           </p>
         </div>
-        <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface/85 border border-brand-subtle text-brand-text font-bold text-xs shrink-0 self-start sm:self-auto">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Cập nhật thời gian thực</span>
-        </div>
+        <span className="text-xs font-medium text-sub shrink-0 self-start sm:self-auto">
+          Cập nhật theo tuần
+        </span>
       </div>
 
       {isLoadingLeaderboard && leaderboardData.length === 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* Left Column: Podium Skeleton (Warm Amber Wash) */}
-          <div className="lg:col-span-5 flex flex-col justify-center gap-5 px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-amber-50/85 via-amber-50/45 to-canvas-subtle dark:from-amber-950/25 dark:via-orange-950/15 dark:to-canvas-subtle">
+          {/* Left Column: Podium Skeleton */}
+          <div className="lg:col-span-5 flex flex-col justify-center gap-5 px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-[var(--color-warning-tint)]/65 via-[var(--color-warning-tint)]/25 to-canvas-subtle">
             <ShimmerBox className="h-4 w-36 mx-auto rounded" />
             <div className="flex items-end justify-center gap-1.5 sm:gap-2.5 pt-2">
               {/* Top 2 Skeleton */}
-              <div className="flex-1 basis-0 min-w-0 max-w-[33.333%] flex flex-col items-center text-center p-1.5 sm:p-2.5 rounded-xl bg-surface/90 border border-theme gap-2">
+              <div className="flex-1 basis-0 min-w-0 max-w-[33.333%] flex flex-col items-center text-center p-2 sm:p-3 rounded-xl bg-surface/90 border border-theme gap-2">
                 <ShimmerBox className="h-4 w-8 sm:w-10 rounded-full" />
                 <ShimmerCircle size="w-9 h-9 sm:w-12 sm:h-12" />
                 <ShimmerBox className="h-3.5 w-14 sm:w-16 max-w-full rounded" />
                 <ShimmerBox className="h-6 w-full rounded-lg" />
               </div>
               {/* Top 1 Skeleton */}
-              <div className="flex-1 basis-0 min-w-0 max-w-[33.333%] flex flex-col items-center text-center p-2 sm:p-3 rounded-xl bg-gradient-to-b from-amber-50 to-[var(--color-surface)] dark:from-amber-950/40 dark:to-[var(--color-surface)] border-2 border-amber-300/80 dark:border-amber-700/60 gap-2 relative -top-2">
-                <ShimmerBox className="h-4 w-10 sm:w-14 rounded-full bg-amber-200 dark:bg-amber-800" />
-                <ShimmerCircle size="w-11 h-11 sm:w-14 sm:h-14" className="ring-2 ring-amber-300" />
-                <ShimmerBox className="h-3.5 w-16 sm:w-20 max-w-full rounded bg-amber-200 dark:bg-amber-800" />
-                <ShimmerBox className="h-7 w-full rounded-lg bg-amber-400/50" />
+              <div className="flex-1 basis-0 min-w-0 max-w-[33.333%] flex flex-col items-center text-center p-2.5 sm:p-3.5 rounded-xl bg-surface border-2 border-[var(--color-warning)]/65 gap-2 relative -top-2">
+                <ShimmerBox className="h-4 w-10 sm:w-14 rounded-full" />
+                <ShimmerCircle size="w-11 h-11 sm:w-14 sm:h-14" />
+                <ShimmerBox className="h-3.5 w-16 sm:w-20 max-w-full rounded" />
+                <ShimmerBox className="h-7 w-full rounded-lg" />
               </div>
               {/* Top 3 Skeleton */}
-              <div className="flex-1 basis-0 min-w-0 max-w-[33.333%] flex flex-col items-center text-center p-1.5 sm:p-2.5 rounded-xl bg-surface/90 border border-theme gap-2">
+              <div className="flex-1 basis-0 min-w-0 max-w-[33.333%] flex flex-col items-center text-center p-2 sm:p-3 rounded-xl bg-surface/90 border border-[var(--color-warning)]/35 gap-2">
                 <ShimmerBox className="h-4 w-8 sm:w-10 rounded-full" />
                 <ShimmerCircle size="w-9 h-9 sm:w-12 sm:h-12" />
                 <ShimmerBox className="h-3.5 w-14 sm:w-16 max-w-full rounded" />
