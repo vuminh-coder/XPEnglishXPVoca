@@ -41,7 +41,9 @@ export function useDialogA11y({
   initialFocusRef,
 }: UseDialogA11yOptions): void {
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const previousActiveRef = useRef<HTMLElement | null>(null);
 

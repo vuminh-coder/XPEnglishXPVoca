@@ -39,7 +39,7 @@ const hoisted = vi.hoisted(() => {
 
 vi.mock("framer-motion", async () => {
   const ReactMod = await import("react");
-  const MotionDiv = ReactMod.forwardRef<HTMLDivElement, ReactMod.HTMLAttributes<HTMLDivElement> & Record<string, unknown>>(
+  const MotionDiv = ReactMod.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & Record<string, unknown>>(
     (
       {
         children,
@@ -55,14 +55,14 @@ vi.mock("framer-motion", async () => {
       ref
     ) => (
       <div ref={ref} {...rest}>
-        {children}
+        {children as React.ReactNode}
       </div>
     )
   );
   MotionDiv.displayName = "MotionDiv";
   return {
     motion: { div: MotionDiv },
-    AnimatePresence: ({ children }: { children: ReactMod.ReactNode }) => <>{children}</>,
+    AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
     useReducedMotion: () => false,
   };
 });
@@ -166,10 +166,11 @@ describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
           onBack={vi.fn()}
         />
         <StudioWaveformCard
-          sentenceId="listen_001-0"
-          isPlaying={false}
-          currentTime={0}
+          playbackTime={0}
           duration={5}
+          isPlaying={false}
+          playbackSpeed={1}
+          onSpeedChange={vi.fn()}
           onTogglePlay={vi.fn()}
           onSeek={vi.fn()}
         />
@@ -210,11 +211,12 @@ describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
           onBack={vi.fn()}
         />
         <StudioWaveformCard
-          sentenceId="listen_001-0"
-          isPlaying={false}
-          currentTime={0}
+          playbackTime={0}
           duration={5}
+          isPlaying={false}
+          playbackSpeed={1}
           volume={0}
+          onSpeedChange={vi.fn()}
           onTogglePlay={vi.fn()}
           onSeek={vi.fn()}
         />
@@ -232,8 +234,22 @@ describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
         <InteractiveTranscriptSidebar
           practiceMode="dictation"
           transcript={[
-            { id: 1, text: "Hello world.", translation: "Xin chào.", startTime: 0, endTime: 2 },
-            { id: 2, text: "Nice to meet you.", translation: "Rất vui được gặp.", startTime: 2, endTime: 5 },
+            {
+              id: 1,
+              text: "Hello world.",
+              vietnamese: "Xin chào.",
+              translation: "Xin chào.",
+              startTime: 0,
+              endTime: 2,
+            },
+            {
+              id: 2,
+              text: "Nice to meet you.",
+              vietnamese: "Rất vui được gặp.",
+              translation: "Rất vui được gặp.",
+              startTime: 2,
+              endTime: 5,
+            },
           ]}
           currentIndex={0}
           completedSentences={{}}

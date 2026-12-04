@@ -121,7 +121,7 @@ vi.mock("framer-motion", () => {
             const clean = Object.fromEntries(
               Object.entries(rest).filter(([k]) => !MOTION_KEYS.has(k))
             );
-            return React.createElement(tag, { ...clean, ref }, children);
+            return React.createElement(tag, { ...clean, ref }, children as React.ReactNode);
           });
           Comp.displayName = `MockMotion(${String(prop)})`;
           cache.set(prop, Comp);
