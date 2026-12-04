@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, BookOpen, Check } from "lucide-react";
 import type { DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { LessonCoverImage } from "@/shared/components/feedback/LessonCoverImage";
 import {
@@ -101,6 +102,9 @@ export function LessonExplorerModal({
   selectedLessonId,
   onSelectLesson,
 }: LessonExplorerModalProps) {
+  const modalRef = useRef<HTMLDivElement>(null);
+  useDialogA11y({ isOpen, onClose, containerRef: modalRef });
+
   const [searchQuery, setSearchQuery] = useState("");
 
   const filteredLessons = lessonsList.filter((l) => {
@@ -116,20 +120,33 @@ export function LessonExplorerModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lesson-explorer-modal-title"
             initial={{ opacity: 0, scale: 0.97, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-surface border border-theme shadow-lg flex flex-col overflow-hidden font-sans"
+            className="w-full max-w-2xl max-h-[85vh] rounded-2xl bg-surface border border-theme shadow-lg flex flex-col overflow-hidden font-sans outline-none"
           >
             {/* Modal Header */}
             <div className="px-5 py-4 border-b border-theme flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <BookOpen className="w-4 h-4 text-brand-text shrink-0" />
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-main font-display">
+                  <h3
+                    id="lesson-explorer-modal-title"
+                    className="text-sm sm:text-base font-bold text-main font-display"
+                  >
                     Tất Cả Bài Luyện Nói (Shadowing)
                   </h3>
                   <p className="text-xs text-sub font-medium">

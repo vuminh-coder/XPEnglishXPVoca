@@ -1875,13 +1875,6 @@ export function ListeningSpeakingPageContent({
         e.stopPropagation();
         handleTogglePlayCurrentSentence();
       } else if (
-        e.key === "Control" ||
-        (e.ctrlKey && e.key.toLowerCase() === "r")
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        handleTogglePlayCurrentSentence();
-      } else if (
         e.key === "Enter" &&
         !e.ctrlKey &&
         !e.metaKey &&
@@ -1890,7 +1883,13 @@ export function ListeningSpeakingPageContent({
         e.preventDefault();
         e.stopPropagation();
         handleNextSentence();
-      } else if (e.code === "ArrowLeft") {
+      } else if (
+        e.code === "ArrowLeft" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.shiftKey
+      ) {
         e.preventDefault();
         if (isCurrentLessonVideo && mediaDisplayMode !== "audio") {
           if (videoPlaybackControlRef.current?.rewind5s) {
@@ -1902,7 +1901,13 @@ export function ListeningSpeakingPageContent({
         } else {
           handleRewindAudioSpeech();
         }
-      } else if (e.code === "ArrowRight") {
+      } else if (
+        e.code === "ArrowRight" &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !e.shiftKey
+      ) {
         e.preventDefault();
         if (isCurrentLessonVideo && mediaDisplayMode !== "audio" && videoPlaybackControlRef.current?.forward5s) {
           videoPlaybackControlRef.current.forward5s();
@@ -1918,11 +1923,13 @@ export function ListeningSpeakingPageContent({
           !e.altKey &&
           !e.shiftKey) ||
           (e.altKey &&
+            !e.ctrlKey &&
+            !e.metaKey &&
             (e.key === "s" ||
               e.key === "S" ||
               e.key === "m" ||
               e.key === "M")) ||
-          e.key === "F2")
+          (e.key === "F2" && !e.ctrlKey && !e.metaKey))
       ) {
         e.preventDefault();
         e.stopPropagation();

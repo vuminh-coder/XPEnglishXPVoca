@@ -424,7 +424,7 @@ function StudioWaveformCardComponent({
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
             } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
-            title="Câu trước (Shift + Left)"
+            title="Câu trước"
           >
             <SkipBack className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
           </button>
@@ -477,7 +477,7 @@ function StudioWaveformCardComponent({
             className={`${
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
             } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
-            title="Câu tiếp theo (Shift + Right)"
+            title="Câu tiếp theo"
           >
             <SkipForward className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
           </button>

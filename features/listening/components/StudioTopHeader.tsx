@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
@@ -11,7 +11,9 @@ import {
   Maximize2,
   Minimize2,
   Keyboard,
+  X,
 } from "lucide-react";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
 import { isLikelyVideoLessonId } from "./AdaptiveMediaSkeletons";
 
@@ -74,17 +76,13 @@ export function StudioTopHeader({
     }
   };
 
-  useEffect(() => {
-    if (!showKeyboardModal) return;
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        setShowKeyboardModal(false);
-      }
-    };
-    window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
-  }, [showKeyboardModal]);
+  const keyboardModalRef = useRef<HTMLDivElement>(null);
+
+  useDialogA11y({
+    isOpen: showKeyboardModal,
+    onClose: () => setShowKeyboardModal(false),
+    containerRef: keyboardModalRef,
+  });
 
   return (
     <div className="relative z-30 w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-navbar/95 backdrop-blur-md border-b border-theme flex items-center justify-between gap-2 sm:gap-4 min-w-0 select-none">
@@ -285,10 +283,12 @@ export function StudioTopHeader({
             }}
           >
             <div
+              ref={keyboardModalRef}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-labelledby="studio-keyboard-modal-title"
-              className="w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 rounded-2xl bg-surface border border-theme shadow-2xl space-y-4 font-sans"
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 rounded-2xl bg-surface border border-theme shadow-2xl space-y-4 font-sans outline-none"
             >
               <div className="flex items-center justify-between border-b border-theme pb-3">
                 <h3
@@ -302,9 +302,9 @@ export function StudioTopHeader({
                   type="button"
                   aria-label="Đóng"
                   onClick={() => setShowKeyboardModal(false)}
-                  className="p-1 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
                 >
-                  ✕
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
@@ -314,19 +314,16 @@ export function StudioTopHeader({
                       { key: "Space", desc: "Phát / Tạm dừng âm thanh hoặc video mẫu" },
                       { key: "W", desc: "Bật / Dừng thu âm & chấm điểm AI" },
                       { key: "Enter", desc: "Chuyển sang câu tiếp theo" },
-                      { key: "Ctrl", desc: "Nghe lại câu hiện tại" },
                       { key: "← / →", desc: "Tua lùi 5s / Tua tiến 5s" },
                     ]
                   : [
                       { key: "Space", desc: "Phát / Tạm dừng âm thanh hoặc video" },
                       { key: "W", desc: "Trỏ nhanh vào ô viết chính tả" },
-                      { key: "Ctrl", desc: "Nghe lại câu hiện tại" },
                       { key: "Enter", desc: "Kiểm tra từ (trong ô) / Câu tiếp (ngoài ô)" },
                       { key: "Alt + H", desc: "Gợi ý chữ cái đầu của từ tiếp theo" },
                       { key: "Alt + R", desc: "Hiển thị từ tiếp theo" },
                       { key: "Alt + A", desc: "Hiển thị toàn bộ các từ trong câu" },
                       { key: "← / →", desc: "Tua lùi 5s / Tua tiến 5s" },
-                      { key: "Shift + ← / →", desc: "Chuyển câu trước / câu tiếp theo" },
                     ]
                 ).map((item, idx) => (
                   <div

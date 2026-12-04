@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -12,6 +12,7 @@ import {
   ArrowRight,
   RotateCcw,
 } from "lucide-react";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import { VideoQuizData, VideoQuizQuestion } from "@/features/listening/services/videoComprehensionService";
 import { ShimmerBox } from "./LoadingSkeletons";
 
@@ -33,6 +34,8 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
   const [quizData, setQuizData] = useState<VideoQuizData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  useDialogA11y({ isOpen, onClose, containerRef: modalRef });
 
   // Quiz state
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -120,12 +123,22 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <motion.div
+          ref={modalRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="video-quiz-modal-title"
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="relative w-full max-w-lg bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="relative w-full max-w-lg bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] outline-none"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-theme bg-canvas-subtle">
@@ -134,7 +147,10 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                 <HelpCircle className="w-4 h-4" />
               </div>
               <div className="truncate max-w-[17.5rem]">
-                <h3 className="text-sm font-bold text-main truncate">
+                <h3
+                  id="video-quiz-modal-title"
+                  className="text-sm font-bold text-main truncate"
+                >
                   Đọc Hiểu Video: {lessonTitle}
                 </h3>
                 <span className="text-[0.6875rem] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">

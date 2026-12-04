@@ -24,6 +24,7 @@ import {
 import { parseSrtContent, validateSrtContent } from "@/features/listening/services/srtParser";
 import { useVideoCatalogStore } from "@/stores";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import { ShimmerBox } from "./LoadingSkeletons";
 import type { SubtitleSentence } from "@/stores/videoStore";
 
@@ -84,6 +85,9 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
   // Rescue Tab 3: Raw Transcript
   const [rawTranscript, setRawTranscript] = useState("");
   const [isSavingLesson, setIsSavingLesson] = useState(false);
+
+  const modalRef = useRef<HTMLDivElement>(null);
+  useDialogA11y({ isOpen, onClose, containerRef: modalRef });
 
   const parsedVideoId = useMemo(() => extractYouTubeVideoId(youtubeUrl), [youtubeUrl]);
 
@@ -342,12 +346,22 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <motion.div
+          ref={modalRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="video-yt-import-modal-title"
           initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.96, y: 12 }}
-          className="relative w-full max-w-2xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
+          className="relative w-full max-w-2xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] outline-none"
         >
           {/* Modal Header */}
           <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 sm:py-4 border-b border-theme bg-canvas-subtle shrink-0 gap-2">
@@ -356,7 +370,10 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                 <Video className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-main truncate">
+                <h2
+                  id="video-yt-import-modal-title"
+                  className="text-base font-bold text-main truncate"
+                >
                   Thêm Video YouTube ({practiceMode === "shadowing" ? "Shadowing" : "Dictation"})
                 </h2>
                 <p className="text-xs text-sub truncate">

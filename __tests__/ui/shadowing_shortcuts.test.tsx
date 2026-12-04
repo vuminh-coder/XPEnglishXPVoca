@@ -263,6 +263,24 @@ describe("Shadowing Studio Keyboard Shortcuts (Space = Play/Pause, W = Record/St
       expect(screen.getAllByTitle(/Phát video/i).length).toBeGreaterThan(0);
     });
 
+    // Standalone Control, Ctrl+R, Cmd+R, Shift+ArrowLeft, Alt+ArrowRight must never be hijacked
+    for (const evtInit of [
+      { key: "Control", code: "ControlLeft", ctrlKey: true },
+      { key: "r", code: "KeyR", ctrlKey: true },
+      { key: "r", code: "KeyR", metaKey: true },
+      { key: "ArrowLeft", code: "ArrowLeft", shiftKey: true },
+      { key: "ArrowRight", code: "ArrowRight", altKey: true },
+    ]) {
+      const evt = new KeyboardEvent("keydown", {
+        ...evtInit,
+        bubbles: true,
+        cancelable: true,
+      });
+      window.dispatchEvent(evt);
+      expect(evt.defaultPrevented).toBe(false);
+    }
+    expect(screen.queryByTitle(/Tạm dừng video/i)).toBeNull();
+
     // Press W -> starts recording (and ignores W when typing inside inputs/dialogs)
     const tempInput = document.createElement("input");
     document.body.appendChild(tempInput);

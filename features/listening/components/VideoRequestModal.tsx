@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X,
@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import { ShimmerBox } from "./LoadingSkeletons";
 
@@ -49,6 +50,9 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
   onClose,
   onSuccess,
 }) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+  useDialogA11y({ isOpen, onClose, containerRef: modalRef });
+
   const [activeTab, setActiveTab] = useState<"submit" | "community">("submit");
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ted-ed");
@@ -157,12 +161,22 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm">
+      <div
+        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <motion.div
+          ref={modalRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="video-request-modal-title"
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
-          className="relative w-full max-w-xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="relative w-full max-w-xl bg-surface border border-theme rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] outline-none"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-theme bg-canvas-subtle">
@@ -171,7 +185,10 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                 <Video className="w-4.5 h-4.5 text-brand-text" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-main">
+                <h3
+                  id="video-request-modal-title"
+                  className="text-base font-bold text-main"
+                >
                   Đề Xuất Video Học Mới
                 </h3>
                 <p className="text-xs text-sub">

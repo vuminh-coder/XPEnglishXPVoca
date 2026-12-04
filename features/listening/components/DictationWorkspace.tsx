@@ -762,16 +762,40 @@ export function DictationWorkspace({
       );
       if (isOtherInputFocused || isInsideDialog) return;
 
-      if (e.altKey && (e.key === "h" || e.key === "H")) {
+      if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        (e.key === "h" || e.key === "H")
+      ) {
         e.preventDefault();
         handleHintFirstLetter();
-      } else if (e.altKey && (e.key === "r" || e.key === "R")) {
+      } else if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        (e.key === "r" || e.key === "R")
+      ) {
         e.preventDefault();
         handleRevealNextWord();
-      } else if (e.altKey && (e.key === "a" || e.key === "A")) {
+      } else if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        (e.key === "a" || e.key === "A")
+      ) {
         e.preventDefault();
         handleRevealAll();
-      } else if ((e.altKey && (e.key === "p" || e.key === "P")) || (e.ctrlKey && e.code === "Space")) {
+      } else if (
+        e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.shiftKey &&
+        (e.key === "p" || e.key === "P")
+      ) {
         e.preventDefault();
         if (onPlayAudio) onPlayAudio();
       }
@@ -1072,7 +1096,7 @@ export function DictationWorkspace({
                 }
               }}
               onKeyDown={handleKeyDown}
-              placeholder="Điền câu đã nghe..."
+              placeholder="Điền câu đã nghe, gõ từng từ rồi Enter (Space phát/dừng âm)"
               className={`w-full ${inputSizeClass} pl-4 ${
                 inputValue ? "pr-10" : "pr-4"
               } py-2.5 sm:py-3 rounded-xl font-medium transition-all outline-none bg-surface-input border ${

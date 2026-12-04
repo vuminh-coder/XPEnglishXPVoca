@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Flag } from "lucide-react";
 import type { DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
+import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 import { StudioWordDictionarySection } from "./StudioWordDictionarySection";
 
 // ==========================================
@@ -70,6 +71,9 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
   onSubmit,
   onClose,
 }) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+  useDialogA11y({ isOpen, onClose, containerRef: modalRef });
+
   const [internalReason, setInternalReason] = useState<string>("spelling");
   const [internalDescription, setInternalDescription] = useState<string>("");
 
@@ -103,18 +107,30 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
           <motion.div
+            ref={modalRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="sentence-report-modal-title"
             initial={{ opacity: 0, scale: 0.97, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 6 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
-            className="w-full max-w-md p-5 rounded-2xl bg-surface border border-theme shadow-lg space-y-4 font-sans"
+            className="w-full max-w-md p-5 rounded-2xl bg-surface border border-theme shadow-lg space-y-4 font-sans outline-none"
           >
             <div className="flex items-center justify-between border-b border-theme pb-3">
               <div className="flex items-center gap-2 text-main font-bold text-sm sm:text-base font-display">
                 <Flag className="w-4 h-4 text-rose-500" />
-                <span>Báo Cáo Lỗi Câu #{sentenceIndex + 1}</span>
+                <span id="sentence-report-modal-title">
+                  Báo Cáo Lỗi Câu #{sentenceIndex + 1}
+                </span>
               </div>
               <button
                 type="button"
