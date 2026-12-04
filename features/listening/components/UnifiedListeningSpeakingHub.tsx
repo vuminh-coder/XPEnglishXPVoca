@@ -721,7 +721,7 @@ export function UnifiedListeningSpeakingHub({
                         <option
                           key={opt.id}
                           value={opt.id}
-                          className="bg-[var(--xp-surface)] text-[var(--xp-text)]"
+                          className="bg-[var(--color-surface)] text-[var(--color-text-primary)]"
                         >
                           {opt.label}
                         </option>

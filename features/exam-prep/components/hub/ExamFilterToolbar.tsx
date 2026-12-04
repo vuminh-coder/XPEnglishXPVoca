@@ -76,7 +76,7 @@ export function ExamFilterToolbar({
         {/* Left: Category Scroll Pills */}
         <div className="relative group/tabs min-w-0 flex-1">
           {canScrollLeft && (
-            <div className="absolute left-0 top-0 bottom-0 w-9 bg-gradient-to-r from-[var(--xp-bg)] via-[var(--xp-bg)]/90 to-transparent z-10 flex items-center justify-start pointer-events-none">
+            <div className="absolute left-0 top-0 bottom-0 w-9 bg-gradient-to-r from-[var(--color-background)] via-[var(--color-background)]/90 to-transparent z-10 flex items-center justify-start pointer-events-none">
               <button
                 type="button"
                 onClick={() => handleScroll("left")}
@@ -89,7 +89,7 @@ export function ExamFilterToolbar({
           )}
 
           {canScrollRight && (
-            <div className="absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[var(--xp-bg)] via-[var(--xp-bg)]/90 to-transparent z-10 flex items-center justify-end pointer-events-none">
+            <div className="absolute right-0 top-0 bottom-0 w-9 bg-gradient-to-l from-[var(--color-background)] via-[var(--color-background)]/90 to-transparent z-10 flex items-center justify-end pointer-events-none">
               <button
                 type="button"
                 onClick={() => handleScroll("right")}

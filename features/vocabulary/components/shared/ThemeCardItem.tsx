@@ -73,7 +73,7 @@ export function ThemeCardItem({
   return (
     <Link
       href={href || `/vocabulary/${theme.id}`}
-      className="group block min-w-0 select-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--xp-bg)]"
+      className="group block min-w-0 select-none rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]"
     >
       {/* Editorial 16:10 Cover */}
       <div

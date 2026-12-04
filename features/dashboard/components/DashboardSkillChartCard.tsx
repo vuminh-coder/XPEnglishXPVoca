@@ -216,7 +216,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             transition={{ duration: 0.14 }}
             className="flex items-center gap-1.5 text-xs shrink-0 tabular-nums"
           >
-            <span className="w-2 h-2 rounded-full bg-[var(--skill-accent)] dark:bg-[var(--skill-accent-dark)]" />
+            <span className="w-2 h-2 rounded-full bg-[var(--skill-accent)]" />
             <span suppressHydrationWarning className="font-medium text-sub">
               Đỉnh tuần:{" "}
               <strong className="font-semibold text-main">{bestDayMinutes}m</strong>

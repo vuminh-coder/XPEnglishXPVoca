@@ -401,7 +401,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 className="bg-transparent font-semibold text-xs text-main focus:outline-none cursor-pointer pr-1"
               >
                 {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.id} value={opt.id} className="bg-[var(--xp-surface)] text-[var(--xp-text)]">
+                  <option key={opt.id} value={opt.id} className="bg-[var(--color-surface)] text-[var(--color-text-primary)]">
                     {opt.label}
                   </option>
                 ))}

@@ -401,7 +401,7 @@ export function ListeningStudioSkeleton() {
                     <div
                       key={i}
                       style={{ height: `${Math.max(8, amp)}%`, transformOrigin: "center center" }}
-                      className="w-[2px] sm:w-[2.4px] lg:w-[2.8px] rounded-full shrink-0 bg-[var(--xp-border-strong)]"
+                      className="w-[2px] sm:w-[2.4px] lg:w-[2.8px] rounded-full shrink-0 bg-[var(--color-border-strong)]"
                     />
                   ))}
                 </div>

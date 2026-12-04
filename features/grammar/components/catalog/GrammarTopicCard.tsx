@@ -53,7 +53,7 @@ export function GrammarTopicCard({
   return (
     <Link
       href={`/study/grammar/${topic.id}`}
-      className="group block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--xp-bg)]"
+      className="group block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]"
     >
       {/* Editorial 16:10 Visual Cover */}
       <div

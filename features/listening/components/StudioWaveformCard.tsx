@@ -376,8 +376,8 @@ function StudioWaveformCardComponent({
                     isRecording
                       ? "bg-rose-500 dark:bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.5)]"
                       : isPlayed
-                      ? "bg-[var(--xp-text)] shadow-[0_0_4px_var(--color-primary-ring)]"
-                      : "bg-[var(--xp-text)]/20 hover:bg-[var(--xp-text)]/35"
+                      ? "bg-[var(--color-primary)] shadow-[0_0_4px_var(--color-primary-ring)]"
+                      : "bg-[var(--color-track)] hover:bg-[var(--color-text-secondary)]"
                   }`}
                 />
               );
@@ -389,13 +389,13 @@ function StudioWaveformCardComponent({
             <>
               <div
                 style={{ left: `${hoverPercent * 100}%` }}
-                className="absolute top-1 bottom-1 w-[1px] bg-[var(--xp-text-muted)] pointer-events-none z-20 border-r border-dashed border-[var(--xp-text-muted)]"
+                className="absolute top-1 bottom-1 w-[1px] bg-[var(--color-text-muted)] pointer-events-none z-20 border-r border-dashed border-[var(--color-text-muted)]"
               />
               <div
                 style={{
                   left: `${Math.min(92, Math.max(8, hoverPercent * 100))}%`,
                 }}
-                className="absolute top-1 -translate-x-1/2 px-1.5 py-0.5 rounded-md bg-[var(--xp-text)]/90 text-[var(--xp-surface)] text-[0.625rem] font-mono font-bold pointer-events-none shadow-md z-30 tabular-nums"
+                className="absolute top-1 -translate-x-1/2 px-1.5 py-0.5 rounded-md bg-[var(--color-text-primary)] text-[var(--color-surface)] text-[0.625rem] font-mono font-bold pointer-events-none shadow-md z-30 tabular-nums"
               >
                 {formatTime(Math.round(hoverPercent * effectiveDuration))}
               </div>

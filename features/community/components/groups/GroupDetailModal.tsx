@@ -233,14 +233,14 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                           cx={p.x}
                           cy={p.y}
                           r={p.val > 0 ? "3.5" : "2"}
-                          className="fill-[var(--xp-brand-text)]"
+                          className="fill-[var(--color-primary-text)]"
                         />
                         {p.val > 0 && (
                           <text
                             x={p.x}
                             y={Math.max(14, p.y - 8)}
                             textAnchor="middle"
-                            className="fill-[var(--xp-brand-text)] font-mono text-[0.6875rem] font-black"
+                            className="fill-[var(--color-primary-text)] font-mono text-[0.6875rem] font-black"
                           >
                             {p.val}m
                           </text>

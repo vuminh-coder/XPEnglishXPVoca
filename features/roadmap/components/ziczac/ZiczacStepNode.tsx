@@ -112,7 +112,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
           onClick={handleNodeClick}
           className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
         >
-          <div className="px-3 py-1 rounded-xl bg-brand text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[var(--color-primary-shadow)] whitespace-nowrap">
+          <div className="px-3 py-1 rounded-xl bg-brand text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-[var(--color-primary-ring)] whitespace-nowrap">
             BẮT ĐẦU!
           </div>
           <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-[var(--color-primary)]" />
@@ -178,7 +178,7 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             className={`relative w-16 h-16 min-[360px]:w-18 min-[360px]:h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/40 ${
               isCompleted
                 ? "bg-emerald-500 hover:bg-emerald-400 text-white border-b-[6px] border-emerald-700 shadow-md shadow-emerald-600/20 active:translate-y-[4px] active:border-b-[2px]"
-                : "bg-brand hover:bg-brand-hover text-white border-b-[6px] border-brand-lip shadow-lg shadow-[var(--color-primary-shadow)] active:translate-y-[4px] active:border-b-[2px] scale-105"
+                : "bg-brand hover:bg-brand-hover text-white border-b-[6px] border-brand-lip shadow-lg shadow-[var(--color-primary-ring)] active:translate-y-[4px] active:border-b-[2px] scale-105"
             }`}
           >
             {/* Specular 3D Gloss Curve on Top Half */}
