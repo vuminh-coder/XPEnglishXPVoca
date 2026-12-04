@@ -67,31 +67,31 @@ export function getConversationGradeMetadata(
   if (overallScore >= 90) {
     return {
       grade: "S",
-      label: "Xuất Sắc",
-      color: "text-purple-700 dark:text-purple-300 bg-purple-500/10 border-purple-500/30",
+      label: "Xuất sắc",
+      color: "text-brand-text bg-brand-tint border-brand-subtle",
       xpAward: 45,
     };
   }
   if (overallScore >= 80) {
     return {
       grade: "A",
-      label: "Thành Thạo",
-      color: "text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/30",
+      label: "Thành thạo",
+      color: "text-emerald-text bg-emerald-tint border-theme",
       xpAward: 35,
     };
   }
   if (overallScore >= 70) {
     return {
       grade: "B",
-      label: "Khá Tốt",
+      label: "Khá tốt",
       color: "text-brand-text bg-brand-tint border-brand-subtle",
       xpAward: 25,
     };
   }
   return {
     grade: "C",
-    label: "Cần Cố Gắng",
-    color: "text-amber-700 dark:text-amber-300 bg-amber-500/10 border-amber-500/30",
+    label: "Cần cố gắng",
+    color: "text-amber-text bg-amber-tint border-theme",
     xpAward: 15,
   };
 }
@@ -114,9 +114,9 @@ export function evaluateConversationSession({
       interactionScore: 0,
       vocabScore: 0,
       grade: "C",
-      label: "Chưa Đánh Giá",
+      label: "Chưa đánh giá",
       color:
-        "text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700",
+        "text-sub bg-canvas-subtle border-theme",
       xpAward: 0,
     };
   }

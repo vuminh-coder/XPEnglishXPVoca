@@ -121,7 +121,12 @@ describe("Root Landing Page (/) First-Visit Auth & 10s Study Card Behavior", () 
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.removeAttribute("data-theme-id");
     document.documentElement.removeAttribute("data-palette");
-    useUiStore.setState({ theme: "light" });
+    useUiStore.setState({
+      mode: "light",
+      palette: "blue",
+      resolvedTheme: "light",
+      theme: "light",
+    });
     useUserStore.setState({ user: null, isAuthenticated: false });
   });
 

@@ -37,20 +37,20 @@
     color: var(--color-primary-text);
   }
   [data-theme="dark"] .badge-success {
-    background: rgba(16, 185, 129, 0.16);
-    color: var(--success-400);
+    background: var(--color-success-tint);
+    color: var(--color-success-text);
   }
   [data-theme="dark"] .badge-warning {
-    background: rgba(245, 158, 11, 0.16);
-    color: var(--warning-400);
+    background: var(--color-warning-tint);
+    color: var(--color-warning-text);
   }
   [data-theme="dark"] .badge-error {
-    background: rgba(244, 63, 94, 0.16);
-    color: var(--error-400);
+    background: var(--color-danger-tint);
+    color: var(--color-danger-text);
   }
   [data-theme="dark"] .badge-neutral {
-    background: rgba(148, 163, 184, 0.15);
-    color: var(--neutral-300);
+    background: var(--color-background-subtle);
+    color: var(--color-text-secondary);
   }
 
   /* ---- Avatar ---- */

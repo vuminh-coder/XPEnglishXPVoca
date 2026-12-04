@@ -52,11 +52,11 @@ describe("AI Roleplay Personas & Adaptive Difficulty Standards", () => {
       join(process.cwd(), "features/ai/conversation/components/AiConversationShareModal.tsx"),
       "utf8"
     );
-    expect(src).toContain("Thẻ Chứng Nhận Thành Tích Hội Thoại");
-    expect(src).toContain("AI Certified");
+    expect(src).toContain("Thẻ chứng nhận thành tích hội thoại");
+    expect(src).toContain("Chứng nhận AI");
     expect(src).toContain("navigator.clipboard.writeText");
-    expect(src).toContain("Sao Chép Bài Đăng Khoe Thành Tích");
-    expect(src).toContain("Sao Chép Liên Kết Luyện Tập");
+    expect(src).toContain("Sao chép bài đăng khoe thành tích");
+    expect(src).toContain("Sao chép liên kết luyện tập");
   });
 
   it("ScoreCard component integrates Share Score Card button and modal", () => {

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Bitter, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import ClientAuthWrapper from "@/shared/components/providers/ClientAuthWrapper";
+import { THEME_INIT_SCRIPT } from "@/shared/utils/themeInitScript";
 
 const bitter = Bitter({
   variable: "--font-bitter",
@@ -64,8 +65,6 @@ export const viewport = {
   colorScheme: "light dark",
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var p=localStorage.getItem('xp_theme_preference');if(!p){var l=localStorage.getItem('xp_user_settings');if(l){var s=JSON.parse(l);if(typeof s.darkMode==='boolean')p=s.darkMode?'dark':'light';}}if(p==='system'){p=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var darkLegacy={'dark':1,'blue-dark':1,'purple-dark':1,'pink-dark':1};var k=darkLegacy[p]?'dark':'light';var c=k==='dark'?'#0C121D':'#F6F8FB';var r=document.documentElement;r.setAttribute('data-theme',k);r.setAttribute('data-theme-id',k);r.setAttribute('data-palette','folio');r.style.colorScheme=k;var t=document.querySelector('meta[name="theme-color"][data-xp-theme-color]');if(t)t.setAttribute('content',c);}catch(e){}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -76,12 +75,12 @@ export default function RootLayout({
       lang="vi"
       data-theme="light"
       data-theme-id="light"
-      data-palette="folio"
+      data-palette="blue"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
-        <meta name="theme-color" data-xp-theme-color="true" content="#F6F8FB" />
+        <meta name="theme-color" data-xp-theme-color="true" content="#f7f9fc" />
         <script
           id="xp-theme-init"
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}

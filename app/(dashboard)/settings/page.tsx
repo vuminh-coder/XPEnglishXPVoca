@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/authStore";
-import { useUiStore, isDarkTheme, getOppositeModeTheme } from "@/stores/uiStore";
+import { useUiStore } from "@/stores/uiStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { SettingsPageSkeleton } from "@/features/profile/components/ProfileSkeletons";
 import { ThemeVisualCardsGrid } from "@/shared/components/feedback/ThemeSelector";
@@ -14,11 +14,9 @@ import {
   GraduationCap,
   Loader2,
   LogOut,
-  Moon,
   Palette,
   Save,
   Shield,
-  Sun,
   Target,
   Trash2,
   User,
@@ -70,7 +68,7 @@ function saveSettings(settings: UserSettings, userId?: string | null) {
 export default function SettingsPage() {
   const { user, isAuthenticated, updateProfile, updateUserStats, logout, checkSession } = useAuthStore();
   const { addToast } = useNotificationStore();
-  const { theme, setTheme } = useUiStore();
+  const { resolvedTheme, setThemeMode } = useUiStore();
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [fullName, setFullName] = useState("");
   const [bio, setBio] = useState("");
@@ -90,13 +88,13 @@ export default function SettingsPage() {
     const merged: UserSettings = {
       ...localSettings,
       ...remotePrefs,
-      darkMode: isDarkTheme(theme),
+      darkMode: resolvedTheme === "dark",
     };
     setSettings(merged);
     if (user?.id) {
       saveSettings(merged, user.id);
     }
-  }, [user?.id, user?.preferences, theme]);
+  }, [user?.id, user?.preferences, resolvedTheme]);
 
   useEffect(() => {
     if (user) {
@@ -123,9 +121,7 @@ export default function SettingsPage() {
     }
     if (key === "darkMode") {
       const targetDark = Boolean(value);
-      if (targetDark !== isDarkTheme(theme)) {
-        setTheme(getOppositeModeTheme(theme));
-      }
+      setThemeMode(targetDark ? "dark" : "light");
     }
   };
 
@@ -174,7 +170,7 @@ export default function SettingsPage() {
     }
     addToast({
       type: "info",
-      title: "Đã xóa cache!",
+      title: "Đã xóa bộ nhớ tạm.",
       message: "Dữ liệu tạm cục bộ đã được dọn dẹp.",
     });
   };
@@ -218,7 +214,7 @@ export default function SettingsPage() {
             href="/profile"
             className="h-8 px-3 rounded-lg text-xs font-semibold text-sub hover:text-brand-text hover:bg-surface-hover inline-flex items-center gap-1.5 transition-colors"
           >
-            Xem hồ sơ →
+            Xem hồ sơ
           </Link>
         }
       >
@@ -229,10 +225,10 @@ export default function SettingsPage() {
         <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
           <div className="pb-5 border-b border-theme">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-main">
-              Cài đặt Tài khoản & Học tập
+              Cài đặt tài khoản và học tập
             </h1>
             <p className="text-sm text-sub mt-1">
-              Tùy chỉnh hồ sơ hiển thị, mục tiêu học mỗi ngày, thông báo và giao diện sáng/tối.
+              Tùy chỉnh hồ sơ hiển thị, mục tiêu học mỗi ngày, thông báo và giao diện sáng hoặc tối.
             </p>
           </div>
 
@@ -253,9 +249,9 @@ export default function SettingsPage() {
                 {profileError && (
                   <div
                     role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300"
+                    className="flex items-start gap-2 rounded-xl border border-theme bg-crimson-tint px-3.5 py-2.5 text-xs font-medium text-crimson-text"
                   >
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{profileError}</span>
                   </div>
                 )}
@@ -296,7 +292,7 @@ export default function SettingsPage() {
                   <button
                     type="submit"
                     disabled={isSavingProfile}
-                    className="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                    className="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     {isSavingProfile ? (
                       <>
@@ -371,7 +367,7 @@ export default function SettingsPage() {
                     className="inline-flex items-center gap-2 text-xs font-semibold text-brand-text hover:underline"
                   >
                     <GraduationCap className="w-4 h-4" />
-                    Làm lại bài kiểm tra đầu vào & thiết lập lộ trình AI →
+                    Làm lại bài kiểm tra đầu vào và thiết lập lộ trình AI
                   </Link>
                 </div>
               </section>
@@ -386,7 +382,7 @@ export default function SettingsPage() {
                 <div className="flex items-center gap-2">
                   <Bell className="w-4 h-4 text-brand-text" />
                   <h2 className="text-base font-bold text-main">
-                    Thông báo & Nhắc nhở
+                    Thông báo và nhắc nhở
                   </h2>
                 </div>
 
@@ -427,11 +423,11 @@ export default function SettingsPage() {
                         aria-label={`Bật/tắt ${item.label}`}
                         onClick={() => updateSetting(item.key, !settings[item.key])}
                         className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                          settings[item.key] ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
+                          settings[item.key] ? "bg-brand" : "bg-[var(--color-track)]"
                         }`}
                       >
                         <span
-                          className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                          className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transition-transform ${
                             settings[item.key] ? "translate-x-5" : "translate-x-0"
                           }`}
                         />
@@ -442,68 +438,24 @@ export default function SettingsPage() {
               </section>
 
               <section
-                aria-label="Chế độ hiển thị"
+                aria-label="Giao diện"
                 className="pb-6 border-b border-theme space-y-4"
               >
                 <div className="flex items-center gap-2">
-                  <Palette className="w-4 h-4 text-brand-text" />
+                  <Palette className="w-4 h-4 text-brand-text" aria-hidden="true" />
                   <h2 className="text-base font-bold text-main">
-                    Chế độ hiển thị
+                    Giao diện
                   </h2>
                 </div>
 
-                <div className="py-2 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {settings.darkMode ? (
-                      <Moon className="w-4 h-4 text-brand-text shrink-0" />
-                    ) : (
-                      <Sun className="w-4 h-4 text-sub shrink-0" />
-                    )}
-                    <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-semibold text-main">
-                        {settings.darkMode ? "Giao diện tối (Dark Mode)" : "Giao diện sáng (Light Mode)"}
-                      </div>
-                      <div className="text-xs text-sub">
-                        Đồng bộ màu nền dễ đọc ban đêm hoặc ban ngày
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={settings.darkMode}
-                    aria-label="Chuyển đổi giao diện sáng/tối"
-                    onClick={() => updateSetting("darkMode", !settings.darkMode)}
-                    className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                      settings.darkMode ? "bg-brand" : "bg-slate-300 dark:bg-slate-700"
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                        settings.darkMode ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <div className="space-y-2.5 pt-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-main">
-                      Chế độ hiển thị Sáng và Tối
-                    </h3>
-                    <p className="text-xs text-sub mt-0.5">
-                      Chuyển đổi giữa nền giấy sáng và bàn học tối, đồng bộ trên toàn bộ ứng dụng.
-                    </p>
-                  </div>
-                  <ThemeVisualCardsGrid />
-                </div>
+                <ThemeVisualCardsGrid />
               </section>
 
               <section aria-label="Tài khoản và dữ liệu" className="space-y-3.5">
                 <div className="flex items-center gap-2">
                   <Shield className="w-4 h-4 text-sub" />
                   <h2 className="text-base font-bold text-main">
-                    Tài khoản & Bộ nhớ tạm
+                    Tài khoản và bộ nhớ tạm
                   </h2>
                 </div>
 
@@ -521,9 +473,9 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="h-10 px-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                      className="h-10 px-4 rounded-xl border border-theme bg-crimson-tint/70 hover:bg-crimson-tint text-crimson-text text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
+                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                       Đăng xuất
                     </button>
                   )}

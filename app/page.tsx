@@ -218,7 +218,7 @@ export default function LandingPage() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="fixed inset-0 top-13 bg-black/40 backdrop-blur-xs z-35 md:hidden"
+              className="fixed inset-0 top-13 bg-[var(--bg-modal-overlay)] backdrop-blur-xs z-35 md:hidden"
             />
             <motion.div
               initial={{ opacity: 0, y: -6 }}
@@ -256,7 +256,7 @@ export default function LandingPage() {
                   <Link
                     href="/dashboard"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-sm rounded-lg flex items-center justify-center"
+                    className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm rounded-lg flex items-center justify-center"
                   >
                     Vào bài học hôm nay
                   </Link>
@@ -265,7 +265,7 @@ export default function LandingPage() {
                     <Link
                       href="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-sm rounded-lg flex items-center justify-center"
+                      className="w-full h-11 bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm rounded-lg flex items-center justify-center"
                     >
                       Học ngay bài đầu
                     </Link>
@@ -303,7 +303,7 @@ export default function LandingPage() {
               {hasAuthenticatedUser ? (
                 <Link
                   href="/dashboard"
-                  className="h-11 px-6 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-sm inline-flex items-center justify-center transition-colors"
+                  className="h-11 px-6 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm inline-flex items-center justify-center transition-colors"
                 >
                   Mở bài học hôm nay
                 </Link>
@@ -311,7 +311,7 @@ export default function LandingPage() {
                 <>
                   <Link
                     href="/dashboard"
-                    className="h-11 px-6 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-sm inline-flex items-center justify-center transition-colors"
+                    className="h-11 px-6 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm inline-flex items-center justify-center transition-colors"
                   >
                     Học ngay bài đầu
                   </Link>

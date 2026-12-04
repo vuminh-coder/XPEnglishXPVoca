@@ -1,16 +1,34 @@
 // @vitest-environment jsdom
+import fs from "node:fs";
+import path from "node:path";
 import React from "react";
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
 vi.mock("framer-motion", () => ({
+  MotionConfig: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   motion: new Proxy(
     {},
     {
       get: (_target, prop: string) => {
-        const Comp = ({ children, ...rest }: { children?: React.ReactNode; [k: string]: unknown }) => {
-          const { initial, animate, exit, transition, whileTap, whileHover, layoutId, ...domProps } = rest;
+        const Comp = ({
+          children,
+          ...rest
+        }: {
+          children?: React.ReactNode;
+          [k: string]: unknown;
+        }) => {
+          const {
+            initial,
+            animate,
+            exit,
+            transition,
+            whileTap,
+            whileHover,
+            layoutId,
+            ...domProps
+          } = rest;
           void initial;
           void animate;
           void exit;
@@ -27,16 +45,30 @@ vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
+vi.mock("next/dynamic", () => ({
+  default: () => () => null,
+}));
+
+vi.mock("@/stores/authStore", () => ({
+  useAuthStore: (selector?: (s: { checkSession: () => void }) => unknown) => {
+    const state = { checkSession: vi.fn() };
+    return selector ? selector(state) : state;
+  },
+}));
+
+import { auditAllThemes } from "../../scripts/check-contrast.mjs";
+import { THEME_INIT_SCRIPT } from "@/shared/utils/themeInitScript";
+import ClientAuthWrapper from "@/shared/components/providers/ClientAuthWrapper";
 import {
-  DEFAULT_THEME_ID,
-  THEME_OPTIONS,
+  DEFAULT_THEME_PREFERENCE,
+  THEME_MODES,
+  THEME_PALETTES,
   THEME_STORAGE_KEY,
-  applyThemeAttributesToDocument,
-  getOppositeModeTheme,
-  isDarkTheme,
-  normalizeLegacyThemePreference,
+  applyThemePreferenceToDocument,
+  parseThemePreference,
+  readAndMigrateThemePreference,
   resolveThemeAttributes,
-  resolveThemeId,
+  serializeThemePreference,
   useUiStore,
 } from "@/stores/uiStore";
 import {
@@ -44,6 +76,7 @@ import {
   ThemePopoverButton,
   ThemeVisualCardsGrid,
 } from "@/shared/components/feedback/ThemeSelector";
+import ThemeToggle from "@/shared/components/feedback/ThemeToggle";
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -69,7 +102,59 @@ function createMemoryStorage(): Storage {
   };
 }
 
-describe("Folio Light/Dark Theme System & Legacy Migration", () => {
+function createMatchMediaController(initialDark = false, reducedMotion = false) {
+  let darkMatches = initialDark;
+  const listeners = new Set<(event: MediaQueryListEvent) => void>();
+
+  const mqlDark = {
+    media: "(prefers-color-scheme: dark)",
+    get matches() {
+      return darkMatches;
+    },
+    onchange: null,
+    addEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+      listeners.add(cb);
+    },
+    removeEventListener: (_type: string, cb: (event: MediaQueryListEvent) => void) => {
+      listeners.delete(cb);
+    },
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => true,
+  };
+
+  const mqlReduced = {
+    media: "(prefers-reduced-motion: reduce)",
+    matches: reducedMotion,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => true,
+  };
+
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: vi.fn((query: string) =>
+      query.includes("prefers-reduced-motion") ? mqlReduced : mqlDark
+    ),
+  });
+
+  return {
+    setDarkOS(nextDark: boolean) {
+      darkMatches = nextDark;
+      const evt = {
+        matches: nextDark,
+        media: "(prefers-color-scheme: dark)",
+      } as MediaQueryListEvent;
+      listeners.forEach((cb) => cb(evt));
+    },
+  };
+}
+
+describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
   beforeEach(() => {
     cleanup();
     const memStorage = createMemoryStorage();
@@ -83,106 +168,365 @@ describe("Folio Light/Dark Theme System & Legacy Migration", () => {
       configurable: true,
       writable: true,
     });
+    createMatchMediaController(false, false);
+
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.removeAttribute("data-theme-id");
     document.documentElement.removeAttribute("data-palette");
+    document.documentElement.classList.remove("theme-switching");
     document.documentElement.style.colorScheme = "";
-    useUiStore.setState({ theme: DEFAULT_THEME_ID });
-  });
 
-  it("exposes Light and Dark Folio themes with light as default and migrates legacy themes safely", () => {
-    expect(DEFAULT_THEME_ID).toBe("light");
-    expect(THEME_OPTIONS).toHaveLength(2);
-    expect(THEME_OPTIONS.map((t) => t.id)).toEqual(["light", "dark"]);
-
-    expect(normalizeLegacyThemePreference("blue-light")).toBe("light");
-    expect(normalizeLegacyThemePreference("purple-light")).toBe("light");
-    expect(normalizeLegacyThemePreference("pink-light")).toBe("light");
-    expect(normalizeLegacyThemePreference("blue-dark")).toBe("dark");
-    expect(normalizeLegacyThemePreference("purple-dark")).toBe("dark");
-    expect(normalizeLegacyThemePreference("pink-dark")).toBe("dark");
-
-    expect(resolveThemeId("purple-dark")).toBe("dark");
-    expect(resolveThemeId("blue-light")).toBe("light");
-    expect(resolveThemeId("invalid-theme")).toBe("light");
-    expect(resolveThemeId(null)).toBe("light");
-  });
-
-  it("maps polarity pairs correctly via isDarkTheme, getOppositeModeTheme, and applyThemeAttributesToDocument", () => {
-    expect(isDarkTheme("light")).toBe(false);
-    expect(isDarkTheme("blue-light")).toBe(false);
-    expect(isDarkTheme("dark")).toBe(true);
-    expect(isDarkTheme("purple-dark")).toBe(true);
-    expect(isDarkTheme("pink-dark")).toBe(true);
-    expect(isDarkTheme("blue-dark")).toBe(true);
-
-    expect(getOppositeModeTheme("light")).toBe("dark");
-    expect(getOppositeModeTheme("dark")).toBe("light");
-    expect(getOppositeModeTheme("purple-dark")).toBe("light");
-    expect(getOppositeModeTheme("blue-light")).toBe("dark");
-
-    const attrs = resolveThemeAttributes("pink-dark");
-    expect(attrs).toEqual({
-      themeId: "dark",
-      mode: "dark",
-      palette: "folio",
-      themeColor: "#0C121D",
-    });
-
-    applyThemeAttributesToDocument("pink-dark");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme-id")).toBe("dark");
-    expect(document.documentElement.getAttribute("data-palette")).toBe("folio");
-  });
-
-  it("ThemeMenuSublist renders Light/Dark controls, syncs radio state, and updates store + DOM + localStorage", () => {
-    const onSelect = vi.fn();
-    render(<ThemeMenuSublist onSelect={onSelect} />);
-
-    const group = screen.getByRole("radiogroup", { name: "Chọn giao diện" });
-    expect(group).toBeInTheDocument();
-
-    const radios = screen.getAllByRole("radio");
-    expect(radios).toHaveLength(2);
-
-    const lightRadio = screen.getByRole("radio", { name: "Sáng" });
-    expect(lightRadio).toHaveAttribute("aria-checked", "true");
-
-    const darkRadio = screen.getByRole("radio", { name: "Tối" });
-    fireEvent.click(darkRadio);
-
-    expect(onSelect).toHaveBeenCalledWith("dark");
-    expect(useUiStore.getState().theme).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme-id")).toBe("dark");
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
-    expect(darkRadio).toHaveAttribute("aria-checked", "true");
-    expect(lightRadio).toHaveAttribute("aria-checked", "false");
-  });
-
-  it("ThemePopoverButton renders direct Sáng/Tối controls without a dropdown", () => {
-    render(<ThemePopoverButton showLabel />);
-
-    expect(screen.getByRole("radiogroup", { name: "Chọn giao diện" })).toBeInTheDocument();
-    const darkBtn = screen.getByRole("radio", { name: "Chế độ Tối" });
-    fireEvent.click(darkBtn);
-
-    expect(useUiStore.getState().theme).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
-  });
-
-  it("ThemeVisualCardsGrid renders 2 interactive preview cards for /settings and updates theme state", () => {
-    render(<ThemeVisualCardsGrid />);
-
-    for (const option of THEME_OPTIONS) {
-      expect(screen.getByText(option.label)).toBeInTheDocument();
+    let meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"][data-xp-theme-color]'
+    );
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.setAttribute("name", "theme-color");
+      meta.setAttribute("data-xp-theme-color", "true");
+      document.head.appendChild(meta);
     }
 
-    fireEvent.click(screen.getByRole("radio", { name: /Tối/i }));
-    expect(useUiStore.getState().theme).toBe("dark");
+    useUiStore.setState({
+      mode: DEFAULT_THEME_PREFERENCE.mode,
+      palette: DEFAULT_THEME_PREFERENCE.palette,
+      resolvedTheme: "light",
+      theme: "system",
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("passes WCAG contrast (>=4.5:1 text, >=3:1 UI) and hue/ΔE separation across all 8 theme combinations", () => {
+    const report = auditAllThemes();
+    expect(report.hasFailures).toBe(false);
+    expect(report.contrastResults.length).toBeGreaterThanOrEqual(260);
+    const pairChecks = report.distanceResults.filter((row) =>
+      row.combo.endsWith(":PAIR_CHECK")
+    );
+    expect(pairChecks).toHaveLength(2);
+    for (const pairCheck of pairChecks) {
+      expect(pairCheck.purpleBlueHue ?? 0).toBeGreaterThanOrEqual(35);
+      expect(pairCheck.pinkDangerHue ?? 0).toBeGreaterThanOrEqual(30);
+      expect(pairCheck.pinkDangerDeltaE ?? 0).toBeGreaterThanOrEqual(30);
+    }
+  });
+
+  it("defines 3 modes and 4 palettes with default { mode: 'system', palette: 'blue' } and exact legacy migration", () => {
+    expect(DEFAULT_THEME_PREFERENCE).toEqual({ mode: "system", palette: "blue" });
+    expect(THEME_MODES.map((m) => m.id)).toEqual(["light", "dark", "system"]);
+    expect(THEME_PALETTES.map((p) => p.id)).toEqual([
+      "blue",
+      "purple",
+      "pink",
+      "neutral",
+    ]);
+
+    const legacyCases: Array<[string, { mode: string; palette: string }]> = [
+      ["blue-light", { mode: "light", palette: "blue" }],
+      ["blue-dark", { mode: "dark", palette: "blue" }],
+      ["purple-light", { mode: "light", palette: "purple" }],
+      ["purple-dark", { mode: "dark", palette: "purple" }],
+      ["pink-light", { mode: "light", palette: "pink" }],
+      ["pink-dark", { mode: "dark", palette: "pink" }],
+      ["light", { mode: "light", palette: "neutral" }],
+      ["dark", { mode: "dark", palette: "neutral" }],
+      ["system", { mode: "system", palette: "blue" }],
+    ];
+
+    for (const [legacyKey, expected] of legacyCases) {
+      expect(parseThemePreference(legacyKey)).toEqual(expected);
+      localStorage.setItem(THEME_STORAGE_KEY, legacyKey);
+      expect(readAndMigrateThemePreference()).toEqual(expected);
+      expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || "{}")).toEqual(
+        expected
+      );
+    }
+
+    // Malformed / invalid values fall back cleanly and persist canonical default
+    localStorage.setItem(THEME_STORAGE_KEY, "{broken-json");
+    expect(readAndMigrateThemePreference()).toEqual({
+      mode: "system",
+      palette: "blue",
+    });
+    expect(JSON.parse(localStorage.getItem(THEME_STORAGE_KEY) || "{}")).toEqual({
+      mode: "system",
+      palette: "blue",
+    });
+
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      JSON.stringify({ mode: "dark", palette: "sage-invalid" })
+    );
+    expect(readAndMigrateThemePreference()).toEqual({
+      mode: "system",
+      palette: "blue",
+    });
+
+    // Blocked localStorage falls back safely without throwing
+    const getItemSpy = vi
+      .spyOn(window.localStorage, "getItem")
+      .mockImplementation(() => {
+        throw new Error("SecurityError");
+      });
+    expect(() => readAndMigrateThemePreference()).not.toThrow();
+    expect(readAndMigrateThemePreference()).toEqual({
+      mode: "system",
+      palette: "blue",
+    });
+    getItemSpy.mockRestore();
+  });
+
+  it("executes pre-hydration THEME_INIT_SCRIPT cleanly across 8 storage/OS/error scenarios", () => {
+    const runInitScript = () => {
+      new Function(THEME_INIT_SCRIPT)();
+    };
+
+    // 1. Empty storage + Light OS -> light + blue
+    createMatchMediaController(false, false);
+    runInitScript();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
+
+    // 2. Empty storage + Dark OS -> dark + blue
+    createMatchMediaController(true, false);
+    runInitScript();
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(document.documentElement.getAttribute("data-theme-id")).toBe("dark");
-    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
+
+    // 3. Canonical JSON {"mode":"dark","palette":"purple"}
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      serializeThemePreference({ mode: "dark", palette: "purple" })
+    );
+    runInitScript();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("purple");
+    expect(
+      document
+        .querySelector('meta[name="theme-color"][data-xp-theme-color]')
+        ?.getAttribute("content")
+    ).toBe("#100e1b");
+
+    // 4. Legacy string 'pink-dark'
+    localStorage.setItem(THEME_STORAGE_KEY, "pink-dark");
+    runInitScript();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("pink");
+
+    // 5. Legacy string 'light' -> light + neutral
+    localStorage.setItem(THEME_STORAGE_KEY, "light");
+    runInitScript();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("neutral");
+
+    // 6. Malformed JSON falls back to default (dark OS -> dark + blue)
+    localStorage.setItem(THEME_STORAGE_KEY, "{not-json");
+    createMatchMediaController(true, false);
+    runInitScript();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
+
+    // 7. Missing matchMedia with mode: 'system' -> light fallback
+    localStorage.removeItem(THEME_STORAGE_KEY);
+    Object.defineProperty(window, "matchMedia", {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    runInitScript();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
+
+    // 8. Throwing localStorage.getItem -> safe light + blue fallback
+    vi.spyOn(window.localStorage, "getItem").mockImplementation(() => {
+      throw new Error("Blocked storage");
+    });
+    expect(() => runInitScript()).not.toThrow();
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
+  });
+
+  it("tracks OS prefers-color-scheme changes in real time and syncs across browser tabs via storage event", () => {
+    const mm = createMatchMediaController(false, false);
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      serializeThemePreference({ mode: "system", palette: "purple" })
+    );
+
+    render(
+      <ClientAuthWrapper>
+        <div>App Child</div>
+      </ClientAuthWrapper>
+    );
+
+    expect(useUiStore.getState().mode).toBe("system");
+    expect(useUiStore.getState().palette).toBe("purple");
+    expect(useUiStore.getState().resolvedTheme).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("purple");
+
+    // OS switches to dark while user follows system
+    act(() => {
+      mm.setDarkOS(true);
+    });
+    expect(useUiStore.getState().resolvedTheme).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("purple");
+
+    // Another tab updates localStorage -> syncs store & DOM immediately
+    act(() => {
+      localStorage.setItem(
+        THEME_STORAGE_KEY,
+        serializeThemePreference({ mode: "light", palette: "pink" })
+      );
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: THEME_STORAGE_KEY,
+          newValue: serializeThemePreference({ mode: "light", palette: "pink" }),
+        })
+      );
+    });
+    expect(useUiStore.getState().mode).toBe("light");
+    expect(useUiStore.getState().palette).toBe("pink");
+    expect(useUiStore.getState().resolvedTheme).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("pink");
+  });
+
+  it("toggleTheme flips light <-> dark while preserving active palette and toggles .theme-switching class", async () => {
+    vi.useFakeTimers();
+    try {
+      useUiStore.getState().setThemePreference({ mode: "light", palette: "pink" });
+      expect(document.documentElement.classList.contains("theme-switching")).toBe(true);
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+      expect(document.documentElement.getAttribute("data-palette")).toBe("pink");
+
+      vi.advanceTimersByTime(100);
+      expect(document.documentElement.classList.contains("theme-switching")).toBe(false);
+
+      useUiStore.getState().toggleTheme();
+      expect(useUiStore.getState().mode).toBe("dark");
+      expect(useUiStore.getState().palette).toBe("pink");
+      expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+      expect(document.documentElement.getAttribute("data-palette")).toBe("pink");
+
+      const resolvedAttrs = resolveThemeAttributes(
+        JSON.stringify({ mode: "dark", palette: "neutral" })
+      );
+      expect(resolvedAttrs).toEqual({
+        themeId: "dark",
+        mode: "dark",
+        palette: "neutral",
+        themeColor: "#111318",
+      });
+
+      applyThemePreferenceToDocument({ mode: "light", palette: "blue" });
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+      expect(document.documentElement.getAttribute("data-palette")).toBe("blue");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("renders accessible Mode + Palette selectors across Sidebar/Header menu, Settings cards, Landing bar, and ThemeToggle", () => {
+    // 1. ThemeMenuSublist
+    const { unmount: unmountMenu } = render(<ThemeMenuSublist compact />);
+    fireEvent.click(screen.getByRole("radio", { name: "Tím" }));
+    expect(useUiStore.getState().palette).toBe("purple");
+    fireEvent.click(screen.getByRole("radio", { name: "Tối" }));
+    expect(useUiStore.getState().mode).toBe("dark");
+    expect(useUiStore.getState().palette).toBe("purple");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("purple");
+    unmountMenu();
+
+    // 2. ThemeVisualCardsGrid (/settings)
+    const { unmount: unmountGrid } = render(<ThemeVisualCardsGrid />);
+    fireEvent.click(screen.getByRole("radio", { name: "Theo thiết bị" }));
+    expect(useUiStore.getState().mode).toBe("system");
+    fireEvent.click(screen.getByRole("radio", { name: "Hồng" }));
+    expect(useUiStore.getState().palette).toBe("pink");
+    expect(document.documentElement.getAttribute("data-palette")).toBe("pink");
+    unmountGrid();
+
+    // 3. ThemePopoverButton (Landing /)
+    const { unmount: unmountPopover } = render(
+      <ThemePopoverButton size="sm" variant="surface" />
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Chế độ Sáng" }));
+    expect(useUiStore.getState().mode).toBe("light");
+    expect(useUiStore.getState().palette).toBe("pink");
+    fireEvent.click(screen.getByRole("button", { name: /Màu chủ đạo/i }));
+    fireEvent.click(screen.getByRole("radio", { name: "Trung tính" }));
+    expect(useUiStore.getState().palette).toBe("neutral");
+    unmountPopover();
+
+    // 4. ThemeToggle quick button
+    render(<ThemeToggle />);
+    const toggleBtn = screen.getByRole("button", {
+      name: "Chuyển sang chế độ tối",
+    });
+    fireEvent.click(toggleBtn);
+    expect(useUiStore.getState().resolvedTheme).toBe("dark");
+    expect(useUiStore.getState().palette).toBe("neutral");
+    expect(
+      screen.getByRole("button", { name: "Chuyển sang chế độ sáng" })
+    ).toBeInTheDocument();
+  });
+
+  it("contains zero hardcoded hex or fixed Tailwind color utilities in scoped theme UI components", () => {
+    const rawColorPattern =
+      /#[0-9a-fA-F]{3,8}\b|\b(?:bg|text|border|ring|fill|stroke|from|via|to)-(?:(?:slate|gray|zinc|neutral|stone|red|rose|pink|fuchsia|purple|violet|indigo|blue|sky|cyan|teal|emerald|green|lime|yellow|amber|orange)-\d+|white|black)\b/;
+
+    const scopedFiles = [
+      "app/page.tsx",
+      "app/(dashboard)/dashboard/page.tsx",
+      "app/(dashboard)/settings/page.tsx",
+      "app/(dashboard)/ai/conversation/page.tsx",
+      "app/(dashboard)/ai/conversation/result/page.tsx",
+      "shared/components/layout/Sidebar.tsx",
+      "shared/components/layout/AppTopHeader.tsx",
+      "shared/components/feedback/ThemeSelector.tsx",
+      "shared/components/feedback/ThemeToggle.tsx",
+      "shared/components/ui/Toast.tsx",
+      "shared/components/feedback/UserAvatar.tsx",
+      "features/landing/components/LandingShowcaseDeck.tsx",
+      "features/landing/components/HeroQuickStudyCard.tsx",
+      "features/dashboard/components/DashboardSkillChartCard.tsx",
+      "features/dashboard/components/DashboardAiTutorWidget.tsx",
+      "features/dashboard/components/DashboardDailyQuestsCard.tsx",
+      "features/dashboard/components/DashboardLeaderboardCard.tsx",
+      "features/dashboard/components/DashboardMissionDeck.tsx",
+      "features/dashboard/components/DashboardStreakStudio.tsx",
+      "features/ai/conversation/components/AiConversationChatStream.tsx",
+      "features/ai/conversation/components/AiConversationHistoryDrawer.tsx",
+      "features/ai/conversation/components/AiConversationInputDock.tsx",
+      "features/ai/conversation/components/AiConversationInspectorDock.tsx",
+      "features/ai/conversation/components/AiConversationScoreCard.tsx",
+      "features/ai/conversation/components/AiConversationShareModal.tsx",
+      "features/ai/conversation/components/AiConversationTopBar.tsx",
+      "features/ai/conversation/components/AiConversationTopicPicker.tsx",
+      "features/ai/conversation/components/WordLookupModal.tsx",
+      "features/ai/conversation/data/aiTopics.ts",
+      "features/ai/conversation/utils/evaluation.ts",
+    ];
+
+    const violations: string[] = [];
+    for (const relPath of scopedFiles) {
+      const absPath = path.join(process.cwd(), relPath);
+      const lines = fs.readFileSync(absPath, "utf8").split(/\r?\n/);
+      lines.forEach((line, index) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("//") || trimmed.startsWith("{/*")) return;
+        if (rawColorPattern.test(line)) {
+          violations.push(`${relPath}:${index + 1}: ${trimmed}`);
+        }
+      });
+    }
+
+    expect(violations).toEqual([]);
   });
 });

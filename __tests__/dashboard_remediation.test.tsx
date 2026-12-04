@@ -460,7 +460,7 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     );
     const checkinBtn = screen.getByRole("button", { name: /Điểm danh hôm nay/i });
     expect(checkinBtn.className).toContain("bg-emerald-accent");
-    expect(checkinBtn.className).toContain("text-white");
+    expect(checkinBtn.className).toContain("text-[var(--color-primary-contrast)]");
     expect(checkinBtn.textContent?.trim()).toBe("Điểm danh hôm nay");
     expect(screen.getByRole("button", { name: "Tắt nhắc học" })).toBeDefined();
 

@@ -121,19 +121,19 @@ export function AiConversationInputDock({
             onClick={onMicrophoneToggle}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
               isRecording
-                ? "bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-white"
+                ? "bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-[var(--color-primary-contrast)]"
                 : hasTextToSubmit
                 ? "bg-canvas-subtle hover:bg-surface-hover border border-theme text-main"
-                : "bg-brand hover:bg-brand-hover text-white"
+                : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
             }`}
             title={
               isRecording
-                ? "Đang thu âm — bấm lại để dừng và gửi câu"
+                ? "Đang thu âm, bấm lại để dừng và gửi câu"
                 : "Bấm Micro để nói tiếng Anh"
             }
           >
             {isRecording ? (
-              <Square className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
+              <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
             ) : (
               <Mic className="w-4 h-4 stroke-[2]" aria-hidden="true" />
             )}
@@ -187,7 +187,7 @@ export function AiConversationInputDock({
             disabled={!hasTextToSubmit || isAiTyping}
             className={`h-9 sm:h-10 px-3 sm:px-4 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors ${
               hasTextToSubmit && !isAiTyping
-                ? "bg-brand hover:bg-brand-hover text-white font-semibold cursor-pointer"
+                ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold cursor-pointer"
                 : "bg-canvas-subtle border border-theme text-sub font-medium opacity-75 cursor-not-allowed"
             }`}
             title="Gửi câu trả lời (Enter)"

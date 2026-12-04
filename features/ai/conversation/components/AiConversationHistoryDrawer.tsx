@@ -40,7 +40,7 @@ export function AiConversationHistoryDrawer({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-slate-950/40 backdrop-blur-[2px]">
+        <div className="fixed inset-0 z-[var(--z-modal)] flex justify-end bg-[var(--bg-modal-overlay)] backdrop-blur-[2px]">
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -172,7 +172,7 @@ export function AiConversationHistoryDrawer({
                             </p>
                           )}
                           {m.grammarCorrection?.hasError && (
-                            <p className="text-xs text-amber-700 dark:text-amber-300 pt-0.5">
+                            <p className="text-xs text-amber-text pt-0.5">
                               Sửa ngữ pháp: <strong>{m.grammarCorrection.corrected}</strong>
                             </p>
                           )}
@@ -205,23 +205,23 @@ export function AiConversationHistoryDrawer({
                       >
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-emerald-accent shrink-0" aria-hidden="true" />
                             <span className="text-[0.8125rem] font-bold text-main truncate group-hover:text-brand-text transition-colors">
                               {topic.name}
                             </span>
-                            <span className="text-xs text-muted-theme shrink-0">· {dateLabel}</span>
+                            <span className="text-xs text-muted-theme shrink-0">{dateLabel}</span>
                           </div>
                           <p className="text-xs text-sub pl-4 tabular-nums">
-                            {durationMins} · +{session.xpEarned || 35} XP
+                            {durationMins}, +{session.xpEarned || 35} XP
                           </p>
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <div className="text-right">
-                            <span className="text-sm font-black text-brand-text font-mono tabular-nums block leading-tight">
+                            <span className="text-sm font-bold text-brand-text tabular-nums block leading-tight">
                               {session.overallScore || 85}
                             </span>
-                            <span className="text-[0.6875rem] font-bold text-muted-theme uppercase">
+                            <span className="text-xs font-semibold text-muted-theme">
                               Hạng {session.grade || "A"}
                             </span>
                           </div>
@@ -232,12 +232,12 @@ export function AiConversationHistoryDrawer({
                   })}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-20 px-6 text-center space-y-2 text-slate-400">
-                  <History className="w-7 h-7 stroke-1 text-slate-300 dark:text-slate-600" />
-                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                <div className="flex flex-col items-center justify-center py-20 px-6 text-center space-y-2 text-muted-theme">
+                  <History className="w-7 h-7 stroke-1 text-muted-theme" />
+                  <p className="text-xs font-bold text-main">
                     Chưa có lịch sử buổi học
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs leading-relaxed">
+                  <p className="text-xs text-sub max-w-xs leading-relaxed">
                     Hoàn thành và bấm Chấm điểm ở phòng hội thoại để lưu lại kết quả tại đây.
                   </p>
                 </div>

@@ -446,7 +446,7 @@ export function AiConversationTopBar({
               onFinishConversation();
             }}
             disabled={isFinishing}
-            className="h-9 px-3.5 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait whitespace-nowrap"
+            className="h-9 px-3.5 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait whitespace-nowrap"
             title="Hoàn thành và xem trang đánh giá chi tiết"
           >
             <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />

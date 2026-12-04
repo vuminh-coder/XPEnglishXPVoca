@@ -1180,7 +1180,7 @@ export default function AiConversationPage() {
                       className="h-9 px-2 rounded-lg hover:bg-surface-hover text-xs font-bold text-sub flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
                       title="Nhấn để chuyển cấp độ (Dễ / Vừa / Khó)"
                     >
-                      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-slate-500" />
+                      <SlidersHorizontal className="w-3.5 h-3.5 shrink-0 text-muted-theme" />
                       <span>
                         {effectiveDifficulty === "Beginner"
                           ? "Dễ"
@@ -1211,7 +1211,7 @@ export default function AiConversationPage() {
                     type="button"
                     onClick={handleFinishConversation}
                     disabled={isFinishing}
-                    className="h-9 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:cursor-wait shrink-0"
+                    className="h-9 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:cursor-wait shrink-0"
                     title="Hoàn thành và xem trang đánh giá chi tiết"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />
@@ -1284,7 +1284,7 @@ export default function AiConversationPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowGoalsModal(false)}
-              className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-[var(--bg-modal-overlay)] backdrop-blur-xs"
             />
             <motion.div
               initial={{ y: "100%", opacity: 0.5 }}
@@ -1351,7 +1351,7 @@ export default function AiConversationPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowTopicModal(false)}
-              className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"
+              className="fixed inset-0 bg-[var(--bg-modal-overlay)] backdrop-blur-xs"
             />
             <motion.div
               initial={{ y: "100%", opacity: 0.5 }}
@@ -1485,13 +1485,13 @@ export default function AiConversationPage() {
                         >
                           <div className="w-7 h-7 rounded-lg bg-surface border border-theme flex items-center justify-center shrink-0">
                             {persona.id === "strict_interviewer" ? (
-                              <Briefcase className="w-3.5 h-3.5 text-blue-600" />
+                              <Briefcase className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
                             ) : persona.id === "patient_tutor" ? (
-                              <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
+                              <GraduationCap className="w-3.5 h-3.5 text-sub" aria-hidden="true" />
                             ) : persona.id === "challenging_debater" ? (
-                              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                              <Sparkles className="w-3.5 h-3.5 text-sub" aria-hidden="true" />
                             ) : (
-                              <Bot className="w-3.5 h-3.5 text-brand-text" />
+                              <Bot className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -1513,7 +1513,7 @@ export default function AiConversationPage() {
                 <button
                   type="button"
                   onClick={() => setShowTopicModal(false)}
-                  className="w-full sm:w-auto h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors cursor-pointer"
+                  className="w-full sm:w-auto h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Xong
                 </button>

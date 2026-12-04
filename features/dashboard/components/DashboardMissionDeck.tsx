@@ -149,7 +149,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
 
         <Link
           href={targetHref}
-          className="w-full sm:w-auto shrink-0 h-11 px-5 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-sm flex items-center justify-center cursor-pointer transition-colors whitespace-nowrap"
+          className="w-full sm:w-auto shrink-0 h-11 px-5 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-[var(--color-primary-contrast)] font-semibold text-sm flex items-center justify-center cursor-pointer transition-colors whitespace-nowrap"
         >
           Học bài hôm nay
         </Link>

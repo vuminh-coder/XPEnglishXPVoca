@@ -51,12 +51,12 @@
   }
 
   .input-error {
-    border-color: var(--error-400) !important;
-    box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.1) !important;
+    border-color: var(--color-danger) !important;
+    box-shadow: 0 0 0 3px var(--color-danger-tint) !important;
   }
   .input-error-text {
     font-size: var(--text-xs);
-    color: var(--error-500);
+    color: var(--color-danger-text);
     margin-top: var(--space-1);
   }
 

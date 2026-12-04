@@ -234,7 +234,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                           Bạn
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-brand text-white shrink-0 tabular-nums">
+                      <span className="px-2 py-0.5 rounded-md text-xs font-semibold bg-brand text-[var(--color-primary-contrast)] shrink-0 tabular-nums">
                         {leaderboardCriterion === "xp"
                           ? `${effectivePinnedUser.xp ?? 0} XP`
                           : `${effectivePinnedUser.computedMinutes ?? effectivePinnedUser.minutesStudied ?? 0}m`}
@@ -308,7 +308,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                           <span
                             className={`text-xs font-semibold shrink-0 tabular-nums ${
                               isRowCurrentUser
-                                ? "px-2 py-0.5 rounded-md bg-brand text-white"
+                                ? "px-2 py-0.5 rounded-md bg-brand text-[var(--color-primary-contrast)]"
                                 : "text-sub"
                             }`}
                           >

@@ -191,6 +191,9 @@ describe("Core UI Components & Navigation (DOM)", () => {
     mockSearchParams.mockReturnValue(new URLSearchParams(""));
     document.documentElement.removeAttribute("data-theme");
     useUiStore.setState({
+      mode: "light",
+      palette: "blue",
+      resolvedTheme: "light",
       theme: "light",
       sidebarOpen: false,
       sidebarCollapsed: false,
@@ -362,11 +365,13 @@ describe("Core UI Components & Navigation (DOM)", () => {
     });
     expect(onboardingLink).toHaveAttribute("href", "/onboarding");
 
-    const toggleDarkBtn = screen.getByRole("switch", {
-      name: /Chuyển đổi giao diện sáng\/tối/i,
+    const toggleDarkBtn = screen.getByRole("radio", {
+      name: "Tối",
     });
     fireEvent.click(toggleDarkBtn);
 
+    expect(useUiStore.getState().mode).toBe("dark");
+    expect(useUiStore.getState().resolvedTheme).toBe("dark");
     expect(useUiStore.getState().theme).toBe("dark");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });

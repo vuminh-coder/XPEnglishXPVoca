@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
   Compass,
@@ -18,6 +19,7 @@ import {
   Target,
   Volume2,
   X,
+  XCircle,
 } from "lucide-react";
 import { useUiStore } from "@/stores/uiStore";
 import { Topic, Message, SessionEvaluation, AiPersona } from "../types";
@@ -94,12 +96,12 @@ export function AiConversationScoreCard({
 
   const gradeTextColor =
     sessionEvaluation.grade === "S"
-      ? "text-purple-700 dark:text-purple-300"
+      ? "text-brand-text"
       : sessionEvaluation.grade === "A"
-      ? "text-emerald-700 dark:text-emerald-300"
+      ? "text-emerald-text"
       : sessionEvaluation.grade === "B"
       ? "text-brand-text"
-      : "text-amber-700 dark:text-amber-300";
+      : "text-amber-text";
 
   const playAudio = (text: string) => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -167,14 +169,13 @@ export function AiConversationScoreCard({
         <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Primary Focus: Score, Rank & XP (Inline Typography, Zero Pill Boxes) */}
           <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap text-xs font-bold uppercase tracking-wider">
-              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+            <div className="flex items-center gap-2 flex-wrap text-xs font-semibold">
+              <span className="inline-flex items-center gap-1 text-emerald-text">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 Hoàn tất buổi hội thoại
               </span>
-              <span className="text-muted-theme">·</span>
               <span className={gradeTextColor}>
-                Hạng {sessionEvaluation.grade} · {sessionEvaluation.label}
+                Hạng {sessionEvaluation.grade}, {sessionEvaluation.label}
               </span>
             </div>
 
@@ -183,12 +184,12 @@ export function AiConversationScoreCard({
                 <span className="text-4xl sm:text-5xl font-black tracking-tight text-brand-text font-display tabular-nums leading-none">
                   {sessionEvaluation.overallScore}
                 </span>
-                <span className="text-sm sm:text-base font-bold text-muted-theme font-mono">
+                <span className="text-sm sm:text-base font-bold text-muted-theme">
                   /100 điểm
                 </span>
               </div>
 
-              <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-display tabular-nums">
+              <span className="text-sm sm:text-base font-extrabold text-emerald-text font-display tabular-nums">
                 +{sessionEvaluation.xpAward} XP
               </span>
             </div>
@@ -204,7 +205,7 @@ export function AiConversationScoreCard({
                 {currentTopic.name}
               </p>
               <p className="text-xs text-sub font-medium mt-0.5">
-                {currentPersona.name} - {diffLabel} · {formatElapsedTime(elapsedTime)}
+                {currentPersona.name} ({diffLabel}, {formatElapsedTime(elapsedTime)})
               </p>
             </div>
           </div>
@@ -214,10 +215,10 @@ export function AiConversationScoreCard({
         <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-theme bg-canvas-subtle [&>*:nth-child(even)]:border-l [&>*:nth-child(n+3)]:border-t sm:[&>*:nth-child(even)]:border-l-0 sm:[&>*:nth-child(n+3)]:border-t-0 sm:divide-x divide-[var(--xp-border)]">
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
             <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
-              <Target className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <Target className="w-3.5 h-3.5 text-amber-text shrink-0" aria-hidden="true" />
               <span>{currentTopic.id === "free_talk" ? "Mạch hội thoại" : "Mục tiêu đạt"}</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-main font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-main tabular-nums">
               {currentTopic.id === "free_talk"
                 ? `${sessionEvaluation.goalsScore}%`
                 : `${completedGoalsCount}/${currentTopic.goals.length} (${sessionEvaluation.goalsScore}%)`}
@@ -226,30 +227,30 @@ export function AiConversationScoreCard({
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
             <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-text shrink-0" aria-hidden="true" />
               <span>Chuẩn ngữ pháp</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-emerald-text tabular-nums">
               {sessionEvaluation.grammarScore}%
             </span>
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
             <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-brand-text shrink-0" />
+              <MessageSquare className="w-3.5 h-3.5 text-brand-text shrink-0" aria-hidden="true" />
               <span>Lượt tương tác</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-main font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-main tabular-nums">
               {userTurnsCount} câu ({sessionEvaluation.interactionScore}%)
             </span>
           </div>
 
           <div className="px-4 py-3 flex items-center justify-between sm:flex-col sm:items-start sm:gap-1">
             <span className="text-xs font-semibold text-sub flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-brand-text shrink-0" aria-hidden="true" />
               <span>Vốn từ ngữ cảnh</span>
             </span>
-            <span className="text-sm sm:text-base font-bold text-purple-600 dark:text-purple-400 font-mono tabular-nums">
+            <span className="text-sm sm:text-base font-bold text-brand-text tabular-nums">
               {sessionEvaluation.vocabScore}%
             </span>
           </div>
@@ -259,16 +260,16 @@ export function AiConversationScoreCard({
       {/* 3. Editorial Coach Tip & SM-2 Sync Note */}
       <section className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-sub">
+          <h2 className="text-xs font-semibold text-sub">
             Lời khuyên giao tiếp từ {currentPersona.name}
           </h2>
           {uniqueCorrections.length > 0 && (
             <Link
               href="/review"
-              className="text-xs font-bold text-purple-700 dark:text-purple-300 hover:underline inline-flex items-center gap-1"
+              className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1"
             >
-              <Layers className="w-3.5 h-3.5 shrink-0" />
-              <span>Đã lưu {uniqueCorrections.length} câu vào Ôn tập SM-2 ➔</span>
+              <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Đã lưu {uniqueCorrections.length} câu vào Ôn tập SM-2</span>
             </Link>
           )}
         </div>
@@ -281,10 +282,10 @@ export function AiConversationScoreCard({
       <section className="rounded-2xl bg-surface border border-theme shadow-xs overflow-hidden">
         <div className="px-4 sm:px-5 py-3 border-b border-theme flex items-center justify-between gap-2">
           <h2 className="text-xs sm:text-sm font-bold text-main flex items-center gap-2">
-            <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Góp ý ngữ pháp & diễn đạt bản xứ</span>
+            <Lightbulb className="w-4 h-4 text-amber-text shrink-0" aria-hidden="true" />
+            <span>Góp ý ngữ pháp và diễn đạt bản xứ</span>
           </h2>
-          <span className="text-xs font-semibold text-sub font-mono">
+          <span className="text-xs font-semibold text-sub tabular-nums">
             {uniqueCorrections.length} ghi chú
           </span>
         </div>
@@ -296,30 +297,34 @@ export function AiConversationScoreCard({
                 key={idx}
                 className="px-4 sm:px-5 py-3 text-xs sm:text-sm flex items-start gap-2.5"
               >
-                <span className="text-xs font-bold text-slate-400 font-mono shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-muted-theme tabular-nums shrink-0 mt-0.5">
                   #{idx + 1}
                 </span>
                 <div className="space-y-1 flex-1 min-w-0">
                   {item.corrected && (
-                    <div className="leading-relaxed">
-                      <span className="text-rose-600 dark:text-rose-400 line-through mr-1.5 font-medium">
-                        {item.original}
+                    <div className="leading-relaxed flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                      <span className="inline-flex items-center gap-1 text-crimson-text font-medium">
+                        <XCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span className="sr-only">Cần sửa:</span>
+                        <span className="line-through">{item.original}</span>
                       </span>
-                      <span className="text-slate-400 mr-1.5">➔</span>
-                      <strong className="text-emerald-700 dark:text-emerald-300 font-bold">
-                        {item.corrected}
+                      <ArrowRight className="w-3.5 h-3.5 text-muted-theme shrink-0" aria-hidden="true" />
+                      <strong className="inline-flex items-center gap-1 text-emerald-text font-bold">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span className="sr-only">Sửa đúng:</span>
+                        <span>{item.corrected}</span>
                       </strong>
                       {item.explanation && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        <p className="w-full text-xs text-sub mt-0.5">
                           {item.explanation.replace(/^\((.*)\)$/, "$1").trim()}
                         </p>
                       )}
                     </div>
                   )}
                   {item.betterPhrasing && (
-                    <div className="flex items-start justify-between gap-2 text-slate-800 dark:text-slate-200 leading-relaxed">
+                    <div className="flex items-start justify-between gap-2 text-main leading-relaxed">
                       <p className="flex-1 min-w-0">
-                        <span className="font-bold text-emerald-700 dark:text-emerald-400 mr-1.5">
+                        <span className="font-bold text-emerald-text mr-1.5">
                           Tự nhiên hơn:
                         </span>
                         "{item.betterPhrasing}"
@@ -330,7 +335,7 @@ export function AiConversationScoreCard({
                         className="text-xs font-bold text-brand-text hover:underline inline-flex items-center justify-center gap-1 min-h-[2.25rem] px-2 -my-1.5 sm:min-h-0 sm:px-0 sm:my-0 rounded-lg shrink-0 cursor-pointer"
                         title="Nghe cách diễn đạt bản xứ"
                       >
-                        <Volume2 className="w-3.5 h-3.5" />
+                        <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Nghe</span>
                       </button>
                     </div>
@@ -340,10 +345,10 @@ export function AiConversationScoreCard({
             ))}
           </div>
         ) : (
-          <div className="px-4 sm:px-5 py-4 flex items-center gap-2.5 text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 bg-emerald-50/40 dark:bg-emerald-950/15">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+          <div className="px-4 sm:px-5 py-4 flex items-center gap-2.5 text-xs sm:text-sm text-emerald-text bg-emerald-tint">
+            <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0" aria-hidden="true" />
             <span className="font-semibold">
-              Diễn đạt xuất sắc — Bạn đã phản xạ trôi chảy và không gặp lỗi ngữ pháp nghiêm trọng nào.
+              Diễn đạt xuất sắc: Bạn đã phản xạ trôi chảy và không gặp lỗi ngữ pháp nghiêm trọng nào.
             </span>
           </div>
         )}
@@ -433,7 +438,7 @@ export function AiConversationScoreCard({
 
       {/* Topic Selector Modal */}
       {isTopicModalOpen && allTopics && onSelectTopic && (
-        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 bg-black/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 bg-[var(--bg-modal-overlay)] backdrop-blur-xs">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}

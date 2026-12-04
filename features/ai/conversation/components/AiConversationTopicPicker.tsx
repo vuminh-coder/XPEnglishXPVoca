@@ -160,12 +160,12 @@ export function AiConversationTopicPicker({
         <div className="space-y-1">
           <label
             htmlFor="conv-topic-search"
-            className="text-xs font-bold text-slate-700 dark:text-slate-300"
+            className="text-xs font-bold text-sub"
           >
             Chủ đề hội thoại
           </label>
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-muted-theme absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="conv-topic-search"
               name="xp_modal_topic_filter"
@@ -198,7 +198,7 @@ export function AiConversationTopicPicker({
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Xóa nội dung tìm kiếm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-theme hover:text-main cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

@@ -110,7 +110,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               disabled={isAiLoading || !aiQuestion.trim()}
               className={`h-10 px-4 rounded-lg font-semibold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors ${
                 aiQuestion.trim()
-                  ? "bg-brand hover:bg-brand-hover text-white cursor-pointer"
+                  ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] cursor-pointer"
                   : "bg-canvas-subtle text-muted-theme border border-theme cursor-not-allowed"
               }`}
             >

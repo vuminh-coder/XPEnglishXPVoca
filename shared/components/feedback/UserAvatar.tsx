@@ -16,13 +16,13 @@ export interface UserAvatarProps {
   loading?: boolean;
 }
 
-const AVATAR_BG_COLORS = [
-  '#0059bb', // Royal Blue
-  '#059669', // Emerald
-  '#d97706', // Amber
-  '#7c3aed', // Purple
-  '#0284c7', // Sky Blue
-  '#4f46e5', // Indigo
+const AVATAR_BG_TOKENS = [
+  'var(--color-primary)',
+  'var(--color-success)',
+  'var(--color-secondary)',
+  'var(--color-primary-lip)',
+  'var(--color-primary-hover)',
+  'var(--color-success-hover)',
 ];
 
 const GENERIC_PLACEHOLDER_NAMES = new Set([
@@ -44,8 +44,8 @@ const getAvatarBg = (name: string) => {
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  const index = Math.abs(hash) % AVATAR_BG_COLORS.length;
-  return AVATAR_BG_COLORS[index];
+  const index = Math.abs(hash) % AVATAR_BG_TOKENS.length;
+  return AVATAR_BG_TOKENS[index];
 };
 
 const getInitials = (name: string) => {
@@ -162,7 +162,7 @@ export const UserAvatar = ({
   if (normalizedEmoji.length > 0 && !isLegacyGuestMascotEmoji) {
     return (
       <div
-        className={`${sizeClass} rounded-full bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center font-bold text-xs select-none shrink-0 border border-slate-200/80 dark:border-white/10 aspect-square ${className}`}
+        className={`${sizeClass} rounded-full bg-canvas-subtle text-main flex items-center justify-center font-bold text-xs select-none shrink-0 border border-theme aspect-square ${className}`}
         title={cleanName}
       >
         <span className="text-[1.05em] leading-none select-none">{normalizedEmoji}</span>
@@ -174,7 +174,7 @@ export const UserAvatar = ({
   if (isGenericGuestName) {
     return (
       <div
-        className={`${sizeClass} rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 flex items-center justify-center select-none shrink-0 aspect-square border border-slate-200/90 dark:border-slate-700 ${className}`}
+        className={`${sizeClass} rounded-full bg-canvas-subtle text-sub flex items-center justify-center select-none shrink-0 aspect-square border border-theme ${className}`}
         title={cleanName}
         aria-label={cleanName}
       >
@@ -183,14 +183,14 @@ export const UserAvatar = ({
     );
   }
 
-  // Tier 3B: Personalized Learner -> Crisp 60-30-10 Monogram Initials Badge
-  const bgHex = getAvatarBg(cleanName);
+  // Tier 3B: Personalized Learner -> Crisp Monogram Initials Badge driven by Theme Tokens
+  const bgToken = getAvatarBg(cleanName);
   const initials = getInitials(cleanName);
 
   return (
     <div
-      className={`${sizeClass} rounded-full flex items-center justify-center font-bold text-white uppercase select-none shrink-0 aspect-square border border-white/20 ${className}`}
-      style={{ backgroundColor: bgHex }}
+      className={`${sizeClass} rounded-full flex items-center justify-center font-bold text-[var(--color-primary-contrast)] uppercase select-none shrink-0 aspect-square border border-theme ${className}`}
+      style={{ backgroundColor: bgToken }}
       title={cleanName}
     >
       <span className="text-[0.72em] font-sans font-black tracking-wider leading-none">

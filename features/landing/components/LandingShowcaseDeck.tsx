@@ -398,9 +398,9 @@ export function LandingShowcaseDeck({
               }}
               className={`absolute inset-x-0.5 sm:inset-x-2 top-8 sm:top-9 rounded-2xl overflow-hidden border-2 bg-canvas-subtle transition-shadow will-change-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                 isFrontCard
-                  ? "showcase-deck-card-front shadow-[0_18px_40px_-14px_rgba(15,23,42,0.13)] dark:shadow-[0_22px_48px_-12px_rgba(0,0,0,0.55)] cursor-grab active:cursor-grabbing"
+                  ? "showcase-deck-card-front shadow-[var(--shadow-modal)] cursor-grab active:cursor-grabbing"
                   : isVisibleLayer
-                    ? "showcase-deck-card-back shadow-[0_6px_18px_-8px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.4)]"
+                    ? "showcase-deck-card-back shadow-[var(--shadow-card)]"
                     : "border-transparent shadow-none"
               }`}
             >
@@ -452,7 +452,7 @@ export function LandingShowcaseDeck({
                   className={`block h-1.5 rounded-full transition-all ${
                     isActive
                       ? "w-5 bg-brand"
-                      : "w-1.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400"
+                      : "w-1.5 bg-[var(--color-track)]/45 hover:bg-[var(--color-track)]"
                   }`}
                 />
               </button>

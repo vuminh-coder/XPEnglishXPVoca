@@ -279,7 +279,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                             ch.coinReward
                           )
                         }
-                        className="px-3 py-1.5 text-xs font-semibold bg-emerald-accent hover:bg-[var(--color-success-hover)] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+                        className="px-3 py-1.5 text-xs font-semibold bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
                       >
                         {isClaiming ? "Đang nhận..." : "Nhận thưởng"}
                       </button>

@@ -222,7 +222,7 @@ function AiConversationResultContent() {
             <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <Link
                 href="/ai/conversation"
-                className="flex-1 py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-[var(--color-primary-contrast)] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 shadow-xs transition-all"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
                 <span>Vào Hội Thoại AI</span>

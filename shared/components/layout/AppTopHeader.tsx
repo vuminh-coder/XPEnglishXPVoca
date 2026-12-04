@@ -251,7 +251,7 @@ export function AppTopHeader({
 
   const headerBar = (
     <div
-      className={`w-full h-[50px] sm:h-14 bg-navbar backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-theme shadow-[0_1px_3px_rgba(15,23,42,0.03)] dark:shadow-[0_1px_3px_rgba(0,0,0,0.3)] ${
+      className={`w-full h-[50px] sm:h-14 bg-navbar backdrop-blur-md px-2.5 sm:px-6 lg:px-8 flex items-center justify-between gap-1.5 sm:gap-4 select-none shrink-0 border-b border-theme shadow-[var(--shadow-subtle)] ${
         mobileSubNav ? "relative" : `sticky top-0 max-lg:z-[var(--z-navbar)] z-30 ${className}`
       }`}
     >
@@ -320,7 +320,7 @@ export function AppTopHeader({
                   searchProps.onChange("");
                   if (searchProps.onClear) searchProps.onClear();
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-muted-theme hover:text-main cursor-pointer"
                 title="Xóa tìm kiếm"
               >
                 <X className="w-3.5 h-3.5" />
@@ -426,7 +426,7 @@ export function AppTopHeader({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.15, ease: "easeOut" }}
-                className="absolute right-0 top-full mt-2 w-64 sm:w-[16.875rem] p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-xl shadow-slate-300/40 dark:shadow-black/70 space-y-1 select-none z-[9999]"
+                className="absolute right-0 top-full mt-2 w-[17.25rem] max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-[var(--shadow-modal)] space-y-1 select-none z-[9999]"
               >
                 {/* 0. Mini User Profile Summary Header */}
                 {(() => {
@@ -488,10 +488,10 @@ export function AppTopHeader({
                 {/* Divider */}
                 <div className="my-1 border-t border-theme" />
 
-                {/* 3. Direct Light/Dark Theme Switch */}
+                {/* 3. Theme Selector (Mode + Palette) */}
                 <div className="px-2 py-1 space-y-1.5">
-                  <span className="block px-1 text-xs font-medium text-muted-theme">
-                    Chế độ hiển thị
+                  <span className="block px-1 text-xs font-semibold text-main">
+                    Giao diện
                   </span>
                   <ThemeMenuSublist compact />
                 </div>
@@ -538,7 +538,7 @@ export function AppTopHeader({
                       }`}
                     >
                       <div
-                        className={`w-3.5 h-3.5 rounded-full bg-white shadow-xs transform transition-transform duration-200 ease-in-out ${
+                        className={`w-3.5 h-3.5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transform transition-transform duration-200 ease-in-out ${
                           isAiActive ? "translate-x-3.5" : "translate-x-0"
                         }`}
                       />
@@ -556,9 +556,9 @@ export function AppTopHeader({
                     setShowUserMenu(false);
                     logout();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-crimson-text hover:bg-crimson-tint transition-colors cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4 text-rose-600 dark:text-rose-400 stroke-[1.8]" />
+                  <LogOut className="w-4 h-4 text-crimson-text stroke-[1.8]" />
                   <span>Đăng xuất</span>
                 </button>
               </motion.div>

@@ -431,7 +431,7 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
 
     render(<SettingsPage />);
     expect(
-      await screen.findByRole("heading", { name: "Cài đặt Tài khoản & Học tập" })
+      await screen.findByRole("heading", { name: "Cài đặt tài khoản và học tập" })
     ).toBeInTheDocument();
 
     const nameInput = screen.getByLabelText("Họ và tên");

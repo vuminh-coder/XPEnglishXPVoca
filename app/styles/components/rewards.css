@@ -24,8 +24,7 @@
   font-size: var(--text-4xl);
   font-weight: 900;
   font-family: var(--font-display);
-  color: var(--warning-500);
-  text-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+  color: var(--color-warning-text);
 }
 .xp-popup-label {
   font-size: var(--text-sm);
@@ -37,7 +36,7 @@
 .level-up-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.8);
+  background: var(--bg-modal-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -46,7 +45,7 @@
 }
 .level-up-content {
   text-align: center;
-  color: white;
+  color: var(--color-primary-contrast);
   animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .level-up-icon {
@@ -58,14 +57,12 @@
   font-size: var(--text-4xl);
   font-weight: 900;
   font-family: var(--font-display);
-  background: linear-gradient(135deg, #ffd700, #ff9800);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-warning-text);
   margin-bottom: var(--space-2);
 }
 .level-up-level {
   font-size: var(--text-2xl);
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--color-text-secondary);
   margin-bottom: var(--space-6);
 }
 }

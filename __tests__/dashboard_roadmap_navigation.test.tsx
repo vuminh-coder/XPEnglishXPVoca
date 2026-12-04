@@ -108,11 +108,11 @@ describe("Dashboard 'Bắt đầu ngay' -> Roadmap Stage -> Study Studio Continu
         />
       );
 
-      const ctaLink = screen.getByRole("link", { name: /Bắt đầu ngay/i });
+      const ctaLink = screen.getByRole("link", { name: /Học bài hôm nay/i });
       expect(ctaLink.getAttribute("href")).toBe(
         "/study/practice?theme=t_basic_greetings&unit=1&part=1&totalParts=2&subMode=flashcard"
       );
-      expect(screen.getByText("UNIT 1 • CHẶNG 1/6")).toBeTruthy();
+      expect(screen.getByText("Bài 1, chặng 1/6")).toBeTruthy();
       expect(screen.getByRole("heading", { level: 2 }).textContent).toContain(
         "Từ Vựng Cốt Lõi: Chào Hỏi & Giao Tiếp Lịch Sự (Phần 1/2)"
       );

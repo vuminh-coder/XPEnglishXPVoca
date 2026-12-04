@@ -87,128 +87,127 @@ export function AiConversationShareModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 bg-black/60 backdrop-blur-xs">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 bg-[var(--bg-modal-overlay)] backdrop-blur-xs">
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="w-full max-w-lg rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
+        className="w-full max-w-lg rounded-3xl bg-surface border border-theme shadow-[var(--shadow-modal)] overflow-hidden flex flex-col max-h-[90dvh]"
       >
         {/* Header */}
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="p-4 border-b border-theme flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-              <Award className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-xl bg-amber-tint text-amber-text flex items-center justify-center">
+              <Award className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
-                Thẻ Chứng Nhận Thành Tích Hội Thoại
+              <h3 className="text-sm font-bold text-main font-display">
+                Thẻ chứng nhận thành tích hội thoại
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Chia sẻ thành quả luyện tập với bạn bè & cộng đồng
+              <p className="text-xs text-sub">
+                Chia sẻ thành quả luyện tập với bạn bè và cộng đồng
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer transition-colors"
+            aria-label="Đóng thẻ chứng nhận"
+            className="w-8 h-8 rounded-xl hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center cursor-pointer transition-colors"
             title="Đóng modal"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Scrollable Certificate Body */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
-          {/* Certificate Card Artwork */}
+          {/* Folio Certificate Card Artwork */}
           <div
             id="shareable-certificate-card"
-            style={{ background: "var(--gradient-hero)" }}
-            className="p-5 rounded-2xl text-white shadow-xl relative overflow-hidden space-y-4 border border-white/20"
+            className="p-5 rounded-2xl bg-canvas text-main shadow-[var(--shadow-card)] relative overflow-hidden space-y-4 border-2 border-[var(--color-primary)]"
           >
-            {/* Watermark brand element */}
-            <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/5 blur-2xl pointer-events-none" />
-
             {/* Top row */}
-            <div className="flex items-center justify-between border-b border-white/15 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="font-display font-black text-sm tracking-tight text-white">
-                  XP English | XP Voca
+            <div className="flex items-center justify-between border-b border-theme pb-3">
+              <div className="flex items-center gap-1.5">
+                <span className="font-display font-bold text-sm tracking-tight text-main">
+                  XP English
+                </span>
+                <span className="text-muted-theme">|</span>
+                <span className="font-display font-bold text-sm tracking-tight text-brand-text">
+                  XP Voca
                 </span>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40 text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-amber-300 fill-amber-300" />
-                <span>AI Certified</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-brand-tint text-brand-text border border-brand-subtle text-xs font-semibold flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-brand-text" aria-hidden="true" />
+                <span>Chứng nhận AI</span>
               </span>
             </div>
 
             {/* Student & Topic info */}
             <div>
-              <span className="text-xs uppercase font-bold text-blue-200/80 tracking-wider block">
+              <span className="text-xs font-semibold text-sub block">
                 Chứng nhận hoàn tất hội thoại
               </span>
-              <h4 className="text-lg font-black font-display text-white mt-0.5">
+              <h4 className="text-lg font-bold font-display text-main mt-0.5">
                 {userName}
               </h4>
-              <p className="text-xs text-blue-100/90 font-medium mt-1">
-                Chủ đề: <strong className="text-white">{currentTopic.name}</strong> ({currentTopic.nameEn})
+              <p className="text-xs text-sub font-medium mt-1">
+                Chủ đề: <strong className="text-main">{currentTopic.name}</strong> ({currentTopic.nameEn})
               </p>
-              <div className="flex items-center gap-2 mt-2 flex-wrap text-xs text-blue-200">
-                <span className="px-2 py-0.5 rounded-md bg-white/10 border border-white/15 font-mono font-bold">
+              <div className="flex items-center gap-2 mt-2 flex-wrap text-xs text-sub">
+                <span className="px-2 py-0.5 rounded-md bg-canvas-subtle border border-theme font-semibold text-main">
                   {difficulty}
                 </span>
-                <span>•</span>
                 <span>Bạn học: {currentPersona.name} ({currentPersona.roleTitle})</span>
-                <span>•</span>
-                <span>{formatElapsedTime(elapsedTime)}</span>
+                <span>({formatElapsedTime(elapsedTime)})</span>
               </div>
             </div>
 
             {/* Big Score & Grade Display */}
-            <div className="p-3 rounded-xl bg-white/10 dark:bg-black/20 border border-white/20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+            <div className="p-3 rounded-xl bg-surface border border-theme flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300">
-                  <Trophy className="w-7 h-7" />
+                <div className="w-12 h-12 rounded-xl bg-amber-tint border border-theme flex items-center justify-center text-amber-text">
+                  <Trophy className="w-6 h-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="text-xs uppercase font-bold text-blue-200 block">Xếp hạng</span>
-                  <div className="text-xl font-black font-display text-white flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-sub block">Xếp hạng</span>
+                  <div className="text-xl font-bold font-display text-main flex items-center gap-1.5">
                     <span>Hạng {sessionEvaluation.grade}</span>
-                    <span className="text-xs font-normal text-amber-300">({sessionEvaluation.label})</span>
+                    <span className="text-xs font-semibold text-brand-text">({sessionEvaluation.label})</span>
                   </div>
                 </div>
               </div>
 
               <div className="text-right">
-                <span className="text-xs uppercase font-bold text-blue-200 block">Điểm số</span>
-                <span className="text-2xl font-black font-display text-white tabular-nums">
+                <span className="text-xs font-medium text-sub block">Điểm số</span>
+                <span className="text-2xl font-bold font-display text-brand-text tabular-nums">
                   {sessionEvaluation.overallScore}
-                  <span className="text-sm font-normal text-blue-200">/100</span>
+                  <span className="text-sm font-medium text-sub">/100</span>
                 </span>
-                <span className="block text-xs font-bold text-emerald-300">
+                <span className="block text-xs font-semibold text-emerald-text">
                   +{sessionEvaluation.xpAward} XP
                 </span>
               </div>
             </div>
 
             {/* 4 Metrics Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-white">
-              <div className="p-2 rounded-lg bg-white/10 border border-white/15">
-                <span className="text-xs uppercase font-bold text-blue-200 block">Mục tiêu</span>
-                <span className="text-xs font-black font-mono">{completedGoalsCount}/{currentTopic.goals.length}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center">
+              <div className="p-2 rounded-lg bg-surface border border-theme">
+                <span className="text-xs font-medium text-sub block">Mục tiêu</span>
+                <span className="text-xs font-bold text-main tabular-nums">{completedGoalsCount}/{currentTopic.goals.length}</span>
               </div>
-              <div className="p-2 rounded-lg bg-white/10 border border-white/15">
-                <span className="text-xs uppercase font-bold text-blue-200 block">Ngữ pháp</span>
-                <span className="text-xs font-black font-mono">{sessionEvaluation.grammarScore}%</span>
+              <div className="p-2 rounded-lg bg-surface border border-theme">
+                <span className="text-xs font-medium text-sub block">Ngữ pháp</span>
+                <span className="text-xs font-bold text-emerald-text tabular-nums">{sessionEvaluation.grammarScore}%</span>
               </div>
-              <div className="p-2 rounded-lg bg-white/10 border border-white/15">
-                <span className="text-xs uppercase font-bold text-blue-200 block">Tương tác</span>
-                <span className="text-xs font-black font-mono">{userTurnsCount} câu</span>
+              <div className="p-2 rounded-lg bg-surface border border-theme">
+                <span className="text-xs font-medium text-sub block">Tương tác</span>
+                <span className="text-xs font-bold text-main tabular-nums">{userTurnsCount} câu</span>
               </div>
-              <div className="p-2 rounded-lg bg-white/10 border border-white/15">
-                <span className="text-xs uppercase font-bold text-blue-200 block">Từ vựng</span>
-                <span className="text-xs font-black font-mono">{sessionEvaluation.vocabScore}%</span>
+              <div className="p-2 rounded-lg bg-surface border border-theme">
+                <span className="text-xs font-medium text-sub block">Từ vựng</span>
+                <span className="text-xs font-bold text-brand-text tabular-nums">{sessionEvaluation.vocabScore}%</span>
               </div>
             </div>
           </div>
@@ -218,17 +217,17 @@ export function AiConversationShareModal({
             <button
               type="button"
               onClick={handleCopyText}
-              className="w-full py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98] cursor-pointer"
             >
               {copiedText ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-300" />
-                  <span>Đã Sao Chép Lời Khoe Điểm! ✨</span>
+                  <Check className="w-4 h-4 text-current" aria-hidden="true" />
+                  <span>Đã sao chép lời chia sẻ</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4" />
-                  <span>Sao Chép Bài Đăng Khoe Thành Tích</span>
+                  <Copy className="w-4 h-4" aria-hidden="true" />
+                  <span>Sao chép bài đăng khoe thành tích</span>
                 </>
               )}
             </button>
@@ -240,13 +239,13 @@ export function AiConversationShareModal({
             >
               {copiedLink ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Đã Sao Chép Liên Kết!</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-text" aria-hidden="true" />
+                  <span className="text-emerald-text">Đã sao chép liên kết</span>
                 </>
               ) : (
                 <>
-                  <Link2 className="w-3.5 h-3.5 text-muted-theme" />
-                  <span>Sao Chép Liên Kết Luyện Tập</span>
+                  <Link2 className="w-3.5 h-3.5 text-muted-theme" aria-hidden="true" />
+                  <span>Sao chép liên kết luyện tập</span>
                 </>
               )}
             </button>

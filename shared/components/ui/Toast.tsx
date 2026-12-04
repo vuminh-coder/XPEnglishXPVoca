@@ -23,11 +23,11 @@ import {
 } from "lucide-react";
 
 const accentBorderMap: Record<ToastType, string> = {
-  success: "border-l-emerald-500",
+  success: "border-l-[var(--color-success)]",
   info: "border-l-[var(--color-primary)]",
-  warning: "border-l-amber-500",
-  error: "border-l-rose-500",
-  xp: "border-l-amber-500",
+  warning: "border-l-[var(--color-warning)]",
+  error: "border-l-[var(--color-danger)]",
+  xp: "border-l-[var(--color-warning)]",
 };
 
 export function hasNegativeToastIntent(toast: {
@@ -60,7 +60,7 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
     combined.includes("luyện lại")
   ) {
     return {
-      color: "text-rose-600 dark:text-rose-400",
+      color: "text-crimson-text",
       icon: <RotateCcw className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -72,12 +72,12 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
   ) {
     if (toast.type === "error" || combined.includes("lỗi") || combined.includes("thất bại")) {
       return {
-        color: "text-rose-600 dark:text-rose-400",
+        color: "text-crimson-text",
         icon: <XCircle className="w-4 h-4 stroke-[2.2]" />,
       };
     }
     return {
-      color: "text-amber-600 dark:text-amber-400",
+      color: "text-amber-text",
       icon: <AlertTriangle className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -89,7 +89,7 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
     combined.includes("chúc mừng")
   ) {
     return {
-      color: "text-emerald-600 dark:text-emerald-400",
+      color: "text-emerald-text",
       icon: <Trophy className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -100,7 +100,7 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
     combined.includes("timeout")
   ) {
     return {
-      color: "text-amber-600 dark:text-amber-400",
+      color: "text-amber-text",
       icon: <Clock className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -158,7 +158,7 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
 
   if (combined.includes("copy") || combined.includes("sao chép") || combined.includes("clipboard")) {
     return {
-      color: "text-emerald-600 dark:text-emerald-400",
+      color: "text-emerald-text",
       icon: <Copy className="w-4 h-4 stroke-[2.2]" />,
     };
   }
@@ -171,7 +171,7 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
   ) {
     if (toast.type === "error" || toast.type === "warning") {
       return {
-        color: "text-rose-600 dark:text-rose-400",
+        color: "text-crimson-text",
         icon: <MicOff className="w-4 h-4 stroke-[2.2]" />,
       };
     }
@@ -191,22 +191,22 @@ function getToastVisual(toast: { type: ToastType; title: string; message?: strin
   switch (toast.type) {
     case "success":
       return {
-        color: "text-emerald-600 dark:text-emerald-400",
+        color: "text-emerald-text",
         icon: <CheckCircle2 className="w-4 h-4 stroke-[2.2]" />,
       };
     case "warning":
       return {
-        color: "text-amber-600 dark:text-amber-400",
+        color: "text-amber-text",
         icon: <AlertTriangle className="w-4 h-4 stroke-[2.2]" />,
       };
     case "error":
       return {
-        color: "text-rose-600 dark:text-rose-400",
+        color: "text-crimson-text",
         icon: <XCircle className="w-4 h-4 stroke-[2.2]" />,
       };
     case "xp":
       return {
-        color: "text-amber-500 dark:text-amber-400",
+        color: "text-amber-text",
         icon: <Zap className="w-4 h-4 fill-current" />,
       };
     case "info":
@@ -226,7 +226,7 @@ function cleanEmoji(text: string): string {
 
 function getToastAccentClass(toast: { type: ToastType; title: string }) {
   if (/^CHƯA ĐẠT\b/i.test(cleanEmoji(toast.title))) {
-    return "border-l-rose-500";
+    return "border-l-[var(--color-danger)]";
   }
   return accentBorderMap[toast.type];
 }
@@ -240,11 +240,11 @@ function renderToastTitle(title: string) {
       .trim();
     return (
       <span className="inline-flex items-center gap-1.5 flex-wrap">
-        <span className="text-emerald-600 dark:text-emerald-400 font-extrabold tracking-tight">
+        <span className="text-emerald-text font-extrabold tracking-tight">
           ĐÃ ĐẠT
         </span>
         {cleanRemainder && (
-          <span className="text-slate-900 dark:text-white font-bold">
+          <span className="text-main font-bold">
             {cleanRemainder}
           </span>
         )}
@@ -258,11 +258,11 @@ function renderToastTitle(title: string) {
       .trim();
     return (
       <span className="inline-flex items-center gap-1.5 flex-wrap">
-        <span className="text-rose-600 dark:text-rose-400 font-extrabold tracking-tight">
+        <span className="text-crimson-text font-extrabold tracking-tight">
           CHƯA ĐẠT
         </span>
         {cleanRemainder && (
-          <span className="text-slate-900 dark:text-white font-bold">
+          <span className="text-main font-bold">
             {cleanRemainder}
           </span>
         )}
@@ -274,11 +274,11 @@ function renderToastTitle(title: string) {
     const cleanRemainder = cleaned.replace(/^HOÀN THÀNH\s*(?:BÀI\s*)?/i, "").trim();
     return (
       <span className="inline-flex items-center gap-1.5 flex-wrap">
-        <span className="text-emerald-600 dark:text-emerald-400 font-extrabold tracking-tight">
+        <span className="text-emerald-text font-extrabold tracking-tight">
           HOÀN THÀNH
         </span>
         {cleanRemainder && (
-          <span className="text-slate-900 dark:text-white font-bold">
+          <span className="text-main font-bold">
             {cleanRemainder}
           </span>
         )}

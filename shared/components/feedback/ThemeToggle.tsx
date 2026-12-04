@@ -4,22 +4,25 @@ import {
   ThemeModeIcon,
   ThemePopoverButton,
 } from '@/shared/components/feedback/ThemeSelector';
-import { getThemeMeta, resolveThemeId, useUiStore } from '@/stores/uiStore';
+import { useUiStore } from '@/stores/uiStore';
 
 export default function ThemeToggle() {
-  const theme = useUiStore((state) => state.theme);
+  const resolvedTheme = useUiStore((state) => state.resolvedTheme);
   const toggleTheme = useUiStore((state) => state.toggleTheme);
-  const activeMeta = getThemeMeta(resolveThemeId(theme));
+  const label =
+    resolvedTheme === 'dark'
+      ? 'Chuyển sang chế độ sáng'
+      : 'Chuyển sang chế độ tối';
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className="p-2 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main transition-colors cursor-pointer inline-flex items-center justify-center"
-      title={`Chuyển nhanh Sáng/Tối (${activeMeta.label})`}
-      aria-label={`Chuyển nhanh Sáng/Tối (${activeMeta.label})`}
+      className="w-9 h-9 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-[var(--color-control-border)] text-main transition-colors cursor-pointer inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+      title={label}
+      aria-label={label}
     >
-      <ThemeModeIcon option={activeMeta} className="w-4 h-4" strokeWidth={2} />
+      <ThemeModeIcon mode={resolvedTheme} className="w-4 h-4" strokeWidth={2} />
     </button>
   );
 }

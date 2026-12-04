@@ -54,7 +54,7 @@ export function WordLookupModal({
                 type="button"
                 onClick={onSaveWord}
                 aria-label="Lưu vào Sổ tay từ vựng"
-                className="w-9 h-9 lg:w-8 lg:h-8 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/50 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
+                className="w-9 h-9 lg:w-8 lg:h-8 rounded-lg bg-amber-tint hover:bg-surface-hover text-amber-text border border-theme flex items-center justify-center transition-colors cursor-pointer active:scale-90 shadow-2xs"
                 title="Lưu vào Sổ tay từ vựng"
               >
                 <Bookmark className="w-4 h-4 lg:w-3.5 lg:h-3.5" />

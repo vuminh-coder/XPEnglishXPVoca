@@ -24,20 +24,12 @@ import {
 } from "@/features/analytics/utils/chartGeometry";
 import { SKILL_SUB_ACTIONS } from "@/features/analytics/constants";
 
-const SKILL_LIGHT_COLORS: Record<SkillType, string> = {
-  dictation: "#0B4EA2",
-  shadowing: "#185BB5",
-  speaking: "#0B4EA2",
-  vocab: "#0E6B47",
-  writing: "#935406",
-};
-
-const SKILL_DARK_COLORS: Record<SkillType, string> = {
-  dictation: "#74B3FF",
-  shadowing: "#74B3FF",
-  speaking: "#74B3FF",
-  vocab: "#56DDA4",
-  writing: "#F5BC49",
+const SKILL_TOKEN_COLORS: Record<SkillType, string> = {
+  dictation: "var(--color-primary-text)",
+  shadowing: "var(--color-secondary)",
+  speaking: "var(--color-primary-text)",
+  vocab: "var(--color-success-text)",
+  writing: "var(--color-warning-text)",
 };
 
 const SKILL_TAB_CONFIGS = [
@@ -91,15 +83,9 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
   bestDayMinutes: propBestDay,
   targetYPoints: propTargetYPoints,
 }: DashboardSkillChartCardProps) {
-  const baseConfig = propSkillConfig || SKILL_CONFIGS[activeSkillTab as SkillType] || {
-    color: "#0B4EA2",
-    gradientId: "folioChartFill",
-    label: "Kỹ năng",
-  };
-  const lightSkillColor =
-    SKILL_LIGHT_COLORS[activeSkillTab as SkillType] ?? baseConfig.color;
-  const darkSkillColor =
-    SKILL_DARK_COLORS[activeSkillTab as SkillType] ?? lightSkillColor;
+  void propSkillConfig;
+  const skillAccentToken =
+    SKILL_TOKEN_COLORS[activeSkillTab as SkillType] ?? "var(--color-primary-text)";
 
   const todayIso = getLocalDateString(new Date());
   const normalizedWeekData = useMemo(
@@ -197,8 +183,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
       suppressHydrationWarning
       style={
         {
-          "--skill-accent": lightSkillColor,
-          "--skill-accent-dark": darkSkillColor,
+          "--skill-accent": skillAccentToken,
         } as React.CSSProperties
       }
       className="space-y-3.5"
@@ -430,19 +415,18 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                       <>
                         <path
                           d={areaD}
-                          fill={lightSkillColor}
+                          fill="var(--skill-accent)"
                           fillOpacity="0.09"
-                          className="dark:fill-[var(--skill-accent-dark)]"
                         />
 
                         <path
                           d={pathD}
                           fill="none"
-                          stroke={lightSkillColor}
+                          stroke="var(--skill-accent)"
                           strokeWidth="2.4"
                           strokeLinecap="round"
                           strokeLinejoin="round"
-                          className="stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)] transition-colors duration-200"
+                          className="transition-colors duration-200"
                         />
                       </>
                     )}
@@ -455,7 +439,8 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                           cx={animatedPoints[hoveredIdx].x}
                           cy={animatedPoints[hoveredIdx].y}
                           r="4"
-                          className="pointer-events-none fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] opacity-75"
+                          fill="var(--skill-accent)"
+                          className="pointer-events-none opacity-75"
                         />
                       )}
 
@@ -467,25 +452,24 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                             y1={selPoint.y + 6}
                             x2={selPoint.x}
                             y2={204}
-                            stroke={lightSkillColor}
+                            stroke="var(--skill-accent)"
                             strokeWidth="1.4"
                             strokeDasharray="2 3"
                             strokeOpacity="0.45"
-                            className="stroke-[var(--skill-accent)] dark:stroke-[var(--skill-accent-dark)]"
                           />
                         )}
                         <circle
                           cx={selPoint.x}
                           cy={selPoint.y}
                           r="9"
+                          fill="var(--skill-accent)"
                           fillOpacity="0.14"
-                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)]"
                         />
                         <circle
                           cx={selPoint.x}
                           cy={selPoint.y}
                           r="4.5"
-                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)]"
+                          fill="var(--skill-accent)"
                         />
                         <text
                           suppressHydrationWarning
@@ -493,7 +477,8 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                           y={tooltipLayout.textY}
                           textAnchor="middle"
                           dominantBaseline="central"
-                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] font-sans text-[1rem] sm:text-[0.9375rem] font-bold tracking-tight select-none tabular-nums"
+                          fill="var(--skill-accent)"
+                          className="font-sans text-[1rem] sm:text-[0.9375rem] font-bold tracking-tight select-none tabular-nums"
                         >
                           {selPoint.minutes} phút
                         </text>
@@ -605,7 +590,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
         <Link
           href={subAction.href}
-          className="shrink-0 min-h-[2.25rem] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-tint text-brand-text border border-brand-subtle hover:bg-brand hover:text-white flex items-center cursor-pointer transition-colors whitespace-nowrap"
+          className="shrink-0 min-h-[2.25rem] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-tint text-brand-text border border-brand-subtle hover:bg-brand hover:text-[var(--color-primary-contrast)] flex items-center cursor-pointer transition-colors whitespace-nowrap"
         >
           {subAction.ctaLabel}
         </Link>

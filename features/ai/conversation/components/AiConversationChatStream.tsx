@@ -211,7 +211,7 @@ export function AiConversationChatStream({
             className={`h-9 px-2 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer shrink-0 ${
               soundEnabled
                 ? "text-brand-text hover:bg-brand-tint"
-                : "text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                : "text-crimson-text hover:bg-crimson-tint"
             }`}
             title={soundEnabled ? "Tắt âm thanh phát" : "Bật âm thanh phát"}
           >
@@ -277,7 +277,7 @@ export function AiConversationChatStream({
               >
                 {isAi && (
                   <AiSparkleAvatar
-                    label={currentPersona ? `${currentPersona.name} · AI Tutor` : "XP AI Tutor"}
+                    label={currentPersona ? `${currentPersona.name} (Trợ lý AI)` : "Trợ lý AI"}
                     isActive={isCurrentSpeaking}
                   />
                 )}
@@ -291,7 +291,7 @@ export function AiConversationChatStream({
                     className={`p-3.5 sm:p-4 rounded-2xl text-xs sm:text-sm leading-relaxed transition-all w-fit max-w-full break-words ${
                       isAi
                         ? "bg-surface border border-theme text-main rounded-tl-xs shadow-2xs"
-                        : "bg-brand text-white shadow-xs rounded-tr-xs"
+                        : "bg-brand text-[var(--color-primary-contrast)] shadow-xs rounded-tr-xs"
                     }`}
                   >
                     {isAi ? (
@@ -503,8 +503,8 @@ export function AiConversationChatStream({
                       >
                         {copiedMsgId === msg.id ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-500" strokeWidth={2.2} />
-                            <span className="text-emerald-600 dark:text-emerald-400 text-xs">Đã chép</span>
+                            <Check className="w-3.5 h-3.5 text-emerald-text" strokeWidth={2.2} />
+                            <span className="text-emerald-text text-xs">Đã chép</span>
                           </>
                         ) : (
                           <>

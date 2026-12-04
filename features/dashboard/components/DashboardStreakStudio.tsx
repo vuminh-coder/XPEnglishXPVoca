@@ -223,12 +223,12 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                 type="button"
                 onClick={handleCheckIn}
                 disabled={isCheckingIn}
-                className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] text-white font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isCheckingIn ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" aria-hidden="true" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[var(--color-primary-contrast)] shrink-0" aria-hidden="true" />
                 ) : (
-                  <CalendarCheck className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
+                  <CalendarCheck className="w-4 h-4 text-[var(--color-primary-contrast)] shrink-0" aria-hidden="true" />
                 )}
                 <span className="truncate">
                   {isCheckingIn ? "Đang điểm danh..." : "Điểm danh hôm nay"}
