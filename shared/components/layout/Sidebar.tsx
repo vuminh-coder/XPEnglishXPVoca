@@ -1,12 +1,12 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import {
   getThemeMeta,
   isDarkTheme,
+  readPersistedSidebarCollapsed,
   resolveThemeId,
   useUiStore,
 } from "@/stores/uiStore";
@@ -22,7 +22,6 @@ import {
   PanelLeftClose,
   PanelLeft,
   ChevronDown,
-  ChevronRight,
   Crown,
   Video,
   ListOrdered,
@@ -60,93 +59,93 @@ interface SidebarSection {
 
 const sections: SidebarSection[] = [
   {
-    title: "TỔNG QUAN",
+    title: "Chính",
     links: [
       {
         name: "Trang chủ",
         path: "/dashboard",
-        icon: <Home className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <Home className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "dashboard",
       },
       {
         name: "Thống kê",
         path: "/analytics",
-        icon: <BarChart3 className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <BarChart3 className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "analytics",
       },
     ],
   },
   {
-    title: "LUYỆN TẬP",
+    title: "Luyện tập",
     links: [
       {
         name: "Luyện Nghe – Nói",
         path: "/study/listening-speaking",
-        icon: <Headphones className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <Headphones className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "listening-speaking",
       },
       {
         name: "Hội thoại AI",
         path: "/ai/conversation",
-        icon: <Wand2 className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <Wand2 className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "aichat",
       },
       {
         name: "Đọc hiểu",
         path: "/study/reading",
-        icon: <BookText className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <BookText className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "reading",
       },
       {
         name: "Luyện Từ & Câu",
         path: "/study/practice",
-        icon: <BookOpen className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <BookOpen className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "practice",
       },
       {
         name: "Thi thử đề",
         path: "/study/exam-prep",
-        icon: <FileText className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <FileText className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "examprep",
       },
     ],
   },
   {
-    title: "THƯ VIỆN",
+    title: "Tài liệu",
     links: [
       {
         name: "Video của tôi",
         path: "/myvideo",
-        icon: <Video className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <Video className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "myvideo",
       },
       {
         name: "Danh sách từ",
         path: "/vocabulary",
-        icon: <ListOrdered className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <ListOrdered className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "vocabulary",
       },
       {
         name: "Ngữ pháp AI",
         path: "/study/grammar",
-        icon: <BookMarked className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <BookMarked className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "grammar",
       },
     ],
   },
   {
-    title: "TIẾN ĐỘ",
+    title: "Tiến độ",
     links: [
       {
         name: "Lộ trình AI",
         path: "/roadmap",
-        icon: <Compass className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <Compass className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "roadmap",
       },
       {
         name: "Xếp hạng",
         path: "/community/leaderboard",
-        icon: <Trophy className="w-[1.4375rem] h-[1.4375rem]" strokeWidth={1.9} />,
+        icon: <Trophy className="w-[1.375rem] h-[1.375rem]" strokeWidth={1.85} />,
         page: "community",
       },
     ],
@@ -178,8 +177,136 @@ function SidebarNavInner({
   const activeThemeMeta = getThemeMeta(resolveThemeId(theme));
   const activeIsDark = isDarkTheme(theme);
   const [showUserMenu, setShowUserMenu] = React.useState(false);
-  const [showThemeSubmenu, setShowThemeSubmenu] = React.useState(false);
   const userMenuRef = React.useRef<HTMLDivElement | null>(null);
+  const navRef = React.useRef<HTMLElement | null>(null);
+  const isPointerInteractionRef = React.useRef(false);
+  const [scrollFades, setScrollFades] = React.useState<{
+    top: boolean;
+    bottom: boolean;
+  }>({ top: false, bottom: false });
+  const [collapsedTooltip, setCollapsedTooltip] = React.useState<{
+    key: string;
+    label: string;
+    top: number;
+    left: number;
+  } | null>(null);
+
+  const isDesktopViewport = () =>
+    typeof window === "undefined" || window.innerWidth >= 1024;
+
+  const showCollapsedTooltip = React.useCallback(
+    (key: string, label: string, target: HTMLElement, fromFocus = false) => {
+      if (!sidebarCollapsed || !isDesktopViewport()) return;
+      if (fromFocus && isPointerInteractionRef.current) return;
+      const rect = target.getBoundingClientRect();
+      const hasCoords =
+        rect.width > 0 || rect.height > 0 || rect.top > 0 || rect.left > 0;
+      setCollapsedTooltip({
+        key,
+        label,
+        top: hasCoords ? rect.top + rect.height / 2 : 0,
+        left: hasCoords ? rect.right + 10 : 78,
+      });
+    },
+    [sidebarCollapsed]
+  );
+
+  React.useEffect(() => {
+    const onPointerDown = () => {
+      isPointerInteractionRef.current = true;
+    };
+    const onKeyDown = () => {
+      isPointerInteractionRef.current = false;
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, []);
+
+  const clearCollapsedTooltip = React.useCallback((key?: string) => {
+    setCollapsedTooltip((prev) => {
+      if (!prev) return null;
+      if (key && prev.key !== key) return prev;
+      return null;
+    });
+  }, []);
+
+  React.useEffect(() => {
+    setCollapsedTooltip(null);
+  }, [sidebarCollapsed, pathname]);
+
+  React.useEffect(() => {
+    if (!sidebarCollapsed || !collapsedTooltip) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setCollapsedTooltip(null);
+    };
+    window.addEventListener("keydown", handleEsc);
+    return () => window.removeEventListener("keydown", handleEsc);
+  }, [sidebarCollapsed, collapsedTooltip]);
+
+  const updateScrollFades = React.useCallback(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    if (maxScroll <= 2) {
+      setScrollFades((prev) =>
+        prev.top || prev.bottom ? { top: false, bottom: false } : prev
+      );
+      return;
+    }
+    const top = el.scrollTop > 2;
+    const bottom = el.scrollTop < maxScroll - 2;
+    setScrollFades((prev) =>
+      prev.top === top && prev.bottom === bottom ? prev : { top, bottom }
+    );
+  }, []);
+
+  React.useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+
+    // Reset to top on mount / route change so first items never stay clipped behind header,
+    // then scroll only when the active item sits outside the visible viewport frame.
+    el.scrollTop = 0;
+    const activeEl = el.querySelector('[aria-current="page"]') as HTMLElement | null;
+    if (activeEl) {
+      const elRect = el.getBoundingClientRect();
+      const activeRect = activeEl.getBoundingClientRect();
+      const hasLayoutMetrics = elRect.height > 0 && activeRect.height > 0;
+      if (hasLayoutMetrics) {
+        const padding = 8;
+        if (activeRect.top < elRect.top + padding) {
+          el.scrollTop = Math.max(
+            0,
+            el.scrollTop - (elRect.top + padding - activeRect.top)
+          );
+        } else if (activeRect.bottom > elRect.bottom - padding) {
+          el.scrollTop += activeRect.bottom - (elRect.bottom - padding);
+        }
+      } else if (typeof activeEl.scrollIntoView === "function") {
+        activeEl.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    updateScrollFades();
+
+    const onResize = () => updateScrollFades();
+    window.addEventListener("resize", onResize);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => updateScrollFades());
+      observer.observe(el);
+    }
+
+    return () => {
+      window.removeEventListener("resize", onResize);
+      observer?.disconnect();
+    };
+  }, [pathname, sidebarCollapsed, sidebarOpen, updateScrollFades]);
 
   React.useEffect(() => {
     if (!sidebarOpen || typeof window === "undefined") return;
@@ -203,7 +330,6 @@ function SidebarNavInner({
         !userMenuRef.current.contains(e.target as Node)
       ) {
         setShowUserMenu(false);
-        setShowThemeSubmenu(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -219,49 +345,104 @@ function SidebarNavInner({
       >
         {/* 1. TOP BRAND HEADER */}
         <div
-          className={`flex items-center justify-between px-4 min-h-[3.75rem] lg:h-[3.75rem] shrink-0 ${
-            sidebarCollapsed ? "lg:px-2" : "lg:px-4"
+          className={`flex items-center justify-between px-4 min-h-[3.5rem] shrink-0 border-b border-theme/60 ${
+            sidebarCollapsed
+              ? "lg:h-auto lg:px-2 lg:py-2"
+              : "lg:h-[3.75rem] lg:px-4"
           }`}
         >
           {/* Desktop View (>= 1024px) */}
-          <div className="hidden lg:flex items-center justify-between w-full">
+          <div
+            className={`hidden lg:flex w-full ${
+              sidebarCollapsed
+                ? "flex-col items-center gap-1"
+                : "items-center justify-between"
+            }`}
+          >
             {sidebarCollapsed ? (
-              /* Show compact logo icon when collapsed on Desktop without corner clipping */
-              <Link
-                href="/dashboard"
-                className="mx-auto flex items-center justify-center w-9 h-9 p-0.5 overflow-visible transition-transform active:scale-95 select-none"
-                title="Trang chủ"
-              >
-                <Image
-                  src="/icons/icon-any-192x192.png"
-                  alt="XP Logo"
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 object-contain block select-none pointer-events-none shrink-0"
-                />
-              </Link>
+              /* Collapsed Desktop: Wordmark-synced monogram + always-visible Expand button */
+              <>
+                <Link
+                  href="/dashboard"
+                  aria-label="Trang chủ XP English"
+                  data-testid="sidebar-collapsed-wordmark"
+                  aria-describedby={
+                    collapsedTooltip?.key === "collapsed-brand"
+                      ? "sidebar-collapsed-tooltip"
+                      : undefined
+                  }
+                  onMouseEnter={(e) =>
+                    showCollapsedTooltip("collapsed-brand", "Trang chủ", e.currentTarget)
+                  }
+                  onMouseLeave={() => clearCollapsedTooltip("collapsed-brand")}
+                  onFocus={(e) =>
+                    showCollapsedTooltip("collapsed-brand", "Trang chủ", e.currentTarget, true)
+                  }
+                  onBlur={() => clearCollapsedTooltip("collapsed-brand")}
+                  className="mx-auto flex items-center justify-center w-10 h-8 rounded-lg overflow-visible hover:bg-surface-hover transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 select-none"
+                >
+                  <span className="font-display font-bold text-[1.0625rem] tracking-tight leading-none">
+                    <span className="text-main">X</span>
+                    <span className="text-brand-text">P</span>
+                  </span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCollapsedTooltip(null);
+                    toggleSidebarCollapsed();
+                  }}
+                  onMouseEnter={(e) =>
+                    showCollapsedTooltip(
+                      "collapsed-expand",
+                      "Mở rộng thanh bên",
+                      e.currentTarget
+                    )
+                  }
+                  onMouseLeave={() => clearCollapsedTooltip("collapsed-expand")}
+                  onFocus={(e) =>
+                    showCollapsedTooltip(
+                      "collapsed-expand",
+                      "Mở rộng thanh bên",
+                      e.currentTarget,
+                      true
+                    )
+                  }
+                  onBlur={() => clearCollapsedTooltip("collapsed-expand")}
+                  aria-describedby={
+                    collapsedTooltip?.key === "collapsed-expand"
+                      ? "sidebar-collapsed-tooltip"
+                      : undefined
+                  }
+                  className="w-10 h-8 rounded-lg bg-transparent text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer shrink-0 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+                  aria-label="Mở rộng thanh bên"
+                >
+                  <PanelLeft className="w-[1.1875rem] h-[1.1875rem] stroke-[1.9]" />
+                </button>
+              </>
             ) : (
               /* When expanded on Desktop: Brand Text + Collapse Toggle Button */
               <>
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-2 group shrink-0"
+                  className="flex items-center gap-2 shrink-0"
                 >
-                  <div className="text-[1.125rem] sm:text-[1.1875rem] font-black text-main flex items-center gap-1 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none">
-                    <span className="text-brand-text">XP</span> English
-                    <span className="text-amber-500 font-normal">|</span>
-                    <span className="text-amber-500">XP Voca</span>
+                  <div className="text-[1.0625rem] sm:text-[1.125rem] font-bold text-main flex items-center gap-1.5 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none">
+                    <span>XP English</span>
+                    <span className="text-muted-theme font-normal">|</span>
+                    <span className="text-brand-text">XP Voca</span>
                   </div>
                 </Link>
 
                 <button
                   type="button"
                   onClick={toggleSidebarCollapsed}
-                  className="p-0.5 bg-transparent hover:bg-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0 border-0 outline-none flex items-center justify-center"
+                  className="w-8 h-8 rounded-lg bg-transparent hover:bg-surface-hover text-sub hover:text-main transition-colors cursor-pointer shrink-0 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
                   title="Thu gọn thanh bên"
                   aria-label="Thu gọn thanh bên"
                 >
-                  <PanelLeftClose className="w-[1.3125rem] h-[1.3125rem] stroke-[2]" />
+                  <PanelLeftClose className="w-[1.25rem] h-[1.25rem] stroke-[1.9]" />
                 </button>
               </>
             )}
@@ -272,209 +453,257 @@ function SidebarNavInner({
             <Link
               href="/dashboard"
               onClick={() => sidebarOpen && toggleSidebar()}
-              className="flex items-center gap-1.5 group shrink-0"
+              className="flex items-center gap-1.5 shrink-0"
             >
-              <div className="text-[1.125rem] sm:text-[1.1875rem] font-black text-main flex items-center gap-1 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none">
-                <span className="text-brand-text">XP</span> English
-                <span className="text-amber-500 font-normal">|</span>
-                <span className="text-amber-500">XP Voca</span>
+              <div className="text-[1.0625rem] sm:text-[1.125rem] font-bold text-main flex items-center gap-1.5 whitespace-nowrap font-display leading-snug py-0.5 tracking-tight select-none">
+                <span>XP English</span>
+                <span className="text-muted-theme font-normal">|</span>
+                <span className="text-brand-text">XP Voca</span>
               </div>
             </Link>
 
             <button
               type="button"
               onClick={toggleSidebar}
-              className="p-0.5 bg-transparent hover:bg-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0 border-0 outline-none flex items-center justify-center"
+              className="p-1 bg-transparent hover:bg-transparent text-sub hover:text-main transition-colors cursor-pointer shrink-0 border-0 outline-none flex items-center justify-center"
               title="Đóng thanh bên"
               aria-label="Đóng thanh bên"
             >
-              <PanelLeftClose className="w-[1.3125rem] h-[1.3125rem] stroke-[2]" />
+              <PanelLeftClose className="w-[1.25rem] h-[1.25rem] stroke-[1.9]" />
             </button>
           </div>
         </div>
 
-        {/* 2. NAVIGATION LINKS */}
-        <div
-          className={`sidebar-nav flex-1 overflow-y-auto px-2.5 pb-8 lg:pb-2 py-3.5 space-y-4 hide-scrollbar select-none ${
-            sidebarCollapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3.5 lg:space-y-4"
-          }`}
-        >
-          {sections.map((section, idx) => (
-            <div key={idx} className="sidebar-section">
-              {/* Section Header Divider */}
+        {/* 2. NAVIGATION LINKS (Bounded middle region with scroll edge fade cues) */}
+        <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+          <div
+            aria-hidden="true"
+            data-testid="sidebar-fade-top"
+            className={`pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-[var(--bg-sidebar)] via-[var(--bg-sidebar)]/85 to-transparent z-10 transition-opacity duration-150 ${
+              scrollFades.top ? "opacity-100" : "opacity-0"
+            }`}
+          />
+          <nav
+            ref={navRef}
+            aria-label="Điều hướng chính"
+            onScroll={() => {
+              updateScrollFades();
+              clearCollapsedTooltip();
+            }}
+            className={`sidebar-nav flex-1 min-h-0 overflow-y-auto px-2.5 pb-6 lg:pb-2.5 py-2.5 space-y-2.5 select-none ${
+              sidebarCollapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3 lg:space-y-2.5"
+            }`}
+          >
+            {sections.map((section, idx) => (
               <div
-                className={`items-center gap-2 px-2.5 mb-2 select-none flex ${
-                  sidebarCollapsed ? "lg:hidden" : "lg:flex"
+                key={idx}
+                className={`sidebar-section ${
+                  sidebarCollapsed ? "lg:!mb-1" : ""
                 }`}
               >
-                <span className="text-[0.6875rem] font-black uppercase tracking-wider text-slate-400 font-display shrink-0">
-                  {section.title}
-                </span>
-                <div className="h-[1px] flex-1 border-b border-dashed border-slate-200 dark:border-white/10" />
-              </div>
+                {/* Sentence-case Section Header */}
+                <div
+                  className={`px-3 mb-1 select-none flex items-center ${
+                    sidebarCollapsed ? "lg:hidden" : "lg:flex"
+                  }`}
+                >
+                  <span className="text-xs font-semibold text-muted-theme shrink-0">
+                    {section.title}
+                  </span>
+                </div>
 
-              {/* Section Links */}
-              <div className="space-y-0.5">
-                {section.links.map((link) => {
-                  const isActive =
-                    pathname === link.path ||
-                    (link.path !== "/" && pathname.startsWith(link.path)) ||
-                    (link.path === "/study/listening-speaking" &&
-                      (pathname?.startsWith("/study/dictation") ||
-                        pathname?.startsWith("/study/shadowing") ||
-                        pathname?.startsWith("/study/listening"))) ||
-                    (link.path === "/study/practice" &&
-                      (pathname?.startsWith("/study/word-link") ||
-                        pathname?.startsWith("/study/sentence-builder") ||
-                        pathname?.startsWith("/study/match"))) ||
-                    (link.path === "/community/leaderboard" && pathname?.startsWith("/community"));
+                {/* Section Links */}
+                <div className="space-y-0.5">
+                  {section.links.map((link) => {
+                    const isActive =
+                      pathname === link.path ||
+                      (link.path !== "/" && pathname.startsWith(link.path)) ||
+                      (link.path === "/study/listening-speaking" &&
+                        (pathname?.startsWith("/study/dictation") ||
+                          pathname?.startsWith("/study/shadowing") ||
+                          pathname?.startsWith("/study/listening"))) ||
+                      (link.path === "/study/practice" &&
+                        (pathname?.startsWith("/study/word-link") ||
+                          pathname?.startsWith("/study/sentence-builder") ||
+                          pathname?.startsWith("/study/match"))) ||
+                      (link.path === "/community/leaderboard" && pathname?.startsWith("/community"));
 
-                  return (
-                    <React.Fragment key={link.path}>
-                      <Link
-                        href={link.path}
-                        title={sidebarCollapsed ? link.name : undefined}
-                        aria-current={isActive ? "page" : undefined}
-                        onMouseEnter={() => prefetchRouteData(link.path)}
-                        onTouchStart={() => prefetchRouteData(link.path)}
-                        onClick={() => {
-                          if (sidebarOpen) toggleSidebar();
-                        }}
-                        className={`sidebar-link ${
-                          isActive
-                            ? "active bg-brand-tint text-main font-extrabold"
-                            : "text-sub hover:text-main hover:bg-surface-hover font-semibold"
-                        } transition-all duration-200 flex items-center justify-between px-3.5 py-2.5 w-full rounded-xl relative ${
-                          sidebarCollapsed
-                            ? "lg:justify-center lg:px-0 lg:w-11 lg:h-10 lg:mx-auto lg:rounded-xl lg:before:!hidden"
-                            : "lg:justify-between lg:px-3.5 lg:py-2.5 lg:w-full lg:rounded-xl"
-                        }`}
-                      >
-                        <div
-                          className={`flex items-center gap-3.5 min-w-0 overflow-visible ${
-                            sidebarCollapsed ? "lg:justify-center" : ""
+                    return (
+                      <React.Fragment key={link.path}>
+                        <Link
+                          href={link.path}
+                          aria-label={sidebarCollapsed ? link.name : undefined}
+                          aria-describedby={
+                            sidebarCollapsed && collapsedTooltip?.key === link.path
+                              ? "sidebar-collapsed-tooltip"
+                              : undefined
+                          }
+                          aria-current={isActive ? "page" : undefined}
+                          onMouseEnter={(e) => {
+                            prefetchRouteData(link.path);
+                            if (sidebarCollapsed) {
+                              showCollapsedTooltip(link.path, link.name, e.currentTarget);
+                            }
+                          }}
+                          onMouseLeave={() => clearCollapsedTooltip(link.path)}
+                          onFocus={(e) => {
+                            if (sidebarCollapsed) {
+                              showCollapsedTooltip(link.path, link.name, e.currentTarget, true);
+                            }
+                          }}
+                          onBlur={() => clearCollapsedTooltip(link.path)}
+                          onTouchStart={() => prefetchRouteData(link.path)}
+                          onClick={() => {
+                            clearCollapsedTooltip();
+                            if (sidebarOpen) toggleSidebar();
+                          }}
+                          className={`sidebar-link ${
+                            isActive
+                              ? "active bg-brand-tint text-brand-text font-semibold"
+                              : "text-sub hover:text-main hover:bg-surface-hover font-medium"
+                          } transition-colors duration-150 flex items-center justify-between px-3.5 py-2 w-full rounded-xl relative focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                            sidebarCollapsed
+                              ? "lg:justify-center lg:px-0 lg:w-11 lg:h-9 lg:mx-auto lg:rounded-xl lg:before:!hidden"
+                              : "lg:justify-between lg:px-3.5 lg:py-2 lg:w-full lg:rounded-xl"
                           }`}
                         >
-                          <span className="sidebar-link-icon text-current shrink-0 flex items-center justify-center">
-                            {link.icon}
-                          </span>
-                          <span
-                            className={`font-bold text-[0.90625rem] whitespace-nowrap overflow-visible select-none inline-block pr-1 ${
-                              sidebarCollapsed ? "lg:hidden" : "lg:inline-block"
+                          <div
+                            className={`flex items-center gap-3.5 min-w-0 overflow-visible ${
+                              sidebarCollapsed ? "lg:justify-center" : ""
                             }`}
                           >
-                            {link.name === "Hội thoại AI" || link.name === "Lộ trình AI" ? (
-                              <>
-                                {link.name.slice(0, -3)}{" "}
-                                <span className="ml-4 bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent text-[1.03125rem] leading-none font-black tracking-wide">
-                                  AI
-                                </span>
-                              </>
-                            ) : (
-                              link.name
-                            )}
-                          </span>
-                          {link.badge && (
+                            <span className="sidebar-link-icon text-current shrink-0 flex items-center justify-center">
+                              {link.icon}
+                            </span>
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[0.625rem] font-black bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-xs shrink-0 inline-block ${
+                              className={`font-semibold text-[0.875rem] whitespace-nowrap overflow-visible select-none inline-block pr-1 ${
                                 sidebarCollapsed ? "lg:hidden" : "lg:inline-block"
                               }`}
                             >
-                              {link.badge}
+                              {link.name}
                             </span>
-                          )}
-                        </div>
-                      </Link>
-
-                      {/* Inline Premium Upgrade Link under Xếp hạng (Mobile ONLY) */}
-                      {link.name === "Xếp hạng" && (
-                        <Link
-                          href="/premium"
-                          onClick={() => sidebarOpen && toggleSidebar()}
-                          className={`sidebar-link font-bold transition-all duration-200 flex items-center justify-between px-3.5 py-2.5 w-full rounded-xl lg:hidden mt-1 ${
-                            user?.isPremium
-                              ? "text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40 hover:bg-amber-100/70"
-                              : "text-brand-text hover:bg-brand-tint"
-                          }`}
-                        >
-                          <div className="flex items-center gap-3.5 min-w-0 overflow-visible">
-                            <span className="sidebar-link-icon shrink-0">
-                              <Crown className="w-[1.4375rem] h-[1.4375rem] text-amber-500" strokeWidth={1.8} />
-                            </span>
-                            <span className="font-bold text-[0.90625rem] whitespace-nowrap overflow-visible select-none pr-1">
-                              {user?.isPremium ? "Hội viên PRO VIP" : "Nâng cấp Premium"}
-                            </span>
+                            {link.badge && (
+                              <span
+                                className={`px-2 py-0.5 rounded-md text-[0.6875rem] font-semibold bg-brand-tint text-brand-text shrink-0 inline-block ${
+                                  sidebarCollapsed ? "lg:hidden" : "lg:inline-block"
+                                }`}
+                              >
+                                {link.badge}
+                              </span>
+                            )}
                           </div>
-                          <span className="shrink-0 text-amber-500 font-bold">{user?.isPremium ? "👑" : "➔"}</span>
                         </Link>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
 
-          {/* DESKTOP ONLY: Expand Sidebar Button & Theme Switcher when Collapsed */}
-          {sidebarCollapsed && (
-            <div className="pt-2 border-t border-slate-100 dark:border-white/5 hidden lg:flex flex-col items-center gap-1">
-              <button
-                type="button"
-                onClick={toggleSidebarCollapsed}
-                className="w-11 h-10 bg-transparent hover:bg-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
-                title="Mở rộng thanh bên"
-                aria-label="Mở rộng thanh bên"
-              >
-                <PanelLeft className="w-[1.375rem] h-[1.375rem] stroke-[1.9]" />
-              </button>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="w-11 h-10 rounded-xl hover:bg-surface-hover text-sub hover:text-main transition-colors cursor-pointer flex items-center justify-center border-none outline-none"
-                title={
-                  activeIsDark
-                    ? `Chuyển sang chế độ Sáng (${activeThemeMeta.label})`
-                    : `Chuyển sang chế độ Tối (${activeThemeMeta.label})`
-                }
-              >
-                <ThemeModeIcon
-                  option={activeThemeMeta}
-                  className="w-[1.375rem] h-[1.375rem]"
-                  strokeWidth={1.9}
-                />
-              </button>
-            </div>
-          )}
+                        {/* Inline Account Upgrade Link under Xếp hạng (Mobile ONLY) */}
+                        {link.name === "Xếp hạng" && (
+                          <Link
+                            href="/premium"
+                            onClick={() => sidebarOpen && toggleSidebar()}
+                            className={`sidebar-link font-semibold transition-colors flex items-center justify-between px-3 py-2 w-full rounded-lg lg:hidden mt-1 border border-theme ${
+                              user?.isPremium
+                                ? "text-amber-text bg-amber-tint/70 hover:bg-amber-tint"
+                                : "text-brand-text bg-surface hover:bg-surface-hover"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="sidebar-link-icon shrink-0">
+                                <Crown className="w-[1.25rem] h-[1.25rem] text-amber-text" strokeWidth={1.85} />
+                              </span>
+                              <span className="font-semibold text-[0.875rem] whitespace-nowrap select-none">
+                                {user?.isPremium ? "Hội viên gói đầy đủ" : "Nâng cấp tài khoản"}
+                              </span>
+                            </div>
+                          </Link>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+          </nav>
+          <div
+            aria-hidden="true"
+            data-testid="sidebar-fade-bottom"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-[var(--bg-sidebar)] via-[var(--bg-sidebar)]/85 to-transparent z-10 transition-opacity duration-150 ${
+              scrollFades.bottom ? "opacity-100" : "opacity-0"
+            }`}
+          />
         </div>
 
         {/* 3. SIDEBAR FOOTER: USER PROFILE & THEME TOGGLE */}
         <div
           className={`sidebar-footer shrink-0 border-t border-theme p-3 ${
             sidebarCollapsed
-              ? "lg:p-2.5 lg:space-y-0 lg:bg-sidebar lg:z-20"
+              ? "lg:px-2 lg:py-2 lg:space-y-1.5 lg:bg-sidebar lg:z-20"
               : "lg:p-3.5 lg:space-y-3"
           }`}
         >
-          {/* Desktop Expanded Premium Card */}
+          {/* Desktop Collapsed Quick Theme Switcher (kept in fixed footer above avatar) */}
+          {sidebarCollapsed && (
+            <div className="hidden lg:flex justify-center">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                onMouseEnter={(e) =>
+                  showCollapsedTooltip(
+                    "collapsed-theme",
+                    activeIsDark
+                      ? "Chuyển sang chế độ Sáng"
+                      : "Chuyển sang chế độ Tối",
+                    e.currentTarget
+                  )
+                }
+                onMouseLeave={() => clearCollapsedTooltip("collapsed-theme")}
+                onFocus={(e) =>
+                  showCollapsedTooltip(
+                    "collapsed-theme",
+                    activeIsDark
+                      ? "Chuyển sang chế độ Sáng"
+                      : "Chuyển sang chế độ Tối",
+                    e.currentTarget,
+                    true
+                  )
+                }
+                onBlur={() => clearCollapsedTooltip("collapsed-theme")}
+                aria-describedby={
+                  collapsedTooltip?.key === "collapsed-theme"
+                    ? "sidebar-collapsed-tooltip"
+                    : undefined
+                }
+                aria-label={
+                  activeIsDark
+                    ? `Chuyển sang chế độ Sáng (${activeThemeMeta.label})`
+                    : `Chuyển sang chế độ Tối (${activeThemeMeta.label})`
+                }
+                className="w-10 h-9 rounded-xl hover:bg-surface-hover text-sub hover:text-main transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
+              >
+                <ThemeModeIcon
+                  option={activeThemeMeta}
+                  className="w-[1.25rem] h-[1.25rem]"
+                  strokeWidth={1.9}
+                />
+              </button>
+            </div>
+          )}
+          {/* Desktop Expanded Upgrade Link */}
           <div className={`${sidebarCollapsed ? "hidden" : "hidden lg:block"}`}>
             <Link
               href="/premium"
-              className={`w-full py-3 px-4 rounded-xl border text-[0.8125rem] font-black flex items-center justify-between transition-colors shadow-2xs ${
+              className={`w-full py-2.5 px-3 rounded-lg border text-xs font-semibold flex items-center gap-2 transition-colors ${
                 user?.isPremium
-                  ? "bg-amber-50/90 dark:bg-amber-950/40 border-amber-300/80 dark:border-amber-800/80 text-amber-700 dark:text-amber-300 hover:bg-amber-100/90"
-                  : "bg-brand-tint border-brand-subtle text-brand-text hover:opacity-90"
+                  ? "bg-amber-tint/70 border-theme text-amber-text hover:bg-amber-tint"
+                  : "bg-surface border-theme text-brand-text hover:bg-surface-hover"
               }`}
             >
-              <span className="flex items-center gap-2">
-                <Crown
-                  className={`w-4 h-4 ${
-                    user?.isPremium ? "text-amber-500 fill-amber-500" : "text-amber-500"
-                  }`}
-                  strokeWidth={2}
-                />{" "}
-                {user?.isPremium ? "Hội viên PRO VIP" : "Nâng cấp Premium"}
+              <Crown
+                className="w-4 h-4 text-amber-text shrink-0"
+                strokeWidth={1.9}
+              />
+              <span>
+                {user?.isPremium ? "Hội viên gói đầy đủ" : "Nâng cấp tài khoản"}
               </span>
-              <span>{user?.isPremium ? "👑" : "➔"}</span>
             </Link>
           </div>
 
@@ -546,53 +775,14 @@ function SidebarNavInner({
                     </Link>
                   )}
 
-                  {/* 2. Giao diện 8 sắc thái — Desktop only (Mobile uses AppTopHeader) */}
+                  {/* 2. Direct Light/Dark Switch — Desktop only (Mobile uses AppTopHeader) */}
                   <div className="hidden lg:block">
-                    <div className="my-1 border-t border-theme" />
-
-                    <div className="relative">
-                      <button
-                        type="button"
-                        onClick={() => setShowThemeSubmenu(!showThemeSubmenu)}
-                        className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl font-medium text-[0.875rem] text-main hover:bg-surface-hover transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <div className="flex items-center gap-3 shrink-0">
-                          <ThemeModeIcon
-                            option={activeThemeMeta}
-                            className="w-[1.125rem] h-[1.125rem]"
-                            strokeWidth={1.9}
-                          />
-                          <span>Giao diện</span>
-                        </div>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-xs font-semibold text-sub">
-                            {activeThemeMeta.label}
-                          </span>
-                          <ChevronRight
-                            className={`w-[1.125rem] h-[1.125rem] text-muted-theme stroke-[1.8] transition-transform duration-200 shrink-0 ${
-                              showThemeSubmenu ? "rotate-90 text-brand-text" : ""
-                            }`}
-                          />
-                        </div>
-                      </button>
-
-                      <AnimatePresence>
-                        {showThemeSubmenu && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0, y: -2 }}
-                            animate={{ opacity: 1, height: "auto", y: 0 }}
-                            exit={{ opacity: 0, height: 0, y: -2 }}
-                            transition={{ duration: 0.15 }}
-                            className="my-1 ml-3 pl-2 border-l-2 border-theme overflow-hidden"
-                          >
-                            <ThemeMenuSublist
-                              compact
-                              className="max-h-64 overflow-y-auto pr-0.5"
-                            />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                    <div className="my-1.5 border-t border-theme" />
+                    <div className="px-2 py-1 space-y-1.5">
+                      <span className="block px-1 text-xs font-medium text-muted-theme">
+                        Chế độ hiển thị
+                      </span>
+                      <ThemeMenuSublist compact />
                     </div>
                   </div>
 
@@ -621,8 +811,22 @@ function SidebarNavInner({
                 <button
                   type="button"
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className="hidden lg:flex w-11 h-11 rounded-full items-center justify-center mx-auto shadow-2xs hover:opacity-90 transition-opacity cursor-pointer border-none outline-none overflow-hidden shrink-0"
-                  title={userName}
+                  onMouseEnter={(e) =>
+                    showCollapsedTooltip("collapsed-avatar", userName, e.currentTarget)
+                  }
+                  onMouseLeave={() => clearCollapsedTooltip("collapsed-avatar")}
+                  onFocus={(e) =>
+                    showCollapsedTooltip("collapsed-avatar", userName, e.currentTarget, true)
+                  }
+                  onBlur={() => clearCollapsedTooltip("collapsed-avatar")}
+                  aria-describedby={
+                    collapsedTooltip?.key === "collapsed-avatar"
+                      ? "sidebar-collapsed-tooltip"
+                      : undefined
+                  }
+                  aria-label={`Tài khoản: ${userName}`}
+                  aria-expanded={showUserMenu}
+                  className="hidden lg:flex w-10 h-10 rounded-full items-center justify-center mx-auto shadow-2xs hover:opacity-90 transition-opacity cursor-pointer overflow-hidden shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2"
                 >
                   <UserAvatar
                     avatarUrl={user?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
@@ -630,7 +834,7 @@ function SidebarNavInner({
                     avatar={(user as any)?.avatar}
                     emoji={user?.avatarEmoji}
                     name={userName}
-                    size="w-11 h-11"
+                    size="w-10 h-10"
                     className="w-full h-full"
                     loading={isSessionLoading}
                   />
@@ -725,6 +929,22 @@ function SidebarNavInner({
             )}
           </div>
         </div>
+
+        {sidebarCollapsed && collapsedTooltip && (
+          <div
+            id="sidebar-collapsed-tooltip"
+            role="tooltip"
+            style={{
+              top: `${collapsedTooltip.top}px`,
+              left: `${collapsedTooltip.left}px`,
+              backgroundColor: "var(--text-primary)",
+              color: "var(--text-inverse)",
+            }}
+            className="fixed -translate-y-1/2 pointer-events-none hidden lg:flex items-center px-2.5 py-1.5 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border border-black/10 dark:border-white/15 text-xs font-semibold whitespace-nowrap shadow-lg z-[9999]"
+          >
+            {collapsedTooltip.label}
+          </div>
+        )}
       </div>
 
       <div
@@ -774,17 +994,30 @@ export function SidebarSkeleton({
       >
         {/* 1. TOP BRAND HEADER SKELETON */}
         <div
-          className={`flex items-center justify-between px-4 min-h-[3.75rem] lg:h-[3.75rem] shrink-0 ${
-            collapsed ? "lg:px-2" : "lg:px-4"
+          className={`flex items-center justify-between px-4 min-h-[3.5rem] shrink-0 border-b border-theme/60 ${
+            collapsed
+              ? "lg:h-auto lg:px-2 lg:py-2"
+              : "lg:h-[3.75rem] lg:px-4"
           }`}
         >
           {/* Desktop View (>= 1024px) */}
-          <div className="hidden lg:flex items-center justify-between w-full">
+          <div
+            className={`hidden lg:flex w-full ${
+              collapsed
+                ? "flex-col items-center gap-1"
+                : "items-center justify-between"
+            }`}
+          >
             {collapsed ? (
-              /* Compact logo icon when collapsed on Desktop */
-              <div className="mx-auto flex items-center justify-center w-8 h-8 my-[1.5px] py-[0.5px] select-none">
-                <ShimmerBox className="w-8 h-8 rounded-lg bg-brand/25" />
-              </div>
+              /* Collapsed Desktop: Monogram + Expand button skeleton */
+              <>
+                <div className="mx-auto flex items-center justify-center w-10 h-8 select-none">
+                  <ShimmerBox className="w-7 h-5 rounded-md bg-brand/25" />
+                </div>
+                <div className="w-10 h-8 flex items-center justify-center">
+                  <ShimmerBox className="w-5 h-5 rounded-md" />
+                </div>
+              </>
             ) : (
               /* When expanded on Desktop: Brand Text + Collapse Toggle Button */
               <>
@@ -823,22 +1056,21 @@ export function SidebarSkeleton({
 
         {/* 2. NAVIGATION SKELETON */}
         <div
-          className={`sidebar-nav flex-1 overflow-y-auto px-2.5 pb-8 lg:pb-2 py-3.5 space-y-4 hide-scrollbar select-none ${
-            collapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3.5 lg:space-y-4"
+          className={`sidebar-nav flex-1 min-h-0 overflow-y-auto px-2.5 pb-6 lg:pb-2.5 py-2.5 space-y-2.5 select-none ${
+            collapsed ? "lg:py-1.5 lg:space-y-0.5" : "lg:py-3 lg:space-y-2.5"
           }`}
         >
           {sections.map((section, sIdx) => (
             <div key={sIdx} className="sidebar-section">
-              {/* Section Header Divider */}
+              {/* Sentence-case Section Header */}
               <div
-                className={`items-center gap-2 px-2.5 mb-2 select-none flex ${
+                className={`px-3 mb-1 select-none flex items-center ${
                   collapsed ? "lg:hidden" : "lg:flex"
                 }`}
               >
-                <span className="text-[0.6875rem] font-black uppercase tracking-wider text-slate-400 font-display shrink-0">
+                <span className="text-xs font-semibold text-muted-theme shrink-0">
                   {section.title}
                 </span>
-                <div className="h-[1px] flex-1 border-b border-dashed border-slate-200 dark:border-white/10" />
               </div>
 
               {/* Section Links */}
@@ -863,12 +1095,12 @@ export function SidebarSkeleton({
                       <div
                         className={`sidebar-link ${
                           isActive
-                            ? "active bg-brand-tint text-main font-extrabold"
-                            : "font-semibold"
-                        } transition-all duration-200 flex items-center justify-between px-3.5 py-2.5 w-full rounded-xl relative ${
+                            ? "active bg-brand-tint text-brand-text font-semibold"
+                            : "font-medium"
+                        } transition-colors duration-150 flex items-center justify-between px-3.5 py-2 w-full rounded-xl relative ${
                           collapsed
                             ? "lg:justify-center lg:px-0 lg:w-11 lg:h-10 lg:mx-auto lg:rounded-xl lg:before:!hidden"
-                            : "lg:justify-between lg:px-3.5 lg:py-2.5 lg:w-full lg:rounded-xl"
+                            : "lg:justify-between lg:px-3.5 lg:py-2 lg:w-full lg:rounded-xl"
                         }`}
                       >
                         <div
@@ -939,27 +1171,23 @@ export function SidebarSkeleton({
             </div>
           ))}
 
-          {/* DESKTOP ONLY: Expand Sidebar Button & Theme Switcher when Collapsed */}
-          {collapsed && (
-            <div className="pt-2 border-t border-theme hidden lg:flex flex-col items-center gap-1">
-              <div className="w-11 h-10 rounded-xl flex items-center justify-center">
-                <ShimmerBox className="w-[1.4375rem] h-[1.4375rem] rounded-md" />
-              </div>
-              <div className="w-11 h-10 rounded-xl flex items-center justify-center">
-                <ShimmerBox className="w-[1.4375rem] h-[1.4375rem] rounded-md" />
-              </div>
-            </div>
-          )}
         </div>
 
         {/* 3. SIDEBAR FOOTER SKELETON (DESKTOP ONLY) */}
         <div
           className={`sidebar-footer shrink-0 hidden lg:block border-t border-theme ${
             collapsed
-              ? "lg:p-2.5 lg:space-y-0 lg:bg-sidebar lg:z-20"
+              ? "lg:px-2 lg:py-2 lg:space-y-1.5 lg:bg-sidebar lg:z-20"
               : "lg:p-3.5 lg:space-y-3"
           }`}
         >
+          {collapsed && (
+            <div className="hidden lg:flex justify-center">
+              <div className="w-10 h-9 rounded-xl flex items-center justify-center">
+                <ShimmerBox className="w-5 h-5 rounded-md" />
+              </div>
+            </div>
+          )}
           {/* Desktop Expanded Premium Card Skeleton */}
           <div className={`${collapsed ? "hidden" : "hidden lg:block"}`}>
             <div className="w-full py-3 px-4 rounded-xl border border-brand-subtle bg-brand-tint/70 flex items-center justify-between shadow-2xs">
@@ -974,8 +1202,8 @@ export function SidebarSkeleton({
           <div className="relative">
             {collapsed ? (
               /* Desktop Collapsed Compact Avatar Button Skeleton */
-              <div className="hidden lg:flex w-11 h-11 rounded-full items-center justify-center mx-auto shadow-2xs overflow-hidden shrink-0">
-                <ShimmerCircle size="w-11 h-11" />
+              <div className="hidden lg:flex w-10 h-10 rounded-full items-center justify-center mx-auto shadow-2xs overflow-hidden shrink-0">
+                <ShimmerCircle size="w-10 h-10" />
               </div>
             ) : (
               /* Expanded Full User Card Skeleton */
@@ -1003,12 +1231,16 @@ export function SidebarSkeleton({
 export default function Sidebar() {
   const [mounted, setMounted] = React.useState(false);
   const { user, hasCheckedSession, logout } = useAuthStore();
-  const { sidebarCollapsed, sidebarOpen } = useUiStore();
+  const { sidebarCollapsed, sidebarOpen, setSidebarCollapsed } = useUiStore();
   const isSessionLoading = !user && !hasCheckedSession;
 
   React.useEffect(() => {
+    const persisted = readPersistedSidebarCollapsed();
+    if (persisted !== null) {
+      setSidebarCollapsed(persisted, false);
+    }
     setMounted(true);
-  }, []);
+  }, [setSidebarCollapsed]);
 
   if (!mounted) {
     return <SidebarSkeleton collapsed={sidebarCollapsed} open={sidebarOpen} />;

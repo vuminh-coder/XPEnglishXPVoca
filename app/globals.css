@@ -3,18 +3,18 @@
 @variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --font-sans: var(--font-be-vietnam-pro), "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-be-vietnam-pro), "Be Vietnam Pro", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bitter), "Bitter", Georgia, serif;
+  --font-mono: var(--font-ibm-plex-sans), "IBM Plex Sans", sans-serif;
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
   --radius-xl: 10px;
-  --radius-2xl: 14px;
-  --radius-3xl: 18px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
 
-  /* Semantic 8-Theme Bridges (60% Surfaces, 30% Brand, Text & Borders) */
+  /* Paper & Fountain Ink Semantic Bridges (Light/Dark Folio System) */
   --color-canvas: var(--color-background);
   --color-canvas-subtle: var(--color-background-subtle);
   --color-surface: var(--xp-surface);
@@ -33,6 +33,15 @@
   --color-main: var(--color-text-primary);
   --color-sub: var(--color-text-secondary);
   --color-muted-theme: var(--color-text-muted);
+  --color-emerald-accent: var(--color-success);
+  --color-emerald-tint: var(--color-success-tint);
+  --color-emerald-text: var(--color-success-text);
+  --color-amber-accent: var(--color-warning);
+  --color-amber-tint: var(--color-warning-tint);
+  --color-amber-text: var(--color-warning-text);
+  --color-crimson-accent: var(--color-danger);
+  --color-crimson-tint: var(--color-danger-tint);
+  --color-crimson-text: var(--color-danger-text);
 }
 
 /* ============================================================

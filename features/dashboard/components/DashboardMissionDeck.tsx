@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 
 export interface ActiveRoadmapMissionInfo {
@@ -34,9 +34,10 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
   activeRoadmapMission,
 }: DashboardMissionDeckProps) {
   const [isDescExpanded, setIsDescExpanded] = useState(false);
-  const badgeText = activeRoadmapMission
-    ? `UNIT ${activeRoadmapMission.unitNumber} • CHẶNG ${activeRoadmapMission.stageInUnit}/6`
-    : "LỘ TRÌNH HÔM NAY";
+
+  const stageLabel = activeRoadmapMission
+    ? `Bài ${activeRoadmapMission.unitNumber}, chặng ${activeRoadmapMission.stageInUnit}/6`
+    : "Bài học hôm nay";
 
   const displayTitle =
     currentTask ||
@@ -46,63 +47,62 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
             ? ` (Phần ${activeRoadmapMission.currentPart}/${activeRoadmapMission.totalParts})`
             : ""
         }`
-      : "Unit 1 • Chặng 1: Từ Vựng Cốt Lõi — Chào Hỏi & Giao Tiếp Lịch Sự");
+      : "Từ vựng cốt lõi: Chào hỏi và giao tiếp lịch sự");
 
   const displaySubtitle =
     activeRoadmapMission?.description ||
-    "Hoàn thành bài luyện nghe chép chính tả và ghi nhớ 10 từ vựng trọng tâm hôm nay.";
+    "Hoàn thành bài nghe chép chính tả và ghi nhớ 10 từ vựng trọng tâm trong buổi học hôm nay.";
 
   const completedWords = Math.max(0, Math.min(10, 10 - remainingWords));
   const progressPercent = Math.round((completedWords / 10) * 100);
 
   const durationText = activeRoadmapMission
-    ? `~${activeRoadmapMission.durationMinutes} phút`
-    : "~15 phút";
+    ? `Khoảng ${activeRoadmapMission.durationMinutes} phút`
+    : "Khoảng 15 phút";
 
   const xpRewardText = activeRoadmapMission
-    ? `+${activeRoadmapMission.xpReward} XP`
-    : "+50 XP";
+    ? `thưởng ${activeRoadmapMission.xpReward} XP`
+    : "thưởng 50 XP";
 
   const targetHref = currentTask
     ? studyPlanTargetUrl
     : activeRoadmapMission?.practiceUrl || studyPlanTargetUrl;
 
   return (
-    <div id="dashboard-mission-deck" className="space-y-3.5 relative">
-      {/* Header Badge & Concise Specs */}
+    <motion.div
+      id="dashboard-mission-deck"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-4 relative text-left"
+    >
+      {/* Top Meta Line (No middle dots, no font-mono) */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-brand-text font-mono font-bold text-xs tracking-wide whitespace-nowrap shrink-0">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0" />
-          <span>{badgeText}</span>
+        <span className="text-xs font-semibold text-brand-text whitespace-nowrap">
+          {stageLabel}
         </span>
-        <div className="flex items-center gap-2 text-xs font-mono whitespace-nowrap shrink-0 tabular-nums">
-          <span className="font-semibold text-slate-500 dark:text-slate-400">
-            {durationText}
-          </span>
-          <span className="text-slate-300 dark:text-slate-700">·</span>
-          <span className="font-bold text-amber-600 dark:text-amber-400">
-            {xpRewardText}
-          </span>
-        </div>
+        <span className="text-xs font-medium text-sub tabular-nums whitespace-nowrap">
+          {durationText}, <strong className="font-semibold text-amber-text">{xpRewardText}</strong>
+        </span>
       </div>
 
-      {/* Title & Single-Line Description */}
-      <div className="space-y-1">
+      {/* Lesson Headline & Brief */}
+      <div className="space-y-1.5">
         {isLoadingPlan ? (
-          <div className="space-y-1.5 py-0.5">
+          <div className="space-y-2 py-0.5">
             <ShimmerBox className="h-6 w-4/5 rounded-md" />
-            <ShimmerBox className="h-4 w-1/2 rounded-md" />
+            <ShimmerBox className="h-4 w-3/5 rounded-md" />
           </div>
         ) : (
           <>
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white font-display leading-snug tracking-tight">
+            <h2 className="text-lg sm:text-[1.375rem] font-bold text-main font-display leading-[1.3] tracking-tight max-w-[54ch]">
               {displayTitle}
             </h2>
             {displaySubtitle && (
-              <div>
+              <div className="max-w-[62ch]">
                 <p
-                  className={`text-xs sm:text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 leading-relaxed ${
-                    isDescExpanded ? "" : "line-clamp-1"
+                  className={`text-sm font-normal text-sub leading-[1.55] ${
+                    isDescExpanded ? "" : "line-clamp-2 sm:line-clamp-1"
                   }`}
                 >
                   {displaySubtitle}
@@ -112,7 +112,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
                     type="button"
                     aria-expanded={isDescExpanded}
                     onClick={() => setIsDescExpanded((prev) => !prev)}
-                    className="mt-0.5 text-xs font-bold text-brand-text hover:underline underline-offset-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-md"
+                    className="mt-1 text-xs font-semibold text-brand-text hover:underline cursor-pointer rounded"
                   >
                     {isDescExpanded ? "Thu gọn" : "Xem thêm"}
                   </button>
@@ -123,18 +123,14 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
         )}
       </div>
 
-      {/* Progress Bar & Solid Royal Blue Primary CTA */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 pt-1">
+      {/* Daily Progress Bar & Single Solid Fountain Cobalt Primary CTA */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-6 pt-1">
         <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1 text-xs sm:text-[0.6875rem] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap tabular-nums">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-sub tabular-nums">
             <span>
-              Hôm nay:{" "}
-              <strong className="font-bold text-slate-900 dark:text-white">
-                {completedWords}
-              </strong>
-              /10 từ
+              Tiến độ hôm nay: <strong className="font-semibold text-main">{completedWords}/10 từ</strong>
             </span>
-            <span className="text-brand-text font-bold">{progressPercent}%</span>
+            <span className="font-semibold text-brand-text">{progressPercent}%</span>
           </div>
           <div
             role="progressbar"
@@ -142,25 +138,22 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label="Tiến độ mục tiêu ngày"
-            className="h-2 rounded-full bg-blue-200/70 dark:bg-slate-800 overflow-hidden"
+            className="h-2 rounded-full bg-canvas-subtle overflow-hidden"
           >
             <div
-              className="h-full rounded-full bg-brand transition-all duration-500"
-              style={{
-                width: `${progressPercent}%`,
-              }}
+              className="h-full rounded-full bg-brand transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
 
         <Link
           href={targetHref}
-          className="w-full sm:w-auto shrink-0 px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 font-display"
+          className="w-full sm:w-auto shrink-0 h-11 px-5 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-sm flex items-center justify-center cursor-pointer transition-colors whitespace-nowrap"
         >
-          <span>Bắt đầu ngay</span>
-          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:translate-x-0.5 transition-transform stroke-[2.5]" />
+          Học bài hôm nay
         </Link>
       </div>
-    </div>
+    </motion.div>
   );
 });

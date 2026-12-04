@@ -29,6 +29,7 @@ export function useDashboardOverview() {
   const [isLoadingPlan, setIsLoadingPlan] = useState<boolean>(true);
   const [isCheckedInToday, setIsCheckedInToday] = useState<boolean>(false);
   const [activeDaysInWeek, setActiveDaysInWeek] = useState<string[]>([]);
+  const [checkedInDaysInWeek, setCheckedInDaysInWeek] = useState<string[]>([]);
   const [isLoadingCheckin, setIsLoadingCheckin] = useState<boolean>(true);
   const [isCheckingIn, setIsCheckingIn] = useState(false);
   const [serverChallenges, setServerChallenges] = useState<ChallengeItem[]>([]);
@@ -78,6 +79,7 @@ export function useDashboardOverview() {
             if (cached.checkin) {
               setIsCheckedInToday(Boolean(cached.checkin.isCheckedInToday));
               setActiveDaysInWeek(cached.checkin.activeDaysInWeek || []);
+              setCheckedInDaysInWeek(cached.checkin.checkedInDaysInWeek || []);
               setIsLoadingCheckin(false);
             }
             if (cached.challenges && cached.challenges.length > 0) {
@@ -107,6 +109,7 @@ export function useDashboardOverview() {
           if (data.checkin) {
             setIsCheckedInToday(Boolean(data.checkin.isCheckedInToday));
             setActiveDaysInWeek(data.checkin.activeDaysInWeek || []);
+            setCheckedInDaysInWeek(data.checkin.checkedInDaysInWeek || []);
 
             const state = useUserStore.getState();
             const currentUser = state.user;
@@ -192,6 +195,10 @@ export function useDashboardOverview() {
         localStorage.removeItem(overviewCacheKey);
       } catch {}
       useDashboardStore.setState({ overview: null });
+      useDashboardStore.getState().setFilter({
+        selectedDayDate: liveDateKey,
+        selectedDayContextDate: liveDateKey,
+      });
 
       setClaimedList([]);
       setIsCheckedInToday(false);
@@ -338,6 +345,7 @@ export function useDashboardOverview() {
     // Snapshot for rollback (M08)
     const prevCheckedIn = isCheckedInToday;
     const prevActiveDays = [...activeDaysInWeek];
+    const prevCheckedInDays = [...checkedInDaysInWeek];
     const prevOverview = useDashboardStore.getState().overview;
     const cacheKey = `xp_voca_dashboard_overview_${currentUserId || "guest"}`;
     let prevRawCache: string | null = null;
@@ -348,8 +356,8 @@ export function useDashboardOverview() {
     const prevUser = useUserStore.getState().user;
     const prevStats = prevUser
       ? {
-          currentStreak: prevUser.currentStreak ?? 1,
-          longestStreak: prevUser.longestStreak ?? 1,
+          currentStreak: prevUser.currentStreak ?? 0,
+          longestStreak: prevUser.longestStreak ?? 0,
           totalXp: prevUser.totalXp ?? 0,
           coins: prevUser.coins ?? 0,
           minutesStudied: prevUser.minutesStudied ?? 0,
@@ -367,6 +375,7 @@ export function useDashboardOverview() {
     const todayStr = getLocalDateString(new Date());
     const wasTodayAlreadyActive = prevActiveDays.includes(todayStr);
     setActiveDaysInWeek((prev) => Array.from(new Set([...prev, todayStr])));
+    setCheckedInDaysInWeek((prev) => Array.from(new Set([...prev, todayStr])));
     awardXp(15);
     awardCoins(20);
     useUserStore.getState().addPracticeTime(5);
@@ -385,8 +394,8 @@ export function useDashboardOverview() {
       const currentOverview = useDashboardStore.getState().overview;
       if (currentOverview?.checkin) {
         const nextStreak = wasTodayAlreadyActive
-          ? currentOverview.checkin.currentStreak || 1
-          : (currentOverview.checkin.currentStreak || 1) + 1;
+          ? Math.max(1, currentOverview.checkin.currentStreak || 1)
+          : (currentOverview.checkin.currentStreak || 0) + 1;
         useDashboardStore.getState().setOverview({
           ...currentOverview,
           checkin: {
@@ -395,6 +404,12 @@ export function useDashboardOverview() {
             activeDaysInWeek: Array.from(
               new Set([
                 ...(currentOverview.checkin.activeDaysInWeek || []),
+                todayStr,
+              ])
+            ),
+            checkedInDaysInWeek: Array.from(
+              new Set([
+                ...(currentOverview.checkin.checkedInDaysInWeek || []),
                 todayStr,
               ])
             ),
@@ -407,10 +422,14 @@ export function useDashboardOverview() {
         if (cached.checkin) {
           cached.checkin.isCheckedInToday = true;
           const curDays = cached.checkin.activeDaysInWeek || [];
+          const curCheckedDays = cached.checkin.checkedInDaysInWeek || [];
+          if (!curCheckedDays.includes(todayStr)) {
+            cached.checkin.checkedInDaysInWeek = [...curCheckedDays, todayStr];
+          }
           if (!curDays.includes(todayStr)) {
             cached.checkin.activeDaysInWeek = [...curDays, todayStr];
             cached.checkin.currentStreak =
-              (cached.checkin.currentStreak || 1) + 1;
+              (cached.checkin.currentStreak || 0) + 1;
           }
           localStorage.setItem(cacheKey, JSON.stringify(cached));
         }
@@ -426,6 +445,7 @@ export function useDashboardOverview() {
     }) => {
       setIsCheckedInToday(prevCheckedIn);
       setActiveDaysInWeek(prevActiveDays);
+      setCheckedInDaysInWeek(prevCheckedInDays);
       if (prevOverview) {
         useDashboardStore.getState().setOverview(prevOverview);
       }
@@ -523,6 +543,7 @@ export function useDashboardOverview() {
     isLoadingPlan,
     isCheckedInToday,
     activeDaysInWeek,
+    checkedInDaysInWeek,
     isLoadingCheckin,
     isCheckingIn,
     displayChallenges,

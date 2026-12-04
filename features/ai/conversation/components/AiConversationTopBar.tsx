@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import {
   Search,
   CheckCircle2,
@@ -15,7 +15,10 @@ import {
 import { Topic, AiPersona, ConversationDifficulty } from "../types";
 import { DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
 import { getTopicSuggestions, normalizeSearchText } from "../utils/topicHelpers";
-import { AiConversationTopicPicker } from "./AiConversationTopicPicker";
+import {
+  AiConversationTopicPicker,
+  getTopicPickerViewModel,
+} from "./AiConversationTopicPicker";
 
 interface AiConversationTopBarProps {
   currentTopic: Topic;
@@ -53,7 +56,12 @@ export function AiConversationTopBar({
 }: AiConversationTopBarProps) {
   const [isEditingTopic, setIsEditingTopic] = useState(false);
   const [topicDraft, setTopicDraft] = useState("");
+  const [pickerSeed, setPickerSeed] = useState(0);
+  const [activeOptionId, setActiveOptionId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const comboboxContainerRef = useRef<HTMLDivElement>(null);
+  const suppressFocusOpenRef = useRef(false);
+  const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const difficultyLabel =
     currentDifficulty === "Beginner"
@@ -71,40 +79,133 @@ export function AiConversationTopBar({
     [allTopics, cleanDraft, currentTopic.id]
   );
 
+  const { options: comboboxOptions } = useMemo(
+    () =>
+      getTopicPickerViewModel({
+        allTopics,
+        currentTopicId: currentTopic.id,
+        query: topicDraft,
+        seed: pickerSeed,
+      }),
+    [allTopics, currentTopic.id, topicDraft, pickerSeed]
+  );
+
   const resetTopicEditor = () => {
     setIsEditingTopic(false);
     setTopicDraft("");
+    setActiveOptionId(null);
+  };
+
+  useEffect(() => {
+    if (!isEditingTopic) return;
+    const handleOutsideMouseDown = (e: MouseEvent) => {
+      if (
+        comboboxContainerRef.current &&
+        !comboboxContainerRef.current.contains(e.target as Node)
+      ) {
+        resetTopicEditor();
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideMouseDown);
+    return () => document.removeEventListener("mousedown", handleOutsideMouseDown);
+  }, [isEditingTopic]);
+
+  useEffect(() => {
+    const clearSuppressOnIntentionalNav = (e: KeyboardEvent) => {
+      if (e.key === "Tab") {
+        suppressFocusOpenRef.current = false;
+      }
+    };
+    window.addEventListener("keydown", clearSuppressOnIntentionalNav, true);
+    return () => {
+      window.removeEventListener("keydown", clearSuppressOnIntentionalNav, true);
+      if (suppressTimerRef.current) {
+        clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
+
+  const commitTopicSelection = (applySelection: () => void) => {
+    suppressFocusOpenRef.current = true;
+    if (suppressTimerRef.current) {
+      clearTimeout(suppressTimerRef.current);
+    }
+    applySelection();
+    resetTopicEditor();
+    inputRef.current?.blur();
+    suppressTimerRef.current = setTimeout(() => {
+      suppressFocusOpenRef.current = false;
+      suppressTimerRef.current = null;
+    }, 250);
+  };
+
+  const selectComboboxOptionById = (optionId: string): boolean => {
+    const matched = comboboxOptions.find((opt) => opt.id === optionId);
+    if (!matched) return false;
+    commitTopicSelection(() => {
+      if (matched.kind === "topic") {
+        onSelectTopic?.(matched.topic);
+      } else {
+        onSelectCustomTopic?.(matched.title);
+      }
+    });
+    return true;
   };
 
   const handleSubmitTopicDraft = () => {
+    if (activeOptionId && selectComboboxOptionById(activeOptionId)) {
+      return;
+    }
     if (cleanDraft.length < 2) return;
     const norm = normalizeSearchText(cleanDraft);
-    if (norm === "tu do" || norm === "tro chuyen tu do" || norm === "free talk") {
-      onSelectTopic?.(DEFAULT_FREE_TALK_TOPIC);
-    } else if (matchingSuggestions.length === 1 && matchingSuggestions[0]) {
-      onSelectTopic?.(matchingSuggestions[0]);
-    } else {
-      onSelectCustomTopic?.(cleanDraft);
-    }
-    resetTopicEditor();
-    inputRef.current?.blur();
+    commitTopicSelection(() => {
+      if (norm === "tu do" || norm === "tro chuyen tu do" || norm === "free talk") {
+        onSelectTopic?.(DEFAULT_FREE_TALK_TOPIC);
+      } else if (matchingSuggestions.length === 1 && matchingSuggestions[0]) {
+        onSelectTopic?.(matchingSuggestions[0]);
+      } else {
+        onSelectCustomTopic?.(cleanDraft);
+      }
+    });
   };
 
   const ghostBtn =
-    "h-8.5 px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer";
+    "h-8.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer";
 
   return (
-    <div className="relative z-30 border-b border-slate-200/80 dark:border-slate-800/80 px-3 xl:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900">
+    <div className="relative z-30 border-b border-theme px-3 xl:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-surface">
       {/* Left: Inline Topic Search + Dropdown Suggestions + Persona + Difficulty */}
       <div className="flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
-        <div className="relative flex items-center gap-1.5 flex-1 min-w-0 max-w-[21.25rem] h-9 px-2.5 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover focus-within:ring-1 focus-within:ring-[var(--color-primary-ring)] transition-all">
+        <div
+          ref={comboboxContainerRef}
+          onMouseDown={() => {
+            suppressFocusOpenRef.current = false;
+          }}
+          onBlur={(e) => {
+            if (
+              isEditingTopic &&
+              !comboboxContainerRef.current?.contains(e.relatedTarget as Node | null)
+            ) {
+              resetTopicEditor();
+            }
+          }}
+          onKeyDown={(e) => {
+            if (isEditingTopic && e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              resetTopicEditor();
+              inputRef.current?.focus();
+            }
+          }}
+          className="relative flex items-center gap-1.5 flex-1 min-w-0 max-w-[21.25rem] h-9 px-2.5 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover focus-within:ring-1 focus-within:ring-[var(--color-primary-ring)] transition-colors"
+        >
           <label
             htmlFor="conv-topic-inline-input"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap shrink-0 cursor-text select-none"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-sub whitespace-nowrap shrink-0 cursor-text select-none"
           >
             <Search
               className="w-3.5 h-3.5 text-brand-text shrink-0"
-              strokeWidth={2.2}
+              strokeWidth={2}
             />
             <span>Chủ đề:</span>
           </label>
@@ -112,32 +213,87 @@ export function AiConversationTopBar({
           <input
             ref={inputRef}
             id="conv-topic-inline-input"
+            name="xp_studio_topic_filter"
             type="text"
+            role="combobox"
+            aria-expanded={isEditingTopic}
+            aria-controls="conv-topic-listbox"
+            aria-haspopup="listbox"
+            aria-autocomplete="list"
+            aria-activedescendant={
+              isEditingTopic && activeOptionId ? activeOptionId : undefined
+            }
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            data-form-type="other"
+            data-lpignore="true"
+            data-1p-ignore="true"
             value={isEditingTopic ? topicDraft : currentTopic.name}
             onFocus={() => {
+              if (suppressFocusOpenRef.current) {
+                inputRef.current?.blur();
+                return;
+              }
               setIsEditingTopic(true);
               setTopicDraft("");
+              setActiveOptionId(null);
+            }}
+            onClick={() => {
+              suppressFocusOpenRef.current = false;
+              if (!isEditingTopic) {
+                setIsEditingTopic(true);
+                setTopicDraft("");
+                setActiveOptionId(null);
+              }
             }}
             onChange={(e) => {
               setIsEditingTopic(true);
               setTopicDraft(e.target.value);
+              setActiveOptionId(null);
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                if (!isEditingTopic) {
+                  setIsEditingTopic(true);
+                  setTopicDraft("");
+                  if (comboboxOptions[0]) {
+                    setActiveOptionId(comboboxOptions[0].id);
+                  }
+                  return;
+                }
+                if (comboboxOptions.length === 0) return;
+                const currentIdx = activeOptionId
+                  ? comboboxOptions.findIndex((o) => o.id === activeOptionId)
+                  : -1;
+                const nextIdx =
+                  currentIdx < 0 || currentIdx >= comboboxOptions.length - 1
+                    ? 0
+                    : currentIdx + 1;
+                setActiveOptionId(comboboxOptions[nextIdx]?.id ?? null);
+              } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                if (!isEditingTopic || comboboxOptions.length === 0) return;
+                const currentIdx = activeOptionId
+                  ? comboboxOptions.findIndex((o) => o.id === activeOptionId)
+                  : -1;
+                const prevIdx =
+                  currentIdx <= 0 ? comboboxOptions.length - 1 : currentIdx - 1;
+                setActiveOptionId(comboboxOptions[prevIdx]?.id ?? null);
+              } else if (e.key === "Enter") {
                 e.preventDefault();
                 handleSubmitTopicDraft();
               } else if (e.key === "Escape") {
                 e.preventDefault();
                 resetTopicEditor();
-                inputRef.current?.blur();
+                inputRef.current?.focus();
               }
-            }}
-            onBlur={() => {
-              resetTopicEditor();
             }}
             placeholder={`Tìm hoặc nhập mới (${currentTopic.name})...`}
             title="Nhấp để tìm, chọn từ danh sách hoặc nhập chủ đề bất kỳ (Enter để bắt đầu)"
-            className="flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-xs font-bold text-slate-900 dark:text-white placeholder:text-slate-400 placeholder:font-medium focus:outline-none"
+            className="flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-xs font-semibold text-main placeholder:text-muted-theme placeholder:font-normal focus:outline-none"
           />
 
           {isEditingTopic && (
@@ -149,7 +305,7 @@ export function AiConversationTopBar({
                   onClick={handleSubmitTopicDraft}
                   aria-label="Áp dụng chủ đề"
                   title="Áp dụng chủ đề (Enter)"
-                  className="p-1 rounded-md text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-md text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
                 >
                   <CornerDownLeft className="w-3.5 h-3.5" />
                 </button>
@@ -160,41 +316,46 @@ export function AiConversationTopBar({
                 onClick={() => {
                   if (topicDraft) {
                     setTopicDraft("");
+                    setActiveOptionId(null);
                     inputRef.current?.focus();
                   } else {
                     resetTopicEditor();
-                    inputRef.current?.blur();
+                    inputRef.current?.focus();
                   }
                 }}
                 aria-label={topicDraft ? "Xóa chữ đã nhập" : "Đóng nhập chủ đề"}
                 title={topicDraft ? "Xóa chữ" : "Đóng"}
-                className="p-1 rounded-md text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-md text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
 
-          {/* Desktop Topic Dropdown (allows searching AND browsing/scrolling topic suggestions) */}
+          {/* Single bounded Topic Combobox Listbox */}
           {isEditingTopic && (
             <div
               onMouseDown={(e) => e.preventDefault()}
-              className="absolute left-0 top-full mt-1.5 w-[min(360px,90vw)] max-h-80 overflow-y-auto rounded-2xl bg-surface border border-theme shadow-xl p-3 z-[var(--z-dropdown)]"
+              className="absolute left-0 top-full mt-1.5 w-[min(360px,90vw)] max-h-[min(22rem,calc(100dvh-7.5rem))] overflow-y-auto overscroll-contain rounded-2xl bg-surface border border-theme shadow-xl p-3 z-[var(--z-dropdown)]"
             >
               <AiConversationTopicPicker
                 allTopics={allTopics}
                 currentTopicId={currentTopic.id}
                 externalQuery={topicDraft}
                 hideSearchInput
+                listboxId="conv-topic-listbox"
+                activeOptionId={activeOptionId}
+                onHoverOptionId={setActiveOptionId}
+                seed={pickerSeed}
+                onRotateSeed={() => {
+                  setPickerSeed((s) => s + 1);
+                  setActiveOptionId(null);
+                }}
                 onSelectTopic={(topic) => {
-                  onSelectTopic?.(topic);
-                  resetTopicEditor();
-                  inputRef.current?.blur();
+                  commitTopicSelection(() => onSelectTopic?.(topic));
                 }}
                 onSelectCustomTopic={(title) => {
-                  onSelectCustomTopic?.(title);
-                  resetTopicEditor();
-                  inputRef.current?.blur();
+                  commitTopicSelection(() => onSelectCustomTopic?.(title));
                 }}
               />
             </div>
@@ -235,14 +396,14 @@ export function AiConversationTopBar({
         </button>
       </div>
 
-      {/* Right: Studio Controls (Lightweight Ghost History & Sound + Raised 3D Evaluate) */}
+      {/* Right: Controls + Evaluate Action */}
       <div className="flex items-center gap-1.5 shrink-0">
         {onToggleSound && (
           <button
             type="button"
             onClick={onToggleSound}
             title={soundEnabled ? "Tắt tự động phát âm" : "Bật tự động phát âm"}
-            className={`h-8.5 px-2.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`h-8.5 px-2.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               soundEnabled
                 ? "text-brand-text hover:bg-brand-tint"
                 : "text-sub hover:bg-surface-hover"
@@ -264,13 +425,13 @@ export function AiConversationTopBar({
               resetTopicEditor();
               onOpenHistoryDrawer();
             }}
-            className="h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             title="Xem lịch sử hội thoại AI"
           >
             <History className="w-3.5 h-3.5 text-brand-text shrink-0" />
             <span>Lịch sử</span>
             {pastSessionsCount > 0 && (
-              <span className="text-xs font-extrabold text-brand-text font-mono">
+              <span className="text-xs font-semibold text-brand-text tabular-nums">
                 ({pastSessionsCount})
               </span>
             )}
@@ -285,11 +446,11 @@ export function AiConversationTopBar({
               onFinishConversation();
             }}
             disabled={isFinishing}
-            className="h-8.5 sm:h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 dark:bg-emerald-600/90 dark:hover:bg-emerald-600 border-b-[3px] border-emerald-800 active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-xs flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:cursor-wait whitespace-nowrap"
+            className="h-9 px-3.5 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait whitespace-nowrap"
             title="Hoàn thành và xem trang đánh giá chi tiết"
           >
-            <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4] shrink-0" />
-            <span>{isFinishing ? "Đang chấm..." : "Chấm điểm"}</span>
+            <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />
+            <span>{isFinishing ? "Đang chấm..." : "Chấm điểm bài nói"}</span>
           </button>
         )}
       </div>

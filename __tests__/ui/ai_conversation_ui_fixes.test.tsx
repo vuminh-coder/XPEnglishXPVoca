@@ -185,7 +185,7 @@ describe("AI Conversation UI Fixes (/ai/conversation)", () => {
     const aside = container.querySelector("aside");
     expect(aside).not.toBeNull();
     expect(aside?.className).not.toContain("hidden");
-    expect(screen.getByText("Mục tiêu giao tiếp")).toBeInTheDocument();
+    expect(screen.getByText("Mục tiêu cuộc hội thoại")).toBeInTheDocument();
   });
 
   it("deduplicates near-identical betterPhrasing with >85% word overlap against corrected sentence", () => {

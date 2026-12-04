@@ -1,12 +1,13 @@
 "use client";
 import React from "react";
 import dynamic from "next/dynamic";
+import { MotionConfig } from "framer-motion";
 import { useAuthStore } from "@/stores/authStore";
 import {
   useUiStore,
   THEME_STORAGE_KEY,
   DEFAULT_THEME_ID,
-  isValidThemePreference,
+  normalizeLegacyThemePreference,
   applyThemeAttributesToDocument,
 } from "@/stores/uiStore";
 
@@ -55,10 +56,11 @@ export default function ClientAuthWrapper({
       window.addEventListener("error", handleChunkError);
       window.addEventListener("unhandledrejection", handleChunkError);
 
-      // 2. Restore user theme preference (8 themes or 'system'), migrating legacy settings key if needed
+      // 2. Restore user theme preference and safely auto-migrate legacy palette keys to light/dark
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-      if (isValidThemePreference(savedTheme)) {
-        useUiStore.getState().setTheme(savedTheme);
+      const normalizedSaved = normalizeLegacyThemePreference(savedTheme);
+      if (normalizedSaved) {
+        useUiStore.getState().setTheme(normalizedSaved);
       } else {
         let migratedTheme: string | null = null;
         try {
@@ -118,11 +120,13 @@ export default function ClientAuthWrapper({
   }, []);
 
   return (
-    <div suppressHydrationWarning>
-      <AuthStateSyncer />
-      {children}
-      <FloatingAiChatbot />
-      <div id="toast-container" className="toast-container"></div>
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div suppressHydrationWarning>
+        <AuthStateSyncer />
+        {children}
+        <FloatingAiChatbot />
+        <div id="toast-container" className="toast-container"></div>
+      </div>
+    </MotionConfig>
   );
 }

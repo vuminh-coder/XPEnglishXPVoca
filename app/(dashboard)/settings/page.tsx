@@ -488,11 +488,11 @@ export default function SettingsPage() {
 
                 <div className="space-y-2.5 pt-2">
                   <div>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-sub">
-                      Bảng màu & Giao diện (8 kiểu hiển thị)
+                    <h3 className="text-sm font-semibold text-main">
+                      Chế độ hiển thị Sáng và Tối
                     </h3>
                     <p className="text-xs text-sub mt-0.5">
-                      Chọn bảng màu yêu thích — tự động đồng bộ trên toàn bộ ứng dụng.
+                      Chuyển đổi giữa nền giấy sáng và bàn học tối, đồng bộ trên toàn bộ ứng dụng.
                     </p>
                   </div>
                   <ThemeVisualCardsGrid />

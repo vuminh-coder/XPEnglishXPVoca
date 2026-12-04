@@ -116,10 +116,10 @@ export default function BottomNav() {
         <SearchQuerySync onSearchChange={setSearchStr} />
       </Suspense>
       <nav
-        className="md:hidden fixed bottom-0 left-0 right-0 pb-[env(safe-area-inset-bottom,0px)] bg-navbar backdrop-blur-xl border-t border-theme z-[var(--z-navbar)] shadow-[0_-2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.4)] select-none"
+        className="md:hidden fixed bottom-0 left-0 right-0 pb-[env(safe-area-inset-bottom,0px)] bg-navbar backdrop-blur-md border-t border-theme z-[var(--z-navbar)] select-none"
         aria-label="Mobile navigation"
       >
-        <div className="h-[50px] flex items-center justify-around px-1">
+        <div className="h-[52px] flex items-center justify-around px-1">
           {tabs.map((tab) => {
             const isActive =
               pathname === tab.path ||
@@ -181,7 +181,7 @@ export default function BottomNav() {
 
                   {/* Optional notification count badge */}
                   {tab.badge && tab.badge > 0 ? (
-                    <span className="absolute -top-1.5 -right-2 min-w-[0.9375rem] h-[0.9375rem] px-1 rounded-full bg-[#f43f5e] text-white text-[0.5625rem] font-bold font-mono flex items-center justify-center border border-surface shadow-2xs pointer-events-none">
+                    <span className="absolute -top-1.5 -right-2 min-w-[0.9375rem] h-[0.9375rem] px-1 rounded-full bg-[var(--color-danger)] text-white text-[0.625rem] font-bold tabular-nums flex items-center justify-center border border-surface pointer-events-none">
                       {tab.badge}
                     </span>
                   ) : null}

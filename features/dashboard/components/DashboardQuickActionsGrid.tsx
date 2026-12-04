@@ -2,9 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
-  ChevronRight,
   Headphones,
   Mic,
   FileText,
@@ -17,7 +15,7 @@ interface QuickActionItem {
   badge: string;
   href: string;
   icon: LucideIcon;
-  gradient: string;
+  iconTone: string;
 }
 
 const QUICK_ACTIONS: QuickActionItem[] = [
@@ -26,36 +24,32 @@ const QUICK_ACTIONS: QuickActionItem[] = [
     badge: "Nghe chép",
     href: "/study/listening-speaking?mode=dictation",
     icon: Headphones,
-    gradient: "bg-emerald-500/12 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    iconTone: "text-emerald-text",
   },
   {
     title: "Shadowing",
     badge: "Nhại giọng AI",
     href: "/study/listening-speaking?mode=shadowing",
     icon: Mic,
-    gradient: "bg-brand-tint text-brand-text",
+    iconTone: "text-brand-text",
   },
   {
-    title: "Thi Thử Chuẩn",
+    title: "Thi thử đề chuẩn",
     badge: "37 Đề thi chuẩn",
     href: "/study/exam-prep",
     icon: FileText,
-    gradient: "bg-rose-500/12 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
+    iconTone: "text-crimson-text",
   },
   {
-    title: "Đấu Trường 1v1",
+    title: "Đấu trường 1v1",
     badge: "Thách đấu PvP",
     href: "/study/pvp",
     icon: Swords,
-    gradient: "bg-amber-500/15 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400",
+    iconTone: "text-amber-text",
   },
 ];
 
 interface DashboardQuickActionsGridProps {
-  /**
-   * "full"   — full-width row, 4 tiles on desktop (default, used on Mobile/Tablet below the bento grid).
-   * "inline" — compact 2×2 grid designed to sit inside the 7/12 desktop column.
-   */
   variant?: "full" | "inline";
 }
 
@@ -69,23 +63,22 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
       data-quick-actions-variant={variant}
       className="py-1 flex flex-col gap-3 h-full"
     >
-      {/* 1. Clean Text Header directly on warm paper canvas */}
+      {/* Header */}
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-xs sm:text-sm font-bold text-main font-display truncate">
-          Phòng Luyện Nhanh
+        <h3 className="text-sm font-semibold text-main truncate">
+          Luyện nhanh 1 chạm
         </h3>
         <Link
           href="/study/practice"
-          className="text-xs font-bold text-brand-text hover:underline flex items-center gap-0.5 group transition-colors cursor-pointer shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="text-xs font-semibold text-brand-text hover:underline cursor-pointer shrink-0"
         >
-          <span>Tất cả</span>
-          <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          Xem tất cả phòng luyện
         </Link>
       </div>
 
-      {/* 2. Open Borderless Tonal Quick Action Tiles on semantic canvas */}
+      {/* Borderless Tonal Sheet Links (No card hover bounce per Principle #7) */}
       <div
-        className={`grid grid-cols-2 gap-2 sm:gap-3 ${
+        className={`grid grid-cols-2 gap-2.5 sm:gap-3 ${
           isInline ? "flex-1 auto-rows-fr" : "content-start lg:grid-cols-4"
         }`}
       >
@@ -93,35 +86,24 @@ export const DashboardQuickActionsGrid = React.memo(function DashboardQuickActio
           const Icon = action.icon;
 
           return (
-            <motion.div
-              key={action.title}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 350, damping: 20 }}
-              className="h-full"
-            >
+            <div key={action.title} className="h-full">
               <Link
                 href={action.href}
-                className="group flex items-center justify-between gap-2 sm:gap-2.5 p-2.5 sm:p-3.5 rounded-xl bg-slate-100/75 hover:bg-slate-200/75 dark:bg-surface/80 dark:hover:bg-surface-hover transition-colors duration-150 relative h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="group flex items-center gap-2.5 sm:gap-3 p-3 rounded-xl bg-canvas-subtle/75 hover:bg-surface-hover transition-colors duration-150 h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <div className="flex flex-col items-start min-[375px]:flex-row min-[375px]:items-center gap-1.5 min-[375px]:gap-2 sm:gap-3 min-w-0 flex-1">
-                  <div
-                    className={`w-8.5 h-8.5 sm:w-10 sm:h-10 rounded-xl ${action.gradient} flex items-center justify-center shrink-0`}
-                  >
-                    <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.2]" />
-                  </div>
-                  <div className="min-w-0 w-full flex-1">
-                    <h4 className="text-xs sm:text-sm font-bold text-main font-display truncate group-hover:text-brand-text transition-colors leading-tight">
-                      {action.title}
-                    </h4>
-                    <p className="text-xs font-medium text-sub truncate mt-0.5 leading-tight">
-                      {action.badge}
-                    </p>
-                  </div>
+                <div className={`w-9 h-9 rounded-lg bg-surface flex items-center justify-center shrink-0 ${action.iconTone}`}>
+                  <Icon className="w-4.5 h-4.5 stroke-[2]" aria-hidden="true" />
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text group-hover:translate-x-0.5 transition-all shrink-0 hidden sm:block" />
+                <div className="min-w-0 flex-1">
+                  <h4 className="text-xs sm:text-sm font-semibold text-main group-hover:text-brand-text transition-colors truncate leading-tight">
+                    {action.title}
+                  </h4>
+                  <p className="text-xs text-sub truncate mt-0.5 leading-tight">
+                    {action.badge}
+                  </p>
+                </div>
               </Link>
-            </motion.div>
+            </div>
           );
         })}
       </div>

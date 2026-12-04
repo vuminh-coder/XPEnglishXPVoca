@@ -4,33 +4,235 @@ import { useEffect, useMemo, useState } from "react";
 import { useDashboardStore } from "@/stores/dashboardStore";
 import type { LeaderboardLeader } from "@/features/dashboard/components/DashboardLeaderboardCard";
 
+export interface DashboardLeaderboardEntry extends LeaderboardLeader {
+  rank: number;
+  computedMinutes: number;
+  isCurrentUser?: boolean;
+}
+
+export interface ResolvedDashboardLeaderboard {
+  topLeaders: DashboardLeaderboardEntry[];
+  pinnedUser: DashboardLeaderboardEntry | null;
+  userRankInLeaderboard: number | null;
+  isUserInTop: boolean;
+  isEmptyPeriod: boolean;
+}
+
+function isRealAuthenticatedUser(user: any): boolean {
+  const id = user?.id;
+  if (!id) return false;
+  const s = String(id);
+  return s !== "local_user" && !s.startsWith("local_user") && !s.startsWith("guest");
+}
+
+function getPeriodicMinutes(item: any): number {
+  if (typeof item?.minutesStudied === "number" && !Number.isNaN(item.minutesStudied)) {
+    return Math.max(0, Math.round(item.minutesStudied));
+  }
+  return 0;
+}
+
+/**
+ * Resolves Top 3 leaderboard rows and the pinned "Bạn" row strictly from periodic data.
+ * Ensures the same period metric & rank source for both list and pinned row, highlights the user
+ * directly inside topLeaders without duplicating when in top, and exposes true rank outside top.
+ */
+export function resolveDashboardLeaderboardView({
+  leaders,
+  currentUserSummary,
+  user,
+  leaderboardCriterion,
+  topLimit = 3,
+}: {
+  leaders: any[];
+  currentUserSummary?: any | null;
+  user?: any;
+  leaderboardCriterion: "time" | "xp";
+  topLimit?: number;
+}): ResolvedDashboardLeaderboard {
+  const normalizedList: Omit<DashboardLeaderboardEntry, "rank">[] = Array.isArray(leaders)
+    ? leaders.map((item) => ({
+        ...item,
+        xp: Math.max(0, Number(item?.xp ?? 0)),
+        minutesStudied: getPeriodicMinutes(item),
+        computedMinutes: getPeriodicMinutes(item),
+      }))
+    : [];
+
+  if (normalizedList.length === 0) {
+    return {
+      topLeaders: [],
+      pinnedUser: null,
+      userRankInLeaderboard: null,
+      isUserInTop: false,
+      isEmptyPeriod: true,
+    };
+  }
+
+  const sortedRaw = [...normalizedList].sort((a, b) => {
+    if (leaderboardCriterion === "time") {
+      if (b.computedMinutes !== a.computedMinutes) {
+        return b.computedMinutes - a.computedMinutes;
+      }
+      if ((b.xp || 0) !== (a.xp || 0)) {
+        return (b.xp || 0) - (a.xp || 0);
+      }
+    } else {
+      if ((b.xp || 0) !== (a.xp || 0)) {
+        return (b.xp || 0) - (a.xp || 0);
+      }
+      if (b.computedMinutes !== a.computedMinutes) {
+        return b.computedMinutes - a.computedMinutes;
+      }
+    }
+    return String(a.id ?? "").localeCompare(String(b.id ?? ""));
+  });
+
+  const authed = isRealAuthenticatedUser(user);
+  const userIdStr = authed ? String(user.id) : null;
+
+  const sortedWithRank: DashboardLeaderboardEntry[] = sortedRaw.map((item, idx) => {
+    const isMe = Boolean(
+      userIdStr && item.id !== undefined && String(item.id) === userIdStr
+    );
+    return {
+      ...item,
+      rank: idx + 1,
+      isCurrentUser: isMe,
+    };
+  });
+
+  const topLeaders = sortedWithRank.slice(0, topLimit);
+  const inTopEntry = topLeaders.find((item) => item.isCurrentUser);
+
+  if (inTopEntry) {
+    return {
+      topLeaders,
+      pinnedUser: null,
+      userRankInLeaderboard: inTopEntry.rank,
+      isUserInTop: true,
+      isEmptyPeriod: false,
+    };
+  }
+
+  if (!authed) {
+    return {
+      topLeaders,
+      pinnedUser: null,
+      userRankInLeaderboard: null,
+      isUserInTop: false,
+      isEmptyPeriod: false,
+    };
+  }
+
+  const outsideInList = sortedWithRank.find((item) => item.isCurrentUser);
+  if (outsideInList) {
+    return {
+      topLeaders,
+      pinnedUser: {
+        ...outsideInList,
+        fullName: "Bạn",
+        isCurrentUser: true,
+      },
+      userRankInLeaderboard: outsideInList.rank,
+      isUserInTop: false,
+      isEmptyPeriod: false,
+    };
+  }
+
+  if (
+    currentUserSummary &&
+    (!userIdStr || !currentUserSummary.id || String(currentUserSummary.id) === userIdStr)
+  ) {
+    const summaryRank =
+      typeof currentUserSummary.rank === "number" && currentUserSummary.rank > 0
+        ? currentUserSummary.rank
+        : sortedWithRank.length + 1;
+    const summaryMins = getPeriodicMinutes(currentUserSummary);
+    const summaryXp = Math.max(0, Number(currentUserSummary.xp ?? 0));
+
+    return {
+      topLeaders,
+      pinnedUser: {
+        id: String(currentUserSummary.id ?? userIdStr),
+        rank: summaryRank,
+        fullName: "Bạn",
+        username: currentUserSummary.username || user?.username,
+        xp: summaryXp,
+        minutesStudied: summaryMins,
+        computedMinutes: summaryMins,
+        avatarUrl: currentUserSummary.avatarUrl || user?.avatarUrl || user?.imageUrl,
+        imageUrl: currentUserSummary.imageUrl || user?.imageUrl,
+        avatar: currentUserSummary.avatar || user?.avatar,
+        avatarEmoji: currentUserSummary.avatarEmoji || user?.avatarEmoji,
+        isCurrentUser: true,
+      },
+      userRankInLeaderboard: summaryRank,
+      isUserInTop: false,
+      isEmptyPeriod: false,
+    };
+  }
+
+  const zeroRank = sortedWithRank.length + 1;
+  return {
+    topLeaders,
+    pinnedUser: {
+      id: userIdStr!,
+      rank: zeroRank,
+      fullName: "Bạn",
+      username: user?.username,
+      xp: 0,
+      minutesStudied: 0,
+      computedMinutes: 0,
+      avatarUrl: user?.avatarUrl || user?.imageUrl,
+      imageUrl: user?.imageUrl,
+      avatar: user?.avatar,
+      avatarEmoji: user?.avatarEmoji,
+      isCurrentUser: true,
+    },
+    userRankInLeaderboard: zeroRank,
+    isUserInTop: false,
+    isEmptyPeriod: false,
+  };
+}
+
 export function useDashboardLeaderboard(
   leaderboardTab: "week" | "month",
   leaderboardCriterion: "time" | "xp",
   user: any
 ) {
   const [leaderboardData, setLeaderboardData] = useState<any[]>([]);
+  const [serverCurrentUser, setServerCurrentUser] = useState<any | null>(null);
   const [isLoadingLeaderboard, setIsLoadingLeaderboard] = useState<boolean>(true);
+  const currentUserId = user?.id ? String(user.id) : "guest";
 
   /* eslint-disable react-hooks/set-state-in-effect -- SWR instant leaderboard cache hydration */
   useEffect(() => {
     let isMounted = true;
     const lbKey = `${leaderboardTab}_${leaderboardCriterion}`;
-    const lbCacheKey = `xp_voca_lb_${leaderboardTab}_${leaderboardCriterion}`;
+    const lbCacheKey = `xp_voca_lb_${leaderboardTab}_${leaderboardCriterion}_${currentUserId}`;
 
     const cachedLb = useDashboardStore.getState().leaderboardCache[lbKey];
-    if (cachedLb && Array.isArray(cachedLb.data) && cachedLb.data.length > 0) {
+    if (cachedLb && Array.isArray(cachedLb.data)) {
       setLeaderboardData(cachedLb.data);
+      setServerCurrentUser(cachedLb.currentUser ?? null);
       setIsLoadingLeaderboard(false);
     } else if (typeof window !== "undefined") {
       try {
         const raw = sessionStorage.getItem(lbCacheKey);
         if (raw) {
           const cached = JSON.parse(raw);
-          if (Array.isArray(cached) && cached.length > 0) {
+          if (Array.isArray(cached)) {
             setLeaderboardData(cached);
             setIsLoadingLeaderboard(false);
             useDashboardStore.getState().setLeaderboardData(lbKey, cached);
+          } else if (cached && Array.isArray(cached.data)) {
+            setLeaderboardData(cached.data);
+            setServerCurrentUser(cached.currentUser ?? null);
+            setIsLoadingLeaderboard(false);
+            useDashboardStore
+              .getState()
+              .setLeaderboardData(lbKey, cached.data, cached.currentUser ?? null);
           }
         }
       } catch {}
@@ -42,11 +244,18 @@ export function useDashboardLeaderboard(
           `/api/leaderboard?period=${leaderboardTab}&criterion=${leaderboardCriterion}`
         );
         const json = await res.json();
-        if (json.success && json.data && isMounted) {
+        if (json.success && Array.isArray(json.data) && isMounted) {
+          const nextCurrentUser = json.currentUser ?? null;
           setLeaderboardData(json.data);
-          useDashboardStore.getState().setLeaderboardData(lbKey, json.data);
+          setServerCurrentUser(nextCurrentUser);
+          useDashboardStore
+            .getState()
+            .setLeaderboardData(lbKey, json.data, nextCurrentUser);
           try {
-            sessionStorage.setItem(lbCacheKey, JSON.stringify(json.data));
+            sessionStorage.setItem(
+              lbCacheKey,
+              JSON.stringify({ data: json.data, currentUser: nextCurrentUser })
+            );
           } catch {}
         }
       } catch (e) {
@@ -62,85 +271,27 @@ export function useDashboardLeaderboard(
     return () => {
       isMounted = false;
     };
-  }, [leaderboardTab, leaderboardCriterion]);
+  }, [leaderboardTab, leaderboardCriterion, currentUserId]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  const sortedLeaderboardData = useMemo(() => {
-    if (!leaderboardData || leaderboardData.length === 0) return [];
-    const list = [...leaderboardData].map((item) => ({
-      ...item,
-      computedMinutes:
-        typeof item.minutesStudied === "number"
-          ? item.minutesStudied
-          : Math.max(5, Math.round((item.xp || 0) / 10)),
-    }));
-
-    if (leaderboardCriterion === "time") {
-      list.sort((a, b) => b.computedMinutes - a.computedMinutes);
-    } else {
-      list.sort((a, b) => (b.xp || 0) - (a.xp || 0));
-    }
-
-    return list.map((item, idx) => ({
-      ...item,
-      rank: idx + 1,
-    }));
-  }, [leaderboardData, leaderboardCriterion]);
-
-  const userRankInLeaderboard = useMemo(() => {
-    if (!user) return 1;
-    if (sortedLeaderboardData.length > 0) {
-      const found = sortedLeaderboardData.find((l) => l.id === user.id);
-      if (found) return found.rank;
-
-      if (leaderboardCriterion === "time") {
-        const userMins = user.minutesStudied || 0;
-        const higherCount = sortedLeaderboardData.filter(
-          (l) => l.computedMinutes > userMins
-        ).length;
-        return higherCount + 1;
-      } else {
-        const higherXpCount = sortedLeaderboardData.filter(
-          (l) => (l.xp || 0) > (user.totalXp || 0)
-        ).length;
-        return higherXpCount + 1;
-      }
-    }
-    return 1;
-  }, [user, sortedLeaderboardData, leaderboardCriterion]);
-
-  const topLeaders = useMemo<LeaderboardLeader[]>(() => {
-    if (sortedLeaderboardData.length > 0) {
-      return sortedLeaderboardData.slice(0, 3);
-    }
-    return [
-      {
-        id: "top1",
-        fullName: "Nga Nguyễn",
-        xp: 1450,
-        minutesStudied: 145,
-        avatarEmoji: "🦊",
-      },
-      {
-        id: "top2",
-        fullName: "Quang Nguyễn Định",
-        xp: 1280,
-        minutesStudied: 128,
-        avatarEmoji: "🦁",
-      },
-      {
-        id: "top3",
-        fullName: "Minh Thu",
-        xp: 1100,
-        minutesStudied: 110,
-        avatarEmoji: "🦉",
-      },
-    ];
-  }, [sortedLeaderboardData]);
+  const resolved = useMemo(
+    () =>
+      resolveDashboardLeaderboardView({
+        leaders: leaderboardData,
+        currentUserSummary: serverCurrentUser,
+        user,
+        leaderboardCriterion,
+        topLimit: 3,
+      }),
+    [leaderboardData, serverCurrentUser, user, leaderboardCriterion]
+  );
 
   return {
     isLoadingLeaderboard,
-    userRankInLeaderboard,
-    topLeaders,
+    userRankInLeaderboard: resolved.userRankInLeaderboard,
+    topLeaders: resolved.topLeaders,
+    pinnedUser: resolved.pinnedUser,
+    isUserInTop: resolved.isUserInTop,
+    isEmptyPeriod: resolved.isEmptyPeriod,
   };
 }

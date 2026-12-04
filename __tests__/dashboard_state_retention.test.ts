@@ -58,7 +58,7 @@ describe("Dashboard State Retention & Frame-0 Probe (Page 10: /dashboard)", () =
       expect(state.overview).toBeNull();
       expect(state.leaderboardCache).toEqual({});
       expect(state.filters.activeSkillTab).toBe("dictation");
-      expect(state.filters.selectedDayIndex).toBe(4);
+      expect(state.filters.selectedDayDate).toBe(getLocalDateString());
       expect(state.filters.leaderboardTab).toBe("week");
       expect(state.filters.leaderboardCriterion).toBe("time");
       expect(state.filters.showAnnouncement).toBe(true);
@@ -177,11 +177,13 @@ describe("Dashboard State Retention & Frame-0 Probe (Page 10: /dashboard)", () =
 
   describe("3. Frame-0 Filters & Leaderboard Probe", () => {
     it("should load persisted filters from localStorage at Frame-0", () => {
+      const todayStr = getLocalDateString();
       localStorageMock.setItem(
         "xp_dashboard_filters",
         JSON.stringify({
           activeSkillTab: "listening",
-          selectedDayIndex: 2,
+          selectedDayDate: todayStr,
+          selectedDayContextDate: todayStr,
           leaderboardTab: "month",
           leaderboardCriterion: "xp",
           showAnnouncement: false,
@@ -190,7 +192,7 @@ describe("Dashboard State Retention & Frame-0 Probe (Page 10: /dashboard)", () =
 
       const probe = getInitialDashboardFiltersProbe();
       expect(probe.activeSkillTab).toBe("listening");
-      expect(probe.selectedDayIndex).toBe(2);
+      expect(probe.selectedDayDate).toBe(todayStr);
       expect(probe.leaderboardTab).toBe("month");
       expect(probe.leaderboardCriterion).toBe("xp");
       expect(probe.showAnnouncement).toBe(false);

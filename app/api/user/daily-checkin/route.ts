@@ -1,7 +1,13 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
-import { getLocalDateString, getWeekDateRange } from "@/shared/utils/dateUtils";
+import {
+  calculateStreakFromActiveDates,
+  collectUnifiedActivityDates,
+  getLocalDateString,
+  getWeekDateRange,
+} from "@/shared/utils/dateUtils";
+import { resolveNextUnifiedStreak } from "@/infrastructure/services/streakService";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
 
@@ -11,8 +17,9 @@ export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     const isGuest = !userId || userId === "guest_user" || userId === "local_user";
-    const todayStr = getLocalDateString();
-    const { startOfWeekStr, endOfWeekStr, weekDates } = getWeekDateRange();
+    const now = new Date();
+    const todayStr = getLocalDateString(now);
+    const { startOfWeekStr, endOfWeekStr } = getWeekDateRange(now);
 
     if (isGuest) {
       return NextResponse.json({
@@ -20,15 +27,16 @@ export async function GET(request: Request) {
         data: {
           isCheckedInToday: false,
           activeDaysInWeek: [],
-          currentStreak: 1,
-          longestStreak: 1,
+          checkedInDaysInWeek: [],
+          currentStreak: 0,
+          longestStreak: 0,
           todayStr,
         },
       });
     }
 
-    const startOfWeekDate = new Date(`${startOfWeekStr}T00:00:00.000Z`);
-    const endOfWeekDate = new Date(`${endOfWeekStr}T23:59:59.999Z`);
+    const startOfWeekDate = new Date(`${startOfWeekStr}T00:00:00.000+07:00`);
+    const endOfWeekDate = new Date(`${endOfWeekStr}T23:59:59.999+07:00`);
 
     // High-performance single root query: fetches profile, vocabulary count,
     // and weekly active practice logs in a single DB operation to eliminate pool exhaustion.
@@ -38,6 +46,7 @@ export async function GET(request: Request) {
         select: {
           currentStreak: true,
           longestStreak: true,
+          streakFreezes: true,
           totalXp: true,
           coins: true,
           minutesStudied: true,
@@ -100,33 +109,30 @@ export async function GET(request: Request) {
         return null;
       }
 
-      const activeDaysSet = new Set<string>();
-
-      profile.dailySkillPractices.forEach((p) => {
-        if (p.date) activeDaysSet.add(p.date);
+      const { activeDates: activeDaysSet, checkedInDates } = collectUnifiedActivityDates({
+        dailySkillPractices: profile.dailySkillPractices,
+        examAttempts: profile.examAttempts,
+        listeningProgresses: profile.listeningProgresses,
+        vocabularies: profile.vocabularies,
       });
 
-      profile.examAttempts.forEach((e) => {
-        if (e.startedAt) activeDaysSet.add(getLocalDateString(new Date(e.startedAt)));
-      });
-
-      profile.listeningProgresses.forEach((l) => {
-        if (l.lastPracticedAt) activeDaysSet.add(getLocalDateString(new Date(l.lastPracticedAt)));
-      });
-
-      profile.vocabularies.forEach((v) => {
-        if (v.lastPracticed) activeDaysSet.add(getLocalDateString(new Date(v.lastPracticed)));
-      });
-
-      const isCheckedInToday = profile.dailySkillPractices.some(
-        (p) => p.date === todayStr && p.skill === "checkin"
+      const isCheckedInToday = checkedInDates.has(todayStr);
+      const { currentStreak: calculatedStreak } = calculateStreakFromActiveDates(
+        activeDaysSet,
+        now,
+        profile.streakFreezes ?? 0
       );
+      const effectiveStreak =
+        calculatedStreak > 0
+          ? Math.max(calculatedStreak, profile.currentStreak ?? 0)
+          : profile.currentStreak ?? 0;
 
       return {
         isCheckedInToday,
         activeDaysInWeek: Array.from(activeDaysSet),
-        currentStreak: profile.currentStreak || 1,
-        longestStreak: profile.longestStreak || 1,
+        checkedInDaysInWeek: Array.from(checkedInDates),
+        currentStreak: effectiveStreak,
+        longestStreak: Math.max(profile.longestStreak || 0, effectiveStreak),
         totalXp: profile.totalXp || 0,
         coins: profile.coins || 0,
         wordsLearned: profile._count?.vocabularies ?? 0,
@@ -140,8 +146,9 @@ export async function GET(request: Request) {
       data: result || {
         isCheckedInToday: false,
         activeDaysInWeek: [],
-        currentStreak: 1,
-        longestStreak: 1,
+        checkedInDaysInWeek: [],
+        currentStreak: 0,
+        longestStreak: 0,
         totalXp: 0,
         coins: 0,
         wordsLearned: 0,
@@ -202,33 +209,17 @@ export async function POST(request: Request) {
         throw new Error("Không tìm thấy thông tin tài khoản.");
       }
 
-      // 3. Compute streak from the previous practice across all skills (Dictation, Shadowing, Vocab, etc.)
-      const previousPractice = await tx.dailySkillPractice.findFirst({
-        where: { userId, date: { lt: todayStr } },
-        orderBy: { date: "desc" },
-        select: { date: true },
-      });
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const yesterdayStr = getLocalDateString(yesterday);
-
-      const dayBeforeYesterday = new Date();
-      dayBeforeYesterday.setDate(dayBeforeYesterday.getDate() - 2);
-      const dayBeforeYesterdayStr = getLocalDateString(dayBeforeYesterday);
-
-      const lastPracticeDate = previousPractice?.date;
-      let newStreak = 1;
-      let newFreezes = profile.streakFreezes ?? 0;
-
-      if (lastPracticeDate === yesterdayStr) {
-        newStreak = Math.max(1, profile.currentStreak) + 1;
-      } else if (lastPracticeDate === dayBeforeYesterdayStr && newFreezes > 0) {
-        newFreezes -= 1;
-        newStreak = Math.max(1, profile.currentStreak) + 1;
-      } else {
-        newStreak = 1;
-      }
-      const newLongestStreak = Math.max(profile.longestStreak || 1, newStreak);
+      // 3. Compute unified streak across all learning + check-in tables (single increment per day)
+      const { newStreak, newLongestStreak, newFreezes } = await resolveNextUnifiedStreak(
+        tx as any,
+        {
+          userId,
+          now: new Date(`${todayStr}T12:00:00.000+07:00`),
+          currentStreak: profile.currentStreak,
+          longestStreak: profile.longestStreak,
+          streakFreezes: profile.streakFreezes ?? 0,
+        }
+      );
 
       // 4. Update Profile with XP, Coins, Minutes and Streak
       const updatedProfile = await tx.profile.update({

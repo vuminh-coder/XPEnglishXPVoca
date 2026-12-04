@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
-import { useUiStore } from "@/stores/uiStore";
+import { readPersistedSidebarCollapsed, useUiStore } from "@/stores/uiStore";
 import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/aiSessionStore";
 import { lookupWordDeep } from "@/features/vocabulary/data/deepDictionary";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
@@ -114,11 +114,13 @@ export default function AiConversationPage() {
     return () => setHideBottomNav(false);
   }, [isMobileKeyboardOpen, setHideBottomNav]);
 
-  // Auto collapse sidebar for focused studio space
+  // Respect explicit user sidebar preference; default collapsed on studio entry when unset.
   useEffect(() => {
-    setSidebarCollapsed(true);
+    const persisted = readPersistedSidebarCollapsed();
+    setSidebarCollapsed(persisted !== null ? persisted : true, false);
     return () => {
-      setSidebarCollapsed(false);
+      const saved = readPersistedSidebarCollapsed();
+      setSidebarCollapsed(saved !== null ? saved : false, false);
     };
   }, [setSidebarCollapsed]);
 
@@ -1195,12 +1197,12 @@ export default function AiConversationPage() {
                   <button
                     type="button"
                     onClick={() => setShowGoalsModal(true)}
-                    className="h-9 px-1.5 rounded-lg hover:bg-purple-50/70 dark:hover:bg-purple-950/40 text-purple-700 dark:text-purple-300 text-xs font-bold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
-                    title="Xem mục tiêu hội thoại & gợi ý từ vựng"
+                    className="h-9 px-2 rounded-lg hover:bg-brand-tint/70 text-brand-text text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                    title="Xem mục tiêu hội thoại và gợi ý từ vựng"
                   >
-                    <Target className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                    <Target className="w-3.5 h-3.5 text-brand-text shrink-0" />
                     <span>Mục tiêu</span>
-                    <span className="tabular-nums font-mono font-extrabold">
+                    <span className="tabular-nums font-semibold">
                       {completedGoalsCount}/{currentTopic.goals.length}
                     </span>
                   </button>
@@ -1209,11 +1211,11 @@ export default function AiConversationPage() {
                     type="button"
                     onClick={handleFinishConversation}
                     disabled={isFinishing}
-                    className="h-9 px-2.5 sm:px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-70 border-b-[2px] border-emerald-800 active:translate-y-[1px] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1 shadow-xs transition-all cursor-pointer disabled:cursor-wait shrink-0"
+                    className="h-9 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-white text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:cursor-wait shrink-0"
                     title="Hoàn thành và xem trang đánh giá chi tiết"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4] shrink-0" />
-                    <span>{isFinishing ? "Đang chấm..." : "Chấm điểm"}</span>
+                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />
+                    <span>{isFinishing ? "Đang chấm..." : "Chấm điểm bài nói"}</span>
                   </button>
                 </>
               }
@@ -1294,12 +1296,12 @@ export default function AiConversationPage() {
               {/* Modal Header */}
               <div className="flex items-center justify-between p-3.5 border-b border-theme shrink-0">
                 <div className="flex items-center gap-2">
-                  <span className="p-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400">
+                  <span className="p-1.5 rounded-lg bg-brand-tint text-brand-text">
                     <Target className="w-4 h-4" />
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-main">
-                      Mục Tiêu & Từ Vựng Ngữ Cảnh
+                    <h3 className="text-sm font-semibold text-main">
+                      Mục tiêu và từ vựng ngữ cảnh
                     </h3>
                     <p className="text-xs text-sub">
                       Đạt {completedGoalsCount}/{currentTopic.goals.length} mục tiêu trong chủ đề này
@@ -1408,7 +1410,7 @@ export default function AiConversationPage() {
 
                 {/* Tốc độ nói AI */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-main uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-main">
                     Tốc độ giọng nói AI
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -1421,14 +1423,14 @@ export default function AiConversationPage() {
                         key={spd.value}
                         type="button"
                         onClick={() => setSpeechSpeed(spd.value)}
-                        className={`p-2 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer ${
+                        className={`p-2 rounded-lg border text-xs font-semibold transition-colors text-center cursor-pointer tabular-nums ${
                           speechSpeed === spd.value
-                            ? "bg-brand-tint border-brand text-brand-text shadow-2xs"
+                            ? "bg-brand-tint border-brand text-brand-text"
                             : "bg-canvas-subtle border-theme text-sub hover:border-theme-strong"
                         }`}
                       >
-                        <span className="block font-mono">{spd.label}</span>
-                        <span className="block text-xs font-medium opacity-75">{spd.sub}</span>
+                        <span className="block">{spd.label}</span>
+                        <span className="block text-xs font-normal opacity-75">{spd.sub}</span>
                       </button>
                     ))}
                   </div>
@@ -1436,7 +1438,7 @@ export default function AiConversationPage() {
 
                 {/* Section A: Trình độ */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-main uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-main">
                     Độ khó phản xạ
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -1448,14 +1450,14 @@ export default function AiConversationPage() {
                           key={diff}
                           type="button"
                           onClick={() => setSelectedDifficulty(diff)}
-                          className={`p-2 rounded-xl border text-xs font-bold transition-all text-center cursor-pointer ${
+                          className={`p-2 rounded-lg border text-xs font-semibold transition-colors text-center cursor-pointer ${
                             effectiveDifficulty === diff
-                              ? "bg-brand-tint border-brand text-brand-text shadow-2xs"
+                              ? "bg-brand-tint border-brand text-brand-text"
                               : "bg-canvas-subtle border-theme text-sub hover:border-theme-strong"
                           }`}
                         >
                           <span className="block">{diffLabel}</span>
-                          <span className="block text-xs font-medium opacity-75">{diff}</span>
+                          <span className="block text-xs font-normal opacity-75">{diff}</span>
                         </button>
                       );
                     })}
@@ -1464,7 +1466,7 @@ export default function AiConversationPage() {
 
                 {/* Section B: Huấn luyện viên AI Persona */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-main uppercase tracking-wider">
+                  <label className="text-xs font-semibold text-main">
                     Huấn luyện viên AI
                   </label>
                   <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2">
@@ -1511,7 +1513,7 @@ export default function AiConversationPage() {
                 <button
                   type="button"
                   onClick={() => setShowTopicModal(false)}
-                  className="w-full sm:w-auto h-10 sm:h-9.5 px-5 rounded-xl bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold transition-all cursor-pointer"
+                  className="w-full sm:w-auto h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
                   Xong
                 </button>

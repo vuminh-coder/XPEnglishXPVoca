@@ -63,10 +63,10 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
         const xpEarned = data.xpAwarded || 10;
         onXpAwarded?.(xpEarned);
       } else {
-        setInternalAnswer("AI Tutor đang bận. Vui lòng gửi lại câu hỏi sau giây lát.");
+        setInternalAnswer("Trợ lý AI hiện chưa phản hồi được. Bạn hãy thử gửi lại câu hỏi sau vài giây.");
       }
     } catch {
-      setInternalAnswer("Không có kết nối mạng. Vui lòng kiểm tra lại đường truyền.");
+      setInternalAnswer("Kết nối mạng đang gián đoạn. Kiểm tra lại đường truyền rồi thử gửi lại câu hỏi.");
     } finally {
       setInternalLoading(false);
     }
@@ -82,25 +82,25 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
       {/* Header */}
       <div className="flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Bot className="w-4.5 h-4.5 stroke-[2.2] text-purple-600 dark:text-purple-400 shrink-0" />
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display truncate">
-            Hỏi Nhanh AI
+          <Bot className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-main truncate">
+            Hỏi nhanh AI
           </h3>
         </div>
       </div>
 
-      {/* Form Input */}
-      <form onSubmit={handleInternalSubmit} className="space-y-2 shrink-0">
+      {/* Form Input with Full Box Border */}
+      <form onSubmit={handleInternalSubmit} className="space-y-2.5 shrink-0">
         <div>
-          <label htmlFor="ai-prompt-input" className="sr-only">
+          <label htmlFor="ai-prompt-input" className="block text-xs font-medium text-sub mb-1.5">
             Hỏi nhanh từ vựng, ngữ pháp hoặc dịch thuật
           </label>
           <div className="flex gap-2">
             <input
               id="ai-prompt-input"
               type="text"
-              className="flex-1 min-w-0 h-10 px-3.5 text-base sm:text-sm font-medium rounded-xl bg-surface border border-theme text-main focus:outline-none focus:border-purple-600 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-500/15 transition-all placeholder:text-slate-400"
-              placeholder="Hỏi từ vựng, ngữ pháp hoặc dịch..."
+              className="flex-1 min-w-0 h-10 px-3.5 text-sm font-normal rounded-lg bg-surface-input border border-theme-strong text-main focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-colors placeholder:text-muted-theme"
+              placeholder="Ví dụ: phân biệt affect và effect"
               value={aiQuestion}
               onChange={(e) => setAiQuestion(e.target.value)}
             />
@@ -108,25 +108,25 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               type="submit"
               aria-label="Gửi câu hỏi"
               disabled={isAiLoading || !aiQuestion.trim()}
-              className={`h-10 px-3.5 sm:px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 shrink-0 transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 ${
+              className={`h-10 px-4 rounded-lg font-semibold text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors ${
                 aiQuestion.trim()
-                  ? "bg-purple-600 hover:bg-purple-700 text-white cursor-pointer"
-                  : "bg-surface/85 text-muted-theme border border-theme cursor-not-allowed"
+                  ? "bg-brand hover:bg-brand-hover text-white cursor-pointer"
+                  : "bg-canvas-subtle text-muted-theme border border-theme cursor-not-allowed"
               }`}
             >
               {isAiLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               ) : (
                 <>
-                  <Send className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Gửi</span>
+                  <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Gửi câu</span>
                 </>
               )}
             </button>
           </div>
         </div>
 
-        {/* Concise Quick Prompt Suggestion Pills */}
+        {/* Concise Quick Prompt Suggestion Chips */}
         {!hasActiveResponse && (
           <div
             data-testid="ai-suggestion-chips"
@@ -141,7 +141,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 key={chip}
                 type="button"
                 onClick={() => setAiQuestion(chip)}
-                className="min-h-[2.25rem] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-full bg-surface hover:bg-purple-100/90 border border-purple-200/80 dark:bg-surface dark:hover:bg-purple-900/60 dark:border-purple-700/60 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors cursor-pointer max-w-full text-left leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                className="min-h-[2.25rem] sm:min-h-0 px-3 py-1 rounded-lg bg-surface hover:bg-surface-hover border border-theme text-sub hover:text-main text-xs font-medium transition-colors cursor-pointer max-w-full text-left leading-tight"
               >
                 {chip}
               </button>
@@ -150,53 +150,52 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
         )}
       </form>
 
-      {/* Live Region for Loading & Answer Area */}
+      {/* Live Region for Loading & Answer Area (Borderless recessed paper well) */}
       <div role="status" aria-live="polite" className={hasActiveResponse ? "flex-1 flex flex-col min-h-0" : "sr-only"}>
         <AnimatePresence>
           {isAiLoading && (
             <motion.div
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              className="p-4 rounded-xl bg-canvas-subtle space-y-2.5 flex-1 flex flex-col justify-center min-h-[10rem]"
+              exit={{ opacity: 0, y: 4 }}
+              className="p-4 rounded-xl bg-canvas-subtle space-y-2.5 flex-1 flex flex-col justify-center min-h-[8rem]"
             >
               <div className="flex items-center gap-2">
-                <Bot className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-pulse" />
-                <span className="text-xs font-bold text-purple-600 dark:text-purple-400 font-display">
-                  Trợ lý AI đang tư duy & giải nghĩa...
+                <Bot className="w-4 h-4 text-brand-text" aria-hidden="true" />
+                <span className="text-xs font-semibold text-brand-text">
+                  Trợ lý AI đang chuẩn bị giải thích...
                 </span>
               </div>
               <div className="space-y-2 pt-1">
-                <div className="h-3.5 w-full rounded-md bg-surface-hover animate-pulse" />
-                <div className="h-3.5 w-4/5 rounded-md bg-surface-hover animate-pulse" />
-                <div className="h-3.5 w-2/3 rounded-md bg-surface-hover animate-pulse" />
+                <div className="h-3.5 w-full rounded bg-surface-hover animate-pulse" />
+                <div className="h-3.5 w-4/5 rounded bg-surface-hover animate-pulse" />
               </div>
             </motion.div>
           )}
 
           {aiAnswer && !isAiLoading && (
             <motion.div
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              className="p-4 rounded-xl bg-canvas-subtle text-xs sm:text-sm font-medium text-main leading-relaxed flex-1 min-h-0 max-h-[20rem] flex flex-col overflow-hidden"
+              exit={{ opacity: 0, y: 4 }}
+              className="p-4 rounded-xl bg-canvas-subtle text-sm font-normal text-main leading-[1.55] flex-1 min-h-0 max-h-[20rem] flex flex-col overflow-hidden"
             >
-              <div className="flex items-center justify-between border-b border-theme pb-2 shrink-0 sticky top-0 bg-canvas-subtle backdrop-blur-xs z-10 -mx-1 px-1">
-                <span className="font-extrabold text-purple-600 dark:text-purple-400 flex items-center gap-1.5 text-xs font-display">
-                  <Bot className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+              <div className="flex items-center justify-between border-b border-theme pb-2 shrink-0">
+                <span className="font-semibold text-brand-text flex items-center gap-1.5 text-xs">
+                  <Bot className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
                   <span>Phản hồi từ AI</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => speakLessonText(aiAnswer, { rate: 1.0 })}
-                  className="min-h-[2.25rem] sm:min-h-0 px-2.5 sm:px-2 py-1 rounded-md text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 bg-purple-100/70 dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/70 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                  className="min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-brand-text hover:bg-surface-hover text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                   title="Nghe phát âm"
                 >
-                  <Volume2 className="w-3.5 h-3.5" />
+                  <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Nghe</span>
                 </button>
               </div>
-              <div className="flex-1 min-h-0 overflow-y-auto pr-1 select-text pt-2 space-y-1">
+              <div className="flex-1 min-h-0 overflow-y-auto pr-1 select-text pt-2 space-y-1 max-w-[64ch]">
                 <FormattedAiText content={aiAnswer} />
               </div>
             </motion.div>

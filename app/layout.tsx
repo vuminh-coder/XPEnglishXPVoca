@@ -1,13 +1,19 @@
 // app/layout.tsx
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import { Bitter, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import ClientAuthWrapper from "@/shared/components/providers/ClientAuthWrapper";
 
-const beVietnamPro = Be_Vietnam_Pro({
-  variable: "--font-be-vietnam-pro",
+const bitter = Bitter({
+  variable: "--font-bitter",
   subsets: ["vietnamese", "latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+  weight: ["500", "600", "700", "800"],
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  variable: "--font-ibm-plex-sans",
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -58,7 +64,7 @@ export const viewport = {
   colorScheme: "light dark",
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var p=localStorage.getItem('xp_theme_preference');if(!p){var l=localStorage.getItem('xp_user_settings');if(l){var s=JSON.parse(l);if(typeof s.darkMode==='boolean')p=s.darkMode?'dark':'light';}}if(p==='system'){p=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var m={light:['light','neutral','#fffefb'],dark:['dark','neutral','#090a0f'],'purple-light':['light','purple','#fcfaff'],'purple-dark':['dark','purple','#0b0714'],'pink-light':['light','pink','#fff9fb'],'pink-dark':['dark','pink','#12070d'],'blue-light':['light','blue','#f8fbff'],'blue-dark':['dark','blue','#040914']};var k=m[p]?p:'blue-light';var v=m[k];var r=document.documentElement;r.setAttribute('data-theme',v[0]);r.setAttribute('data-theme-id',k);r.setAttribute('data-palette',v[1]);r.style.colorScheme=v[0];var t=document.querySelector('meta[name="theme-color"][data-xp-theme-color]');if(t)t.setAttribute('content',v[2]);}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{var p=localStorage.getItem('xp_theme_preference');if(!p){var l=localStorage.getItem('xp_user_settings');if(l){var s=JSON.parse(l);if(typeof s.darkMode==='boolean')p=s.darkMode?'dark':'light';}}if(p==='system'){p=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var darkLegacy={'dark':1,'blue-dark':1,'purple-dark':1,'pink-dark':1};var k=darkLegacy[p]?'dark':'light';var c=k==='dark'?'#0C121D':'#F6F8FB';var r=document.documentElement;r.setAttribute('data-theme',k);r.setAttribute('data-theme-id',k);r.setAttribute('data-palette','folio');r.style.colorScheme=k;var t=document.querySelector('meta[name="theme-color"][data-xp-theme-color]');if(t)t.setAttribute('content',c);}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -69,20 +75,20 @@ export default function RootLayout({
     <html
       lang="vi"
       data-theme="light"
-      data-theme-id="blue-light"
-      data-palette="blue"
+      data-theme-id="light"
+      data-palette="folio"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
-        <meta name="theme-color" data-xp-theme-color="true" content="#f8fbff" />
+        <meta name="theme-color" data-xp-theme-color="true" content="#F6F8FB" />
         <script
           id="xp-theme-init"
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
       </head>
       <body
-        className={`${beVietnamPro.className} ${beVietnamPro.variable} antialiased border-0`}
+        className={`${ibmPlexSans.className} ${ibmPlexSans.variable} ${bitter.variable} antialiased border-0`}
         suppressHydrationWarning
       >
         <ClientAuthWrapper>{children}</ClientAuthWrapper>

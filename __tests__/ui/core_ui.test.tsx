@@ -231,16 +231,15 @@ describe("Core UI Components & Navigation (DOM)", () => {
     vi.clearAllMocks();
   });
 
-  it("renders branded NotFoundPage (404) with Royal Blue CTA linking to /dashboard", () => {
+  it("renders branded NotFoundPage (404) with clear action linking to /dashboard", () => {
     render(<NotFoundPage />);
-    expect(screen.getByText(/Lỗi 404/i)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Không tìm thấy trang này/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Không tìm thấy trang \(404\)/i })).toBeInTheDocument();
 
-    const homeLink = screen.getByRole("link", { name: /Về Bảng Điều Khiển/i });
+    const homeLink = screen.getByRole("link", { name: /Về trang học chính/i });
     expect(homeLink).toHaveAttribute("href", "/dashboard");
     expect(homeLink.className).toContain("bg-brand");
 
-    const lsLink = screen.getByRole("link", { name: /Luyện Nghe – Nói/i });
+    const lsLink = screen.getByRole("link", { name: /Luyện nghe nói/i });
     expect(lsLink).toHaveAttribute("href", "/study/listening-speaking");
   });
 
@@ -285,21 +284,19 @@ describe("Core UI Components & Navigation (DOM)", () => {
     });
   });
 
-  it("Sidebar shows unified 'Hội thoại AI' for /ai/conversation with gradient AI text (no pill badge), hides 'Luyện nói', and enforces RBAC", async () => {
+  it("Sidebar shows unified clean labels for /ai/conversation and /roadmap (no pill badge or gradient text), hides 'Luyện nói', and enforces RBAC", async () => {
     render(<Sidebar />);
 
     const convLink = await screen.findByRole("link", { name: /Hội thoại AI/i });
     expect(convLink).toHaveAttribute("href", "/ai/conversation");
     expect(convLink).toHaveTextContent("Hội thoại AI");
-    // No separate pill badge ("AI") inside the Hội thoại AI link
     expect(convLink.querySelector(".rounded-full")).toBeNull();
 
     const roadmapLink = await screen.findByRole("link", { name: /Lộ trình AI/i });
     expect(roadmapLink).toHaveAttribute("href", "/roadmap");
     expect(roadmapLink).toHaveTextContent("Lộ trình AI");
-    // Match Hội thoại AI styling: gradient AI typography with no rounded-full pill badge
     expect(roadmapLink.querySelector(".rounded-full")).toBeNull();
-    expect(roadmapLink.querySelector(".bg-clip-text.text-transparent")).not.toBeNull();
+    expect(roadmapLink.querySelector(".bg-clip-text.text-transparent")).toBeNull();
     expect(screen.queryByText("Luyện nói")).not.toBeInTheDocument();
     expect(screen.queryByText("Luyện viết")).not.toBeInTheDocument();
     const brandContainer = screen.getAllByText(/XP Voca/i)[0].closest("div");
@@ -311,15 +308,15 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(collapseBtn.className).toContain("bg-transparent");
     expect(collapseBtn.className).not.toContain("hover:bg-slate");
 
-    // Collapsing sidebar renders the X logo without rounded-* corner clipping or py-[0.5px] squeeze
+    // Collapsing sidebar renders the wordmark-synced XP monogram + always-visible Expand button
     fireEvent.click(collapseBtn);
-    const collapsedLogoImg = await screen.findByAltText("XP Logo");
-    expect(collapsedLogoImg.className).not.toMatch(/\brounded-/);
-    expect(collapsedLogoImg.className).toContain("object-contain");
-    expect(collapsedLogoImg.closest("a")?.className).toContain("overflow-visible");
-    expect(collapsedLogoImg.closest("a")?.className).not.toContain("py-[0.5px]");
+    const collapsedWordmark = await screen.findByTestId("sidebar-collapsed-wordmark");
+    expect(collapsedWordmark).toHaveTextContent("XP");
+    expect(collapsedWordmark.className).toContain("overflow-visible");
+    expect(collapsedWordmark.className).not.toContain("py-[0.5px]");
+    expect(screen.getByRole("button", { name: /Mở rộng thanh bên/i })).toBeInTheDocument();
 
-    const userCard = screen.getByRole("button", { name: /Nguyễn Minh Anh/i });
+    const userCard = screen.getAllByRole("button", { name: /Nguyễn Minh Anh/i })[0];
     fireEvent.click(userCard);
 
     await waitFor(() => {
@@ -346,7 +343,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     });
 
     render(<Sidebar />);
-    const adminCard = await screen.findByRole("button", { name: /Quản trị viên/i });
+    const adminCard = (await screen.findAllByRole("button", { name: /Quản trị viên/i }))[0];
     fireEvent.click(adminCard);
 
     const adminLink = await screen.findByRole("link", { name: /Quản trị Admin/i });

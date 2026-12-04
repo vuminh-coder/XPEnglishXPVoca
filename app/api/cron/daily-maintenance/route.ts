@@ -48,7 +48,10 @@ export async function POST(request: Request) {
       const todayStr = getLocalDateString(now);
       const yesterdayStr = getShiftedAppDateString(-1, now);
 
-      // Find candidates with active streak
+      const yesterdayStart = new Date(`${yesterdayStr}T00:00:00.000+07:00`);
+      const todayEnd = new Date(`${todayStr}T23:59:59.999+07:00`);
+
+      // Find candidates with active streak (unified across check-in + all learning tables)
       const candidates = await prisma.profile.findMany({
         where: {
           currentStreak: { gt: 0 },
@@ -65,12 +68,38 @@ export async function POST(request: Request) {
             select: { id: true },
             take: 1,
           },
+          examAttempts: {
+            where: {
+              startedAt: { gte: yesterdayStart, lte: todayEnd },
+            },
+            select: { id: true },
+            take: 1,
+          },
+          listeningProgresses: {
+            where: {
+              lastPracticedAt: { gte: yesterdayStart, lte: todayEnd },
+            },
+            select: { id: true },
+            take: 1,
+          },
+          vocabularies: {
+            where: {
+              lastPracticed: { gte: yesterdayStart, lte: todayEnd },
+            },
+            select: { id: true },
+            take: 1,
+          },
         },
       });
 
-      // User is inactive if no practice recorded in current/yesterday window AND updatedAt is older than threshold
+      // User is inactive ONLY if no study or check-in recorded in current/yesterday window AND updatedAt is older than threshold
       const inactiveProfiles = candidates.filter(
-        (p) => p.dailySkillPractices.length === 0 && p.updatedAt < oneDayAgo
+        (p) =>
+          p.dailySkillPractices.length === 0 &&
+          p.examAttempts.length === 0 &&
+          p.listeningProgresses.length === 0 &&
+          p.vocabularies.length === 0 &&
+          p.updatedAt < oneDayAgo
       );
 
       let frozenCount = 0;

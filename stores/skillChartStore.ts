@@ -5,6 +5,8 @@ export interface SkillDayData {
   day: string;
   isoDate: string;
   minutes: number;
+  isToday?: boolean;
+  isFuture?: boolean;
 }
 
 export interface SkillConfig {
@@ -90,24 +92,28 @@ function sanitizeMinutesMap(raw: string | null): Record<string, number> {
 /**
  * Safely formats a Date into local YYYY-MM-DD string in app timezone (Asia/Ho_Chi_Minh)
  */
-import { getLocalDateString as getSharedLocalDateString } from "@/shared/utils/dateUtils";
+import {
+  formatChartDayLabel,
+  getLocalDateString as getSharedLocalDateString,
+  getWeekDateRange,
+} from "@/shared/utils/dateUtils";
 
 export function getLocalDateString(d: Date = new Date()): string {
   return getSharedLocalDateString(d);
 }
 
 /**
- * Gets 7-day practice minutes data for a specific skill and user with intelligent daily fallback sync
+ * Gets Mon-Sun (T2-CN, Asia/Ho_Chi_Minh) 7-day practice minutes for a specific skill.
+ * Future dates (> todayStr) never carry plotted values.
  */
 export function getWeeklySkillMinutes(
   userId: string | undefined,
   skill: SkillType,
-  storageProvider?: Storage
+  storageProvider?: Storage,
+  referenceDate: Date = new Date()
 ): SkillDayData[] {
-  const today = new Date();
-  const currentDayOfWeek = today.getDay();
-  const dayDiff = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek;
-  const startOfWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() + dayDiff);
+  const { weekDates } = getWeekDateRange(referenceDate);
+  const todayStr = getLocalDateString(referenceDate);
 
   let skillMap: Record<string, number> = {};
 
@@ -121,22 +127,18 @@ export function getWeeklySkillMinutes(
     }
   }
 
-  // Generate 7-day rolling window: 4 days prior (-4, -3, -2, -1), Today (0), 2 days future (+1, +2)
-  const result: SkillDayData[] = [];
-  for (let offset = -4; offset <= 2; offset++) {
-    const targetDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-    const isoDate = getLocalDateString(targetDate);
-    const day = `${targetDate.getDate()} Th${targetDate.getMonth() + 1}`;
-    const minutes = skillMap[isoDate] || 0;
-
-    result.push({
-      day,
+  return weekDates.map((isoDate) => {
+    const isFuture = isoDate > todayStr;
+    const isToday = isoDate === todayStr;
+    const rawMinutes = isFuture ? 0 : skillMap[isoDate] || 0;
+    return {
+      day: formatChartDayLabel(isoDate),
       isoDate,
-      minutes: Math.max(0, minutes),
-    });
-  }
-
-  return result;
+      minutes: Math.max(0, rawMinutes),
+      isToday,
+      isFuture,
+    };
+  });
 }
 
 /**

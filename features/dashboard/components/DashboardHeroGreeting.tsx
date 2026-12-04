@@ -28,160 +28,134 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
   const displayName = formatCleanName(user?.fullName || user?.username || user?.email || "Bạn");
 
   return (
-    <div id="dashboard-hero-greeting" className="space-y-4 sm:space-y-5">
-      {/* Upper Greeting & User Status (Borderless directly on warm canvas, matching /analytics) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
+    <div id="dashboard-hero-greeting" className="space-y-4">
+      {/* Upper Greeting & Level (Single-tone ink heading, zero split color or mono bullet) */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="shrink-0">
             {isActuallyLoading ? (
-              <ShimmerCircle size="w-12 h-12 sm:w-13 sm:h-13" />
+              <ShimmerCircle size="w-11 h-11 sm:w-12 sm:h-12" />
             ) : (
               <UserAvatar
                 avatar={(user as any)?.avatarUrl || user?.imageUrl || (user as any)?.avatar}
                 imageUrl={user?.imageUrl}
                 emoji={user?.avatarEmoji}
                 name={displayName}
-                size="w-12 h-12 sm:w-13 sm:h-13"
+                size="w-11 h-11 sm:w-12 sm:h-12"
               />
             )}
           </div>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-              <h1 className="text-[0.9375rem] sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display leading-snug">
-                <span className="text-slate-600 dark:text-slate-300 font-bold sm:font-extrabold sm:text-slate-900 dark:sm:text-white">
-                  Chào mừng trở lại,
-                </span>{" "}
-                {isActuallyLoading ? (
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <h1 className="text-[1.125rem] sm:text-2xl font-bold tracking-tight text-main font-display leading-[1.28]">
+              {isActuallyLoading ? (
+                <span>
+                  Chào{" "}
                   <ShimmerBox className="inline-block h-5 w-24 rounded-md align-middle" />
-                ) : (
-                  <span>{displayName}!</span>
-                )}
-              </h1>
-              <span className="text-xs font-bold font-mono text-brand-text shrink-0 self-start sm:self-center sm:pl-2.5 sm:border-l sm:border-theme leading-none">
-                Lv.{user?.level || 1} • {userTitle}
-              </span>
-            </div>
+                  , đang mở buổi học hôm nay
+                </span>
+              ) : (
+                <span>Chào {displayName}, tiếp tục buổi học hôm nay</span>
+              )}
+            </h1>
+            <p className="text-xs font-medium text-sub tabular-nums">
+              Cấp {user?.level || 1}, {userTitle}
+            </p>
           </div>
         </div>
 
-        {/* Quick Shortlink Actions - Hidden on mobile (< sm) as BottomNav already provides direct tabs */}
+        {/* Quiet Direct Utilities on Tablet/Desktop */}
         <div className="hidden sm:flex items-center gap-2 shrink-0">
           <Link
             href="/myvideo"
-            className="px-3 py-2 rounded-xl bg-surface-hover/85 border border-theme hover:bg-surface-hover text-main text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="px-3 py-2 rounded-lg bg-surface border border-theme hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Video className="w-4 h-4 text-sub" />
-            <span>Video/Audio</span>
+            <Video className="w-4 h-4 text-sub" aria-hidden="true" />
+            <span>Video của tôi</span>
           </Link>
           <Link
             href="/community"
-            className="px-3 py-2 rounded-xl bg-surface-hover/85 border border-theme hover:bg-surface-hover text-main text-xs font-bold flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="px-3 py-2 rounded-lg bg-surface border border-theme hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <MessageSquare className="w-4 h-4 text-sub" />
+            <MessageSquare className="w-4 h-4 text-sub" aria-hidden="true" />
             <span>Cộng đồng</span>
           </Link>
         </div>
       </div>
 
-      {/* 4 Unified Hero Metric Stats (Borderless tonal tiles on mobile/tablet, open horizontal strip on desktop) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 lg:gap-0 lg:py-1 lg:divide-x lg:divide-slate-200/80 dark:lg:divide-slate-800">
-        {/* Metric 1: Streak (Amber Gold) */}
-        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:pr-5 flex items-center gap-2 sm:gap-3 group">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500 dark:bg-amber-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-            <Flame className="w-4.5 h-4.5 stroke-[2.2]" />
-          </div>
+      {/* Quiet Borderless Learning Metrics (Compact on 375px Mobile so MissionDeck appears above fold) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-0 pt-2 border-t border-theme lg:divide-x lg:divide-[var(--xp-border)]">
+        {/* Metric 1: Streak */}
+        <div className="py-1.5 px-2.5 lg:px-0 lg:pr-5 rounded-lg bg-canvas-subtle/60 lg:bg-transparent flex items-center gap-2.5">
+          <Flame className="w-4 h-4 text-amber-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
-              <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
+              <ShimmerBox className="h-5 w-14 rounded" />
             ) : (
-              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
+              <div className="text-sm sm:text-base font-bold text-main tabular-nums truncate leading-tight">
                 {user?.currentStreak || 1}{" "}
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-sans">
-                  ngày
-                </span>
+                <span className="text-xs font-medium text-sub">ngày liên tiếp</span>
               </div>
             )}
-            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-tight mt-0.5">
-              Chuỗi ngày
-            </div>
           </div>
         </div>
 
-        {/* Metric 2: Study Time (Sky Blue) */}
-        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:px-5 flex items-center gap-2 sm:gap-3 group">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-500 dark:bg-sky-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-            <Clock className="w-4.5 h-4.5 stroke-[2.2]" />
-          </div>
+        {/* Metric 2: Study Time */}
+        <div className="py-1.5 px-2.5 lg:px-5 rounded-lg bg-canvas-subtle/60 lg:bg-transparent flex items-center gap-2.5">
+          <Clock className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
-              <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
+              <ShimmerBox className="h-5 w-16 rounded" />
             ) : (
-              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
-                {Math.floor((user?.minutesStudied || 15) / 60)}h {(user?.minutesStudied || 15) % 60}m
+              <div className="text-sm sm:text-base font-bold text-main tabular-nums truncate leading-tight">
+                {Math.floor((user?.minutesStudied || 15) / 60)}h {(user?.minutesStudied || 15) % 60}m{" "}
+                <span className="text-xs font-medium text-sub">đã học</span>
               </div>
             )}
-            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-tight mt-0.5">
-              Thời gian học
-            </div>
           </div>
         </div>
 
-        {/* Metric 3: Saved Words (Emerald Green) */}
-        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:px-5 flex items-center gap-2 sm:gap-3 group">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500 dark:bg-emerald-600/90 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-            <BookmarkCheck className="w-4.5 h-4.5 stroke-[2.2]" />
-          </div>
+        {/* Metric 3: Saved Words */}
+        <div className="py-1.5 px-2.5 lg:px-5 rounded-lg bg-canvas-subtle/60 lg:bg-transparent flex items-center gap-2.5">
+          <BookmarkCheck className="w-4 h-4 text-emerald-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
-              <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
+              <ShimmerBox className="h-5 w-14 rounded" />
             ) : (
-              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
+              <div className="text-sm sm:text-base font-bold text-main tabular-nums truncate leading-tight">
                 {savedWordsCount}{" "}
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-sans">
-                  từ
-                </span>
+                <span className="text-xs font-medium text-sub">từ đã lưu</span>
               </div>
             )}
-            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 truncate leading-tight mt-0.5">
-              Từ tích lũy
-            </div>
           </div>
         </div>
 
-        {/* Metric 4: Total XP & Level Bar (Royal Blue) */}
-        <div className="p-2.5 sm:p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 lg:bg-transparent lg:dark:bg-transparent lg:rounded-none lg:p-0 lg:py-0.5 lg:pl-5 flex items-center gap-2 sm:gap-3 group">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-            <Target className="w-4.5 h-4.5 stroke-[2.2]" />
-          </div>
+        {/* Metric 4: Level Progress */}
+        <div className="py-1.5 px-2.5 lg:px-0 lg:pl-5 rounded-lg bg-canvas-subtle/60 lg:bg-transparent flex items-center gap-2.5">
+          <Target className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
             {isActuallyLoading ? (
-              <ShimmerBox className="h-6 sm:h-7 w-16 rounded-lg" />
+              <ShimmerBox className="h-5 w-16 rounded" />
             ) : (
-              <div className="text-base sm:text-xl font-black font-display text-slate-900 dark:text-white tabular-nums truncate leading-tight">
-                {user?.totalXp || 0}{" "}
-                <span className="text-xs font-bold text-brand-text font-sans">
-                  XP
+              <div className="flex items-center justify-between gap-2 text-sm sm:text-base font-bold text-main tabular-nums leading-tight">
+                <span>{user?.totalXp || 0} XP</span>
+                <span className="text-xs font-semibold text-brand-text">
+                  {formatPercent(xpPercent, { decimals: 0 })}
                 </span>
               </div>
             )}
-            <div className="flex items-center gap-2 mt-1.5">
+            <div
+              role="progressbar"
+              aria-valuenow={Math.round(xpPercent)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Tiến độ cấp độ XP"
+              className="h-1.5 w-full rounded-full bg-canvas-subtle lg:bg-theme mt-1 overflow-hidden"
+            >
               <div
-                role="progressbar"
-                aria-valuenow={Math.round(xpPercent)}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Tiến độ cấp độ XP"
-                className="h-1.5 flex-1 min-w-[1.5rem] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
-              >
-                <div
-                  className="h-full rounded-full bg-brand transition-all duration-500"
-                  style={{ width: `${xpPercent}%` }}
-                />
-              </div>
-              <span className="text-[0.6875rem] font-bold font-mono text-brand-text tabular-nums shrink-0 leading-none">
-                {formatPercent(xpPercent, { decimals: 0 })}
-              </span>
+                className="h-full rounded-full bg-brand transition-all duration-300"
+                style={{ width: `${xpPercent}%` }}
+              />
             </div>
           </div>
         </div>

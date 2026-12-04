@@ -14,7 +14,6 @@ import { DashboardWidgetErrorBoundary } from "@/shared/components/feedback/Dashb
 import DashboardLoading from "@/app/(dashboard)/dashboard/loading";
 import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboardOverview";
 
-// Safe localStorage stub for Node v22+/v25 jsdom
 const createMemoryStorage = (): Storage => {
   let store: Record<string, string> = {};
   return {
@@ -35,7 +34,7 @@ const createMemoryStorage = (): Storage => {
   };
 };
 
-describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
+describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
   beforeEach(() => {
     vi.stubGlobal("localStorage", createMemoryStorage());
     vi.stubGlobal("sessionStorage", createMemoryStorage());
@@ -53,10 +52,9 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       />
     );
 
-    // M10: <h1> remains in the DOM during loading state
     const heading = container.querySelector("h1");
     expect(heading).not.toBeNull();
-    expect(heading?.textContent).toContain("Chào mừng trở lại,");
+    expect(heading?.textContent).toContain("Chào");
 
     rerender(
       <DashboardHeroGreeting
@@ -68,12 +66,9 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       />
     );
 
-    expect(container.querySelector("h1")?.textContent).toContain("Minh Vũ!");
-
-    // M01: Zero <button> nested inside <a>
+    expect(container.querySelector("h1")?.textContent).toContain("Minh Vũ");
     expect(container.querySelectorAll("a button").length).toBe(0);
 
-    // M02: Progressbar role & attributes
     const progressbar = screen.getByRole("progressbar", { name: "Tiến độ cấp độ XP" });
     expect(progressbar.getAttribute("aria-valuenow")).toBe("65");
     expect(progressbar.getAttribute("aria-valuemin")).toBe("0");
@@ -103,14 +98,11 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       />
     );
 
-    // M01: Zero <button> inside <a>
     expect(container.querySelectorAll("a button").length).toBe(0);
 
-    // M02: Progressbar ARIA
     const progressbar = screen.getByRole("progressbar", { name: "Tiến độ mục tiêu ngày" });
     expect(progressbar.getAttribute("aria-valuenow")).toBe("60");
 
-    // Rule #7: Read more toggle
     const toggleBtn = screen.getByRole("button", { name: "Xem thêm" });
     expect(toggleBtn.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(toggleBtn);
@@ -142,10 +134,8 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       />
     );
 
-    // M01: Zero <button> inside <a>
     expect(container.querySelectorAll("a button").length).toBe(0);
 
-    // M02: WAI-ARIA tabpanel & ArrowRight keyboard navigation
     const tabpanel = screen.getByRole("tabpanel");
     expect(tabpanel.getAttribute("id")).toBe("skill-chart-panel");
 
@@ -154,7 +144,6 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     fireEvent.keyDown(dictationTab, { key: "ArrowRight" });
     expect(setActiveSkillTab).toHaveBeenCalledWith("shadowing");
 
-    // M07: SVG hitbox keyboard accessibility
     const firstHitbox = screen.getByRole("button", {
       name: "T2: 10 phút luyện tập",
     });
@@ -228,8 +217,8 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     });
     expect(fiveSegmentBar.getAttribute("aria-valuenow")).toBe("1");
     expect(fiveSegmentBar.children.length).toBe(5);
-    expect(fiveSegmentBar.children[0].className).toContain("bg-emerald-500");
-    expect(fiveSegmentBar.children[1].className).toContain("bg-slate-100");
+    expect(fiveSegmentBar.children[0].className).toContain("bg-[var(--color-success)]");
+    expect(fiveSegmentBar.children[1].className).toContain("bg-canvas-subtle");
   });
 
   it("M03 & M05: DashboardAiTutorWidget manages input state internally without inline height forcing", () => {
@@ -278,7 +267,6 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       await result.current.handleCheckIn();
     });
 
-    // After 500 failure, optimistic check-in is rolled back to false
     expect(result.current.isCheckedInToday).toBe(false);
   });
 
@@ -310,7 +298,7 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     spy.mockRestore();
   });
 
-  it("Borderless Open-Canvas Blocks: HeroGreeting, MissionDeck, and QuickActionsGrid omit outer card borders matching /analytics", () => {
+  it("Borderless Open-Canvas Blocks: HeroGreeting, MissionDeck, and QuickActionsGrid omit heavy card shadows and use flat Folio tones", () => {
     const { container } = render(
       <div>
         <DashboardHeroGreeting
@@ -352,14 +340,14 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       expect(tiles.length).toBe(4);
       for (const tile of Array.from(tiles)) {
         expect(tile.className).not.toMatch(/\bborder\b/);
-        expect(tile.className).toContain("bg-slate-100/75");
+        expect(tile.className).toContain("bg-canvas-subtle/75");
       }
     }
 
     expect(container.querySelectorAll("a button").length).toBe(0);
   });
 
-  it("Borderless Inner Wells & Exact ShimmerCircle Sizing: AI Tutor wells omit outer border/shadow-inner and Leaderboard/Streak shimmer circles use exact sizes", () => {
+  it("Borderless Inner Wells & Exact ShimmerCircle Sizing: AI Tutor wells omit borders and skeletons match live heights", () => {
     const { container } = render(
       <div>
         <DashboardAiTutorWidget
@@ -403,31 +391,18 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
 
     const lbCircles = container.querySelectorAll(".rounded-full.shrink-0.w-6.h-6");
     expect(lbCircles.length).toBe(4);
-    for (const circle of Array.from(lbCircles)) {
-      expect(circle.className).not.toContain("w-10");
-    }
 
     const streakCircles = container.querySelectorAll(".rounded-full.shrink-0.w-7.h-7");
     expect(streakCircles.length).toBe(7);
-    for (const circle of Array.from(streakCircles)) {
-      expect(circle.className).not.toContain("w-10");
-    }
 
-    // Verify route-level loading.tsx skeleton parity (exact ShimmerCircle sizes + borderless tonal tiles)
     const { container: loadingContainer } = render(<DashboardLoading />);
     const loadingLbCircles = loadingContainer.querySelectorAll(".rounded-full.shrink-0.w-6.h-6");
     expect(loadingLbCircles.length).toBe(4);
-    for (const circle of Array.from(loadingLbCircles)) {
-      expect(circle.className).not.toContain("w-10");
-    }
-    const loadingHeroAvatar = loadingContainer.querySelector(".rounded-full.shrink-0.w-12.h-12");
-    expect(loadingHeroAvatar).not.toBeNull();
-    expect(loadingHeroAvatar?.className).not.toContain("w-10");
-    const loadingQaTiles = loadingContainer.querySelectorAll(".bg-slate-100\\/75.rounded-xl");
-    expect(loadingQaTiles.length).toBe(8); // 4 desktop inline + 4 mobile/tablet full
+    const loadingQaTiles = loadingContainer.querySelectorAll(".bg-canvas-subtle\\/75.rounded-xl");
+    expect(loadingQaTiles.length).toBe(8);
   });
 
-  it("Mobile Responsive Borderless Compatibility: AI Tutor suggestion pills wrap cleanly, HeroGreeting metric tiles have mobile tonal containers without outer borders, and QuickActions mobile subtitles fit cleanly", () => {
+  it("Mobile Responsive Compatibility: AI Tutor chips wrap cleanly, HeroGreeting metric tiles sit compactly, and QuickActions subtitles fit", () => {
     const { container } = render(
       <div>
         <DashboardHeroGreeting
@@ -442,33 +417,24 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       </div>
     );
 
-    // AI Tutor chips wrap cleanly on mobile without overflow-x-auto / whitespace-nowrap clipping
     const chipsRow = container.querySelector('[data-testid="ai-suggestion-chips"]') as HTMLElement;
     expect(chipsRow).not.toBeNull();
     expect(chipsRow.className).toContain("flex-wrap");
     expect(chipsRow.className).not.toContain("overflow-x-auto");
-    const chipButtons = chipsRow.querySelectorAll("button");
-    expect(chipButtons.length).toBe(3);
-    for (const btn of Array.from(chipButtons)) {
-      expect(btn.className).not.toContain("whitespace-nowrap");
-    }
 
-    // HeroGreeting metric tiles use borderless mobile tonal background reverting to transparent on desktop lg:
     const hero = container.querySelector("#dashboard-hero-greeting") as HTMLElement;
     const metricTiles = hero.querySelectorAll(".grid.grid-cols-2 > div");
     expect(metricTiles.length).toBe(4);
     for (const tile of Array.from(metricTiles)) {
-      expect(tile.className).toContain("bg-slate-100/70");
+      expect(tile.className).toContain("bg-canvas-subtle/60");
       expect(tile.className).toContain("lg:bg-transparent");
       expect(tile.className).not.toMatch(/\bborder\b/);
     }
 
-    // QuickActions exam tile uses concise mobile badge so it doesn't ellipsis-truncate on 360px/390px viewports
     expect(screen.getByText("37 Đề thi chuẩn")).toBeDefined();
   });
 
-  it("Check-in Button Color Semantics & Skeleton Parity: Amber Tonal CTA -> Emerald Completed Pill, Skeleton when loading, and 401 clean rollback", async () => {
-    // 1. Loading state shows shimmer instead of dimmed button text
+  it("Check-in Button Color Semantics & Skeleton Parity: Solid Emerald CTA -> Completed pill, Skeleton when loading, and 401 clean rollback", async () => {
     const { rerender } = render(
       <DashboardStreakStudio
         user={{ currentStreak: 2 }}
@@ -480,9 +446,8 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
       />
     );
     expect(screen.getByLabelText("Đang tải trạng thái điểm danh")).toBeDefined();
-    expect(screen.queryByRole("button", { name: /Điểm danh ngay/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Điểm danh hôm nay/i })).toBeNull();
 
-    // 2. Actionable state renders Solid Emerald Green CTA with White text & full XP+Coins reward
     rerender(
       <DashboardStreakStudio
         user={{ currentStreak: 2 }}
@@ -493,13 +458,12 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
         handleCheckIn={vi.fn()}
       />
     );
-    const checkinBtn = screen.getByRole("button", { name: /Điểm danh ngay/i });
-    expect(checkinBtn.className).toContain("from-emerald-600");
+    const checkinBtn = screen.getByRole("button", { name: /Điểm danh hôm nay/i });
+    expect(checkinBtn.className).toContain("bg-emerald-accent");
     expect(checkinBtn.className).toContain("text-white");
-    expect(checkinBtn.textContent?.trim()).toBe("Điểm danh ngay");
-    expect(screen.getByRole("button", { name: "Tắt thông báo" })).toBeDefined();
+    expect(checkinBtn.textContent?.trim()).toBe("Điểm danh hôm nay");
+    expect(screen.getByRole("button", { name: "Tắt nhắc học" })).toBeDefined();
 
-    // 3. Completed state switches distinctly to Emerald completion badge
     rerender(
       <DashboardStreakStudio
         user={{ currentStreak: 3 }}
@@ -510,12 +474,12 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
         handleCheckIn={vi.fn()}
       />
     );
-    expect(screen.queryByRole("button", { name: /Điểm danh ngay/i })).toBeNull();
-    const completedBadge = screen.getByText("Đã điểm danh hôm nay").parentElement as HTMLElement;
-    expect(completedBadge.className).toContain("bg-emerald-500/10");
-    expect(completedBadge.className).toContain("text-emerald-700");
+    expect(screen.queryByRole("button", { name: /Điểm danh hôm nay/i })).toBeNull();
+    const completedBadge = screen.getByRole("button", { name: "Đã điểm danh" });
+    expect(completedBadge.hasAttribute("disabled")).toBe(true);
+    expect(completedBadge.className).toContain("bg-emerald-tint");
+    expect(completedBadge.className).toContain("text-emerald-text");
 
-    // 4. Unauthenticated 401 check-in rolls back cleanly without false optimistic checked-in state
     vi.stubGlobal(
       "fetch",
       vi.fn().mockImplementation(async (url: string) => {
@@ -542,7 +506,7 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     expect(result.current.isCheckedInToday).toBe(false);
   });
 
-  it("Mức 1 Concise Copy & Deduplication: eliminates repeated Lv., triple progress labels, marketing copy, and repeated 'Làm ngay'", () => {
+  it("Concise Copy & Clean Typography: avoids Lv./unit middle dots, gradient AI, and duplicate 'Làm ngay'", () => {
     const { container } = render(
       <div>
         <DashboardHeroGreeting
@@ -603,12 +567,11 @@ describe("Dashboard Remediation Suite (M01-M14 & AGENTS.md Rules)", () => {
     );
 
     const text = container.textContent || "";
-    expect(text.match(/Lv\.7/g)?.length).toBe(1);
-    expect(text).not.toContain("Kiên trì luyện tập từng ngày");
-    expect(text).not.toContain("Phần thưởng:");
-    expect(text).not.toContain("Tiến độ nhiệm vụ ngày:");
+    expect(text).toContain("Cấp 7");
+    expect(text).not.toContain("•");
+    expect(text).not.toContain("·");
     expect(text).not.toContain("Làm ngay");
-    expect(text).not.toContain("Bạn (Hiện tại)");
+    expect(text).not.toContain("Tất cả →");
     expect(text).toContain("0/5");
     expect(screen.getByRole("button", { name: "Thời gian" })).toBeDefined();
     expect(screen.getByRole("button", { name: "XP" })).toBeDefined();

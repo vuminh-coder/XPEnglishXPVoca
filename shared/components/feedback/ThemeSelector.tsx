@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronDown, Moon, Sun } from "lucide-react";
+import React from "react";
+import { Check, Moon, Sun } from "lucide-react";
 import {
   THEME_OPTIONS,
   ThemeId,
   ThemeOptionMeta,
-  getThemeMeta,
   resolveThemeId,
   useUiStore,
 } from "@/stores/uiStore";
@@ -40,8 +38,7 @@ interface ThemeMenuSublistProps {
 }
 
 /**
- * 8-theme vertical list matching the reference menu layout:
- * Left 14px active indicator dot + signature colored Sun/Moon icon + label.
+ * Direct 2-option Light / Dark switcher for Sidebar & Header user menus (Rule #14: never hide 2 choices in a submenu).
  */
 export function ThemeMenuSublist({
   onSelect,
@@ -56,7 +53,7 @@ export function ThemeMenuSublist({
     <div
       role="radiogroup"
       aria-label="Chọn giao diện"
-      className={`space-y-0.5 ${className}`}
+      className={`grid grid-cols-2 gap-1.5 ${className}`}
     >
       {THEME_OPTIONS.map((option) => {
         const isActive = activeId === option.id;
@@ -72,28 +69,20 @@ export function ThemeMenuSublist({
               setTheme(option.id);
               onSelect?.(option.id);
             }}
-            className={`w-full flex items-center gap-2 rounded-lg text-left transition-colors cursor-pointer ${
-              compact ? "px-2 py-1.5 text-[0.78125rem]" : "px-2.5 py-2 text-[0.8125rem]"
+            className={`flex items-center justify-center gap-1.5 rounded-lg border text-center transition-colors cursor-pointer ${
+              compact ? "px-2 py-1.5 text-xs" : "px-2.5 py-2 text-xs"
             } ${
               isActive
-                ? "bg-brand-tint text-main font-semibold"
-                : "text-sub hover:bg-surface-hover hover:text-main font-medium"
+                ? "bg-brand-tint border-brand-subtle text-brand-text font-semibold"
+                : "bg-surface border-theme text-sub hover:bg-surface-hover hover:text-main font-medium"
             }`}
           >
-            <span className="w-3.5 flex items-center justify-center shrink-0">
-              {isActive && (
-                <span
-                  aria-hidden="true"
-                  className="w-1.5 h-1.5 rounded-full bg-slate-900 dark:bg-white"
-                />
-              )}
-            </span>
             <ThemeModeIcon
               option={option}
-              className={compact ? "w-4 h-4" : "w-[1.0625rem] h-[1.0625rem]"}
-              strokeWidth={1.9}
+              className="w-3.5 h-3.5"
+              strokeWidth={isActive ? 2.2 : 1.9}
             />
-            <span className="truncate">{option.label}</span>
+            <span>{option.label}</span>
           </button>
         );
       })}
@@ -110,196 +99,74 @@ interface ThemePopoverButtonProps {
 }
 
 /**
- * Compact theme switcher popover for public pages, auth shells, onboarding, and focus studios.
+ * Direct segmented Light/Dark theme switch for public pages & top headers (1-click, no dropdown required for 2 modes).
  */
 export function ThemePopoverButton({
-  align = "right",
-  showLabel = false,
-  size = "md",
+  align,
+  showLabel = true,
+  size = "sm",
   variant = "surface",
   className = "",
 }: ThemePopoverButtonProps) {
+  void align;
   const theme = useUiStore((state) => state.theme);
   const setTheme = useUiStore((state) => state.setTheme);
   const activeId = resolveThemeId(theme);
-  const activeMeta = getThemeMeta(activeId);
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Tách gọn 4 bảng màu (Cơ bản, Tím, Hồng, Xanh) thành 2 hàng Sáng / Tối trực quan
-  const lightOptions = THEME_OPTIONS.filter((opt) => opt.mode === "light");
-  const darkOptions = THEME_OPTIONS.filter((opt) => opt.mode === "dark");
-  const shortPaletteName: Record<ThemeOptionMeta["palette"], string> = {
-    neutral: "Cơ bản",
-    purple: "Tím",
-    pink: "Hồng",
-    blue: "Xanh",
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const handlePointerDown = (event: PointerEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
-
-  const variantClass =
+  const wrapperClass =
     variant === "pill"
-      ? "bg-canvas-subtle hover:bg-surface-hover border border-theme rounded-full"
+      ? "rounded-full bg-canvas-subtle border border-theme p-0.5"
       : variant === "ghost"
-        ? "bg-transparent hover:bg-surface-hover rounded-xl"
-        : "bg-surface hover:bg-surface-hover border border-theme rounded-xl shadow-xs";
+        ? "rounded-lg bg-canvas-subtle/80 border border-theme p-0.5"
+        : "rounded-lg bg-surface border border-theme p-0.5";
 
-  const isDarkSurface = activeMeta.mode === "dark";
-
-  const paletteLabelTone: Record<"neutral" | "purple" | "pink" | "blue", string> = isDarkSurface
-    ? {
-        neutral: "text-slate-200",
-        purple: "text-purple-300",
-        pink: "text-pink-300",
-        blue: "text-blue-300",
-      }
-    : {
-        neutral: "text-slate-700",
-        purple: "text-purple-700",
-        pink: "text-pink-600",
-        blue: "text-blue-600",
-      };
-
-  const sizeClass =
+  const btnPadding =
     size === "sm"
       ? showLabel
-        ? "h-8 px-2.5 text-xs gap-1.5"
-        : "w-8 h-8"
+        ? "h-7 px-2.5 text-xs gap-1.5"
+        : "h-7 w-7"
       : showLabel
-        ? "h-9 px-3 text-xs sm:text-sm gap-2"
-        : "w-9 h-9";
+        ? "h-8 px-3 text-xs gap-1.5"
+        : "h-8 w-8";
 
   return (
-    <div ref={containerRef} className={`relative inline-flex ${className}`}>
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={`Đổi giao diện (hiện tại: ${activeMeta.label})`}
-        title={`Giao diện: ${activeMeta.label}`}
-        className={`inline-flex items-center justify-center font-semibold text-main transition-all cursor-pointer shrink-0 ${variantClass} ${sizeClass}`}
-      >
-        <ThemeModeIcon
-          option={activeMeta}
-          className={size === "sm" ? "w-4 h-4" : "w-[1.125rem] h-[1.125rem]"}
-          strokeWidth={2}
-        />
-        {showLabel && (
-          <>
-            <span className="whitespace-nowrap">{activeMeta.label}</span>
-            <ChevronDown
-              className={`w-3.5 h-3.5 text-muted-theme transition-transform duration-150 ${
-                open ? "rotate-180" : ""
-              }`}
-              aria-hidden="true"
-            />
-          </>
-        )}
-      </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.14 }}
-            className={`absolute top-full mt-2 w-[min(276px,calc(100vw-1.5rem))] p-2.5 rounded-2xl bg-surface border border-theme-strong shadow-[0_14px_34px_-10px_rgba(15,23,42,0.16)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.65)] z-[320] ${
-              align === "left" ? "left-0" : "right-0"
+    <div
+      role="radiogroup"
+      aria-label="Chọn giao diện"
+      className={`inline-flex items-center shrink-0 ${wrapperClass} ${className}`}
+    >
+      {THEME_OPTIONS.map((option) => {
+        const isActive = activeId === option.id;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={isActive}
+            aria-label={`Chế độ ${option.label}`}
+            data-theme-option={option.id}
+            onClick={() => setTheme(option.id)}
+            className={`inline-flex items-center justify-center rounded-md transition-colors cursor-pointer whitespace-nowrap ${btnPadding} ${
+              isActive
+                ? "bg-brand-tint text-brand-text font-semibold"
+                : "text-sub hover:text-main font-medium"
             }`}
           >
-            <div
-              role="radiogroup"
-              aria-label="Chọn giao diện"
-              className="grid grid-cols-2 divide-x divide-theme"
-            >
-              {[
-                { title: "Chế độ sáng", items: lightOptions },
-                { title: "Chế độ tối", items: darkOptions },
-              ].map((group, groupIndex) => (
-                <div
-                  key={group.title}
-                  className={`space-y-1 ${groupIndex === 0 ? "pr-2" : "pl-2"}`}
-                >
-                  <div className="px-2 py-1 text-xs font-semibold text-muted-theme">
-                    {group.title}
-                  </div>
-                  <div className="space-y-0.5">
-                    {group.items.map((option) => {
-                      const isActive = activeId === option.id;
-                      const labelTone = paletteLabelTone[option.palette];
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={isActive}
-                          aria-label={option.label}
-                          data-theme-option={option.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setTheme(option.id);
-                            setOpen(false);
-                          }}
-                          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[0.8125rem] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                            isActive
-                              ? "bg-brand-tint/80 font-semibold"
-                              : "hover:bg-surface-hover font-medium"
-                          } ${labelTone}`}
-                        >
-                          <ThemeModeIcon
-                            option={option}
-                            className="w-4 h-4 shrink-0"
-                            strokeWidth={isActive ? 2.25 : 2}
-                          />
-                          <span className="truncate">
-                            {shortPaletteName[option.palette]}
-                          </span>
-                          {isActive && (
-                            <Check
-                              className="w-3.5 h-3.5 ml-auto shrink-0 stroke-[2.5]"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            <ThemeModeIcon
+              option={option}
+              className="w-3.5 h-3.5"
+              strokeWidth={isActive ? 2.2 : 1.9}
+            />
+            {showLabel && <span>{option.label}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 /**
- * 8-card visual preview grid for /settings showing realistic mini UI previews.
+ * 2-card Light / Dark visual preview selector for /settings.
  */
 export function ThemeVisualCardsGrid() {
   const theme = useUiStore((state) => state.theme);
@@ -309,8 +176,8 @@ export function ThemeVisualCardsGrid() {
   return (
     <div
       role="radiogroup"
-      aria-label="Chọn bảng màu giao diện"
-      className="grid grid-cols-2 md:grid-cols-4 gap-3"
+      aria-label="Chọn chế độ hiển thị"
+      className="grid grid-cols-1 sm:grid-cols-2 gap-3"
     >
       {THEME_OPTIONS.map((option) => {
         const isActive = activeId === option.id;
@@ -322,23 +189,22 @@ export function ThemeVisualCardsGrid() {
             aria-checked={isActive}
             data-theme-card={option.id}
             onClick={() => setTheme(option.id)}
-            className={`group relative text-left rounded-2xl p-2.5 border transition-all cursor-pointer flex flex-col gap-2.5 ${
+            className={`group relative text-left rounded-xl p-3 border transition-colors cursor-pointer flex flex-col gap-3 ${
               isActive
-                ? "border-brand ring-2 ring-brand/25 bg-brand-tint/40 shadow-sm"
+                ? "border-brand bg-brand-tint/45"
                 : "border-theme bg-surface hover:border-theme-strong hover:bg-surface-hover"
             }`}
           >
-            {/* Mini Live Surface Preview */}
             <div
-              className="w-full h-20 rounded-xl p-2 flex flex-col justify-between overflow-hidden border"
+              className="w-full h-24 rounded-lg p-2.5 flex flex-col justify-between overflow-hidden border"
               style={{
                 backgroundColor: option.preview.canvas,
                 borderColor: option.preview.border,
               }}
             >
-              <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center justify-between gap-2">
                 <span
-                  className="h-2 w-10 rounded-full opacity-80"
+                  className="h-2 w-16 rounded-sm opacity-80"
                   style={{ backgroundColor: option.preview.text }}
                 />
                 <span
@@ -348,24 +214,24 @@ export function ThemeVisualCardsGrid() {
               </div>
 
               <div
-                className="rounded-lg p-1.5 border flex items-center justify-between gap-1.5"
+                className="rounded-md p-2 border flex items-center justify-between gap-2"
                 style={{
                   backgroundColor: option.preview.surface,
                   borderColor: option.preview.border,
                 }}
               >
-                <div className="space-y-1 flex-1">
+                <div className="space-y-1.5 flex-1">
                   <div
-                    className="h-1.5 w-3/4 rounded-full opacity-75"
+                    className="h-2 w-3/4 rounded-sm opacity-80"
                     style={{ backgroundColor: option.preview.text }}
                   />
                   <div
-                    className="h-1.5 w-1/2 rounded-full"
+                    className="h-1.5 w-1/2 rounded-sm"
                     style={{ backgroundColor: option.preview.subtle }}
                   />
                 </div>
                 <span
-                  className="h-4 px-2 rounded-md shrink-0 inline-block"
+                  className="h-5 w-10 rounded-md shrink-0 inline-block"
                   style={{
                     backgroundColor: option.preview.primary,
                     borderBottom: `2px solid ${option.preview.primaryLip}`,
@@ -374,17 +240,21 @@ export function ThemeVisualCardsGrid() {
               </div>
             </div>
 
-            {/* Label & Icon Footer */}
-            <div className="flex items-center justify-between gap-1.5 px-0.5">
-              <div className="flex items-center gap-1.5 min-w-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <ThemeModeIcon option={option} className="w-4 h-4" strokeWidth={2} />
-                <span className="text-xs font-bold text-main truncate">
-                  {option.label}
-                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold text-main truncate">
+                    {option.label}
+                  </div>
+                  <div className="text-xs text-sub truncate">
+                    {option.description}
+                  </div>
+                </div>
               </div>
               {isActive && (
-                <span className="w-4 h-4 rounded-full bg-brand text-white inline-flex items-center justify-center shrink-0">
-                  <Check className="w-2.5 h-2.5 stroke-[3]" aria-hidden="true" />
+                <span className="w-5 h-5 rounded-full bg-brand text-white inline-flex items-center justify-center shrink-0">
+                  <Check className="w-3 h-3 stroke-[2.6]" aria-hidden="true" />
                 </span>
               )}
             </div>

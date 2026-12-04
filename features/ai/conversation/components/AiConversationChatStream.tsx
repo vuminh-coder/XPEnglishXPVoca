@@ -147,7 +147,7 @@ export function AiConversationChatStream({
     const words = text.split(" ");
 
     return (
-      <span className="text-xs sm:text-sm font-normal leading-relaxed text-main select-text">
+      <span className="font-display text-[0.9375rem] sm:text-base font-normal leading-[1.65] text-main select-text">
         {words.map((chunk, idx) => {
           const match = chunk.match(/^([^a-zA-Z0-9']*)([a-zA-Z0-9']+)([^a-zA-Z0-9']*)$/);
           const isLast = idx === words.length - 1;
@@ -169,10 +169,10 @@ export function AiConversationChatStream({
               {prefix}
               <span
                 onClick={() => onWordClick(coreWord)}
-                title="Nhấp tra nghĩa & nghe phát âm"
+                title="Nhấp tra nghĩa và nghe phát âm"
                 className={`cursor-pointer transition-colors ${
                   isTarget
-                    ? "font-bold text-brand-text hover:opacity-80"
+                    ? "font-semibold text-brand-text underline decoration-brand-subtle underline-offset-4 hover:opacity-80"
                     : "hover:text-brand-text"
                 }`}
               >
@@ -231,38 +231,37 @@ export function AiConversationChatStream({
       <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 scrollbar-thin overscroll-contain">
         <div className="w-full max-w-3xl mx-auto flex flex-col min-h-full py-4 sm:py-6 space-y-4 sm:space-y-5">
           {messages.length <= 1 && (
-            <div className="mb-2 pb-4 border-b border-theme flex items-center justify-between gap-3">
-              <div className="space-y-1 min-w-0">
-                <div className="inline-flex flex-wrap items-center gap-1.5 text-xs font-bold text-brand-text">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <div className="mb-2 pb-4 border-b border-theme space-y-1.5 text-left">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-brand-text">
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span>
                     {currentTopic.id === "free_talk"
                       ? "Trò chuyện tự do"
-                      : "Tình huống nhập vai"}{" "}
-                    ·{" "}
-                    {effectiveDifficulty === "Beginner"
-                      ? "Cơ bản"
-                      : effectiveDifficulty === "Intermediate"
-                      ? "Trung cấp"
-                      : "Nâng cao"}
-                    {currentPersona
-                      ? ` · ${currentPersona.name}${
-                          currentPersona.accent ? ` (${currentPersona.accent})` : ""
-                        }`
-                      : ""}
+                      : "Tình huống nhập vai"}
                   </span>
-                </div>
-                <h1 className="text-lg sm:text-2xl font-extrabold text-main font-display tracking-tight">
-                  {currentTopic.name}
-                </h1>
-                <p className="text-xs sm:text-sm text-sub font-medium leading-relaxed">
-                  {currentTopic.description}
-                </p>
+                </span>
+                <span className="text-sub">
+                  Cấp độ{" "}
+                  {effectiveDifficulty === "Beginner"
+                    ? "Cơ bản"
+                    : effectiveDifficulty === "Intermediate"
+                    ? "Trung cấp"
+                    : "Nâng cao"}
+                </span>
+                {currentPersona && (
+                  <span className="text-sub">
+                    {currentPersona.name}
+                    {currentPersona.accent ? ` (${currentPersona.accent})` : ""}
+                  </span>
+                )}
               </div>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface border border-theme text-xs font-bold text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Sẵn sàng hội thoại
-              </span>
+              <h1 className="text-xl sm:text-2xl font-bold text-main font-display tracking-tight leading-[1.28]">
+                {currentTopic.name}
+              </h1>
+              <p className="text-sm text-sub font-normal leading-[1.55] max-w-[60ch]">
+                {currentTopic.description}
+              </p>
             </div>
           )}
 
@@ -341,20 +340,20 @@ export function AiConversationChatStream({
                     const statusBadge =
                       quality === "has_error"
                         ? {
-                            dot: "bg-rose-500",
+                            dot: "bg-[var(--color-danger-text)]",
                             label: "Cần sửa lỗi",
-                            color: "text-rose-600 dark:text-rose-400",
+                            color: "text-crimson-text",
                           }
                         : quality === "minor_issue"
                         ? {
-                            dot: "bg-amber-500",
+                            dot: "bg-[var(--color-warning-text)]",
                             label: "Gợi ý mượt hơn",
-                            color: "text-amber-600 dark:text-amber-400",
+                            color: "text-amber-text",
                           }
                         : {
-                            dot: "bg-emerald-500",
+                            dot: "bg-[var(--color-success-text)]",
                             label: "Tự nhiên",
-                            color: "text-emerald-600 dark:text-emerald-400",
+                            color: "text-emerald-text",
                           };
 
                     return (
@@ -363,18 +362,17 @@ export function AiConversationChatStream({
                           type="button"
                           onClick={() => toggleAnalysis(msg.id, isOpen)}
                           aria-expanded={isOpen}
-                          className="inline-flex items-center gap-1.5 text-xs text-sub hover:text-main hover:bg-surface-hover rounded-lg transition-colors cursor-pointer select-none px-2.5 min-h-[2.25rem] lg:min-h-[2rem] max-w-full"
+                          className="inline-flex items-center gap-2 text-xs text-sub hover:text-main hover:bg-surface-hover rounded-lg transition-colors cursor-pointer select-none px-2.5 min-h-[2.25rem] lg:min-h-[2rem] max-w-full"
                           title={isOpen ? "Thu gọn phân tích câu" : "Xem AI phân tích câu vừa nói"}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusBadge.dot}`} />
-                          <span className={`font-bold shrink-0 ${statusBadge.color}`}>
+                          <span className={`font-semibold shrink-0 ${statusBadge.color}`}>
                             {statusBadge.label}
                           </span>
                           {analysis?.focusTopic && (
-                            <>
-                              <span className="text-slate-300 dark:text-slate-600 shrink-0">·</span>
-                              <span className="truncate font-medium">{analysis.focusTopic}</span>
-                            </>
+                            <span className="truncate font-normal pl-2 border-l border-theme">
+                              {analysis.focusTopic}
+                            </span>
                           )}
                           <ChevronDown
                             className={`w-3.5 h-3.5 text-muted-theme transition-transform duration-150 shrink-0 ${
@@ -384,49 +382,47 @@ export function AiConversationChatStream({
                         </button>
 
                         {isOpen && (
-                          <div className="w-full text-left border-l-2 border-theme pl-3 py-0.5 lg:rounded-xl lg:bg-surface/95 lg:dark:bg-slate-900/75 lg:border lg:border-theme lg:p-3.5 lg:shadow-2xs text-xs space-y-2.5">
-                            {/* Summary feedback (skip redundant focusTopic already shown in accordion header) */}
+                          <div className="w-full text-left border-l-2 border-theme pl-3 py-0.5 lg:rounded-xl lg:bg-surface lg:border lg:border-theme lg:p-3.5 text-xs space-y-2.5">
                             {analysis?.feedback && (
-                              <p className="leading-relaxed text-sub">
-                                <span className="font-bold text-main">Nhận xét: </span>
+                              <p className="leading-[1.55] text-sub">
+                                <span className="font-semibold text-main">Nhận xét: </span>
                                 <span>{analysis.feedback}</span>
                               </p>
                             )}
 
-                            {/* Structured Before → After Grammar Correction + Inline Audio (Unboxed on Mobile, Card on Desktop) */}
                             {hasGrammarError && msg.grammarCorrection && (
                               <div className="space-y-2">
                                 <div className="flex flex-wrap items-baseline gap-1.5 leading-relaxed">
-                                  <span className="text-xs font-bold text-sub shrink-0">
+                                  <span className="text-xs font-semibold text-sub shrink-0">
                                     Câu gốc:
                                   </span>
-                                  <span className="line-through text-rose-600/85 dark:text-rose-400/85 font-medium select-text">
+                                  <span className="line-through text-crimson-text font-normal select-text font-display">
                                     {msg.grammarCorrection.original}
                                   </span>
                                 </div>
 
-                                <div className="border-l-2 border-emerald-500 pl-2.5 py-0.5 lg:rounded-lg lg:bg-emerald-50/75 lg:dark:bg-emerald-950/30 lg:border lg:border-emerald-200/80 lg:dark:border-emerald-800/40 lg:px-2.5 lg:py-2 space-y-1">
+                                <div className="border-l-2 border-[var(--color-success)] pl-2.5 py-0.5 lg:rounded-lg lg:bg-emerald-tint/65 lg:border lg:border-theme lg:px-2.5 lg:py-2 space-y-1">
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                                    <span className="text-xs font-semibold text-emerald-text">
                                       Sửa chuẩn
                                     </span>
                                     <button
                                       type="button"
                                       onClick={() => onSpeakText(msg.grammarCorrection!.corrected)}
-                                      className="min-h-[2.25rem] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-white lg:dark:bg-emerald-950/70 lg:border lg:border-emerald-200 lg:dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50/80 lg:hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 inline-flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                                      className="min-h-[2.25rem] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-surface lg:border lg:border-theme text-emerald-text hover:bg-surface-hover inline-flex items-center gap-1 text-xs font-semibold shrink-0 cursor-pointer transition-colors"
                                       title="Nghe câu sửa chuẩn"
                                     >
-                                      <Volume2 className="w-3.5 h-3.5" />
+                                      <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                                       <span>Nghe</span>
                                     </button>
                                   </div>
-                                  <p className="font-bold text-emerald-800 dark:text-emerald-200 lg:text-emerald-900 lg:dark:text-emerald-100 leading-relaxed select-text">
+                                  <p className="font-semibold font-display text-emerald-text leading-[1.6] select-text">
                                     {msg.grammarCorrection.corrected}
                                   </p>
                                 </div>
 
                                 {msg.grammarCorrection.explanation && (
-                                  <p className="text-xs leading-relaxed text-sub">
+                                  <p className="text-xs leading-[1.55] text-sub">
                                     {msg.grammarCorrection.explanation
                                       .replace(/^\((.*)\)$/, "$1")
                                       .trim()}
@@ -435,24 +431,23 @@ export function AiConversationChatStream({
                               </div>
                             )}
 
-                            {/* Natural phrasing block ONLY when distinct from corrected grammar sentence */}
                             {hasBetter && cleanedBetter && (
                               <div className="border-l-2 border-brand pl-2.5 py-0.5 lg:rounded-lg lg:bg-brand-tint/45 lg:border lg:border-brand-subtle lg:px-2.5 lg:py-2 space-y-1">
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-bold text-brand-text">
+                                  <span className="text-xs font-semibold text-brand-text">
                                     Gợi ý tự nhiên hơn
                                   </span>
                                   <button
                                     type="button"
                                     onClick={() => onSpeakText(cleanedBetter)}
-                                    className="min-h-[2.25rem] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-surface lg:border lg:border-brand-subtle text-brand-text hover:bg-brand-tint inline-flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                                    className="min-h-[2.25rem] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-surface lg:border lg:border-brand-subtle text-brand-text hover:bg-brand-tint inline-flex items-center gap-1 text-xs font-semibold shrink-0 cursor-pointer transition-colors"
                                     title="Nghe phát âm câu mẫu"
                                   >
-                                    <Volume2 className="w-3.5 h-3.5" />
+                                    <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                                     <span>Nghe</span>
                                   </button>
                                 </div>
-                                <p className="text-xs font-semibold text-main leading-relaxed select-text">
+                                <p className="text-xs font-medium font-display text-main leading-[1.6] select-text">
                                   {cleanedBetter}
                                 </p>
                               </div>
@@ -540,16 +535,16 @@ export function AiConversationChatStream({
           {isAiTyping && (
             <div className="flex items-start gap-2.5 sm:gap-3 justify-start">
               <AiSparkleAvatar
-                label={currentPersona ? `${currentPersona.name} · Đang phản hồi` : "AI đang phản hồi"}
+                label={currentPersona ? `${currentPersona.name} đang phản hồi` : "AI đang phản hồi"}
                 isActive={true}
               />
-              <div className="flex items-center gap-2.5 p-3 rounded-2xl rounded-tl-xs bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/60 dark:border-purple-800/40 text-purple-700 dark:text-purple-300 text-xs font-bold w-fit shadow-2xs">
+              <div className="flex items-center gap-2.5 p-3 rounded-2xl rounded-tl-xs bg-brand-tint/70 border border-brand-subtle text-brand-text text-xs font-semibold w-fit">
                 <div className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-bounce" style={{ animationDelay: "300ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "0ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "150ms" }} />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand animate-bounce" style={{ animationDelay: "300ms" }} />
                 </div>
-                <span>AI đang suy nghĩ câu trả lời...</span>
+                <span>Gia sư đang soạn câu phản hồi...</span>
               </div>
             </div>
           )}

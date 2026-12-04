@@ -75,15 +75,15 @@ export function AiConversationInputDock({
         isCompactKeyboard
           ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]"
           : "pb-2"
-      } sm:pb-4 pt-1.5 sm:pt-2 bg-gradient-to-t from-canvas via-canvas/95 to-transparent shrink-0 select-none`}
+      } sm:pb-4 pt-2 border-t border-theme bg-canvas shrink-0 select-none`}
     >
-      <div className="w-full max-w-3xl mx-auto space-y-1.5 sm:space-y-2">
-        {/* Inline Suggestion Strip on Mobile (< lg; Desktop shows suggestions cleanly in Right Inspector Dock) */}
+      <div className="w-full max-w-3xl mx-auto space-y-2">
+        {/* Mobile inline unboxed suggestions (< lg) */}
         {!isCompactKeyboard && (topPhrases.length > 0 || topWords.length > 0) && (
           <div className="lg:hidden relative">
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-0.5 pr-6 py-0.5">
-              <span className="text-xs font-bold text-brand-text shrink-0 flex items-center gap-1 pr-0.5">
-                <Sparkles className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none px-0.5 pr-4 py-0.5">
+              <span className="text-xs font-semibold text-brand-text shrink-0 flex items-center gap-1 pr-0.5">
+                <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 Gợi ý:
               </span>
 
@@ -92,10 +92,10 @@ export function AiConversationInputDock({
                   key={`sug_p_${idx}`}
                   type="button"
                   onClick={() => handlePickPhrase(phrase)}
-                  className="min-h-[2.25rem] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-brand/35 hover:border-brand text-xs font-semibold text-main hover:text-brand-text whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                  className="min-h-[2.25rem] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-brand-subtle hover:border-brand text-xs font-medium text-main hover:text-brand-text whitespace-nowrap transition-colors cursor-pointer shrink-0"
                   title={`Chèn vào ô nhập: "${phrase}"`}
                 >
-                  "{phrase}"
+                  &ldquo;{phrase}&rdquo;
                 </button>
               ))}
 
@@ -104,42 +104,38 @@ export function AiConversationInputDock({
                   key={`sug_w_${idx}`}
                   type="button"
                   onClick={() => handlePickWord(w.word)}
-                  className="min-h-[2.25rem] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-amber-400/60 dark:border-amber-500/45 hover:border-amber-500 text-xs font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+                  className="min-h-[2.25rem] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-amber-accent/60 hover:border-amber-accent text-xs font-semibold text-amber-text whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1"
                   title={w.meaning ? `${w.word} — ${w.meaning} (nhấp để chèn)` : w.word}
                 >
                   <span>{w.word}</span>
                 </button>
               ))}
             </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute right-0 top-0 bottom-0 w-6 bg-gradient-to-l from-canvas to-transparent"
-            />
           </div>
         )}
 
-        {/* Single-Layer Floating Composer Pill (Raised 3D Micro & Send) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-surface border border-theme shadow-sm focus-within:border-brand focus-within:ring-2 focus-within:ring-[var(--color-primary-ring)] transition-all">
+        {/* Full-Box Border Composer (Flat Folio Surface) */}
+        <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-xl bg-surface border border-theme-strong focus-within:border-brand focus-within:ring-2 focus-within:ring-[var(--color-primary-ring)] transition-colors">
           <button
             type="button"
             onClick={onMicrophoneToggle}
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center transition-all shrink-0 cursor-pointer ${
+            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
               isRecording
-                ? "bg-rose-500 hover:bg-rose-600 border-b-[3px] border-rose-700 active:translate-y-[1px] active:border-b-[2px] text-white animate-pulse shadow-sm"
+                ? "bg-[var(--color-danger)] hover:bg-[var(--color-danger-hover)] text-white"
                 : hasTextToSubmit
-                ? "bg-canvas-subtle hover:bg-surface-hover border border-theme border-b-[3px] text-main active:translate-y-[1px] active:border-b-[2px]"
-                : "bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white shadow-xs"
+                ? "bg-canvas-subtle hover:bg-surface-hover border border-theme text-main"
+                : "bg-brand hover:bg-brand-hover text-white"
             }`}
             title={
               isRecording
-                ? "Đang thu âm • Bấm lại Micro để DỪNG VÀ GỬI ĐI"
-                : "Nhấn Micro để nói tiếng Anh"
+                ? "Đang thu âm — bấm lại để dừng và gửi câu"
+                : "Bấm Micro để nói tiếng Anh"
             }
           >
             {isRecording ? (
-              <Square className="w-3.5 h-3.5 fill-white" />
+              <Square className="w-3.5 h-3.5 fill-white" aria-hidden="true" />
             ) : (
-              <Mic className="w-4 h-4 stroke-[2.2]" />
+              <Mic className="w-4 h-4 stroke-[2]" aria-hidden="true" />
             )}
           </button>
 
@@ -160,15 +156,15 @@ export function AiConversationInputDock({
               }}
               placeholder={
                 isAiTyping
-                  ? "AI đang phản hồi..."
+                  ? "Gia sư đang trả lời..."
                   : isRecording
-                  ? "Đang nghe giọng nói..."
-                  : "Nhập tiếng Anh hoặc bấm Micro..."
+                  ? "Đang nghe giọng nói của bạn..."
+                  : "Nhập câu trả lời bằng tiếng Anh..."
               }
               aria-label="Nội dung hội thoại tiếng Anh"
               className={`w-full h-9 sm:h-10 bg-transparent border-0 pl-1.5 sm:pl-2 ${
                 inputText || spokenText ? "pr-7" : "pr-2"
-              } text-base sm:text-sm font-medium text-main placeholder:text-sub/75 focus:outline-none`}
+              } text-base sm:text-sm font-normal text-main placeholder:text-muted-theme focus:outline-none`}
             />
             {(inputText || spokenText) && (
               <button
@@ -177,10 +173,10 @@ export function AiConversationInputDock({
                   setInputText("");
                   onResetSpeech();
                 }}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 transition-colors p-1 cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-theme hover:text-crimson-text transition-colors p-1 cursor-pointer"
                 title="Xóa văn bản"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -189,15 +185,15 @@ export function AiConversationInputDock({
             type="button"
             onClick={() => onSendMessage()}
             disabled={!hasTextToSubmit || isAiTyping}
-            className={`h-9 sm:h-10 px-3 sm:px-4 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-all ${
+            className={`h-9 sm:h-10 px-3 sm:px-4 rounded-lg text-xs sm:text-sm flex items-center gap-1.5 shrink-0 transition-colors ${
               hasTextToSubmit && !isAiTyping
-                ? "bg-brand hover:bg-brand-hover border-b-[3px] border-[var(--xp-brand-lip)] active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold shadow-xs cursor-pointer"
-                : "bg-canvas-subtle border border-theme border-b-[2px] text-sub font-bold opacity-75 cursor-not-allowed"
+                ? "bg-brand hover:bg-brand-hover text-white font-semibold cursor-pointer"
+                : "bg-canvas-subtle border border-theme text-sub font-medium opacity-75 cursor-not-allowed"
             }`}
-            title="Gửi câu trả lời (Phím Enter)"
+            title="Gửi câu trả lời (Enter)"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>Gửi</span>
+            <Send className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{isAiTyping ? "Đang gửi..." : "Gửi câu"}</span>
           </button>
         </div>
       </div>

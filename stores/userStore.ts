@@ -91,8 +91,8 @@ export const useUserStore = create<UserState>((set, get) => ({
       if (!lastActive) {
         newStreak = 1;
       } else {
-        const lastDate = new Date(lastActive + "T00:00:00");
-        const todayDate = new Date(todayStr + "T00:00:00");
+        const lastDate = new Date(lastActive + "T00:00:00.000+07:00");
+        const todayDate = new Date(todayStr + "T00:00:00.000+07:00");
         const diffTime = Math.abs(todayDate.getTime() - lastDate.getTime());
         const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
@@ -140,8 +140,8 @@ export const useUserStore = create<UserState>((set, get) => ({
     } else {
       if (!lastActive) return;
 
-      const lastDate = new Date(lastActive + "T00:00:00");
-      const todayDate = new Date(todayStr + "T00:00:00");
+      const lastDate = new Date(lastActive + "T00:00:00.000+07:00");
+      const todayDate = new Date(todayStr + "T00:00:00.000+07:00");
       const diffTime = Math.abs(todayDate.getTime() - lastDate.getTime());
       const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
 

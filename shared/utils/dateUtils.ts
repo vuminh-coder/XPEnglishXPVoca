@@ -54,6 +54,18 @@ export function getShiftedAppDateString(offsetDays: number, now: Date = new Date
 }
 
 /**
+ * Formats a YYYY-MM-DD date string to compact Vietnamese day label (e.g. "4 Th12")
+ * purely from calendar digits to avoid local OS timezone shifts.
+ */
+export function formatChartDayLabel(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (!match) return isoDate;
+  const monthNum = parseInt(match[2], 10);
+  const dayNum = parseInt(match[3], 10);
+  return `${dayNum} Th${monthNum}`;
+}
+
+/**
  * Returns the ISO-week (Monday-start, Asia/Ho_Chi_Minh) date range for the current week.
  */
 export function getWeekDateRange(now: Date = new Date()): {
@@ -110,15 +122,12 @@ export function calculateStreakFromActiveDates(
   let remainingFreezes = Math.max(0, streakFreezes);
   let freezesConsumed = 0;
 
-  // If user learned today, start counting from today. Otherwise, start from yesterday.
-  const cursorDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  if (!isLearnedToday) {
-    cursorDate.setDate(cursorDate.getDate() - 1);
-  }
+  // Iterate backwards day by day strictly in Asia/Ho_Chi_Minh calendar days (up to 365 days max)
+  const appTodayMidnightMs = getAppStartOfToday(today).getTime();
+  let dayOffset = isLearnedToday ? 0 : 1;
 
-  // Iterate backwards day by day (up to 365 days max)
   for (let i = 0; i < 365; i++) {
-    const checkStr = getLocalDateString(cursorDate);
+    const checkStr = getLocalDateString(new Date(appTodayMidnightMs - dayOffset * 86_400_000));
     if (dateSet.has(checkStr)) {
       currentStreak += 1;
     } else {
@@ -130,9 +139,59 @@ export function calculateStreakFromActiveDates(
         break;
       }
     }
-    cursorDate.setDate(cursorDate.getDate() - 1);
+    dayOffset += 1;
   }
 
   return { currentStreak, freezesConsumed, isLearnedToday };
+}
+
+export interface UnifiedActivitySources {
+  dailySkillPractices?: { date?: string | null; skill?: string | null }[];
+  examAttempts?: { startedAt?: Date | string | null }[];
+  listeningProgresses?: { lastPracticedAt?: Date | string | null }[];
+  vocabularies?: { lastPracticed?: Date | string | null }[];
+}
+
+/**
+ * Single source of truth converting learning/check-in records across all 4 activity tables
+ * into Asia/Ho_Chi_Minh YYYY-MM-DD sets:
+ * - activeDates: days where user studied ANY skill OR checked in
+ * - checkedInDates: days where user explicitly completed daily check-in
+ */
+export function collectUnifiedActivityDates(sources: UnifiedActivitySources): {
+  activeDates: Set<string>;
+  checkedInDates: Set<string>;
+} {
+  const activeDates = new Set<string>();
+  const checkedInDates = new Set<string>();
+
+  for (const p of sources.dailySkillPractices ?? []) {
+    if (p.date) {
+      activeDates.add(p.date);
+      if (p.skill === "checkin") {
+        checkedInDates.add(p.date);
+      }
+    }
+  }
+
+  for (const e of sources.examAttempts ?? []) {
+    if (e.startedAt) {
+      activeDates.add(getLocalDateString(new Date(e.startedAt)));
+    }
+  }
+
+  for (const l of sources.listeningProgresses ?? []) {
+    if (l.lastPracticedAt) {
+      activeDates.add(getLocalDateString(new Date(l.lastPracticedAt)));
+    }
+  }
+
+  for (const v of sources.vocabularies ?? []) {
+    if (v.lastPracticed) {
+      activeDates.add(getLocalDateString(new Date(v.lastPracticed)));
+    }
+  }
+
+  return { activeDates, checkedInDates };
 }
 

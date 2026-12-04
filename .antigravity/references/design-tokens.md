@@ -21,25 +21,21 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 
 ---
 
-## 2. Hệ Màu Thương Hiệu & 8-Theme Engine (`stores/uiStore.ts` + `tokens.css`)
+## 2. Hệ Màu Thương Hiệu & Bảng Màu Folio Sáng/Tối (`stores/uiStore.ts` + `tokens.css`)
 
-- **8 Bảng Màu Chủ Đề (`THEME_OPTIONS`, mặc định `DEFAULT_THEME_ID = "blue-light"` / `xp_theme_preference`):**
-  - Sáng/Tối cơ bản: `light` (`Sáng`), `dark` (`Tối`)
-  - Tím: `purple-light` (`Tím Sáng`), `purple-dark` (`Tím Tối`)
-  - Hồng: `pink-light` (`Hồng Sáng`), `pink-dark` (`Hồng Tối`)
-  - Xanh (Mặc định): `blue-light` (`Xanh Sáng`), `blue-dark` (`Xanh Tối`)
-- **DOM Attributes & State:** `applyThemeAttributesToDocument` gắn đồng thời `data-theme="light|dark"` (cực sáng/tối cho `@variant dark` & rule CSS chung) và `data-theme-id="<ThemeId>"` (bảng màu trong `tokens.css`). Đảo cực qua `getOppositeModeTheme(theme)` và `isDarkTheme(theme)`.
+- **Bảng Màu Thống Nhất (Giấy Vở & Mực Bút Máy — `THEME_OPTIONS`, mặc định `DEFAULT_THEME_ID = "light"` / `xp_theme_preference`):**
+  - `light` (**Sáng**): Nền `#F6F8FB` (`canvas`), Bề mặt `#FFFFFF` (`surface`), Ô phụ `#EDF1F7`, Kẻ dòng `#D7E0EC`, Chữ chính `#121B28` / phụ `#465468` / mờ `#5B6A7F`, Thương hiệu Mực Bút Máy `#0B4EA2` (hover `#083D82`, tint `#EAF1FB`).
+  - `dark` (**Tối**): Nền `#0C121D` (`canvas`), Bề mặt `#131B29` (`surface`), Ô phụ `#1A2436`, Kẻ dòng `#253247`, Chữ chính `#EEF2F7` / phụ `#A3B2C7` / mờ `#8C9CB2`, Thương hiệu `#185BB5` / Link `#74B3FF` (tint `#15253E`).
+  - **Tương thích & Di trú tự động:** Các mã theme cũ (`blue-*`, `purple-*`, `pink-*`) được ánh xạ an toàn sang `light` hoặc `dark` trong `THEME_INIT_SCRIPT` (`app/layout.tsx`) và `normalizeLegacyThemePreference()` (`stores/uiStore.ts`).
+- **DOM Attributes & State:** `applyThemeAttributesToDocument` gắn `data-theme="light|dark"`, `data-theme-id="light|dark"` và `data-palette="folio"`. Đảo cực qua `getOppositeModeTheme(theme)` và `isDarkTheme(theme)`.
+- **Typography (`app/layout.tsx` + `app/globals.css`):**
+  - `--font-display`: **`Bitter`** (Slab-serif rõ nét cho tiêu đề và câu/từ mẫu tiếng Anh, `line-height` rộng hơn sans).
+  - `--font-sans`: **`IBM Plex Sans`** (UI tiếng Việt, nội dung, số liệu `tabular-nums`, loại bỏ `font-mono` khỏi nhãn UI nhỏ).
 - **Semantic Tailwind `@theme inline` Bridges (`app/globals.css`):**
-  - **Nền (60%):** `bg-canvas` (`--color-background`), `bg-canvas-subtle` (`--color-background-subtle`), `bg-surface` (`--xp-surface`), `bg-surface-hover`, `bg-surface-input`, `bg-sidebar`, `bg-navbar`.
+  - **Nền:** `bg-canvas`, `bg-canvas-subtle`, `bg-surface`, `bg-surface-hover`, `bg-surface-input`, `bg-sidebar`, `bg-navbar`.
   - **Viền & Chữ:** `border-theme`, `border-theme-strong`, `divide-[var(--xp-border)]`, `text-main`, `text-sub`, `text-muted-theme`.
-  - **Thương hiệu (30%):** `bg-brand`, `hover:bg-brand-hover`, `border-brand`, `border-brand-lip`, `border-brand-subtle`, `bg-brand-tint`, `text-brand-text`, `ring-[var(--color-primary-ring)]`, banner `var(--gradient-hero)`.
-- **Điểm nhấn ngữ nghĩa (10%):**
-  - **Amber Gold (Streak/Top):** `#f59e0b` / `dark:text-amber-400` — Điểm Streak, Vàng, Podium.
-  - **Emerald (Success/Check-in):** `#10b981` / `dark:text-emerald-400` — Đáp án đúng, XP, Từ thuộc, Nút Điểm danh.
-  - **Purple / Indigo (AI):** `#8b5cf6` / `dark:text-purple-400` — AI Tutor, AI Grammar, AI Chat.
-  - **Sky (Activity/Comments):** `#0284c7` / `dark:text-sky-400` — Thời lượng học, Tương tác.
-  - **Cherry / Rose (Selective):** `#f43f5e` / `#e11d48` / `dark:text-rose-400` — Chỉ dùng ở Exam Prep, PvP, Timer gấp, Error.
-- **Bộ Chọn Giao Diện (`shared/components/feedback/ThemeSelector.tsx`):** Chỉ đặt tại **Sidebar** đối với Desktop (`>= lg`) và **AppTopHeader** đối với Mobile (`< lg`), cùng lưới thẻ xem trước `ThemeVisualCardsGrid` trong `/settings` (không gắn nút đổi màu/avatar lặp lại trên header riêng của các trang/studio).
+  - **Thương hiệu & Điểm nhấn ngữ nghĩa:** `bg-brand`, `hover:bg-brand-hover`, `border-brand-lip`, `border-brand-subtle`, `bg-brand-tint`, `text-brand-text`, cộng cặp màu Study Emerald (`bg-emerald-accent`, `bg-emerald-tint`, `text-emerald-text`), Ledger Amber (`bg-amber-accent`, `bg-amber-tint`, `text-amber-text`) và Correction Crimson (`bg-crimson-accent`, `bg-crimson-tint`, `text-crimson-text`). Không dùng gradient trang trí nhiều dải.
+- **Bộ Chọn Giao Diện (`shared/components/feedback/ThemeSelector.tsx`):** Công tắc 2 lựa chọn trực tiếp `Sáng | Tối` trên `ThemePopoverButton`, `ThemeMenuSublist`, cùng 2 thẻ xem trước trong `/settings` (`ThemeVisualCardsGrid`).
 
 ---
 
@@ -74,7 +70,7 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 ---
 
 ## 5. Animation, Toast, Charts & Skeleton Tokens
-- **Page Entrance (`PageEntranceWrapper` & `MotionItem`):** `containerVariants` (`staggerChildren: 0.04, delayChildren: 0.04`), `itemVariants` (`type: "spring", stiffness: 120, damping: 20`). Chuyển sub-tab `<AnimatePresence mode="wait">` rút gọn còn `0.09s–0.11s` với cubic-bezier `[0.2, 0, 0, 1]`.
+- **Motion & Giảm chuyển động (`ClientAuthWrapper` + `PageEntranceAnimation`):** Bọc toàn app bằng `<MotionConfig reducedMotion="user">`; giữ tối đa 1 khoảnh khắc xuất hiện nhẹ ở thẻ thử Hero / MissionDeck (`240ms cubic-bezier(0.22, 1, 0.36, 1)`) và làm phẳng `PageEntranceWrapper` / `MotionItem` thành div tĩnh tránh stagger fade-up đồng loạt. Chuyển tab ngắn gọn `0.11s–0.16s`.
 - **Toast Dynamic Island:** Mobile (`< 640px`) neo góc phải dưới Avatar (`top-[52px] right-3`), `max-w-[205px] xs:max-w-[225px]`, `px-2 py-1.5`, icon `w-5 h-5 rounded-md`; Desktop giữ `max-w-sm top-20 right-5`.
 - **Biểu Đồ Đường Bezier (Line Chart):** Nét vẽ siêu mảnh `1.3px` (`strokeWidth="1.3"`), trục Y co giãn động (`Math.max(maxVal, defaultMax)`), canvas `700x210` (Dashboard, `padLeft = 64`) & `700x254` (Analytics, `CHART_PAD_LEFT = 56`, 6 mốc Oy chia đều `44px`), nội suy tọa độ `useInterpolatedYPoints` (`320ms`).
 - **Audio Spectrum (`StudioWaveformCard`):** 95 cột (`JAGGED_ACOUSTIC_SPEECH_SPIKES_95`), phát sự kiện năng lượng mic qua CustomEvent `xp:audio-energy` -> CSS variable `--live-audio-energy` (GPU `scaleY`, 0 React re-render).

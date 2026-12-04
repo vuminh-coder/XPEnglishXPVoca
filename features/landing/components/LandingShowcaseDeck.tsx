@@ -74,7 +74,7 @@ function getActiveDocumentThemeId(): ThemeId {
     return rawThemeId;
   }
   return document.documentElement.getAttribute("data-theme") === "dark"
-    ? "blue-dark"
+    ? "dark"
     : DEFAULT_THEME_ID;
 }
 

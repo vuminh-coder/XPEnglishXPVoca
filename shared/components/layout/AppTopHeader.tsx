@@ -9,21 +9,17 @@ import {
   ArrowLeft,
   User,
   LogOut,
-  ChevronRight,
   Bot,
   Search,
   X,
   Coins,
   Settings,
 } from "lucide-react";
-import { getThemeMeta, resolveThemeId, useUiStore } from "@/stores/uiStore";
+import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
 import { useAiChatbotStore } from "@/stores/aiChatbotStore";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
-import {
-  ThemeMenuSublist,
-  ThemeModeIcon,
-} from "@/shared/components/feedback/ThemeSelector";
+import { ThemeMenuSublist } from "@/shared/components/feedback/ThemeSelector";
 
 /* =========================================================================
    1. REUSABLE PILL HELPER SUB-COMPONENTS
@@ -192,8 +188,7 @@ export function AppTopHeader({
   className = "",
 }: AppTopHeaderProps) {
   const pathname = usePathname();
-  const { toggleSidebar, theme } = useUiStore();
-  const activeThemeMeta = getThemeMeta(resolveThemeId(theme));
+  const { toggleSidebar } = useUiStore();
   const user = useUserStore((s) => s.user);
   const hasCheckedSession = useUserStore((s) => s.hasCheckedSession);
   const logout = useUserStore((s) => s.logout);
@@ -202,7 +197,6 @@ export function AppTopHeader({
   const isAiActive = !isAiDismissed;
 
   const [showUserMenu, setShowUserMenu] = useState(false);
-  const [showThemeSubmenu, setShowThemeSubmenu] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -230,7 +224,6 @@ export function AppTopHeader({
     const handleClickOutside = (event: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
         setShowUserMenu(false);
-        setShowThemeSubmenu(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -242,7 +235,6 @@ export function AppTopHeader({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setShowUserMenu(false);
-        setShowThemeSubmenu(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -252,7 +244,6 @@ export function AppTopHeader({
   // Close user menu and mobile search on route change
   useEffect(() => {
     setShowUserMenu(false);
-    setShowThemeSubmenu(false);
     setIsMobileSearchOpen(false);
   }, [pathname]);
 
@@ -292,13 +283,13 @@ export function AppTopHeader({
         {!onBack && (
           <Link
             href="/dashboard"
-            className="sm:hidden flex items-center gap-1 shrink-0 select-none group"
+            className="sm:hidden flex items-center gap-1 shrink-0 select-none"
             title="Trang chủ XP English"
           >
-            <span className="text-[0.8125rem] sm:text-[0.9375rem] font-black text-main flex items-center gap-1 font-display tracking-tight whitespace-nowrap">
-              <span className="text-brand-text">XP</span> English
-              <span className="text-amber-500 font-normal">|</span>
-              <span className="text-amber-500">XP Voca</span>
+            <span className="text-[0.875rem] font-bold text-main flex items-center gap-1 font-display tracking-tight whitespace-nowrap">
+              <span>XP English</span>
+              <span className="text-muted-theme font-normal">|</span>
+              <span className="text-brand-text">XP Voca</span>
             </span>
           </Link>
         )}
@@ -371,30 +362,28 @@ export function AppTopHeader({
           </div>
         )}
 
-        {/* 4. Gamification Chips: Streak 🔥 & Coins 🪙 */}
+        {/* 4. Lightweight Streak & Coins Readout */}
         {showGamificationStats && (
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Streak Flame Chip */}
             <Link
               href="/analytics"
-              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/40 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-black font-display text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs hover:border-amber-300 dark:hover:border-amber-700 transition-all cursor-pointer active:scale-95 group"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg bg-amber-tint/70 border border-theme text-amber-text font-semibold text-xs sm:text-sm flex items-center gap-1.5 hover:bg-amber-tint transition-colors cursor-pointer"
               title={`Chuỗi học tập liên tục: ${user?.currentStreak ?? 1} ngày`}
             >
               <img
                 src="/images/streak-flame-crystal.png"
                 alt="Streak"
-                className="w-4 h-4 sm:w-4.5 sm:h-4.5 object-contain filter drop-shadow-xs group-hover:scale-110 transition-transform"
+                className="w-4 h-4 object-contain"
               />
               <span className="tabular-nums">{user?.currentStreak ?? 1}</span>
             </Link>
 
-            {/* Coins / Gold Chip */}
             <Link
               href="/shop"
-              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold font-mono text-xs hidden sm:flex lg:hidden items-center gap-1 shadow-2xs hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-all cursor-pointer active:scale-95"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg bg-surface border border-theme text-main font-semibold text-xs hidden sm:flex lg:hidden items-center gap-1 hover:bg-surface-hover transition-colors cursor-pointer"
               title={`Số Vàng hiện có: ${user?.coins ?? 0} Vàng`}
             >
-              <Coins className="w-3.5 h-3.5 text-amber-500" />
+              <Coins className="w-3.5 h-3.5 text-amber-text" />
               <span className="tabular-nums">{user?.coins ?? 0}</span>
             </Link>
           </div>
@@ -409,7 +398,6 @@ export function AppTopHeader({
             type="button"
             onClick={() => {
               setShowUserMenu(!showUserMenu);
-              setShowThemeSubmenu(false);
             }}
             className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full hover:ring-2 hover:ring-brand/30 transition-all cursor-pointer active:scale-95 shrink-0 ${
               showUserMenu ? "ring-2 ring-brand" : ""
@@ -470,8 +458,8 @@ export function AppTopHeader({
                           @{displayHandle}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[0.5625rem] font-bold font-mono bg-brand-tint text-brand-text border border-brand-subtle shrink-0 shadow-2xs">
-                        Lv.{user?.level || 1}
+                      <span className="px-2 py-0.5 rounded-md text-xs font-semibold tabular-nums bg-brand-tint text-brand-text border border-brand-subtle shrink-0">
+                        Cấp {user?.level || 1}
                       </span>
                     </div>
                   );
@@ -500,50 +488,12 @@ export function AppTopHeader({
                 {/* Divider */}
                 <div className="my-1 border-t border-theme" />
 
-                {/* 3. Giao diện 8 sắc thái */}
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setShowThemeSubmenu(!showThemeSubmenu)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <ThemeModeIcon
-                        option={activeThemeMeta}
-                        className="w-4 h-4"
-                        strokeWidth={1.9}
-                      />
-                      <span>Giao diện</span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[0.6875rem] font-semibold text-sub">
-                        {activeThemeMeta.label}
-                      </span>
-                      <ChevronRight
-                        className={`w-4 h-4 text-muted-theme stroke-[1.8] transition-transform duration-200 ${
-                          showThemeSubmenu ? "rotate-90 text-brand-text" : ""
-                        }`}
-                      />
-                    </div>
-                  </button>
-
-                  <AnimatePresence>
-                    {showThemeSubmenu && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0, y: -2 }}
-                        animate={{ opacity: 1, height: "auto", y: 0 }}
-                        exit={{ opacity: 0, height: 0, y: -2 }}
-                        transition={{ duration: 0.15 }}
-                        className="my-1 ml-3 pl-2 border-l-2 border-theme overflow-hidden"
-                      >
-                        <ThemeMenuSublist
-                          compact
-                          className="max-h-60 overflow-y-auto pr-0.5"
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                {/* 3. Direct Light/Dark Theme Switch */}
+                <div className="px-2 py-1 space-y-1.5">
+                  <span className="block px-1 text-xs font-medium text-muted-theme">
+                    Chế độ hiển thị
+                  </span>
+                  <ThemeMenuSublist compact />
                 </div>
 
                 {/* 4. Khôi phục / Bật tắt Trợ lý AI XP Mentor (Nút Bật/Tắt Toggle Switch) */}

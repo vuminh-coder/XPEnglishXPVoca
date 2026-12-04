@@ -297,8 +297,8 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
       </>
     );
 
-    // Lv. badge is pure unboxed inline text
-    const lvBadge = screen.getByText("Lv.14 • Vocabulary Sage");
+    // Level badge is pure unboxed inline text
+    const lvBadge = screen.getByText(/Cấp\s*14,\s*Vocabulary Sage/);
     expect(lvBadge.className).not.toContain("bg-blue-");
     expect(lvBadge.className).not.toContain("rounded-md");
     expect(lvBadge.className).not.toContain("shadow-2xs");
@@ -336,12 +336,12 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
       />
     );
 
-    const checkInBtn = screen.getByRole("button", { name: "Điểm danh ngay" });
-    expect(checkInBtn.textContent?.trim()).toBe("Điểm danh ngay");
+    const checkInBtn = screen.getByRole("button", { name: "Điểm danh hôm nay" });
+    expect(checkInBtn.textContent?.trim()).toBe("Điểm danh hôm nay");
     expect(checkInBtn.textContent).not.toContain("(");
     expect(checkInBtn.textContent).not.toContain(")");
 
-    const notifBtn = screen.getByRole("button", { name: "Tắt thông báo" });
+    const notifBtn = screen.getByRole("button", { name: "Tắt nhắc học" });
     expect(notifBtn).toHaveAttribute("aria-pressed", "true");
     expect(notifBtn.textContent?.trim()).toBe("");
     expect(notifBtn.querySelector("svg")).not.toBeNull();
@@ -351,14 +351,14 @@ describe("Daily Quest Reset & Dashboard Header Unboxed UI", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(useNotificationStore.getState().notificationsEnabled).toBe(false);
     expect(localStorage.getItem("xp_notifications_enabled")).toBe("0");
-    expect(screen.getByRole("button", { name: "Bật thông báo" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Bật nhắc học" })).toHaveAttribute("aria-pressed", "false");
 
     // Disabled state suppresses addToast popups
     useNotificationStore.getState().addToast({ type: "info", title: "Should stay muted" });
     expect(useNotificationStore.getState().toasts.length).toBe(0);
 
     // Task 2: Click turns ON notifications again cleanly
-    fireEvent.click(screen.getByRole("button", { name: "Bật thông báo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Bật nhắc học" }));
     expect(useNotificationStore.getState().notificationsEnabled).toBe(true);
     expect(localStorage.getItem("xp_notifications_enabled")).toBe("1");
     expect(useNotificationStore.getState().toasts.some((t) => t.title === "Đã bật thông báo")).toBe(true);

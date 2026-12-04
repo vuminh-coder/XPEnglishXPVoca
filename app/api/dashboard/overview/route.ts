@@ -7,6 +7,7 @@ import {
   getAppStartOfToday,
   getWeekDateRange,
   calculateStreakFromActiveDates,
+  collectUnifiedActivityDates,
 } from "@/shared/utils/dateUtils";
 import { NextResponse } from "next/server";
 
@@ -86,14 +87,10 @@ export async function GET(request: Request) {
         );
       }
     }
-    const { startOfWeekStr, endOfWeekStr } = getWeekDateRange();
+    const { startOfWeekStr, endOfWeekStr, weekDates } = getWeekDateRange(today);
 
-    // Rolling 7-day window for skills (-4 to +2)
-    const rollingDates: string[] = [];
-    for (let offset = -4; offset <= 2; offset++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-      rollingDates.push(getLocalDateString(d));
-    }
+    // Mon-Sun ISO week window for dashboard skills (Asia/Ho_Chi_Minh)
+    const rollingDates: string[] = weekDates;
 
     const initialSkillMap: Record<SkillKey, Record<string, number>> = {
       dictation: {},
@@ -124,8 +121,9 @@ export async function GET(request: Request) {
           checkin: {
             isCheckedInToday: false,
             activeDaysInWeek: [],
-            currentStreak: 1,
-            longestStreak: 1,
+            checkedInDaysInWeek: [],
+            currentStreak: 0,
+            longestStreak: 0,
             totalXp: 0,
             coins: 0,
             wordsLearned: 0,
@@ -257,37 +255,32 @@ export async function GET(request: Request) {
         (v) => v.lastPracticed && v.lastPracticed >= startOfToday && (v.proficiency ?? 0) > 0
       ).length;
 
-      // --- 1. Compute Checkin Data ---
-      const activeDaysSet = new Set<string>();
-      practicesThisWeek.forEach((p) => {
-        if (p.date) activeDaysSet.add(p.date);
-      });
-      examsThisWeek.forEach((e) => {
-        if (e.startedAt) activeDaysSet.add(getLocalDateString(new Date(e.startedAt)));
-      });
-      listeningThisWeek.forEach((l) => {
-        if (l.lastPracticedAt) activeDaysSet.add(getLocalDateString(new Date(l.lastPracticedAt)));
-      });
-      vocabThisWeek.forEach((v) => {
-        if (v.lastPracticed) activeDaysSet.add(getLocalDateString(new Date(v.lastPracticed)));
+      // --- 1. Compute Checkin & Unified Streak Data ---
+      const { activeDates: activeDaysSet, checkedInDates } = collectUnifiedActivityDates({
+        dailySkillPractices: practicesThisWeek,
+        examAttempts: examsThisWeek,
+        listeningProgresses: listeningThisWeek,
+        vocabularies: vocabThisWeek,
       });
 
-      const isCheckedInToday = practicesThisWeek.some(
-        (p) => p.date === todayStr && p.skill === "checkin"
-      );
+      const isCheckedInToday = checkedInDates.has(todayStr);
 
-      // Server-authoritative consecutive learning days streak calculation from database activity records
+      // Server-authoritative consecutive days streak from unified learning + check-in dates
       const { currentStreak: calculatedStreak } = calculateStreakFromActiveDates(
         activeDaysSet,
         today,
         profile?.streakFreezes ?? 0
       );
-      const effectiveStreak = Math.max(calculatedStreak, profile?.currentStreak || 1);
-      const effectiveLongest = Math.max(profile?.longestStreak || 1, effectiveStreak);
+      const effectiveStreak =
+        calculatedStreak > 0
+          ? Math.max(calculatedStreak, profile?.currentStreak ?? 0)
+          : profile?.currentStreak ?? 0;
+      const effectiveLongest = Math.max(profile?.longestStreak || 0, effectiveStreak);
 
       const checkin = {
         isCheckedInToday,
         activeDaysInWeek: Array.from(activeDaysSet),
+        checkedInDaysInWeek: Array.from(checkedInDates),
         currentStreak: effectiveStreak,
         longestStreak: effectiveLongest,
         streakFreezes: profile?.streakFreezes ?? 0,
@@ -361,13 +354,13 @@ export async function GET(request: Request) {
         todayTask = "Luyện nghe chép Dictation 10 phút & ôn tập từ vựng";
       }
 
-      // --- 4. Compute Skill Practice Chart Data ---
+      // --- 4. Compute Skill Practice Chart Data (Strict <= todayStr, never draw future) ---
       rollingSkillPractices.forEach((rec: any) => {
         const sk = normalizeSkill(rec.skill);
-        if (initialSkillMap[sk] && rec.date) {
+        if (initialSkillMap[sk] && rec.date && rec.date <= todayStr) {
           initialSkillMap[sk][rec.date] = (initialSkillMap[sk][rec.date] || 0) + (rec.minutes || 0);
         }
-        if (initialSkillXpMap[sk] && rec.date) {
+        if (initialSkillXpMap[sk] && rec.date && rec.date <= todayStr) {
           initialSkillXpMap[sk][rec.date] = (initialSkillXpMap[sk][rec.date] || 0) + (rec.xpEarned || 0);
         }
       });
@@ -375,7 +368,7 @@ export async function GET(request: Request) {
       listeningRollingRecords.forEach((l) => {
         if (l.lastPracticedAt) {
           const dt = getLocalDateString(new Date(l.lastPracticedAt));
-          if (initialSkillMap.dictation && dt in initialSkillMap.dictation) {
+          if (dt <= todayStr && initialSkillMap.dictation && dt in initialSkillMap.dictation) {
             const estimatedMins = Math.max(5, Math.round((l.timeSpent || 0) / 60) || 5);
             initialSkillMap.dictation[dt] = Math.max(initialSkillMap.dictation[dt] || 0, estimatedMins);
           }

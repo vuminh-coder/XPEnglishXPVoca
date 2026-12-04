@@ -95,8 +95,9 @@ vi.mock("framer-motion", () => {
 
 import LandingPage from "@/app/page";
 import { useUserStore, DEFAULT_LEARNER_USER } from "@/stores/userStore";
+import { useUiStore } from "@/stores/uiStore";
 
-describe("Root Landing Page (/) First-Visit Auth Behavior", () => {
+describe("Root Landing Page (/) First-Visit Auth & 10s Study Card Behavior", () => {
   beforeEach(() => {
     const store = new Map<string, string>();
     const storageMock: Storage = {
@@ -120,6 +121,7 @@ describe("Root Landing Page (/) First-Visit Auth Behavior", () => {
     document.documentElement.removeAttribute("data-theme");
     document.documentElement.removeAttribute("data-theme-id");
     document.documentElement.removeAttribute("data-palette");
+    useUiStore.setState({ theme: "light" });
     useUserStore.setState({ user: null, isAuthenticated: false });
   });
 
@@ -131,7 +133,7 @@ describe("Root Landing Page (/) First-Visit Auth Behavior", () => {
     vi.restoreAllMocks();
   });
 
-  it("stays on LandingPage (/) and does not redirect to /dashboard when first visiting as unauthenticated local_user", async () => {
+  it("stays on LandingPage (/) for guest visitors and lets them test the 10-second interactive flashcard in Light/Dark modes", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => ({
@@ -150,103 +152,33 @@ describe("Root Landing Page (/) First-Visit Auth Behavior", () => {
     render(<LandingPage />);
 
     expect(screen.getByRole("link", { name: /Đăng nhập/i })).toHaveAttribute("href", "/login");
-    expect(screen.getAllByRole("link", { name: /Bắt đầu miễn phí/i }).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /Trải nghiệm ngay/i })).toHaveAttribute("href", "/dashboard");
-    expect(screen.getByText("10,000+")).toBeInTheDocument();
-    expect(screen.queryByText("3,903+")).not.toBeInTheDocument();
-    expect(screen.queryByText(/Học Viên Nói Gì Về XP English/i)).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Tạo tài khoản/i }).length).toBeGreaterThan(0);
+    expect(screen.getByRole("link", { name: /Học ngay bài đầu/i })).toHaveAttribute("href", "/dashboard");
+    // Removes vanity stat boxes and marketing fluff from Hero
+    expect(screen.queryByText("10,000+")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nền tảng học tiếng Anh thông minh")).not.toBeInTheDocument();
 
-    // Stacked screenshots deck starts on Dashboard without URL chrome or external captions
-    const deck = screen.getByTestId("landing-showcase-deck");
-    expect(deck).toHaveAttribute("data-active-page", "dashboard");
-    expect(deck.getAttribute("data-stack-order")).toMatch(/^dashboard,listening-video,.*exam-prep$/);
-    expect(screen.queryByText(/xpenglish\.vn\//i)).not.toBeInTheDocument();
-    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("1/7");
+    // Interactive 10s Hero study card allows instant recall practice without auth
+    const card = screen.getByTestId("hero-quick-study-card");
+    expect(card).toHaveAttribute("data-active-word", "resilient");
+    expect(screen.getByText("resilient")).toBeInTheDocument();
 
-    // Front card exposes WCAG button semantics, full-bleed 2px theme border, and 8-theme reactive preview paths
-    const dashboardCard = screen.getByTestId("showcase-card-dashboard");
-    expect(dashboardCard).toHaveAttribute("role", "button");
-    expect(dashboardCard).toHaveAttribute("tabindex", "0");
-    expect(dashboardCard.className).toContain("showcase-deck-card-front");
-    expect(dashboardCard.className).toContain("border-2");
-    expect(dashboardCard.className).not.toMatch(/\bp-1\b|\bp-1\.5\b/);
-    const getImgPath = (el: Element | null) =>
-      decodeURIComponent(el?.querySelector("img")?.getAttribute("src") || "");
+    fireEvent.click(screen.getByRole("button", { name: /Kiên cường, bền bỉ trước khó khăn/i }));
+    expect(screen.getByRole("status")).toHaveTextContent(/Chính xác/i);
+    expect(screen.getByRole("link", { name: /Mở bài học nghe đầu tiên/i })).toHaveAttribute(
+      "href",
+      "/study/listening-speaking"
+    );
 
-    expect(deck).toHaveAttribute("data-preview-theme", "blue-light");
-    expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/blue-light/dashboard.webp");
+    // Switching to another card resets choice cleanly
+    fireEvent.click(screen.getByRole("button", { name: /Đổi thẻ khác/i }));
+    expect(card).toHaveAttribute("data-active-word", "streamline");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
 
-    // Selecting a different theme via the landing ThemePopoverButton updates all cards in sync
-    fireEvent.click(screen.getAllByRole("button", { name: /Đổi giao diện/i })[0]);
-    fireEvent.click(screen.getByRole("radio", { name: /Tím Sáng/i }));
-    await waitFor(() => {
-      expect(deck).toHaveAttribute("data-preview-theme", "purple-light");
-      expect(getImgPath(dashboardCard)).toContain(
-        "/images/landing/previews/purple-light/dashboard.webp"
-      );
-      expect(getImgPath(screen.getByTestId("showcase-card-listening-video"))).toContain(
-        "/images/landing/previews/purple-light/listening-video.webp"
-      );
-    });
-
-    // Dark palette switches cleanly (e.g. pink-dark or blue-dark fallback on data-theme="dark")
-    act(() => {
-      document.documentElement.setAttribute("data-theme-id", "pink-dark");
-      document.documentElement.setAttribute("data-theme", "dark");
-    });
-    await waitFor(() => {
-      expect(deck).toHaveAttribute("data-preview-theme", "pink-dark");
-      expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/pink-dark/dashboard.webp");
-    });
-
-    act(() => {
-      document.documentElement.removeAttribute("data-theme-id");
-      document.documentElement.setAttribute("data-theme", "dark");
-    });
-    await waitFor(() => {
-      expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/blue-dark/dashboard.webp");
-    });
-
-    act(() => {
-      document.documentElement.setAttribute("data-theme-id", "blue-light");
-      document.documentElement.setAttribute("data-theme", "light");
-    });
-    await waitFor(() => {
-      expect(getImgPath(dashboardCard)).toContain("/images/landing/previews/blue-light/dashboard.webp");
-    });
-
-    // Pressing Enter on front card cycles it to the back (1/7 -> 2/7)
-    fireEvent.keyDown(dashboardCard, { key: "Enter" });
-    expect(deck).toHaveAttribute("data-active-page", "listening-video");
-    expect(deck.getAttribute("data-stack-order")).toMatch(/^listening-video,.*dashboard$/);
-    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("2/7");
-
-    // Pressing Space on the new front card advances again (2/7 -> 3/7)
-    const listeningCard = screen.getByTestId("showcase-card-listening-video");
-    fireEvent.keyDown(listeningCard, { key: " " });
-    expect(deck).toHaveAttribute("data-active-page", "reading");
-    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("3/7");
-
-    // Previous button brings the bottom card back to the front
-    fireEvent.click(screen.getByRole("button", { name: /Ảnh trước đó/i }));
-    expect(deck).toHaveAttribute("data-active-page", "listening-video");
-    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("2/7");
-
-    // Clicking the front card moves it down to the back as well
-    fireEvent.click(screen.getByTestId("showcase-card-listening-video"));
-    expect(deck).toHaveAttribute("data-active-page", "reading");
-    expect(deck.getAttribute("data-stack-order")).toMatch(/^reading,.*listening-video$/);
-    expect(screen.getByTestId("landing-showcase-counter")).toHaveTextContent("3/7");
-
-    // Keyboard ArrowRight / ArrowLeft cycling
-    fireEvent.keyDown(deck, { key: "ArrowRight" });
-    expect(deck).toHaveAttribute("data-active-page", "analytics");
-    fireEvent.keyDown(deck, { key: "ArrowLeft" });
-    expect(deck).toHaveAttribute("data-active-page", "reading");
-
-    // Next ("Lướt ảnh tiếp theo") advances cleanly
-    fireEvent.click(screen.getByRole("button", { name: /Lướt ảnh tiếp theo/i }));
-    expect(deck).toHaveAttribute("data-active-page", "analytics");
+    // Light/Dark toggle on Landing syncs DOM attributes cleanly
+    fireEvent.click(screen.getAllByRole("radio", { name: /Chế độ Tối/i })[0]);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(document.documentElement.getAttribute("data-theme-id")).toBe("dark");
 
     expect(mockReplace).not.toHaveBeenCalled();
   });

@@ -4,7 +4,6 @@ import React, { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
-  Sparkles,
   Headphones,
   Home,
   Compass,
@@ -34,12 +33,13 @@ import { DashboardStreakStudio } from "@/features/dashboard/components/Dashboard
 import { DashboardLeaderboardCard } from "@/features/dashboard/components/DashboardLeaderboardCard";
 import { DashboardDailyQuestsCard } from "@/features/dashboard/components/DashboardDailyQuestsCard";
 import { DashboardQuickActionsGrid } from "@/features/dashboard/components/DashboardQuickActionsGrid";
-import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { DashboardWidgetErrorBoundary } from "@/shared/components/feedback/DashboardWidgetErrorBoundary";
 import { useDashboardStore } from "@/stores/dashboardStore";
 import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboardOverview";
 import { useDashboardLeaderboard } from "@/features/dashboard/hooks/useDashboardLeaderboard";
 import { useActiveRoadmapMission } from "@/features/dashboard/hooks/useActiveRoadmapMission";
+import { getWeekDateRange } from "@/shared/utils/dateUtils";
+import type { StreakWeekDayStatus } from "@/features/dashboard/components/DashboardStreakStudio";
 
 const DashboardAiTutorWidget = dynamic(
   () =>
@@ -51,18 +51,17 @@ const DashboardAiTutorWidget = dynamic(
     loading: () => (
       <div className="space-y-3 select-none" aria-busy="true">
         <div className="flex items-center gap-2">
-          <div className="w-4.5 h-4.5 rounded bg-purple-500/35 animate-pulse" />
-          <div className="h-4 w-28 rounded-md bg-slate-200/80 dark:bg-slate-800/80 animate-pulse" />
+          <div className="w-4 h-4 rounded bg-brand-tint animate-pulse" />
+          <div className="h-4 w-28 rounded bg-canvas-subtle animate-pulse" />
         </div>
         <div className="space-y-2">
           <div className="flex gap-2">
-            <div className="h-10 flex-1 rounded-xl bg-slate-200/80 dark:bg-slate-800/80 border border-theme animate-pulse" />
-            <div className="h-10 w-10 sm:w-18 rounded-xl bg-purple-500/20 animate-pulse shrink-0" />
+            <div className="h-10 flex-1 rounded-lg bg-canvas-subtle border border-theme animate-pulse" />
+            <div className="h-10 w-16 rounded-lg bg-brand-tint animate-pulse shrink-0" />
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <div className="h-6 w-28 rounded-full bg-purple-500/15 animate-pulse" />
-            <div className="h-6 w-32 rounded-full bg-purple-500/15 animate-pulse" />
-            <div className="h-6 w-32 rounded-full bg-purple-500/15 animate-pulse" />
+            <div className="h-6 w-28 rounded-lg bg-canvas-subtle animate-pulse" />
+            <div className="h-6 w-32 rounded-lg bg-canvas-subtle animate-pulse" />
           </div>
         </div>
       </div>
@@ -76,7 +75,6 @@ export default function DashboardPage() {
     "quests"
   );
 
-  // Single Source of Truth for Dashboard Filters (M06)
   const storeFilters = useDashboardStore((s) => s.filters);
 
   const {
@@ -87,6 +85,7 @@ export default function DashboardPage() {
     isLoadingPlan,
     isCheckedInToday,
     activeDaysInWeek,
+    checkedInDaysInWeek,
     isLoadingCheckin,
     isCheckingIn,
     displayChallenges,
@@ -102,9 +101,9 @@ export default function DashboardPage() {
   const activeSkillTab: SkillType = isMounted
     ? storeFilters.activeSkillTab
     : "dictation";
-  const selectedDayIndex: number | null = isMounted
-    ? storeFilters.selectedDayIndex
-    : 4;
+  const selectedDayDate: string = isMounted
+    ? storeFilters.selectedDayDate
+    : currentDateKey;
   const leaderboardTab: "week" | "month" = isMounted
     ? storeFilters.leaderboardTab
     : "week";
@@ -116,12 +115,8 @@ export default function DashboardPage() {
     useDashboardStore.getState().setFilter({ activeSkillTab: tab });
   }, []);
 
-  const setSelectedDayIndex: React.Dispatch<
-    React.SetStateAction<number | null>
-  > = useCallback((action: React.SetStateAction<number | null>) => {
-    const prev = useDashboardStore.getState().filters.selectedDayIndex;
-    const next = typeof action === "function" ? action(prev) : action;
-    useDashboardStore.getState().setFilter({ selectedDayIndex: next });
+  const setSelectedDayDate = useCallback((isoDate: string) => {
+    useDashboardStore.getState().setFilter({ selectedDayDate: isoDate });
   }, []);
 
   const setLeaderboardTab = useCallback((tab: "week" | "month") => {
@@ -132,8 +127,13 @@ export default function DashboardPage() {
     useDashboardStore.getState().setFilter({ leaderboardCriterion: criterion });
   }, []);
 
-  const { isLoadingLeaderboard, userRankInLeaderboard, topLeaders } =
-    useDashboardLeaderboard(leaderboardTab, leaderboardCriterion, user);
+  const {
+    isLoadingLeaderboard,
+    userRankInLeaderboard,
+    topLeaders,
+    pinnedUser,
+    isUserInTop,
+  } = useDashboardLeaderboard(leaderboardTab, leaderboardCriterion, user);
 
   const { activeRoadmapMission, effectiveCustomTask, studyPlanTargetUrl } =
     useActiveRoadmapMission(
@@ -171,55 +171,56 @@ export default function DashboardPage() {
   }, [isMounted, user, activeSkillTab, chartDataVersion, currentDateKey]);
 
   const skillTotalMinutes = useMemo(() => {
-    return skillWeeklyChartData.reduce((acc, curr) => acc + curr.minutes, 0);
+    return skillWeeklyChartData
+      .filter((d) => !d.isFuture)
+      .reduce((acc, curr) => acc + curr.minutes, 0);
   }, [skillWeeklyChartData]);
 
   const maxSkillMinutes = useMemo(() => {
-    const rawMax = Math.max(...skillWeeklyChartData.map((d) => d.minutes), 0);
+    const rawMax = Math.max(
+      ...skillWeeklyChartData.filter((d) => !d.isFuture).map((d) => d.minutes),
+      0
+    );
     return Math.max(60, Math.ceil(rawMax / 15) * 15);
   }, [skillWeeklyChartData]);
 
   const targetYPoints = useMemo(() => {
     return skillWeeklyChartData.map((d) => {
-      const ratio = Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes);
+      const val = d.isFuture ? 0 : d.minutes;
+      const ratio = Math.min(1, Math.max(0, val) / maxSkillMinutes);
       return 204 - ratio * 164;
     });
   }, [skillWeeklyChartData, maxSkillMinutes]);
 
   const weekDays = useMemo(() => {
     void currentDateKey;
-    const today = new Date();
-    const currentDayOfWeek = today.getDay();
-    const dayDiff = currentDayOfWeek === 0 ? -6 : 1 - currentDayOfWeek;
-    const startOfWeek = new Date(today);
-    startOfWeek.setDate(today.getDate() + dayDiff);
-
+    const now = new Date();
+    const todayStr = getLocalDateString(now);
+    const { weekDates } = getWeekDateRange(now);
     const labels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-    return labels.map((label, index) => {
-      const targetDate = new Date(startOfWeek);
-      targetDate.setDate(startOfWeek.getDate() + index);
-      const dateStr = getLocalDateString(targetDate);
-      const todayStr = getLocalDateString(today);
 
-      let status: "learned" | "missed" | "current" | "pending" = "pending";
+    return labels.map((label, index) => {
+      const dateStr = weekDates[index];
       const isPast = dateStr < todayStr;
       const isToday = dateStr === todayStr;
-      const hasLearned =
-        activeDaysInWeek.includes(dateStr) || (isToday && isCheckedInToday);
+      const isCheckedIn =
+        checkedInDaysInWeek.includes(dateStr) || (isToday && isCheckedInToday);
+      const hasLearned = activeDaysInWeek.includes(dateStr);
 
-      if (hasLearned) {
+      let status: StreakWeekDayStatus = "pending";
+      if (isCheckedIn) {
+        status = "checked_in";
+      } else if (hasLearned) {
         status = "learned";
       } else if (isToday) {
         status = "current";
       } else if (isPast) {
         status = "missed";
-      } else {
-        status = "pending";
       }
 
       return { day: label, status, dateStr };
     });
-  }, [activeDaysInWeek, isCheckedInToday, currentDateKey]);
+  }, [activeDaysInWeek, checkedInDaysInWeek, isCheckedInToday, currentDateKey]);
 
   const savedWordsCount = useMemo(() => {
     if (!isMounted || !user) return user?.wordsLearned || 0;
@@ -246,18 +247,16 @@ export default function DashboardPage() {
       className="w-full min-h-screen bg-canvas flex flex-col font-sans select-none pb-24 md:pb-12"
       suppressHydrationWarning
     >
-      {/* 0. TOP ACTION & NAVIGATION HEADER BAR — Mobile/Tablet only (Desktop uses the left Sidebar + in-page CTAs) */}
+      {/* Mobile/Tablet Header */}
       <AppTopHeader
         className="lg:hidden"
         rightDesktopContent={
           <div className="flex items-center gap-2">
-            {/* Tonal Secondary Action per AGENTS.md Rule #18 so BẮT ĐẦU NGAY is the sole Primary CTA (M11); check-in lives solely in DashboardStreakStudio on Tablet to avoid duplicate CTAs */}
             <Link
               href="/study/listening-speaking"
-              className="h-9 px-3.5 rounded-xl bg-brand-tint hover:bg-brand-tint/80 text-brand-text border border-brand-subtle text-xs font-bold shadow-2xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shrink-0 font-display focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="h-9 px-3.5 rounded-lg bg-brand-tint hover:bg-surface-hover text-brand-text border border-brand-subtle text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
             >
-              <Sparkles className="w-3.5 h-3.5 text-brand-text" />
-              <span>Luyện Bài Mới</span>
+              <span>Mở bài luyện mới</span>
             </Link>
           </div>
         }
@@ -265,32 +264,20 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={handleCheckIn}
-            disabled={isCheckingIn || isLoadingCheckin}
-            className={`sm:hidden relative w-10 h-10 rounded-full bg-transparent hover:bg-transparent border-0 shadow-none flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
-              isCheckedInToday
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-emerald-700 dark:text-emerald-400"
+            disabled={isCheckingIn || isLoadingCheckin || isCheckedInToday}
+            aria-disabled={isCheckedInToday}
+            className={`sm:hidden relative w-10 h-10 rounded-full flex items-center justify-center transition-colors shrink-0 disabled:opacity-70 text-emerald-text ${
+              isCheckedInToday ? "cursor-default" : "cursor-pointer"
             }`}
-            title={
-              isCheckedInToday
-                ? "Đã điểm danh hôm nay"
-                : "Điểm danh ngay (+15 XP, +20 Vàng)"
-            }
-            aria-label={
-              isCheckedInToday
-                ? "Đã điểm danh hôm nay"
-                : "Điểm danh ngay (+15 XP, +20 Vàng)"
-            }
+            title={isCheckedInToday ? "Đã điểm danh hôm nay" : "Điểm danh hôm nay"}
+            aria-label={isCheckedInToday ? "Đã điểm danh hôm nay" : "Điểm danh hôm nay"}
           >
             {isCheckingIn ? (
-              <Loader2 className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-emerald-text" />
             ) : isCheckedInToday ? (
-              <CheckCircle2 className="w-5 h-5 stroke-[2.4] text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-5 h-5 stroke-[2.2] text-emerald-text" />
             ) : (
-              <>
-                <CalendarCheck className="w-5 h-5 stroke-[2.2] text-emerald-700 dark:text-emerald-400" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-[var(--color-surface)] animate-pulse motion-reduce:animate-none" />
-              </>
+              <CalendarCheck className="w-5 h-5 stroke-[2.1] text-emerald-text" />
             )}
           </button>
         }
@@ -304,22 +291,22 @@ export default function DashboardPage() {
           />
           <HeaderPillItem
             href="/roadmap"
-            icon={<Compass className="w-3.5 h-3.5 text-amber-500" />}
+            icon={<Compass className="w-3.5 h-3.5 text-sub" />}
             label="Lộ trình"
             hideOnSmall
           />
           <HeaderPillItem
             href="/study/listening-speaking"
-            icon={<Headphones className="w-3.5 h-3.5 text-indigo-500" />}
-            label="Luyện Nghe – Nói"
+            icon={<Headphones className="w-3.5 h-3.5 text-sub" />}
+            label="Nghe – Nói"
             hideOnMedium
           />
         </HeaderPillContainer>
       </AppTopHeader>
 
-      {/* MAIN DASHBOARD CANVAS WITH STAGGERED ENTRANCE */}
-      <PageEntranceWrapper className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-7 pb-24 sm:pb-16 space-y-5 sm:space-y-6">
-        {/* 1. HERO PROFILE GREETING & 4 MICRO-METRIC CARDS (Kept intact above fold) */}
+      {/* Main Content Workspace */}
+      <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-16 space-y-5 sm:space-y-6">
+        {/* 1. Hero Greeting & Light Metric Strip */}
         <DashboardWidgetErrorBoundary widgetName="Hồ sơ học tập">
           <DashboardHeroGreeting
             user={user}
@@ -330,32 +317,34 @@ export default function DashboardPage() {
           />
         </DashboardWidgetErrorBoundary>
 
-        {/* 2. READING-STYLE 2-COLUMN UNBOXED STUDIO SPLIT (Fixed 7/12 & 5/12 widths, semantic tinted bands + hairline dividers) */}
+        {/* 2. Unboxed Desk Layout (Only Today's Mission stands out on Paper Surface #FFFFFF) */}
         <div className="-mx-4 sm:-mx-6 lg:mx-0 border-t lg:border-b border-theme grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          {/* ─── LEFT COLUMN (7/12): OPEN FLOW TINTED BANDS SEPARATED BY HORIZONTAL LINES ─── */}
+          {/* LEFT COLUMN (7/12): Focal Today's Mission FIRST on Mobile & Desktop */}
           <div className="lg:col-span-7 flex flex-col divide-y divide-[var(--xp-border)]">
-            {/* 2.1. Today's Mission (Adaptive Theme Brand Wash) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-brand-tint/90 via-brand-tint/45 to-canvas-subtle">
-              <DashboardWidgetErrorBoundary widgetName="Lộ trình hôm nay">
-                <DashboardMissionDeck
-                  currentTask={effectiveCustomTask}
-                  isLoadingPlan={isLoadingPlan || !isMounted}
-                  remainingWords={remainingWords}
-                  wordsPracticedToday={wordsPracticedToday}
-                  studyPlanTargetUrl={studyPlanTargetUrl}
-                  activeRoadmapMission={activeRoadmapMission}
-                />
-              </DashboardWidgetErrorBoundary>
+            {/* 2.1. Elevated Single Focal Sheet: Today's Lesson */}
+            <div className="p-4 sm:p-5 bg-canvas">
+              <div className="rounded-2xl bg-surface border border-theme-strong p-4 sm:p-6">
+                <DashboardWidgetErrorBoundary widgetName="Lộ trình hôm nay">
+                  <DashboardMissionDeck
+                    currentTask={effectiveCustomTask}
+                    isLoadingPlan={isLoadingPlan || !isMounted}
+                    remainingWords={remainingWords}
+                    wordsPracticedToday={wordsPracticedToday}
+                    studyPlanTargetUrl={studyPlanTargetUrl}
+                    activeRoadmapMission={activeRoadmapMission}
+                  />
+                </DashboardWidgetErrorBoundary>
+              </div>
             </div>
 
-            {/* 2.2. Per-Skill 5-Tab Practice Chart (Warm Paper Breathable Zone) */}
+            {/* 2.2. Weekly Practice Chart (Flat on Folio Paper) */}
             <div className="px-4 sm:px-6 py-5 sm:py-6 bg-canvas">
               <DashboardWidgetErrorBoundary widgetName="Biểu đồ kỹ năng">
                 <DashboardSkillChartCard
                   activeSkillTab={activeSkillTab}
                   setActiveSkillTab={setActiveSkillTab}
-                  selectedDayIndex={selectedDayIndex}
-                  setSelectedDayIndex={setSelectedDayIndex}
+                  selectedDayDate={selectedDayDate}
+                  onSelectDayDate={setSelectedDayDate}
                   skillWeeklyChartData={skillWeeklyChartData}
                   skillTotalMinutes={skillTotalMinutes}
                   maxSkillMinutes={maxSkillMinutes}
@@ -365,14 +354,14 @@ export default function DashboardPage() {
               </DashboardWidgetErrorBoundary>
             </div>
 
-            {/* 2.3. AI Tutor Workspace (Soft AI Violet/Lavender Wash) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-violet-50/80 via-purple-50/55 to-canvas-subtle dark:from-violet-950/30 dark:via-purple-950/20 dark:to-canvas-subtle">
+            {/* 2.3. AI Quick Ask (Flat on Folio Paper) */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-canvas">
               <DashboardWidgetErrorBoundary widgetName="AI Tutor">
                 <DashboardAiTutorWidget onXpAwarded={handleAiXpAwarded} />
               </DashboardWidgetErrorBoundary>
             </div>
 
-            {/* 2.4. Quick Action Tiles — Desktop inline 2x2 (Semantic Canvas so Slate Tonal Tiles Pop) */}
+            {/* 2.4. Quick Actions — Desktop Inline */}
             <div
               id="dashboard-quick-actions-inline"
               className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1 bg-canvas"
@@ -383,10 +372,10 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* ─── RIGHT COLUMN (5/12): READING-STYLE VERTICAL DIVIDER + SEMANTIC TINTED BANDS ─── */}
-          <div className="lg:col-span-5 flex flex-col lg:border-l border-t lg:border-t-0 border-theme divide-y divide-[var(--xp-border)]">
-            {/* 2.5. Streak Attendance Studio (Warm Amber / Flame Wash) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-amber-50/85 via-amber-50/45 to-canvas-subtle dark:from-amber-950/25 dark:via-orange-950/15 dark:to-canvas-subtle">
+          {/* RIGHT COLUMN (5/12): Quiet Hairline Vertical Column */}
+          <div className="lg:col-span-5 flex flex-col lg:border-l border-t lg:border-t-0 border-theme divide-y divide-[var(--xp-border)] bg-canvas">
+            {/* 2.5. Lightweight Daily Check-in */}
+            <div className="px-4 sm:px-6 py-5 sm:py-6">
               <DashboardWidgetErrorBoundary widgetName="Chuỗi Streak">
                 <DashboardStreakStudio
                   user={user}
@@ -399,43 +388,37 @@ export default function DashboardPage() {
               </DashboardWidgetErrorBoundary>
             </div>
 
-            {/* Mobile Tab Switcher & Pane for Quests & Leaderboard (< lg) */}
-            <div
-              className={`lg:hidden px-4 sm:px-6 py-5 space-y-4 transition-colors duration-200 ${
-                mobileSideTab === "quests"
-                  ? "bg-gradient-to-br from-emerald-50/75 via-teal-50/45 to-canvas-subtle dark:from-emerald-950/20 dark:via-teal-950/15 dark:to-canvas-subtle"
-                  : "bg-canvas-subtle/85 dark:bg-canvas-subtle/60"
-              }`}
-            >
+            {/* Mobile Tab Switcher: Quests / Leaderboard */}
+            <div className="lg:hidden px-4 sm:px-6 py-5 space-y-4">
               <div
                 role="group"
                 aria-label="Chuyển đổi Nhiệm vụ và Bảng xếp hạng"
-                className="flex items-center p-1 rounded-xl bg-surface/85 border border-theme gap-1 select-none"
+                className="flex items-center p-1 rounded-lg bg-canvas-subtle border border-theme gap-1 select-none"
               >
                 <button
                   type="button"
                   aria-pressed={mobileSideTab === "quests"}
                   onClick={() => setMobileSideTab("quests")}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  className={`flex-1 py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     mobileSideTab === "quests"
-                      ? "bg-surface text-main font-extrabold shadow-xs"
+                      ? "bg-surface text-main"
                       : "text-sub hover:text-main"
                   }`}
                 >
-                  <Target className="w-3.5 h-3.5 text-brand-text" />
+                  <Target className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
                   <span>Nhiệm vụ</span>
                 </button>
                 <button
                   type="button"
                   aria-pressed={mobileSideTab === "leaderboard"}
                   onClick={() => setMobileSideTab("leaderboard")}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                  className={`flex-1 py-2 px-3 rounded-md text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                     mobileSideTab === "leaderboard"
-                      ? "bg-surface text-main font-extrabold shadow-xs"
+                      ? "bg-surface text-main"
                       : "text-sub hover:text-main"
                   }`}
                 >
-                  <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                  <Trophy className="w-3.5 h-3.5 text-amber-text" aria-hidden="true" />
                   <span>Xếp hạng</span>
                 </button>
               </div>
@@ -460,13 +443,15 @@ export default function DashboardPage() {
                     userRankInLeaderboard={userRankInLeaderboard}
                     user={user}
                     topLeaders={topLeaders}
+                    pinnedUser={pinnedUser}
+                    isUserInTop={isUserInTop}
                   />
                 </DashboardWidgetErrorBoundary>
               )}
             </div>
 
-            {/* Desktop (>= lg): Cool Podium Mist Leaderboard Band */}
-            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 bg-canvas-subtle/85 dark:bg-canvas-subtle/60">
+            {/* Desktop Leaderboard */}
+            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6">
               <DashboardWidgetErrorBoundary widgetName="Bảng xếp hạng">
                 <DashboardLeaderboardCard
                   leaderboardTab={leaderboardTab}
@@ -477,12 +462,14 @@ export default function DashboardPage() {
                   userRankInLeaderboard={userRankInLeaderboard}
                   user={user}
                   topLeaders={topLeaders}
+                  pinnedUser={pinnedUser}
+                  isUserInTop={isUserInTop}
                 />
               </DashboardWidgetErrorBoundary>
             </div>
 
-            {/* Desktop (>= lg): Soft Emerald / Mint Daily Quests Band */}
-            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1 bg-gradient-to-br from-emerald-50/75 via-teal-50/45 to-canvas-subtle dark:from-emerald-950/20 dark:via-teal-950/15 dark:to-canvas-subtle">
+            {/* Desktop Daily Quests */}
+            <div className="hidden lg:block px-4 sm:px-6 py-5 sm:py-6 flex-1">
               <DashboardWidgetErrorBoundary widgetName="Nhiệm vụ hôm nay">
                 <DashboardDailyQuestsCard
                   displayChallenges={displayChallenges}
@@ -495,13 +482,13 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* 3. FULL-WIDTH QUICK ACTION TILES — Mobile/Tablet only */}
+        {/* Mobile/Tablet Quick Actions */}
         <div className="!mt-0 lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-5 border-t border-b border-theme bg-canvas">
           <DashboardWidgetErrorBoundary widgetName="Truy cập nhanh">
             <DashboardQuickActionsGrid />
           </DashboardWidgetErrorBoundary>
         </div>
-      </PageEntranceWrapper>
+      </div>
     </div>
   );
 }

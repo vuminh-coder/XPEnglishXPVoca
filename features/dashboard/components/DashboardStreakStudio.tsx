@@ -12,12 +12,23 @@ import {
   BellOff,
 } from "lucide-react";
 import { ShimmerBox, ShimmerCircle } from "@/shared/components/feedback/ShimmerSkeleton";
-import { StreakFlame3D } from "@/shared/components/feedback/StreakFlame3D";
 import { useNotificationStore } from "@/stores/notificationStore";
+
+export type StreakWeekDayStatus =
+  | "checked_in"
+  | "learned"
+  | "current"
+  | "missed"
+  | "pending"
+  | "unlearned";
 
 interface DashboardStreakStudioProps {
   user: any;
-  weekDays: { day: string; status: "learned" | "current" | "missed" | "pending" | "unlearned"; dateStr?: string }[];
+  weekDays: {
+    day: string;
+    status: StreakWeekDayStatus;
+    dateStr?: string;
+  }[];
   isLoadingCheckin: boolean;
   isCheckedInToday: boolean;
   isCheckingIn: boolean;
@@ -48,40 +59,46 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
         try {
           await Notification.requestPermission();
         } catch {
-          // Safe fallback when browser permission prompt is blocked or unavailable
+          // Safe fallback when browser permission prompt is blocked
         }
       }
       addToast({
         type: "success",
         title: "Đã bật thông báo",
-        message: "Bạn sẽ nhận được thông báo điểm danh, XP và nhiệm vụ.",
+        message: "Bạn sẽ nhận được nhắc lịch điểm danh và ôn tập hằng ngày.",
         duration: 2800,
       });
     }
   };
 
   return (
-    <div className="space-y-3 relative">
-      {/* 1. Hero Mascot 3D Flame & Streak Counter */}
-      <div className="flex flex-col items-center justify-center text-center">
-        <StreakFlame3D size="lg" />
+    <div className="space-y-4">
+      {/* Calm Header & Lightweight Streak Count */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <h3 className="text-sm font-semibold text-main">
+            Điểm danh hằng ngày
+          </h3>
+          <p className="text-xs text-sub">
+            Giữ nhịp học đều mỗi ngày trong tuần
+          </p>
+        </div>
 
-        <div className="mt-0.5">
-          <div className="text-3xl sm:text-4xl font-black font-display bg-gradient-to-b from-amber-500 via-amber-600 to-orange-600 dark:from-amber-400 dark:via-amber-500 dark:to-orange-400 bg-clip-text text-transparent tracking-tight leading-tight tabular-nums">
-            {user?.currentStreak || 1}
-          </div>
-          <div className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 font-display">
-            ngày streak
-          </div>
+        <div className="flex items-baseline gap-1.5 text-amber-text shrink-0 tabular-nums">
+          <Flame className="w-4 h-4 self-center shrink-0" aria-hidden="true" />
+          <span className="text-xl font-bold font-display">
+            {user?.currentStreak ?? 0}
+          </span>
+          <span className="text-xs font-medium text-sub">ngày liên tiếp</span>
         </div>
       </div>
 
-      {/* 3. 7-Day Circle Stepper */}
+      {/* 7-Day Stepper */}
       {isLoadingCheckin ? (
-        <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center pt-1">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center pt-0.5">
           {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((label, i) => (
             <div key={i} className="flex flex-col items-center gap-1.5">
-              <span className="text-[0.6875rem] font-mono font-bold text-slate-400/70 dark:text-slate-500/70">
+              <span className="text-xs font-medium text-muted-theme tabular-nums">
                 {label}
               </span>
               <ShimmerCircle size="w-7 h-7 sm:w-8 sm:h-8" />
@@ -89,93 +106,132 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center pt-1">
-          {weekDays.map((wd, i) => {
-            const isToday = wd.status === "current";
-            const isLearned = wd.status === "learned";
-            const isMilestoneDay = i === 6 || wd.day === "CN";
+        <div className="space-y-2.5 pt-0.5">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center">
+            {weekDays.map((wd, i) => {
+              const isCheckedIn = wd.status === "checked_in";
+              const isLearnedOnly = wd.status === "learned";
+              const isTodayUnchecked = wd.status === "current";
+              const isFuture = wd.status === "pending";
+              const isMilestoneDay = i === 6 || wd.day === "CN";
+              const stateText = isCheckedIn
+                ? "Đã điểm danh"
+                : isLearnedOnly
+                ? "Đã học"
+                : isTodayUnchecked
+                ? "Hôm nay"
+                : isFuture
+                ? "Sắp tới"
+                : "Chưa học";
 
-            return (
-              <div
-                key={i}
-                className="flex flex-col items-center gap-1.5 relative cursor-default"
-                title={
-                  isMilestoneDay
-                    ? "Mốc tuần: Học đủ 7 ngày nhận ngay +100 Vàng!"
-                    : `${wd.day}: ${isLearned ? "Đã học" : isToday ? "Hôm nay" : "Chưa học"}`
-                }
-              >
-                <span
-                  className={`text-[0.6875rem] font-mono font-bold transition-colors ${
-                    isToday
-                      ? "text-amber-600 dark:text-amber-400 font-black"
-                      : isLearned
-                      ? "text-main"
-                      : isMilestoneDay
-                      ? "text-amber-600 dark:text-amber-400"
-                      : "text-sub font-semibold"
-                  }`}
-                >
-                  {wd.day}
-                </span>
-
+              return (
                 <div
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors ${
-                    isLearned
-                      ? "bg-amber-500 text-white"
-                      : isToday
-                      ? "bg-amber-500 text-white ring-2 ring-amber-400/40"
-                      : isMilestoneDay
-                      ? "bg-amber-100/80 dark:bg-amber-950/45 border border-dashed border-amber-400/75 dark:border-amber-700"
-                      : "bg-surface/90"
-                  }`}
+                  key={wd.dateStr || i}
+                  className="flex flex-col items-center gap-1.5 relative cursor-default"
+                  title={
+                    isMilestoneDay
+                      ? "Mốc tuần: Học đủ 7 ngày nhận thêm 100 Vàng"
+                      : `${wd.day}: ${stateText}`
+                  }
                 >
-                  {isLearned ? (
-                    <Check className="w-3.5 h-3.5 stroke-[3]" />
-                  ) : isToday ? (
-                    isMilestoneDay ? (
-                      <Gift className="w-3.5 h-3.5 text-white" />
-                    ) : (
-                      <Flame className="w-3.5 h-3.5 fill-white stroke-none" />
-                    )
-                  ) : isMilestoneDay ? (
-                    <Gift className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  ) : null}
+                  <span
+                    className={`text-xs font-medium tabular-nums ${
+                      isTodayUnchecked
+                        ? "text-amber-text font-semibold"
+                        : isCheckedIn
+                        ? "text-emerald-text font-semibold"
+                        : isLearnedOnly
+                        ? "text-main"
+                        : "text-sub"
+                    }`}
+                  >
+                    {wd.day}
+                  </span>
+
+                  <div
+                    aria-label={`${wd.day}: ${stateText}`}
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border transition-colors ${
+                      isCheckedIn
+                        ? "bg-emerald-tint border-[var(--color-success)] text-emerald-text"
+                        : isLearnedOnly
+                        ? "bg-amber-tint border-amber-accent text-amber-text"
+                        : isTodayUnchecked
+                        ? "bg-amber-tint border-amber-accent text-amber-text ring-2 ring-amber-tint"
+                        : isFuture
+                        ? "bg-canvas-subtle/50 border-dashed border-theme text-muted-theme"
+                        : "bg-surface border-theme text-muted-theme"
+                    }`}
+                  >
+                    {isCheckedIn ? (
+                      <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                    ) : isLearnedOnly ? (
+                      <span
+                        data-testid={`streak-dot-${wd.day}`}
+                        className="w-2.5 h-2.5 rounded-full bg-amber-accent"
+                        aria-hidden="true"
+                      />
+                    ) : isTodayUnchecked ? (
+                      isMilestoneDay ? (
+                        <Gift className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                      )
+                    ) : isMilestoneDay ? (
+                      <Gift className="w-3.5 h-3.5" aria-hidden="true" />
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          {/* Legend separating shape: Checkmark = Checked in, Dot = Learned */}
+          <div className="flex items-center justify-center gap-4 text-[0.75rem] text-sub">
+            <span className="inline-flex items-center gap-1.5">
+              <Check className="w-3.5 h-3.5 text-emerald-text stroke-[2.5]" aria-hidden="true" />
+              <span>Đã điểm danh</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-amber-accent inline-block" aria-hidden="true" />
+              <span>Đã học</span>
+            </span>
+          </div>
         </div>
       )}
 
-      {/* 4. Checkin CTA + Direct 2-State Notification Toggle (Bật / Tắt thông báo) */}
-      <div className="pt-1">
+      {/* Solid Check-in Action + Direct Notification Switch */}
+      <div className="pt-0.5">
         {isLoadingCheckin ? (
           <div role="status" aria-label="Đang tải trạng thái điểm danh" className="flex items-center gap-2">
-            <ShimmerBox className="h-9.5 sm:h-10.5 flex-1 rounded-xl bg-emerald-600/20 dark:bg-emerald-500/20" />
-            <ShimmerBox className="h-9.5 sm:h-10.5 w-9.5 sm:w-10.5 rounded-xl bg-surface/85 border border-theme shrink-0" />
+            <ShimmerBox className="h-10 flex-1 rounded-lg bg-emerald-tint" />
+            <ShimmerBox className="h-10 w-10 rounded-lg bg-surface border border-theme shrink-0" />
           </div>
         ) : (
           <div className="flex items-center gap-2">
             {isCheckedInToday ? (
-              <div className="flex-1 min-w-0 py-2 sm:py-2.5 px-3 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-default select-none">
-                <CheckCircle2 className="w-4 h-4 stroke-[2.5] shrink-0" />
-                <span className="truncate">Đã điểm danh hôm nay</span>
-              </div>
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-emerald-tint border border-theme text-emerald-text font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 select-none cursor-default disabled:opacity-100"
+              >
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">Đã điểm danh</span>
+              </button>
             ) : (
               <button
                 type="button"
                 onClick={handleCheckIn}
                 disabled={isCheckingIn}
-                className="flex-1 min-w-0 py-2 sm:py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs sm:text-sm active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer group/checkin disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                className="flex-1 min-w-0 h-10 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] text-white font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isCheckingIn ? (
-                  <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+                  <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" aria-hidden="true" />
                 ) : (
-                  <CalendarCheck className="w-4 h-4 stroke-[2.2] text-white shrink-0 transition-transform group-hover/checkin:scale-105" />
+                  <CalendarCheck className="w-4 h-4 text-white shrink-0" aria-hidden="true" />
                 )}
                 <span className="truncate">
-                  {isCheckingIn ? "Đang điểm danh..." : "Điểm danh ngay"}
+                  {isCheckingIn ? "Đang điểm danh..." : "Điểm danh hôm nay"}
                 </span>
               </button>
             )}
@@ -184,18 +240,18 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
               type="button"
               onClick={handleToggleNotificationState}
               aria-pressed={notificationsEnabled}
-              aria-label={notificationsEnabled ? "Tắt thông báo" : "Bật thông báo"}
-              title={notificationsEnabled ? "Đang bật thông báo — bấm để tắt" : "Đang tắt thông báo — bấm để bật"}
-              className={`shrink-0 w-9.5 h-9.5 sm:w-10.5 sm:h-10.5 rounded-xl border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              aria-label={notificationsEnabled ? "Tắt nhắc học" : "Bật nhắc học"}
+              title={
                 notificationsEnabled
-                  ? "bg-surface border-theme hover:bg-surface-hover text-main"
-                  : "bg-surface/65 border-theme hover:bg-surface-hover text-muted-theme"
-              }`}
+                  ? "Đang bật nhắc học. Bấm để tắt"
+                  : "Bật nhắc học hằng ngày"
+              }
+              className="shrink-0 w-10 h-10 rounded-lg border border-theme bg-surface hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
             >
               {notificationsEnabled ? (
-                <Bell className="w-4 h-4 stroke-[2.2] text-brand-text shrink-0" />
+                <Bell className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
               ) : (
-                <BellOff className="w-4 h-4 stroke-[2.2] text-muted-theme shrink-0" />
+                <BellOff className="w-4 h-4 text-muted-theme shrink-0" aria-hidden="true" />
               )}
             </button>
           </div>

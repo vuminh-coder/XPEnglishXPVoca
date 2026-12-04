@@ -2,6 +2,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma, handlePrismaError, safeDbExecute } from "@/infrastructure/database/prisma";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { resolveNextUnifiedStreak } from "@/infrastructure/services/streakService";
 import { calculateLevelFromXp } from "@/shared/utils/xp";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
@@ -111,6 +112,34 @@ export async function POST(request: Request) {
       });
       const isFirstActivityToday = !existingPracticeToday;
 
+      // Resolve unified streak BEFORE inserting today's DailySkillPractice row
+      let finalStreak = updatedProfile.currentStreak;
+      let finalLongest = updatedProfile.longestStreak;
+      let finalFreezes = updatedProfile.streakFreezes ?? 0;
+
+      if (isFirstActivityToday) {
+        const streakRes = await resolveNextUnifiedStreak(prisma as any, {
+          userId,
+          now: new Date(`${todayStr}T12:00:00.000+07:00`),
+          currentStreak: updatedProfile.currentStreak,
+          longestStreak: updatedProfile.longestStreak,
+          streakFreezes: updatedProfile.streakFreezes ?? 0,
+          alreadyCountedTodayOverride: false,
+        });
+        finalStreak = streakRes.newStreak;
+        finalLongest = streakRes.newLongestStreak;
+        finalFreezes = streakRes.newFreezes;
+
+        await prisma.profile.update({
+          where: { id: userId },
+          data: {
+            currentStreak: finalStreak,
+            longestStreak: finalLongest,
+            streakFreezes: finalFreezes,
+          },
+        });
+      }
+
       // 3. Upsert DailySkillPractice entry for today
       if (safeMinutes > 0 || grantedXp > 0) {
         await prisma.dailySkillPractice.upsert({
@@ -132,52 +161,6 @@ export async function POST(request: Request) {
             date: todayStr,
             minutes: safeMinutes,
             xpEarned: grantedXp,
-          },
-        });
-      }
-
-      // 4. Server-Authoritative Streak Calculation from Database Activity Records
-      let finalStreak = updatedProfile.currentStreak;
-      let finalLongest = updatedProfile.longestStreak;
-      let finalFreezes = updatedProfile.streakFreezes ?? 0;
-
-      if (isFirstActivityToday) {
-        const previousPractice = await prisma.dailySkillPractice.findFirst({
-          where: {
-            userId,
-            date: { lt: todayStr },
-          },
-          orderBy: { date: "desc" },
-          select: { date: true },
-        });
-
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yesterdayStr = getLocalDateString(yesterday);
-
-        const dayBeforeYesterday = new Date();
-        dayBeforeYesterday.setDate(dayBeforeYesterday.getDate() - 2);
-        const dayBeforeYesterdayStr = getLocalDateString(dayBeforeYesterday);
-
-        const lastPracticeDate = previousPractice?.date;
-
-        if (lastPracticeDate === yesterdayStr) {
-          finalStreak = Math.max(1, updatedProfile.currentStreak) + 1;
-        } else if (lastPracticeDate === dayBeforeYesterdayStr && finalFreezes > 0) {
-          finalFreezes -= 1;
-          finalStreak = Math.max(1, updatedProfile.currentStreak) + 1;
-        } else {
-          finalStreak = 1;
-        }
-
-        finalLongest = Math.max(finalLongest || 1, finalStreak);
-
-        await prisma.profile.update({
-          where: { id: userId },
-          data: {
-            currentStreak: finalStreak,
-            longestStreak: finalLongest,
-            streakFreezes: finalFreezes,
           },
         });
       }

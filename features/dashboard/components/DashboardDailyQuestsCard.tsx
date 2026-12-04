@@ -27,13 +27,6 @@ export interface ChallengeItem {
   isClaimed?: boolean;
 }
 
-interface DashboardDailyQuestsCardProps {
-  displayChallenges: ChallengeItem[];
-  isLoadingChallenges: boolean;
-  claimingChallengeId: string | null;
-  handleClaimChallenge: (id: string, xp: number, coins: number) => Promise<void>;
-}
-
 interface QuestMeta {
   href: string;
   actionLabel: string;
@@ -46,54 +39,61 @@ interface QuestMeta {
 const QUEST_CONFIG: Record<string, QuestMeta> = {
   learn_words: {
     href: "/vocabulary",
-    actionLabel: "Học từ mới",
-    barGradient: "bg-emerald-500",
-    iconBg: "bg-emerald-500/12 dark:bg-emerald-500/15",
-    iconColor: "text-emerald-600 dark:text-emerald-400",
-    icon: <BookOpen className="w-4 h-4 stroke-[2.2]" />,
+    actionLabel: "Mở từ vựng",
+    barGradient: "bg-[var(--color-success)]",
+    iconBg: "bg-emerald-tint",
+    iconColor: "text-emerald-text",
+    icon: <BookOpen className="w-4 h-4 stroke-[2]" />,
   },
   review_cards: {
     href: "/review",
-    actionLabel: "Ôn tập ngay",
+    actionLabel: "Mở bài ôn",
     barGradient: "bg-brand",
     iconBg: "bg-brand-tint",
     iconColor: "text-brand-text",
-    icon: <RotateCcw className="w-4 h-4 stroke-[2.2]" />,
+    icon: <RotateCcw className="w-4 h-4 stroke-[2]" />,
   },
   win_pvp: {
     href: "/study/pvp",
-    actionLabel: "Vào đấu trường",
-    barGradient: "bg-rose-500",
-    iconBg: "bg-rose-500/12 dark:bg-rose-500/15",
-    iconColor: "text-rose-600 dark:text-rose-400",
-    icon: <Swords className="w-4 h-4 stroke-[2.2]" />,
+    actionLabel: "Mở đấu trường",
+    barGradient: "bg-[var(--color-danger)]",
+    iconBg: "bg-crimson-tint",
+    iconColor: "text-crimson-text",
+    icon: <Swords className="w-4 h-4 stroke-[2]" />,
   },
   write_essay: {
     href: "/study/listening-speaking?mode=dictation",
-    actionLabel: "Luyện chính tả",
-    barGradient: "bg-amber-500",
-    iconBg: "bg-amber-500/12 dark:bg-amber-500/15",
-    iconColor: "text-amber-600 dark:text-amber-400",
-    icon: <PenLine className="w-4 h-4 stroke-[2.2]" />,
+    actionLabel: "Mở bài nghe",
+    barGradient: "bg-[var(--color-warning)]",
+    iconBg: "bg-amber-tint",
+    iconColor: "text-amber-text",
+    icon: <PenLine className="w-4 h-4 stroke-[2]" />,
   },
   speak_practice: {
     href: "/study/listening-speaking?mode=shadowing",
-    actionLabel: "Luyện phát âm",
-    barGradient: "bg-purple-600",
-    iconBg: "bg-purple-500/12 dark:bg-purple-500/15",
-    iconColor: "text-purple-600 dark:text-purple-400",
-    icon: <Mic className="w-4 h-4 stroke-[2.2]" />,
+    actionLabel: "Mở bài nói",
+    barGradient: "bg-brand",
+    iconBg: "bg-brand-tint",
+    iconColor: "text-brand-text",
+    icon: <Mic className="w-4 h-4 stroke-[2]" />,
   },
 };
 
 const DEFAULT_QUEST_META: QuestMeta = {
   href: "/study/practice",
-  actionLabel: "Luyện tập ngay",
+  actionLabel: "Mở bài luyện",
   barGradient: "bg-brand",
   iconBg: "bg-brand-tint",
   iconColor: "text-brand-text",
-  icon: <Sparkles className="w-4 h-4 stroke-[2.2]" />,
+  icon: <Sparkles className="w-4 h-4 stroke-[2]" />,
 };
+
+interface DashboardDailyQuestsCardProps {
+  displayChallenges: ChallengeItem[];
+  isLoadingChallenges: boolean;
+  claimingChallengeId: string | null;
+  handleClaimChallenge: (id: string, xp: number, coins: number) => Promise<void>;
+}
 
 export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuestsCard({
   displayChallenges,
@@ -101,14 +101,12 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
   claimingChallengeId,
   handleClaimChallenge,
 }: DashboardDailyQuestsCardProps) {
-  // 1. Quests ready to claim (reached goal, not claimed)
   const unclaimedCount = useMemo(() => {
     return displayChallenges.filter(
       (c) => (c.progress >= c.target || c.isCompleted) && !c.isClaimed
     ).length;
   }, [displayChallenges]);
 
-  // 2. Completed quests in order (used to light up the 5 segments from left to right with each quest's semantic color)
   const completedQuests = useMemo(() => {
     return displayChallenges.filter(
       (c) => c.progress >= c.target || Boolean(c.isCompleted)
@@ -119,10 +117,6 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
   const totalCount = displayChallenges.length;
   const segmentCount = Math.max(totalCount, 5);
 
-  // Smart Priority Sorting:
-  // - Ready to claim first (subtle emerald highlight)
-  // - In-progress quests second (with mini progress bar and "Làm ngay ↗")
-  // - Completed/claimed quests last (muted)
   const sortedChallenges = useMemo(() => {
     return [...displayChallenges].sort((a, b) => {
       const aDone = Boolean(a.isClaimed);
@@ -143,29 +137,29 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
       id="dashboard-daily-quests-card"
       className="flex flex-col justify-between gap-3.5"
     >
-      {/* 1. Header */}
+      {/* Header */}
       <div className="flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <Target className="w-4.5 h-4.5 stroke-[2.2] text-brand-text shrink-0" />
-          <h3 className="text-sm font-bold text-main font-display truncate">
-            Nhiệm Vụ Hôm Nay
+          <Target className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-main truncate">
+            Nhiệm vụ hôm nay
           </h3>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 text-xs font-mono tabular-nums">
+        <div className="flex items-center gap-2 shrink-0 text-xs tabular-nums">
           {unclaimedCount > 0 && (
-            <span className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            <span className="font-semibold text-amber-text flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{unclaimedCount} chờ nhận</span>
             </span>
           )}
-          <span className="font-bold text-brand-text">
+          <span className="font-semibold text-brand-text">
             {achievedCount}/{segmentCount}
           </span>
         </div>
       </div>
 
-      {/* 2. Quest Rows (balanced distribution across full card height) */}
+      {/* Quest Rows */}
       <div className="flex-1 flex flex-col justify-center">
         {isLoadingChallenges ? (
           <div className="divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between">
@@ -186,9 +180,20 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
             ))}
           </div>
         ) : sortedChallenges.length === 0 ? (
-          <div className="py-6 text-center text-muted-theme text-xs">
-            <CheckCircle2 className="w-7 h-7 mx-auto mb-1.5 opacity-40 text-emerald-500" />
-            <p className="font-semibold">Hôm nay không có nhiệm vụ mới</p>
+          <div className="py-6 text-left space-y-2">
+            <div className="flex items-center gap-2 text-emerald-text text-sm font-semibold">
+              <CheckCircle2 className="w-4.5 h-4.5 shrink-0" aria-hidden="true" />
+              <span>Bạn đã xong nhiệm vụ hôm nay.</span>
+            </div>
+            <p className="text-xs text-sub">
+              Chọn một bài nghe ngắn để giữ nhịp phản xạ cho ngày mai.
+            </p>
+            <Link
+              href="/study/listening-speaking"
+              className="inline-flex text-xs font-semibold text-brand-text hover:underline"
+            >
+              Mở bài nghe
+            </Link>
           </div>
         ) : (
           <div className="divide-y divide-[var(--xp-border)] flex-1 flex flex-col justify-between">
@@ -211,12 +216,9 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
 
               const rowBody = (
                 <>
-                  {/* Left: Solid Semantic Icon & Title + Mini Progress Bar */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <span
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-transform ${
-                        !isTaskFullyCompleted ? "group-hover:scale-105" : ""
-                      } ${
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                         isTaskFullyCompleted
                           ? "bg-surface-hover text-muted-theme"
                           : `${meta.iconBg} ${meta.iconColor}`
@@ -227,16 +229,15 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
 
                     <div className="min-w-0 flex-1">
                       <h4
-                        className={`text-xs sm:text-[0.8125rem] font-bold truncate leading-snug transition-colors ${
+                        className={`text-xs sm:text-[0.8125rem] font-semibold truncate leading-snug transition-colors ${
                           isTaskFullyCompleted
-                            ? "text-muted-theme line-through decoration-[var(--xp-border-strong)]"
+                            ? "text-muted-theme line-through decoration-[var(--xp-border)]"
                             : "text-main group-hover:text-brand-text"
                         }`}
                       >
                         {ch.title}
                       </h4>
 
-                      {/* Mini Progress Bar for in-progress tasks */}
                       {!hasReachedGoal && (
                         <div className="flex items-center gap-2 mt-1.5">
                           <div
@@ -245,14 +246,14 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                             aria-valuemin={0}
                             aria-valuemax={ch.target}
                             aria-label={`Tiến độ ${ch.title}`}
-                            className="h-1.5 w-20 sm:w-24 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
+                            className="h-1.5 w-20 sm:w-24 bg-canvas-subtle rounded-full overflow-hidden"
                           >
                             <div
                               className={`h-full ${meta.barGradient} rounded-full transition-all duration-300`}
                               style={{ width: `${progressPercent}%` }}
                             />
                           </div>
-                          <span className="text-[0.6875rem] font-mono text-sub font-semibold tabular-nums">
+                          <span className="text-[0.6875rem] text-sub font-medium tabular-nums">
                             {ch.progress}/{ch.target}
                           </span>
                         </div>
@@ -260,11 +261,10 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                     </div>
                   </div>
 
-                  {/* Right Action: Claim Primary CTA, Done Text, or Borderless Action Link */}
                   <div className="shrink-0 flex items-center pl-2">
                     {isTaskFullyCompleted ? (
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                        <Check className="w-3.5 h-3.5 stroke-[2.8]" />
+                      <span className="text-xs font-semibold text-emerald-text flex items-center gap-1">
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                         <span>Đã nhận</span>
                       </span>
                     ) : isReadyToClaim ? (
@@ -279,14 +279,14 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                             ch.coinReward
                           )
                         }
-                        className="px-3 py-1.5 text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-lg shadow-xs active:scale-95 transition-all cursor-pointer whitespace-nowrap disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                        className="px-3 py-1.5 text-xs font-semibold bg-emerald-accent hover:bg-[var(--color-success-hover)] text-white rounded-lg transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
                       >
                         {isClaiming ? "Đang nhận..." : "Nhận thưởng"}
                       </button>
                     ) : (
-                      <span className="text-xs font-bold text-brand-text flex items-center whitespace-nowrap">
+                      <span className="text-xs font-semibold text-brand-text flex items-center whitespace-nowrap">
                         <span className="sr-only">{meta.actionLabel}</span>
-                        <ArrowUpRight className="w-4 h-4 stroke-[2.2] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                        <ArrowUpRight className="w-4 h-4 stroke-[2]" aria-hidden="true" />
                       </span>
                     )}
                   </div>
@@ -298,7 +298,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                   <div key={ch.id} className="py-2 first:pt-0.5 last:pb-0.5">
                     <Link
                       href={meta.href}
-                      className="group flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-xl hover:bg-surface/80 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                      className="group flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-lg hover:bg-surface-hover transition-colors cursor-pointer"
                     >
                       {rowBody}
                     </Link>
@@ -309,10 +309,8 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
               return (
                 <div key={ch.id} className="py-2 first:pt-0.5 last:pb-0.5">
                   <div
-                    className={`flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-xl transition-colors ${
-                      isReadyToClaim
-                        ? "bg-emerald-50/50 dark:bg-emerald-950/20"
-                        : "opacity-75"
+                    className={`flex items-center justify-between gap-2.5 py-1.5 px-2 -mx-2 rounded-lg transition-colors ${
+                      isReadyToClaim ? "bg-emerald-tint/60" : "opacity-75"
                     }`}
                   >
                     {rowBody}
@@ -324,7 +322,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
         )}
       </div>
 
-      {/* 3. 5-Segment Progress Bar */}
+      {/* 5-Segment Progress Bar */}
       <div className="pt-2.5 border-t border-theme shrink-0">
         <div
           role="progressbar"
@@ -338,7 +336,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
             const completedQuest = completedQuests[idx];
             const segmentColorClass = completedQuest
               ? (QUEST_CONFIG[completedQuest.id] || DEFAULT_QUEST_META).barGradient
-              : "bg-slate-100 dark:bg-slate-800";
+              : "bg-canvas-subtle";
 
             return (
               <div
@@ -348,7 +346,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                     ? `Đã hoàn thành: ${completedQuest.title}`
                     : `Nhiệm vụ ${idx + 1}/${segmentCount} chưa hoàn thành`
                 }
-                className={`h-2.5 rounded-full transition-all duration-500 ${segmentColorClass}`}
+                className={`h-2 rounded-full transition-colors duration-300 ${segmentColorClass}`}
               />
             );
           })}

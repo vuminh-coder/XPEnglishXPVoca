@@ -38,14 +38,14 @@ export function AiConversationInspectorDock({
           : "hidden lg:flex lg:flex-col w-[18rem] xl:w-[19rem] shrink-0 border-l border-theme bg-surface h-full min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin select-none"
       }
     >
-      {/* 1. MỤC TIÊU GIAO TIẾP (Flat Checklist, No Box-in-Box) */}
+      {/* 1. Mục tiêu cuộc hội thoại (Sentence-case, flat checklist) */}
       <div className="space-y-2.5 shrink-0">
         <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-theme">
-          <h2 className="text-xs font-extrabold uppercase tracking-wider text-sub font-display flex items-center gap-1.5">
-            <Target className="w-3.5 h-3.5 text-brand-text" />
-            <span>Mục tiêu giao tiếp</span>
+          <h2 className="text-xs font-semibold text-main flex items-center gap-1.5">
+            <Target className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
+            <span>Mục tiêu cuộc hội thoại</span>
           </h2>
-          <span className="text-xs font-bold font-mono text-brand-text tabular-nums">
+          <span className="text-xs font-semibold text-brand-text tabular-nums">
             {completedGoalsCount}/{currentTopic.goals.length}
           </span>
         </div>
@@ -57,23 +57,19 @@ export function AiConversationInspectorDock({
               <div
                 key={goal.id}
                 className={`px-2 py-2 rounded-lg flex items-start gap-2.5 transition-colors ${
-                  isDone
-                    ? "bg-emerald-50/70 dark:bg-emerald-950/25 text-emerald-800 dark:text-emerald-200"
-                    : "text-sub"
+                  isDone ? "bg-emerald-tint text-emerald-text" : "text-sub"
                 }`}
               >
                 <div className="shrink-0 mt-0.5">
                   {isDone ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 stroke-[2.4]" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-text stroke-[2.2]" aria-hidden="true" />
                   ) : (
-                    <div className="w-3.5 h-3.5 rounded-full border-2 border-theme mt-0.5" />
+                    <div className="w-3.5 h-3.5 rounded-full border border-theme-strong mt-0.5" />
                   )}
                 </div>
                 <span
                   className={`text-xs leading-snug ${
-                    isDone
-                      ? "font-bold text-emerald-900 dark:text-emerald-100"
-                      : "font-semibold text-main"
+                    isDone ? "font-semibold text-emerald-text" : "font-medium text-main"
                   }`}
                 >
                   {goal.name}
@@ -84,14 +80,15 @@ export function AiConversationInspectorDock({
         </div>
       </div>
 
-      {/* 2. TỪ VỰNG NGỮ CẢNH */}
+      {/* 2. Từ vựng ngữ cảnh */}
       {currentSuggestions.words.length > 0 && (
         <div className="pt-4 border-t border-theme space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold text-sub font-display uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-brand-text" /> Từ vựng ngữ cảnh
+            <span className="text-xs font-semibold text-main flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
+              <span>Từ vựng ngữ cảnh</span>
             </span>
-            <span className="text-xs font-medium text-muted-theme">
+            <span className="text-xs font-normal text-muted-theme">
               Click tra/nghe
             </span>
           </div>
@@ -103,10 +100,10 @@ export function AiConversationInspectorDock({
                 type="button"
                 onClick={() => onWordClick(w.word)}
                 className="w-full text-left px-2 py-2 rounded-lg hover:bg-surface-hover transition-colors flex items-center justify-between gap-2 cursor-pointer group"
-                title={`Nghe & tra từ "${w.word}"`}
+                title={`Nghe và tra từ "${w.word}"`}
               >
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-main group-hover:text-brand-text transition-colors truncate">
+                  <div className="text-xs font-semibold text-main group-hover:text-brand-text transition-colors truncate font-display">
                     {w.word}
                   </div>
                   {w.meaning && (
@@ -115,22 +112,22 @@ export function AiConversationInspectorDock({
                     </div>
                   )}
                 </div>
-                <Volume2 className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0 transition-colors" />
+                <Volume2 className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0 transition-colors" aria-hidden="true" />
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* 3. MẪU CÂU MỞ ĐẦU / GỢI Ý */}
+      {/* 3. Mẫu câu gợi ý */}
       {currentSuggestions.phrases.length > 0 && (
-        <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-2 shrink-0">
+        <div className="pt-4 border-t border-theme space-y-2 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />{" "}
-              {isOpeningTurn ? "Mẫu câu mở đầu" : "Mẫu câu gợi ý"}
+            <span className="text-xs font-semibold text-main flex items-center gap-1.5">
+              <Lightbulb className="w-3.5 h-3.5 text-amber-text" aria-hidden="true" />
+              <span>{isOpeningTurn ? "Mẫu câu mở đầu" : "Mẫu câu gợi ý"}</span>
             </span>
-            <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
+            <span className="text-xs font-normal text-muted-theme">
               Click để chèn
             </span>
           </div>
@@ -142,26 +139,26 @@ export function AiConversationInspectorDock({
                 type="button"
                 onClick={() => (onInsertPhrase ? onInsertPhrase(ph) : onSendMessage?.(ph))}
                 title="Chèn mẫu câu vào ô nhập (chưa gửi ngay)"
-                className="w-full text-left border-l-2 border-amber-400 hover:border-amber-500 hover:bg-amber-50/65 dark:hover:bg-amber-950/30 pl-2.5 pr-1.5 py-2 rounded-r-lg text-slate-800 dark:text-slate-200 transition-all flex items-center justify-between gap-2 group cursor-pointer"
+                className="w-full text-left border-l-2 border-amber-accent hover:bg-amber-tint/50 pl-2.5 pr-1.5 py-2 rounded-r-lg text-main transition-colors flex items-center justify-between gap-2 group cursor-pointer"
               >
-                <span className="text-xs font-semibold leading-snug line-clamp-2 flex-1 group-hover:text-amber-950 dark:group-hover:text-amber-100">
-                  "{ph}"
+                <span className="text-xs font-medium leading-snug line-clamp-2 flex-1 font-display">
+                  &ldquo;{ph}&rdquo;
                 </span>
-                <Plus className="w-3.5 h-3.5 text-amber-600/80 dark:text-amber-400 group-hover:text-amber-600 group-hover:scale-110 transition-all shrink-0" />
+                <Plus className="w-3.5 h-3.5 text-amber-text shrink-0" aria-hidden="true" />
               </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* 4. MẸO GIAO TIẾP (Flat Left Accent Note) */}
+      {/* 4. Mẹo giao tiếp */}
       {currentTopic.advice && (
         <div className="pt-4 border-t border-theme space-y-1.5 shrink-0">
-          <span className="text-xs font-extrabold uppercase tracking-wider text-sub flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-brand-text" />
+          <span className="text-xs font-semibold text-main flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-brand-text" aria-hidden="true" />
             <span>Mẹo giao tiếp</span>
           </span>
-          <p className="text-xs text-sub leading-relaxed border-l-2 border-brand/40 pl-2.5">
+          <p className="text-xs text-sub leading-relaxed border-l-2 border-brand pl-2.5">
             {currentTopic.advice}
           </p>
         </div>
