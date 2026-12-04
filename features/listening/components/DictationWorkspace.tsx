@@ -60,6 +60,7 @@ interface DictationWorkspaceProps {
   isSidebarCollapsed?: boolean;
   lessonId?: string;
   sentenceIndex?: number;
+  sentenceXpReward?: number;
 }
 
 // Well-known proper nouns, months, days for robust extraction
@@ -195,6 +196,7 @@ export function DictationWorkspace({
   isSidebarCollapsed,
   lessonId,
   sentenceIndex,
+  sentenceXpReward = 15,
 }: DictationWorkspaceProps) {
   const { sidebarCollapsed: globalSidebarCollapsed } = useUiStore();
   const isCollapsed = isSidebarCollapsed !== undefined ? isSidebarCollapsed : globalSidebarCollapsed;
@@ -1350,15 +1352,17 @@ export function DictationWorkspace({
                     : "Đã hiển thị đáp án"}
               </span>
 
-              <span aria-hidden="true" className="text-muted-theme">
-                ·
-              </span>
-
-              <span className="text-sub font-medium">
-                <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                  +15 XP
-                </span>
-                {" · Bấm Enter sang câu tiếp theo"}
+              <span className="text-sub font-medium flex items-center gap-2 flex-wrap">
+                {matchedCount > 0 ? (
+                  <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                    +{sentenceXpReward} XP
+                  </span>
+                ) : (
+                  <span className="font-semibold text-sub tabular-nums">
+                    0 XP (không cộng khi xem đáp án)
+                  </span>
+                )}
+                <span>Bấm Enter sang câu tiếp theo</span>
               </span>
             </div>
 

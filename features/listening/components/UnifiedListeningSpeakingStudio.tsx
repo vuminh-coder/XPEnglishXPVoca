@@ -422,6 +422,7 @@ function UnifiedListeningSpeakingStudioComponent({
                     onWordMatched={onDictationWordMatched}
                     onSentenceCompleted={onDictationSentenceCompleted}
                     onPlayAudio={onTogglePlayCurrentSentence}
+                    sentenceXpReward={20}
                     customProperNouns={
                       (currentSentence as any)?.properNouns || EMPTY_PROPER_NOUNS
                     }

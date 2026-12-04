@@ -1355,9 +1355,42 @@ export function ListeningSpeakingPageContent({
     if (currentSentenceIndex < totalSentencesCount - 1) {
       setCurrentSentenceIndex((prev) => prev + 1);
     } else {
+      const practicedSet = new Set<number>();
+      const modeMap =
+        practiceMode === "shadowing"
+          ? shadowingCompletedSentences
+          : dictationCompletedSentences;
+      Object.entries(modeMap || {}).forEach(([k, v]) => {
+        if (v) practicedSet.add(Number(k));
+      });
+      if (practiceMode === "shadowing" && sentenceScores) {
+        Object.entries(sentenceScores).forEach(([k, v]) => {
+          if (typeof v === "number" && v > 0) practicedSet.add(Number(k));
+        });
+      }
+      const practicedIndices = Array.from(practicedSet).sort((a, b) => a - b);
+      const hasPracticedAny = practicedIndices.length > 0;
+      const isFullLessonCompleted =
+        totalSentencesCount > 0 && practicedIndices.length >= totalSentencesCount;
+
       setElapsedTime(elapsedTimeRef.current);
       setIsLessonFinished(true);
-      notifyRoadmapCompleted(currentLesson?.id, practiceMode);
+
+      if (!hasPracticedAny) {
+        addToast({
+          type: "info",
+          title: "Đã duyệt hết bài học",
+          message:
+            practiceMode === "shadowing"
+              ? "Chưa thu âm câu nào nên chưa cộng +50 XP và chưa lưu hoàn thành."
+              : "Chưa tự gõ hoàn thành câu nào nên chưa cộng +50 XP.",
+        });
+        return;
+      }
+
+      if (isFullLessonCompleted) {
+        notifyRoadmapCompleted(currentLesson?.id, practiceMode);
+      }
       awardXp(50, practiceMode);
       addToast({
         type: "success",
@@ -1365,7 +1398,7 @@ export function ListeningSpeakingPageContent({
           practiceMode === "shadowing"
             ? "Hoàn thành bài Shadowing!"
             : "Hoàn thành bài Dictation!",
-        message: "Chúc mừng bạn đã hoàn thành xuất sắc bài học! +50 XP thưởng.",
+        message: "Chúc mừng bạn đã hoàn thành bài học! +50 XP thưởng.",
       });
 
       if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
@@ -1373,18 +1406,14 @@ export function ListeningSpeakingPageContent({
           clearTimeout(progressDebounceTimerRef.current);
           progressDebounceTimerRef.current = null;
         }
-        const allIndices = Array.from(
-          { length: totalSentencesCount },
-          (_, i) => i
-        );
         fetch("/api/listening/progress", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             userId: user.id,
             lessonId: currentLesson.id,
-            status: "COMPLETED",
-            completedSentences: allIndices,
+            status: isFullLessonCompleted ? "COMPLETED" : "IN_PROGRESS",
+            completedSentences: practicedIndices,
             bookmarkedSentences: savedSentenceKeys,
             timeSpent: Math.max(5, elapsedTimeRef.current),
             xpEarned: 50,
@@ -1400,6 +1429,9 @@ export function ListeningSpeakingPageContent({
     notifyRoadmapCompleted,
     currentLesson,
     practiceMode,
+    shadowingCompletedSentences,
+    dictationCompletedSentences,
+    sentenceScores,
     awardXp,
     addToast,
     user?.id,
@@ -1424,14 +1456,26 @@ export function ListeningSpeakingPageContent({
   // Dictation Sentence Completed Handler (writes strictly to dictationCompletedSentences & skill: "dictation")
   const handleDictationSentenceCompleted = useCallback(
     (stats?: { matchedCount: number; totalCount: number }) => {
-      if (stats && stats.totalCount > 0) {
+      const matched = stats?.matchedCount ?? 0;
+      const total = stats?.totalCount ?? 0;
+      if (stats && total > 0) {
         setSentenceStatsMap((prev) => ({
           ...prev,
           [currentSentenceIndex]: {
-            matched: stats.matchedCount,
-            total: stats.totalCount,
+            matched,
+            total,
           },
         }));
+      }
+
+      // If learner revealed all words without typing any word (matched === 0), do NOT award XP or mark mastered
+      if (matched <= 0) {
+        addToast({
+          type: "info",
+          title: "Đã mở đáp án câu",
+          message: "Không cộng XP khi xem toàn bộ đáp án.",
+        });
+        return;
       }
 
       const nextCompleted = {
@@ -1440,10 +1484,14 @@ export function ListeningSpeakingPageContent({
       };
       setDictationCompletedSentences(nextCompleted);
       awardXp(20, "dictation");
+      const accuracyPct = total > 0 ? Math.min(100, Math.round((matched / total) * 100)) : 100;
       addToast({
         type: "success",
         title: "Hoàn thành câu!",
-        message: "+20 XP! Bạn đã gõ chính xác 100% câu này.",
+        message:
+          accuracyPct >= 100
+            ? "+20 XP! Bạn đã gõ chính xác 100% câu này."
+            : `+20 XP! Bạn đã tự gõ đúng ${matched}/${total} từ (${accuracyPct}%).`,
       });
 
       const completedArr = Object.keys(nextCompleted)
@@ -1816,24 +1864,46 @@ export function ListeningSpeakingPageContent({
       .slice(0, 6);
   }, [lessonsList, currentLesson?.id, selectedLessonId, initialMode, basePath]);
 
-  const calculatedAccuracy = useMemo(() => {
+  const calculatedAccuracy = useMemo<number | null>(() => {
     if (practiceMode === "shadowing") {
       const vals = Object.values(sentenceScores || {}).filter(
         (v): v is number => typeof v === "number" && v > 0
       );
-      if (vals.length === 0) return 96;
+      if (vals.length === 0) return null;
       return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
     }
     const entries = Object.values(sentenceStatsMap);
-    if (entries.length === 0) return 100;
+    if (entries.length === 0) return null;
     let totalMatched = 0;
     let totalWords = 0;
     entries.forEach((e) => {
       totalMatched += e.matched;
       totalWords += e.total;
     });
-    return totalWords === 0 ? 100 : Math.round((totalMatched / totalWords) * 100);
+    if (totalWords === 0 || totalMatched === 0) return null;
+    return Math.round((totalMatched / totalWords) * 100);
   }, [practiceMode, sentenceScores, sentenceStatsMap]);
+
+  const actualCompletedCount = useMemo(() => {
+    if (practiceMode === "shadowing") {
+      const doneSet = new Set<number>();
+      Object.entries(shadowingCompletedSentences || {}).forEach(([k, v]) => {
+        if (v) doneSet.add(Number(k));
+      });
+      if (sentenceScores) {
+        Object.entries(sentenceScores).forEach(([k, v]) => {
+          if (typeof v === "number" && v > 0) doneSet.add(Number(k));
+        });
+      }
+      return doneSet.size;
+    }
+    return Object.values(dictationCompletedSentences || {}).filter(Boolean).length;
+  }, [
+    practiceMode,
+    shadowingCompletedSentences,
+    sentenceScores,
+    dictationCompletedSentences,
+  ]);
 
   // Unified Keyboard Shortcuts (Adapts automatically to Dictation vs Shadowing!)
   useEffect(() => {
@@ -2089,6 +2159,8 @@ export function ListeningSpeakingPageContent({
               currentLesson={currentLesson}
               lessonsList={lessonsList}
               totalSentencesCount={totalSentencesCount}
+              completedCount={actualCompletedCount}
+              xpEarned={actualCompletedCount > 0 ? 50 : 0}
               elapsedTime={elapsedTime}
               accuracy={calculatedAccuracy}
               onRestart={() => {

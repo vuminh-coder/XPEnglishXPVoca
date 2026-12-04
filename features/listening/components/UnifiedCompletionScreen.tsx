@@ -25,8 +25,10 @@ export interface UnifiedCompletionScreenProps {
   currentLesson: any;
   lessonsList: any[];
   totalSentencesCount: number;
+  completedCount?: number;
+  xpEarned?: number;
   elapsedTime: number;
-  accuracy?: number;
+  accuracy?: number | null;
   onRestart: () => void;
   onSwitchPracticeMode: (nextMode: "dictation" | "shadowing") => void;
   onNextLesson?: (nextLessonId: string) => void;
@@ -43,6 +45,8 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
   currentLesson,
   lessonsList,
   totalSentencesCount,
+  completedCount,
+  xpEarned,
   elapsedTime,
   accuracy = 100,
   onRestart,
@@ -63,6 +67,10 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
   const nextLesson = hasNextLesson ? lessonsList[currentLessonIndex + 1] : null;
 
   const isShadowing = practiceMode === "shadowing";
+  const resolvedCompletedCount =
+    completedCount !== undefined ? completedCount : totalSentencesCount;
+  const resolvedXpEarned = xpEarned !== undefined ? xpEarned : 50;
+  const hasAccuracyValue = typeof accuracy === "number" && Number.isFinite(accuracy);
   const hasAiComprehension = Boolean(
     currentLesson?.videoMetadata ||
       currentLesson?.sourceType === "YOUTUBE" ||
@@ -113,49 +121,85 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
         </div>
 
         <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-main font-display tracking-tight">
-          {isShadowing
-            ? "Chúc Mừng! Bạn Đã Hoàn Thành Bài Shadowing!"
-            : "Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!"}
+          {resolvedCompletedCount === 0
+            ? isShadowing
+              ? "Đã kết thúc lượt xem Shadowing"
+              : "Đã kết thúc lượt xem Dictation"
+            : isShadowing
+              ? "Chúc Mừng! Bạn Đã Hoàn Thành Bài Shadowing!"
+              : "Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!"}
         </h3>
         <p className="text-xs sm:text-sm font-medium text-sub mt-1 max-w-md">
-          {isShadowing
-            ? "Bạn đã luyện phát âm và theo kịp ngữ điệu tự nhiên toàn bộ các câu trong bài học."
-            : "Bạn đã nghe và gõ chính xác toàn bộ các câu trong bài học này."}
+          {resolvedCompletedCount === 0
+            ? isShadowing
+              ? "Bạn chưa thu âm câu nào trong bài này. Hãy chọn làm lại để bắt đầu ghi điểm."
+              : "Bạn chưa tự gõ câu nào trong bài này. Hãy chọn làm lại để tích lũy XP."
+            : isShadowing
+              ? `Bạn đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu theo ngữ điệu tự nhiên.`
+              : `Bạn đã tự nghe và hoàn thành ${resolvedCompletedCount}/${totalSentencesCount} câu trong bài học này.`}
         </p>
 
         {/* 4 Editorial Metrics */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] w-full max-w-3xl mt-7 py-2 border-y border-theme">
           <div className="py-2 px-3 flex flex-col items-center justify-center">
-            <span className="text-2xl sm:text-3xl font-black font-mono text-amber-500 dark:text-amber-400 tabular-nums">
-              +50 XP
+            <span
+              className={`text-2xl sm:text-3xl font-black font-sans tabular-nums ${
+                resolvedXpEarned > 0
+                  ? "text-amber-500 dark:text-amber-400"
+                  : "text-sub"
+              }`}
+            >
+              {resolvedXpEarned > 0 ? `+${resolvedXpEarned} XP` : "0 XP"}
             </span>
-            <span className="text-[0.71875rem] font-bold text-sub flex items-center gap-1 mt-1">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+            <span className="text-xs font-bold text-sub flex items-center gap-1 mt-1">
+              <Sparkles
+                className={`w-3.5 h-3.5 ${
+                  resolvedXpEarned > 0 ? "text-amber-500" : "text-muted-theme"
+                }`}
+              />
               <span>Thưởng kinh nghiệm</span>
             </span>
           </div>
 
           <div className="py-2 px-3 flex flex-col items-center justify-center">
-            <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
-              {Math.max(0, Math.min(100, Math.round(accuracy)))}%
+            <span
+              className={`text-xl sm:text-2xl font-black font-sans tabular-nums ${
+                hasAccuracyValue
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-sub"
+              }`}
+            >
+              {hasAccuracyValue
+                ? `${Math.max(0, Math.min(100, Math.round(accuracy)))}%`
+                : isShadowing
+                  ? "Chưa thu câu nào"
+                  : "Chưa gõ câu nào"}
             </span>
-            <span className="text-[0.71875rem] font-bold text-sub flex items-center gap-1 mt-1">
-              <Target className="w-3.5 h-3.5 text-emerald-500" />
+            <span className="text-xs font-bold text-sub flex items-center gap-1 mt-1">
+              <Target
+                className={`w-3.5 h-3.5 ${
+                  hasAccuracyValue ? "text-emerald-500" : "text-muted-theme"
+                }`}
+              />
               <span>{isShadowing ? "Điểm phát âm TB" : "Độ chính xác"}</span>
             </span>
           </div>
 
           <div className="py-2 px-3 flex flex-col items-center justify-center">
-            <span className="text-2xl sm:text-3xl font-black font-mono text-brand-text tabular-nums">
-              {totalSentencesCount}/{totalSentencesCount}
+            <span className="text-2xl sm:text-3xl font-black font-sans text-brand-text tabular-nums">
+              {resolvedCompletedCount}/{totalSentencesCount}
             </span>
-            <span className="text-[0.71875rem] font-bold text-sub flex items-center gap-1 mt-1">
+            <span className="text-xs font-bold text-sub flex items-center gap-1 mt-1">
               {isShadowing ? (
                 <Mic className="w-3.5 h-3.5 text-brand-text" />
               ) : (
                 <CheckCircle className="w-3.5 h-3.5 text-brand-text" />
               )}
-              <span>{isShadowing ? "Câu đã luyện nói" : "Câu chép đúng"}</span>
+              <span>
+                {isShadowing
+                  ? `Đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu`
+                  : `Đã gõ ${resolvedCompletedCount}/${totalSentencesCount} câu`}
+              </span>
             </span>
           </div>
 

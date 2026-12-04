@@ -551,12 +551,6 @@ function InteractiveTranscriptSidebarComponent({
                             · Chưa đạt {sentenceScores[idx]}đ
                           </span>
                         )}
-
-                        {idx === 0 && !effectiveShowAllTexts && (!sentenceScores || sentenceScores[idx] === undefined) && (
-                          <span className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400">
-                            · Mới
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
@@ -680,14 +674,10 @@ function InteractiveTranscriptSidebarComponent({
                           {lesson.category || "Giao tiếp"}
                         </span>
 
-                        {isLessonCompleted ? (
+                        {isLessonCompleted && (
                           <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                             <Check className="w-3 h-3 stroke-[3]" />
                             <span>Đã học</span>
-                          </span>
-                        ) : (
-                          <span className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 shrink-0">
-                            Mới
                           </span>
                         )}
                       </div>
