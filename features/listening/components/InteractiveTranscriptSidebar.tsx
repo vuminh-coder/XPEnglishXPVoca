@@ -217,6 +217,13 @@ function InteractiveTranscriptSidebarComponent({
                     <span className="font-semibold text-main">Hiện câu</span>
                     <button
                       type="button"
+                      role="switch"
+                      aria-checked={showAllTexts}
+                      aria-label={
+                        showAllTexts
+                          ? "Ẩn toàn bộ văn bản câu"
+                          : "Hiện toàn bộ văn bản câu"
+                      }
                       onClick={handleToggleShowAllTexts}
                       className={`w-8.5 h-4.5 rounded-full p-0.5 transition-colors duration-200 ease-in-out flex items-center cursor-pointer ${
                         showAllTexts
@@ -371,6 +378,7 @@ function InteractiveTranscriptSidebarComponent({
                                   : "hover:text-brand-text hover:bg-surface"
                               }`}
                               title="Nghe lại câu này"
+                              aria-label={`Nghe lại câu ${idx + 1}`}
                             >
                               <RotateCcw className="w-3.5 h-3.5 stroke-[2]" />
                             </button>
@@ -479,6 +487,7 @@ function InteractiveTranscriptSidebarComponent({
                               }}
                               className="p-1.5 rounded-xl hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
                               title="Nghe lại câu này"
+                              aria-label={`Nghe lại câu ${idx + 1}`}
                             >
                               <RotateCcw className="w-3.5 h-3.5 stroke-[1.75]" />
                             </button>
@@ -563,6 +572,7 @@ function InteractiveTranscriptSidebarComponent({
                           }}
                           className="p-1.5 rounded-xl text-muted-theme hover:text-brand-text hover:bg-surface transition-colors cursor-pointer"
                           title="Nghe câu này"
+                          aria-label={`Nghe câu ${idx + 1}`}
                         >
                           <Play className="w-3.5 h-3.5 fill-current" />
                         </button>

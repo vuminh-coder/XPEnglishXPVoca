@@ -48,6 +48,7 @@ vi.mock("framer-motion", async () => {
         exit: _e,
         transition: _t,
         whileTap: _wt,
+        layout: _layout,
         layoutId: _lid,
         ...rest
       },
@@ -71,6 +72,8 @@ import { LessonExplorerModal } from "@/features/shadowing/components/ShadowingMo
 import { VideoRequestModal } from "@/features/listening/components/VideoRequestModal";
 import { StudioTopHeader } from "@/features/listening/components/StudioTopHeader";
 import { StudioWaveformCard } from "@/features/listening/components/StudioWaveformCard";
+import { StudioSentenceToolbar } from "@/features/listening/components/StudioSentenceToolbar";
+import { InteractiveTranscriptSidebar } from "@/features/listening/components/InteractiveTranscriptSidebar";
 
 describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
   afterEach(() => {
@@ -189,5 +192,74 @@ describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
 
     expect(container.querySelector('[title*="Shift +"]')).toBeNull();
     void hoisted;
+  });
+
+  it("exposes clear Vietnamese aria-labels on icon buttons and removes rose error tint from mute icon", () => {
+    if (!Element.prototype.scrollTo) {
+      Element.prototype.scrollTo = vi.fn();
+    }
+    render(
+      <>
+        <StudioTopHeader
+          title="Demo Lesson"
+          currentMode="dictation"
+          lessonQueryId="listen_001"
+          showAccentSwitcher={true}
+          accent="en-US"
+          onAccentChange={vi.fn()}
+          onBack={vi.fn()}
+        />
+        <StudioWaveformCard
+          sentenceId="listen_001-0"
+          isPlaying={false}
+          currentTime={0}
+          duration={5}
+          volume={0}
+          onTogglePlay={vi.fn()}
+          onSeek={vi.fn()}
+        />
+        <StudioSentenceToolbar
+          isBookmarked={false}
+          onToggleBookmark={vi.fn()}
+          onReport={vi.fn()}
+          fontSizeLevel={1}
+          onAdjustFontSize={vi.fn()}
+          autoNextSentence={false}
+          onToggleAutoNext={vi.fn()}
+          hideTranslation={true}
+          onToggleHideTranslation={vi.fn()}
+        />
+        <InteractiveTranscriptSidebar
+          practiceMode="dictation"
+          transcript={[
+            { id: 1, text: "Hello world.", translation: "Xin chào.", startTime: 0, endTime: 2 },
+            { id: 2, text: "Nice to meet you.", translation: "Rất vui được gặp.", startTime: 2, endTime: 5 },
+          ]}
+          currentIndex={0}
+          completedSentences={{}}
+          onSelectSentence={vi.fn()}
+          onReplaySentence={vi.fn()}
+        />
+      </>
+    );
+
+    expect(screen.getByRole("button", { name: "Quay lại danh sách bài học" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Đổi giọng đọc tiếng Anh Mỹ" })).toBeInTheDocument();
+
+    const muteBtn = screen.getByRole("button", { name: "Bật âm thanh" });
+    expect(muteBtn).toBeInTheDocument();
+    expect(muteBtn.querySelector(".text-rose-500")).toBeNull();
+
+    expect(screen.getByRole("slider", { name: "Âm lượng" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Câu trước" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tua lùi 5 giây" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Phát âm thanh câu" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tua nhanh 5 giây" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Câu tiếp theo" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Giảm cỡ chữ" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tăng cỡ chữ" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: "Hiện toàn bộ văn bản câu" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nghe lại câu 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nghe câu 2" })).toBeInTheDocument();
   });
 });

@@ -93,6 +93,7 @@ export function StudioTopHeader({
           onClick={onBack}
           className="h-8 px-2 -ml-1 rounded-xl text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer shrink-0 active:scale-95 flex items-center gap-1.5 font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           title="Quay lại danh sách bài học"
+          aria-label="Quay lại danh sách bài học"
         >
           <ArrowLeft className="w-4 h-4 stroke-[2.2]" />
           <span className="hidden sm:inline">Quay lại</span>
@@ -226,6 +227,7 @@ export function StudioTopHeader({
                       : "border-transparent text-sub hover:text-main font-bold"
                   }`}
                   title={`Đổi giọng đọc tiếng Anh ${label === "US" ? "Mỹ" : label === "UK" ? "Anh" : "Úc"}`}
+                  aria-label={`Đổi giọng đọc tiếng Anh ${label === "US" ? "Mỹ" : label === "UK" ? "Anh" : "Úc"}`}
                 >
                   {label}
                 </button>
@@ -245,8 +247,8 @@ export function StudioTopHeader({
             type="button"
             onClick={toggleFullscreen}
             className="w-8 h-8 rounded-xl text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            title="Toàn màn hình"
-            aria-label="Toàn màn hình"
+            title={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
+            aria-label={isFullscreen ? "Thoát toàn màn hình" : "Toàn màn hình"}
           >
             {isFullscreen ? (
               <Minimize2 className="w-4 h-4" />

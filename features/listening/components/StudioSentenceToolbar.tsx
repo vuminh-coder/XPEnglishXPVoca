@@ -115,6 +115,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
               disabled={fontSizeLevel <= 0}
               className="min-h-[2.25rem] min-w-[2.25rem] sm:min-h-0 sm:min-w-0 px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
               title="Giảm cỡ chữ"
+              aria-label="Giảm cỡ chữ"
             >
               -A
             </button>
@@ -124,6 +125,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
               disabled={fontSizeLevel >= 3}
               className="min-h-[2.25rem] min-w-[2.25rem] sm:min-h-0 sm:min-w-0 px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
               title="Tăng cỡ chữ"
+              aria-label="Tăng cỡ chữ"
             >
               +A
             </button>

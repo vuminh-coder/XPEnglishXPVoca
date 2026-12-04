@@ -262,11 +262,13 @@ function StudioWaveformCardComponent({
           <button
             type="button"
             onClick={toggleMute}
+            aria-pressed={effectiveVolume === 0}
+            aria-label={effectiveVolume === 0 ? "Bật âm thanh" : "Tắt tiếng"}
             className="text-sub hover:text-brand-text transition-colors cursor-pointer flex items-center"
             title={effectiveVolume === 0 ? "Bật âm thanh" : "Tắt tiếng"}
           >
             {effectiveVolume === 0 ? (
-              <VolumeX className="w-4 h-4 text-rose-500" />
+              <VolumeX className="w-4 h-4 text-sub" />
             ) : effectiveVolume < 0.5 ? (
               <Volume1 className="w-4 h-4 text-brand-text" />
             ) : (
@@ -285,6 +287,7 @@ function StudioWaveformCardComponent({
               onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
               className="w-14 sm:w-16 h-1.5 bg-surface-hover rounded-lg appearance-none cursor-pointer accent-[var(--color-primary)]"
               title={`Âm lượng: ${Math.round(effectiveVolume * 100)}%`}
+              aria-label="Âm lượng"
             />
             <span className="font-mono text-[0.65625rem] font-bold text-sub w-7 text-right tabular-nums">
               {Math.round(effectiveVolume * 100)}%
@@ -425,6 +428,7 @@ function StudioWaveformCardComponent({
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
             } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
             title="Câu trước"
+            aria-label="Câu trước"
           >
             <SkipBack className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
           </button>
@@ -437,6 +441,7 @@ function StudioWaveformCardComponent({
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
             } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover cursor-pointer transition-colors active:scale-95`}
             title="Tua lùi 5s (←)"
+            aria-label="Tua lùi 5 giây"
           >
             <Rewind5sIcon className={compact ? "w-4.5 h-4.5" : "w-5 h-5 sm:w-5.5 sm:h-5.5"} />
           </button>
@@ -449,6 +454,7 @@ function StudioWaveformCardComponent({
               compact ? "w-10 h-10 sm:w-11 sm:h-11" : "w-11 h-11 sm:w-12 sm:h-12"
             } rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] focus-visible:ring-offset-2`}
             title={isPlaying ? "Tạm dừng phát câu (Space)" : "Phát âm thanh câu (Space)"}
+            aria-label={isPlaying ? "Tạm dừng âm thanh" : "Phát âm thanh câu"}
           >
             {isPlaying ? (
               <Pause className="w-5 h-5 sm:w-5.5 sm:h-5.5 fill-current stroke-current" />
@@ -465,6 +471,7 @@ function StudioWaveformCardComponent({
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
             } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover cursor-pointer transition-colors active:scale-95`}
             title="Tua nhanh 5s (→)"
+            aria-label="Tua nhanh 5 giây"
           >
             <Forward5sIcon className={compact ? "w-4.5 h-4.5" : "w-5 h-5 sm:w-5.5 sm:h-5.5"} />
           </button>
@@ -478,6 +485,7 @@ function StudioWaveformCardComponent({
               compact ? "w-8.5 h-8.5 sm:w-9 sm:h-9" : "w-9.5 h-9.5 sm:w-10 sm:h-10"
             } rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:hover:bg-transparent cursor-pointer transition-colors active:scale-95`}
             title="Câu tiếp theo"
+            aria-label="Câu tiếp theo"
           >
             <SkipForward className={compact ? "w-4 h-4" : "w-4.5 h-4.5 sm:w-5 sm:h-5"} />
           </button>
