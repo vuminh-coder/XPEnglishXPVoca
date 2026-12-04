@@ -161,6 +161,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                     <React.Fragment key={word}>
                       <button
                         type="button"
+                        lang="en"
                         onClick={() => onPracticeWord(word)}
                         title={`Nghe phát âm mẫu từ "${word}"`}
                         className="font-semibold text-main underline decoration-[var(--color-border-strong)] underline-offset-4 hover:text-brand-text hover:decoration-[var(--color-primary)] transition-colors cursor-pointer"

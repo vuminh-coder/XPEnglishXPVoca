@@ -204,6 +204,7 @@ function ShadowingInteractionDeckComponent({
       <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-canvas-subtle border border-theme overflow-hidden">
         <div
           ref={wordTrackContainerRef}
+          lang="en"
           onScroll={handleShadowingTrackScroll}
           style={{
             scrollbarWidth: "none",

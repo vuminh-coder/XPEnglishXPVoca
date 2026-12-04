@@ -337,7 +337,12 @@ describe("Phase 1 Characterization: Audio Studio (Shadowing & Dictation) & Profi
     );
     const input = (await screen.findByRole("textbox")) as HTMLInputElement;
     expect(input).toHaveAttribute("autocomplete", "off");
+    expect(input).toHaveAttribute("autocorrect", "off");
+    expect(input).toHaveAttribute("autocapitalize", "none");
     expect(input).toHaveAttribute("spellcheck", "false");
+    expect(input).toHaveAttribute("lang", "en");
+    const wordBox = screen.getByTestId("dictation-word-box");
+    expect(wordBox.querySelector('[lang="en"]')).not.toBeNull();
 
     // Speed buttons expose aria-pressed
     const speed075 = screen.getByRole("button", { name: "0.75x" });
@@ -378,6 +383,7 @@ describe("Phase 1 Characterization: Audio Studio (Shadowing & Dictation) & Profi
       />
     );
     const recBtn = await screen.findByRole("button", { name: /Thu âm & Chấm điểm/i });
+    expect(document.querySelector('[lang="en"]')).not.toBeNull();
     fireEvent.click(recBtn);
     await waitFor(() => {
       const toasts = useNotificationStore.getState().toasts;

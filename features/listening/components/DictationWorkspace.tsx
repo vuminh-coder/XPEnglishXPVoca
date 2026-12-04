@@ -925,6 +925,7 @@ export function DictationWorkspace({
         >
           <div
             ref={tokenContainerRef}
+            lang="en"
             onScroll={handleTrackScroll}
             style={{ scrollbarWidth: "none", msOverflowStyle: "none", ...edgeMaskStyle }}
             className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-1.5 px-1.5 w-full min-w-0 touch-pan-x"
@@ -1046,7 +1047,11 @@ export function DictationWorkspace({
               data-dictation-input="true"
               id={`dictation-input-${sentenceId}`}
               type="text"
+              lang="en"
+              inputMode="text"
               autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
               spellCheck={false}
               value={inputValue}
               onChange={(e) => {

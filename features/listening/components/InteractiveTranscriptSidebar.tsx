@@ -390,7 +390,10 @@ function InteractiveTranscriptSidebarComponent({
                       {/* Nội dung câu */}
                       {isCompleted || effectiveShowAllTexts ? (
                         <>
-                          <p className="text-sm font-semibold text-main leading-relaxed pt-0.5 break-words">
+                          <p
+                            lang="en"
+                            className="text-sm font-semibold text-main leading-relaxed pt-0.5 break-words"
+                          >
                             {sentence.text}
                           </p>
 
@@ -486,7 +489,10 @@ function InteractiveTranscriptSidebarComponent({
                         </div>
                       </div>
 
-                      <p className="text-sm font-normal text-main leading-relaxed pt-0.5 break-words">
+                      <p
+                        lang="en"
+                        className="text-sm font-normal text-main leading-relaxed pt-0.5 break-words"
+                      >
                         {sentence.text}
                       </p>
 
@@ -565,7 +571,10 @@ function InteractiveTranscriptSidebarComponent({
 
                     <div>
                       {effectiveShowAllTexts ? (
-                        <p className="text-sm text-main font-medium leading-relaxed break-words">
+                        <p
+                          lang="en"
+                          className="text-sm text-main font-medium leading-relaxed break-words"
+                        >
                           {sentence.text}
                         </p>
                       ) : (

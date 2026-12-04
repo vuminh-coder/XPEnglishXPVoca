@@ -50,7 +50,10 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
           {/* Hàng 1: Từ vựng + IPA + Từ loại bên trái | Nút Phát âm & Đóng bên phải */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
-              <h4 className="text-sm sm:text-[0.9375rem] font-bold text-main font-display capitalize">
+              <h4
+                lang="en"
+                className="text-sm sm:text-[0.9375rem] font-bold text-main font-display capitalize"
+              >
                 {selectedWord.word}
               </h4>
               {selectedWord.ipa && (
