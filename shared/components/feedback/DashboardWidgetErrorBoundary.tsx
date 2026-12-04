@@ -52,7 +52,7 @@ export class DashboardWidgetErrorBoundary extends React.Component<
               <p className="text-xs font-bold text-main truncate">
                 Không thể hiển thị {this.props.widgetName || "tiện ích"}
               </p>
-              <p className="text-[11px] text-sub truncate">
+              <p className="text-[0.6875rem] text-sub truncate">
                 Đã xảy ra sự cố hiển thị cục bộ.
               </p>
             </div>

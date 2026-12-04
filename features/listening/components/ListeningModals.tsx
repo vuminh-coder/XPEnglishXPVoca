@@ -30,7 +30,7 @@ export const DeepDictionaryModal: React.FC<DeepDictionaryModalProps> = ({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
-          className="fixed bottom-[72px] sm:bottom-6 right-4 sm:right-6 z-50 w-[86vw] max-w-[300px] sm:w-[390px] sm:max-w-[390px] px-4 py-3.5 rounded-2xl bg-surface/95 backdrop-blur-md border border-theme shadow-lg font-sans max-h-[55vh] sm:max-h-[75vh] overflow-y-auto"
+          className="fixed bottom-[72px] sm:bottom-6 right-4 sm:right-6 z-50 w-[86vw] max-w-[18.75rem] sm:w-[24.375rem] sm:max-w-[24.375rem] px-4 py-3.5 rounded-2xl bg-surface/95 backdrop-blur-md border border-theme shadow-lg font-sans max-h-[55vh] sm:max-h-[75vh] overflow-y-auto"
         >
           <StudioWordDictionarySection
             selectedWord={selectedWord}

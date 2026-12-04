@@ -484,7 +484,7 @@ export function SentenceBuilderGame({
               <div
                 data-testid="sentencebuilder-topic-badge"
                 title={`${levelLabel ? `${levelLabel} · ` : ""}${topicLabel}`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[210px] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[13.125rem] shrink-0"
               >
                 {levelLabel && (
                   <span className="font-mono font-bold text-brand-text shrink-0">
@@ -583,7 +583,7 @@ export function SentenceBuilderGame({
                     <h2 className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 leading-snug">
                       Dịch câu này sang tiếng Anh:
                     </h2>
-                    <p className="text-lg sm:text-xl lg:text-[22px] font-bold font-display text-slate-900 dark:text-white leading-snug break-words">
+                    <p className="text-lg sm:text-xl lg:text-[1.375rem] font-bold font-display text-slate-900 dark:text-white leading-snug break-words">
                       {currentPkg.translationVn}
                     </p>
                   </div>
@@ -658,7 +658,7 @@ export function SentenceBuilderGame({
                   <button
                     type="button"
                     onClick={handleClearPlaced}
-                    className="h-9 px-2.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
+                    className="h-9 px-2.5 text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
                   >
                     <span>Xóa hết</span>
                   </button>
@@ -713,7 +713,7 @@ export function SentenceBuilderGame({
                     >
                       <span>{feedback === "correct" ? "Chính xác!" : "Đáp án đúng:"}</span>
                       {feedback === "correct" && (
-                        <span className="px-2 py-0.5 rounded-full bg-[#fcd34d] text-[#78350f] text-[11px] font-black">
+                        <span className="px-2 py-0.5 rounded-full bg-[#fcd34d] text-[#78350f] text-[0.6875rem] font-black">
                           +20 XP
                         </span>
                       )}
@@ -748,7 +748,7 @@ export function SentenceBuilderGame({
                   type="button"
                   onClick={handleContinue}
                   autoFocus
-                  className={`w-full sm:w-auto h-10 sm:h-11 min-w-[120px] sm:min-w-[140px] px-5 sm:px-7 rounded-xl text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
+                  className={`w-full sm:w-auto h-10 sm:h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-xl text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
                     feedback === "correct"
                       ? "bg-[#00b533] hover:bg-[#009e2c]"
                       : "bg-rose-600 hover:bg-rose-700"

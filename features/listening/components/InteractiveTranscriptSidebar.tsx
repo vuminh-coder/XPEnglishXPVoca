@@ -314,7 +314,7 @@ function InteractiveTranscriptSidebarComponent({
 
                           {/* Huy hiệu thời gian Timestamp */}
                           {showTimestamps && timeText && (
-                            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-sub">
+                            <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-medium text-sub">
                               <Clock className="w-3 h-3 text-muted-theme shrink-0" />
                               <span>{timeText}</span>
                             </span>
@@ -324,7 +324,7 @@ function InteractiveTranscriptSidebarComponent({
                           <span className="text-muted-theme">·</span>
                           {sentenceScores && sentenceScores[idx] !== undefined ? (
                             <span
-                              className={`text-[11px] font-bold font-sans ${
+                              className={`text-[0.6875rem] font-bold font-sans ${
                                 sentenceScores[idx] >= 80
                                   ? "text-emerald-600 dark:text-emerald-400"
                                   : "text-rose-600 dark:text-rose-400"
@@ -335,16 +335,16 @@ function InteractiveTranscriptSidebarComponent({
                                 : `Chưa đạt · ${sentenceScores[idx]}đ`}
                             </span>
                           ) : isCompleted ? (
-                            <span className="text-[11px] font-bold font-sans text-emerald-600 dark:text-emerald-400">
+                            <span className="text-[0.6875rem] font-bold font-sans text-emerald-600 dark:text-emerald-400">
                               {practiceMode === "shadowing" ? "Đã đạt" : "Đã chép đúng"}
                             </span>
                           ) : (
-                            <span className="text-[11px] font-bold font-sans text-brand-text">
+                            <span className="text-[0.6875rem] font-bold font-sans text-brand-text">
                               Đang học
                             </span>
                           )}
                           {isSecondaryDone && (
-                            <span className="text-[10.5px] font-semibold font-sans text-sub px-1.5 py-0.5 rounded-md bg-surface-hover">
+                            <span className="text-[0.65625rem] font-semibold font-sans text-sub px-1.5 py-0.5 rounded-md bg-surface-hover">
                               {practiceMode === "shadowing" ? "✓ Dictation" : "🎙️ Shadowing"}
                             </span>
                           )}
@@ -395,7 +395,7 @@ function InteractiveTranscriptSidebarComponent({
                           </p>
 
                           {cleanTranslation && (
-                            <div className="pl-3.5 pr-2 py-1.5 border-l-2 border-brand/65 text-xs sm:text-[13px] text-sub font-medium leading-relaxed break-words">
+                            <div className="pl-3.5 pr-2 py-1.5 border-l-2 border-brand/65 text-xs sm:text-[0.8125rem] text-sub font-medium leading-relaxed break-words">
                               {cleanTranslation}
                             </div>
                           )}
@@ -439,7 +439,7 @@ function InteractiveTranscriptSidebarComponent({
                           </span>
 
                           {showTimestamps && timeText && (
-                            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-sub">
+                            <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-medium text-sub">
                               <Clock className="w-3 h-3 text-muted-theme shrink-0" />
                               <span>{timeText}</span>
                             </span>
@@ -447,7 +447,7 @@ function InteractiveTranscriptSidebarComponent({
 
                           {sentenceScores && sentenceScores[idx] !== undefined ? (
                             <span
-                              className={`text-[11px] font-sans font-bold ${
+                              className={`text-[0.6875rem] font-sans font-bold ${
                                 sentenceScores[idx] >= 80
                                   ? "text-emerald-600 dark:text-emerald-400"
                                   : "text-rose-600 dark:text-rose-400"
@@ -459,7 +459,7 @@ function InteractiveTranscriptSidebarComponent({
                             </span>
                           ) : (
                             practiceMode === "shadowing" && (
-                              <span className="text-[11px] font-sans font-bold text-emerald-600 dark:text-emerald-400">
+                              <span className="text-[0.6875rem] font-sans font-bold text-emerald-600 dark:text-emerald-400">
                                 · Đã đạt
                               </span>
                             )
@@ -491,7 +491,7 @@ function InteractiveTranscriptSidebarComponent({
                       </p>
 
                       {cleanTranslation && (
-                        <div className="pl-3.5 pr-2 py-1.5 border-l-2 border-brand/65 text-xs sm:text-[13px] text-sub font-medium leading-relaxed break-words">
+                        <div className="pl-3.5 pr-2 py-1.5 border-l-2 border-brand/65 text-xs sm:text-[0.8125rem] text-sub font-medium leading-relaxed break-words">
                           {cleanTranslation}
                         </div>
                       )}
@@ -513,7 +513,7 @@ function InteractiveTranscriptSidebarComponent({
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         {sentenceScores && sentenceScores[idx] !== undefined && sentenceScores[idx] < 80 ? (
-                          <div className="w-5.5 h-5.5 rounded-full border-2 border-rose-400 dark:border-rose-500 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0 text-[10px] font-black">
+                          <div className="w-5.5 h-5.5 rounded-full border-2 border-rose-400 dark:border-rose-500 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0 text-[0.625rem] font-black">
                             ✕
                           </div>
                         ) : (
@@ -525,20 +525,20 @@ function InteractiveTranscriptSidebarComponent({
                         </span>
 
                         {showTimestamps && timeText && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-sub">
+                          <span className="inline-flex items-center gap-1 font-mono text-[0.6875rem] font-medium text-sub">
                             <Clock className="w-3 h-3 text-muted-theme shrink-0" />
                             <span>{timeText}</span>
                           </span>
                         )}
 
                         {sentenceScores && sentenceScores[idx] !== undefined && sentenceScores[idx] < 80 && (
-                          <span className="text-[11px] font-sans font-bold text-rose-600 dark:text-rose-400">
+                          <span className="text-[0.6875rem] font-sans font-bold text-rose-600 dark:text-rose-400">
                             · Chưa đạt {sentenceScores[idx]}đ
                           </span>
                         )}
 
                         {idx === 0 && !effectiveShowAllTexts && (!sentenceScores || sentenceScores[idx] === undefined) && (
-                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                          <span className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400">
                             · Mới
                           </span>
                         )}
@@ -582,7 +582,7 @@ function InteractiveTranscriptSidebarComponent({
                     </div>
 
                     {cleanTranslation && effectiveShowAllTexts && (
-                      <div className="pl-3.5 pr-2 py-1.5 border-l-2 border-brand/65 text-xs sm:text-[13px] text-sub font-medium leading-relaxed break-words">
+                      <div className="pl-3.5 pr-2 py-1.5 border-l-2 border-brand/65 text-xs sm:text-[0.8125rem] text-sub font-medium leading-relaxed break-words">
                         {cleanTranslation}
                       </div>
                     )}
@@ -604,7 +604,7 @@ function InteractiveTranscriptSidebarComponent({
         >
           {/* Header gợi ý bài học */}
           <div className="flex items-center justify-between px-5 pt-3.5 pb-3 border-b border-theme shrink-0">
-            <div className="flex items-center gap-2 text-xs sm:text-[13px] font-bold text-main">
+            <div className="flex items-center gap-2 text-xs sm:text-[0.8125rem] font-bold text-main">
               <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
               <span>Bài học đề xuất</span>
             </div>
@@ -639,17 +639,17 @@ function InteractiveTranscriptSidebarComponent({
                     type="button"
                     key={lesson.id}
                     onClick={() => onSelectLesson && onSelectLesson(lesson.id)}
-                    className="w-full text-left px-5 py-3.5 hover:bg-surface-hover transition-colors cursor-pointer group select-none flex gap-3.5 items-center min-h-[92px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary-ring)]"
+                    className="w-full text-left px-5 py-3.5 hover:bg-surface-hover transition-colors cursor-pointer group select-none flex gap-3.5 items-center min-h-[5.75rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-primary-ring)]"
                   >
                     {/* 1. Ảnh bìa bài học (LessonCoverImage) kích thước tỷ lệ 4:3 */}
-                    <div className="w-[96px] sm:w-[104px] h-[70px] sm:h-[74px] shrink-0 rounded-xl overflow-hidden relative bg-surface-hover border border-theme">
+                    <div className="w-[6rem] sm:w-[6.5rem] h-[4.375rem] sm:h-[4.625rem] shrink-0 rounded-xl overflow-hidden relative bg-surface-hover border border-theme">
                       <LessonCoverImage
                         lesson={lesson}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         showBadge={false}
                       />
 
-                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md text-[9.5px] font-mono font-bold uppercase tracking-wider bg-slate-900/75 text-white backdrop-blur-xs z-20">
+                      <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md text-[0.59375rem] font-mono font-bold uppercase tracking-wider bg-slate-900/75 text-white backdrop-blur-xs z-20">
                         {formatLevelBadge(lesson.level)}
                       </span>
                     </div>
@@ -657,23 +657,23 @@ function InteractiveTranscriptSidebarComponent({
                     {/* 2. Cột thông tin chi tiết bài học bên phải */}
                     <div className="flex-1 min-w-0 flex flex-col justify-between space-y-1.5">
                       <div className="flex items-center justify-between gap-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-brand-text truncate">
+                        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text truncate">
                           {lesson.category || "Giao tiếp"}
                         </span>
 
                         {isLessonCompleted ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
+                          <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                             <Check className="w-3 h-3 stroke-[3]" />
                             <span>Đã học</span>
                           </span>
                         ) : (
-                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 shrink-0">
+                          <span className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 shrink-0">
                             Mới
                           </span>
                         )}
                       </div>
 
-                      <h4 className="text-[13.5px] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-2 leading-[1.35]">
+                      <h4 className="text-[0.84375rem] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-2 leading-[1.35]">
                         {lesson.title}
                       </h4>
 

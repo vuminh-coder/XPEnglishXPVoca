@@ -98,7 +98,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
         <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {trimmedQuery ? `Kết quả tìm kiếm (${ranks.length})` : `Danh sách xếp hạng (${ranks.length})`}
         </h2>
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           {criterion === "xp" ? "Điểm XP" : "Thời gian"}
         </span>
       </div>
@@ -139,12 +139,12 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
                       {cleanName}
                     </span>
                     {item.isCurrentUser && (
-                      <span className="px-1.5 py-0.5 rounded bg-brand-tint text-brand-text text-[10px] font-extrabold shrink-0">
+                      <span className="px-1.5 py-0.5 rounded bg-brand-tint text-brand-text text-[0.625rem] font-extrabold shrink-0">
                         Bạn
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <div className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <span>Cấp {item.level || 1}</span>
                     <span>·</span>
                     <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
@@ -166,7 +166,7 @@ export const LeaderboardRanksTable: React.FC<LeaderboardRanksTableProps> = ({
                   {primaryVal.toLocaleString("vi-VN")}{" "}
                   <span className="text-xs font-bold">{criterion === "xp" ? "XP" : "phút"}</span>
                 </div>
-                <div className="text-[11px] font-medium text-muted-theme tabular-nums">
+                <div className="text-[0.6875rem] font-medium text-muted-theme tabular-nums">
                   {secondaryVal.toLocaleString("vi-VN")}{" "}
                   {criterion === "xp" ? "phút" : "XP"}
                 </div>

@@ -51,7 +51,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
         <div className="flex-1 min-w-0 space-y-1.5">
           <label
             htmlFor="post-textarea"
-            className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+            className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
           >
             Chia sẻ kinh nghiệm học tập
           </label>
@@ -65,7 +65,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
                 ? "Bạn vừa học được từ vựng hay mẹo nhớ nào hôm nay? (Thêm #hashtag để phân loại)"
                 : "Đăng nhập để chia sẻ bài viết và nhận +20 XP..."
             }
-            className="w-full rounded-xl border border-theme bg-surface-input px-3 py-2 text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[70px] transition-colors"
+            className="w-full rounded-xl border border-theme bg-surface-input px-3 py-2 text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[4.375rem] transition-colors"
           />
         </div>
       </div>

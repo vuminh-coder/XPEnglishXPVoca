@@ -4,6 +4,12 @@ import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { getTrustedClientIp } from "@/infrastructure/security/validation";
 
 /**
+ * Unified non-deprecated Gemini model fallback chain.
+ * Never includes deprecated gemini-2.0-flash or gemini-1.5-flash endpoints.
+ */
+export const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"] as const;
+
+/**
  * Returns the server-side Gemini API key.
  * Intentionally never falls back to NEXT_PUBLIC_GEMINI_API_KEY so secret credentials
  * are never encouraged or read from public client bundles.

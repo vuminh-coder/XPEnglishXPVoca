@@ -43,7 +43,7 @@ export function PremiumPlanPerksSpotlight({
                 <h3 className="text-sm sm:text-base font-bold text-main font-display">
                   Đặc Quyền Của Bạn Khi Kích Hoạt {selectedPlan.name}
                 </h3>
-                <p className="text-[11px] sm:text-xs text-sub font-medium">
+                <p className="text-[0.6875rem] sm:text-xs text-sub font-medium">
                   Bắt đầu ngay hôm nay để bứt phá trình độ tiếng Anh vượt trội
                 </p>
               </div>
@@ -51,7 +51,7 @@ export function PremiumPlanPerksSpotlight({
 
             {/* Gifts Bundle */}
             <div className="p-2.5 sm:p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/40 space-y-1 shadow-2xs">
-              <div className="text-[10.5px] font-black text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-[0.65625rem] font-black text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                 <Gift className="w-3.5 h-3.5 stroke-[2.2]" />
                 <span>Gói quà tặng kèm miễn phí hôm nay:</span>
               </div>
@@ -86,7 +86,7 @@ export function PremiumPlanPerksSpotlight({
           {/* Right (5/12): Final Pricing Box & Direct Link to Checkout */}
           <div className="lg:col-span-5 p-4 sm:p-4.5 rounded-xl bg-surface border border-theme shadow-2xs space-y-3 flex flex-col justify-between">
             <div className="space-y-0.5">
-              <div className="text-[10.5px] font-bold text-muted-theme uppercase tracking-wider">
+              <div className="text-[0.65625rem] font-bold text-muted-theme uppercase tracking-wider">
                 Tổng thanh toán:
               </div>
               <div className="flex items-baseline gap-2">
@@ -114,7 +114,7 @@ export function PremiumPlanPerksSpotlight({
               </div>
             </Link>
 
-            <div className="flex items-center justify-center gap-3.5 text-[10.5px] text-sub font-medium pt-0.5">
+            <div className="flex items-center justify-center gap-3.5 text-[0.65625rem] text-sub font-medium pt-0.5">
               <span className="flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 stroke-[2.2]" /> Hoàn tiền 7 ngày
               </span>

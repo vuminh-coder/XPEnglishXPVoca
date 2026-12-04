@@ -24,7 +24,7 @@ export const GroupCardItem: React.FC<GroupCardItemProps> = ({
             onClick={() => onOpenDetail(group)}
             className="text-left cursor-pointer"
           >
-            <h3 className="text-sm sm:text-[15px] font-bold text-main group-hover/row:text-brand-text transition-colors">
+            <h3 className="text-sm sm:text-[0.9375rem] font-bold text-main group-hover/row:text-brand-text transition-colors">
               {group.name}
             </h3>
           </button>

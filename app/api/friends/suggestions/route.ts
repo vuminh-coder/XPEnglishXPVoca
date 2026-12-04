@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 const OAUTH_USER_AVATARS = [
   "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
@@ -78,8 +79,10 @@ export async function GET(request: Request) {
     }));
 
     return NextResponse.json({ success: true, data: formattedSuggestions });
-  } catch (error: any) {
-    console.error("GET /api/friends/suggestions error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải gợi ý kết bạn lúc này.") },
+      { status: 500 }
+    );
   }
 }

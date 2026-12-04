@@ -114,11 +114,15 @@ function ExamPrepContent() {
     setLastSubmittedResult(result, selectedExam);
     setShowSubmitConfirmModal(false);
 
-    // Save to LocalStorage / SessionStorage for Result Page
+    // Save to user-scoped SessionStorage for Result Page
     try {
       if (typeof window !== "undefined") {
+        const uid =
+          user?.id?.trim() ||
+          window.localStorage?.getItem("xp_voca_active_userId")?.trim() ||
+          "local_user";
         sessionStorage.setItem(
-          "xp_latest_exam_result",
+          `xp_latest_exam_result_${uid}`,
           JSON.stringify({
             result,
             paper: selectedExam,
@@ -520,7 +524,7 @@ function ExamPrepContent() {
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`hidden lg:flex h-9 px-4 rounded-xl text-xs sm:text-[13px] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
+                className={`hidden lg:flex h-9 px-4 rounded-xl text-xs sm:text-[0.8125rem] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
                   configMode === "AI_GEN"
                     ? "bg-surface-hover hover:bg-canvas-subtle text-main border border-theme"
                     : "bg-brand hover:bg-brand-hover text-white"
@@ -598,7 +602,7 @@ function ExamPrepContent() {
                     headerLeft={
                       <>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold font-mono uppercase tracking-wider border shrink-0 ${section.badgeClass}`}
+                          className={`px-2 py-0.5 rounded-full text-[0.6875rem] font-bold font-mono uppercase tracking-wider border shrink-0 ${section.badgeClass}`}
                         >
                           {section.badge}
                         </span>

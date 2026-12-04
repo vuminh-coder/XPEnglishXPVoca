@@ -29,9 +29,8 @@ e:\XP English  XP Voca\
 │   ├── privacy/ & terms/             # Trang chính sách bảo mật & điều khoản sử dụng
 │   └── page.tsx                      # Landing Page (`/`)
 │
-├── features/                         # Nghiệp vụ theo từng miền tính năng (21 modules)
-│   ├── ai/                           # FloatingAiChatbot (Global Messenger-style) & Conversation Studio
-│   ├── ai-tutor/                     # 1-on-1 AI Voice Tutor Studio
+├── features/                         # Nghiệp vụ theo từng miền tính năng (20 active modules)
+│   ├── ai/                           # FloatingAiChatbot (Global Messenger-style) & Unified Conversation Studio
 │   ├── analytics/                    # 6-month Heatmap, Waveform Charts & Leaderboard Tab
 │   ├── community/                    # Feed, Leaderboard, Friends, Groups, SeasonRankCard
 │   ├── dashboard/                    # HeroGreeting, MissionDeck, StreakStudio, DailyQuests, SkillChart
@@ -51,9 +50,9 @@ e:\XP English  XP Voca\
 │   ├── study-rooms/                  # WebRTC Voice Study Rooms
 │   └── vocabulary/                   # 60 Basic Topics + 155 Advanced Topics + deepDictionary
 │
-├── shared/                           # UI nguyên tử, Layout (AppTopHeader, Sidebar, BottomNav), Utils, Constants, Types
-├── infrastructure/                   # API client, Auth (JWT/PBKDF2/OAuth), Prisma/Neon, Security/RateLimit, WebRTC
-├── stores/                           # Zustand global stores (user, auth, ui, dashboard, listening, vocab, skillChart, studyPlan, notification, dailyChallenge, video...)
+├── shared/                           # UI nguyên tử, Layout (AppTopHeader, Sidebar, BottomNav), Data (deepDictionary, vocabSeedRegistry), Utils (storageKeys.ts đa tài khoản), Constants, Types
+├── infrastructure/                   # API client, Auth (JWT/PBKDF2/OAuth), Prisma/Neon (zero reverse imports từ features), Security/RateLimit, WebRTC
+├── stores/                           # Zustand global stores (cô lập & rehydrate theo userId qua storageKeys.ts)
 ├── prisma/                           # schema.prisma, seed.ts, seedExamsData.ts
 ├── scripts/                          # Audit, CSS AST parity, YouTube subtitle verification tools
 ├── docs/                             # Báo cáo kiểm toán chuyên sâu
@@ -106,4 +105,5 @@ node scripts/verify_css_parity.js  # Đối sánh AST CSS 5 tầng (4.601 rules,
 | **Database Performance & SWR 2 Tầng** | Golden Rule `MEASURE → EXPLAIN`, Single Root Query + `inFlightOverviewMap`, Contiguous Index Range Scan, MemoryCache LRU + Client SWR `0ms` Frame-0 + Snapshot Rollback. | [database-and-caching.md](../policies/database-and-caching.md) |
 | **Video Ecosystem & Anti-Hallucination (Giai đoạn 1–3)** | Video Catalog API, 48 trích đoạn phim & 19+ bài học tuyển chọn, Proxy SSRF YouTube 4 tầng, LRCLIB guardrails, `subtitleNormalizer` & +400ms audio lead time. | [anti-hallucination-youtube.md](../policies/anti-hallucination-youtube.md) |
 | **Deep UI/UX Pixel Audits** | Đại tu Dashboard (`M01–M14` + Mobile Check-in Emerald CTA), Dictation/Shadowing Single-Row isolated `scrollTo({ left })`, Reading 40/40 passages, Analytics 0px Delta & Roadmap S-Curve sticky header. | [DASHBOARD_EVALUATION_REPORT.md](../../docs/DASHBOARD_EVALUATION_REPORT.md), [DICTATION_AUDIT_REPORT.md](../../docs/DICTATION_AUDIT_REPORT.md), [ROADMAP_AUDIT_REPORT.md](../../docs/ROADMAP_AUDIT_REPORT.md) |
+| **Deep Audit & Logic/Backend Hardening (`T01`–`T12`)** | Chuẩn hóa SRS `0..5` trên DB & API, VietQR `transferSyntax`, bảo vệ Daily Chest & Purchase 409, nâng cấp Gemini `2.5`, nối AI Diagnostic/Pronunciation thật, cô lập `storageKeys.ts` đa tài khoản, bổ sung 21 `layout.tsx` metadata, gỡ reverse imports & xóa module chết `features/ai-tutor` + `/api/ai/tutor`. | [api-endpoints.md](./api-endpoints.md), [feature-modules.md](./feature-modules.md) |
 | **Lịch Sử Đầy Đủ Trước Tái Cấu Trúc** | Bản lưu trữ chi tiết toàn bộ nhật ký cập nhật 7.355 dòng từ `README.md` gốc. | [changelog-archive.md](./changelog-archive.md) |

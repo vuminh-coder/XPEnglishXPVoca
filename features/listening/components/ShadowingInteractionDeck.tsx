@@ -155,15 +155,15 @@ function ShadowingInteractionDeckComponent({
 
   const tokenSizeClass = React.useMemo(() => {
     if (fontSizeLevel === 1) {
-      return "text-base sm:text-[17px] min-h-[38px] sm:min-h-[40px] px-3 sm:px-3.5 py-1 sm:py-1.5";
+      return "text-base sm:text-[1.0625rem] min-h-[2.375rem] sm:min-h-[2.5rem] px-3 sm:px-3.5 py-1 sm:py-1.5";
     }
     if (fontSizeLevel === 2) {
-      return "text-[17px] sm:text-lg min-h-[42px] sm:min-h-[44px] px-3.5 sm:px-4 py-1.5 sm:py-2";
+      return "text-[1.0625rem] sm:text-lg min-h-[2.625rem] sm:min-h-[2.75rem] px-3.5 sm:px-4 py-1.5 sm:py-2";
     }
     if (fontSizeLevel === 3) {
-      return "text-lg sm:text-xl min-h-[46px] sm:min-h-[48px] px-4 sm:px-5 py-2 sm:py-2.5";
+      return "text-lg sm:text-xl min-h-[2.875rem] sm:min-h-[3rem] px-4 sm:px-5 py-2 sm:py-2.5";
     }
-    return "text-sm sm:text-base min-h-[34px] sm:min-h-[36px] px-2.5 sm:px-3 py-1 sm:py-1.5";
+    return "text-sm sm:text-base min-h-[2.125rem] sm:min-h-[2.25rem] px-2.5 sm:px-3 py-1 sm:py-1.5";
   }, [fontSizeLevel]);
 
   const effectiveTranslation =
@@ -395,11 +395,11 @@ function ShadowingInteractionDeckComponent({
                   title="Sao chép nội dung"
                 >
                   {copiedHelperText ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1">
+                    <span className="text-emerald-600 dark:text-emerald-400 text-[0.6875rem] font-bold flex items-center gap-1">
                       <Check className="w-3 h-3 stroke-[2.5]" /> Đã chép
                     </span>
                   ) : (
-                    <span className="text-[11px] font-semibold flex items-center gap-1">
+                    <span className="text-[0.6875rem] font-semibold flex items-center gap-1">
                       <Copy className="w-3 h-3" /> Sao chép
                     </span>
                   )}
@@ -409,7 +409,7 @@ function ShadowingInteractionDeckComponent({
 
             {((activeHelperTab === "translation" && effectiveTranslation) ||
               (!effectiveIpa && effectiveTranslation)) && (
-              <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[13px] text-main font-medium leading-relaxed break-words">
+              <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[0.8125rem] text-main font-medium leading-relaxed break-words">
                 {effectiveTranslation
                   .replace(
                     /^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i,
@@ -426,7 +426,7 @@ function ShadowingInteractionDeckComponent({
                   <Speech className="w-3.5 h-3.5 shrink-0 text-brand-text" />
                   <span>IPA:</span>
                 </div>
-                <p className="font-mono font-bold tracking-wide text-main leading-snug text-xs sm:text-[13.5px] selection:bg-brand-tint select-all">
+                <p className="font-mono font-bold tracking-wide text-main leading-snug text-xs sm:text-[0.84375rem] selection:bg-brand-tint select-all">
                   {effectiveIpa.startsWith("/")
                     ? effectiveIpa
                     : `/${effectiveIpa}/`}

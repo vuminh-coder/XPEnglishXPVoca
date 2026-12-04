@@ -34,9 +34,10 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   loadLearnedWords: (userId) => {
     if (!userId || typeof window === 'undefined') return;
 
+    const isSameUser = userId === lastLoadedUserId;
     // Fast-path: If user data is already loaded in store within last 30s for the same user, avoid redundant network fetch
     if (
-      userId === lastLoadedUserId &&
+      isSameUser &&
       get().learned.length > 0 &&
       Date.now() - lastLoadedVocabTime < 30_000
     ) {
@@ -45,12 +46,18 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
 
     try {
       const localData = localStorage.getItem(`xp_voca_learned_${userId}`);
-      if (localData && get().learned.length === 0) {
-        set({ learned: JSON.parse(localData) });
+      if (localData) {
+        if (!isSameUser || get().learned.length === 0) {
+          set({ learned: JSON.parse(localData) });
+        }
+      } else if (lastLoadedUserId && !isSameUser) {
+        set({ learned: [] });
       }
     } catch (e) {
       console.error("Error loading local vocab progress:", e);
     }
+
+    lastLoadedUserId = userId;
 
     if (userId === "local_user" || userId.startsWith("local_user") || userId === "u1") {
       return;
@@ -102,7 +109,8 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     const list = get().learned;
     const user = useUserStore.getState().user;
     const userId = user?.id || 'u1';
-    const item = list.find(l => l.vocabId === vocabId && (l.userId === userId || l.userId === 'local_user'));
+    const isGuestUser = !userId || userId === 'u1' || userId === 'local_user' || userId.startsWith('local_user');
+    const item = list.find(l => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && l.userId === 'local_user')));
     let updatedList = [];
     if (item) {
       item.isFavorite = !item.isFavorite;
@@ -143,7 +151,8 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     const list = get().learned;
     const user = useUserStore.getState().user;
     const userId = user?.id || 'u1';
-    const item = list.find(l => l.vocabId === vocabId && (l.userId === userId || l.userId === 'local_user'));
+    const isGuestUser = !userId || userId === 'u1' || userId === 'local_user' || userId.startsWith('local_user');
+    const item = list.find(l => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && l.userId === 'local_user')));
     let updatedList = [];
     if (item) {
       item.proficiency = isCorrect ? Math.min(5, item.proficiency + 1) : Math.max(0, item.proficiency - 1);

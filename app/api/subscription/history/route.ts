@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function GET(req: NextRequest) {
   try {
@@ -31,10 +32,9 @@ export async function GET(req: NextRequest) {
       success: true,
       data: orders,
     });
-  } catch (error: any) {
-    console.error("[Subscription History API Error]:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Internal Server Error", message: error.message },
+      { error: safeApiErrorMessage(error, "Không thể tải lịch sử giao dịch lúc này.") },
       { status: 500 }
     );
   }

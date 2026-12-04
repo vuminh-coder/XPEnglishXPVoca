@@ -4,11 +4,12 @@ import {
   VIDEO_COMPREHENSION_XP_REWARD,
 } from "@/features/listening/services/videoComprehensionService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { calculateLevelProgression } from "@/shared/utils/xp";
 
 export async function GET(
@@ -37,12 +38,11 @@ export async function GET(
         },
       }
     );
-  } catch (error: any) {
-    console.error("[API Video Quiz GET Error]:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || "Không thể tải bộ câu hỏi đọc hiểu cho bài học này.",
+        error: safeApiErrorMessage(error, "Không thể tải bộ câu hỏi đọc hiểu cho bài học này."),
       },
       { status: 500 }
     );

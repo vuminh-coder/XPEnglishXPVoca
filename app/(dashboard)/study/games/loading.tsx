@@ -21,7 +21,7 @@ export default function GamesLoading() {
           <div className="space-y-2.5">
             <ShimmerText className="h-3 w-40 rounded" />
             <ShimmerBox className="h-8 w-80 max-w-full rounded-lg" />
-            <ShimmerText className="h-4 w-[480px] max-w-full rounded" />
+            <ShimmerText className="h-4 w-[30rem] max-w-full rounded" />
           </div>
           <ShimmerBox className="h-10 w-52 rounded-xl shrink-0" />
         </div>

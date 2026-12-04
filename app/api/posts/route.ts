@@ -1,9 +1,9 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { calculateLevelAndTitle } from "@/shared/utils/xp";
-import { sanitizeInput } from "@/infrastructure/security/validation";
+import { safeApiErrorMessage, sanitizeInput } from "@/infrastructure/security/validation";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 
 export async function GET(request: Request) {

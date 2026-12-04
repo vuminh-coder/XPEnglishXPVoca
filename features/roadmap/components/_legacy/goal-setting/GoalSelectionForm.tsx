@@ -84,7 +84,7 @@ export const GoalSelectionForm: React.FC<GoalSelectionFormProps> = ({
                 <div className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white leading-tight">
                   Luyện Thi
                 </div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">TOEIC & IELTS</div>
+                <div className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 mt-0.5">TOEIC & IELTS</div>
               </div>
             </div>
 
@@ -117,7 +117,7 @@ export const GoalSelectionForm: React.FC<GoalSelectionFormProps> = ({
                 <div className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white leading-tight">
                   Công Sở
                 </div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Email & Hội Họp</div>
+                <div className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Email & Hội Họp</div>
               </div>
             </div>
 
@@ -150,7 +150,7 @@ export const GoalSelectionForm: React.FC<GoalSelectionFormProps> = ({
                 <div className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white leading-tight">
                   Du Lịch
                 </div>
-                <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Giao Tiếp Tự Tin</div>
+                <div className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 mt-0.5">Giao Tiếp Tự Tin</div>
               </div>
             </div>
           </div>
@@ -182,7 +182,7 @@ export const GoalSelectionForm: React.FC<GoalSelectionFormProps> = ({
                 <div className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white">
                   TOEIC Listening & Reading
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400 font-medium truncate">
                   Tiếng Anh tiêu chuẩn môi trường công sở
                 </div>
               </div>
@@ -207,7 +207,7 @@ export const GoalSelectionForm: React.FC<GoalSelectionFormProps> = ({
                 <div className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white">
                   IELTS Academic
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                <div className="text-[0.6875rem] text-slate-500 dark:text-slate-400 font-medium truncate">
                   Tiếng Anh học thuật quốc tế & du học
                 </div>
               </div>
@@ -259,7 +259,7 @@ export const GoalSelectionForm: React.FC<GoalSelectionFormProps> = ({
                   }`}
                 >
                   <div className="text-xs sm:text-sm font-bold font-display">{opt.label}</div>
-                  <div className="text-[10px] opacity-75 font-medium mt-0.5">{opt.desc}</div>
+                  <div className="text-[0.625rem] opacity-75 font-medium mt-0.5">{opt.desc}</div>
                 </button>
               ))}
             </div>
@@ -287,7 +287,7 @@ export const GoalSelectionForm: React.FC<GoalSelectionFormProps> = ({
                 onChange={(e) => setWeeklyHours(Number(e.target.value))}
                 className="w-full accent-[#0059bb] cursor-pointer h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none"
               />
-              <div className="flex justify-between text-[10px] text-slate-400 font-mono font-medium">
+              <div className="flex justify-between text-[0.625rem] text-slate-400 font-mono font-medium">
                 <span>Thảnh thơi (2h/tuần)</span>
                 <span>Tiêu chuẩn (5h/tuần)</span>
                 <span>Chuyên sâu (15h/tuần)</span>

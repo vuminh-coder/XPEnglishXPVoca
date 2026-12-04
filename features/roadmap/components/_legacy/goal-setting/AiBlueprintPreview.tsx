@@ -21,7 +21,7 @@ export const AiBlueprintPreview: React.FC<AiBlueprintPreviewProps> = ({
             <Compass className="w-4 h-4 text-[#0059bb]" />
             <span>Mô Phỏng Lộ Trình AI</span>
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 text-[10px] font-mono font-bold border border-blue-200/60 dark:border-blue-800/40">
+          <span className="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 text-[0.625rem] font-mono font-bold border border-blue-200/60 dark:border-blue-800/40">
             {targetExam} {targetScore}
           </span>
         </div>
@@ -37,11 +37,11 @@ export const AiBlueprintPreview: React.FC<AiBlueprintPreviewProps> = ({
 
           <div className="grid grid-cols-2 gap-2">
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 text-center">
-              <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Tổng Chặng</div>
+              <div className="text-[0.625rem] font-bold text-slate-500 dark:text-slate-400">Tổng Chặng</div>
               <div className="text-sm font-bold text-slate-900 dark:text-white font-mono">3 Chặng Lớn</div>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-800 text-center">
-              <div className="text-[10px] font-bold text-slate-500 dark:text-slate-400">Tổng Thưởng</div>
+              <div className="text-[0.625rem] font-bold text-slate-500 dark:text-slate-400">Tổng Thưởng</div>
               <div className="text-sm font-bold text-amber-600 dark:text-amber-400 font-mono tabular-nums">+1,050 XP</div>
             </div>
           </div>

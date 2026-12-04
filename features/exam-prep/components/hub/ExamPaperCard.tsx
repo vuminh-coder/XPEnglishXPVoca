@@ -76,7 +76,7 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
           </div>
         </div>
 
-        <h3 className="text-[14.5px] sm:text-[15px] font-bold text-main leading-snug line-clamp-2 group-hover:text-brand-text transition-colors font-display">
+        <h3 className="text-[0.90625rem] sm:text-[0.9375rem] font-bold text-main leading-snug line-clamp-2 group-hover:text-brand-text transition-colors font-display">
           {exam.title}
         </h3>
 

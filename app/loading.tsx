@@ -40,7 +40,7 @@ export default function HomeLoading() {
           <div className="lg:col-span-5 space-y-4 sm:space-y-5">
             <div className="space-y-3">
               <ShimmerBox className="h-3.5 w-52 rounded bg-brand/20" />
-              <div className="space-y-2 max-w-[490px]">
+              <div className="space-y-2 max-w-[30.625rem]">
                 <ShimmerBox className="h-9 w-11/12 rounded-xl" />
                 <ShimmerBox className="h-9 w-3/4 rounded-xl" />
               </div>

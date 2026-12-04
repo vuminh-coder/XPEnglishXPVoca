@@ -39,7 +39,7 @@ export const GroupFilterNav: React.FC<GroupFilterNavProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(tab.id)}
-              className={`relative pb-2.5 pt-1 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+              className={`relative pb-2.5 pt-1 text-xs sm:text-[0.8125rem] whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 active
                   ? "border-brand text-brand-text font-extrabold"
                   : "border-transparent text-sub hover:text-main font-semibold"

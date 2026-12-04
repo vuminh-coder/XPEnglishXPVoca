@@ -269,7 +269,7 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                       <p className="text-xs font-bold text-main truncate">
                         Mã Video: {previewVideoId}
                       </p>
-                      <p className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium mt-0.5">
+                      <p className="text-[0.6875rem] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium mt-0.5">
                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                         <span>Đã nhận diện video YouTube hợp lệ</span>
                       </p>
@@ -407,10 +407,10 @@ export const VideoRequestModal: React.FC<VideoRequestModalProps> = ({
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded-full bg-brand-tint text-brand-text text-[10px] font-bold uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-full bg-brand-tint text-brand-text text-[0.625rem] font-bold uppercase tracking-wider">
                               {reqItem.topicCategory || "General"}
                             </span>
-                            <span className="text-[10px] text-muted-theme font-mono">
+                            <span className="text-[0.625rem] text-muted-theme font-mono">
                               {new Date(reqItem.createdAt).toLocaleDateString("vi-VN")}
                             </span>
                           </div>

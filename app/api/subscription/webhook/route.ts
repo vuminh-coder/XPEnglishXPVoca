@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 import { PlanKey } from "@/features/premium/types";
 

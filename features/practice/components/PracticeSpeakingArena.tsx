@@ -55,7 +55,7 @@ export function PracticeSpeakingArena({
     <div className="flex-1 flex flex-col items-center justify-center gap-2 sm:gap-3 min-h-0 select-none py-1 text-center">
       {/* Status row: countdown + stop action while recording - auto-hidden once answered */}
       {!isAnswered && (hasTimer || (isListening && onStopSpeaking)) && (
-        <div className="flex items-center justify-center gap-2 min-h-[34px] flex-wrap">
+        <div className="flex items-center justify-center gap-2 min-h-[2.125rem] flex-wrap">
           {hasTimer && (
             <div
               role="timer"
@@ -69,7 +69,7 @@ export function PracticeSpeakingArena({
               <Timer className="w-3.5 h-3.5 stroke-[2.3]" aria-hidden="true" />
               <span>{questionTimeLeft}s</span>
               {isListening && (
-                <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">· tạm dừng</span>
+                <span className="text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400">· tạm dừng</span>
               )}
             </div>
           )}
@@ -128,7 +128,7 @@ export function PracticeSpeakingArena({
           ) : (
             <Mic className="w-7 h-7 sm:w-8 sm:h-8" aria-hidden="true" />
           )}
-          <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider font-display">{micLabel}</span>
+          <span className="text-[0.6875rem] sm:text-xs font-black uppercase tracking-wider font-display">{micLabel}</span>
         </button>
       </div>
 

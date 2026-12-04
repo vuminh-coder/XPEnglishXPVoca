@@ -83,7 +83,7 @@ export function WritingStudioWorkspace({
         </p>
 
         {question.imageUrl && (
-          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[240px] sm:max-h-[280px] rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center">
+          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[15rem] sm:max-h-[17.5rem] rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center">
             <img
               src={question.imageUrl}
               alt={`Writing Task Image ${currentQuestionIndex + 1} / ${totalQuestions}`}
@@ -118,7 +118,7 @@ export function WritingStudioWorkspace({
             </button>
 
             {showSample && (
-              <div className="border-l-2 border-purple-400 pl-3.5 py-1 text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-sans">
+              <div className="border-l-2 border-purple-400 pl-3.5 py-1 text-xs sm:text-[0.8125rem] text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-sans">
                 {question.sampleEssay}
               </div>
             )}
@@ -134,7 +134,7 @@ export function WritingStudioWorkspace({
             <span className="text-slate-700 dark:text-slate-300">
               Số từ: <span className="text-purple-600 dark:text-purple-400 font-black font-mono">{wordCount}</span> / {targetWordCount} từ
             </span>
-            <span className="text-[11px] text-slate-400 font-medium font-mono">
+            <span className="text-[0.6875rem] text-slate-400 font-medium font-mono">
               {progressPercent}% chỉ tiêu
             </span>
           </div>
@@ -156,7 +156,7 @@ export function WritingStudioWorkspace({
             setEssayText(e.target.value);
             onSelectAnswer("A");
           }}
-          className="w-full p-3.5 text-xs sm:text-sm font-sans rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 leading-relaxed min-h-[160px] sm:min-h-[220px]"
+          className="w-full p-3.5 text-xs sm:text-sm font-sans rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 leading-relaxed min-h-[10rem] sm:min-h-[13.75rem]"
         />
 
         {/* Evaluation Action Button */}
@@ -204,25 +204,25 @@ export function WritingStudioWorkspace({
             {evaluation.criteria && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
-                  <span className="text-[10px] font-bold text-slate-400 block font-sans">Nội Dung / Đề Bài</span>
+                  <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Nội Dung / Đề Bài</span>
                   <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                     {evaluation.criteria.taskAchievement || 7.5}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
-                  <span className="text-[10px] font-bold text-slate-400 block font-sans">Liên Kết Đoạn</span>
+                  <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Liên Kết Đoạn</span>
                   <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                     {evaluation.criteria.coherenceCohesion || 7.0}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
-                  <span className="text-[10px] font-bold text-slate-400 block font-sans">Từ Vựng C1/C2</span>
+                  <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Từ Vựng C1/C2</span>
                   <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                     {evaluation.criteria.lexicalResource || 8.0}
                   </span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
-                  <span className="text-[10px] font-bold text-slate-400 block font-sans">Ngữ Pháp</span>
+                  <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Ngữ Pháp</span>
                   <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                     {evaluation.criteria.grammaticalAccuracy || 7.5}
                   </span>
@@ -230,7 +230,7 @@ export function WritingStudioWorkspace({
               </div>
             )}
 
-            <p className="text-slate-700 dark:text-slate-300 font-medium leading-relaxed text-xs sm:text-[13px] font-sans">
+            <p className="text-slate-700 dark:text-slate-300 font-medium leading-relaxed text-xs sm:text-[0.8125rem] font-sans">
               {evaluation.feedbackText}
             </p>
           </div>

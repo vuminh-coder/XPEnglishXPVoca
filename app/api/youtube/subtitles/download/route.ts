@@ -6,6 +6,8 @@ import {
   generateTxtContent,
 } from "@/features/listening/services/xpSubExtractor";
 import { isAllowedYouTubeTimedTextUrl } from "@/infrastructure/security/youtubeSubtitleUrl";
+import { checkConversationalAiRateLimit } from "@/infrastructure/security/aiGuard";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 const SAFE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
@@ -16,6 +18,15 @@ const SAFE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
  */
 export async function POST(request: NextRequest) {
   try {
+    const guard = await checkConversationalAiRateLimit(
+      request,
+      "youtube_subtitles_download",
+      30,
+      10,
+      60_000
+    );
+    if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+
     const body = await request.json();
     const { videoId, trackBaseUrl, format = "srt", isBilingual = true, targetLang = "vi" } = body;
 
@@ -94,13 +105,11 @@ export async function POST(request: NextRequest) {
         "Cache-Control": "no-store, no-cache",
       },
     });
-  } catch (error: any) {
-    console.error("[API XP-Sub Download] Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: "Lỗi hệ thống khi tạo file phụ đề",
-        details: error?.message,
+        error: safeApiErrorMessage(error, "Lỗi hệ thống khi tạo file phụ đề."),
       },
       { status: 500 }
     );

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,9 @@ export async function GET(request: Request) {
       data: statusData,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to fetch onboarding status";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json(
+      { success: false, error: safeApiErrorMessage(error, "Không thể tải trạng thái khởi tạo lộ trình.") },
+      { status: 500 }
+    );
   }
 }

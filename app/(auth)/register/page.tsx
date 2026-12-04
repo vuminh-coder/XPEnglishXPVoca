@@ -346,7 +346,7 @@ export default function RegisterPage() {
     >
       {/* Form Header */}
       <div className="mb-5 text-left">
-        <h2 className="text-2xl sm:text-[28px] font-black text-main tracking-tight font-display">
+        <h2 className="text-2xl sm:text-[1.75rem] font-black text-main tracking-tight font-display">
           {t.formTitle}
         </h2>
         <p className="text-xs sm:text-sm font-medium text-sub mt-1">
@@ -394,7 +394,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="register-fullname-input"
-            className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
+            className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
           >
             {t.fullNameLabel}
           </label>
@@ -427,7 +427,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="register-email-input"
-            className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
+            className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
           >
             {t.emailLabel}
           </label>
@@ -464,12 +464,12 @@ export default function RegisterPage() {
           <div className="flex items-center justify-between mb-1.5">
             <label
               htmlFor="register-password-input"
-              className="block text-[11px] font-bold text-sub uppercase tracking-wider"
+              className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider"
             >
               {t.passwordLabel}
             </label>
             {password && (
-              <span className={`text-[11px] font-bold ${strength.textColor} uppercase tracking-wider`}>
+              <span className={`text-[0.6875rem] font-bold ${strength.textColor} uppercase tracking-wider`}>
                 {strength.text}
               </span>
             )}
@@ -515,8 +515,8 @@ export default function RegisterPage() {
           )}
 
           {isCapsLockOn && (
-            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 animate-in fade-in">
-              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-mono text-[10px]">
+            <div className="mt-1.5 flex items-center gap-1.5 text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 animate-in fade-in">
+              <span className="inline-flex items-center justify-center w-3.5 h-3.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-mono text-[0.625rem]">
                 ⇪
               </span>
               <span>{shared.capsLock}</span>
@@ -529,13 +529,13 @@ export default function RegisterPage() {
           <div className="flex items-center justify-between mb-1.5">
             <label
               htmlFor="register-confirm-password-input"
-              className="block text-[11px] font-bold text-sub uppercase tracking-wider"
+              className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider"
             >
               {t.confirmPwdLabel}
             </label>
             {confirmPassword && (
               <span
-                className={`text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 ${
+                className={`text-[0.6875rem] font-bold uppercase tracking-wider flex items-center gap-1 ${
                   isPasswordMatch ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"
                 }`}
               >

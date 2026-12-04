@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import {
   ingestYouTubeVideo,
   PreExtractedSegmentInput,
@@ -75,11 +76,10 @@ export async function POST(req: NextRequest) {
         { status: 422 }
       );
     }
-    console.error("[API video-catalog/ingest] Error:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || "Lỗi khi xử lý và nạp bài học video",
+        error: safeApiErrorMessage(error, "Lỗi khi xử lý và nạp bài học video."),
       },
       { status: 500 }
     );

@@ -225,7 +225,7 @@ export function ReadingCatalogView() {
         {/* 2. OPEN EDITORIAL METADATA & TITLE DIRECTLY ON CANVAS */}
         <div className="pt-2.5 flex-1 flex flex-col justify-between gap-1.5 min-w-0">
           <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-1.5 text-[11.5px] sm:text-xs text-sub font-medium min-w-0">
+            <div className="flex items-center gap-1.5 text-[0.71875rem] sm:text-xs text-sub font-medium min-w-0">
               <span className="font-mono font-bold text-brand-text shrink-0">
                 {getLevelLabel(passage.level)}
               </span>
@@ -247,14 +247,14 @@ export function ReadingCatalogView() {
             </div>
 
             <h3
-              className="text-[13.5px] sm:text-sm font-bold font-sans line-clamp-2 leading-snug transition-colors text-main lg:group-hover:text-brand-text"
+              className="text-[0.84375rem] sm:text-sm font-bold font-sans line-clamp-2 leading-snug transition-colors text-main lg:group-hover:text-brand-text"
               title={passage.title}
             >
               {passage.title}
             </h3>
           </div>
 
-          <div className="text-[11.5px] sm:text-xs text-muted-theme font-medium tabular-nums">
+          <div className="text-[0.71875rem] sm:text-xs text-muted-theme font-medium tabular-nums">
             {passage.wordCount || 150} từ · {passage.questions?.length || 5} câu hỏi
           </div>
         </div>
@@ -551,7 +551,7 @@ function HorizontalReadingRow({
           >
             {badgeText}
           </span>
-          <h2 className="text-[15px] sm:text-lg font-bold text-main font-display tracking-tight truncate">
+          <h2 className="text-[0.9375rem] sm:text-lg font-bold text-main font-display tracking-tight truncate">
             {title}
           </h2>
         </div>

@@ -77,7 +77,7 @@ export function WordLookupCard({
           </div>
 
           <p className="text-xs font-medium text-slate-700 dark:text-slate-200 leading-snug">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1.5">
+            <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mr-1.5">
               {wordLookupData.pos}
             </span>
             {wordLookupData.definitionVn}

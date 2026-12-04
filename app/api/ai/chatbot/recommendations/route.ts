@@ -3,13 +3,14 @@ import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { getTrustedClientIp, safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
-    const clientIp = request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip") || "unknown";
+    const clientIp = getTrustedClientIp(request);
     if (isRateLimited(`ai_chatbot_reco_${clientIp}`, 20, 60 * 1000)) {
       return NextResponse.json({ error: "Too many requests." }, { status: 429 });
     }
@@ -500,10 +501,9 @@ export async function GET(request: Request) {
     }, {
       headers: { "X-Cache": "MISS" },
     });
-  } catch (error: any) {
-    console.error("GET /api/ai/chatbot/recommendations error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || "Internal server error" },
+      { error: safeApiErrorMessage(error, "Không thể tải gợi ý học tập AI lúc này.") },
       { status: 500 }
     );
   }

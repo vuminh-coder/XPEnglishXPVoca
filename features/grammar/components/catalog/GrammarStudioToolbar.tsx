@@ -65,7 +65,7 @@ export function GrammarStudioToolbar({
             >
               <span>{tab.label}</span>
               <span
-                className={`text-xs sm:text-[11px] tabular-nums ${
+                className={`text-xs sm:text-[0.6875rem] tabular-nums ${
                   isActive
                     ? "text-brand-text font-bold"
                     : "text-muted-theme font-medium"

@@ -35,7 +35,7 @@ export function PracticeFlashcardArena({
         className="w-full flex items-center justify-center min-h-0 [perspective:1000px] cursor-pointer group"
       >
         <div
-          className={`w-full h-[290px] sm:h-[310px] rounded-3xl border transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.3)] ${
+          className={`w-full h-[18.125rem] sm:h-[19.375rem] rounded-3xl border transition-all duration-500 [transform-style:preserve-3d] relative shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.3)] ${
             fIsFlipped
               ? "[transform:rotateY(180deg)] bg-surface border-brand/50"
               : "bg-surface border-theme hover:border-brand/50"
@@ -116,7 +116,7 @@ export function PracticeFlashcardArena({
             </div>
 
             {/* Subtle bottom hint */}
-            <div className="flex items-center justify-center text-xs sm:text-[11px] font-semibold text-muted-theme">
+            <div className="flex items-center justify-center text-xs sm:text-[0.6875rem] font-semibold text-muted-theme">
               <span>Chạm thẻ để lật</span>
             </div>
           </div>
@@ -204,7 +204,7 @@ export function PracticeFlashcardArena({
                       "{currentWord.example}"
                     </p>
                     {currentWord.exampleVi && (
-                      <p className="text-[11px] sm:text-xs text-sub mt-0.5 leading-snug">
+                      <p className="text-[0.6875rem] sm:text-xs text-sub mt-0.5 leading-snug">
                         {currentWord.exampleVi}
                       </p>
                     )}

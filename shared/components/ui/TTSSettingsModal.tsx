@@ -190,7 +190,7 @@ export function TTSSettingsModal({ isOpen, onClose }: TTSSettingsModalProps) {
                 onChange={(e) => handleSpeedChange(parseFloat(e.target.value))}
                 className="w-full h-2 bg-theme-strong rounded-lg appearance-none cursor-pointer accent-[var(--color-primary)]"
               />
-              <div className="flex justify-between text-[10px] text-muted-theme mt-1.5 font-medium">
+              <div className="flex justify-between text-[0.625rem] text-muted-theme mt-1.5 font-medium">
                 <span>Chậm (0.75x)</span>
                 <span>Chuẩn (1.0x)</span>
                 <span>Nhanh (1.25x)</span>

@@ -78,7 +78,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
   return (
     <div className="flex flex-col">
       {/* Unboxed Crisp Video Viewport (Zero Outer Shadow Card or Double-Bezel Dark Tray) */}
-      <div className="relative aspect-video w-full max-h-[340px] sm:max-h-[400px] lg:max-h-[430px] rounded-2xl bg-slate-950 overflow-hidden group flex items-center justify-center ring-1 ring-slate-900/10 dark:ring-white/10">
+      <div className="relative aspect-video w-full max-h-[21.25rem] sm:max-h-[25rem] lg:max-h-[26.875rem] rounded-2xl bg-slate-950 overflow-hidden group flex items-center justify-center ring-1 ring-slate-900/10 dark:ring-white/10">
         {clientOrigin ? (
           <iframe
             id="yt-player"
@@ -184,7 +184,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => changePlaybackSpeed(speed)}
-                className={`min-h-[36px] sm:min-h-0 px-1 sm:px-0 py-1 text-xs font-mono tabular-nums transition-colors cursor-pointer border-b-2 ${
+                className={`min-h-[2.25rem] sm:min-h-0 px-1 sm:px-0 py-1 text-xs font-mono tabular-nums transition-colors cursor-pointer border-b-2 ${
                   isActive
                     ? "border-brand text-brand-text font-bold"
                     : "border-transparent font-medium text-sub hover:text-main"
@@ -217,7 +217,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
               href={`https://www.youtube.com/watch?v=${activeVideo.id}`}
               target="_blank"
               rel="noreferrer"
-              className="min-h-[36px] sm:min-h-0 py-1 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
+              className="min-h-[2.25rem] sm:min-h-0 py-1 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer flex items-center gap-1 text-xs font-semibold"
               title="Mở video trên YouTube gốc"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -226,7 +226,7 @@ export const VideoPlayerStudio: React.FC<VideoPlayerStudioProps> = ({
             <button
               type="button"
               onClick={() => toggleFavorite(activeVideo.id)}
-              className={`min-h-[36px] sm:min-h-0 py-1 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+              className={`min-h-[2.25rem] sm:min-h-0 py-1 px-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                 activeVideo.isFavorite
                   ? "text-amber-600 dark:text-amber-400 bg-amber-50/80 dark:bg-amber-950/40"
                   : "text-sub hover:text-main hover:bg-surface-hover"

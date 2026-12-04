@@ -472,6 +472,8 @@ export const useUserStore = create<UserState>((set, get) => ({
                 ...latest,
                 fullName: json.data.fullName ?? latest.fullName,
                 username: json.data.username ?? latest.username,
+                bio: json.data.bio ?? latest.bio,
+                preferences: json.data.preferences ?? latest.preferences,
                 avatarEmoji: json.data.avatarEmoji ?? latest.avatarEmoji,
                 avatarUrl: serverAvatar,
                 imageUrl: serverAvatar,
@@ -480,6 +482,9 @@ export const useUserStore = create<UserState>((set, get) => ({
               set({ user: synced });
               if (typeof window !== "undefined") {
                 localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(synced));
+                if (typeof synced.bio === "string") {
+                  localStorage.setItem(`xp_voca_bio_${user.id}`, synced.bio);
+                }
               }
             }
           }
@@ -568,7 +573,13 @@ export const useUserStore = create<UserState>((set, get) => ({
           cachedImageUrl,
         ];
     const finalAvatar = candidates.find(isValidAvatarUrl) || "";
+    const serverBio =
+      typeof userPayload.bio === "string" &&
+      userPayload.bio !== "Học viên xuất sắc của XP English | XP Voca! 🚀"
+        ? userPayload.bio
+        : "";
     const resolvedBio =
+      (isRealAuthenticatedId(userPayload.id) && serverBio) ||
       cachedBio ||
       (isSameAccount &&
       existingUser?.bio &&
@@ -579,6 +590,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     const mergedUser: User = {
       ...userPayload,
       bio: resolvedBio,
+      preferences: userPayload.preferences ?? (isSameAccount ? existingUser?.preferences ?? null : null),
       imageUrl: finalAvatar,
       avatar: finalAvatar,
       avatarUrl: finalAvatar,
@@ -591,8 +603,34 @@ export const useUserStore = create<UserState>((set, get) => ({
       if (finalAvatar) {
         localStorage.setItem(`xp_voca_avatar_${mergedUser.id}`, finalAvatar);
       }
+      if (mergedUser.preferences && typeof mergedUser.preferences === "object") {
+        try {
+          const existingLocalRaw = localStorage.getItem(`xp_user_settings_${mergedUser.id}`);
+          const existingLocal = existingLocalRaw ? JSON.parse(existingLocalRaw) : {};
+          localStorage.setItem(
+            `xp_user_settings_${mergedUser.id}`,
+            JSON.stringify({ ...existingLocal, ...mergedUser.preferences })
+          );
+        } catch {}
+      }
     }
     useVocabularyStore.getState().loadLearnedWords(mergedUser.id);
+    if (!isSameAccount && typeof window !== "undefined") {
+      void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
+      void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
+      void import("./grammarProgressStore").then((m) => {
+        const g = m.useGrammarProgressStore as any;
+        g.getState().resetProgress();
+        if (typeof g.persist?.rehydrate === "function") {
+          void Promise.resolve(g.persist.rehydrate()).then(() => g.getState().fetchServerProgress(mergedUser.id));
+        } else {
+          void g.getState().fetchServerProgress(mergedUser.id);
+        }
+      }).catch(() => {});
+      void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
+      void import("./readingCatalogStore").then((m) => m.useReadingCatalogStore.getState().fetchReadingProgress({ forceRefresh: true })).catch(() => {});
+      void import("./videoStore").then((m) => m.useVideoStore.getState().loadSavedVideos(mergedUser.id)).catch(() => {});
+    }
     get().syncStreak(false);
   },
   checkSession: async () => {
@@ -844,6 +882,11 @@ export const useUserStore = create<UserState>((set, get) => ({
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
+      useVocabularyStore.setState({ learned: [] });
+      void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
+      void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
+      void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
+      void import("./dailyChallengeStore").then((m) => m.useDailyChallengeStore.getState().initChallenges()).catch(() => {});
       try {
         await fetch("/api/auth/logout", { method: "POST" });
       } catch (err) {

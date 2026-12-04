@@ -32,7 +32,7 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
 }) => {
   return (
     <div className="sticky top-20 space-y-4 select-none">
-      {/* 1. DUOLINGO DAILY QUESTS (NHI?M V? H?NG NGÀY) */}
+      {/* 1. DUOLINGO DAILY QUESTS (NHI?M V? H?NG NGï¿½Y) */}
       <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -40,11 +40,11 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
               <Zap className="w-4 h-4 fill-amber-500" />
             </div>
             <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white">
-              Nhi?m V? H?ng Ngày
+              Nhi?m V? H?ng Ngï¿½y
             </h3>
           </div>
-          <span className="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400">
-            HÔM NAY
+          <span className="text-[0.6875rem] font-mono font-bold text-amber-600 dark:text-amber-400">
+            Hï¿½M NAY
           </span>
         </div>
 
@@ -54,7 +54,7 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-700 dark:text-slate-300 font-medium">
-                Ki?m 30 XP t? l? trình
+                Ki?m 30 XP t? l? trï¿½nh
               </span>
               <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
                 25 / 30 XP
@@ -69,7 +69,7 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-700 dark:text-slate-300 font-medium">
-                Hoàn thành 1 bài luy?n t?p
+                Hoï¿½n thï¿½nh 1 bï¿½i luy?n t?p
               </span>
               <span className="flex items-center gap-1 font-mono font-bold text-emerald-600">
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -88,7 +88,7 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
                 Ti?n t?i C?t M?c ti?p theo
               </span>
               <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
-                {stepsUntilNextCheckpoint > 0 ? `Còn ${stepsUntilNextCheckpoint} bài` : "S?n sàng"}
+                {stepsUntilNextCheckpoint > 0 ? `Cï¿½n ${stepsUntilNextCheckpoint} bï¿½i` : "S?n sï¿½ng"}
               </span>
             </div>
             <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -111,28 +111,28 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
             <h4 className="text-xs font-bold font-display text-amber-900 dark:text-amber-200">
               Ruong Thu?ng C?t M?c
             </h4>
-            <p className="text-[11px] text-amber-700/80 dark:text-amber-300/80">
-              M? khóa khi vu?t qua bài thi t?ng h?p
+            <p className="text-[0.6875rem] text-amber-700/80 dark:text-amber-300/80">
+              M? khï¿½a khi vu?t qua bï¿½i thi t?ng h?p
             </p>
           </div>
         </div>
 
         <div className="p-3 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between">
           <div>
-            <span className="text-[10px] font-bold font-mono text-slate-400 uppercase">
+            <span className="text-[0.625rem] font-bold font-mono text-slate-400 uppercase">
               PH?N THU?NG
             </span>
             <p className="text-xs font-bold font-mono text-amber-600 dark:text-amber-400">
-              +{nextCheckpointStep?.xpReward || 100} XP • +{nextCheckpointStep?.coinsReward || 50} Xu
+              +{nextCheckpointStep?.xpReward || 100} XP ï¿½ +{nextCheckpointStep?.coinsReward || 50} Xu
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-xl text-[10.5px] font-bold bg-amber-500 text-white shadow-2xs font-display">
+          <span className="px-2.5 py-1 rounded-xl text-[0.65625rem] font-bold bg-amber-500 text-white shadow-2xs font-display">
             Ch?ng {nextCheckpointStep?.stepNumber || 5}
           </span>
         </div>
       </div>
 
-      {/* 3. DUOLINGO LEAGUE LEADERBOARD PREVIEW (GI?I Ð?U TU?N) */}
+      {/* 3. DUOLINGO LEAGUE LEADERBOARD PREVIEW (GI?I ï¿½?U TU?N) */}
       <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -143,10 +143,10 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
               <h4 className="text-xs font-bold font-display text-slate-900 dark:text-white">
                 B?ng X?p H?ng Tu?n
               </h4>
-              <p className="text-[11px] text-slate-400 font-medium">Gi?i Ð?u Ruby</p>
+              <p className="text-[0.6875rem] text-slate-400 font-medium">Gi?i ï¿½?u Ruby</p>
             </div>
           </div>
-          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold font-mono bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
+          <span className="px-2 py-0.5 rounded-full text-[0.65625rem] font-bold font-mono bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300">
             H?NG #3
           </span>
         </div>
@@ -155,7 +155,7 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
               <span className="w-5 font-bold font-mono text-amber-500">1</span>
-              <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[120px]">
+              <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[7.5rem]">
                 Minh Anh
               </span>
             </div>
@@ -167,8 +167,8 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
           <div className="flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
               <span className="w-5 font-bold font-mono text-slate-400">2</span>
-              <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[120px]">
-                Hoàng Nam
+              <span className="font-medium text-slate-700 dark:text-slate-300 truncate max-w-[7.5rem]">
+                Hoï¿½ng Nam
               </span>
             </div>
             <span className="font-mono font-bold text-slate-600 dark:text-slate-400">
@@ -179,8 +179,8 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
           <div className="flex items-center justify-between text-xs p-1.5 rounded-xl bg-[#0059bb]/5 dark:bg-sky-400/5 border border-[#0059bb]/20">
             <div className="flex items-center gap-2">
               <span className="w-5 font-bold font-mono text-[#0059bb] dark:text-sky-400">3</span>
-              <span className="font-bold text-[#0059bb] dark:text-sky-400 truncate max-w-[120px]">
-                B?n (H?c Viên)
+              <span className="font-bold text-[#0059bb] dark:text-sky-400 truncate max-w-[7.5rem]">
+                B?n (H?c Viï¿½n)
               </span>
             </div>
             <span className="font-mono font-bold text-[#0059bb] dark:text-sky-400">
@@ -191,7 +191,7 @@ export const RoadmapDuolingoSidebar: React.FC<RoadmapDuolingoSidebarProps> = ({
 
         <Link
           href="/analytics"
-          className="flex items-center justify-center gap-1 w-full pt-2 text-[11px] font-bold text-[#0059bb] dark:text-sky-400 hover:underline font-display"
+          className="flex items-center justify-center gap-1 w-full pt-2 text-[0.6875rem] font-bold text-[#0059bb] dark:text-sky-400 hover:underline font-display"
         >
           <span>Xem b?ng x?p h?ng d?y d?</span>
           <ChevronRight className="w-3.5 h-3.5" />

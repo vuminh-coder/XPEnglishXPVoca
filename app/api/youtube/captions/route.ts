@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import {
   extractYouTubeCaptionsOnServer,
   NormalizedCaptionLine,
@@ -251,13 +252,11 @@ export async function GET(request: NextRequest) {
     }
 
     return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh);
-  } catch (error: any) {
-    console.error("Error in backend caption route:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: "Không thể lấy phụ đề từ YouTube Server",
-        details: error?.message,
+        error: safeApiErrorMessage(error, "Không thể lấy phụ đề từ YouTube Server."),
         hasCaptions: false,
       },
       { status: 500 }
@@ -289,13 +288,11 @@ export async function POST(request: NextRequest) {
     }
 
     return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh);
-  } catch (error: any) {
-    console.error("Error in backend caption POST route:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: "Lỗi hệ thống khi trích xuất phụ đề",
-        details: error?.message,
+        error: safeApiErrorMessage(error, "Lỗi hệ thống khi trích xuất phụ đề."),
         hasCaptions: false,
       },
       { status: 500 }

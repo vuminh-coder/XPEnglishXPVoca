@@ -418,9 +418,8 @@ describe("Core UI Components & Navigation (DOM)", () => {
 
     fireEvent.focus(topicInput);
     expect(topicInput.value).toBe("");
-    // Must not render any floating popup menu when focused
-    expect(screen.queryByText(/Gợi ý chủ đề/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Hoặc thử tình huống mới/i)).not.toBeInTheDocument();
+    // Focus opens searchable inline topic dropdown for quick browsing and filtering
+    expect(screen.getByText(/Gợi ý chủ đề/i)).toBeInTheDocument();
 
     fireEvent.change(topicInput, { target: { value: "Du lịch Đà Lạt" } });
     fireEvent.keyDown(topicInput, { key: "Enter" });
@@ -599,7 +598,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     // Right panel renders as slim edge-docked inspector rail (mirrors /ai/conversation) and reading sheet balances width at max-w-3xl
     const rightPanel = screen.getByTestId("reading-right-panel");
     expect(rightPanel.className).toContain("lg:border-l");
-    expect(rightPanel.className).toContain("lg:w-[320px]");
+    expect(rightPanel.className).toContain("lg:w-[20rem]");
     const passageSheet = screen.getByTestId("reading-passage-sheet");
     expect(passageSheet.className).toContain("max-w-3xl");
     expect(passageSheet.className).not.toContain("max-w-[65ch]");
@@ -904,7 +903,7 @@ describe("Core UI Components & Navigation (DOM)", () => {
     expect(leftBtn).not.toBeNull();
     expect(rightBtn).not.toBeNull();
     expect(leftBtn!.className).toContain("border-theme");
-    expect(leftBtn!.className).toContain("min-h-[56px]");
+    expect(leftBtn!.className).toContain("min-h-[3.5rem]");
     expect(leftBtn!.innerHTML).toContain("items-baseline");
     expect(rightBtn!.innerHTML).toContain("leading-snug");
     expect(rightBtn!.innerHTML).not.toContain("leading-none");

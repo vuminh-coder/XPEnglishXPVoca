@@ -81,7 +81,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
         <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center pt-1">
           {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((label, i) => (
             <div key={i} className="flex flex-col items-center gap-1.5">
-              <span className="text-[11px] font-mono font-bold text-slate-400/70 dark:text-slate-500/70">
+              <span className="text-[0.6875rem] font-mono font-bold text-slate-400/70 dark:text-slate-500/70">
                 {label}
               </span>
               <ShimmerCircle size="w-7 h-7 sm:w-8 sm:h-8" />
@@ -106,7 +106,7 @@ export const DashboardStreakStudio = React.memo(function DashboardStreakStudio({
                 }
               >
                 <span
-                  className={`text-[11px] font-mono font-bold transition-colors ${
+                  className={`text-[0.6875rem] font-mono font-bold transition-colors ${
                     isToday
                       ? "text-amber-600 dark:text-amber-400 font-black"
                       : isLearned

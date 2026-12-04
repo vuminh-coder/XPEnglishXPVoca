@@ -76,7 +76,7 @@ export const RoadmapSkillBadge: React.FC<RoadmapSkillBadgeProps> = ({
 
   return (
     <span
-      className={`px-2 py-0.5 rounded-md text-[10.5px] font-bold flex items-center gap-1 border ${badge.bg} shrink-0 shadow-2xs`}
+      className={`px-2 py-0.5 rounded-md text-[0.65625rem] font-bold flex items-center gap-1 border ${badge.bg} shrink-0 shadow-2xs`}
     >
       {badge.icon}
       <span>{badge.name}</span>

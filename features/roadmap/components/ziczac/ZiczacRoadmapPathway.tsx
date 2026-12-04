@@ -326,7 +326,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                 <ZiczacUnitHeader unit={unit} />
 
                 {/* 2. DUOLINGO S-CURVE PATHWAY STEPS */}
-                <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[440px] sm:min-h-[460px] pt-11 sm:pt-12 pb-6 sm:pb-10">
+                <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[27.5rem] sm:min-h-[28.75rem] pt-11 sm:pt-12 pb-6 sm:pb-10">
                   <div className="space-y-9 sm:space-y-12 relative z-10">
                     {unit.steps.map((step) => {
                       const stepIndex = stepIndexMap.get(step.id) ?? 0;
@@ -339,7 +339,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                         return (
                           <div
                             key={step.id}
-                            className="relative w-full flex items-center justify-center min-h-[96px] z-10"
+                            className="relative w-full flex items-center justify-center min-h-[6rem] z-10"
                           >
                             <ZiczacMilestoneCheckpoint
                               step={step}
@@ -362,7 +362,7 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
                       return (
                         <div
                           key={step.id}
-                          className="relative w-full flex items-center min-h-[96px] z-10"
+                          className="relative w-full flex items-center min-h-[6rem] z-10"
                         >
                           <div
                             className="absolute transform -translate-x-1/2 z-10"

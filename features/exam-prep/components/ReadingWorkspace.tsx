@@ -76,7 +76,7 @@ export function ReadingWorkspace({
         )}
 
         {/* Single Clean Passage Surface (no double nested box) */}
-        <div className={`p-4 rounded-xl bg-canvas-subtle text-main text-sm sm:text-[15px] font-normal leading-relaxed whitespace-pre-line max-h-[35vh] sm:max-h-[45vh] lg:max-h-[60vh] overflow-y-auto border border-theme tracking-normal antialiased select-text font-sans ${
+        <div className={`p-4 rounded-xl bg-canvas-subtle text-main text-sm sm:text-[0.9375rem] font-normal leading-relaxed whitespace-pre-line max-h-[35vh] sm:max-h-[45vh] lg:max-h-[60vh] overflow-y-auto border border-theme tracking-normal antialiased select-text font-sans ${
           !isPassageExpandedMobile ? "hidden lg:block" : "block"
         }`}>
           {samplePassageText}
@@ -86,7 +86,7 @@ export function ReadingWorkspace({
       {/* RIGHT COLUMN (6/12): UNBOXED QUESTION PROMPT & BORDERED OPTION TILES */}
       <div className="lg:col-span-6 space-y-3.5">
         <div className="flex items-center justify-between border-b border-theme pb-2.5">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-brand-text font-mono tabular-nums">
+          <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text font-mono tabular-nums">
             Câu {currentQuestionIndex + 1}/{totalQuestions}
           </span>
         </div>
@@ -103,7 +103,7 @@ export function ReadingWorkspace({
                 key={opt.key}
                 type="button"
                 onClick={() => onSelectAnswer(opt.key)}
-                className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-colors cursor-pointer flex items-center justify-between group ${
+                className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-between group ${
                   isSelected
                     ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
                     : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"

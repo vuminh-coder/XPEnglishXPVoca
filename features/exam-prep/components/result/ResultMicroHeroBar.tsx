@@ -46,7 +46,7 @@ export function ResultMicroHeroBar({
       <div className="flex items-center gap-2.5 min-w-0">
         <Award className="w-5 h-5 text-brand-text shrink-0" strokeWidth={2} />
         <div className="min-w-0">
-          <div className="text-[10.5px] font-semibold text-brand-text uppercase tracking-wider font-sans truncate">
+          <div className="text-[0.65625rem] font-semibold text-brand-text uppercase tracking-wider font-sans truncate">
             Báo Cáo Kết Quả • Xem Lại Lời Giải
           </div>
           <h1 className="text-sm sm:text-base lg:text-lg font-extrabold text-main font-display truncate">
@@ -105,7 +105,7 @@ export function ResultMicroHeroBar({
         <button
           type="button"
           onClick={onReturnToHub}
-          className="px-2.5 py-1.5 rounded-xl bg-surface-hover text-[11px] font-semibold text-main border border-theme"
+          className="px-2.5 py-1.5 rounded-xl bg-surface-hover text-[0.6875rem] font-semibold text-main border border-theme"
         >
           ← Đề
         </button>
@@ -113,7 +113,7 @@ export function ResultMicroHeroBar({
           <button
             type="button"
             onClick={() => onRetakeExam(selectedExam)}
-            className="px-3 py-1.5 rounded-xl bg-brand text-white text-[11px] font-semibold flex items-center gap-1"
+            className="px-3 py-1.5 rounded-xl bg-brand text-white text-[0.6875rem] font-semibold flex items-center gap-1"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Thi Lại</span>

@@ -22,7 +22,7 @@ export function ExamWorkspaceTopBar({
   const isUrgent = secondsRemaining <= 300;
 
   return (
-    <header className="w-full h-[52px] bg-navbar/95 backdrop-blur-md border-b border-theme px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 select-none shrink-0 sticky top-0 z-30">
+    <header className="w-full h-[3.25rem] bg-navbar/95 backdrop-blur-md border-b border-theme px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 select-none shrink-0 sticky top-0 z-30">
       {/* Left: Back Action + Exam Category Tag + Title */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
@@ -39,10 +39,10 @@ export function ExamWorkspaceTopBar({
         <span className="hidden sm:inline-block h-4 w-px bg-[var(--xp-border)] shrink-0" aria-hidden="true" />
 
         <div className="min-w-0 flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0 font-mono tracking-wide">
+          <span className="px-2 py-0.5 rounded-md text-[0.625rem] font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0 font-mono tracking-wide">
             {selectedExam.categoryBadge || "EXAM"}
           </span>
-          <h2 className="text-xs sm:text-sm font-bold text-main font-display truncate max-w-[140px] sm:max-w-xs md:max-w-md lg:max-w-lg">
+          <h2 className="text-xs sm:text-sm font-bold text-main font-display truncate max-w-[8.75rem] sm:max-w-xs md:max-w-md lg:max-w-lg">
             {selectedExam.title}
           </h2>
         </div>

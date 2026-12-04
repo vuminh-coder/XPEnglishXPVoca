@@ -314,17 +314,17 @@ export function ToastContainer() {
             style={{ animationDelay: `${index * 40}ms` }}
           >
             <div
-              className={`w-auto max-w-[300px] sm:max-w-sm flex items-start gap-2.5 border border-theme border-l-2 ${accentClass} rounded-xl pl-3 pr-2.5 py-2.5 bg-surface/95 backdrop-blur-md shadow-lg transition-colors`}
+              className={`w-auto max-w-[18.75rem] sm:max-w-sm flex items-start gap-2.5 border border-theme border-l-2 ${accentClass} rounded-xl pl-3 pr-2.5 py-2.5 bg-surface/95 backdrop-blur-md shadow-lg transition-colors`}
             >
               <span className={`shrink-0 mt-0.5 ${visual.color}`} aria-hidden="true">
                 {visual.icon}
               </span>
               <div className="flex-1 min-w-0">
-                <h4 className="text-xs sm:text-[13px] font-bold font-sans tracking-tight text-main leading-snug">
+                <h4 className="text-xs sm:text-[0.8125rem] font-bold font-sans tracking-tight text-main leading-snug">
                   {renderToastTitle(toast.title)}
                 </h4>
                 {toast.message && (
-                  <p className="text-[11px] sm:text-xs text-sub mt-0.5 leading-snug font-normal font-sans line-clamp-2 sm:line-clamp-none sm:whitespace-normal">
+                  <p className="text-[0.6875rem] sm:text-xs text-sub mt-0.5 leading-snug font-normal font-sans line-clamp-2 sm:line-clamp-none sm:whitespace-normal">
                     {cleanEmoji(toast.message)}
                   </p>
                 )}

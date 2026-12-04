@@ -2,6 +2,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { getLocalDateString, getWeekDateRange } from "@/shared/utils/dateUtils";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -148,10 +149,9 @@ export async function GET(request: Request) {
         todayStr,
       },
     });
-  } catch (error: any) {
-    console.error("GET /api/user/daily-checkin error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error?.message || "Internal server error" },
+      { error: safeApiErrorMessage(error, "Không thể tải trạng thái điểm danh hằng ngày.") },
       { status: 500 }
     );
   }
@@ -292,9 +292,8 @@ export async function POST(request: Request) {
         message: "Bạn đã điểm danh hôm nay rồi!",
       });
     }
-    console.error("POST /api/user/daily-checkin error:", error);
     return NextResponse.json(
-      { error: error?.message || "Internal server error" },
+      { error: safeApiErrorMessage(error, "Không thể điểm danh lúc này.") },
       { status: 500 }
     );
   }

@@ -393,7 +393,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                       setActiveTab(tab.id);
                       setStatusError(null);
                     }}
-                    className={`min-h-[36px] py-2 px-1.5 sm:px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+                    className={`min-h-[2.25rem] py-2 px-1.5 sm:px-2.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
                       isSelected
                         ? "bg-surface text-brand-text shadow-2xs"
                         : "text-sub hover:text-main"
@@ -430,7 +430,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     className="flex-1 px-3.5 py-2.5 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface"
                   />
                   {parsedVideoId && (
-                    <span className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                    <span className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[0.6875rem] font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       ID: {parsedVideoId}
                     </span>
@@ -568,7 +568,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     <Sparkles className="w-3.5 h-3.5" />
                     Đang kết nối đa tầng &amp; chuẩn hóa phụ đề từng câu...
                   </span>
-                  <span className="font-mono text-[11px] text-muted-theme">Đang xử lý</span>
+                  <span className="font-mono text-[0.6875rem] text-muted-theme">Đang xử lý</span>
                 </div>
                 <div className="space-y-2">
                   <ShimmerBox className="h-9 w-full rounded-lg" />
@@ -586,7 +586,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                   <div className="space-y-1">
                     <p>{statusError}</p>
                     {failureReason && (
-                      <p className="text-[11px] font-mono text-rose-500 dark:text-rose-400">
+                      <p className="text-[0.6875rem] font-mono text-rose-500 dark:text-rose-400">
                         Mã chẩn đoán: {failureReason}
                       </p>
                     )}
@@ -637,7 +637,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                         type="button"
                         disabled={isProcessing}
                         onClick={() => handleExtractYouTube(tr.lang)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer disabled:opacity-50 ${
+                        className={`px-2.5 py-1 rounded-lg text-[0.6875rem] font-bold border transition-all cursor-pointer disabled:opacity-50 ${
                           active
                             ? "bg-brand border-brand text-white"
                             : "bg-surface border-theme text-sub hover:border-brand hover:text-main"
@@ -660,7 +660,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                     <CheckCircle2 className="w-4 h-4" />
                     Bản xem trước: {previewSubtitles.length} câu đã chuẩn hóa
                   </span>
-                  <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="text-[0.6875rem] font-mono text-emerald-600 dark:text-emerald-400">
                     Đầu: {formatSecShort(previewSubtitles[0]?.startTime ?? 0)}
                   </span>
                 </div>
@@ -670,7 +670,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                       key={sub.id || i}
                       className="p-2.5 rounded-lg bg-surface border border-theme text-xs space-y-0.5"
                     >
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-muted-theme">
+                      <div className="flex items-center justify-between gap-2 text-[0.625rem] font-mono text-muted-theme">
                         <span>Câu #{i + 1}</span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
@@ -681,14 +681,14 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
                         {sub.textEn}
                       </p>
                       {sub.textVn && (
-                        <p className="text-sub text-[11px]">
+                        <p className="text-sub text-[0.6875rem]">
                           {sub.textVn}
                         </p>
                       )}
                     </div>
                   ))}
                   {previewSubtitles.length > 8 && (
-                    <p className="text-center text-[11px] text-sub py-1">
+                    <p className="text-center text-[0.6875rem] text-sub py-1">
                       ...và còn {previewSubtitles.length - 8} câu nữa trong bài học
                     </p>
                   )}
@@ -702,7 +702,7 @@ export const VideoYouTubeImportModal: React.FC<VideoYouTubeImportModalProps> = (
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[36px] px-4 py-2 rounded-xl border border-theme-strong bg-surface text-xs font-bold text-main hover:bg-surface-hover cursor-pointer"
+              className="min-h-[2.25rem] px-4 py-2 rounded-xl border border-theme-strong bg-surface text-xs font-bold text-main hover:bg-surface-hover cursor-pointer"
             >
               Hủy
             </button>

@@ -353,7 +353,7 @@ export function PracticeMatchPairsArena({
       <div className="flex-1 grid grid-cols-2 gap-2 sm:gap-3.5 items-stretch min-h-0 overflow-y-auto pr-0.5">
         {/* CỘT TRÁI: TIẾNG ANH (ENGLISH) */}
         <div className="flex flex-col gap-2 sm:gap-2.5 min-h-0">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-sub px-1 flex items-center gap-1">
+          <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-sub px-1 flex items-center gap-1">
             <span>Tiếng Anh</span>
             <Volume2 className="w-3 h-3 text-brand-text" />
           </div>
@@ -379,7 +379,7 @@ export function PracticeMatchPairsArena({
                 }
                 transition={{ duration: 0.2 }}
                 className={`
-                  relative flex-1 min-h-[52px] sm:min-h-[62px] px-3 sm:px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-left flex items-center justify-between cursor-pointer select-none transition-all shadow-xs
+                  relative flex-1 min-h-[3.25rem] sm:min-h-[3.875rem] px-3 sm:px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-left flex items-center justify-between cursor-pointer select-none transition-all shadow-xs
                   ${
                     isMatched
                       ? "opacity-0 pointer-events-none scale-90"
@@ -400,7 +400,7 @@ export function PracticeMatchPairsArena({
 
         {/* CỘT PHẢI: NGHĨA TIẾNG VIỆT (VIETNAMESE) */}
         <div className="flex flex-col gap-2 sm:gap-2.5 min-h-0">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-sub px-1">
+          <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-sub px-1">
             <span>Tiếng Việt</span>
           </div>
 
@@ -425,7 +425,7 @@ export function PracticeMatchPairsArena({
                 }
                 transition={{ duration: 0.2 }}
                 className={`
-                  relative flex-1 min-h-[52px] sm:min-h-[62px] px-3 sm:px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-left flex items-center justify-between cursor-pointer select-none transition-all shadow-xs
+                  relative flex-1 min-h-[3.25rem] sm:min-h-[3.875rem] px-3 sm:px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm text-left flex items-center justify-between cursor-pointer select-none transition-all shadow-xs
                   ${
                     isMatched
                       ? "opacity-0 pointer-events-none scale-90"

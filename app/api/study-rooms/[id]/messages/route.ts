@@ -184,20 +184,31 @@ export async function POST(
         try {
           const prompt = `Bạn là Trợ lý AI Mentor trong Phòng Học Nhóm Tiếng Anh. Hãy trả lời ngắn gọn, truyền cảm hứng và hữu ích cho câu hỏi sau của học viên:\n"${query || "Chào AI, tư vấn mẹo học từ vựng hiệu quả giúp nhóm nhé!"}"`;
 
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-              }),
+          const { GEMINI_MODELS } = await import("@/infrastructure/security/aiGuard");
+          let replyText = "Chúc nhóm học tập thật tốt và bứt phá điểm số nhé! 🚀";
+
+          for (const modelName of GEMINI_MODELS) {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }],
+                }),
+              }
+            );
+            if (!res.ok) {
+              if (res.status === 429) break;
+              continue;
             }
-          );
-          const data = await res.json();
-          const replyText =
-            data.candidates?.[0]?.content?.parts?.[0]?.text ||
-            "Chúc nhóm học tập thật tốt và bứt phá điểm số nhé! 🚀";
+            const data = await res.json();
+            const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (candidate) {
+              replyText = candidate;
+              break;
+            }
+          }
 
           aiResponse = await prisma.roomMessage.create({
             data: {

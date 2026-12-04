@@ -9,7 +9,7 @@ import {
 } from "@/stores";
 import {
   formatVideoLessonToShadowing,
-} from "@/features/shadowing/components/ShadowingPageContent";
+} from "@/features/listening/components/ListeningSpeakingPageContent";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { resolveLessonMedia } from "@/features/listening/utils/lessonMedia";

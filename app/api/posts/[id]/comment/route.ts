@@ -1,7 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
-import { sanitizeInput } from "@/infrastructure/security/validation";
+import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage, sanitizeInput } from "@/infrastructure/security/validation";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 
 export async function POST(

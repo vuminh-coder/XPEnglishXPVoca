@@ -276,7 +276,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-500" />
@@ -306,7 +306,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
             type="button"
             onClick={generateQuestions}
             title="Làm mới ván mới"
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
           >
             <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
@@ -362,7 +362,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
                   type="button"
                   onClick={() => speakWord(currentQ.word)}
                   title="Nghe phát âm"
-                  className="p-2.5 min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center bg-brand-tint text-brand-text hover:bg-brand/15 transition-colors cursor-pointer active:scale-95"
+                  className="p-2.5 min-w-[2.75rem] min-h-[2.75rem] rounded-xl flex items-center justify-center bg-brand-tint text-brand-text hover:bg-brand/15 transition-colors cursor-pointer active:scale-95"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -400,10 +400,10 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
                     whileTap={{ scale: 0.98 }}
                     onClick={() => handleSelectOption(opt)}
                     disabled={feedback !== null}
-                    className={`p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-[13px] font-bold transition-all duration-150 cursor-pointer shadow-2xs ${optStyle}`}
+                    className={`p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-[0.8125rem] font-bold transition-all duration-150 cursor-pointer shadow-2xs ${optStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs sm:text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 text-xs sm:text-[0.6875rem] font-black flex items-center justify-center shrink-0">
                         {optIdx + 1}
                       </span>
                       <span className="leading-snug">{opt}</span>
@@ -420,7 +420,7 @@ export function SpeedBlitzGame({ pool, onBack }: SpeedBlitzGameProps) {
               })}
             </div>
 
-            <p className="hidden sm:block text-[11px] text-center text-slate-400 font-semibold">
+            <p className="hidden sm:block text-[0.6875rem] text-center text-slate-400 font-semibold">
               Mẹo: Bạn có thể nhấn phím 1, 2, 3, 4 trên bàn phím để trả lời thần tốc
             </p>
           </motion.div>

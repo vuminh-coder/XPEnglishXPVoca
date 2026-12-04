@@ -210,7 +210,7 @@ export function OnboardingQuizStage({
               <button
                 type="button"
                 onClick={onSkipToQuickGoal}
-                className="min-h-[36px] inline-flex items-center text-xs font-semibold text-sub hover:text-brand-text transition-colors cursor-pointer"
+                className="min-h-[2.25rem] inline-flex items-center text-xs font-semibold text-sub hover:text-brand-text transition-colors cursor-pointer"
               >
                 Tự chọn trình độ
               </button>

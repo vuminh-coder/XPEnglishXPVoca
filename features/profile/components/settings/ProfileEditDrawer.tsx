@@ -119,7 +119,7 @@ export function ProfileEditDrawer({
               maxLength={30}
               className={INPUT_CLASS}
             />
-            <p className="text-[11px] text-sub">
+            <p className="text-[0.6875rem] text-sub">
               Từ 3 ký tự trở lên (chữ thường không dấu, số hoặc dấu gạch dưới _).
             </p>
           </div>

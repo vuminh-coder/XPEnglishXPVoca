@@ -73,7 +73,7 @@ export function ThemeMenuSublist({
               onSelect?.(option.id);
             }}
             className={`w-full flex items-center gap-2 rounded-lg text-left transition-colors cursor-pointer ${
-              compact ? "px-2 py-1.5 text-[12.5px]" : "px-2.5 py-2 text-[13px]"
+              compact ? "px-2 py-1.5 text-[0.78125rem]" : "px-2.5 py-2 text-[0.8125rem]"
             } ${
               isActive
                 ? "bg-brand-tint text-main font-semibold"
@@ -90,7 +90,7 @@ export function ThemeMenuSublist({
             </span>
             <ThemeModeIcon
               option={option}
-              className={compact ? "w-4 h-4" : "w-[17px] h-[17px]"}
+              className={compact ? "w-4 h-4" : "w-[1.0625rem] h-[1.0625rem]"}
               strokeWidth={1.9}
             />
             <span className="truncate">{option.label}</span>
@@ -204,7 +204,7 @@ export function ThemePopoverButton({
       >
         <ThemeModeIcon
           option={activeMeta}
-          className={size === "sm" ? "w-4 h-4" : "w-[18px] h-[18px]"}
+          className={size === "sm" ? "w-4 h-4" : "w-[1.125rem] h-[1.125rem]"}
           strokeWidth={2}
         />
         {showLabel && (
@@ -264,7 +264,7 @@ export function ThemePopoverButton({
                             setTheme(option.id);
                             setOpen(false);
                           }}
-                          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[13px] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                          className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[0.8125rem] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                             isActive
                               ? "bg-brand-tint/80 font-semibold"
                               : "hover:bg-surface-hover font-medium"

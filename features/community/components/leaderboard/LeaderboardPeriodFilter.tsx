@@ -50,7 +50,7 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
                 role="tab"
                 aria-selected={active}
                 onClick={() => setPeriod(tab.id)}
-                className={`pb-2.5 pt-1 text-xs sm:text-[13px] whitespace-nowrap cursor-pointer border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                className={`pb-2.5 pt-1 text-xs sm:text-[0.8125rem] whitespace-nowrap cursor-pointer border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                   active
                     ? "border-brand text-brand-text font-extrabold"
                     : "border-transparent text-sub hover:text-main font-semibold"
@@ -95,7 +95,7 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
         <div className="flex-1 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
           <label
             htmlFor="leaderboard-search-input"
-            className="text-[11px] font-bold uppercase tracking-wider text-sub shrink-0"
+            className="text-[0.6875rem] font-bold uppercase tracking-wider text-sub shrink-0"
           >
             Tìm học viên
           </label>
@@ -122,7 +122,7 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
           </div>
         </div>
 
-        <div className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500 shrink-0">
+        <div className="hidden md:inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-slate-400 dark:text-slate-500 shrink-0">
           <Calendar className="w-3.5 h-3.5" />
           <span>Cập nhật trực tiếp · Múi giờ VN</span>
         </div>

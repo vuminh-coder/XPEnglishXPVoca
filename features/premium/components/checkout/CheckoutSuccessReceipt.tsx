@@ -30,7 +30,7 @@ export function CheckoutSuccessReceipt({ plan, receiptData }: CheckoutSuccessRec
         <h1 className="text-xl sm:text-2xl font-bold text-main font-display tracking-tight">
           Kích Hoạt Hội Viên {plan.name} Thành Công!
         </h1>
-        <p className="text-xs sm:text-[13px] text-sub max-w-md mx-auto font-medium leading-relaxed">
+        <p className="text-xs sm:text-[0.8125rem] text-sub max-w-md mx-auto font-medium leading-relaxed">
           Chúc mừng bạn đã sở hữu đặc quyền VIP của XP English. Toàn bộ kho 39 đề thi và gia sư AI đã sẵn sàng phục vụ bạn 24/7!
         </p>
       </div>
@@ -66,11 +66,11 @@ export function CheckoutSuccessReceipt({ plan, receiptData }: CheckoutSuccessRec
 
         {receiptData?.giftsAwarded && receiptData.giftsAwarded.length > 0 && (
           <div className="pt-2 border-t border-theme space-y-1.5">
-            <div className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+            <div className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
               <Gift className="w-3.5 h-3.5" />
               <span>Quà tặng đã cộng vào tài khoản:</span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-sub">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[0.6875rem] text-sub">
               {receiptData.giftsAwarded.map((gift, gIdx) => (
                 <div key={gIdx} className="flex items-center gap-1.5">
                   <CheckCircle className="w-3 h-3 text-emerald-500" />

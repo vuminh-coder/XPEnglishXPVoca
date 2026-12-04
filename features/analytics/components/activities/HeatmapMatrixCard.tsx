@@ -96,7 +96,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
             <>
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
                 <div className="flex items-end gap-2.5 sm:gap-3.5 min-w-max">
-                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] xl:h-[132px] pb-0.5 pr-1 text-[11px] font-bold text-sub font-display shrink-0">
+                  <div className="flex flex-col justify-between h-[5.875rem] sm:h-[7.375rem] xl:h-[8.25rem] pb-0.5 pr-1 text-[0.6875rem] font-bold text-sub font-display shrink-0">
                     <span>T2</span>
                     <span>T4</span>
                     <span>T6</span>
@@ -136,7 +136,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
             <>
               <div className="relative w-full overflow-x-auto no-scrollbar pb-1 touch-pan-x">
                 <div className="flex items-end gap-2.5 sm:gap-3.5 min-w-max">
-                  <div className="flex flex-col justify-between h-[94px] sm:h-[118px] xl:h-[132px] pb-0.5 pr-1 text-[11px] font-bold text-sub font-display shrink-0">
+                  <div className="flex flex-col justify-between h-[5.875rem] sm:h-[7.375rem] xl:h-[8.25rem] pb-0.5 pr-1 text-[0.6875rem] font-bold text-sub font-display shrink-0">
                     <span>T2</span>
                     <span>T4</span>
                     <span>T6</span>
@@ -264,7 +264,7 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = ({
           </div>
 
           <div className="pt-1 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-sub">
+            <span className="text-[0.6875rem] font-medium text-sub">
               Duy trì mỗi ngày để tô xanh lịch học
             </span>
             <Link

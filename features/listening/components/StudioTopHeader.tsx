@@ -107,7 +107,7 @@ export function StudioTopHeader({
         )}
 
         <h2
-          className="text-sm sm:text-base lg:text-[15px] font-bold font-display text-main truncate min-w-0 max-w-[115px] min-[380px]:max-w-[180px] sm:max-w-none"
+          className="text-sm sm:text-base lg:text-[0.9375rem] font-bold font-display text-main truncate min-w-0 max-w-[7.1875rem] min-[380px]:max-w-[11.25rem] sm:max-w-none"
           title={title}
         >
           {title}
@@ -144,7 +144,7 @@ export function StudioTopHeader({
                 role="tab"
                 aria-selected={isListening}
                 onClick={() => onModeChange("dictation")}
-                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[0.8125rem] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isListening
                     ? "border-brand text-brand-text font-extrabold"
                     : "border-transparent text-sub hover:text-main font-semibold"
@@ -160,7 +160,7 @@ export function StudioTopHeader({
                 role="tab"
                 aria-selected={!isListening}
                 onClick={() => onModeChange("shadowing")}
-                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[0.8125rem] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   !isListening
                     ? "border-brand text-brand-text font-extrabold"
                     : "border-transparent text-sub hover:text-main font-semibold"
@@ -176,7 +176,7 @@ export function StudioTopHeader({
               <Link
                 href={dictationTargetUrl}
                 aria-current={isListening ? "page" : undefined}
-                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[0.8125rem] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isListening
                     ? "border-brand text-brand-text font-extrabold"
                     : "border-transparent text-sub hover:text-main font-semibold"
@@ -190,7 +190,7 @@ export function StudioTopHeader({
               <Link
                 href={shadowingTargetUrl}
                 aria-current={!isListening ? "page" : undefined}
-                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[13px] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`h-full inline-flex items-center gap-1 sm:gap-1.5 text-xs sm:text-[0.8125rem] border-b-2 -mb-px transition-colors cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   !isListening
                     ? "border-brand text-brand-text font-extrabold"
                     : "border-transparent text-sub hover:text-main font-semibold"

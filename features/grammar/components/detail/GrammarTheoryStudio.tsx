@@ -66,11 +66,11 @@ export function GrammarTheoryStudio({
           <div className="border-l-2 border-brand pl-4 py-0.5 space-y-1">
             <h2
               id="grammar-tip-heading"
-              className="text-[11px] font-bold uppercase tracking-wider text-brand-text"
+              className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text"
             >
               Mẹo ghi nhớ nhanh
             </h2>
-            <p className="text-sm sm:text-[15px] text-main leading-relaxed font-medium">
+            <p className="text-sm sm:text-[0.9375rem] text-main leading-relaxed font-medium">
               {lessonData.memoryTip}
             </p>
           </div>
@@ -112,7 +112,7 @@ export function GrammarTheoryStudio({
                   <span className={`text-xs font-bold w-28 shrink-0 ${tagClass}`}>
                     {tagLabel}
                   </span>
-                  <code className="text-sm sm:text-[15px] font-mono font-semibold text-main break-words">
+                  <code className="text-sm sm:text-[0.9375rem] font-mono font-semibold text-main break-words">
                     {formulaStr.replace(/^\(\+\)|^\(-\)|^\(\?\)\s*/i, "").trim()}
                   </code>
                 </div>
@@ -220,11 +220,11 @@ export function GrammarTheoryStudio({
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm sm:text-[15px] font-semibold text-main">
+                      <p className="text-sm sm:text-[0.9375rem] font-semibold text-main">
                         {ex.en}
                       </p>
                       {ex.highlight && (
-                        <span className="px-1.5 py-0.5 rounded bg-canvas-subtle border border-theme text-[11px] font-mono font-semibold text-brand-text">
+                        <span className="px-1.5 py-0.5 rounded bg-canvas-subtle border border-theme text-[0.6875rem] font-mono font-semibold text-brand-text">
                           {ex.highlight}
                         </span>
                       )}

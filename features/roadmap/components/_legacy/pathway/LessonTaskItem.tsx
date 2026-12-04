@@ -91,7 +91,7 @@ export const LessonTaskItem: React.FC<LessonTaskItemProps> = ({
             <span className="text-xs font-bold uppercase text-[#0059bb] dark:text-sky-400 font-display flex items-center gap-1.5">
               <Compass className="w-4 h-4" /> Mẹo Làm Bài Ăn Điểm
             </span>
-            <Badge variant={task.isCompleted ? "success" : "warning"} className="text-[9px] font-mono font-bold">
+            <Badge variant={task.isCompleted ? "success" : "warning"} className="text-[0.5625rem] font-mono font-bold">
               {task.isCompleted ? "Đã xong" : "Chưa làm"}
             </Badge>
           </div>

@@ -70,7 +70,7 @@ export function AuthSocialButtons({
 
       <div className="flex items-center gap-3 my-4">
         <div className="h-px flex-1 bg-theme" />
-        <span className="text-[11px] font-bold text-sub uppercase tracking-wider">
+        <span className="text-[0.6875rem] font-bold text-sub uppercase tracking-wider">
           {orEmailLabel}
         </span>
         <div className="h-px flex-1 bg-theme" />

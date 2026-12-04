@@ -1,5 +1,6 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
 
 // Helper to calculate Levenshtein distance similarity
@@ -99,8 +100,10 @@ export async function POST(request: Request) {
       isCorrect: overallScore >= 80,
       words: wordsFeedback,
     });
-  } catch (error: any) {
-    console.error("POST /api/ai/pronunciation error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể chấm điểm phát âm lúc này.") },
+      { status: 500 }
+    );
   }
 }

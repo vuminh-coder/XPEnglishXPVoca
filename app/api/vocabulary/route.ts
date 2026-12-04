@@ -107,68 +107,98 @@ export async function GET(request: Request) {
     const limit = limitStr ? parseInt(limitStr) : undefined;
     const difficulty = difficultyStr ? parseInt(difficultyStr) : undefined;
 
-    // Direct memory serving for 0ms ultra-fast responsiveness
+    // 1. Resolve in-memory static bank matches
     const mockFiltered = filterMockVocabularies({
       ids,
       themeId,
       level,
       difficulty,
       search,
-      limit,
-      random,
     });
 
-    if (mockFiltered && mockFiltered.length > 0) {
-      return NextResponse.json(
-        {
-          success: true,
-          data: mockFiltered,
-          total: mockFiltered.length,
-          source: "file_store",
-        },
-        { headers: CACHE_HEADERS }
-      );
+    // 2. Query PostgreSQL database records safely so Admin-added words also surface
+    let dbVocabs: any[] = [];
+    if (typeof prisma?.vocabulary?.findMany === "function") {
+      try {
+        const where: any = {};
+        if (ids && ids.length > 0) where.id = { in: ids };
+        if (themeId) where.themeId = themeId;
+        if (difficulty !== undefined && !isNaN(difficulty)) where.difficulty = difficulty;
+        if (search) {
+          where.OR = [
+            { word: { contains: search, mode: "insensitive" } },
+            { definition: { contains: search, mode: "insensitive" } },
+            { definitionVn: { contains: search, mode: "insensitive" } },
+          ];
+        }
+        if (level === "basic") {
+          where.themeId = themeId || { startsWith: "t_basic_" };
+        } else if (level === "advanced") {
+          where.themeId = themeId || { not: { startsWith: "t_basic_" } };
+        }
+
+        const queried = await prisma.vocabulary.findMany({
+          where,
+          select: {
+            id: true,
+            word: true,
+            phonetic: true,
+            definition: true,
+            definitionVn: true,
+            pos: true,
+            difficulty: true,
+            frequency: true,
+            themeId: true,
+            examples: true,
+            synonyms: true,
+            antonyms: true,
+          },
+          take: limit || 500,
+          orderBy: { frequency: "desc" },
+        });
+        if (Array.isArray(queried)) {
+          dbVocabs = queried;
+        }
+      } catch (dbErr) {
+        console.warn("[API /api/vocabulary] DB merge fallback to static bank:", dbErr);
+      }
     }
 
-    // Build the database query conditions if not found in memory
-    const where: any = {};
-    if (ids && ids.length > 0) where.id = { in: ids };
-    if (themeId) where.themeId = themeId;
-    if (difficulty !== undefined && !isNaN(difficulty)) where.difficulty = difficulty;
-    if (search) {
-      where.OR = [
-        { word: { contains: search, mode: "insensitive" } },
-        { definition: { contains: search, mode: "insensitive" } },
-        { definitionVn: { contains: search, mode: "insensitive" } },
-      ];
+    // 3. Merge DB + Static deduplicated by lowercase word (preferring DB customizations or richer static examples)
+    const staticByKey = new Map<string, any>();
+    for (const item of mockFiltered) {
+      staticByKey.set(`${item.themeId}:${item.word.toLowerCase()}`, item);
     }
 
-    const vocabs = await prisma.vocabulary.findMany({
-      where,
-      select: {
-        id: true,
-        word: true,
-        phonetic: true,
-        definition: true,
-        definitionVn: true,
-        pos: true,
-        difficulty: true,
-        frequency: true,
-        themeId: true,
-        examples: true,
-        synonyms: true,
-        antonyms: true,
-      },
-      take: limit || 100,
-      orderBy: { frequency: "desc" },
-    });
+    const mergedMap = new Map<string, any>();
+    for (const dbItem of dbVocabs) {
+      const key = `${dbItem.themeId}:${String(dbItem.word || "").toLowerCase()}`;
+      const staticCounterpart = staticByKey.get(key);
+      mergedMap.set(key, {
+        ...dbItem,
+        exampleTranslations: staticCounterpart?.exampleTranslations || [],
+      });
+    }
+    for (const item of mockFiltered) {
+      const key = `${item.themeId}:${item.word.toLowerCase()}`;
+      if (!mergedMap.has(key)) {
+        mergedMap.set(key, item);
+      }
+    }
+
+    let mergedList = Array.from(mergedMap.values());
+    if (random && limit && limit > 0) {
+      mergedList = getRandomSample(mergedList, limit);
+    } else if (limit && limit > 0) {
+      mergedList = mergedList.slice(0, limit);
+    }
 
     return NextResponse.json(
       {
         success: true,
-        data: vocabs,
-        total: vocabs.length,
-        source: "database",
+        data: mergedList,
+        total: mergedList.length,
+        source: dbVocabs.length > 0 ? "merged_db_and_file" : "file_store",
       },
       { headers: CACHE_HEADERS }
     );

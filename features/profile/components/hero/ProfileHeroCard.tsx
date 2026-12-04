@@ -122,7 +122,7 @@ export function ProfileHeroCard({
                 {displayName}
               </h1>
               {user?.isPremium && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 shrink-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 shrink-0">
                   <Crown className="w-3 h-3" />
                   PRO
                 </span>
@@ -161,7 +161,7 @@ export function ProfileHeroCard({
                 type="button"
                 onClick={onEditClick}
                 aria-label="Chỉnh sửa hồ sơ"
-                className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand hover:text-brand-text transition-colors cursor-pointer"
+                className="min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand hover:text-brand-text transition-colors cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5" />
                 Chỉnh sửa hồ sơ

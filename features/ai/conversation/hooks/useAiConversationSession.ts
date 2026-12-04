@@ -9,6 +9,11 @@ import { normalizeConversationPersonaId } from "../data/aiPersonas";
 import { fetchConversationHistorySessions } from "../utils/evaluation";
 import type { Message, PastSession, Topic } from "../types";
 
+import {
+  getScopedStorageKey,
+  resolveActiveStorageUserId,
+} from "@/shared/utils/storageKeys";
+
 function buildFreshSessionId(): string {
   return `ai_conv_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 }
@@ -51,13 +56,17 @@ export function useAiConversationSession() {
     if (probe?.selectedTopicId) setSelectedTopicId(probe.selectedTopicId);
     if (probe?.customTopic) setCustomTopic(probe.customTopic);
 
+    const activeUid = resolveActiveStorageUserId();
     if (probe?.selectedPersonaId) {
       setSelectedPersonaId(normalizeConversationPersonaId(probe.selectedPersonaId));
     } else {
       try {
         const saved =
-          localStorage.getItem("xp_voca_ai_conversation_persona") ||
-          localStorage.getItem("xp_voca_ai_tutor_persona");
+          localStorage.getItem(getScopedStorageKey("xp_voca_ai_conversation_persona", activeUid)) ||
+          (activeUid === "local_user"
+            ? localStorage.getItem("xp_voca_ai_conversation_persona") ||
+              localStorage.getItem("xp_voca_ai_tutor_persona")
+            : null);
         if (saved) setSelectedPersonaId(normalizeConversationPersonaId(saved));
       } catch {}
     }
@@ -67,8 +76,11 @@ export function useAiConversationSession() {
     } else {
       try {
         const saved =
-          localStorage.getItem("xp_voca_ai_conversation_speed") ||
-          localStorage.getItem("xp_voca_ai_tutor_speed");
+          localStorage.getItem(getScopedStorageKey("xp_voca_ai_conversation_speed", activeUid)) ||
+          (activeUid === "local_user"
+            ? localStorage.getItem("xp_voca_ai_conversation_speed") ||
+              localStorage.getItem("xp_voca_ai_tutor_speed")
+            : null);
         const parsed = saved ? parseFloat(saved) : NaN;
         if (!isNaN(parsed) && parsed >= 0.5 && parsed <= 2.0) {
           setSpeechSpeed(parsed);
@@ -103,14 +115,14 @@ export function useAiConversationSession() {
     selectedPersonaIdRef.current = selectedPersonaId;
     if (!hasHydratedPrefsRef.current) return;
     try {
-      localStorage.setItem("xp_voca_ai_conversation_persona", selectedPersonaId);
+      localStorage.setItem(getScopedStorageKey("xp_voca_ai_conversation_persona"), selectedPersonaId);
     } catch {}
   }, [selectedPersonaId]);
   useEffect(() => {
     speechSpeedRef.current = speechSpeed;
     if (!hasHydratedPrefsRef.current) return;
     try {
-      localStorage.setItem("xp_voca_ai_conversation_speed", String(speechSpeed));
+      localStorage.setItem(getScopedStorageKey("xp_voca_ai_conversation_speed"), String(speechSpeed));
     } catch {}
   }, [speechSpeed]);
 
@@ -173,11 +185,13 @@ export function useAiConversationSession() {
         elapsedTime: elapsed,
       });
 
+      const uid = resolveActiveStorageUserId();
       try {
         localStorage.setItem(
-          "xp_active_conv_session",
+          getScopedStorageKey("xp_active_conv_session", uid),
           JSON.stringify({
             sessionId: sid,
+            userId: uid,
             topicId,
             customTopic: activeCustomTopic,
             personaId,
@@ -233,7 +247,7 @@ export function useAiConversationSession() {
     setIsSessionCompleted(false);
     hasUserInteractedRef.current = false;
     try {
-      localStorage.removeItem("xp_active_conv_session");
+      localStorage.removeItem(getScopedStorageKey("xp_active_conv_session"));
     } catch {}
     return newSid;
   }, []);

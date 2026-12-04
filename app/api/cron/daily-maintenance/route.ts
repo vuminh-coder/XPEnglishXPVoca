@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 
 function safeEqualSecret(candidate: string | null, expected: string): boolean {
@@ -118,10 +119,9 @@ export async function POST(request: Request) {
       },
       message: "Bảo trì định kỳ hằng ngày thành công.",
     });
-  } catch (error: any) {
-    console.error("Daily Maintenance Cron Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error.message || "Internal server error during cron maintenance" },
+      { error: safeApiErrorMessage(error, "Lỗi máy chủ khi thực hiện bảo trì định kỳ.") },
       { status: 500 }
     );
   }

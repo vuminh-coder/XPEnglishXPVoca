@@ -70,7 +70,7 @@ export function PremiumMetricsStrip() {
             <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.1]" />
           </span>
           <div className="min-w-0">
-            <dd className="text-[13px] min-[375px]:text-sm sm:text-base font-black text-main font-display tabular-nums leading-tight break-words">
+            <dd className="text-[0.8125rem] min-[375px]:text-sm sm:text-base font-black text-main font-display tabular-nums leading-tight break-words">
               {value}
             </dd>
             <dt className="text-xs font-medium text-sub leading-snug mt-0.5">

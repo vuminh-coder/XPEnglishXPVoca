@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
 
 export async function GET(
@@ -134,10 +135,9 @@ export async function GET(
         },
       }
     );
-  } catch (error: any) {
-    console.error("GET /api/exams/[id] Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error.message || "Lỗi khi tải chi tiết đề thi." },
+      { error: safeApiErrorMessage(error, "Lỗi khi tải chi tiết đề thi.") },
       { status: 500 }
     );
   }

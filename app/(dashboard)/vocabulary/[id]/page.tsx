@@ -414,8 +414,8 @@ export default function ThemeDetailPage({
             <div className="bg-surface text-main border border-theme px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-2.5 max-w-xs pointer-events-auto">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div className="min-w-0">
-                <div className="text-[12.5px] font-bold leading-tight">{toast.title}</div>
-                <div className="text-[11.5px] text-sub truncate mt-0.5">
+                <div className="text-[0.78125rem] font-bold leading-tight">{toast.title}</div>
+                <div className="text-[0.71875rem] text-sub truncate mt-0.5">
                   {toast.body}
                 </div>
               </div>
@@ -431,7 +431,7 @@ export default function ThemeDetailPage({
         hideMobileSearch={true}
         onBack={() => router.push("/vocabulary")}
         leftContent={
-          <span className="text-sm font-bold text-main truncate max-w-full sm:max-w-[260px]">
+          <span className="text-sm font-bold text-main truncate max-w-full sm:max-w-[16.25rem]">
             {theme.name}
           </span>
         }
@@ -439,7 +439,7 @@ export default function ThemeDetailPage({
           nextTheme ? (
             <Link
               href={`/vocabulary/${nextTheme.id}`}
-              className="min-h-[36px] px-1.5 inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
+              className="min-h-[2.25rem] px-1.5 inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -462,9 +462,9 @@ export default function ThemeDetailPage({
             nextTheme ? (
               <Link
                 href={`/vocabulary/${nextTheme.id}`}
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-sub hover:text-brand-text transition-colors"
+                className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-sub hover:text-brand-text transition-colors"
               >
-                <span className="truncate max-w-[260px] xl:max-w-[340px]">
+                <span className="truncate max-w-[16.25rem] xl:max-w-[21.25rem]">
                   Bài tiếp: {nextTheme.name}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -498,15 +498,15 @@ export default function ThemeDetailPage({
             />
           ) : (
             <div className="py-16 text-center max-w-md mx-auto space-y-3">
-              <p className="text-[15px] font-bold text-main">
+              <p className="text-[0.9375rem] font-bold text-main">
                 Chủ đề chưa có dữ liệu từ vựng
               </p>
-              <p className="text-[13px] text-sub">
+              <p className="text-[0.8125rem] text-sub">
                 Không tìm thấy danh sách từ vựng cho chủ đề này.
               </p>
               <Link
                 href="/vocabulary"
-                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand-text hover:underline"
+                className="inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold text-brand-text hover:underline"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Về kho từ vựng</span>

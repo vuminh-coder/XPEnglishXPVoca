@@ -187,12 +187,12 @@
   --transition-spring: 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --transition-premium: 700ms cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* Layout */
-  --navbar-height: 56px;
-  --sidebar-width: 264px;
-  --sidebar-collapsed-width: 72px;
-  --right-sidebar-width: 300px;
-  --max-content-width: 1400px;
+  /* Layout (rem-backed so Desktop 17.6px root scales shell proportions uniformly while Mobile 16px keeps exact 264px/72px) */
+  --navbar-height: 3.5rem;
+  --sidebar-width: 16.5rem;
+  --sidebar-collapsed-width: 4.5rem;
+  --right-sidebar-width: 18.75rem;
+  --max-content-width: 87.5rem;
 
   /* Z-Index Scale */
   --z-dropdown: 100;

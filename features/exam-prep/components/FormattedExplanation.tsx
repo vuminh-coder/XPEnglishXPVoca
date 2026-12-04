@@ -37,7 +37,7 @@ function parseInlineFormatting(text: string): React.ReactNode[] {
       return (
         <code
           key={index}
-          className="px-1.5 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200 font-mono text-[11px] sm:text-xs font-semibold border border-amber-300/80 dark:border-amber-700/50 select-text inline align-baseline"
+          className="px-1.5 py-0.5 rounded-md bg-amber-200/80 dark:bg-amber-900/60 text-amber-950 dark:text-amber-200 font-mono text-[0.6875rem] sm:text-xs font-semibold border border-amber-300/80 dark:border-amber-700/50 select-text inline align-baseline"
         >
           {inner}
         </code>
@@ -98,7 +98,7 @@ export function FormattedExplanation({
 
   return (
     <div
-      className={`space-y-2 text-xs sm:text-[13.5px] text-slate-800 dark:text-slate-200 leading-relaxed font-sans select-text ${className}`}
+      className={`space-y-2 text-xs sm:text-[0.84375rem] text-slate-800 dark:text-slate-200 leading-relaxed font-sans select-text ${className}`}
     >
       {lines.map((rawLine, idx) => {
         const line = rawLine.trim();
@@ -118,7 +118,7 @@ export function FormattedExplanation({
           return (
             <div
               key={idx}
-              className="my-1.5 pl-3 py-1.5 border-l-2 border-amber-400 bg-white/70 dark:bg-slate-900/70 rounded-r-md text-xs sm:text-[13px] text-slate-900 dark:text-slate-100 font-medium shadow-2xs leading-relaxed"
+              className="my-1.5 pl-3 py-1.5 border-l-2 border-amber-400 bg-white/70 dark:bg-slate-900/70 rounded-r-md text-xs sm:text-[0.8125rem] text-slate-900 dark:text-slate-100 font-medium shadow-2xs leading-relaxed"
             >
               &ldquo;{cleanQuote}&rdquo;
             </div>
@@ -135,7 +135,7 @@ export function FormattedExplanation({
           return (
             <div
               key={idx}
-              className="mt-3 first:mt-0 pt-2 first:pt-0 border-t border-amber-200/60 dark:border-white/10 first:border-0 text-xs sm:text-[13px] font-bold text-slate-950 dark:text-white leading-snug"
+              className="mt-3 first:mt-0 pt-2 first:pt-0 border-t border-amber-200/60 dark:border-white/10 first:border-0 text-xs sm:text-[0.8125rem] font-bold text-slate-950 dark:text-white leading-snug"
             >
               {parseInlineFormatting(line)}
             </div>

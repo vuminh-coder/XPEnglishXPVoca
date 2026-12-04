@@ -165,7 +165,7 @@ export function ProfileAchievementsSection({
                       style={{ width: `${ach.progressPct}%` }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] font-medium text-sub tabular-nums">
+                  <div className="flex items-center justify-between text-[0.6875rem] font-medium text-sub tabular-nums">
                     <span>{ach.progress}</span>
                     <span
                       className={

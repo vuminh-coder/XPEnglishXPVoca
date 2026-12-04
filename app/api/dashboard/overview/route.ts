@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import {
   getLocalDateString,
   getAppStartOfToday,
@@ -430,10 +431,9 @@ export async function GET(request: Request) {
         },
       }
     );
-  } catch (error: any) {
-    console.error("Dashboard overview API error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to load dashboard overview" },
+      { success: false, error: safeApiErrorMessage(error, "Không thể tải tổng quan bảng điều khiển.") },
       { status: 500 }
     );
   }

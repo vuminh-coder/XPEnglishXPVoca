@@ -128,11 +128,16 @@ export function useProfileManager() {
                   streakFreezes: p.streakFreezes,
                   wordsLearned: p.wordsLearned,
                   avatarEmoji: p.avatarEmoji,
+                  bio: p.bio ?? currentStoreUser.bio,
+                  preferences: p.preferences ?? currentStoreUser.preferences,
                   activeAvatarFrame: p.activeAvatarFrame,
                   activeChatBubble: p.activeChatBubble,
                   title: p.title,
                 },
               });
+              if (typeof p.bio === "string" && p.bio) {
+                setBio(p.bio);
+              }
             }
           }
         }

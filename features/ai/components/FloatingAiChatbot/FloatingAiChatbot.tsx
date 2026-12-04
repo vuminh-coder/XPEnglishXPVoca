@@ -297,7 +297,7 @@ export default function FloatingAiChatbot() {
 
           {/* Single Clean Quest Counter Dot */}
           {questCount > 0 && !isOpen && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-amber-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center border-2 border-[var(--color-surface)] tabular-nums">
+            <span className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 bg-amber-500 text-white text-[0.5625rem] font-bold rounded-full flex items-center justify-center border-2 border-[var(--color-surface)] tabular-nums">
               {questCount}
             </span>
           )}
@@ -328,7 +328,7 @@ export default function FloatingAiChatbot() {
               <X className="w-5 h-5 stroke-[2]" />
             </div>
             <span
-              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-xs transition-colors duration-200 ${
+              className={`text-[0.6875rem] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-md shadow-xs transition-colors duration-200 ${
                 isOverDismiss
                   ? "bg-rose-500 text-white shadow-rose-500/20"
                   : "bg-surface/95 text-main border border-theme"
@@ -360,7 +360,7 @@ export default function FloatingAiChatbot() {
               zIndex: 100,
               height: "min(560px, calc(100dvh - 48px))",
             }}
-            className="w-[94vw] sm:w-[392px] max-w-[calc(100vw-24px)] max-md:!z-[350] max-md:!bottom-[calc(62px+env(safe-area-inset-bottom,0px))] max-md:!h-[min(520px,calc(100dvh-132px))] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
+            className="w-[94vw] sm:w-[24.5rem] max-w-[calc(100vw-24px)] max-md:!z-[350] max-md:!bottom-[calc(62px+env(safe-area-inset-bottom,0px))] max-md:!h-[min(520px,calc(100dvh-132px))] rounded-2xl bg-surface shadow-2xl shadow-slate-900/15 border border-theme flex flex-col overflow-hidden"
           >
             {/* Minimalist Agency Header */}
             <ChatbotHeader />

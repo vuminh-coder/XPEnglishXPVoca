@@ -63,7 +63,7 @@ export default function VocabDetailLoading() {
             </div>
 
             {/* 3D Perspective Flashcard */}
-            <div className="w-full min-h-[290px] sm:min-h-[330px] rounded-2xl border border-theme bg-surface p-6 sm:p-8 flex flex-col justify-between items-center">
+            <div className="w-full min-h-[18.125rem] sm:min-h-[20.625rem] rounded-2xl border border-theme bg-surface p-6 sm:p-8 flex flex-col justify-between items-center">
               <div className="w-full flex items-center justify-between">
                 <ShimmerText className="h-3.5 w-28 rounded" />
                 <ShimmerText className="h-3.5 w-32 rounded" />

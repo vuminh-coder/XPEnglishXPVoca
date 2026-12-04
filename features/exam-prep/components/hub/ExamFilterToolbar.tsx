@@ -114,7 +114,7 @@ export function ExamFilterToolbar({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterType(tab.id)}
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-[0.8125rem] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
                     isActive
                       ? "bg-brand text-white"
                       : "bg-surface border border-theme text-sub hover:border-brand/50 hover:text-brand-text"

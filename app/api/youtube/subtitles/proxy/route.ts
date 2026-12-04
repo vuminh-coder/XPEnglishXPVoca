@@ -34,13 +34,6 @@ function isValidSubtitleContent(text: string): boolean {
   return true;
 }
 
-function getClientIp(request: NextRequest): string {
-  const xff = request.headers.get("x-forwarded-for");
-  const xri = request.headers.get("x-real-ip");
-  const raw = xri || xff?.split(",")[0]?.trim() || "unknown";
-  return raw.slice(0, 64) || "unknown";
-}
-
 /**
  * Same-origin proxy for a narrowly allowlisted YouTube timedtext resource.
  * It intentionally never follows redirects or uses public proxy relays.

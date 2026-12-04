@@ -149,7 +149,7 @@ import {
   DictationAudioSuspenseFallback,
   DictationVideoSuspenseFallback,
   DictationSuspenseFallback,
-} from "@/features/listening/components/DictationPageContent";
+} from "@/features/listening/components/ListeningSpeakingPageContent";
 import { useUserStore } from "@/stores/userStore";
 import { useVideoCatalogStore } from "@/stores/videoCatalogStore";
 import { useUiStore } from "@/stores/uiStore";

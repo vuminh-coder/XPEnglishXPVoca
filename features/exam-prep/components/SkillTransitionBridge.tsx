@@ -50,7 +50,7 @@ export function SkillTransitionBridge({
         <h2 className="text-lg sm:text-2xl font-bold font-display text-main pt-2 leading-tight">
           Chuẩn bị bước vào phần thi {skillNames[nextSkill]}
         </h2>
-        <p className="text-xs sm:text-[13px] text-sub font-medium leading-relaxed">
+        <p className="text-xs sm:text-[0.8125rem] text-sub font-medium leading-relaxed">
           Hãy dành ít giây nghỉ ngơi để thả lỏng tinh thần trước khi bắt đầu phần thi tiếp theo.
         </p>
       </div>
@@ -60,7 +60,7 @@ export function SkillTransitionBridge({
         <div className="text-3xl sm:text-4xl font-black font-mono text-brand-text tabular-nums">
           {restSeconds}s
         </div>
-        <span className="text-[11px] text-muted-theme font-medium flex items-center justify-center gap-1 mt-1 font-sans">
+        <span className="text-[0.6875rem] text-muted-theme font-medium flex items-center justify-center gap-1 mt-1 font-sans">
           <Clock className="w-3.5 h-3.5" /> Tự động chuyển phần thi khi hết giờ đếm ngược
         </span>
       </div>

@@ -162,9 +162,9 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             onClick={handleLockedAttempt}
             aria-disabled="true"
             title={`Cột Mốc ${step.stepNumber} đang khóa — Hoàn thành các chặng trước đó để mở khóa`}
-            className="absolute top-1/2 -translate-y-1/2 left-[calc(100%+8px)] sm:left-[calc(100%+12px)] z-10 cursor-not-allowed w-[100px] sm:w-[176px] select-none text-left"
+            className="absolute top-1/2 -translate-y-1/2 left-[calc(100%+8px)] sm:left-[calc(100%+12px)] z-10 cursor-not-allowed w-[6.25rem] sm:w-[11rem] select-none text-left"
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-muted-theme leading-snug">
+            <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-muted-theme leading-snug">
               {conciseTitle}
             </p>
           </button>
@@ -173,9 +173,9 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             href={step.practicePath}
             onClick={handleNodeClick}
             title={step.title}
-            className="absolute top-1/2 -translate-y-1/2 left-[calc(100%+8px)] sm:left-[calc(100%+12px)] z-10 cursor-pointer w-[100px] sm:w-[176px] select-none text-left group/title"
+            className="absolute top-1/2 -translate-y-1/2 left-[calc(100%+8px)] sm:left-[calc(100%+12px)] z-10 cursor-pointer w-[6.25rem] sm:w-[11rem] select-none text-left group/title"
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">
+            <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">
               {conciseTitle}
             </p>
           </Link>

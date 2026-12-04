@@ -101,7 +101,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
             {displaySubtitle && (
               <div>
                 <p
-                  className={`text-xs sm:text-[13px] font-medium text-slate-600 dark:text-slate-400 leading-relaxed ${
+                  className={`text-xs sm:text-[0.8125rem] font-medium text-slate-600 dark:text-slate-400 leading-relaxed ${
                     isDescExpanded ? "" : "line-clamp-1"
                   }`}
                 >
@@ -126,7 +126,7 @@ export const DashboardMissionDeck = React.memo(function DashboardMissionDeck({
       {/* Progress Bar & Solid Royal Blue Primary CTA */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 pt-1">
         <div className="flex-1 min-w-0 sm:max-w-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1 text-xs sm:text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap tabular-nums">
+          <div className="flex items-center justify-between gap-1 text-xs sm:text-[0.6875rem] font-mono font-semibold text-slate-500 dark:text-slate-400 leading-tight whitespace-nowrap tabular-nums">
             <span>
               Hôm nay:{" "}
               <strong className="font-bold text-slate-900 dark:text-white">

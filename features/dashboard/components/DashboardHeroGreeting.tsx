@@ -48,7 +48,7 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-              <h1 className="text-[15px] sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display leading-snug">
+              <h1 className="text-[0.9375rem] sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white font-display leading-snug">
                 <span className="text-slate-600 dark:text-slate-300 font-bold sm:font-extrabold sm:text-slate-900 dark:sm:text-white">
                   Chào mừng trở lại,
                 </span>{" "}
@@ -172,14 +172,14 @@ export const DashboardHeroGreeting = React.memo(function DashboardHeroGreeting({
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label="Tiến độ cấp độ XP"
-                className="h-1.5 flex-1 min-w-[24px] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
+                className="h-1.5 flex-1 min-w-[1.5rem] rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden"
               >
                 <div
                   className="h-full rounded-full bg-brand transition-all duration-500"
                   style={{ width: `${xpPercent}%` }}
                 />
               </div>
-              <span className="text-[11px] font-bold font-mono text-brand-text tabular-nums shrink-0 leading-none">
+              <span className="text-[0.6875rem] font-bold font-mono text-brand-text tabular-nums shrink-0 leading-none">
                 {formatPercent(xpPercent, { decimals: 0 })}
               </span>
             </div>

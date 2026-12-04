@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { LESSON_NATGEO_RENEWABLE_ENERGY } from "@/features/listening/data/lessons/lesson_natgeo_renewable_energy";
 
 describe("National Geographic: Renewable Energy 101 - Complete Data Coverage Test Suite", () => {
@@ -13,9 +14,9 @@ describe("National Geographic: Renewable Energy 101 - Complete Data Coverage Tes
     expect(LESSON_NATGEO_RENEWABLE_ENERGY.accent).toBe("en-US");
   });
 
-  it("should have exactly 35 master segments with complete fields and 1-indexed orderIndex", () => {
+  it("should have exactly 34 master segments with complete fields and 1-indexed orderIndex", () => {
     expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments).toBeDefined();
-    expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments.length).toBe(35);
+    expect(LESSON_NATGEO_RENEWABLE_ENERGY.segments.length).toBe(34);
 
     for (let i = 0; i < LESSON_NATGEO_RENEWABLE_ENERGY.segments.length; i++) {
       const seg = LESSON_NATGEO_RENEWABLE_ENERGY.segments[i];
@@ -33,13 +34,12 @@ describe("National Geographic: Renewable Energy 101 - Complete Data Coverage Tes
       expect(seg.tokenCount).toBeDefined();
       expect(seg.tokenCount).toBeGreaterThan(0);
 
-      // Verify tokenCount matches regex JS exactly
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      // Verify tokenCount matches DictationWorkspace tokenizeSentence
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 
-  it("should maintain chronological continuity across all 35 segments", () => {
+  it("should maintain chronological continuity across all 34 segments", () => {
     const segments = LESSON_NATGEO_RENEWABLE_ENERGY.segments;
     let prevStartTime = -1;
     for (let i = 0; i < segments.length; i++) {
@@ -73,7 +73,7 @@ describe("National Geographic: Renewable Energy 101 - Complete Data Coverage Tes
       expect(q.targetedConceptVi?.length).toBeGreaterThan(5);
       expect(q.referenceSegmentIndex).toBeDefined();
       expect(q.referenceSegmentIndex).toBeGreaterThanOrEqual(1);
-      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(35);
+      expect(q.referenceSegmentIndex).toBeLessThanOrEqual(34);
     }
   });
 
@@ -90,6 +90,6 @@ describe("National Geographic: Renewable Energy 101 - Complete Data Coverage Tes
     expect(allText).toContain("accessible");
     expect(allText).toContain("affordable");
     expect(allText).toContain("efficient");
-    expect(allText).toContain("national geographic");
+    expect(allText).toContain("within our reach");
   });
 });

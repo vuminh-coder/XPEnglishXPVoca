@@ -61,7 +61,7 @@ export function PracticeWordLabDrawer({
                   <h3 className="text-base font-black font-display text-main leading-tight">
                     Thông Tin & Ngữ Cảnh Từ Vựng
                   </h3>
-                  <p className="text-[11px] font-medium text-sub">
+                  <p className="text-[0.6875rem] font-medium text-sub">
                     Sổ tay ghi nhớ sâu ngữ nghĩa & phản xạ
                   </p>
                 </div>

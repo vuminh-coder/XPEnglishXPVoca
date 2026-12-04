@@ -3,6 +3,7 @@ import {
   LESSON_DAVID_ATTENBOROUGH_PLANET,
   QUIZ_DAVID_ATTENBOROUGH_PLANET,
 } from "../features/listening/data/lessons/lesson_david_attenborough_planet";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 
 describe("Sir David Attenborough: A Life on Our Planet (vid_david_attenborough_planet) - Complete Data Coverage Suite", () => {
   it("Test 1: Full Metadata & Duration Alignment", () => {
@@ -35,8 +36,8 @@ describe("Sir David Attenborough: A Life on Our Planet (vid_david_attenborough_p
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(0.21);
-    expect(segments[segments.length - 1].endTime).toBe(98.89);
+    expect(segments[0].startTime).toBe(0.11);
+    expect(segments[segments.length - 1].endTime).toBe(99);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -61,7 +62,7 @@ describe("Sir David Attenborough: A Life on Our Planet (vid_david_attenborough_p
   it("Test 4: Token Count Precision with Regular Expressions", () => {
     const segments = LESSON_DAVID_ATTENBOROUGH_PLANET.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

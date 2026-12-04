@@ -85,7 +85,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedFilter(f.id)}
-                    className={`relative px-2.5 py-2 text-xs sm:text-[13px] cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border-b-2 -mb-px ${
+                    className={`relative px-2.5 py-2 text-xs sm:text-[0.8125rem] cursor-pointer transition-colors whitespace-nowrap flex items-center gap-1 border-b-2 -mb-px ${
                       active
                         ? "border-brand text-brand-text font-bold"
                         : "border-transparent text-sub hover:text-main font-medium"
@@ -180,7 +180,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                   >
                     {fallbackThumbs[video.id] ? (
                       <div className="w-full h-full bg-gradient-to-br from-slate-800 via-[var(--xp-brand)] to-slate-950 flex flex-col items-start justify-end p-3 text-left select-none">
-                        <span className="text-sky-200 text-[11px] font-semibold truncate max-w-full">
+                        <span className="text-sky-200 text-[0.6875rem] font-semibold truncate max-w-full">
                           {video.authorName}
                         </span>
                         <p className="text-white text-xs font-bold font-display line-clamp-1">
@@ -215,7 +215,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                       </div>
                     </div>
 
-                    <span className="absolute right-2 bottom-2 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[11px] font-mono font-bold tabular-nums">
+                    <span className="absolute right-2 bottom-2 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[0.6875rem] font-mono font-bold tabular-nums">
                       {video.duration}
                     </span>
 
@@ -231,7 +231,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
 
                   {/* Open Editorial Metadata & Title */}
                   <div className="pt-2.5 space-y-1 w-full min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-sub min-w-0">
+                    <div className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-medium text-sub min-w-0">
                       <span className="font-mono font-bold text-brand-text shrink-0">
                         {LEVEL_LABELS_VI[video.level] || video.level}
                       </span>
@@ -244,7 +244,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                       )}
                     </div>
 
-                    <h3 className="text-xs sm:text-[13.5px] font-bold text-main group-hover:text-brand-text font-display line-clamp-2 leading-snug transition-colors">
+                    <h3 className="text-xs sm:text-[0.84375rem] font-bold text-main group-hover:text-brand-text font-display line-clamp-2 leading-snug transition-colors">
                       {video.title}
                     </h3>
                   </div>

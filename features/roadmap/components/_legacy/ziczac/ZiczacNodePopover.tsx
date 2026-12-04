@@ -58,7 +58,7 @@ export const ZiczacNodePopover: React.FC<ZiczacNodePopoverProps> = ({
 
   return (
     <div
-      className={`absolute ${align.container} z-50 w-[min(284px,calc(100vw-24px))] sm:w-[328px] p-3.5 sm:p-4 rounded-[22px] sm:rounded-[24px] bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700/80 border-b-[5px] border-b-slate-300 dark:border-b-slate-800 shadow-[0_16px_36px_-8px_rgba(15,23,42,0.18),0_6px_16px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.65)] pointer-events-none select-none transition-all duration-200 ease-out animate-in fade-in zoom-in-95 ${
+      className={`absolute ${align.container} z-50 w-[min(284px,calc(100vw-24px))] sm:w-[20.5rem] p-3.5 sm:p-4 rounded-[22px] sm:rounded-[24px] bg-white dark:bg-slate-900 border-2 border-slate-200/90 dark:border-slate-700/80 border-b-[5px] border-b-slate-300 dark:border-b-slate-800 shadow-[0_16px_36px_-8px_rgba(15,23,42,0.18),0_6px_16px_-4px_rgba(15,23,42,0.08)] dark:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.65)] pointer-events-none select-none transition-all duration-200 ease-out animate-in fade-in zoom-in-95 ${
         isBottom ? "top-[calc(100%+14px)]" : "bottom-[calc(100%+14px)]"
       }`}
     >
@@ -68,11 +68,11 @@ export const ZiczacNodePopover: React.FC<ZiczacNodePopoverProps> = ({
       {/* Curved Caret Pointer aligned directly to the node center */}
       {isBottom ? (
         <div
-          className={`absolute -top-[10px] ${align.caret} w-[18px] h-[18px] bg-white dark:bg-slate-900 border-l-2 border-t-2 border-slate-200/90 dark:border-slate-700/80 rotate-45 rounded-tl-[6px] pointer-events-none`}
+          className={`absolute -top-[10px] ${align.caret} w-[1.125rem] h-[1.125rem] bg-white dark:bg-slate-900 border-l-2 border-t-2 border-slate-200/90 dark:border-slate-700/80 rotate-45 rounded-tl-[6px] pointer-events-none`}
         />
       ) : (
         <div
-          className={`absolute -bottom-[10px] ${align.caret} w-[18px] h-[18px] bg-white dark:bg-slate-900 border-r-2 border-b-[3.5px] border-slate-300 dark:border-slate-800 rotate-45 rounded-br-[6px] pointer-events-none`}
+          className={`absolute -bottom-[10px] ${align.caret} w-[1.125rem] h-[1.125rem] bg-white dark:bg-slate-900 border-r-2 border-b-[3.5px] border-slate-300 dark:border-slate-800 rotate-45 rounded-br-[6px] pointer-events-none`}
         />
       )}
 

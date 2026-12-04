@@ -1,5 +1,7 @@
 "use client";
 
+import { getScopedStorageKey, readScopedStorageItem } from "@/shared/utils/storageKeys";
+
 export interface GameRecordData {
   bestScore: number;
   maxStreak: number;
@@ -12,7 +14,7 @@ export const GAME_RECORD_UPDATED_EVENT = "xp-game-record-updated";
 export function getAllBestRecords(): Record<string, GameRecordData> {
   if (typeof window === "undefined" && typeof localStorage === "undefined") return {};
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readScopedStorageItem(STORAGE_KEY, null, "local", true);
     return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
@@ -44,7 +46,7 @@ export function updateBestRecord(
     };
 
     records[gameType] = updated;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    localStorage.setItem(getScopedStorageKey(STORAGE_KEY), JSON.stringify(records));
 
     if (typeof window !== "undefined") {
       window.dispatchEvent(

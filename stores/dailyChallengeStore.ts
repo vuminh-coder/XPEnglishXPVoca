@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { getScopedStorageKey } from "@/shared/utils/storageKeys";
 
 interface Challenge {
   id: string;
@@ -43,7 +44,8 @@ export const useDailyChallengeStore = create<DailyChallengeState>((set, get) => 
 
   initChallenges: () => {
     const today = getTodayString();
-    const stored = typeof window !== "undefined" ? localStorage.getItem("xp_daily_challenges") : null;
+    const challengeKey = getScopedStorageKey("xp_daily_challenges");
+    const stored = typeof window !== "undefined" ? localStorage.getItem(challengeKey) : null;
 
     if (stored) {
       try {
@@ -68,13 +70,14 @@ export const useDailyChallengeStore = create<DailyChallengeState>((set, get) => 
 
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem("xp_daily_challenges", JSON.stringify({ date: today, challenges: selected }));
+        localStorage.setItem(challengeKey, JSON.stringify({ date: today, challenges: selected }));
       } catch {}
     }
   },
 
   incrementProgress: (challengeId, amount = 1) => {
     const today = getTodayString();
+    const challengeKey = getScopedStorageKey("xp_daily_challenges");
     if (get().lastResetDate !== today || get().challenges.length === 0) {
       get().initChallenges();
     }
@@ -100,7 +103,7 @@ export const useDailyChallengeStore = create<DailyChallengeState>((set, get) => 
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(
-          "xp_daily_challenges",
+          challengeKey,
           JSON.stringify({ date: today, challenges: updatedChallenges })
         );
       } catch {}

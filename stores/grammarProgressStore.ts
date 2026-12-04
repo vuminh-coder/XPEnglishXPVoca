@@ -6,12 +6,13 @@ import {
   GrammarChatMessage,
   GrammarLevel,
 } from "@/features/grammar/types/grammarTypes";
+import { getScopedStorageKey } from "@/shared/utils/storageKeys";
 
 const safeGrammarStorage: StateStorage = {
   getItem: (name) => {
     try {
       if (typeof window !== "undefined" && typeof window.localStorage?.getItem === "function") {
-        return window.localStorage.getItem(name);
+        return window.localStorage.getItem(getScopedStorageKey(name));
       }
     } catch {}
     return null;
@@ -19,14 +20,14 @@ const safeGrammarStorage: StateStorage = {
   setItem: (name, value) => {
     try {
       if (typeof window !== "undefined" && typeof window.localStorage?.setItem === "function") {
-        window.localStorage.setItem(name, value);
+        window.localStorage.setItem(getScopedStorageKey(name), value);
       }
     } catch {}
   },
   removeItem: (name) => {
     try {
       if (typeof window !== "undefined" && typeof window.localStorage?.removeItem === "function") {
-        window.localStorage.removeItem(name);
+        window.localStorage.removeItem(getScopedStorageKey(name));
       }
     } catch {}
   },

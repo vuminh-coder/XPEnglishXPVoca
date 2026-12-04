@@ -72,7 +72,7 @@ export const LessonCoverImage: React.FC<LessonCoverImageProps> = ({
       {/* Optional Top Category Badge Overlay */}
       {showBadge && (
         <div className="absolute top-2 left-2 z-20">
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[9px] font-bold font-mono uppercase tracking-wider bg-slate-950/60 text-white backdrop-blur-md border border-white/20 shadow-2xs">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[0.5625rem] font-bold font-mono uppercase tracking-wider bg-slate-950/60 text-white backdrop-blur-md border border-white/20 shadow-2xs">
             {category}
           </span>
         </div>

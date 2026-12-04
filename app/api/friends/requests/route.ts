@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 // GET /api/friends/requests - Get incoming and outgoing pending friend requests
 export async function GET(request: Request) {
@@ -106,9 +107,11 @@ export async function GET(request: Request) {
         outgoing: formattedOutgoing,
       },
     });
-  } catch (error: any) {
-    console.error("GET /api/friends/requests error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải danh sách lời mời kết bạn.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -167,8 +170,10 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-  } catch (error: any) {
-    console.error("POST /api/friends/requests error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể xử lý lời mời kết bạn lúc này.") },
+      { status: 500 }
+    );
   }
 }

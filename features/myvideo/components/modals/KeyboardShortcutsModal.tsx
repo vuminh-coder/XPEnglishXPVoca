@@ -103,7 +103,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                     <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">
                       Bảng Phím Tắt Tiện Ích
                     </h3>
-                    <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[10px] font-mono font-bold border border-brand-subtle">
+                    <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[0.625rem] font-mono font-bold border border-brand-subtle">
                       PRO SHORTCUTS
                     </span>
                   </div>
@@ -141,9 +141,9 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                       {sc.keys.map((k, kIdx) => (
                         <kbd
                           key={kIdx}
-                          className={`px-2 py-1 rounded-md text-[11px] font-mono font-bold shadow-2xs ${
+                          className={`px-2 py-1 rounded-md text-[0.6875rem] font-mono font-bold shadow-2xs ${
                             k === "hoặc"
-                              ? "bg-transparent text-slate-400 text-[10px] px-0.5 shadow-none"
+                              ? "bg-transparent text-slate-400 text-[0.625rem] px-0.5 shadow-none"
                               : "bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300/80 dark:border-slate-700"
                           }`}
                         >
@@ -158,8 +158,8 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
               {/* Pro Tip Callout */}
               <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200/60 dark:border-blue-800/40 flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
                 <Sparkles className="w-4 h-4 text-amber-500 fill-amber-400 shrink-0" />
-                <p className="text-[11px] leading-relaxed">
-                  <strong>Mẹo nhỏ:</strong> Nhấn <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 font-mono font-bold text-[10px] border border-slate-300 dark:border-slate-700">Space</kbd> để dừng lại bất kỳ lúc nào để nhẩm lại câu hoặc click vào từ để tra từ điển tức thì!
+                <p className="text-[0.6875rem] leading-relaxed">
+                  <strong>Mẹo nhỏ:</strong> Nhấn <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 font-mono font-bold text-[0.625rem] border border-slate-300 dark:border-slate-700">Space</kbd> để dừng lại bất kỳ lúc nào để nhẩm lại câu hoặc click vào từ để tra từ điển tức thì!
                 </p>
               </div>
             </div>

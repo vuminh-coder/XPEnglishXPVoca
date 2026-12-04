@@ -406,7 +406,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle text-sub transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle text-sub transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-500" />
@@ -475,7 +475,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                   type="button"
                   onClick={handleUseHint}
                   title="Gợi ý chữ cái đầu (-2 điểm)"
-                  className="py-1 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[11px] font-bold min-h-[44px] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+                  className="py-1 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[0.6875rem] font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
                 >
                   <HelpCircle className="w-3 h-3 stroke-[2.2]" />
                   <span>Gợi ý (-2đ)</span>
@@ -488,7 +488,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                   {currentWord.definitionVn}
                 </p>
                 {currentWord.pos && (
-                  <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  <span className="inline-block px-2 py-0.5 rounded-md text-[0.625rem] font-extrabold uppercase bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                     {currentWord.pos}
                   </span>
                 )}
@@ -496,10 +496,10 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
 
               {/* Placed Word Answer Slot (Tap-to-Remove) */}
               <div className="space-y-2">
-                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <div className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider">
                   Từ bạn đang ghép
                 </div>
-                <div className="flex flex-wrap justify-center gap-2 min-h-[52px] p-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
+                <div className="flex flex-wrap justify-center gap-2 min-h-[3.25rem] p-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
                   {placedTiles.length === 0 ? (
                     <span className="text-xs font-semibold text-slate-400 self-center">
                       Chạm vào các ký tự bên dưới hoặc gõ phím để ghép
@@ -522,7 +522,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
 
               {/* Scrambled Available Letters (Tap-to-Place) */}
               <div className="space-y-2">
-                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <div className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider">
                   Các chữ cái gợi ý
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
@@ -557,7 +557,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                       type="button"
                       onClick={() => speakCurrentWord(currentWord.word)}
                       title="Nghe phát âm"
-                      className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-emerald-200/60 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200"
+                      className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-emerald-200/60 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
                     </button>

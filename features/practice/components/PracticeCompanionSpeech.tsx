@@ -185,14 +185,14 @@ export function PracticeCompanionSpeech({
               {speechData.prompt}
             </p>
             {speechData.posBadge && (
-              <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[11px] font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[0.6875rem] font-bold shrink-0">
                 {speechData.posBadge}
               </span>
             )}
           </div>
           {speechData.targetWord && (
             <div className="flex items-baseline gap-2 sm:gap-2.5 flex-wrap pt-0.5">
-              <span className="text-2xl sm:text-3xl lg:text-[34px] font-black font-display text-main tracking-tight leading-none">
+              <span className="text-2xl sm:text-3xl lg:text-[2.125rem] font-black font-display text-main tracking-tight leading-none">
                 {speechData.targetWord}
               </span>
               {speechData.ipa && (

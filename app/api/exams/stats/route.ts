@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 
 export async function GET(request: Request) {
@@ -79,10 +80,9 @@ export async function GET(request: Request) {
         recentProgression
       }
     });
-  } catch (error: any) {
-    console.error("Fetch Exam Stats Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error.message || "Lỗi khi tải thống kê bài thi." },
+      { error: safeApiErrorMessage(error, "Lỗi khi tải thống kê bài thi.") },
       { status: 500 }
     );
   }

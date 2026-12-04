@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
 
 // In-Memory Cache for fast responses (60s TTL)
@@ -182,10 +183,9 @@ export async function GET(request: Request) {
         "X-Total-Count": String(resultPayload.total),
       },
     });
-  } catch (error: any) {
-    console.error("GET /api/exams Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error.message || "Lỗi khi tải danh sách bài thi." },
+      { error: safeApiErrorMessage(error, "Lỗi khi tải danh sách bài thi.") },
       { status: 500 }
     );
   }

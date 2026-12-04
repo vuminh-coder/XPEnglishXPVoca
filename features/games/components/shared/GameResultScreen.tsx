@@ -137,7 +137,7 @@ export function GameResultScreen({
           </div>
 
           {/* Companion Name Tag */}
-          <span className="mt-2 text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <span className="mt-2 text-[0.6875rem] sm:text-xs font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {activeChar.name}
           </span>
         </div>
@@ -158,7 +158,7 @@ export function GameResultScreen({
           <div className="py-1.5 px-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/60 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
             <div className="flex items-center gap-1 text-amber-500">
               <Zap className="w-3 h-3 fill-amber-500" />
-              <span className="text-[10px] font-black uppercase tracking-wider">
+              <span className="text-[0.625rem] font-black uppercase tracking-wider">
                 XP Thưởng
               </span>
             </div>
@@ -171,7 +171,7 @@ export function GameResultScreen({
           <div className="py-1.5 px-2 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/60 text-center flex flex-col items-center justify-center gap-0.5 shadow-2xs">
             <div className="flex items-center gap-1 text-emerald-500">
               <Target className="w-3 h-3 stroke-[2.5]" />
-              <span className="text-[10px] font-black uppercase tracking-wider">
+              <span className="text-[0.625rem] font-black uppercase tracking-wider">
                 Chính xác
               </span>
             </div>
@@ -188,7 +188,7 @@ export function GameResultScreen({
               ) : (
                 <Timer className="w-3 h-3" />
               )}
-              <span className="text-[10px] font-black uppercase tracking-wider">
+              <span className="text-[0.625rem] font-black uppercase tracking-wider">
                 {maxCombo && maxCombo >= 3 ? "Chuỗi" : "Thời gian"}
               </span>
             </div>
@@ -205,7 +205,7 @@ export function GameResultScreen({
         {/* 3. Review Mistakes Block (Only shown if mistakes occurred) */}
         {wrongItems.length > 0 && (
           <div className="w-full max-w-md mx-auto mb-2 p-2.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/90 dark:border-rose-900/60 text-left">
-            <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+            <div className="text-[0.625rem] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <XCircle className="w-3 h-3 shrink-0" />
               <span>Xem lại {wrongItems.length} từ bạn đã nối nhầm:</span>
             </div>
@@ -220,7 +220,7 @@ export function GameResultScreen({
                       {item.word}
                     </span>
                     <span className="text-muted-theme font-mono">—</span>
-                    <span className="text-sub truncate text-[11px]">
+                    <span className="text-sub truncate text-[0.6875rem]">
                       {item.definitionVn}
                     </span>
                   </div>

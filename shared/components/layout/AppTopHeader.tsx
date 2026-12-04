@@ -295,7 +295,7 @@ export function AppTopHeader({
             className="sm:hidden flex items-center gap-1 shrink-0 select-none group"
             title="Trang chủ XP English"
           >
-            <span className="text-[13px] sm:text-[15px] font-black text-main flex items-center gap-1 font-display tracking-tight whitespace-nowrap">
+            <span className="text-[0.8125rem] sm:text-[0.9375rem] font-black text-main flex items-center gap-1 font-display tracking-tight whitespace-nowrap">
               <span className="text-brand-text">XP</span> English
               <span className="text-amber-500 font-normal">|</span>
               <span className="text-amber-500">XP Voca</span>
@@ -438,7 +438,7 @@ export function AppTopHeader({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.15, ease: "easeOut" }}
-                className="absolute right-0 top-full mt-2 w-64 sm:w-[270px] p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-xl shadow-slate-300/40 dark:shadow-black/70 space-y-1 select-none z-[9999]"
+                className="absolute right-0 top-full mt-2 w-64 sm:w-[16.875rem] p-1.5 sm:p-2 rounded-2xl bg-surface border border-theme shadow-xl shadow-slate-300/40 dark:shadow-black/70 space-y-1 select-none z-[9999]"
               >
                 {/* 0. Mini User Profile Summary Header */}
                 {(() => {
@@ -466,11 +466,11 @@ export function AppTopHeader({
                         <p className="text-xs font-bold text-main truncate">
                           {userName}
                         </p>
-                        <p className="text-[11px] font-medium text-sub font-sans truncate tracking-tight">
+                        <p className="text-[0.6875rem] font-medium text-sub font-sans truncate tracking-tight">
                           @{displayHandle}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold font-mono bg-brand-tint text-brand-text border border-brand-subtle shrink-0 shadow-2xs">
+                      <span className="px-2 py-0.5 rounded-full text-[0.5625rem] font-bold font-mono bg-brand-tint text-brand-text border border-brand-subtle shrink-0 shadow-2xs">
                         Lv.{user?.level || 1}
                       </span>
                     </div>
@@ -481,7 +481,7 @@ export function AppTopHeader({
                 <Link
                   href="/profile"
                   onClick={() => setShowUserMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
                 >
                   <User className="w-4 h-4 text-sub stroke-[1.8]" />
                   <span>Hồ sơ cá nhân</span>
@@ -491,7 +491,7 @@ export function AppTopHeader({
                 <Link
                   href="/settings"
                   onClick={() => setShowUserMenu(false)}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
                 >
                   <Settings className="w-4 h-4 text-sub stroke-[1.8]" />
                   <span>Cài đặt tài khoản</span>
@@ -505,7 +505,7 @@ export function AppTopHeader({
                   <button
                     type="button"
                     onClick={() => setShowThemeSubmenu(!showThemeSubmenu)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
                       <ThemeModeIcon
@@ -517,7 +517,7 @@ export function AppTopHeader({
                     </div>
 
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] font-semibold text-sub">
+                      <span className="text-[0.6875rem] font-semibold text-sub">
                         {activeThemeMeta.label}
                       </span>
                       <ChevronRight
@@ -559,7 +559,7 @@ export function AppTopHeader({
                       useAiChatbotStore.getState().setIsDismissed(!isAiDismissed);
                     }
                   }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[13px] text-main hover:bg-surface-hover transition-colors cursor-pointer select-none group"
+                  className="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-main hover:bg-surface-hover transition-colors cursor-pointer select-none group"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Bot className="w-4 h-4 text-brand-text stroke-[1.8] shrink-0" />
@@ -606,7 +606,7 @@ export function AppTopHeader({
                     setShowUserMenu(false);
                     logout();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[13px] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-[0.8125rem] text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4 text-rose-600 dark:text-rose-400 stroke-[1.8]" />
                   <span>Đăng xuất</span>

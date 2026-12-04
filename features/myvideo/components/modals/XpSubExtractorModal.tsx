@@ -274,7 +274,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                   <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">
                     XP-Sub AI Extractor Engine
                   </h3>
-                  <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[10px] font-mono font-bold border border-purple-200/60 dark:border-purple-800/40">
+                  <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-[0.625rem] font-mono font-bold border border-purple-200/60 dark:border-purple-800/40">
                     AI ENGINE
                   </span>
                 </div>
@@ -298,11 +298,11 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
             {/* Stage 1: Track & Translation Selection Controls */}
             <div className="p-4 rounded-xl bg-canvas-subtle border border-theme space-y-3.5 shadow-2xs">
               <div className="flex items-center justify-between border-b border-theme pb-2.5">
-                <span className="font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 text-[11px] flex items-center gap-1.5 font-display">
+                <span className="font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 text-[0.6875rem] flex items-center gap-1.5 font-display">
                   <Settings2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> BƯỚC 1: CHỌN NGUỒN PHỤ ĐỀ & NGÔN NGỮ DỊCH
                 </span>
                 {isFetchingTracks && (
-                  <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                  <span className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" /> Đang tải dữ liệu từ YouTube...
                   </span>
                 )}
@@ -311,7 +311,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {/* Track Selection */}
                 <div className="space-y-1.5">
-                  <label className="font-bold text-main block text-[11px]">
+                  <label className="font-bold text-main block text-[0.6875rem]">
                     1. Phụ đề gốc từ YouTube ({xpSubTracks.length} bản khả dụng):
                   </label>
                   <select
@@ -338,7 +338,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                 {/* Translation Controls */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="font-bold text-main block text-[11px]">
+                    <label className="font-bold text-main block text-[0.6875rem]">
                       2. Tự động dịch sang Tiếng Việt:
                     </label>
                     <label className="inline-flex items-center gap-1.5 cursor-pointer select-none">
@@ -351,7 +351,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                         }}
                         className="rounded-md border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer"
                       />
-                      <span className="text-[11px] font-bold text-purple-700 dark:text-purple-300">Song ngữ</span>
+                      <span className="text-[0.6875rem] font-bold text-purple-700 dark:text-purple-300">Song ngữ</span>
                     </label>
                   </div>
 
@@ -378,12 +378,12 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
             {/* Stage 2: Interactive Live Preview Terminal */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 text-[11px] flex items-center gap-1.5 font-display">
+                <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 text-[0.6875rem] flex items-center gap-1.5 font-display">
                   <Eye className="w-3.5 h-3.5 text-emerald-500" /> BƯỚC 2: XEM TRƯỚC VÀ KIỂM TRA PHỤ ĐỀ (LIVE PREVIEW)
                 </span>
 
                 <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-                  <div className="relative flex-1 sm:flex-initial min-w-[140px]">
+                  <div className="relative flex-1 sm:flex-initial min-w-[8.75rem]">
                     <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
                     <input
                       type="text"
@@ -393,14 +393,14 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                       className="h-9 sm:h-8 pl-8 pr-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 text-base sm:text-xs font-bold focus:outline-hidden focus:ring-2 focus:ring-purple-500/20 w-full sm:w-40"
                     />
                   </div>
-                  <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-[11px] font-bold border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
+                  <span className="px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono text-[0.6875rem] font-bold border border-emerald-200/80 dark:border-emerald-800/60 shadow-2xs">
                     {xpSubPreviewSentences.length} Câu
                   </span>
                 </div>
               </div>
 
               {/* Preview Container */}
-              <div className="border border-theme rounded-xl min-h-[240px] max-h-80 overflow-y-auto bg-canvas-subtle p-3 font-sans text-xs space-y-2">
+              <div className="border border-theme rounded-xl min-h-[15rem] max-h-80 overflow-y-auto bg-canvas-subtle p-3 font-sans text-xs space-y-2">
                 {isExtractingPreview ? (
                   <div className="space-y-2.5">
                     {[1, 2, 3].map((n) => (
@@ -428,7 +428,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                         key={idx}
                         className="p-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-purple-50/30 dark:hover:bg-purple-950/20 border border-slate-200/80 dark:border-slate-800/80 flex items-start gap-3 group transition-all shadow-2xs"
                       >
-                        <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/40 text-[10.5px] font-mono font-bold shrink-0">
+                        <span className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-800/40 text-[0.65625rem] font-mono font-bold shrink-0">
                           {formatSubTime(s.startTime)}
                         </span>
                         <div className="space-y-0.5 flex-1 min-w-0">
@@ -436,7 +436,7 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                             {s.textEn}
                           </p>
                           {s.textVn && (
-                            <p className="text-slate-500 dark:text-slate-400 text-[11px] font-medium leading-relaxed">
+                            <p className="text-slate-500 dark:text-slate-400 text-[0.6875rem] font-medium leading-relaxed">
                               {s.textVn}
                             </p>
                           )}

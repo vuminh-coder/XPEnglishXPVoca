@@ -66,7 +66,7 @@ export function PracticeWritingArena({
             <div
               role="timer"
               aria-label={`Thời gian còn lại: ${questionTimeLeft} giây`}
-              className={`inline-flex items-center gap-1 text-[11px] font-display tabular-nums transition-colors ${
+              className={`inline-flex items-center gap-1 text-[0.6875rem] font-display tabular-nums transition-colors ${
                 isUrgent
                   ? "font-extrabold text-rose-600 dark:text-rose-400"
                   : "font-bold text-slate-500 dark:text-slate-400"

@@ -36,6 +36,8 @@ export async function GET(req: NextRequest) {
         minutesStudied: true,
         avatarEmoji: true,
         avatarUrl: true,
+        bio: true,
+        preferences: true,
         title: true,
         coins: true,
         streakFreezes: true,

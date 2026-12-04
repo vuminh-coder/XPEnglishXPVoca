@@ -57,7 +57,7 @@ export default function MyVideoLoading() {
         <div className="grid grid-cols-1 lg:grid-cols-[1.58fr_1fr] gap-5 xl:gap-6 items-stretch">
           {/* LEFT COLUMN: UNBOXED VIDEO PLAYER */}
           <div className="flex flex-col">
-            <div className="aspect-video w-full max-h-[340px] sm:max-h-[400px] lg:max-h-[430px] rounded-2xl bg-surface-hover flex items-center justify-center">
+            <div className="aspect-video w-full max-h-[21.25rem] sm:max-h-[25rem] lg:max-h-[26.875rem] rounded-2xl bg-surface-hover flex items-center justify-center">
               <ShimmerCircle className="w-14 h-14 sm:w-16 sm:h-16 bg-brand/25" />
             </div>
 
@@ -91,8 +91,8 @@ export default function MyVideoLoading() {
           </div>
 
           {/* RIGHT COLUMN: UNBOXED HAIRLINE 3-TAB STUDY DOCK */}
-          <div className="lg:border-l border-theme lg:pl-6 flex flex-col min-h-[420px]">
-            <div className="h-[42px] border-b border-theme flex items-center justify-between gap-3">
+          <div className="lg:border-l border-theme lg:pl-6 flex flex-col min-h-[26.25rem]">
+            <div className="h-[2.625rem] border-b border-theme flex items-center justify-between gap-3">
               <div className="flex items-center gap-4 sm:gap-5 h-full">
                 <ShimmerBox className="h-4 w-16 rounded-md bg-brand/25" />
                 <ShimmerBox className="h-4 w-24 rounded-md" />

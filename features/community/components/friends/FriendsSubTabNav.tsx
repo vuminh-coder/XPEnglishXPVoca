@@ -43,7 +43,7 @@ export const FriendsSubTabNav: React.FC<FriendsSubTabNavProps> = ({
             role="tab"
             aria-selected={active}
             onClick={() => setActiveSubTab(tab.id)}
-            className={`relative min-h-[36px] sm:min-h-0 pb-2.5 pt-1 -mb-px text-xs sm:text-[13px] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+            className={`relative min-h-[2.25rem] sm:min-h-0 pb-2.5 pt-1 -mb-px text-xs sm:text-[0.8125rem] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
               active
                 ? "border-brand text-brand-text font-extrabold"
                 : "border-transparent text-sub hover:text-main font-semibold"
@@ -51,7 +51,7 @@ export const FriendsSubTabNav: React.FC<FriendsSubTabNavProps> = ({
           >
             <span>{tab.label}</span>
             <span
-              className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold tabular-nums leading-none ${
+              className={`px-1.5 py-0.5 rounded-full text-[0.625rem] font-extrabold tabular-nums leading-none ${
                 tab.highlight
                   ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
                   : active

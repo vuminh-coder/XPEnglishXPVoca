@@ -65,11 +65,11 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
               <>
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 {scoreText.startsWith("Đã đạt") ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold font-sans bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-sans bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                     <span>{scoreText}</span>
                   </span>
                 ) : scoreText.startsWith("Chưa đạt") ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold font-sans bg-rose-500/12 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-sans bg-rose-500/12 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25">
                     <span>{scoreText}</span>
                   </span>
                 ) : (
@@ -83,7 +83,7 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
         </div>
 
         {/* Right: Clean Inline Keyboard Shortcut Hints & Extra Actions */}
-        <div className="flex items-center gap-2.5 text-[11.5px] font-sans">
+        <div className="flex items-center gap-2.5 text-[0.71875rem] font-sans">
           {recordKey && (
             <>
               <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">

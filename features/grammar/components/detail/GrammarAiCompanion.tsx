@@ -73,7 +73,7 @@ export function GrammarAiCompanion({
       {/* Conversation History OR Unboxed Editorial Hairline Prompt Links */}
       {chatMessages.length === 0 ? (
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Gợi ý câu hỏi nhanh
           </p>
           <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80 border-t border-slate-200/75 dark:border-slate-800">
@@ -83,7 +83,7 @@ export function GrammarAiCompanion({
                 type="button"
                 disabled={chatLoading}
                 onClick={() => onSendMessage(promptText)}
-                className="w-full py-2.5 flex items-center justify-between gap-2 text-left text-xs sm:text-[13px] font-medium text-sub hover:text-brand-text cursor-pointer transition-colors group disabled:opacity-50"
+                className="w-full py-2.5 flex items-center justify-between gap-2 text-left text-xs sm:text-[0.8125rem] font-medium text-sub hover:text-brand-text cursor-pointer transition-colors group disabled:opacity-50"
               >
                 <span className="leading-snug">{promptText}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -92,7 +92,7 @@ export function GrammarAiCompanion({
           </div>
         </div>
       ) : (
-        <div className="space-y-3 max-h-[360px] overflow-y-auto pr-1">
+        <div className="space-y-3 max-h-[22.5rem] overflow-y-auto pr-1">
           {chatMessages.map((msg, idx) => {
             const isUser = msg.role === "user";
             return (
@@ -102,7 +102,7 @@ export function GrammarAiCompanion({
               >
                 {!isUser && <AiSparkleAvatar label="AI Tutor" size="sm" className="mt-0.5" />}
                 <div
-                  className={`max-w-[90%] text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[90%] text-xs sm:text-[0.8125rem] leading-relaxed whitespace-pre-wrap ${
                     isUser
                       ? "rounded-xl px-3.5 py-2 bg-brand text-white font-medium"
                       : "py-0.5 text-main"
@@ -132,7 +132,7 @@ export function GrammarAiCompanion({
               key={`mini-${idx}`}
               type="button"
               onClick={() => onSendMessage(promptText)}
-              className="text-xs sm:text-[11px] font-semibold text-sub hover:text-brand-text underline underline-offset-4 cursor-pointer transition-colors"
+              className="text-xs sm:text-[0.6875rem] font-semibold text-sub hover:text-brand-text underline underline-offset-4 cursor-pointer transition-colors"
             >
               {promptText}
             </button>
@@ -144,7 +144,7 @@ export function GrammarAiCompanion({
       <div className="space-y-2 pt-3 border-t border-theme">
         <label
           htmlFor="grammar-ai-input"
-          className="block text-xs sm:text-[11px] font-semibold text-sub"
+          className="block text-xs sm:text-[0.6875rem] font-semibold text-sub"
         >
           Đặt câu hỏi ngữ pháp
         </label>
@@ -160,7 +160,7 @@ export function GrammarAiCompanion({
             className="w-full rounded-lg bg-surface-input border border-theme px-3 py-2 text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-none transition-colors"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs sm:text-[11px] text-muted-theme">
+            <span className="text-xs sm:text-[0.6875rem] text-muted-theme">
               Nhấn Enter để gửi
             </span>
             <button

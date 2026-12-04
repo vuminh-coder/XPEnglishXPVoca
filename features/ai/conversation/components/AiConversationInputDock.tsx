@@ -92,7 +92,7 @@ export function AiConversationInputDock({
                   key={`sug_p_${idx}`}
                   type="button"
                   onClick={() => handlePickPhrase(phrase)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-brand/35 hover:border-brand text-xs font-semibold text-main hover:text-brand-text whitespace-nowrap transition-colors cursor-pointer shrink-0"
+                  className="min-h-[2.25rem] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-brand/35 hover:border-brand text-xs font-semibold text-main hover:text-brand-text whitespace-nowrap transition-colors cursor-pointer shrink-0"
                   title={`Chèn vào ô nhập: "${phrase}"`}
                 >
                   "{phrase}"
@@ -104,7 +104,7 @@ export function AiConversationInputDock({
                   key={`sug_w_${idx}`}
                   type="button"
                   onClick={() => handlePickWord(w.word)}
-                  className="min-h-[36px] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-amber-400/60 dark:border-amber-500/45 hover:border-amber-500 text-xs font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+                  className="min-h-[2.25rem] px-2.5 py-1 rounded-t-lg bg-transparent hover:bg-surface-hover active:bg-surface-hover border-b-2 border-amber-400/60 dark:border-amber-500/45 hover:border-amber-500 text-xs font-bold text-amber-800 dark:text-amber-300 whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1"
                   title={w.meaning ? `${w.word} — ${w.meaning} (nhấp để chèn)` : w.word}
                 >
                   <span>{w.word}</span>

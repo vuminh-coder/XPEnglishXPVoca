@@ -71,7 +71,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
         <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Vinh danh dẫn đầu
         </h2>
-        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+        <span className="text-[0.6875rem] font-medium text-slate-400 dark:text-slate-500">
           {criterion === "xp" ? "Tính theo tổng XP" : "Tính theo phút luyện tập"}
         </span>
       </div>
@@ -116,7 +116,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
 
                 <div className="min-w-0">
                   <span
-                    className={`inline-block text-[11px] font-extrabold whitespace-nowrap leading-tight ${
+                    className={`inline-block text-[0.6875rem] font-extrabold whitespace-nowrap leading-tight ${
                       rank === 1
                         ? "text-amber-700 dark:text-amber-300"
                         : rank === 2
@@ -130,13 +130,13 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                   <p className="text-sm font-bold text-main truncate">
                     {cleanName}
                     {item.isCurrentUser && (
-                      <span className="ml-1 text-[11px] font-extrabold text-brand-text">
+                      <span className="ml-1 text-[0.6875rem] font-extrabold text-brand-text">
                         (Bạn)
                       </span>
                     )}
                   </p>
 
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                  <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                     <span>Cấp {item.level || 1}</span>
                     <span>·</span>
                     <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
@@ -158,7 +158,7 @@ export const LeaderboardPodiumTop3: React.FC<LeaderboardPodiumTop3Props> = ({
                   }`}
                 >
                   {formatScore(item)}{" "}
-                  <span className="text-[11px] font-bold opacity-75">{unitLabel}</span>
+                  <span className="text-[0.6875rem] font-bold opacity-75">{unitLabel}</span>
                 </div>
               </div>
             </div>

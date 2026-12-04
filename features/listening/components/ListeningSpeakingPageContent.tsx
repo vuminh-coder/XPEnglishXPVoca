@@ -174,7 +174,7 @@ function extractDualModeProgress(prog: any): {
   return { dictationMap, shadowingMap };
 }
 
-function formatVideoLessonToUnified(rawVideo: any) {
+export function formatVideoLessonToUnified(rawVideo: any) {
   if (!rawVideo) return null;
   const segments = rawVideo.segments || [];
   return {
@@ -1841,16 +1841,29 @@ export function ListeningSpeakingPageContent({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      const target = (e.target || document.activeElement) as HTMLElement | null;
-      const tag = target?.tagName;
-      const isInsideDialog = Boolean(target?.closest?.('[role="dialog"]'));
-      const isTyping =
-        tag === "INPUT" ||
-        tag === "TEXTAREA" ||
-        tag === "SELECT" ||
-        Boolean(target?.isContentEditable);
+      const targetEl =
+        typeof HTMLElement !== "undefined" && e.target instanceof HTMLElement
+          ? e.target
+          : null;
+      const activeEl =
+        typeof document !== "undefined" &&
+        typeof HTMLElement !== "undefined" &&
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+      const isEditableEl = (el: HTMLElement | null) =>
+        Boolean(
+          el &&
+            (el.tagName === "INPUT" ||
+              el.tagName === "TEXTAREA" ||
+              el.tagName === "SELECT" ||
+              el.isContentEditable)
+        );
+      const isInsideDialog = Boolean(
+        targetEl?.closest?.('[role="dialog"]') || activeEl?.closest?.('[role="dialog"]')
+      );
 
-      if (isTyping || isInsideDialog) return;
+      if (isEditableEl(targetEl) || isEditableEl(activeEl) || isInsideDialog) return;
 
       if (
         e.code === "Space" &&
@@ -2232,6 +2245,8 @@ export function ListeningSpeakingPageContent({
 /**
  * Deterministic SSR-safe & Client-URL-Adaptive Suspense Fallbacks
  */
+export const formatVideoLessonToShadowing = formatVideoLessonToUnified;
+
 export function ListeningSpeakingAudioSuspenseFallback() {
   return <ClientUrlAdaptiveMediaFallback forcedMedia="audio" />;
 }
@@ -2243,6 +2258,10 @@ export function ListeningSpeakingVideoSuspenseFallback() {
 export function ListeningSpeakingSuspenseFallback() {
   return <ClientUrlAdaptiveMediaFallback />;
 }
+
+export const DictationAudioSuspenseFallback = ListeningSpeakingAudioSuspenseFallback;
+export const DictationVideoSuspenseFallback = ListeningSpeakingVideoSuspenseFallback;
+export const DictationSuspenseFallback = ListeningSpeakingSuspenseFallback;
 
 export default function ListeningSpeakingPage({
   basePath = "/study/listening-speaking/audio",

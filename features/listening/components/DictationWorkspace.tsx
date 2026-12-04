@@ -291,13 +291,13 @@ export function DictationWorkspace({
   const tokenSizeClass = useMemo(() => {
     switch (fontSizeLevel) {
       case 1:
-        return "min-h-[38px] sm:min-h-[40px] px-3.5 sm:px-4 py-1.5 text-base sm:text-[17px] font-bold";
+        return "min-h-[2.375rem] sm:min-h-[2.5rem] px-3.5 sm:px-4 py-1.5 text-base sm:text-[1.0625rem] font-bold";
       case 2:
-        return "min-h-[42px] sm:min-h-[44px] px-4 sm:px-4.5 py-2 text-[17px] sm:text-lg font-bold";
+        return "min-h-[2.625rem] sm:min-h-[2.75rem] px-4 sm:px-4.5 py-2 text-[1.0625rem] sm:text-lg font-bold";
       case 3:
-        return "min-h-[46px] sm:min-h-[48px] px-4.5 sm:px-5 py-2.5 text-lg sm:text-xl font-bold";
+        return "min-h-[2.875rem] sm:min-h-[3rem] px-4.5 sm:px-5 py-2.5 text-lg sm:text-xl font-bold";
       default:
-        return "min-h-[34px] sm:min-h-[36px] px-3 sm:px-3.5 py-1 sm:py-1.5 text-sm sm:text-base font-bold";
+        return "min-h-[2.125rem] sm:min-h-[2.25rem] px-3 sm:px-3.5 py-1 sm:py-1.5 text-sm sm:text-base font-bold";
     }
   }, [fontSizeLevel]);
 
@@ -855,7 +855,7 @@ export function DictationWorkspace({
             {properNouns.length > 0 && (
               <div className="inline-flex items-center gap-1.5 ml-1 sm:ml-2 pl-2 border-l border-theme text-sub">
                 <Sparkles className="w-3 h-3 text-brand-text shrink-0" />
-                <span className="text-[11px] font-semibold text-sub">Tên riêng:</span>
+                <span className="text-[0.6875rem] font-semibold text-sub">Tên riêng:</span>
                 <div className="inline-flex items-center gap-1 flex-wrap">
                   {properNouns.map((noun, idx) => (
                     <button
@@ -1001,7 +1001,7 @@ export function DictationWorkspace({
               <PenLine className="w-3.5 h-3.5 text-brand-text shrink-0" />
               <span>Nội dung nghe chép chính tả</span>
             </label>
-            <span className="text-[11.5px] font-medium text-muted-theme hidden sm:inline">
+            <span className="text-[0.71875rem] font-medium text-muted-theme hidden sm:inline">
               <strong className="font-semibold text-main">Enter</strong> kiểm tra ·{" "}
               <strong className="font-semibold text-main">Alt+H</strong> chữ đầu ·{" "}
               <strong className="font-semibold text-main">Alt+R</strong> mở từ
@@ -1248,11 +1248,11 @@ export function DictationWorkspace({
                     title="Sao chép nội dung"
                   >
                     {copiedHelperText ? (
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center gap-1">
+                      <span className="text-emerald-600 dark:text-emerald-400 text-[0.6875rem] font-bold flex items-center gap-1">
                         <Check className="w-3 h-3 stroke-[2.5]" /> Đã chép
                       </span>
                     ) : (
-                      <span className="text-[11px] font-semibold flex items-center gap-1">
+                      <span className="text-[0.6875rem] font-semibold flex items-center gap-1">
                         <Copy className="w-3 h-3" /> Sao chép
                       </span>
                     )}
@@ -1263,7 +1263,7 @@ export function DictationWorkspace({
               {/* NỘI DUNG TAB HIỂN THỊ */}
               {/* Tab 1: Bản dịch tiếng Việt */}
               {((activeHelperTab === "translation" && translation) || (!ipa && translation)) && (
-                <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[13px] text-main font-medium leading-relaxed break-words">
+                <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[0.8125rem] text-main font-medium leading-relaxed break-words">
                   {translation.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim()}
                 </div>
               )}
@@ -1275,7 +1275,7 @@ export function DictationWorkspace({
                     <Speech className="w-4 h-4 shrink-0 text-brand-text" />
                     <span>IPA:</span>
                   </div>
-                  <p className="font-mono font-bold tracking-wide text-main leading-relaxed text-xs sm:text-[14px] selection:bg-brand-tint select-all">
+                  <p className="font-mono font-bold tracking-wide text-main leading-relaxed text-xs sm:text-[0.875rem] selection:bg-brand-tint select-all">
                     {ipa.startsWith("/") ? ipa : `/${ipa}/`}
                   </p>
                 </div>

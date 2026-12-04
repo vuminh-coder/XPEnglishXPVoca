@@ -3,6 +3,7 @@ import {
   LESSON_RATATOUILLE_ANTON_EGO,
   QUIZ_RATATOUILLE_ANTON_EGO,
 } from "../features/listening/data/lessons/lesson_ratatouille_anton_ego";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 
 describe("Ratatouille: Anton Ego's Food Critic Review (vid_ratatouille_anton_ego) - Complete Data Coverage Suite", () => {
   it("Test 1: Full Metadata & Duration Alignment", () => {
@@ -36,8 +37,8 @@ describe("Ratatouille: Anton Ego's Food Critic Review (vid_ratatouille_anton_ego
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(2.76);
-    expect(segments[segments.length - 1].endTime).toBe(118.94);
+    expect(segments[0].startTime).toBe(2.62);
+    expect(segments[segments.length - 1].endTime).toBe(118.93);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -62,7 +63,7 @@ describe("Ratatouille: Anton Ego's Food Critic Review (vid_ratatouille_anton_ego
   it("Test 4: Token Count Precision with Regular Expressions", () => {
     const segments = LESSON_RATATOUILLE_ANTON_EGO.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

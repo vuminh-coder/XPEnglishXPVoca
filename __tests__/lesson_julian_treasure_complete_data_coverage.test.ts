@@ -3,6 +3,7 @@ import {
   LESSON_JULIAN_TREASURE,
   QUIZ_JULIAN_TREASURE,
 } from "../features/listening/data/lessons/lesson_julian_treasure";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 
 describe("Julian Treasure: How to Speak So That People Want to Listen (vid_julian_treasure_speak) - Complete Data Coverage Suite", () => {
   it("Test 1: Full Metadata & Duration Alignment", () => {
@@ -35,8 +36,8 @@ describe("Julian Treasure: How to Speak So That People Want to Listen (vid_julia
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(13.96);
-    expect(segments[segments.length - 1].endTime).toBe(590.39);
+    expect(segments[0].startTime).toBe(13.86);
+    expect(segments[segments.length - 1].endTime).toBe(590.46);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -61,7 +62,7 @@ describe("Julian Treasure: How to Speak So That People Want to Listen (vid_julia
   it("Test 4: Token Count Precision with Regular Expressions", () => {
     const segments = LESSON_JULIAN_TREASURE.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

@@ -22,8 +22,8 @@
     margin-bottom: var(--space-4);
   }
   .right-sidebar-avatar {
-    width: 80px;
-    height: 80px;
+    width: 5rem;
+    height: 5rem;
     border-radius: var(--radius-full);
     margin: 0 auto var(--space-3);
     background: var(--gradient-primary);
@@ -110,8 +110,8 @@
     position: absolute;
     top: -3px;
     right: -3px;
-    width: 14px;
-    height: 14px;
+    width: 0.875rem;
+    height: 0.875rem;
     background: var(--error-500);
     border-radius: var(--radius-full);
     border: 2px solid var(--bg-card);

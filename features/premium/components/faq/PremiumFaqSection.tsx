@@ -166,7 +166,7 @@ export function PremiumFaqSection({
             <div className="border-y border-theme sm:overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs block sm:table">
                 <thead className="hidden sm:table-header-group">
-                  <tr className="border-b border-theme text-[11px] uppercase tracking-wider text-sub">
+                  <tr className="border-b border-theme text-[0.6875rem] uppercase tracking-wider text-sub">
                     <th scope="col" className="py-2 pr-3 font-bold">Mã giao dịch</th>
                     <th scope="col" className="py-2 px-3 font-bold">Gói cước</th>
                     <th scope="col" className="py-2 px-3 font-bold">Số tiền</th>
@@ -199,7 +199,7 @@ export function PremiumFaqSection({
                           ) : (
                             <Link
                               href={`/premium/checkout?plan=${ord.planKey}`}
-                              className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline min-h-[36px] sm:min-h-0"
+                              className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline min-h-[2.25rem] sm:min-h-0"
                             >
                               <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
                             </Link>
@@ -270,7 +270,7 @@ export function PremiumFaqSection({
             <ol className="space-y-2.5">
               {ACTIVATION_STEPS.map((st) => (
                 <li key={st.num} className="flex items-start gap-2.5 text-xs">
-                  <span className="w-5 h-5 rounded-full bg-brand-tint text-brand-text font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                  <span className="w-5 h-5 rounded-full bg-brand-tint text-brand-text font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                     {st.num}
                   </span>
                   <div className="min-w-0">
@@ -315,7 +315,7 @@ export function PremiumFaqSection({
                         transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-4 pr-2 sm:pr-8 text-xs sm:text-[13px] text-sub leading-relaxed font-medium">
+                        <p className="pb-4 pr-2 sm:pr-8 text-xs sm:text-[0.8125rem] text-sub leading-relaxed font-medium">
                           {faq.a}
                         </p>
                       </motion.div>

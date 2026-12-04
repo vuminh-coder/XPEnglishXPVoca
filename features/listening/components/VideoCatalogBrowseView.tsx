@@ -147,7 +147,7 @@ const VideoThumbnail: React.FC<{
       {hasFailed ? (
         <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-canvas-subtle px-3 text-center">
           <Film className="w-6 h-6 text-brand-text opacity-60" />
-          <span className="text-[11px] font-semibold text-sub line-clamp-1">
+          <span className="text-[0.6875rem] font-semibold text-sub line-clamp-1">
             {title}
           </span>
         </div>
@@ -351,7 +351,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm video theo chủ đề, phim, diễn giả..."
               aria-label="Tìm video theo chủ đề, phim, diễn giả"
-              className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-[13px] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
+              className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-[0.8125rem] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
             />
             {searchQuery && (
               <button
@@ -442,7 +442,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
           >
             <span>Tất cả</span>
             <span
-              className={`font-mono text-[11px] tabular-nums ${
+              className={`font-mono text-[0.6875rem] tabular-nums ${
                 selectedCategory === "all"
                   ? "text-white/80"
                   : "text-muted-theme"
@@ -475,7 +475,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 <span>{cat.name}</span>
                 {typeof cat.lessonsCount === "number" && (
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`font-mono text-[0.6875rem] tabular-nums ${
                       isActive
                         ? "text-white/80"
                         : "text-slate-400 dark:text-slate-500"
@@ -520,7 +520,7 @@ export const VideoCatalogBrowseView: React.FC<VideoCatalogBrowseViewProps> = ({
                 <>
                   <VideoCategoryIcon
                     slug={category.slug}
-                    className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-brand-text shrink-0"
+                    className="w-4 h-4 sm:w-[1.125rem] sm:h-[1.125rem] text-brand-text shrink-0"
                   />
                   <h2 className="text-base sm:text-lg font-bold text-main tracking-tight truncate">
                     {category.name}
@@ -672,7 +672,7 @@ const VideoCardItem: React.FC<{
         <Link
           href={`/study/listening-speaking/video/comprehension/${lesson.id}`}
           title="Làm bài Đọc hiểu AI +25 XP"
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline py-0.5 shrink-0"
+          className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-violet-600 dark:text-violet-400 hover:underline py-0.5 shrink-0"
         >
           <BookOpen className="w-3 h-3 shrink-0" />
           <span>Đọc hiểu AI</span>

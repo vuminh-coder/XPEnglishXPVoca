@@ -3,6 +3,7 @@ import {
   LESSON_TED_SCIENCE_HABITS,
   QUIZ_TED_SCIENCE_HABITS,
 } from "../features/listening/data/lessons/lesson_ted_science_habits";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 
 describe("TED-Ed: The Science of Habits (vid_ted_science_habits) - Complete Data Coverage Suite", () => {
   it("Test 1: Full Metadata & Duration Alignment", () => {
@@ -35,8 +36,8 @@ describe("TED-Ed: The Science of Habits (vid_ted_science_habits) - Complete Data
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(7.04);
-    expect(segments[segments.length - 1].endTime).toBe(281.69);
+    expect(segments[0].startTime).toBe(6.95);
+    expect(segments[segments.length - 1].endTime).toBe(281.83);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -61,7 +62,7 @@ describe("TED-Ed: The Science of Habits (vid_ted_science_habits) - Complete Data
   it("Test 4: Token Count Precision with Regular Expressions", () => {
     const segments = LESSON_TED_SCIENCE_HABITS.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

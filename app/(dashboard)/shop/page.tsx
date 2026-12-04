@@ -306,20 +306,20 @@ export default function ShopPage() {
           <div className="flex items-center gap-1.5 w-full">
             <Link
               href="/shop"
-              className="flex-1 min-h-[34px] px-2.5 rounded-lg bg-surface border border-theme text-brand-text text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="flex-1 min-h-[2.125rem] px-2.5 rounded-lg bg-surface border border-theme text-brand-text text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
               <span>Cửa hàng</span>
             </Link>
             <Link
               href="/premium"
-              className="flex-1 min-h-[34px] px-2.5 rounded-lg text-sub hover:text-main text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="flex-1 min-h-[2.125rem] px-2.5 rounded-lg text-sub hover:text-main text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <span>Premium</span>
             </Link>
             <Link
               href="/profile"
-              className="flex-1 min-h-[34px] px-2.5 rounded-lg text-sub hover:text-main text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
+              className="flex-1 min-h-[2.125rem] px-2.5 rounded-lg text-sub hover:text-main text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <span>Hồ sơ</span>
             </Link>

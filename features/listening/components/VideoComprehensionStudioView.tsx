@@ -626,7 +626,7 @@ export function VideoComprehensionStudioView({
                 {/* 1. Header: Question Stepper & Translation Switcher */}
                 <div className="space-y-2 sm:space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-xs font-bold flex-wrap">
-                    <span className="text-brand-text font-mono tracking-wider text-xs sm:text-[13px] font-extrabold uppercase">
+                    <span className="text-brand-text font-mono tracking-wider text-xs sm:text-[0.8125rem] font-extrabold uppercase">
                       {quizLang === "en"
                         ? `QUESTION ${currentQuestionIndex + 1} OF ${quizData?.questions.length}`
                         : `CÂU ${currentQuestionIndex + 1} TRÊN ${quizData?.questions.length}`}
@@ -638,8 +638,8 @@ export function VideoComprehensionStudioView({
                       title={showTranslation ? "Tắt bản dịch tiếng Việt phong cách phụ đề" : "Bật bản dịch tiếng Việt phong cách phụ đề"}
                     >
                       <div className="flex items-center gap-2">
-                        <Languages className="w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[2.5] text-brand-text shrink-0" />
-                        <span className="text-[13.5px] sm:text-sm font-semibold text-main tracking-normal font-sans">
+                        <Languages className="w-[1.125rem] h-[1.125rem] sm:w-5 sm:h-5 stroke-[2.5] text-brand-text shrink-0" />
+                        <span className="text-[0.84375rem] sm:text-sm font-semibold text-main tracking-normal font-sans">
                           Dịch Anh - Việt
                         </span>
                       </div>
@@ -691,7 +691,7 @@ export function VideoComprehensionStudioView({
                         initial={{ opacity: 0, height: 0, y: -4 }}
                         animate={{ opacity: 1, height: "auto", y: 0 }}
                         exit={{ opacity: 0, height: 0, y: -4 }}
-                        className="pl-4 pr-3 py-2 border-l-[3px] border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[13px] text-sub font-medium leading-relaxed my-1.5 break-words"
+                        className="pl-4 pr-3 py-2 border-l-[3px] border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[0.8125rem] text-sub font-medium leading-relaxed my-1.5 break-words"
                       >
                         {currentQ.questionVi || currentSentence?.translation || currentSentence?.vietnamese}
                       </motion.div>
@@ -754,12 +754,12 @@ export function VideoComprehensionStudioView({
                           )}
                         </div>
 
-                        <div className="flex-1 text-sm sm:text-[15.5px] font-bold text-main leading-snug pt-0.5">
+                        <div className="flex-1 text-sm sm:text-[0.96875rem] font-bold text-main leading-snug pt-0.5">
                           <div>{optEnText}</div>
 
                           {/* Phụ đề dịch tiếng Việt của từng đáp án */}
                           {showTranslation && optViText && (
-                            <div className="pl-3.5 pr-2.5 py-1.5 border-l-[3px] border-brand/60 bg-brand-tint rounded-r-lg text-xs sm:text-[13px] text-sub font-medium leading-relaxed mt-1.5 break-words">
+                            <div className="pl-3.5 pr-2.5 py-1.5 border-l-[3px] border-brand/60 bg-brand-tint rounded-r-lg text-xs sm:text-[0.8125rem] text-sub font-medium leading-relaxed mt-1.5 break-words">
                               {optViText}
                             </div>
                           )}
@@ -800,7 +800,7 @@ export function VideoComprehensionStudioView({
 
                         {/* Phụ đề giải thích tiếng Việt */}
                         {showTranslation && currentQ.explanationVi && (
-                          <div className="pl-4 pr-3 py-2 border-l-[3px] border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[13px] text-sub font-medium leading-relaxed mt-2 break-words">
+                          <div className="pl-4 pr-3 py-2 border-l-[3px] border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[0.8125rem] text-sub font-medium leading-relaxed mt-2 break-words">
                             {currentQ.explanationVi}
                           </div>
                         )}

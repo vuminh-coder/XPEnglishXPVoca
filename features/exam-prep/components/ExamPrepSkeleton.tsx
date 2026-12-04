@@ -284,7 +284,7 @@ export function WritingWorkspaceSkeleton() {
           <ShimmerBox className="w-full h-1.5 rounded-full" />
         </div>
 
-        <div className="min-h-[180px] sm:min-h-[220px] rounded-xl bg-surface-input border border-theme p-3.5 space-y-3">
+        <div className="min-h-[11.25rem] sm:min-h-[13.75rem] rounded-xl bg-surface-input border border-theme p-3.5 space-y-3">
           <ShimmerText className="h-4 w-full opacity-40" />
           <ShimmerText className="h-4 w-11/12 opacity-40" />
           <ShimmerText className="h-4 w-4/5 opacity-40" />
@@ -315,7 +315,7 @@ export function ExamWorkspaceSkeleton({
       aria-label="Đang tải phòng thi làm bài..."
     >
       <section className="flex flex-col flex-1 min-w-0 h-full min-h-0">
-        <header className="w-full h-[52px] bg-navbar/95 border-b border-theme px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
+        <header className="w-full h-[3.25rem] bg-navbar/95 border-b border-theme px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <ShimmerBox className="h-7 w-24 sm:w-28 rounded-lg shrink-0" />
             <ShimmerBox className="h-5 w-16 rounded-md shrink-0 bg-brand/20" />
@@ -337,8 +337,8 @@ export function ExamWorkspaceSkeleton({
         </div>
       </section>
 
-      <aside className="hidden lg:flex lg:flex-col w-[320px] xl:w-[348px] shrink-0 lg:border-l border-theme bg-surface h-full">
-        <div className="h-[52px] px-4 border-b border-theme flex items-center justify-between shrink-0">
+      <aside className="hidden lg:flex lg:flex-col w-[20rem] xl:w-[21.75rem] shrink-0 lg:border-l border-theme bg-surface h-full">
+        <div className="h-[3.25rem] px-4 border-b border-theme flex items-center justify-between shrink-0">
           <ShimmerText className="h-4 w-32 bg-brand/20" />
           <ShimmerText className="h-3.5 w-14" />
         </div>
@@ -395,7 +395,7 @@ export function ExamResultSkeleton() {
         <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-[var(--color-primary)]/20 via-[var(--color-primary-hover)]/15 to-[var(--xp-surface)] border border-brand-subtle shadow-md">
           <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6">
             <div className="flex items-center gap-4 sm:gap-5">
-              <ShimmerCircle className="w-[92px] h-[92px] sm:w-24 sm:h-24 bg-brand/20 border-4 border-brand/40 shrink-0" />
+              <ShimmerCircle className="w-[5.75rem] h-[5.75rem] sm:w-24 sm:h-24 bg-brand/20 border-4 border-brand/40 shrink-0" />
               <div className="space-y-2">
                 <ShimmerBox className="h-4 w-36 rounded-md bg-amber-400/30" />
                 <ShimmerText className="h-8 w-36 sm:w-48" />

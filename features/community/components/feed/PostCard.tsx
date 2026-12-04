@@ -56,7 +56,7 @@ export const PostCard: React.FC<PostCardProps> = ({
           <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
             {authorName}
           </h3>
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+          <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 truncate">
             {post.meta}
           </p>
         </div>
@@ -132,7 +132,7 @@ export const PostCard: React.FC<PostCardProps> = ({
                     <span className="text-xs font-bold text-main">
                       {cmtName}
                     </span>
-                    <span className="text-[11px] text-muted-theme">
+                    <span className="text-[0.6875rem] text-muted-theme">
                       {cmt.timeAgo || "Gần đây"}
                     </span>
                   </div>

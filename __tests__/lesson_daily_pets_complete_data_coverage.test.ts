@@ -3,6 +3,7 @@ import {
   LESSON_DAILY_PETS,
   QUIZ_DAILY_PETS,
 } from "../features/listening/data/lessons/lesson_daily_pets";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 
 describe("Daily English: Pets, Animals & Nature Conversation (575d216f-b275-468e-8a41-c3b26c0ac1ea) - Complete Data Coverage Suite", () => {
   it("Test 1: Full Metadata & Duration Alignment", () => {
@@ -35,8 +36,8 @@ describe("Daily English: Pets, Animals & Nature Conversation (575d216f-b275-468e
         expect(seg.startTime).toBeGreaterThan(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(13.0);
-    expect(segments[segments.length - 1].endTime).toBe(71.5);
+    expect(segments[0].startTime).toBe(12.86);
+    expect(segments[segments.length - 1].endTime).toBe(71.83);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -61,7 +62,7 @@ describe("Daily English: Pets, Animals & Nature Conversation (575d216f-b275-468e
   it("Test 4: Token Count Precision with Regular Expressions", () => {
     const segments = LESSON_DAILY_PETS.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

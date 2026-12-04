@@ -270,7 +270,7 @@ export function YouTubeImportDeck({
                     setImportError(null);
                   }}
                   placeholder="Dán link YouTube để tạo bài học (youtube.com/watch?v=...)"
-                  className="w-full h-9.5 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-main text-xs sm:text-[13px] font-medium focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
+                  className="w-full h-9.5 pl-9 pr-8 rounded-xl bg-surface-input border border-theme text-main text-xs sm:text-[0.8125rem] font-medium focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
                 />
                 {youtubeInput && (
                   <button

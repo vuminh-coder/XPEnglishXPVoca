@@ -3,6 +3,7 @@ import {
   LESSON_PSYCHOLOGY_OF_MONEY,
   QUIZ_PSYCHOLOGY_OF_MONEY,
 } from "../features/listening/data/lessons/lesson_psychology_of_money";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 
 describe("The Psychology of Money: Warren Buffett's Greatest Secret (vid_psychology_of_money) - Complete Data Coverage Suite", () => {
   it("Test 1: Full Metadata & Duration Alignment", () => {
@@ -35,8 +36,8 @@ describe("The Psychology of Money: Warren Buffett's Greatest Secret (vid_psychol
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(0.08);
-    expect(segments[segments.length - 1].endTime).toBe(47.0);
+    expect(segments[0].startTime).toBe(0);
+    expect(segments[segments.length - 1].endTime).toBe(46.16);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -61,7 +62,7 @@ describe("The Psychology of Money: Warren Buffett's Greatest Secret (vid_psychol
   it("Test 4: Token Count Precision with Regular Expressions", () => {
     const segments = LESSON_PSYCHOLOGY_OF_MONEY.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

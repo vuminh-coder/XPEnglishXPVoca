@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerGeminiApiKey, requireAuthenticatedAiCaller } from "@/infrastructure/security/aiGuard";
-
-const GEMINI_API_KEY = getServerGeminiApiKey();
+import {
+  GEMINI_MODELS,
+  getServerGeminiApiKey,
+  requireAuthenticatedAiCaller,
+} from "@/infrastructure/security/aiGuard";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(req: NextRequest) {
   try {
+    const GEMINI_API_KEY = getServerGeminiApiKey();
     const authGuard = await requireAuthenticatedAiCaller(req, "ai_ui_critique", 5, 60 * 1000);
     if ("errorResponse" in authGuard) {
       return authGuard.errorResponse;
@@ -49,40 +53,47 @@ Generate a structured critique in Vietnamese. Return ONLY a valid JSON object in
 
 Ensure the response is ONLY the JSON string. Do not include markdown code blocks, backticks, or any other wrapper.`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.7,
-            maxOutputTokens: 2048,
-          },
-        }),
-      }
-    );
+    let parsed: Record<string, unknown> | null = null;
+    for (const modelName of GEMINI_MODELS) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 2048,
+            },
+          }),
+        }
+      );
 
-    if (!res.ok) {
-      const errorText = await res.text();
-      console.error("Gemini API error:", errorText);
+      if (!res.ok) {
+        console.warn(`Gemini UI critique (${modelName}) status:`, res.status);
+        if (res.status === 429) break;
+        continue;
+      }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        parsed = JSON.parse(jsonMatch[0]);
+        break;
+      }
+    }
+
+    if (!parsed) {
       return NextResponse.json({ error: "AI service unavailable" }, { status: 502 });
     }
 
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-
-    // Extract JSON from response
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
-      return NextResponse.json({ error: "Failed to parse AI response" }, { status: 500 });
-    }
-
-    const parsed = JSON.parse(jsonMatch[0]);
     return NextResponse.json(parsed);
   } catch (error) {
-    console.error("UI Critique API error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể phân tích đánh giá giao diện lúc này.") },
+      { status: 500 }
+    );
   }
 }

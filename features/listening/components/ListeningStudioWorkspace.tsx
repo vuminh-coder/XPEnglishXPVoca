@@ -181,7 +181,7 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
             {isVideoLesson && currentLesson?.id && (
               <Link
                 href={`/study/dictation/video/comprehension/${currentLesson.id}`}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold text-main hover:bg-purple-500/10 dark:hover:bg-purple-500/15 transition-colors active:scale-95 whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[0.8125rem] font-bold text-main hover:bg-purple-500/10 dark:hover:bg-purple-500/15 transition-colors active:scale-95 whitespace-nowrap"
                 title="Làm bài trắc nghiệm đọc hiểu AI • +40 XP"
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />

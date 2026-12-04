@@ -286,14 +286,14 @@ function StudioWaveformCardComponent({
               className="w-14 sm:w-16 h-1.5 bg-surface-hover rounded-lg appearance-none cursor-pointer accent-[var(--color-primary)]"
               title={`Âm lượng: ${Math.round(effectiveVolume * 100)}%`}
             />
-            <span className="font-mono text-[10.5px] font-bold text-sub w-7 text-right tabular-nums">
+            <span className="font-mono text-[0.65625rem] font-bold text-sub w-7 text-right tabular-nums">
               {Math.round(effectiveVolume * 100)}%
             </span>
           </div>
         </div>
 
         {/* Unboxed Digital Timer & Total Duration */}
-        <div className="flex items-center gap-1 font-mono text-xs sm:text-[13px] tabular-nums">
+        <div className="flex items-center gap-1 font-mono text-xs sm:text-[0.8125rem] tabular-nums">
           <span className="font-extrabold text-slate-900 dark:text-white">
             {formatTime(playbackTime)}
           </span>
@@ -395,7 +395,7 @@ function StudioWaveformCardComponent({
                 style={{
                   left: `${Math.min(92, Math.max(8, hoverPercent * 100))}%`,
                 }}
-                className="absolute top-1 -translate-x-1/2 px-1.5 py-0.5 rounded-md bg-[var(--xp-text)]/90 text-[var(--xp-surface)] text-[10px] font-mono font-bold pointer-events-none shadow-md z-30 tabular-nums"
+                className="absolute top-1 -translate-x-1/2 px-1.5 py-0.5 rounded-md bg-[var(--xp-text)]/90 text-[var(--xp-surface)] text-[0.625rem] font-mono font-bold pointer-events-none shadow-md z-30 tabular-nums"
               >
                 {formatTime(Math.round(hoverPercent * effectiveDuration))}
               </div>
@@ -499,7 +499,7 @@ function StudioWaveformCardComponent({
                   aria-pressed={isActive}
                   onClick={() => onSpeedChange(spd)}
                   className={`${
-                    compact ? "pb-1 text-[11px]" : "pb-1.5 text-xs"
+                    compact ? "pb-1 text-[0.6875rem]" : "pb-1.5 text-xs"
                   } px-1 font-mono border-b-2 -mb-px transition-colors cursor-pointer select-none ${
                     isActive
                       ? "border-brand text-brand-text font-extrabold"

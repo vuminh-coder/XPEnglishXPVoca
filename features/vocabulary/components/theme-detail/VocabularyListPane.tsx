@@ -74,7 +74,7 @@ export function VocabularyListPane({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilterStatus(f.id)}
-                className={`relative px-3 py-2 text-[13px] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                className={`relative px-3 py-2 text-[0.8125rem] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   active
                     ? "font-bold text-brand-text"
                     : "font-medium text-sub hover:text-main"
@@ -82,7 +82,7 @@ export function VocabularyListPane({
               >
                 <span>
                   {f.label}{" "}
-                  <span className="text-xs sm:text-[11px] opacity-75 font-semibold">({f.count})</span>
+                  <span className="text-xs sm:text-[0.6875rem] opacity-75 font-semibold">({f.count})</span>
                 </span>
                 {active && (
                   <motion.span
@@ -106,7 +106,7 @@ export function VocabularyListPane({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm từ vựng, phiên âm hoặc nghĩa..."
-            className="w-full pl-9 pr-9 sm:pr-8 py-2 rounded-xl border border-theme bg-surface-input text-base sm:text-[13px] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full pl-9 pr-9 sm:pr-8 py-2 rounded-xl border border-theme bg-surface-input text-base sm:text-[0.8125rem] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
@@ -123,10 +123,10 @@ export function VocabularyListPane({
 
       {filteredVocabs.length === 0 ? (
         <div className="py-16 text-center max-w-md mx-auto space-y-2.5">
-          <p className="text-[15px] font-bold text-main">
+          <p className="text-[0.9375rem] font-bold text-main">
             Không tìm thấy từ vựng phù hợp
           </p>
-          <p className="text-[13px] text-sub">
+          <p className="text-[0.8125rem] text-sub">
             Thử đổi từ khóa tìm kiếm hoặc chuyển sang tab trạng thái khác.
           </p>
           {hasActiveFilter && (
@@ -136,7 +136,7 @@ export function VocabularyListPane({
                 setSearchQuery("");
                 setFilterStatus("all");
               }}
-              className="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-lg border border-theme text-[12.5px] font-semibold text-brand-text hover:border-brand/40 transition-colors cursor-pointer"
+              className="mt-2 inline-flex items-center px-3.5 py-1.5 rounded-lg border border-theme text-[0.78125rem] font-semibold text-brand-text hover:border-brand/40 transition-colors cursor-pointer"
             >
               Xóa bộ lọc
             </button>

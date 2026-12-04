@@ -27,8 +27,13 @@ import {
   Copy,
 } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
+import {
+  getScopedStorageKey,
+  isAuthenticatedStorageUser,
+} from "@/shared/utils/storageKeys";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 import { speakLessonText, stopTTS } from "@/shared/utils/ttsEngine";
@@ -121,7 +126,7 @@ export function ReadingPracticeStudio({
 }: ReadingPracticeStudioProps) {
   const router = useRouter();
   const { addToast } = useNotificationStore();
-  const { awardXp } = useUserStore();
+  const { user, awardXp } = useUserStore();
 
   // Full-width Studio Mode: collapse sidebar on entry and restore previous state on leave
   useEffect(() => {
@@ -187,7 +192,7 @@ export function ReadingPracticeStudio({
   const [savedWordsSet, setSavedWordsSet] = useState<Set<string>>(() => {
     if (typeof window === "undefined") return new Set();
     try {
-      const stored = localStorage.getItem("xp_voca_custom_notebook");
+      const stored = localStorage.getItem(getScopedStorageKey("xp_voca_custom_notebook", user?.id));
       if (stored) {
         const list = JSON.parse(stored);
         return new Set(list.map((item: any) => (item.word || "").toLowerCase()));
@@ -327,12 +332,14 @@ export function ReadingPracticeStudio({
     [passage.vocabularies, passage.passage]
   );
 
-  // Save Word to Personal Notebook
+  // Save Word to Personal Notebook & Sync Vocabulary Store + DB
   const handleSaveToNotebook = useCallback(
     (item: DeepWordDefinition) => {
       const wordKey = item.word.toLowerCase();
+      const notebookKey = getScopedStorageKey("xp_voca_custom_notebook", user?.id);
+      const uid = user?.id?.trim() || "local_user";
       try {
-        const stored = localStorage.getItem("xp_voca_custom_notebook") || "[]";
+        const stored = localStorage.getItem(notebookKey) || "[]";
         const parsed = JSON.parse(stored);
         if (parsed.some((w: any) => (w.word || "").toLowerCase() === wordKey)) {
           addToast({
@@ -343,6 +350,7 @@ export function ReadingPracticeStudio({
           return;
         }
 
+        const nowIso = new Date().toISOString();
         parsed.push({
           word: item.word,
           phonetic: item.ipa,
@@ -350,11 +358,54 @@ export function ReadingPracticeStudio({
           definitionVn: item.meaning,
           detailMeaning: item.detailMeaning,
           example: item.example,
-          savedAt: new Date().toISOString(),
+          savedAt: nowIso,
           context: passage.title,
         });
 
-        localStorage.setItem("xp_voca_custom_notebook", JSON.stringify(parsed));
+        localStorage.setItem(notebookKey, JSON.stringify(parsed));
+
+        const currentLearned = useVocabularyStore.getState().learned;
+        const alreadyInLearned = currentLearned.some(
+          (l) => (l.word && l.word.toLowerCase() === wordKey) || l.vocabId === wordKey
+        );
+        if (!alreadyInLearned) {
+          const updatedLearned = [
+            {
+              userId: uid,
+              vocabId: wordKey,
+              word: wordKey,
+              phonetic: item.ipa,
+              pos: item.pos,
+              definitionVn: item.meaning,
+              proficiency: 1,
+              isFavorite: true,
+              lastPracticed: nowIso,
+              nextReview: nowIso,
+            },
+            ...currentLearned,
+          ];
+          useVocabularyStore.setState({ learned: updatedLearned });
+          localStorage.setItem(`xp_voca_learned_${uid}`, JSON.stringify(updatedLearned));
+          if (isAuthenticatedStorageUser(uid)) {
+            void fetch("/api/user/vocab", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                vocabId: wordKey,
+                word: item.word,
+                phonetic: item.ipa,
+                pos: item.pos,
+                definition: item.meaning,
+                definitionVn: item.meaning,
+                proficiency: 1,
+                isFavorite: true,
+                lastPracticed: nowIso,
+                nextReview: nowIso,
+              }),
+            }).catch(() => {});
+          }
+        }
+
         setSavedWordsSet((prev) => new Set([...prev, wordKey]));
         awardXp(5, "vocabulary");
 
@@ -371,7 +422,7 @@ export function ReadingPracticeStudio({
         });
       }
     },
-    [passage.title, awardXp, addToast]
+    [passage.title, user?.id, awardXp, addToast]
   );
 
   const handleCopyIpa = (ipaText?: string) => {
@@ -470,24 +521,25 @@ export function ReadingPracticeStudio({
           });
 
           if (data.profile) {
-            useAuthStore.getState().updateUserStats({
+            useUserStore.getState().updateUserStats({
               totalXp: data.profile.totalXp,
               level: data.profile.level,
               title: data.profile.title,
               coins: data.profile.coins,
               minutesStudied: data.profile.minutesStudied,
             });
-            useAuthStore.getState().syncStreak(true);
+            useUserStore.getState().syncStreak(true);
           } else if (!(data.isPersisted || data.persisted)) {
             awardXp(data.summary.xpEarned, "reading");
           }
 
           try {
-            const saved = localStorage.getItem("xp_reading_completed_passages");
+            const completedKey = getScopedStorageKey("xp_reading_completed_passages", user?.id);
+            const saved = localStorage.getItem(completedKey);
             const list: string[] = saved ? JSON.parse(saved) : [];
             if (!list.includes(passage.id)) {
               list.push(passage.id);
-              localStorage.setItem("xp_reading_completed_passages", JSON.stringify(list));
+              localStorage.setItem(completedKey, JSON.stringify(list));
             }
           } catch {}
           return;
@@ -512,11 +564,12 @@ export function ReadingPracticeStudio({
       awardXp(xpReward, "reading");
 
       try {
-        const saved = localStorage.getItem("xp_reading_completed_passages");
+        const completedKey = getScopedStorageKey("xp_reading_completed_passages", user?.id);
+        const saved = localStorage.getItem(completedKey);
         const list: string[] = saved ? JSON.parse(saved) : [];
         if (!list.includes(passage.id)) {
           list.push(passage.id);
-          localStorage.setItem("xp_reading_completed_passages", JSON.stringify(list));
+          localStorage.setItem(completedKey, JSON.stringify(list));
         }
       } catch {}
     } finally {
@@ -607,7 +660,7 @@ export function ReadingPracticeStudio({
           </div>
         }
       >
-        <span className="text-xs sm:text-sm font-bold text-main truncate max-w-full sm:max-w-[280px] font-display">
+        <span className="text-xs sm:text-sm font-bold text-main truncate max-w-full sm:max-w-[17.5rem] font-display">
           {passage.title}
         </span>
       </AppTopHeader>
@@ -618,7 +671,7 @@ export function ReadingPracticeStudio({
           <button
             type="button"
             onClick={() => setMobileViewTab("passage")}
-            className={`min-h-[36px] px-1 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[2.25rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "passage"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
@@ -634,7 +687,7 @@ export function ReadingPracticeStudio({
               setMobileViewTab("questions");
               setActiveRightTab("questions");
             }}
-            className={`min-h-[36px] px-1 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[2.25rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "questions"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
@@ -650,7 +703,7 @@ export function ReadingPracticeStudio({
               setMobileViewTab("dictionary");
               setActiveRightTab("dictionary");
             }}
-            className={`min-h-[36px] px-1 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[2.25rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "dictionary"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
@@ -671,7 +724,7 @@ export function ReadingPracticeStudio({
           } min-w-0 h-full min-h-0 bg-canvas relative overflow-hidden`}
         >
           {/* Desktop Unified Left TopBar (Matches AiConversationTopBar height & surface) */}
-          <header className="hidden lg:flex h-[52px] px-5 lg:px-8 border-b border-theme bg-navbar items-center justify-between gap-3 shrink-0 z-20">
+          <header className="hidden lg:flex h-[3.25rem] px-5 lg:px-8 border-b border-theme bg-navbar items-center justify-between gap-3 shrink-0 z-20">
             <button
               type="button"
               onClick={handleBack}
@@ -687,7 +740,7 @@ export function ReadingPracticeStudio({
                 {getLevelLabel(passage.level)}
               </span>
               <span className="text-muted-theme">·</span>
-              <span className="font-medium truncate max-w-[300px] text-main">
+              <span className="font-medium truncate max-w-[18.75rem] text-main">
                 {passage.title}
               </span>
               <span className="text-muted-theme">·</span>
@@ -767,7 +820,7 @@ export function ReadingPracticeStudio({
               <div className="space-y-2 pb-4 border-b border-theme select-none">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold font-mono bg-brand-tint text-brand-text">
+                    <span className="px-2 py-0.5 rounded-full text-[0.6875rem] font-bold font-mono bg-brand-tint text-brand-text">
                       {getLevelLabel(passage.level)}
                     </span>
                     <span className="text-xs font-medium text-sub">
@@ -793,7 +846,7 @@ export function ReadingPracticeStudio({
                     ? "text-sm leading-[1.8]"
                     : fontSizeLevel === "lg"
                     ? "text-lg leading-[1.9]"
-                    : "text-[15.5px] sm:text-base leading-[1.85]"
+                    : "text-[0.96875rem] sm:text-base leading-[1.85]"
                 }`}
               >
                 {paragraphs.map((paragraph, pIdx) => {
@@ -859,7 +912,7 @@ export function ReadingPracticeStudio({
                       </div>
 
                       {showBilingual && transPara && (
-                        <div className="pl-3.5 py-0.5 border-l-2 border-brand-subtle text-[13px] sm:text-sm text-sub font-normal leading-relaxed">
+                        <div className="pl-3.5 py-0.5 border-l-2 border-brand-subtle text-[0.8125rem] sm:text-sm text-sub font-normal leading-relaxed">
                           {transPara}
                         </div>
                       )}
@@ -891,10 +944,10 @@ export function ReadingPracticeStudio({
           data-testid="reading-right-panel"
           className={`${
             mobileViewTab !== "passage" ? "flex flex-col flex-1 lg:flex-none" : "hidden lg:flex lg:flex-col"
-          } w-full lg:w-[320px] xl:w-[336px] shrink-0 lg:border-l border-theme bg-canvas lg:bg-surface h-full min-h-0 overflow-hidden`}
+          } w-full lg:w-[20rem] xl:w-[21rem] shrink-0 lg:border-l border-theme bg-canvas lg:bg-surface h-full min-h-0 overflow-hidden`}
         >
           {/* Desktop Tab Switcher Aligned 1:1 With Left TopBar (52px) */}
-          <div className="hidden lg:flex items-center gap-5 px-4 h-[52px] border-b border-theme shrink-0">
+          <div className="hidden lg:flex items-center gap-5 px-4 h-[3.25rem] border-b border-theme shrink-0">
             <button
               type="button"
               onClick={() => setActiveRightTab("questions")}
@@ -935,7 +988,7 @@ export function ReadingPracticeStudio({
                   <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-3.5 scrollbar-thin">
                     {/* Compact Numeric Step Indicators */}
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-muted-theme shrink-0">
+                      <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme shrink-0">
                         Câu {currentQuestionIndex + 1}/{passage.questions.length}
                       </span>
                       <div className="flex flex-wrap items-center justify-end gap-1.5 lg:gap-1">
@@ -1000,7 +1053,7 @@ export function ReadingPracticeStudio({
                             disabled={isSubmitted}
                             type="button"
                             onClick={() => handleSelectOption(q.id, optIdx)}
-                            className={`w-full py-2.5 px-3 rounded-xl border text-left text-xs sm:text-[13px] font-medium flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                            className={`w-full py-2.5 px-3 rounded-xl border text-left text-xs sm:text-[0.8125rem] font-medium flex items-center justify-between gap-2 transition-all cursor-pointer ${
                               isThisCorrect
                                 ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold"
                                 : isThisWrongChosen
@@ -1012,7 +1065,7 @@ export function ReadingPracticeStudio({
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <span
-                                className={`w-5.5 h-5.5 rounded-md flex items-center justify-center text-[11px] font-mono font-bold shrink-0 transition-colors ${
+                                className={`w-5.5 h-5.5 rounded-md flex items-center justify-center text-[0.6875rem] font-mono font-bold shrink-0 transition-colors ${
                                   isThisCorrect
                                     ? "bg-emerald-600 text-white"
                                     : isThisWrongChosen
@@ -1107,7 +1160,7 @@ export function ReadingPracticeStudio({
                               <p className="text-xs font-bold text-main">
                                 Đúng {quizScore.correct}/{quizScore.total} câu
                               </p>
-                              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                              <span className="text-[0.6875rem] text-emerald-600 dark:text-emerald-400 font-semibold">
                                 +{serverFeedback?.xpEarned ?? quizScore.correct * 15 + 20} XP Đọc hiểu
                               </span>
                             </div>
@@ -1204,7 +1257,7 @@ export function ReadingPracticeStudio({
                             <h3 className="text-xl sm:text-2xl font-extrabold text-main capitalize font-display">
                               {selectedDeepWord.word}
                             </h3>
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono bg-brand-tint text-brand-text">
+                            <span className="px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-mono bg-brand-tint text-brand-text">
                               {selectedDeepWord.pos}
                             </span>
                           </div>
@@ -1256,7 +1309,7 @@ export function ReadingPracticeStudio({
                         <button
                           type="button"
                           onClick={() => speakLessonText(selectedDeepWord.word, { rate: 1.0 })}
-                          className="min-h-[36px] px-3 py-1.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="min-h-[2.25rem] px-3 py-1.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
                           <span>Nghe chuẩn (1.0x)</span>
@@ -1264,7 +1317,7 @@ export function ReadingPracticeStudio({
                         <button
                           type="button"
                           onClick={() => speakLessonText(selectedDeepWord.word, { rate: 0.75 })}
-                          className="min-h-[36px] px-3 py-1.5 rounded-full bg-surface-hover hover:bg-surface border border-theme text-sub hover:text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="min-h-[2.25rem] px-3 py-1.5 rounded-full bg-surface-hover hover:bg-surface border border-theme text-sub hover:text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Volume1 className="w-3.5 h-3.5" />
                           <span>Nghe chậm (0.75x)</span>
@@ -1274,7 +1327,7 @@ export function ReadingPracticeStudio({
 
                     {/* Meaning & Real Detail Meaning */}
                     <div className="space-y-1.5">
-                      <span className="text-[11px] font-bold text-muted-theme uppercase tracking-wider block">
+                      <span className="text-[0.6875rem] font-bold text-muted-theme uppercase tracking-wider block">
                         Nghĩa tiếng Việt
                       </span>
                       <p className="text-sm sm:text-base text-main font-bold leading-relaxed">
@@ -1291,7 +1344,7 @@ export function ReadingPracticeStudio({
                     {selectedDeepWord.example && (
                       <div className="p-4 rounded-2xl bg-canvas-subtle border border-theme space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-muted-theme uppercase tracking-wider">
+                          <span className="text-[0.6875rem] font-bold text-muted-theme uppercase tracking-wider">
                             Ngữ cảnh trong bài đọc
                           </span>
                           <button
@@ -1312,7 +1365,7 @@ export function ReadingPracticeStudio({
                     {/* Real Synonyms Only */}
                     {selectedDeepWord.synonyms && selectedDeepWord.synonyms.length > 0 && (
                       <div className="space-y-2">
-                        <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
+                        <span className="text-[0.6875rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
                           Từ đồng nghĩa
                         </span>
                         <div className="flex flex-wrap gap-1.5">

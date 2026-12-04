@@ -78,7 +78,7 @@ vi.mock("framer-motion", () => {
 
 import { StudioTopHeader } from "@/features/listening/components/StudioTopHeader";
 import { ShadowingStudioWorkspace } from "@/features/shadowing/components/ShadowingStudioWorkspace";
-import { ShadowingPageContent } from "@/features/shadowing/components/ShadowingPageContent";
+import { ListeningSpeakingPageContent } from "@/features/listening/components/ListeningSpeakingPageContent";
 import { useUiStore } from "@/stores/uiStore";
 
 describe("Shadowing Studio Keyboard Shortcuts (Space = Play/Pause, W = Record/Stop)", () => {
@@ -235,7 +235,11 @@ describe("Shadowing Studio Keyboard Shortcuts (Space = Play/Pause, W = Record/St
     );
 
     const { container } = render(
-      <ShadowingPageContent initialMode="video" basePath="/study/shadowing/video" />
+      <ListeningSpeakingPageContent
+        initialMode="video"
+        defaultPracticeMode="shadowing"
+        basePath="/study/shadowing/video"
+      />
     );
 
     const recBtn = await screen.findByRole("button", { name: /Thu âm & Chấm điểm/i });

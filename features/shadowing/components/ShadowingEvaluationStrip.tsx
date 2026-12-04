@@ -175,7 +175,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                     </React.Fragment>
                   ))}
                   {weakWordSummary.remainingCount > 0 && (
-                    <span className="text-[11px] font-medium text-muted-theme tabular-nums">
+                    <span className="text-[0.6875rem] font-medium text-muted-theme tabular-nums">
                       (+{weakWordSummary.remainingCount})
                     </span>
                   )}

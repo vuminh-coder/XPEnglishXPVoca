@@ -26,7 +26,6 @@ export * from "./components/VideoCatalogBrowseView";
 export * from "./components/VideoRequestModal";
 export * from "./components/VideoComprehensionQuizModal";
 export * from "./components/VideoComprehensionStudioView";
-export * from "./components/DictationPageContent";
 export * from "./components/StudyMediaHubTabs";
 export * from "./components/StudioMobileTabBar";
 export * from "./components/StudioSentenceMetaBar";

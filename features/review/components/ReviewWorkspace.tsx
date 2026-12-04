@@ -44,21 +44,24 @@ import { ReviewSkeleton } from '@/features/review';
 import { useStudyTimeTracker } from '@/shared/hooks/useStudyTimeTracker';
 import { getBasicVocabularyById } from '@/features/vocabulary/data/basicVocabularies';
 import { getAdvancedVocabularyById } from '@/features/vocabulary/data/advancedVocabularies';
+import {
+  getBookmarkedWords as getScopedBookmarkedWords,
+  getBookmarkStorageKey,
+} from '@/features/practice/utils/bookmark';
 
-const BOOKMARK_KEY = 'xp_bookmarked_words';
-
-function getBookmarkedWords(): string[] {
+function getBookmarkedWords(userId?: string | null): string[] {
+  if (!userId) return getScopedBookmarkedWords();
   if (typeof window === 'undefined') return [];
   try {
-    return JSON.parse(localStorage.getItem(BOOKMARK_KEY) || '[]');
+    return JSON.parse(localStorage.getItem(getBookmarkStorageKey(userId)) || '[]');
   } catch {
     return [];
   }
 }
 
-function saveBookmarkedWords(words: string[]) {
+function saveBookmarkedWords(words: string[], userId?: string | null) {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(BOOKMARK_KEY, JSON.stringify(words));
+    localStorage.setItem(getBookmarkStorageKey(userId), JSON.stringify(words));
   }
 }
 
@@ -165,7 +168,7 @@ export function ReviewWorkspace() {
   );
 
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(() =>
-    new Set(getBookmarkedWords())
+    new Set(getBookmarkedWords(user?.id))
   );
 
   useEffect(() => {
@@ -183,8 +186,8 @@ export function ReviewWorkspace() {
   }, [user?.id, loadLearnedWords]);
 
   useEffect(() => {
-    setBookmarkedIds(new Set(getBookmarkedWords()));
-  }, []);
+    setBookmarkedIds(new Set(getBookmarkedWords(user?.id)));
+  }, [user?.id]);
 
   // Clean TTS on unmount
   useEffect(() => {
@@ -456,7 +459,7 @@ export function ReviewWorkspace() {
   };
 
   const handleToggleBookmark = (wordId: string) => {
-    const bookmarked = getBookmarkedWords();
+    const bookmarked = getBookmarkedWords(user?.id);
     const idx = bookmarked.indexOf(wordId);
     let updated: boolean;
     if (idx >= 0) {
@@ -466,7 +469,7 @@ export function ReviewWorkspace() {
       bookmarked.push(wordId);
       updated = true;
     }
-    saveBookmarkedWords(bookmarked);
+    saveBookmarkedWords(bookmarked, user?.id);
     setBookmarkedIds(new Set(bookmarked));
     addToast({
       type: updated ? 'success' : 'info',
@@ -647,7 +650,7 @@ export function ReviewWorkspace() {
                   {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => (
                     <div
                       key={d}
-                      className="text-[10.5px] sm:text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-display"
+                      className="text-[0.65625rem] sm:text-[0.6875rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider font-display"
                     >
                       {d}
                     </div>
@@ -690,7 +693,7 @@ export function ReviewWorkspace() {
                         className={cellClass}
                       >
                         {/* Zone 1: Fixed Baseline Date Number */}
-                        <span className="font-mono text-xs sm:text-[13px] tabular-nums leading-none font-bold">
+                        <span className="font-mono text-xs sm:text-[0.8125rem] tabular-nums leading-none font-bold">
                           {cellDate.getDate()}
                         </span>
 
@@ -698,7 +701,7 @@ export function ReviewWorkspace() {
                         <div className="h-3.5 flex items-center justify-center w-full">
                           {dueCount > 0 ? (
                             <span
-                              className={`px-1.5 h-3.5 min-w-3.5 rounded-full flex items-center justify-center text-[8px] sm:text-[9px] font-black leading-none shadow-2xs font-mono ${
+                              className={`px-1.5 h-3.5 min-w-3.5 rounded-full flex items-center justify-center text-[0.5rem] sm:text-[0.5625rem] font-black leading-none shadow-2xs font-mono ${
                                 isSelected
                                   ? 'bg-white/20 dark:bg-white/20 text-white border border-white/40 backdrop-blur-xs'
                                   : 'bg-amber-500 text-white'
@@ -725,7 +728,7 @@ export function ReviewWorkspace() {
               </div>
 
               {/* Calendar Legend */}
-              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 pt-3 border-t border-theme text-[10.5px] sm:text-[11px] font-medium text-sub">
+              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 pt-3 border-t border-theme text-[0.65625rem] sm:text-[0.6875rem] font-medium text-sub">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-md bg-brand" />
                   <span>Đang chọn</span>
@@ -757,7 +760,7 @@ export function ReviewWorkspace() {
                       <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
                     </div>
                     <div>
-                      <h3 className="text-xs sm:text-[13px] font-bold text-main uppercase tracking-wider font-display">
+                      <h3 className="text-xs sm:text-[0.8125rem] font-bold text-main uppercase tracking-wider font-display">
                         Phân Bố Cấp Độ Ghi Nhớ
                       </h3>
                       <span className="text-xs text-sub font-medium">
@@ -792,7 +795,7 @@ export function ReviewWorkspace() {
                           title="Bấm để lọc từ Đã Vững (Cấp 4-5)"
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-[11px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-normal sm:tracking-wider flex items-center gap-1 whitespace-nowrap">
+                            <span className="text-[0.6875rem] sm:text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-normal sm:tracking-wider flex items-center gap-1 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                               Đã Vững
                             </span>
@@ -806,7 +809,7 @@ export function ReviewWorkspace() {
                             </span>
                             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">từ</span>
                             {isMasteredSelected && (
-                              <span className="ml-auto text-[11px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono whitespace-nowrap">
+                              <span className="ml-auto text-[0.6875rem] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono whitespace-nowrap">
                                 Đang lọc
                               </span>
                             )}
@@ -825,7 +828,7 @@ export function ReviewWorkspace() {
                           title="Bấm để lọc từ Cần Ôn (Cấp 1-3)"
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-[11px] sm:text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-normal sm:tracking-wider flex items-center gap-1 whitespace-nowrap">
+                            <span className="text-[0.6875rem] sm:text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-normal sm:tracking-wider flex items-center gap-1 whitespace-nowrap">
                               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
                               Cần Ôn
                             </span>
@@ -839,7 +842,7 @@ export function ReviewWorkspace() {
                             </span>
                             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">từ</span>
                             {isDueSelected && (
-                              <span className="ml-auto text-[11px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 font-mono whitespace-nowrap">
+                              <span className="ml-auto text-[0.6875rem] sm:text-xs font-bold text-amber-600 dark:text-amber-400 font-mono whitespace-nowrap">
                                 Đang lọc
                               </span>
                             )}
@@ -1007,7 +1010,7 @@ export function ReviewWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleProficiencyChange('all')}
-                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+                  className={`min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedProficiency === 'all'
                       ? 'bg-brand text-white shadow-2xs'
                       : 'bg-surface text-sub border border-theme hover:text-main'
@@ -1019,7 +1022,7 @@ export function ReviewWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleProficiencyChange(selectedProficiency === 'due_group' ? 'all' : 'due_group')}
-                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+                  className={`min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedProficiency === 'due_group'
                       ? 'bg-amber-500 text-white shadow-2xs'
                       : 'bg-surface text-sub border border-theme hover:text-main'
@@ -1031,7 +1034,7 @@ export function ReviewWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleProficiencyChange(selectedProficiency === 'mastered_group' ? 'all' : 'mastered_group')}
-                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
+                  className={`min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
                     selectedProficiency === 'mastered_group'
                       ? 'bg-emerald-500 text-white shadow-2xs'
                       : 'bg-surface text-sub border border-theme hover:text-main'
@@ -1045,7 +1048,7 @@ export function ReviewWorkspace() {
                   <button
                     type="button"
                     onClick={() => handleProficiencyChange('all')}
-                    className="min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-brand text-white shadow-2xs flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+                    className="min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-brand text-white shadow-2xs flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                     title="Bấm để hủy lọc cấp độ này"
                   >
                     <span>Cấp {selectedProficiency}</span>
@@ -1057,7 +1060,7 @@ export function ReviewWorkspace() {
                 <button
                   type="button"
                   onClick={() => handleBookmarkChange(selectedBookmark === 'bookmark' ? 'all' : 'bookmark')}
-                  className={`min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
+                  className={`min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap ${
                     selectedBookmark === 'bookmark'
                       ? 'bg-rose-500 text-white shadow-2xs'
                       : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white'
@@ -1301,14 +1304,14 @@ export function ReviewWorkspace() {
                         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                           {posInfo && (
                             <span
-                              className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border ${posInfo.color}`}
+                              className={`px-2 py-0.5 rounded-md text-[0.625rem] font-black uppercase tracking-wider border ${posInfo.color}`}
                             >
                               {posInfo.label}
                             </span>
                           )}
 
                           {v.proficiency === 5 && (
-                            <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center gap-1">
+                            <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center gap-1">
                               <Crown className="w-3 h-3 text-emerald-500" />
                               <span>Làm chủ</span>
                             </span>
@@ -1408,7 +1411,7 @@ export function ReviewWorkspace() {
                           >
                             {v.synonyms && v.synonyms.length > 0 && (
                               <div>
-                                <span className="font-bold text-muted-theme block text-[10.5px]">Đồng nghĩa:</span>
+                                <span className="font-bold text-muted-theme block text-[0.65625rem]">Đồng nghĩa:</span>
                                 <span className="text-brand-text font-bold">
                                   {v.synonyms.join(', ')}
                                 </span>
@@ -1416,7 +1419,7 @@ export function ReviewWorkspace() {
                             )}
                             {v.antonyms && v.antonyms.length > 0 && (
                               <div>
-                                <span className="font-bold text-muted-theme block text-[10.5px]">Trái nghĩa:</span>
+                                <span className="font-bold text-muted-theme block text-[0.65625rem]">Trái nghĩa:</span>
                                 <span className="text-rose-500 font-bold">
                                   {v.antonyms.join(', ')}
                                 </span>

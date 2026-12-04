@@ -78,14 +78,14 @@ export function ExamConfiguratorBanner({
                   <h4 className="text-xs sm:text-sm font-bold text-main font-display">
                     Studio Biên Soạn Đề Thi Gemini AI
                   </h4>
-                  <p className="text-[11px] text-sub mt-0.5">
+                  <p className="text-[0.6875rem] text-sub mt-0.5">
                     Tự động tạo câu hỏi trắc nghiệm & đề thi bám sát định dạng chuẩn TOEIC & IELTS
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold font-mono px-2.5 py-1 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle items-center gap-1.5 hidden sm:inline-flex">
+                <span className="text-[0.6875rem] font-bold font-mono px-2.5 py-1 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle items-center gap-1.5 hidden sm:inline-flex">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
                   AI Adaptive Engine
                 </span>
@@ -113,7 +113,7 @@ export function ExamConfiguratorBanner({
                   placeholder="VD: Business, Travel, Technology, Daily..."
                   value={aiTopic}
                   onChange={(e) => setAiTopic(e.target.value)}
-                  className="w-full h-10 px-3.5 text-xs sm:text-[13px] font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all shadow-2xs"
+                  className="w-full h-10 px-3.5 text-xs sm:text-[0.8125rem] font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all shadow-2xs"
                 />
                 <div className="flex items-center gap-1.5 overflow-x-auto pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {["Kinh doanh", "Du lịch", "Công nghệ", "Môi trường"].map((chip) => (
@@ -121,7 +121,7 @@ export function ExamConfiguratorBanner({
                       key={chip}
                       type="button"
                       onClick={() => setAiTopic(chip)}
-                      className={`px-2.5 py-1 rounded-lg text-[10.5px] font-semibold border cursor-pointer transition-colors shrink-0 ${
+                      className={`px-2.5 py-1 rounded-lg text-[0.65625rem] font-semibold border cursor-pointer transition-colors shrink-0 ${
                         aiTopic === chip
                           ? "bg-brand-tint border-brand-subtle text-brand-text font-bold"
                           : "bg-surface-hover text-sub hover:text-main hover:border-theme-strong border-theme"
@@ -156,7 +156,7 @@ export function ExamConfiguratorBanner({
                       }`}
                     >
                       <span className="font-bold">{opt.label}</span>
-                      <span className="text-[9.5px] opacity-80">{opt.sub}</span>
+                      <span className="text-[0.59375rem] opacity-80">{opt.sub}</span>
                     </button>
                   ))}
                 </div>
@@ -185,7 +185,7 @@ export function ExamConfiguratorBanner({
                       }`}
                     >
                       <span className="font-bold">{opt.label}</span>
-                      <span className="text-[9.5px] opacity-80">{opt.sub}</span>
+                      <span className="text-[0.59375rem] opacity-80">{opt.sub}</span>
                     </button>
                   ))}
                 </div>
@@ -202,7 +202,7 @@ export function ExamConfiguratorBanner({
                       Gemini AI đang sinh đề thi: {aiTopic || "Tổng Hợp"}
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono font-bold text-brand-text bg-brand-tint px-2 py-0.5 rounded-md">
+                  <span className="text-[0.6875rem] font-mono font-bold text-brand-text bg-brand-tint px-2 py-0.5 rounded-md">
                     {aiQuestionCount} câu • Mục tiêu {aiTargetScore}
                   </span>
                 </div>
@@ -223,7 +223,7 @@ export function ExamConfiguratorBanner({
                 type="button"
                 disabled={isAiGenerating}
                 onClick={onGenerateAiExam}
-                className="w-full sm:w-auto h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-[13px] font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all font-display ml-auto disabled:opacity-60"
+                className="w-full sm:w-auto h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-[0.8125rem] font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all font-display ml-auto disabled:opacity-60"
               >
                 {isAiGenerating ? (
                   <>

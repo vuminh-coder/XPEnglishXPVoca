@@ -76,7 +76,7 @@ function renderMaskedSentence(
   }
 
   return (
-    <span className="font-display font-medium text-main leading-relaxed text-[13.5px] sm:text-[14px]">
+    <span className="font-display font-medium text-main leading-relaxed text-[0.84375rem] sm:text-[0.875rem]">
       {parts.map((part, index) => {
         if (part.toLowerCase() === dictationWord.toLowerCase()) {
           if (!dictationAnswered) {
@@ -337,7 +337,7 @@ export function DictationTabPane({
                       {resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord)}
                     </strong>
                     {nearMissFeedback && (
-                      <span className="block text-[11px] font-medium text-amber-700 dark:text-amber-300 mt-1">
+                      <span className="block text-[0.6875rem] font-medium text-amber-700 dark:text-amber-300 mt-1">
                         {nearMissFeedback}
                       </span>
                     )}
@@ -394,7 +394,7 @@ export function DictationTabPane({
 
         {/* Nearby Sentences Context Switcher */}
         <div className="pt-2.5 border-t border-slate-200/75 dark:border-slate-800 space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Ngữ cảnh lân cận
           </p>
           <div className="divide-y divide-slate-200/60 dark:divide-slate-800/80">
@@ -412,7 +412,7 @@ export function DictationTabPane({
                       : "text-sub hover:text-main"
                   }`}
                 >
-                  <span className="font-mono text-[11px] shrink-0 tabular-nums">#{idx + 1}</span>
+                  <span className="font-mono text-[0.6875rem] shrink-0 tabular-nums">#{idx + 1}</span>
                   <span className="truncate">{item.textEn}</span>
                 </button>
               );

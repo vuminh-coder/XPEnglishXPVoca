@@ -36,14 +36,14 @@ export function ExamSubmitConfirmModal({
           </h3>
         </div>
 
-        <p className="text-xs sm:text-[13px] text-sub leading-relaxed font-sans">
+        <p className="text-xs sm:text-[0.8125rem] text-sub leading-relaxed font-sans">
           Vui lòng kiểm tra tiến trình hoàn thành bài làm trước khi hệ thống tính điểm chính thức:
         </p>
 
         {/* Statistics Summary Chips */}
         <div className="grid grid-cols-3 gap-2.5">
           <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/40 text-center">
-            <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 block uppercase font-sans tracking-wider">
+            <span className="text-[0.625rem] font-bold text-emerald-600 dark:text-emerald-400 block uppercase font-sans tracking-wider">
               Đã Làm
             </span>
             <span className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-300 font-mono">
@@ -58,7 +58,7 @@ export function ExamSubmitConfirmModal({
                 : "bg-canvas-subtle border-theme text-muted-theme"
             }`}
           >
-            <span className="text-[10px] font-bold block uppercase font-sans tracking-wider">
+            <span className="text-[0.625rem] font-bold block uppercase font-sans tracking-wider">
               Chưa Làm
             </span>
             <span className="text-sm sm:text-base font-black font-mono">
@@ -67,7 +67,7 @@ export function ExamSubmitConfirmModal({
           </div>
 
           <div className="p-3 rounded-xl bg-brand-tint border border-brand-subtle text-center">
-            <span className="text-[10px] font-bold text-brand-text block uppercase font-sans tracking-wider">
+            <span className="text-[0.625rem] font-bold text-brand-text block uppercase font-sans tracking-wider">
               Gắn Cờ
             </span>
             <span className="text-sm sm:text-base font-black text-brand-text font-mono">

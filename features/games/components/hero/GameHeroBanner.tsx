@@ -50,7 +50,7 @@ export function GameHeroBanner({
     <section aria-label="Tổng quan Mini Games" className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-text">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-brand-text">
             Phòng luyện phản xạ từ vựng
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-main tracking-tight">

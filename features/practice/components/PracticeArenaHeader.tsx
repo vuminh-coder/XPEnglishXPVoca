@@ -98,7 +98,7 @@ export function PracticeArenaHeader({
         </span>
       </div>
 
-      <div className="text-[11px] font-mono text-muted-theme font-medium hidden sm:block">
+      <div className="text-[0.6875rem] font-mono text-muted-theme font-medium hidden sm:block">
         XP Practice Studio
       </div>
     </div>
@@ -127,13 +127,13 @@ export function PracticeWordMetadataRow({
   return (
     <div className="flex items-center justify-between gap-2 border-b border-theme pb-2.5 shrink-0">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[11px] sm:text-xs font-bold font-mono border border-brand-subtle shadow-2xs flex items-center gap-1">
+        <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[0.6875rem] sm:text-xs font-bold font-mono border border-brand-subtle shadow-2xs flex items-center gap-1">
           {badgeIcon}
           <span>{badgeLabel}</span>
         </span>
 
         {currentWord.type && (
-          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-canvas-subtle text-sub text-[11px] sm:text-xs font-medium font-mono border border-theme">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-canvas-subtle text-sub text-[0.6875rem] sm:text-xs font-medium font-mono border border-theme">
             {currentWord.type === "noun" && "Danh từ"}
             {currentWord.type === "verb" && "Động từ"}
             {currentWord.type === "adjective" && "Tính từ"}
@@ -143,7 +143,7 @@ export function PracticeWordMetadataRow({
         )}
 
         {currentWord.level && (
-          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[11px] sm:text-xs font-bold font-mono">
+          <span className="px-1.5 sm:px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 text-[0.6875rem] sm:text-xs font-bold font-mono">
             {currentWord.level}
           </span>
         )}

@@ -25,7 +25,7 @@ export const LeaderboardListView: React.FC<LeaderboardListViewProps> = ({
       </div>
 
       {others.length === 0 ? (
-        <div className="flex-1 min-h-[120px] rounded-xl border border-dashed border-theme-strong bg-canvas-subtle/50 flex items-center justify-center p-4 text-center text-xs font-semibold text-sub">
+        <div className="flex-1 min-h-[7.5rem] rounded-xl border border-dashed border-theme-strong bg-canvas-subtle/50 flex items-center justify-center p-4 text-center text-xs font-semibold text-sub">
           Chưa có thêm học viên nào trên bảng xếp hạng tuần này.
         </div>
       ) : (
@@ -38,7 +38,7 @@ export const LeaderboardListView: React.FC<LeaderboardListViewProps> = ({
               }
             }
           }}
-          className="max-h-[320px] sm:max-h-[350px] overflow-y-auto pr-1 divide-y divide-[var(--xp-border)] no-scrollbar"
+          className="max-h-[20rem] sm:max-h-[21.875rem] overflow-y-auto pr-1 divide-y divide-[var(--xp-border)] no-scrollbar"
         >
           {others.map((item) => (
             <div
@@ -63,7 +63,7 @@ export const LeaderboardListView: React.FC<LeaderboardListViewProps> = ({
                   <div className="font-extrabold text-main font-display flex flex-wrap items-center gap-1.5 text-sm leading-tight break-words">
                     {item.fullName}
                     {item.isSelf && (
-                      <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-brand text-white font-bold leading-none">
+                      <span className="text-[0.6875rem] px-1.5 py-0.5 rounded-md bg-brand text-white font-bold leading-none">
                         Bạn
                       </span>
                     )}

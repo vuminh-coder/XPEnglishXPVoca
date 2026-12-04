@@ -2,6 +2,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import {
   buildCurriculumTasks,
   clampStudyPlanTargetScore,
@@ -165,8 +166,9 @@ export async function POST(request: Request) {
       });
     }
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Failed to generate study plan";
-    console.error("POST /api/study-plan/generate error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tạo lộ trình học tập mới lúc này.") },
+      { status: 500 }
+    );
   }
 }

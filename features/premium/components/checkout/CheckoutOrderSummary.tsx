@@ -48,7 +48,7 @@ export function CheckoutOrderSummary({
             </p>
           </div>
           <span
-            className={`px-2.5 py-0.5 rounded-full text-xs sm:text-[10px] font-bold tracking-wider max-w-full sm:shrink-0 text-center leading-snug ${
+            className={`px-2.5 py-0.5 rounded-full text-xs sm:text-[0.625rem] font-bold tracking-wider max-w-full sm:shrink-0 text-center leading-snug ${
               plan.badgeType === "hot"
                 ? "bg-amber-500 text-white shadow-2xs"
                 : plan.badgeType === "vip"
@@ -79,7 +79,7 @@ export function CheckoutOrderSummary({
               <span className="text-xs sm:text-sm font-bold text-main">
                 Tổng thanh toán:
               </span>
-              <div className="text-xs sm:text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="text-xs sm:text-[0.6875rem] font-semibold text-emerald-600 dark:text-emerald-400">
                 {plan.dailyCostNote}
               </div>
             </div>
@@ -91,7 +91,7 @@ export function CheckoutOrderSummary({
 
         {/* Bundled Gifts Box */}
         <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-900/40 space-y-1.5 shadow-2xs">
-          <div className="text-[10.5px] font-black text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+          <div className="text-[0.65625rem] font-black text-amber-700 dark:text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
             <Gift className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Quà tặng đính kèm đơn hàng:</span>
           </div>
@@ -112,7 +112,7 @@ export function CheckoutOrderSummary({
 
         {/* Highlights */}
         <div className="space-y-1.5 pt-1">
-          <div className="text-[10.5px] font-bold text-muted-theme uppercase tracking-wider">
+          <div className="text-[0.65625rem] font-bold text-muted-theme uppercase tracking-wider">
             Quyền lợi mở khóa tức thì:
           </div>
           <div className="space-y-1.5 text-xs font-medium text-sub">
@@ -135,7 +135,7 @@ export function CheckoutOrderSummary({
           <div className="font-bold text-main">
             Cam kết hoàn tiền 100% trong 7 ngày
           </div>
-          <div className="text-[11px] text-sub font-medium">
+          <div className="text-[0.6875rem] text-sub font-medium">
             Bảo hiểm an tâm học tập tuyệt đối, không điều kiện rườm rà.
           </div>
         </div>

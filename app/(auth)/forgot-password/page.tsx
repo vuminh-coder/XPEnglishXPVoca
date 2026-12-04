@@ -415,7 +415,7 @@ function ForgotPasswordContent() {
     >
       {/* Form Header */}
       <div className="mb-5 text-left">
-        <h2 className="text-2xl sm:text-[28px] font-black text-main tracking-tight font-display">
+        <h2 className="text-2xl sm:text-[1.75rem] font-black text-main tracking-tight font-display">
           {headingTitle}
         </h2>
         {headingSubtitle && (
@@ -463,7 +463,7 @@ function ForgotPasswordContent() {
           <div>
             <label
               htmlFor="forgot-email-input"
-              className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
+              className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
             >
               {t.emailLabel}
             </label>
@@ -570,7 +570,7 @@ function ForgotPasswordContent() {
           <div>
             <label
               htmlFor="forgot-token-input"
-              className="block text-[11px] font-bold text-sub uppercase tracking-wider mb-1.5"
+              className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider mb-1.5"
             >
               {t.tokenLabel}
             </label>
@@ -593,12 +593,12 @@ function ForgotPasswordContent() {
             <div className="flex justify-between items-center mb-1.5">
               <label
                 htmlFor="forgot-newpwd-input"
-                className="block text-[11px] font-bold text-sub uppercase tracking-wider"
+                className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider"
               >
                 {t.newPwdLabel}
               </label>
               {isCapsLockOn && (
-                <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <span className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                   {shared.capsLock}
                 </span>
               )}
@@ -642,7 +642,7 @@ function ForgotPasswordContent() {
                     />
                   ))}
                 </div>
-                <span className={`text-[11px] font-bold ${strength.textColor} w-20 text-right shrink-0`}>
+                <span className={`text-[0.6875rem] font-bold ${strength.textColor} w-20 text-right shrink-0`}>
                   {strength.text}
                 </span>
               </div>
@@ -653,18 +653,18 @@ function ForgotPasswordContent() {
             <div className="flex justify-between items-center mb-1.5">
               <label
                 htmlFor="forgot-confirmpwd-input"
-                className="block text-[11px] font-bold text-sub uppercase tracking-wider"
+                className="block text-[0.6875rem] font-bold text-sub uppercase tracking-wider"
               >
                 {t.confirmPwdLabel}
               </label>
               {isPasswordMatch && (
-                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <span className="text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                   <Check className="w-3 h-3" strokeWidth={3} />
                   {t.pwdMatch}
                 </span>
               )}
               {isPasswordMismatch && (
-                <span className="text-[11px] font-bold text-rose-500 flex items-center gap-1">
+                <span className="text-[0.6875rem] font-bold text-rose-500 flex items-center gap-1">
                   <X className="w-3 h-3" strokeWidth={3} />
                   {t.pwdMismatch}
                 </span>

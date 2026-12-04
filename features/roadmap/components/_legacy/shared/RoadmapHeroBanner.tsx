@@ -88,7 +88,7 @@ export const RoadmapHeroBanner: React.FC<RoadmapHeroBannerProps> = ({
           <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
             {overallProgress}%
           </span>
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:inline">
+          <span className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 hidden sm:inline">
             hoàn thành
           </span>
         </div>

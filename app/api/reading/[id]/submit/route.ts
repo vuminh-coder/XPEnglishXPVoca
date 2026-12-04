@@ -4,7 +4,7 @@ import {
   persistReadingAttemptToDatabase,
 } from "@/features/reading/services/readingGradingService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(
   req: NextRequest,

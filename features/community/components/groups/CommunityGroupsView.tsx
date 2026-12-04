@@ -112,7 +112,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
               <div className="space-y-1">
                 <label
                   htmlFor="group-name-input"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-sub"
+                  className="block text-[0.6875rem] font-bold uppercase tracking-wider text-sub"
                 >
                   Tên nhóm học tập
                 </label>
@@ -130,7 +130,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
               <div className="space-y-1">
                 <label
                   htmlFor="group-desc-input"
-                  className="block text-[11px] font-bold uppercase tracking-wider text-sub"
+                  className="block text-[0.6875rem] font-bold uppercase tracking-wider text-sub"
                 >
                   Mô tả mục tiêu &amp; lịch sinh hoạt (tùy chọn)
                 </label>
@@ -140,7 +140,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
                   value={groupDesc}
                   onChange={(e) => setGroupDesc(e.target.value)}
                   placeholder="Mô tả ngắn gọn mục tiêu luyện tập cùng nhau..."
-                  className="w-full px-3 py-2 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[60px]"
+                  className="w-full px-3 py-2 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[3.75rem]"
                 />
               </div>
 

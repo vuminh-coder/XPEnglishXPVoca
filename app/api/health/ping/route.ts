@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export const dynamic = "force-dynamic";
 
@@ -26,12 +27,12 @@ export async function GET() {
         },
       }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         status: "degraded",
         healthy: false,
-        error: error?.message || "DB ping failed",
+        error: safeApiErrorMessage(error, "DB ping failed"),
         timestamp: new Date().toISOString(),
       },
       { status: 503 }

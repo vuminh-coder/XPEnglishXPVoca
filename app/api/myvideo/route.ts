@@ -246,7 +246,21 @@ export async function PATCH(request: Request) {
     if (Array.isArray(body?.subtitles)) {
       updateData.subtitlesJson = normalizeSubtitlesPayload(body.subtitles);
     }
-    if (body?.studySet && typeof body.studySet === "object") {
+    if (body?.studySet !== undefined) {
+      if (
+        !body.studySet ||
+        typeof body.studySet !== "object" ||
+        Array.isArray(body.studySet)
+      ) {
+        return NextResponse.json({ error: "Invalid studySet payload" }, { status: 400 });
+      }
+      const serialized = JSON.stringify(body.studySet);
+      if (serialized.length > 100_000) {
+        return NextResponse.json(
+          { error: "Study set payload exceeds 100KB limit" },
+          { status: 400 }
+        );
+      }
       updateData.studySetJson = body.studySet;
     }
 

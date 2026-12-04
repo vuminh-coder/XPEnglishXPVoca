@@ -446,7 +446,7 @@ export function LandingShowcaseDeck({
                 aria-current={isActive ? "step" : undefined}
                 aria-label={slide.imageAlt}
                 onClick={() => focusSlide(idx)}
-                className="min-w-[20px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center px-0.5 cursor-pointer"
+                className="min-w-[1.25rem] min-h-[2.25rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center px-0.5 cursor-pointer"
               >
                 <span
                   className={`block h-1.5 rounded-full transition-all ${

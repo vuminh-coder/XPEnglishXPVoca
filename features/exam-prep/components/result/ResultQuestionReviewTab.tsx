@@ -77,7 +77,7 @@ export function ResultQuestionReviewTab({
                 <Layers className="w-4 h-4" strokeWidth={2} />
               </div>
               <div>
-                <h3 className="text-xs sm:text-[13px] font-bold text-main font-display">
+                <h3 className="text-xs sm:text-[0.8125rem] font-bold text-main font-display">
                   Điều Hướng Câu Hỏi
                 </h3>
               </div>
@@ -169,7 +169,7 @@ export function ResultQuestionReviewTab({
                   <span className="truncate">Sai</span>
                 </div>
                 <span
-                  className={`text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
+                  className={`text-[0.6875rem] font-mono font-bold px-1.5 py-0.2 rounded-md ${
                     reviewFilter === "INCORRECT"
                       ? "bg-white/20 text-white"
                       : "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
@@ -197,7 +197,7 @@ export function ResultQuestionReviewTab({
                   <span className="truncate">Bỏ qua</span>
                 </div>
                 <span
-                  className={`text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
+                  className={`text-[0.6875rem] font-mono font-bold px-1.5 py-0.2 rounded-md ${
                     reviewFilter === "SKIPPED"
                       ? "bg-white/20 text-white"
                       : "bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400"
@@ -225,7 +225,7 @@ export function ResultQuestionReviewTab({
                   <span className="truncate">Đánh dấu</span>
                 </div>
                 <span
-                  className={`text-[11px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
+                  className={`text-[0.6875rem] font-mono font-bold px-1.5 py-0.2 rounded-md ${
                     reviewFilter === "FLAGGED"
                       ? "bg-black/20 text-slate-950"
                       : "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
@@ -239,7 +239,7 @@ export function ResultQuestionReviewTab({
 
           {/* 3. Part Selector Dropdown */}
           <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block font-sans">
+            <label className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider block font-sans">
               Chọn phần thi (Part):
             </label>
             <div className="relative">
@@ -272,21 +272,21 @@ export function ResultQuestionReviewTab({
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
             {/* 3 Segmented Legend Badges with Live Counts */}
             <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
-              <div className="px-1.5 py-1 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
+              <div className="px-1.5 py-1 rounded-lg bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
                 <CheckCircle2 className="w-3 h-3 shrink-0 text-emerald-600 dark:text-emerald-400 stroke-[2.2]" />
                 <span>Đúng: <strong className="font-mono font-bold text-xs">{examResult.correctCount}</strong></span>
               </div>
-              <div className="px-1.5 py-1 rounded-lg bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
+              <div className="px-1.5 py-1 rounded-lg bg-rose-500/10 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
                 <XCircle className="w-3 h-3 shrink-0 text-rose-600 dark:text-rose-400 stroke-[2.2]" />
                 <span>Sai: <strong className="font-mono font-bold text-xs">{examResult.incorrectCount}</strong></span>
               </div>
-              <div className="px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
+              <div className="px-1.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-700 text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 font-sans shadow-2xs">
                 <AlertCircle className="w-3 h-3 shrink-0 text-slate-500 dark:text-slate-400 stroke-[2.2]" />
                 <span>Bỏ qua: <strong className="font-mono font-bold text-xs">{examResult.skippedCount}</strong></span>
               </div>
             </div>
 
-            <div className="max-h-[380px] overflow-y-auto p-1.5 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700 scrollbar-track-transparent bg-slate-50/80 dark:bg-slate-950/80 rounded-xl border border-slate-200/70 dark:border-slate-800">
+            <div className="max-h-[23.75rem] overflow-y-auto p-1.5 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700 scrollbar-track-transparent bg-slate-50/80 dark:bg-slate-950/80 rounded-xl border border-slate-200/70 dark:border-slate-800">
               <div className="grid grid-cols-5 sm:grid-cols-6 gap-1.5">
                 {examResult.questionResults
                   .filter((qItem) => {
@@ -342,7 +342,7 @@ export function ResultQuestionReviewTab({
                       >
                         <span>{qRes.questionNumber}</span>
                         {userChoice && (
-                          <span className="text-[10px] font-extrabold opacity-80">
+                          <span className="text-[0.625rem] font-extrabold opacity-80">
                             {userChoice}
                           </span>
                         )}
@@ -385,7 +385,7 @@ export function ResultQuestionReviewTab({
                 <span className="px-2.5 py-1 rounded-md bg-surface-hover text-main text-xs font-bold font-sans">
                   {currentQRes.partTitle}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text border border-brand-subtle text-[10px] font-black font-sans uppercase">
+                <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text border border-brand-subtle text-[0.625rem] font-black font-sans uppercase">
                   {currentQRes.section}
                 </span>
                 {currentQRes.isFlagged && (
@@ -477,15 +477,15 @@ export function ResultQuestionReviewTab({
                 </div>
 
                 {showReviewTranscript && q.passageText && (
-                  <div className="p-3 rounded-xl bg-surface/95 border border-brand-subtle text-xs sm:text-[13px] font-sans text-main leading-relaxed whitespace-pre-line select-text">
+                  <div className="p-3 rounded-xl bg-surface/95 border border-brand-subtle text-xs sm:text-[0.8125rem] font-sans text-main leading-relaxed whitespace-pre-line select-text">
                     <div className="flex items-center justify-between pb-1.5 mb-1.5 border-b border-theme">
-                      <span className="text-[10.5px] font-bold uppercase text-brand-text font-mono">
+                      <span className="text-[0.65625rem] font-bold uppercase text-brand-text font-mono">
                         Phụ đề âm thanh (Transcript):
                       </span>
                       <button
                         type="button"
                         onClick={onCopyTranscript}
-                        className="px-2 py-0.5 rounded-md bg-canvas-subtle border border-theme text-[10px] font-bold text-sub flex items-center gap-1 hover:bg-surface-hover hover:text-main cursor-pointer transition-colors"
+                        className="px-2 py-0.5 rounded-md bg-canvas-subtle border border-theme text-[0.625rem] font-bold text-sub flex items-center gap-1 hover:bg-surface-hover hover:text-main cursor-pointer transition-colors"
                       >
                         {copiedTranscript ? (
                           <>
@@ -509,10 +509,10 @@ export function ResultQuestionReviewTab({
             {/* Reading Passage View if available */}
             {q.passageText && !q.audioUrl && (
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 space-y-1.5">
-                <span className="text-[11px] font-bold uppercase text-slate-400 tracking-wider font-sans">
+                <span className="text-[0.6875rem] font-bold uppercase text-slate-400 tracking-wider font-sans">
                   Đoạn văn đọc hiểu / Văn bản tham chiếu:
                 </span>
-                <p className="text-xs sm:text-[14px] text-slate-800 dark:text-slate-200 font-sans leading-relaxed whitespace-pre-line select-text">
+                <p className="text-xs sm:text-[0.875rem] text-slate-800 dark:text-slate-200 font-sans leading-relaxed whitespace-pre-line select-text">
                   {q.passageText}
                 </p>
               </div>
@@ -520,7 +520,7 @@ export function ResultQuestionReviewTab({
 
             {/* Question Text */}
             <div className="space-y-1.5 pt-1">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-sans">
+              <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider font-sans">
                 Nội dung câu hỏi:
               </span>
               <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug font-sans select-text">
@@ -530,7 +530,7 @@ export function ResultQuestionReviewTab({
 
             {/* Options Matrix (A, B, C, D) */}
             <div className="space-y-2 pt-1">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-sans">
+              <span className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider font-sans">
                 Các lựa chọn & So sánh phương án:
               </span>
 
@@ -553,7 +553,7 @@ export function ResultQuestionReviewTab({
                   return (
                     <div
                       key={opt.key}
-                      className={`p-3.5 rounded-xl border text-xs sm:text-[13px] leading-relaxed flex items-start gap-3 transition-all select-text ${cardStyle}`}
+                      className={`p-3.5 rounded-xl border text-xs sm:text-[0.8125rem] leading-relaxed flex items-start gap-3 transition-all select-text ${cardStyle}`}
                     >
                       <span
                         className={`w-6 h-6 rounded-md font-mono font-black text-xs flex items-center justify-center shrink-0 shadow-2xs ${
@@ -570,12 +570,12 @@ export function ResultQuestionReviewTab({
                       <div className="flex-1 min-w-0">
                         <p className="font-medium font-sans">{opt.text}</p>
                         {isCorrectOpt && (
-                          <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-black tracking-wider font-sans">
+                          <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[0.625rem] font-black tracking-wider font-sans">
                             ✓ ĐÁP ÁN CHÍNH XÁC
                           </span>
                         )}
                         {isUserPicked && !isCorrectOpt && (
-                          <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black tracking-wider font-sans">
+                          <span className="inline-block mt-1.5 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[0.625rem] font-black tracking-wider font-sans">
                             ✗ BẠN ĐÃ CHỌN
                           </span>
                         )}
@@ -622,7 +622,7 @@ export function ResultQuestionReviewTab({
                 </button>
               </div>
 
-              <div className="text-xs sm:text-[13.5px] text-slate-800 dark:text-slate-200 leading-relaxed font-sans select-text">
+              <div className="text-xs sm:text-[0.84375rem] text-slate-800 dark:text-slate-200 leading-relaxed font-sans select-text">
                 <FormattedExplanation
                   content={
                     q.explanation ||
@@ -679,7 +679,7 @@ export function ResultQuestionReviewTab({
                     Math.max(0, prev - 1),
                   )
                 }
-                className="min-h-[36px] px-3.5 sm:px-4 py-2 rounded-xl bg-surface-hover text-xs font-bold text-main hover:bg-canvas-subtle border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all shadow-2xs font-sans"
+                className="min-h-[2.25rem] px-3.5 sm:px-4 py-2 rounded-xl bg-surface-hover text-xs font-bold text-main hover:bg-canvas-subtle border border-theme cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all shadow-2xs font-sans"
               >
                 <ChevronLeft className="w-4 h-4" /> Câu Trước
               </button>
@@ -689,7 +689,7 @@ export function ResultQuestionReviewTab({
                   {selectedReviewQIndex + 1} /{" "}
                   {examResult.questionResults.length}
                 </span>
-                <span className="hidden sm:block text-[10px] text-muted-theme font-medium">
+                <span className="hidden sm:block text-[0.625rem] text-muted-theme font-medium">
                   (Dùng phím ← / → để chuyển câu)
                 </span>
               </div>
@@ -708,7 +708,7 @@ export function ResultQuestionReviewTab({
                     ),
                   )
                 }
-                className="min-h-[36px] px-3.5 sm:px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
+                className="min-h-[2.25rem] px-3.5 sm:px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs cursor-pointer disabled:opacity-40 flex items-center gap-1.5 transition-all font-sans"
               >
                 Câu Tiếp Theo <ChevronRight className="w-4 h-4" />
               </button>

@@ -42,7 +42,7 @@ export const MyJoinedGroupsWidget: React.FC<MyJoinedGroupsWidgetProps> = ({
                   <p className="text-xs font-bold text-main truncate group-hover:text-brand-text">
                     {group.name}
                   </p>
-                  <p className="text-[11px] font-medium text-muted-theme">
+                  <p className="text-[0.6875rem] font-medium text-muted-theme">
                     {group.memberCount} thành viên
                   </p>
                 </div>

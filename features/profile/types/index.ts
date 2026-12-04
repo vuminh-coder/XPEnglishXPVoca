@@ -97,6 +97,8 @@ export interface ProfileOverviewResponse {
     minutesStudied: number;
     avatarEmoji: string;
     avatarUrl: string | null;
+    bio?: string;
+    preferences?: Record<string, unknown> | null;
     title: string;
     coins: number;
     streakFreezes: number;

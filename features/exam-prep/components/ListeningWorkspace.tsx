@@ -172,7 +172,7 @@ export function ListeningWorkspace({
                 <Headphones className="w-4 h-4 text-brand-text shrink-0" strokeWidth={2} />
                 <span className="truncate">{question.partTitle} — Câu {currentQuestionIndex + 1}</span>
               </div>
-              <p className="text-[11px] font-medium text-sub hidden sm:block">
+              <p className="text-[0.6875rem] font-medium text-sub hidden sm:block">
                 Nhấn phím Space để phát hoặc tạm dừng audio
               </p>
             </div>
@@ -226,7 +226,7 @@ export function ListeningWorkspace({
       {/* UNBOXED TRANSCRIPT CALLOUT */}
       {showTranscript && (
         <div className="border-l-2 border-amber-400 pl-3.5 py-1 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+          <div className="flex items-center justify-between text-[0.6875rem] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
             <span>Lời Thoại Audio (Spoken Script)</span>
             <span className="font-medium opacity-80">Audio Tiêu Chuẩn</span>
           </div>
@@ -242,7 +242,7 @@ export function ListeningWorkspace({
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-brand-text font-mono shrink-0">
+              <span className="text-[0.6875rem] font-bold uppercase tracking-wider text-brand-text font-mono shrink-0">
                 Part 1 • Photo
               </span>
               <span className="text-muted-theme/50">·</span>
@@ -257,7 +257,7 @@ export function ListeningWorkspace({
 
           {/* Side-by-side Photo & Bordered Option Tiles */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center md:items-stretch">
-            <div className="md:col-span-6 w-full max-w-md mx-auto md:max-w-none rounded-xl overflow-hidden border border-theme bg-canvas-subtle relative flex items-center justify-center aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:h-full md:min-h-[250px] md:max-h-[300px] max-h-[240px] sm:max-h-[280px]">
+            <div className="md:col-span-6 w-full max-w-md mx-auto md:max-w-none rounded-xl overflow-hidden border border-theme bg-canvas-subtle relative flex items-center justify-center aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:h-full md:min-h-[15.625rem] md:max-h-[18.75rem] max-h-[15rem] sm:max-h-[17.5rem]">
               <Image
                 src={question.imageUrl || "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=80"}
                 alt={`TOEIC Part 1 Photo Question ${currentQuestionIndex + 1}`}
@@ -276,7 +276,7 @@ export function ListeningWorkspace({
                     key={opt.key}
                     type="button"
                     onClick={() => onSelectAnswer(opt.key)}
-                    className={`w-full min-h-[48px] md:flex-1 p-3 rounded-xl border text-left text-xs sm:text-[13px] transition-colors cursor-pointer flex items-center justify-between group active:scale-[0.99] ${
+                    className={`w-full min-h-[3rem] md:flex-1 p-3 rounded-xl border text-left text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-between group active:scale-[0.99] ${
                       isSelected
                         ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
                         : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"
@@ -315,7 +315,7 @@ export function ListeningWorkspace({
                   key={keyChoice}
                   type="button"
                   onClick={() => onSelectAnswer(keyChoice)}
-                  className={`h-11 rounded-xl border text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`h-11 rounded-xl border text-xs sm:text-[0.8125rem] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                     isSelected
                       ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-bold"
                       : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40"
@@ -345,7 +345,7 @@ export function ListeningWorkspace({
                   key={opt.key}
                   type="button"
                   onClick={() => onSelectAnswer(opt.key)}
-                  className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[13px] transition-colors cursor-pointer flex items-center justify-between group ${
+                  className={`w-full p-3.5 rounded-xl border text-left text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-between group ${
                     isSelected
                       ? "bg-brand-tint text-brand-text border-brand ring-1 ring-[var(--color-primary-ring)] font-semibold"
                       : "bg-surface text-main border-theme hover:border-brand/60 hover:bg-brand-tint/40 font-medium"

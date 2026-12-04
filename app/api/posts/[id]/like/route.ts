@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(
   request: Request,
@@ -69,7 +70,9 @@ export async function POST(
       const likesCount = await prisma.like.count({ where: { postId } }).catch(() => 0);
       return NextResponse.json({ success: true, data: { liked: true, likesCount } });
     }
-    console.error("POST /api/posts/[id]/like error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tương tác bài viết lúc này.") },
+      { status: 500 }
+    );
   }
 }

@@ -290,7 +290,7 @@ export function AiConversationScoreCard({
         </div>
 
         {uniqueCorrections.length > 0 ? (
-          <div className="divide-y divide-[var(--xp-border)] max-h-[300px] overflow-y-auto">
+          <div className="divide-y divide-[var(--xp-border)] max-h-[18.75rem] overflow-y-auto">
             {uniqueCorrections.map((item, idx) => (
               <div
                 key={idx}
@@ -327,7 +327,7 @@ export function AiConversationScoreCard({
                       <button
                         type="button"
                         onClick={() => playAudio(item.betterPhrasing!)}
-                        className="text-xs font-bold text-brand-text hover:underline inline-flex items-center justify-center gap-1 min-h-[36px] px-2 -my-1.5 sm:min-h-0 sm:px-0 sm:my-0 rounded-lg shrink-0 cursor-pointer"
+                        className="text-xs font-bold text-brand-text hover:underline inline-flex items-center justify-center gap-1 min-h-[2.25rem] px-2 -my-1.5 sm:min-h-0 sm:px-0 sm:my-0 rounded-lg shrink-0 cursor-pointer"
                         title="Nghe cách diễn đạt bản xứ"
                       >
                         <Volume2 className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export function AiConversationScoreCard({
           </button>
 
           {showChatHistory && (
-            <div className="mt-2.5 pt-2.5 border-t border-theme space-y-2 max-h-[260px] overflow-y-auto">
+            <div className="mt-2.5 pt-2.5 border-t border-theme space-y-2 max-h-[16.25rem] overflow-y-auto">
               {messages.map((m, i) => (
                 <div key={`${m.id}_${i}`} className="text-xs leading-relaxed flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">

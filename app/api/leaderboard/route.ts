@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { formatCleanName } from "@/shared/utils/formatName";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import {
   getLocalDateString,
   getWeekDateRange,
@@ -241,8 +242,10 @@ export async function GET(req: NextRequest) {
         "X-Cache": "MISS",
       },
     });
-  } catch (error: any) {
-    console.error("GET /api/leaderboard error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải bảng xếp hạng lúc này.") },
+      { status: 500 }
+    );
   }
 }

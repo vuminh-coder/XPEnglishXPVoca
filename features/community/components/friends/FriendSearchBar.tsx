@@ -28,7 +28,7 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
     >
       <label
         htmlFor="friend-search-input"
-        className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+        className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
       >
         Tìm và kết bạn qua tên hoặc email
       </label>

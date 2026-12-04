@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { formatCleanName } from "@/shared/utils/formatName";
 
@@ -207,8 +208,10 @@ export async function GET(
         "X-Cache": "MISS",
       },
     });
-  } catch (error: any) {
-    console.error("GET /api/groups/[id]/stats error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải thống kê nhóm học lúc này.") },
+      { status: 500 }
+    );
   }
 }

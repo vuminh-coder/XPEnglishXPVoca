@@ -132,9 +132,22 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
       return;
     }
 
-    // 2. Check sessionStorage
+    // 2. Check sessionStorage (user-scoped, guest fallback only for unauthenticated users)
     try {
-      const stored = sessionStorage.getItem("xp_latest_exam_result");
+      const activeUid =
+        typeof window !== "undefined"
+          ? window.localStorage?.getItem("xp_voca_active_userId")?.trim() || "local_user"
+          : "local_user";
+      const scopedResultKey = `xp_latest_exam_result_${activeUid}`;
+      const isGuestSession =
+        !activeUid ||
+        activeUid === "local_user" ||
+        activeUid === "guest" ||
+        activeUid.startsWith("local_user") ||
+        activeUid.startsWith("guest");
+      const stored =
+        sessionStorage.getItem(scopedResultKey) ??
+        (isGuestSession ? sessionStorage.getItem("xp_latest_exam_result") : null);
       if (stored) {
         const parsed = JSON.parse(stored);
         const actualResult = parsed?.result || parsed;
@@ -148,24 +161,53 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
       }
     } catch (_) {}
 
-    // 3. Fallback: Reconstruct attempt result based on URL query
-    const sampleAnswers: Record<string, "A" | "B" | "C" | "D"> = {};
-    const sampleFlags: Record<string, boolean> = {};
-    mockExam.questions.forEach((q: ExamQuestion, idx: number) => {
-      if (idx % 3 === 0) sampleAnswers[q.id] = q.correctAnswer;
-      else if (idx % 3 === 1) sampleAnswers[q.id] = q.correctAnswer === "A" ? "B" : "A";
-      if (idx % 7 === 0) sampleFlags[q.id] = true;
-    });
-
-    const fallbackResult = calculateExamResult(
+    // 3. Fetch latest verified attempt from PostgreSQL instead of fabricating fake answers
+    let cancelled = false;
+    const baseEmptyResult = calculateExamResult(
       mockExam,
-      sampleAnswers,
-      1800,
+      {},
+      0,
       mockExam.supportedSkills.length > 0 ? mockExam.supportedSkills : ["LISTENING", "READING"],
-      sampleFlags
+      {}
     );
-    setExamResult(fallbackResult);
-    setLoading(false);
+
+    fetch(`/api/exams/attempts?examId=${encodeURIComponent(mockExam.id)}&limit=1`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled) return;
+        const latest = Array.isArray(data?.attempts) ? data.attempts[0] : null;
+        if (latest) {
+          const totalQ = mockExam.questions.length || latest.maxScore || 0;
+          const pct = typeof latest.percentage === "number" ? latest.percentage : 0;
+          const estCorrect = totalQ > 0 ? Math.round((pct / 100) * totalQ) : 0;
+          setExamResult({
+            ...baseEmptyResult,
+            scaledScore: typeof latest.totalScore === "number" ? latest.totalScore : baseEmptyResult.scaledScore,
+            maxScore: typeof latest.maxScore === "number" ? latest.maxScore : baseEmptyResult.maxScore,
+            accuracyPercent: pct,
+            correctCount: estCorrect,
+            incorrectCount: Math.max(0, totalQ - estCorrect),
+            skippedCount: Math.max(0, totalQ - estCorrect),
+            timeSpentSeconds: typeof latest.timeSpent === "number" ? latest.timeSpent : 0,
+          });
+        } else {
+          setExamResult(baseEmptyResult);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setExamResult(baseEmptyResult);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [searchParams]);
 
   // Keyboard navigation in review mode
@@ -260,6 +302,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
   };
 
   const handleRequestAiExplanation = async (question: ExamQuestion, userChoice?: string) => {
+    if (!examResult) return;
     const questionId = question.id;
     const currentQRes = examResult.questionResults.find(
       (qr) => qr.questionId === questionId
@@ -272,37 +315,51 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
     }));
 
     try {
-      const prompt = `Hãy giải thích chi tiết câu hỏi sau trong đề thi ${examResult.examTitle}:
-Phần thi: ${currentQRes.partTitle} (Part ${currentQRes.partNumber})
-Nội dung câu hỏi: ${question.questionText}
-Đáp án đúng: ${question.correctAnswer}
-Lựa chọn của học viên: ${userChoice || "Chưa chọn"}
-Giải thích gốc: ${question.explanation || currentQRes.explanation}
-
-Yêu cầu phân tích chi tiết:
-1. Dịch nghĩa câu hỏi và các lựa chọn sang tiếng Việt dễ hiểu.
-2. Giải thích vì sao đáp án ${question.correctAnswer} là chính xác.
-3. Chỉ ra các bẫy thường gặp trong dạng bài này (nếu có).
-4. Cung cấp 2-3 từ vựng hoặc cấu trúc ngữ pháp quan trọng cần nhớ từ câu này.`;
-
-      const response = await fetch("/api/ai/chat", {
+      const response = await fetch("/api/ai/exam-explain", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: [{ role: "user", content: prompt }],
+          questionText: question.questionText,
+          options: question.options,
+          correctAnswer: question.correctAnswer,
+          userAnswer: userChoice || "",
+          passageText: question.passageText || "",
+          transcriptText: "",
+          explanation: question.explanation || currentQRes.explanation,
+          examType: selectedExam?.type || "TOEIC",
         }),
       });
 
-      if (!response.ok) throw new Error("Không thể kết nối AI Tutor");
-      const data = await response.json();
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => null);
+        throw new Error(
+          response.status === 401
+            ? "Vui lòng đăng nhập để sử dụng phân tích AI chi tiết."
+            : errPayload?.error || "Không thể kết nối AI Tutor"
+        );
+      }
+
+      const payload = await response.json();
+      const detail = payload?.data || payload;
       setAiExplainMap((prev) => ({
         ...prev,
         [questionId]: {
           loading: false,
           data: {
-            coreReason: data.reply || data.content || "Đã phân tích xong lời giải.",
-            trapAnalysis: "Chú ý phân biệt các từ đồng âm và thì động từ thường gây nhầm lẫn.",
-            grammarTip: "Ghi nhớ cấu trúc chủ ngữ + động từ phù hợp ngữ cảnh.",
+            coreReason:
+              detail?.coreReason ||
+              detail?.reply ||
+              question.explanation ||
+              "Đã phân tích xong lời giải.",
+            trapAnalysis:
+              detail?.trapAnalysis ||
+              "Chú ý phân biệt các từ đồng âm, collocation và thì động từ gây nhầm lẫn.",
+            grammarTip:
+              detail?.grammarTip ||
+              "Ghi nhớ cấu trúc ngữ pháp trọng tâm và dấu hiệu nhận biết trong ngữ cảnh câu.",
+            keyVocabulary: Array.isArray(detail?.keyVocabulary)
+              ? detail.keyVocabulary
+              : undefined,
           },
         },
       }));
@@ -336,7 +393,7 @@ Yêu cầu phân tích chi tiết:
                   key={id}
                   type="button"
                   onClick={() => setReportTab(id)}
-                  className={`flex-1 min-h-[36px] px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`flex-1 min-h-[2.25rem] px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                     active
                       ? "bg-surface text-main shadow-2xs border border-theme"
                       : "text-sub hover:text-main"

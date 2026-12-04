@@ -183,3 +183,22 @@ export async function isStreamPayloadTooLarge(request: Request, maxSizeBytes: nu
     return false;
   }
 }
+
+/**
+ * Logs full error details server-side and returns a safe client-facing message
+ * without leaking SQL queries, Prisma internals, or connection strings.
+ */
+export function safeApiErrorMessage(
+  error: unknown,
+  fallback = "Đã xảy ra lỗi máy chủ nội bộ. Vui lòng thử lại sau."
+): string {
+  console.error("[API Internal Error]:", error);
+  const errObj = error as { name?: string; code?: string } | null | undefined;
+  if (errObj?.name === "PrismaClientInitializationError") {
+    return "Hệ thống cơ sở dữ liệu hiện không khả dụng. Vui lòng quay lại sau.";
+  }
+  if (errObj?.code === "P2002") {
+    return "Dữ liệu đã tồn tại trong hệ thống.";
+  }
+  return fallback;
+}

@@ -609,7 +609,7 @@ export function UnifiedListeningSpeakingHub({
                       );
                     }
                   }}
-                  className={`relative pb-2 pt-0.5 text-[13px] sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors select-none whitespace-nowrap ${
+                  className={`relative pb-2 pt-0.5 text-[0.8125rem] sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors select-none whitespace-nowrap ${
                     isActive
                       ? "text-brand-text font-extrabold"
                       : "text-sub hover:text-main font-semibold"
@@ -666,7 +666,7 @@ export function UnifiedListeningSpeakingHub({
                     onChange={(e) => setListingSearch(e.target.value)}
                     placeholder="Tìm bài audio theo chủ đề, tên bài, trình độ..."
                     aria-label="Tìm bài audio theo chủ đề, tên bài, trình độ"
-                    className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-[13px] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
+                    className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-[0.8125rem] text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
                   />
                   {listingSearch && (
                     <button
@@ -758,7 +758,7 @@ export function UnifiedListeningSpeakingHub({
                 >
                   <span>Tất cả</span>
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`font-mono text-[0.6875rem] tabular-nums ${
                       selectedTopic === "all"
                         ? "text-white/80"
                         : "text-muted-theme"
@@ -789,7 +789,7 @@ export function UnifiedListeningSpeakingHub({
                       />
                       <span>{topic.name}</span>
                       <span
-                        className={`font-mono text-[11px] tabular-nums ${
+                        className={`font-mono text-[0.6875rem] tabular-nums ${
                           isActive
                             ? "text-white/80"
                             : "text-slate-400 dark:text-slate-500"
@@ -819,7 +819,7 @@ export function UnifiedListeningSpeakingHub({
                   />
                   <span>Đã hoàn thành</span>
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`font-mono text-[0.6875rem] tabular-nums ${
                       selectedTopic === "completed"
                         ? "text-white/80"
                         : "text-slate-400 dark:text-slate-500"
@@ -859,7 +859,7 @@ export function UnifiedListeningSpeakingHub({
                     const TopicIcon = topic.Icon;
                     const headerLeft = (
                       <>
-                        <TopicIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-brand-text shrink-0" />
+                        <TopicIcon className="w-4 h-4 sm:w-[1.125rem] sm:h-[1.125rem] text-brand-text shrink-0" />
                         <h2 className="text-base sm:text-lg font-bold text-main tracking-tight truncate">
                           {topic.name}
                         </h2>

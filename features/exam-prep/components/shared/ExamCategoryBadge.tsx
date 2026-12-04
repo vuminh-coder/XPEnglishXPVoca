@@ -33,7 +33,7 @@ export interface ExamCategoryBadgeProps {
 export function ExamCategoryBadge({ badge, type, className = "" }: ExamCategoryBadgeProps) {
   return (
     <span
-      className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border font-mono ${getCategoryBadgeStyle(
+      className={`px-2.5 py-0.5 rounded-md text-[0.625rem] font-black uppercase tracking-wider border font-mono ${getCategoryBadgeStyle(
         badge,
         type,
       )} ${className}`}

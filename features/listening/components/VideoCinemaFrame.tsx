@@ -724,7 +724,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
           {/* Buffering Indicator */}
           {isBuffering && (
-            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/20 text-white text-[11px] font-medium flex items-center gap-1.5 pointer-events-none z-20 shadow-md">
+            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/20 text-white text-[0.6875rem] font-medium flex items-center gap-1.5 pointer-events-none z-20 shadow-md">
               <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
               <span>Đang tải đệm...</span>
             </div>
@@ -737,7 +737,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <p className="text-xs sm:text-sm font-semibold text-white max-w-sm">
                 {embedError}
               </p>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[0.6875rem] text-slate-300">
                 {fallbackNotice ||
                   (practiceMode === "shadowing"
                     ? "Bạn vẫn có thể luyện nói nhại âm bình thường với âm thanh chuẩn bản ngữ."
@@ -757,7 +757,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
           {/* Non-blocking Mobile Chrome Autoplay Fallback Hint */}
           {mobileBlockedHint && isPlaying && !embedError && (
-            <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/88 backdrop-blur-md border border-white/15 text-white text-[11px] shadow-lg">
+            <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/88 backdrop-blur-md border border-white/15 text-white text-[0.6875rem] shadow-lg">
               <span className="font-medium text-slate-200">
                 Video chưa tự phát? Chạm trực tiếp vào video hoặc nghe Audio AI:
               </span>
@@ -779,7 +779,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
       <div className="w-full shrink-0 pt-0.5 space-y-2 bg-transparent select-none">
         {/* Scrubber Progress Bar */}
         <div className="flex items-center gap-2.5">
-          <span className="text-[11px] font-mono text-sub tabular-nums shrink-0 font-bold">
+          <span className="text-[0.6875rem] font-mono text-sub tabular-nums shrink-0 font-bold">
             {formatTime(playbackTime)}
           </span>
           <div
@@ -794,7 +794,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white ring-2 ring-[var(--color-primary-ring)] opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </div>
-          <span className="text-[11px] font-mono text-muted-theme tabular-nums shrink-0 font-semibold">
+          <span className="text-[0.6875rem] font-mono text-muted-theme tabular-nums shrink-0 font-semibold">
             {formatTime(effectiveDuration)}
           </span>
         </div>
@@ -808,7 +808,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
             </span>
 
             {isRecording && (
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-[10.5px] font-bold animate-pulse shrink-0">
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-[0.65625rem] font-bold animate-pulse shrink-0">
                 <Radio className="w-3 h-3 text-rose-500" />
                 <span className="hidden md:inline">Thu âm</span>
               </div>

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
-import { sanitizeInput } from "@/infrastructure/security/validation";
+import { safeApiErrorMessage, sanitizeInput } from "@/infrastructure/security/validation";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 
@@ -158,9 +158,10 @@ export async function POST(req: Request) {
       progress: result.progressRecord,
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Internal Server Error";
-    console.error("POST /api/ai/grammar/progress error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể lưu tiến độ ngữ pháp lúc này.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -228,8 +229,9 @@ export async function GET(req: Request) {
       },
     });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Internal Server Error";
-    console.error("GET /api/ai/grammar/progress error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải tiến độ ngữ pháp lúc này.") },
+      { status: 500 }
+    );
   }
 }

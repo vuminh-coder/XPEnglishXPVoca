@@ -32,7 +32,7 @@ export function PracticeQuizArena({
     <div className="flex-1 flex flex-col justify-center min-h-0 select-none py-1 gap-2 sm:gap-2.5">
       {/* Subtle Top Meta Row: Unboxed Countdown Timer & Bookmark Toggle */}
       {(hasTimer || onToggleBookmark) && (
-        <div className="flex items-center justify-between gap-2 px-0.5 min-h-[26px]">
+        <div className="flex items-center justify-between gap-2 px-0.5 min-h-[1.625rem]">
           {hasTimer && !qIsAnswered ? (
             <div
               role="timer"
@@ -113,7 +113,7 @@ export function PracticeQuizArena({
               type="button"
               disabled={qIsAnswered}
               onClick={() => onSelectOption(opt)}
-              className={`group w-full min-h-[52px] sm:min-h-[56px] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${btnStyle}`}
+              className={`group w-full min-h-[3.25rem] sm:min-h-[3.5rem] px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${btnStyle}`}
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 {/* Letter indicator: A. B. C. D. */}

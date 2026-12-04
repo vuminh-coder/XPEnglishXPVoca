@@ -263,7 +263,7 @@ Strict JSON format:
   ]
 }`;
 
-    const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
     for (const modelName of modelsToTry) {
       try {
         const response = await fetch(

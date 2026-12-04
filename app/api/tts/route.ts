@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export const runtime = "nodejs";
 
@@ -154,8 +155,10 @@ export async function GET(req: NextRequest) {
     ttsBufferCache.set(cacheKey, { buffer: audioBuffer, timestamp: Date.now() });
 
     return buildAudioRangeResponse(req, audioBuffer, "MISS");
-  } catch (error: any) {
-    console.error("[TTS API Error]:", error);
-    return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tổng hợp âm thanh đọc văn bản lúc này.") },
+      { status: 500 }
+    );
   }
 }

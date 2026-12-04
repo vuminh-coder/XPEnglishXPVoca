@@ -304,7 +304,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
         <h2 className="text-base sm:text-lg font-black font-display text-main">
           Chạm các cặp từ trùng nghĩa
         </h2>
-        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-black font-display uppercase tracking-wider text-muted-theme tabular-nums">
+        <div className="flex items-center gap-2 text-[0.6875rem] sm:text-xs font-black font-display uppercase tracking-wider text-muted-theme tabular-nums">
           <span>{moves} lượt</span>
           <span className="inline-flex items-center gap-1">
             <Timer className="w-3.5 h-3.5" />
@@ -384,7 +384,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
                   }`}
                 >
                   <span
-                    className={`absolute top-1.5 left-2 px-1.5 rounded text-[9px] font-black uppercase tracking-wider ${
+                    className={`absolute top-1.5 left-2 px-1.5 rounded text-[0.5625rem] font-black uppercase tracking-wider ${
                       card.type === "word"
                         ? "bg-brand-tint text-brand-text"
                         : "bg-amber-400/20 text-amber-700 dark:text-amber-300"
@@ -398,7 +398,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
                   </span>
 
                   {card.phonetic && card.type === "word" && (
-                    <span className="text-[10px] sm:text-xs text-slate-400 font-mono mt-0.5">
+                    <span className="text-[0.625rem] sm:text-xs text-slate-400 font-mono mt-0.5">
                       {card.phonetic}
                     </span>
                   )}

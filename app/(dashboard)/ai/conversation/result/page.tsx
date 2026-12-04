@@ -8,6 +8,7 @@ import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { useAuthStore } from "@/stores/authStore";
 import { useUiStore } from "@/stores/uiStore";
 import { useAiSessionStore } from "@/stores/aiSessionStore";
+import { removeScopedStorageItem } from "@/shared/utils/storageKeys";
 import {
   aiTopics,
   createCustomTopic,
@@ -113,9 +114,7 @@ function AiConversationResultContent() {
 
   const resetActiveConversation = (targetTopic?: Topic, personaId?: string) => {
     useAiSessionStore.getState().resetConversationSession();
-    try {
-      localStorage.removeItem("xp_active_conv_session");
-    } catch {}
+    removeScopedStorageItem("xp_active_conv_session", user?.id);
     if (targetTopic) {
       const isCustom = targetTopic.id.startsWith("custom_");
       const suggestions = {

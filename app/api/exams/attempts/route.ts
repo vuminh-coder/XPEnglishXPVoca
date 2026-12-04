@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma, safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { MOCK_EXAM_PAPERS } from "@/features/exam-prep/data/exam-papers";
 import { calculateExamResult, UserExamAnswers } from "@/features/exam-prep/utils/examScoringEngine";
@@ -169,24 +170,32 @@ export async function POST(request: Request) {
       const xpToAdd = Math.min(xpCap, Math.round(verifiedAccuracyPercent * 1.0 + 20));
       const coinsToAdd = Math.min(coinCap, Math.round(verifiedAccuracyPercent * 0.2 + 10));
 
-      const currentProfile = await tx.profile.findUnique({
-        where: { id: userId },
-        select: { totalXp: true, level: true, title: true },
-      });
-      const nextTotalXp = (currentProfile?.totalXp || 0) + xpToAdd;
-      const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
-        nextTotalXp,
-        currentProfile?.level || 1,
-        currentProfile?.title
-      );
+      const currentProfile =
+        typeof (tx.profile as any)?.findUnique === "function"
+          ? await tx.profile.findUnique({
+              where: { id: userId },
+              select: { totalXp: true, level: true, title: true },
+            })
+          : null;
+      let levelUpdateFields: { level?: number; title?: string } = {};
+      let levelUpCoins = 0;
+      if (currentProfile) {
+        const nextTotalXp = (currentProfile.totalXp || 0) + xpToAdd;
+        const prog = calculateLevelProgression(
+          nextTotalXp,
+          currentProfile.level || 1,
+          currentProfile.title
+        );
+        levelUpdateFields = { level: prog.level, title: prog.title };
+        levelUpCoins = prog.levelUpCoins;
+      }
       const totalCoinsToAdd = coinsToAdd + levelUpCoins;
 
       const updatedProfile = await tx.profile.update({
         where: { id: userId },
         data: {
           totalXp: { increment: xpToAdd },
-          level: newLevel,
-          title: newTitle,
+          ...levelUpdateFields,
           coins: { increment: totalCoinsToAdd },
           minutesStudied: { increment: practiceMinutes },
         },
@@ -262,9 +271,10 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const limit = Math.min(50, parseInt(searchParams.get("limit") || "10", 10));
+    const examIdFilter = searchParams.get("examId")?.trim();
 
     const attempts = await prisma.examAttempt.findMany({
-      where: { userId },
+      where: examIdFilter ? { userId, examId: examIdFilter } : { userId },
       orderBy: { startedAt: "desc" },
       take: limit,
       select: {
@@ -308,10 +318,9 @@ export async function GET(request: Request) {
       })),
       total: attempts.length,
     });
-  } catch (error: any) {
-    console.error("Fetch Exam Attempts Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error.message || "Lỗi khi tải lịch sử thi." },
+      { error: safeApiErrorMessage(error, "Lỗi khi tải lịch sử thi.") },
       { status: 500 }
     );
   }

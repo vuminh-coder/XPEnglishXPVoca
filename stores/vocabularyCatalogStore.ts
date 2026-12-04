@@ -197,6 +197,8 @@ function buildInitialThemeWordsCache(): Record<string, CachedVocabularyEntry<any
   return cache;
 }
 
+const syncedDbThemes = new Set<string>();
+
 export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((set, get) => ({
   // Synchronous initialization for 0ms Frame-0 rendering
   basicThemes: INITIAL_BASIC_THEMES,
@@ -212,7 +214,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
   /**
    * SWR Theme Vocabulary Words Fetch:
    * 1. Returns cached words instantly (0ms)
-   * 2. Background revalidation when cache is stale (> 5 min) or forceRefresh
+   * 2. Revalidates once per session (and whenever stale > 5 min or forceRefresh) so Admin DB entries appear
    * 3. Falls back gracefully to local verified vocabulary bank
    */
   fetchThemeVocabs: async (themeId: string, options = {}) => {
@@ -232,9 +234,10 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
     const cachedEntry = themeWordsCache[rawId] || themeWordsCache[canonicalId];
     const hasCache = Boolean(cachedEntry && cachedEntry.data && cachedEntry.data.length > 0);
     const stale = cachedEntry ? isVocabularyEntryStale(cachedEntry.timestamp) : true;
+    const needsDbSync = !syncedDbThemes.has(canonicalId);
 
-    // Cache hit: 0ms instant return
-    if (hasCache && !stale && !forceRefresh) {
+    // Cache hit (already synced from DB within TTL): 0ms instant return
+    if (hasCache && !stale && !needsDbSync && !forceRefresh) {
       return cachedEntry.data;
     }
 
@@ -245,8 +248,9 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
         ? basicList
         : ADVANCED_VOCABULARIES.filter((v) => v.themeId === canonicalId);
 
-    // Background revalidate if stale
-    if (hasCache && stale && !forceRefresh) {
+    // Background revalidate when cache is present but not yet DB-synced or stale
+    if (hasCache && (stale || needsDbSync) && !forceRefresh) {
+      syncedDbThemes.add(canonicalId);
       if (typeof window !== "undefined") {
         fetch(`/api/vocabulary?themeId=${encodeURIComponent(canonicalId)}`)
           .then((res) => (res.ok ? res.json() : null))

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { useUserStore } from "./userStore";
+import { getScopedStorageKey, resolveActiveStorageUserId } from "@/shared/utils/storageKeys";
 
 export interface ChatMessage {
   id: string;
@@ -135,9 +136,17 @@ interface AiChatbotState {
   resetDismissed: () => void;
 }
 
-const STORAGE_KEY_POS = "xp_voca_chatbot_bubble_pos";
-const STORAGE_KEY_DISMISSED = "xp_voca_chatbot_dismissed";
-const STORAGE_KEY_MESSAGES = "xp_voca_chatbot_messages";
+let activeChatbotStorageUserId: string | null = null;
+
+function getPosStorageKey(): string {
+  return getScopedStorageKey("xp_voca_chatbot_bubble_pos");
+}
+function getDismissedStorageKey(): string {
+  return getScopedStorageKey("xp_voca_chatbot_dismissed");
+}
+function getMessagesStorageKey(): string {
+  return getScopedStorageKey("xp_voca_chatbot_messages");
+}
 const MAX_HISTORY_MESSAGES = 10;
 
 // ─── Smart Intent Definitions ───────────────────────────────────────
@@ -224,7 +233,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     set({ isOpen, isDismissed: false });
     if (typeof window !== "undefined") {
       try {
-        localStorage.removeItem(STORAGE_KEY_DISMISSED);
+        localStorage.removeItem(getDismissedStorageKey());
       } catch {
         // ignore
       }
@@ -241,7 +250,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     set({ isOpen: nextState, isDismissed: false });
     if (typeof window !== "undefined") {
       try {
-        localStorage.removeItem(STORAGE_KEY_DISMISSED);
+        localStorage.removeItem(getDismissedStorageKey());
       } catch {
         // ignore
       }
@@ -259,7 +268,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     set({ bubblePosition: updated });
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem(STORAGE_KEY_POS, JSON.stringify(updated));
+        localStorage.setItem(getPosStorageKey(), JSON.stringify(updated));
       } catch {
         // ignore
       }
@@ -271,9 +280,9 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     if (typeof window !== "undefined") {
       try {
         if (isDismissed) {
-          localStorage.setItem(STORAGE_KEY_DISMISSED, "true");
+          localStorage.setItem(getDismissedStorageKey(), "true");
         } else {
-          localStorage.removeItem(STORAGE_KEY_DISMISSED);
+          localStorage.removeItem(getDismissedStorageKey());
         }
       } catch {
         // ignore
@@ -294,7 +303,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
       const updated = [...state.messages, newMsg].slice(-25);
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(updated));
+          localStorage.setItem(getMessagesStorageKey(), JSON.stringify(updated));
         } catch {
           // ignore
         }
@@ -375,9 +384,29 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
         body: JSON.stringify({ challengeId: "daily_chest" }),
       });
 
-      // Award XP & Coins to client user store optimistically
-      useUserStore.getState().awardXp(50);
-      useUserStore.getState().awardCoins(20);
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        const errorMsg =
+          json?.error || "Bạn cần đăng nhập và hoàn thành tối thiểu 2 nhiệm vụ hôm nay để mở Rương Thưởng.";
+        get().addMessage({
+          role: "ai",
+          text: `⚠️ **Chưa thể mở Rương Thưởng:** ${errorMsg}`,
+        });
+        return false;
+      }
+
+      const xpAwarded = Number(json?.data?.xpAwarded ?? 50);
+      const coinsAwarded = Number(json?.data?.coinsAwarded ?? 20);
+
+      // Sync authoritative balances directly from DB response to prevent double /api/user/activity-award calls
+      if (typeof json?.data?.totalXp === "number" || typeof json?.data?.coins === "number") {
+        useUserStore.getState().updateUserStats({
+          ...(typeof json.data.totalXp === "number" ? { totalXp: json.data.totalXp } : {}),
+          ...(typeof json.data.level === "number" ? { level: json.data.level } : {}),
+          ...(json.data.title ? { title: json.data.title } : {}),
+          ...(typeof json.data.coins === "number" ? { coins: json.data.coins } : {}),
+        });
+      }
 
       // Update local dbData state
       set((state) => {
@@ -396,28 +425,16 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
 
       get().addMessage({
         role: "ai",
-        text: "🎉 **Chúc mừng bạn!** Bạn đã nhận thành công phần thưởng **+50 XP** & **+20 Coins** cho nỗ lực hoàn thành nhiệm vụ hôm nay! Tiếp tục phát huy nhé! 🚀",
+        text: `🎉 **Chúc mừng bạn!** Bạn đã nhận thành công phần thưởng **+${xpAwarded} XP** & **+${coinsAwarded} Coins** cho nỗ lực hoàn thành nhiệm vụ hôm nay! Tiếp tục phát huy nhé! 🚀`,
       });
 
       return true;
-    } catch (e) {
-      // Fallback optimistic reward
-      useUserStore.getState().awardXp(50);
-      useUserStore.getState().awardCoins(20);
-      set((state) => {
-        if (!state.dbData) return state;
-        return {
-          dbData: {
-            ...state.dbData,
-            rewardChest: {
-              ...state.dbData.rewardChest,
-              canClaim: false,
-              isClaimed: true,
-            },
-          },
-        };
+    } catch {
+      get().addMessage({
+        role: "ai",
+        text: "⚠️ Không thể kết nối máy chủ để xác thực Rương Thưởng. Vui lòng thử lại sau.",
       });
-      return true;
+      return false;
     }
   },
 
@@ -451,7 +468,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     set({ isOpen: true, isMinimized: false, isDismissed: false });
     if (typeof window !== "undefined") {
       try {
-        localStorage.removeItem(STORAGE_KEY_DISMISSED);
+        localStorage.removeItem(getDismissedStorageKey());
       } catch {
         // ignore
       }
@@ -468,7 +485,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     set({ isOpen: true, isMinimized: false, isDismissed: false });
     if (typeof window !== "undefined") {
       try {
-        localStorage.removeItem(STORAGE_KEY_DISMISSED);
+        localStorage.removeItem(getDismissedStorageKey());
       } catch {
         // ignore
       }
@@ -590,7 +607,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     set({ messages: [DEFAULT_WELCOME_MESSAGE] });
     if (typeof window !== "undefined") {
       try {
-        localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify([DEFAULT_WELCOME_MESSAGE]));
+        localStorage.setItem(getMessagesStorageKey(), JSON.stringify([DEFAULT_WELCOME_MESSAGE]));
       } catch {
         // ignore
       }
@@ -604,7 +621,7 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
     set({ isDismissed: false, isOpen: true });
     if (typeof window !== "undefined") {
       try {
-        localStorage.removeItem(STORAGE_KEY_DISMISSED);
+        localStorage.removeItem(getDismissedStorageKey());
       } catch {
         // ignore
       }
@@ -614,25 +631,36 @@ export const useAiChatbotStore = create<AiChatbotState>((set, get) => ({
   initPositionFromStorage: () => {
     if (typeof window === "undefined") return;
     try {
-      const savedPos = localStorage.getItem(STORAGE_KEY_POS);
+      const uid = resolveActiveStorageUserId();
+      const userChanged = activeChatbotStorageUserId !== null && activeChatbotStorageUserId !== uid;
+      activeChatbotStorageUserId = uid;
+
+      const savedPos = localStorage.getItem(getPosStorageKey());
       if (savedPos) {
         const parsed = JSON.parse(savedPos);
         set({ bubblePosition: parsed });
+      } else {
+        set({ bubblePosition: { x: 0, y: 0, side: "right" } });
       }
-      const isDismissed = localStorage.getItem(STORAGE_KEY_DISMISSED) === "true";
-      if (isDismissed) {
-        set({ isDismissed: true });
-      }
-      const savedMsgs = localStorage.getItem(STORAGE_KEY_MESSAGES);
+      const isDismissed = localStorage.getItem(getDismissedStorageKey()) === "true";
+      set({ isDismissed });
+      const savedMsgs = localStorage.getItem(getMessagesStorageKey());
       if (savedMsgs) {
         try {
           const parsed = JSON.parse(savedMsgs);
           if (Array.isArray(parsed) && parsed.length > 0) {
             set({ messages: parsed });
+          } else if (userChanged) {
+            set({ messages: [DEFAULT_WELCOME_MESSAGE] });
           }
         } catch {
-          // ignore
+          if (userChanged) set({ messages: [DEFAULT_WELCOME_MESSAGE] });
         }
+      } else if (userChanged) {
+        set({ messages: [DEFAULT_WELCOME_MESSAGE] });
+      }
+      if (userChanged) {
+        set({ dbData: null, lastFetchedAt: 0, nudge: null });
       }
     } catch {
       // ignore

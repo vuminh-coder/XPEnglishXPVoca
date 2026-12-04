@@ -30,16 +30,16 @@ export function ExamDesktopAnswerSheet({
   return (
     <aside
       data-testid="exam-answer-sheet-dock"
-      className="hidden lg:flex lg:flex-col w-[320px] xl:w-[348px] shrink-0 lg:border-l border-theme bg-surface h-full min-h-0 overflow-hidden select-none"
+      className="hidden lg:flex lg:flex-col w-[20rem] xl:w-[21.75rem] shrink-0 lg:border-l border-theme bg-surface h-full min-h-0 overflow-hidden select-none"
     >
       {/* Top Header Aligned 1:1 With Left TopBar (52px) */}
-      <div className="flex items-center justify-between gap-2 px-4 h-[52px] border-b border-theme shrink-0">
+      <div className="flex items-center justify-between gap-2 px-4 h-[3.25rem] border-b border-theme shrink-0">
         <div className="h-full flex items-center gap-1.5 text-xs font-bold border-b-2 -mb-px border-brand text-brand-text">
           <FileText className="w-3.5 h-3.5" />
           <span>Phiếu Trả Lời ({answeredCount}/{questions.length})</span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-medium text-muted-theme tabular-nums shrink-0">
+        <div className="flex items-center gap-2 text-[0.6875rem] font-medium text-muted-theme tabular-nums shrink-0">
           {flaggedCount > 0 ? (
             <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
               <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
@@ -88,7 +88,7 @@ export function ExamDesktopAnswerSheet({
               >
                 <span>{idx + 1}</span>
                 {isAnswered && (
-                  <span className="text-[10px] font-extrabold opacity-80">
+                  <span className="text-[0.625rem] font-extrabold opacity-80">
                     {userChoice}
                   </span>
                 )}
@@ -140,7 +140,7 @@ export function ExamMobileAnswerDrawer({
                   Phiếu Trả Lời ({answeredCount}/{questions.length})
                 </h3>
               </div>
-              <div className="flex items-center gap-2.5 text-[11px] font-medium text-sub tabular-nums shrink-0">
+              <div className="flex items-center gap-2.5 text-[0.6875rem] font-medium text-sub tabular-nums shrink-0">
                 <span>Đã làm {answeredCount}</span>
                 <span>Còn {unansweredCount}</span>
                 {flaggedCount > 0 && (
@@ -199,7 +199,7 @@ export function ExamMobileAnswerDrawer({
                     >
                       <span>{idx + 1}</span>
                       {isAnswered && (
-                        <span className="text-[10px] font-extrabold opacity-80">
+                        <span className="text-[0.625rem] font-extrabold opacity-80">
                           {userChoice}
                         </span>
                       )}

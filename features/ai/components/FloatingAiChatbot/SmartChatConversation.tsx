@@ -53,7 +53,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       nodes.push(
         <code
           key={`${keyPrefix}-c-${tokenIdx}`}
-          className="px-1 py-0.5 rounded bg-canvas-subtle text-brand-text text-[11.5px] font-mono border border-theme"
+          className="px-1 py-0.5 rounded bg-canvas-subtle text-brand-text text-[0.71875rem] font-mono border border-theme"
         >
           {match[6]}
         </code>
@@ -102,7 +102,7 @@ function renderMarkdown(text: string): React.ReactNode {
       elements.push(
         <div
           key={`q-${i}`}
-          className="my-1 pl-2.5 py-1 border-l-2 border-brand text-sub italic text-[12px] bg-brand-tint/50 rounded-r"
+          className="my-1 pl-2.5 py-1 border-l-2 border-brand text-sub italic text-[0.75rem] bg-brand-tint/50 rounded-r"
         >
           {renderInline(trimmed.slice(2), `q-${i}`)}
         </div>
@@ -116,7 +116,7 @@ function renderMarkdown(text: string): React.ReactNode {
       elements.push(
         <div key={`li-${i}`} className="flex items-start gap-1.5 my-0.5 pl-0.5">
           <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0 mt-1.5" />
-          <div className="flex-1 text-[13px] leading-snug">{renderInline(content, `li-${i}`)}</div>
+          <div className="flex-1 text-[0.8125rem] leading-snug">{renderInline(content, `li-${i}`)}</div>
         </div>
       );
       continue;
@@ -127,10 +127,10 @@ function renderMarkdown(text: string): React.ReactNode {
     if (numMatch) {
       elements.push(
         <div key={`nl-${i}`} className="flex items-start gap-1.5 my-0.5 pl-0.5">
-          <span className="font-bold text-brand-text shrink-0 text-[12px]">
+          <span className="font-bold text-brand-text shrink-0 text-[0.75rem]">
             {numMatch[1]}.
           </span>
-          <div className="flex-1 text-[13px] leading-snug">{renderInline(numMatch[2], `nl-${i}`)}</div>
+          <div className="flex-1 text-[0.8125rem] leading-snug">{renderInline(numMatch[2], `nl-${i}`)}</div>
         </div>
       );
       continue;
@@ -138,7 +138,7 @@ function renderMarkdown(text: string): React.ReactNode {
 
     // Regular line
     elements.push(
-      <p key={`p-${i}`} className="text-[13px] leading-relaxed">
+      <p key={`p-${i}`} className="text-[0.8125rem] leading-relaxed">
         {renderInline(rawLine, `p-${i}`)}
       </p>
     );
@@ -339,7 +339,7 @@ export default function SmartChatConversation() {
           if (!isAi) {
             return (
               <div key={msg.id} className="flex justify-end">
-                <div className="max-w-[85%] bg-brand text-white px-3.5 py-2 rounded-xl text-[13px] leading-relaxed whitespace-pre-wrap font-medium">
+                <div className="max-w-[85%] bg-brand text-white px-3.5 py-2 rounded-xl text-[0.8125rem] leading-relaxed whitespace-pre-wrap font-medium">
                   {msg.text}
                 </div>
               </div>
@@ -349,7 +349,7 @@ export default function SmartChatConversation() {
           return (
             <div key={msg.id} className="space-y-1.5 text-main">
               {/* Rich text rendered directly on warm canvas */}
-              <div className="text-[13px] leading-relaxed font-medium">
+              <div className="text-[0.8125rem] leading-relaxed font-medium">
                 {renderMarkdown(msg.text)}
               </div>
 
@@ -449,7 +449,7 @@ export default function SmartChatConversation() {
               type="button"
               onClick={() => handleQuickCommand(cmd.id)}
               disabled={isLoading}
-              className="text-[11.5px] font-semibold text-sub hover:text-brand-text inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
+              className="text-[0.71875rem] font-semibold text-sub hover:text-brand-text inline-flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap"
             >
               {cmd.icon}
               <span>{cmd.label}</span>
@@ -483,7 +483,7 @@ export default function SmartChatConversation() {
                 ? `Đang lắng nghe tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}...`
                 : "Hỏi ngữ pháp, từ vựng hoặc lộ trình..."
             }
-            className="w-full min-h-[28px] max-h-[84px] px-1 py-0.5 text-[13px] leading-snug bg-transparent border-0 focus:outline-none resize-none text-main placeholder:text-muted-theme overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="w-full min-h-[1.75rem] max-h-[5.25rem] px-1 py-0.5 text-[0.8125rem] leading-snug bg-transparent border-0 focus:outline-none resize-none text-main placeholder:text-muted-theme overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           />
 
           <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -492,7 +492,7 @@ export default function SmartChatConversation() {
                 type="button"
                 onClick={toggleVoiceLang}
                 title={`Ngôn ngữ giọng nói: ${voiceLang === "en-US" ? "Tiếng Anh (en-US)" : "Tiếng Việt (vi-VN)"}`}
-                className="h-7 px-2 rounded-md text-[11px] font-semibold text-sub hover:text-main hover:bg-surface-hover inline-flex items-center gap-1 transition-colors cursor-pointer"
+                className="h-7 px-2 rounded-md text-[0.6875rem] font-semibold text-sub hover:text-main hover:bg-surface-hover inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Languages className="w-3.5 h-3.5 text-brand-text" />
                 <span>{voiceLang === "en-US" ? "EN" : "VI"}</span>
@@ -503,7 +503,7 @@ export default function SmartChatConversation() {
                 onClick={toggleRecording}
                 aria-label={isRecording ? "Dừng ghi âm" : "Nói chuyện bằng Micro"}
                 title={isRecording ? "Dừng ghi âm" : `Nói tiếng ${voiceLang === "en-US" ? "Anh" : "Việt"}`}
-                className={`h-7 px-2 rounded-md inline-flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                className={`h-7 px-2 rounded-md inline-flex items-center gap-1 text-[0.6875rem] font-semibold transition-colors cursor-pointer ${
                   isRecording
                     ? "bg-rose-600 text-white animate-pulse"
                     : "text-sub hover:text-main hover:bg-surface-hover"

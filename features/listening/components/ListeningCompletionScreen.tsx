@@ -114,7 +114,7 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
             <span className="text-2xl sm:text-3xl font-black font-mono text-amber-500 dark:text-amber-400 tabular-nums">
               +50 XP
             </span>
-            <span className="text-[11.5px] font-bold text-sub flex items-center gap-1 mt-1">
+            <span className="text-[0.71875rem] font-bold text-sub flex items-center gap-1 mt-1">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
               <span>Thưởng kinh nghiệm</span>
             </span>
@@ -125,7 +125,7 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
             <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-600 dark:text-emerald-400 tabular-nums">
               {Math.max(0, Math.min(100, Math.round(accuracy)))}%
             </span>
-            <span className="text-[11.5px] font-bold text-sub flex items-center gap-1 mt-1">
+            <span className="text-[0.71875rem] font-bold text-sub flex items-center gap-1 mt-1">
               <Target className="w-3.5 h-3.5 text-emerald-500" />
               <span>Độ chính xác</span>
             </span>
@@ -136,7 +136,7 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
             <span className="text-2xl sm:text-3xl font-black font-mono text-brand-text tabular-nums">
               {totalSentencesCount}/{totalSentencesCount}
             </span>
-            <span className="text-[11.5px] font-bold text-sub flex items-center gap-1 mt-1">
+            <span className="text-[0.71875rem] font-bold text-sub flex items-center gap-1 mt-1">
               <CheckCircle className="w-3.5 h-3.5 text-brand-text" />
               <span>Câu chép đúng</span>
             </span>
@@ -147,7 +147,7 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
             <span className="text-2xl sm:text-3xl font-black font-mono text-main tabular-nums">
               {formatElapsedTime(elapsedTime)}
             </span>
-            <span className="text-[11.5px] font-bold text-sub flex items-center gap-1 mt-1">
+            <span className="text-[0.71875rem] font-bold text-sub flex items-center gap-1 mt-1">
               <Clock className="w-3.5 h-3.5" />
               <span>Thời gian hoàn thành</span>
             </span>
@@ -269,30 +269,30 @@ export const ListeningCompletionScreen: React.FC<ListeningCompletionScreenProps>
                 onClick={() => onSelectLesson(recLesson.id)}
                 className="w-full text-left p-3.5 rounded-2xl bg-surface border border-theme hover:border-brand/70 transition-all cursor-pointer shadow-2xs hover:shadow-md group flex gap-3.5 items-center relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
-                <div className="w-[96px] h-[70px] shrink-0 rounded-xl overflow-hidden relative bg-surface-hover border border-theme shadow-2xs">
+                <div className="w-[6rem] h-[4.375rem] shrink-0 rounded-xl overflow-hidden relative bg-surface-hover border border-theme shadow-2xs">
                   <LessonCoverImage
                     lesson={recLesson}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     showBadge={false}
                   />
-                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono font-bold bg-slate-900/90 text-white backdrop-blur-xs z-10 shadow-2xs border border-white/15">
+                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[0.59375rem] font-mono font-bold bg-slate-900/90 text-white backdrop-blur-xs z-10 shadow-2xs border border-white/15">
                     {formatLevelBadge(recLesson.level)}
                   </span>
                 </div>
 
                 <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5 space-y-1">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-brand-text truncate">
+                  <span className="text-[0.6875rem] font-extrabold uppercase tracking-wider text-brand-text truncate">
                     {recLesson.category || "Giao tiếp"}
                   </span>
-                  <h4 className="text-xs sm:text-[13px] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-1 leading-snug">
+                  <h4 className="text-xs sm:text-[0.8125rem] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-1 leading-snug">
                     {recLesson.title}
                   </h4>
-                  <div className="flex items-center justify-between pt-1 border-t border-theme text-[11px] font-mono text-sub">
+                  <div className="flex items-center justify-between pt-1 border-t border-theme text-[0.6875rem] font-mono text-sub">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3 text-muted-theme" />
                       <span>{recLesson.duration || "3:00"}</span>
                     </span>
-                    <div className="px-2.5 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold text-[11px] flex items-center gap-1 group-hover:bg-brand group-hover:text-white transition-all shadow-2xs">
+                    <div className="px-2.5 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold text-[0.6875rem] flex items-center gap-1 group-hover:bg-brand group-hover:text-white transition-all shadow-2xs">
                       <span>Học</span>
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                     </div>

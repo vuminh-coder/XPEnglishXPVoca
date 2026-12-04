@@ -50,7 +50,7 @@ export function VideoCardItem({
           <h4 className="text-xs font-bold truncate font-display leading-tight">
             {video.title}
           </h4>
-          <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono">
+          <div className="flex items-center gap-2 text-[0.625rem] text-slate-400 font-mono">
             <span className="flex items-center gap-0.5">
               <Clock className="w-3 h-3 text-slate-400" /> {video.duration}
             </span>
@@ -105,17 +105,17 @@ export function VideoCardItem({
         </div>
 
         {/* Duration Badge */}
-        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-xs text-white text-[10px] font-mono font-bold">
+        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/80 backdrop-blur-xs text-white text-[0.625rem] font-mono font-bold">
           {video.duration}
         </span>
 
         {/* Category & Level Badges */}
         <div className="absolute top-2 left-2 flex items-center gap-1.5 flex-wrap">
-          <span className="px-2 py-0.5 rounded-md bg-brand/90 backdrop-blur-xs text-white text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-md bg-brand/90 backdrop-blur-xs text-white text-[0.625rem] font-bold">
             {video.category}
           </span>
           <span
-            className={`px-2 py-0.5 rounded-md text-white text-[10px] font-bold backdrop-blur-xs ${
+            className={`px-2 py-0.5 rounded-md text-white text-[0.625rem] font-bold backdrop-blur-xs ${
               video.level === "Easy"
                 ? "bg-emerald-600/90"
                 : video.level === "Hard"
@@ -137,14 +137,14 @@ export function VideoCardItem({
           >
             {video.title}
           </h4>
-          <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+          <p className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 truncate">
             {video.authorName}
           </p>
         </div>
 
         {/* Progress Bar & Actions */}
         <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center justify-between text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+          <div className="flex items-center justify-between text-[0.6875rem] font-mono font-semibold text-slate-500 dark:text-slate-400">
             <span>Tiến độ học</span>
             <span
               className={
@@ -169,7 +169,7 @@ export function VideoCardItem({
           </div>
 
           <div className="flex items-center justify-between pt-1 text-xs">
-            <span className="text-[10px] text-slate-400 font-mono">
+            <span className="text-[0.625rem] text-slate-400 font-mono">
               {video.subtitles.length} câu phụ đề
             </span>
 

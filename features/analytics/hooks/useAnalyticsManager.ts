@@ -129,16 +129,19 @@ export function useAnalyticsManager() {
 
   // Dynamic live savedWords computation
   const savedWords = useMemo(() => {
+    const activeId = user?.id;
+    const isGuestUser =
+      !activeId || activeId === "local_user" || activeId.startsWith("local_user") || activeId.startsWith("guest");
     const localCount = learned.filter(
       (item) =>
-        (item.userId === user?.id || item.userId === "local_user") &&
+        (item.userId === activeId || (isGuestUser && item.userId === "local_user")) &&
         (item.isFavorite || (item.proficiency && item.proficiency > 0))
     ).length;
     return Math.max(localCount, user?.wordsLearned || 0, apiStats?.wordsLearned || 0);
   }, [learned, user, apiStats]);
 
   const longestStreak = useMemo(() => {
-    return Math.max(user?.longestStreak || 0, user?.currentStreak || 0, apiStats?.longestStreak || 1);
+    return Math.max(user?.longestStreak || 0, user?.currentStreak || 0, apiStats?.longestStreak ?? 0);
   }, [user, apiStats]);
 
   const minutesStudied = useMemo(() => {
@@ -191,17 +194,19 @@ export function useAnalyticsManager() {
   const processedLeaderboard: LeaderboardUser[] = useMemo(() => {
     if (!leaderboardData || leaderboardData.length === 0) return [];
 
-    const currentUserName = user?.fullName || user?.username || "";
     const userAvatar = user?.imageUrl || (user as any)?.avatar || (user as any)?.avatarUrl;
 
     return leaderboardData.map((item) => {
-      const itemCleanName = item.fullName || item.username || "";
+      const isGuestCurrent =
+        !user?.id ||
+        user.id === "local_user" ||
+        user.id.startsWith("local_user") ||
+        user.id.startsWith("guest");
       const isSelf = Boolean(
         user &&
           (item.id === user.id ||
             (user.id && item.id && item.id.toString() === user.id.toString()) ||
-            (user.id?.startsWith("local_user") && item.id?.startsWith("local_user")) ||
-            (itemCleanName && currentUserName && itemCleanName.trim().toLowerCase() === currentUserName.trim().toLowerCase()))
+            (isGuestCurrent && item.id?.startsWith("local_user")))
       );
 
       const fullName = isSelf ? (user?.fullName || user?.username || item.fullName) : item.fullName;

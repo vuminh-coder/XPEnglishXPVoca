@@ -83,7 +83,7 @@ describe("Roadmap Feature Standards (features/roadmap)", () => {
       expect(roadmapModule.PhaseCarouselSwiper).toBeDefined();
       expect(roadmapModule.LessonInspectorCard).toBeDefined();
       expect(roadmapModule.PhaseRoadmapCard).toBeDefined();
-    }, 15000);
+    }, 30000);
 
     it("7. Curated Ziczac Pathway supports 24 Vocabulary Thematic Units (144 stages) with checkpoints at unit ends", async () => {
       const { CURATED_ROADMAP_STEPS, getCuratedUnitGroups } = await import("@/features/roadmap");

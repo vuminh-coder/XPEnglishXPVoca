@@ -518,7 +518,7 @@ export function WordLinkGame({
 
   const tileClass = (state: "idle" | "selected" | "matched" | "linked" | "wrong") => {
     const base =
-      "group relative w-full min-w-0 min-h-[56px] sm:min-h-[60px] px-3 sm:px-9 py-1.5 rounded-2xl border text-center flex items-center justify-center transition-all duration-150 select-none ";
+      "group relative w-full min-w-0 min-h-[3.5rem] sm:min-h-[3.75rem] px-3 sm:px-9 py-1.5 rounded-2xl border text-center flex items-center justify-center transition-all duration-150 select-none ";
 
     switch (state) {
       case "matched":
@@ -622,7 +622,7 @@ export function WordLinkGame({
               <div
                 data-testid="wordlink-topic-badge"
                 title={`${levelLabel ? `${levelLabel} · ` : ""}${topicLabel}`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[210px] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[13.125rem] shrink-0"
               >
                 {levelLabel && (
                   <span className="font-mono font-bold text-brand-text shrink-0">
@@ -756,7 +756,7 @@ export function WordLinkGame({
 
           {/* 3. Symmetric Two-Column Match Grid (4 Pairs = 8 Flat 1px-Border Cards) */}
           <div className="w-full max-w-2xl mx-auto space-y-2">
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 px-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 px-1 text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
               <span>Tiếng Anh</span>
               <span>Tiếng Việt</span>
             </div>
@@ -808,7 +808,7 @@ export function WordLinkGame({
                         className={tileClass(leftState)}
                       >
                         <span
-                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-semibold tabular-nums ${
+                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[0.6875rem] font-mono font-semibold tabular-nums ${
                             leftIsSelected
                               ? "text-brand-text"
                               : "text-muted-theme/70"
@@ -817,12 +817,12 @@ export function WordLinkGame({
                           {rowIdx + 1}
                         </span>
                         <span className="flex flex-wrap sm:flex-nowrap items-baseline justify-center gap-1 sm:gap-1.5 min-w-0 max-w-full">
-                          <span className="text-sm sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug break-words sm:whitespace-nowrap text-center">
+                          <span className="text-sm sm:text-[1.0625rem] font-bold sm:font-extrabold font-display tracking-tight leading-snug break-words sm:whitespace-nowrap text-center">
                             {leftItem.word}
                           </span>
                           {leftItem.phonetic && (
                             <span
-                              className={`text-[11px] sm:text-[13px] font-sans font-medium leading-snug py-0.5 truncate min-w-0 ${
+                              className={`text-[0.6875rem] sm:text-[0.8125rem] font-sans font-medium leading-snug py-0.5 truncate min-w-0 ${
                                 leftIsSelected
                                   ? "text-brand-text/80"
                                   : leftIsLinked
@@ -850,7 +850,7 @@ export function WordLinkGame({
                         className={tileClass(rightState)}
                       >
                         <span
-                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono font-semibold tabular-nums ${
+                          className={`hidden sm:inline-block absolute left-3.5 top-1/2 -translate-y-1/2 text-[0.6875rem] font-mono font-semibold tabular-nums ${
                             rightIsSelected
                               ? "text-brand-text"
                               : "text-muted-theme/70"
@@ -858,7 +858,7 @@ export function WordLinkGame({
                         >
                           {rowIdx + 5}
                         </span>
-                        <span className="w-full text-[15px] sm:text-[17px] font-bold sm:font-extrabold font-display tracking-tight leading-snug text-center break-words">
+                        <span className="w-full text-[0.9375rem] sm:text-[1.0625rem] font-bold sm:font-extrabold font-display tracking-tight leading-snug text-center break-words">
                           {rightItem.meaning}
                         </span>
                         {rightIsLinked && !rightIsMatched && (

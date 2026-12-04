@@ -55,7 +55,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
           <span className="font-bold text-xs text-main">
             {targetGoal.exam} {targetGoal.score}+
           </span>
-          <span className="text-[11px] text-sub">
+          <span className="text-[0.6875rem] text-sub">
             · {targetGoal.currentLevel} · {completedCount}/{dailyQuests.length || 3} xong
           </span>
         </div>
@@ -67,7 +67,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
               style={{ width: `${targetGoal.completionPercentage}%` }}
             />
           </div>
-          <span className="text-[11px] font-bold text-brand-text tabular-nums">
+          <span className="text-[0.6875rem] font-bold text-brand-text tabular-nums">
             {targetGoal.completionPercentage}%
           </span>
         </div>
@@ -97,7 +97,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
                   {quest.title}
                 </span>
                 <span
-                  className={`ml-1.5 text-[11px] font-semibold tabular-nums ${
+                  className={`ml-1.5 text-[0.6875rem] font-semibold tabular-nums ${
                     quest.isCompleted
                       ? "text-muted-theme"
                       : "text-amber-600 dark:text-amber-400"
@@ -109,7 +109,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
             </div>
 
             {quest.isCompleted ? (
-              <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+              <span className="text-[0.6875rem] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
                 Xong
               </span>
             ) : (
@@ -129,7 +129,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
       </div>
 
       {/* 3. Unboxed Reward Chest Line */}
-      <div className="flex items-center justify-between gap-2 text-[11px]">
+      <div className="flex items-center justify-between gap-2 text-[0.6875rem]">
         <div className="flex items-center gap-1.5 text-sub">
           <Gift
             className={`w-3.5 h-3.5 shrink-0 ${
@@ -152,7 +152,7 @@ export default function RoadmapActionCard({ data }: { data?: any }) {
             type="button"
             onClick={handleClaim}
             disabled={isClaiming}
-            className="h-7 px-2.5 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+            className="h-7 px-2.5 rounded-lg bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-semibold text-[0.6875rem] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
           >
             <Sparkles className="w-3 h-3" />
             <span>{isClaiming ? "..." : "Nhận thưởng"}</span>

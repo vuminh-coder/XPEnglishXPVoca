@@ -163,7 +163,7 @@ export function AiConversationHistoryDrawer({
                           >
                             {m.role === "ai" ? "AI" : "Bạn"}
                           </span>
-                          <p className="text-main leading-relaxed text-[13px]">
+                          <p className="text-main leading-relaxed text-[0.8125rem]">
                             {m.text}
                           </p>
                           {m.vietnameseTranslation && (
@@ -206,7 +206,7 @@ export function AiConversationHistoryDrawer({
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                            <span className="text-[13px] font-bold text-main truncate group-hover:text-brand-text transition-colors">
+                            <span className="text-[0.8125rem] font-bold text-main truncate group-hover:text-brand-text transition-colors">
                               {topic.name}
                             </span>
                             <span className="text-xs text-muted-theme shrink-0">· {dateLabel}</span>
@@ -221,7 +221,7 @@ export function AiConversationHistoryDrawer({
                             <span className="text-sm font-black text-brand-text font-mono tabular-nums block leading-tight">
                               {session.overallScore || 85}
                             </span>
-                            <span className="text-[11px] font-bold text-muted-theme uppercase">
+                            <span className="text-[0.6875rem] font-bold text-muted-theme uppercase">
                               Hạng {session.grade || "A"}
                             </span>
                           </div>

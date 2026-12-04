@@ -57,7 +57,7 @@ export const ZiczacCompanionInspector: React.FC<ZiczacCompanionInspectorProps> =
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span
-              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold font-mono ${
+              className={`px-2.5 py-1 rounded-xl text-[0.6875rem] font-bold font-mono ${
                 step.isCheckpoint
                   ? "bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/80"
                   : "bg-blue-50 dark:bg-blue-950/60 text-[#0059bb] dark:text-sky-400 border border-blue-200/80"
@@ -73,12 +73,12 @@ export const ZiczacCompanionInspector: React.FC<ZiczacCompanionInspectorProps> =
 
           {/* Completion Badge */}
           {isCompleted ? (
-            <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+            <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>Đã hoàn thành</span>
             </span>
           ) : (
-            <span className="text-[11px] font-medium text-slate-400">Chưa hoàn thành</span>
+            <span className="text-[0.6875rem] font-medium text-slate-400">Chưa hoàn thành</span>
           )}
         </div>
 
@@ -99,7 +99,7 @@ export const ZiczacCompanionInspector: React.FC<ZiczacCompanionInspectorProps> =
               <Trophy className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
               <span>Phạm Vi Kiểm Tra Cột Mốc</span>
             </div>
-            <p className="text-[11.5px] text-amber-900/90 dark:text-amber-200/80 leading-relaxed">
+            <p className="text-[0.71875rem] text-amber-900/90 dark:text-amber-200/80 leading-relaxed">
               {step.checkpointReviewScope}
             </p>
           </div>
@@ -108,7 +108,7 @@ export const ZiczacCompanionInspector: React.FC<ZiczacCompanionInspectorProps> =
         {/* 4. Metric Chips Grid */}
         <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-center space-y-0.5">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-center gap-1 text-[0.6875rem] text-slate-400 font-medium">
               <Clock className="w-3 h-3 text-slate-400" />
               <span>Thời lượng</span>
             </div>
@@ -118,7 +118,7 @@ export const ZiczacCompanionInspector: React.FC<ZiczacCompanionInspectorProps> =
           </div>
 
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-center space-y-0.5">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-center gap-1 text-[0.6875rem] text-slate-400 font-medium">
               <Zap className="w-3 h-3 text-amber-500" />
               <span>Thưởng XP</span>
             </div>
@@ -128,7 +128,7 @@ export const ZiczacCompanionInspector: React.FC<ZiczacCompanionInspectorProps> =
           </div>
 
           <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-center space-y-0.5">
-            <div className="flex items-center justify-center gap-1 text-[11px] text-slate-400 font-medium">
+            <div className="flex items-center justify-center gap-1 text-[0.6875rem] text-slate-400 font-medium">
               <Coins className="w-3 h-3 text-yellow-500" />
               <span>Thưởng Xu</span>
             </div>
@@ -145,7 +145,7 @@ export const ZiczacCompanionInspector: React.FC<ZiczacCompanionInspectorProps> =
               <Lightbulb className="w-3.5 h-3.5 shrink-0" />
               <span>Chiến Thuật Học Tập</span>
             </div>
-            <ul className="space-y-1 text-[11.5px] text-slate-600 dark:text-slate-300">
+            <ul className="space-y-1 text-[0.71875rem] text-slate-600 dark:text-slate-300">
               {step.tips.map((tip, idx) => (
                 <li key={idx} className="flex items-start gap-1.5 leading-snug">
                   <span className="text-[#0059bb] dark:text-sky-400 font-bold shrink-0">•</span>

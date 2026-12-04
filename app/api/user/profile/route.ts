@@ -10,6 +10,8 @@ const PROFILE_SAFE_SELECT = {
   username: true,
   avatarEmoji: true,
   avatarUrl: true,
+  bio: true,
+  preferences: true,
   level: true,
   totalXp: true,
   currentStreak: true,
@@ -22,6 +24,23 @@ const PROFILE_SAFE_SELECT = {
   activeChatBubble: true,
   updatedAt: true,
 };
+
+function sanitizeUserPreferences(raw: unknown): Record<string, unknown> | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const obj = raw as Record<string, unknown>;
+  const cleaned: Record<string, unknown> = {};
+  if (typeof obj.dailyGoal === "number" && Number.isFinite(obj.dailyGoal)) {
+    cleaned.dailyGoal = Math.min(100, Math.max(5, Math.round(obj.dailyGoal)));
+  }
+  if (typeof obj.dailyMinutes === "number" && Number.isFinite(obj.dailyMinutes)) {
+    cleaned.dailyMinutes = Math.min(240, Math.max(5, Math.round(obj.dailyMinutes)));
+  }
+  if (typeof obj.notifyXp === "boolean") cleaned.notifyXp = obj.notifyXp;
+  if (typeof obj.notifyChallenge === "boolean") cleaned.notifyChallenge = obj.notifyChallenge;
+  if (typeof obj.notifyStreak === "boolean") cleaned.notifyStreak = obj.notifyStreak;
+  if (typeof obj.darkMode === "boolean") cleaned.darkMode = obj.darkMode;
+  return Object.keys(cleaned).length > 0 ? cleaned : undefined;
+}
 
 export async function GET(request: Request) {
   try {
@@ -84,6 +103,8 @@ export async function POST(request: Request) {
     const {
       fullName,
       username,
+      bio,
+      preferences,
       avatarEmoji,
       avatarUrl,
       imageUrl,
@@ -129,6 +150,11 @@ export async function POST(request: Request) {
       }
     }
 
+    const sanitizedBio =
+      bio !== undefined && bio !== null
+        ? sanitizeInput(String(bio).trim().slice(0, 300))
+        : undefined;
+    const sanitizedPreferences = sanitizeUserPreferences(preferences);
     const sanitizedAvatarEmoji = avatarEmoji ? String(avatarEmoji).trim().slice(0, 10) : undefined;
 
     const safeSuffix = userId.substring(Math.max(0, userId.length - 8));
@@ -184,6 +210,8 @@ export async function POST(request: Request) {
       update: {
         ...(sanitizedFullName ? { fullName: sanitizedFullName } : {}),
         ...(sanitizedUsername ? { username: sanitizedUsername } : {}),
+        ...(sanitizedBio !== undefined ? { bio: sanitizedBio } : {}),
+        ...(sanitizedPreferences !== undefined ? { preferences: sanitizedPreferences as any } : {}),
         ...(sanitizedAvatarEmoji ? { avatarEmoji: sanitizedAvatarEmoji } : {}),
         ...(clearAvatarRequested ? { avatarUrl: null } : finalAvatar ? { avatarUrl: finalAvatar } : {}),
         ...(activeAvatarFrame !== undefined ? { activeAvatarFrame } : {}),
@@ -193,6 +221,8 @@ export async function POST(request: Request) {
         id: userId,
         fullName: sanitizedFullName || defaultFullName,
         username: sanitizedUsername || defaultUsername,
+        ...(sanitizedBio !== undefined ? { bio: sanitizedBio } : {}),
+        ...(sanitizedPreferences !== undefined ? { preferences: sanitizedPreferences as any } : {}),
         avatarEmoji: sanitizedAvatarEmoji ?? null,
         avatarUrl: finalAvatar || null,
         level: 1,

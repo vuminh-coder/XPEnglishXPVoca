@@ -150,7 +150,7 @@ export async function generateAiSubtitlesForVideo({
     const consumedLen = chunks.join(" ").length;
     const remainderText = cleanTranscript.length > consumedLen + 50 ? cleanTranscript.slice(consumedLen).trim() : "";
 
-    const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"];
+    const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
     let runningTime = 0.5;
     const allCues: NormalizedCue[] = [];
     const allVnPairs: { startTime: number; endTime: number; textVn: string }[] = [];

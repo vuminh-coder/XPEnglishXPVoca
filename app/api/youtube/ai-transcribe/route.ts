@@ -71,11 +71,11 @@ export async function POST(req: NextRequest) {
       );
     }
     console.error("[API AI Transcribe Error]:", error);
+    const { safeApiErrorMessage } = await import("@/infrastructure/security/validation");
     return NextResponse.json(
       {
         success: false,
-        error: "Không thể căn chỉnh phụ đề cho transcript này",
-        details: error?.message,
+        error: safeApiErrorMessage(error, "Không thể căn chỉnh phụ đề cho transcript này."),
       },
       { status: 500 }
     );

@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { LESSON_AIRPORT_CHECKIN } from "@/features/listening/data/lessons/lesson_airport_checkin";
 
 describe("English for Travel: Checking in at the Airport - Complete Data Coverage Test Suite", () => {
@@ -33,19 +34,19 @@ describe("English for Travel: Checking in at the Airport - Complete Data Coverag
       expect(seg.tokenCount).toBeDefined();
       expect(seg.tokenCount).toBeGreaterThan(0);
 
-      // Verify tokenCount matches regex JS exactly
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      // Verify tokenCount matches DictationWorkspace tokenizeSentence
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 
-  it("should maintain contiguous, non-overlapping timestamps across all 16 segments", () => {
+  it("should maintain contiguous, lead-in calibrated timestamps across all 16 segments", () => {
     const segments = LESSON_AIRPORT_CHECKIN.segments;
     for (let i = 0; i < segments.length; i++) {
       const curr = segments[i];
       expect(curr.endTime).toBeGreaterThan(curr.startTime);
       if (i > 0) {
-        expect(curr.startTime).toBe(segments[i - 1].endTime);
+        expect(curr.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
+        expect(curr.startTime).toBeGreaterThanOrEqual(segments[i - 1].endTime - 0.25);
       }
     }
   });

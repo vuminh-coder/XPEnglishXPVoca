@@ -48,7 +48,7 @@ function parseInlineMarkdown(text: string): React.ReactNode[] {
       return (
         <code
           key={index}
-          className="not-italic px-1.5 py-0.5 rounded-md bg-brand-tint text-brand-text font-mono text-[11px] font-bold border border-brand-subtle"
+          className="not-italic px-1.5 py-0.5 rounded-md bg-brand-tint text-brand-text font-mono text-[0.6875rem] font-bold border border-brand-subtle"
         >
           {inner}
         </code>

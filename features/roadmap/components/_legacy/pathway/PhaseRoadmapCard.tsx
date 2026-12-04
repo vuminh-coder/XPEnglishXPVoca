@@ -145,7 +145,7 @@ export const PhaseRoadmapCard: React.FC<PhaseRoadmapCardProps> = ({
                   ) : isSelected ? (
                     <div className="w-2 h-2 rounded-full bg-[#0059bb]" />
                   ) : (
-                    <span className="text-[10px] font-mono font-bold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
+                    <span className="text-[0.625rem] font-mono font-bold text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
                       {task.dayNum}
                     </span>
                   )}

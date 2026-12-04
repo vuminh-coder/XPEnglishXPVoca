@@ -2,13 +2,18 @@ import { YouTubeVideoItem } from "@/stores/videoStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { GeneratedFlashcard, LearnedVocabulary, VideoStudySetResponse } from "@/shared/types";
 import { useUserStore } from "@/stores/userStore";
+import { getScopedStorageKey, resolveActiveStorageUserId } from "@/shared/utils/storageKeys";
 
 const STUDY_SET_CACHE_PREFIX = "xp_video_study_set_";
 
 export async function fetchOrGenerateVideoStudySet(
-  video: YouTubeVideoItem
+  video: YouTubeVideoItem,
+  explicitUserId?: string | null
 ): Promise<VideoStudySetResponse> {
-  const cacheKey = `${STUDY_SET_CACHE_PREFIX}${video.id}`;
+  const uid = resolveActiveStorageUserId(
+    explicitUserId ?? useUserStore.getState().user?.id ?? null
+  );
+  const cacheKey = getScopedStorageKey(`${STUDY_SET_CACHE_PREFIX}${video.id}`, uid);
 
   // 1. Check Session Storage cache
   if (typeof window !== "undefined") {

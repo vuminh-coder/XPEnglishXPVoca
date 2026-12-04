@@ -22,7 +22,7 @@
 
   @media (min-width: 1024px) {
     .left-sidebar.collapsed {
-      width: 72px !important;
+      width: var(--sidebar-collapsed-width) !important;
     }
   }
 
@@ -50,7 +50,7 @@
   .sidebar-profile-email {
     font-size: var(--text-xs);
     color: var(--text-secondary);
-    max-width: 185px;
+    max-width: 11.5625rem;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -115,7 +115,7 @@
   }
   .sidebar-link-icon {
     font-size: 1.25rem;
-    width: 24px;
+    width: 1.5rem;
     text-align: center;
     flex-shrink: 0;
     transition: transform var(--transition-premium);

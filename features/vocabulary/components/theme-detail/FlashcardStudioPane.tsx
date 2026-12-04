@@ -224,7 +224,7 @@ export function FlashcardStudioPane({
             <motion.div
               animate={{ rotateY: isFlipped ? 180 : 0 }}
               transition={{ type: "spring", stiffness: 75, damping: 16 }}
-              className="relative w-full min-h-[320px] sm:min-h-[330px] rounded-2xl cursor-pointer select-none [transform-style:preserve-3d]"
+              className="relative w-full min-h-[20rem] sm:min-h-[20.625rem] rounded-2xl cursor-pointer select-none [transform-style:preserve-3d]"
               onClick={() => setIsFlipped(!isFlipped)}
             >
               {/* FRONT SIDE: Active Recall (English only) */}
@@ -272,7 +272,7 @@ export function FlashcardStudioPane({
                 </div>
 
                 <div className="w-full pt-3 border-t border-theme flex items-center justify-between gap-3 text-xs text-muted-theme">
-                  <span className="uppercase tracking-wider font-semibold text-[11px] shrink-0">
+                  <span className="uppercase tracking-wider font-semibold text-[0.6875rem] shrink-0">
                     Ngữ cảnh
                   </span>
                   {activeVocab.examples?.[0] ? (
@@ -359,7 +359,7 @@ export function FlashcardStudioPane({
                     <Volume2 className="w-3.5 h-3.5 text-brand-text" />
                     <span>Nghe lại</span>
                   </button>
-                  <span className="text-xs sm:text-[11px] text-muted-theme font-mono min-w-0 truncate">
+                  <span className="text-xs sm:text-[0.6875rem] text-muted-theme font-mono min-w-0 truncate">
                     {activeVocab.word} {activeVocab.phonetic || ""}
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export function FlashcardStudioPane({
               type="button"
               onClick={onPrev}
               aria-label="Từ trước"
-              className="h-9 min-w-[36px] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 min-w-[2.25rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Từ trước</span>
@@ -396,14 +396,14 @@ export function FlashcardStudioPane({
               type="button"
               onClick={onNext}
               aria-label="Tiếp theo"
-              className="h-9 min-w-[36px] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 min-w-[2.25rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <span className="hidden sm:inline">Tiếp theo</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="hidden lg:flex items-center justify-center flex-wrap gap-x-5 gap-y-1 pt-1 text-[11.5px] text-slate-400 dark:text-slate-500">
+          <div className="hidden lg:flex items-center justify-center flex-wrap gap-x-5 gap-y-1 pt-1 text-[0.71875rem] text-slate-400 dark:text-slate-500">
             <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">Space</kbd> lật thẻ</span>
             <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">← →</kbd> đổi từ</span>
             <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">P</kbd> phát âm</span>
@@ -465,10 +465,10 @@ export function FlashcardStudioPane({
           {/* Quick Word Jump Index (wired to existing onSelectWord prop) */}
           {vocabs.length > 0 && onSelectWord && (
             <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
                 Danh sách thẻ ({vocabs.length} từ)
               </p>
-              <div className="flex flex-wrap gap-1.5 max-h-[250px] overflow-y-auto pr-1">
+              <div className="flex flex-wrap gap-1.5 max-h-[15.625rem] overflow-y-auto pr-1">
                 {vocabs.map((item, idx) => {
                   const isCurrent = idx === currentIndex;
                   const itemLearned = learnedVocabIds.has(item.id);
@@ -477,7 +477,7 @@ export function FlashcardStudioPane({
                       key={item.id}
                       type="button"
                       onClick={() => onSelectWord(idx)}
-                      className={`h-7 px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer truncate max-w-[140px] ${
+                      className={`h-7 px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer truncate max-w-[8.75rem] ${
                         isCurrent
                           ? "bg-brand border-brand text-white"
                           : itemLearned

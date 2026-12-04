@@ -21,7 +21,7 @@ export const GroupCreatorPerkWidget: React.FC<GroupCreatorPerkWidgetProps> = ({
       <p className="text-xs text-sub leading-relaxed">
         Thành viên đạt <strong className="font-bold text-main">Cấp 15 trở lên</strong> có thể tự khởi tạo câu lạc bộ chuyên đề riêng và xem thống kê luyện tập nội bộ hàng tuần.
       </p>
-      <p className="text-[11px] font-bold text-brand-text">
+      <p className="text-[0.6875rem] font-bold text-brand-text">
         {isEligible
           ? `Bạn đang ở Cấp ${userLevel} · Đủ điều kiện tạo nhóm mới`
           : `Cấp hiện tại: ${userLevel}/15 · Luyện thêm để mở khóa`}

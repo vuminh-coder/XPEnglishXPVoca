@@ -469,7 +469,12 @@ export async function POST(request: Request) {
       previousWords = [],
     } = body;
 
-    if (mode !== "conversation_init" && (!messages || !Array.isArray(messages))) {
+    if (
+      mode !== "conversation_init" &&
+      (!messages ||
+        !Array.isArray(messages) ||
+        (messages.length === 0 && !body.question && !body.prompt && !body.message))
+    ) {
       return NextResponse.json({ error: "Invalid messages array" }, { status: 400 });
     }
 
@@ -686,8 +691,7 @@ CRITICAL RULES:
     if (apiKey) {
       const modelsToTry = [
         "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-2.0-flash-lite",
+        "gemini-2.5-flash-lite",
       ];
 
       for (let mIdx = 0; mIdx < modelsToTry.length; mIdx++) {

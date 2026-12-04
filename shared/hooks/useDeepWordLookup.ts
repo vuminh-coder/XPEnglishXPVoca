@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
-import { lookupWordDeep, type DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
+import { lookupWordDeep, type DeepWordDefinition } from "@/shared/data/deepDictionary";
 
 const WORD_CACHE = new Map<string, DeepWordDefinition>();
 const MAX_WORD_CACHE_SIZE = 200;

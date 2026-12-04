@@ -314,7 +314,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-500" />
@@ -344,7 +344,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
             type="button"
             onClick={generateQuestions}
             title="Làm mới ván mới"
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
           >
             <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
@@ -393,7 +393,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                   <button
                     type="button"
                     onClick={() => { triggerHaptic("tap"); setShowHint((h) => !h); }}
-                    className="py-1 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[11px] font-bold min-h-[44px] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+                    className="py-1 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[0.6875rem] font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
                   >
                     <HelpCircle className="w-3 h-3 stroke-[2.2]" />
                     <span>Gợi ý</span>
@@ -403,7 +403,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                     type="button"
                     onClick={() => { triggerHaptic("tap"); setIsZoomed((z) => !z); }}
                     title="Phóng to ảnh"
-                    className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+                    className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
                   >
                     <Maximize2 className="w-3.5 h-3.5 stroke-[2.2]" />
                   </button>
@@ -425,7 +425,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                 />
 
                 {/* Subtitle Badge overlay */}
-                <div className="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-xl bg-slate-900/75 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-md">
+                <div className="absolute bottom-2.5 left-2.5 px-3 py-1 rounded-xl bg-slate-900/75 backdrop-blur-md border border-white/20 text-white text-[0.6875rem] font-bold flex items-center gap-1.5 shadow-md">
                   <Sparkles className="w-3 h-3 text-amber-400" />
                   <span>Bức ảnh gợi ý từ gì?</span>
                 </div>
@@ -438,10 +438,10 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-3 p-3 rounded-2xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-center space-y-0.5"
                 >
-                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+                  <span className="text-[0.625rem] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
                     Gợi ý nghĩa ngữ cảnh
                   </span>
-                  <p className="text-xs sm:text-[13px] text-slate-800 dark:text-slate-200 font-semibold">
+                  <p className="text-xs sm:text-[0.8125rem] text-slate-800 dark:text-slate-200 font-semibold">
                     {currentQ.definitionVn}
                   </p>
                 </motion.div>
@@ -460,7 +460,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                       type="button"
                       onClick={() => speakWord(currentQ.word)}
                       title="Nghe phát âm"
-                      className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-emerald-200/60 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200"
+                      className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-emerald-200/60 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
                     </button>
@@ -505,7 +505,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
                     className={`p-3.5 sm:p-4 rounded-2xl border text-left flex items-center justify-between text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer shadow-2xs ${btnStyle}`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className="w-6 h-6 rounded-lg bg-surface-hover text-sub text-[11px] font-black flex items-center justify-center shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-surface-hover text-sub text-[0.6875rem] font-black flex items-center justify-center shrink-0">
                         {optIdx + 1}
                       </span>
                       <span className="font-display tracking-wide">{opt.word}</span>
@@ -522,7 +522,7 @@ export function PictureWordGame({ onBack }: PictureWordGameProps) {
               })}
             </div>
 
-            <p className="text-[11px] text-center text-slate-400 font-semibold">
+            <p className="text-[0.6875rem] text-center text-slate-400 font-semibold">
               Mẹo: Nhấn phím 1, 2, 3, 4 trên bàn phím để chọn từ nhanh
             </p>
           </motion.div>

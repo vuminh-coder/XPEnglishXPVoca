@@ -70,7 +70,7 @@ export default function ProactiveNudgeBubble() {
           isTopHalf ? "top-14" : "bottom-14"
         } ${
           effectiveSide === "left" ? "left-0" : "right-0"
-        } w-[calc(100vw-40px)] max-w-[275px] p-3.5 rounded-xl bg-surface border border-theme shadow-lg space-y-2.5 z-50 pointer-events-auto select-none`}
+        } w-[calc(100vw-40px)] max-w-[17.1875rem] p-3.5 rounded-xl bg-surface border border-theme shadow-lg space-y-2.5 z-50 pointer-events-auto select-none`}
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-2">

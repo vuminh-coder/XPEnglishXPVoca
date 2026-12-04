@@ -192,7 +192,7 @@ export const StudyAmbienceDock: React.FC<StudyAmbienceDockProps> = ({
                       </span>
                       <div className="min-w-0">
                         <div
-                          className={`text-xs sm:text-[13px] leading-snug transition-colors ${
+                          className={`text-xs sm:text-[0.8125rem] leading-snug transition-colors ${
                             isSelected
                               ? "font-bold text-brand-text"
                               : "font-semibold text-main group-hover:text-brand-text"
@@ -200,14 +200,14 @@ export const StudyAmbienceDock: React.FC<StudyAmbienceDockProps> = ({
                         >
                           {track.nameVn}
                         </div>
-                        <div className="text-[11px] text-sub">
+                        <div className="text-[0.6875rem] text-sub">
                           {track.name}
                         </div>
                       </div>
                     </div>
 
                     {isSelected && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-text shrink-0">
+                      <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold text-brand-text shrink-0">
                         <Check className="w-3.5 h-3.5" />
                         <span>Bật</span>
                       </span>

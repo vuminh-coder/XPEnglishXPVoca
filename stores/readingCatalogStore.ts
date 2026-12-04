@@ -70,10 +70,20 @@ interface ReadingCatalogStoreState {
   invalidateCache: (scope?: "all" | "passages" | "detail" | "progress") => void;
 }
 
+function getReadingCompletedKey(userId?: string | null): string {
+  const uid =
+    typeof userId === "string" && userId.trim()
+      ? userId.trim()
+      : typeof window !== "undefined"
+        ? window.localStorage?.getItem("xp_voca_active_userId")?.trim() || "local_user"
+        : "local_user";
+  return `xp_reading_completed_passages_${uid}`;
+}
+
 function getInitialCompletedPassages(): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const saved = localStorage.getItem("xp_reading_completed_passages");
+    const saved = localStorage.getItem(getReadingCompletedKey());
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) return parsed;
@@ -199,7 +209,7 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
           });
 
           try {
-            localStorage.setItem("xp_reading_completed_passages", JSON.stringify(combined));
+            localStorage.setItem(getReadingCompletedKey(), JSON.stringify(combined));
           } catch {}
 
           return combined;
@@ -217,7 +227,7 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
     set((state) => {
       const next = Array.from(new Set([...state.completedPassageIds, passageId]));
       try {
-        localStorage.setItem("xp_reading_completed_passages", JSON.stringify(next));
+        localStorage.setItem(getReadingCompletedKey(), JSON.stringify(next));
       } catch {}
       return { completedPassageIds: next };
     });

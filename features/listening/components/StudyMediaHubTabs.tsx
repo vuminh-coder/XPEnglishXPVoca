@@ -57,7 +57,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             href={audioHref}
             onClick={() => onModeChange?.("audio")}
             aria-current={activeMode === "audio" ? "page" : undefined}
-            className={`relative pb-3 pt-1 text-[13px] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
+            className={`relative pb-3 pt-1 text-[0.8125rem] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
               activeMode === "audio"
                 ? "text-brand-text font-bold"
                 : "text-sub hover:text-main font-semibold"
@@ -70,7 +70,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             )}
             <span>Bài Audio Tiêu Chuẩn</span>
             {audioCountBadge && (
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-surface-hover text-sub">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[0.625rem] font-mono font-bold rounded-md bg-surface-hover text-sub">
                 {audioCountBadge}
               </span>
             )}
@@ -88,7 +88,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             href={videoHref}
             onClick={() => onModeChange?.("video")}
             aria-current={activeMode === "video" ? "page" : undefined}
-            className={`relative pb-3 pt-1 text-[13px] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
+            className={`relative pb-3 pt-1 text-[0.8125rem] sm:text-sm flex items-center gap-2 transition-colors cursor-pointer select-none whitespace-nowrap shrink-0 ${
               activeMode === "video"
                 ? "text-brand-text font-bold"
                 : "text-sub hover:text-main font-semibold"
@@ -97,7 +97,7 @@ export const StudyMediaHubTabs: React.FC<StudyMediaHubTabsProps> = React.memo(
             <Video className="w-4 h-4 shrink-0" />
             <span>Kho Video Tuyển Chọn</span>
             {videoCountBadge && (
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-md bg-brand-tint text-brand-text">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[0.625rem] font-mono font-bold rounded-md bg-brand-tint text-brand-text">
                 {videoCountBadge}
               </span>
             )}

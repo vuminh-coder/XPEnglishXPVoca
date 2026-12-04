@@ -363,7 +363,7 @@ export function AiConversationChatStream({
                           type="button"
                           onClick={() => toggleAnalysis(msg.id, isOpen)}
                           aria-expanded={isOpen}
-                          className="inline-flex items-center gap-1.5 text-xs text-sub hover:text-main hover:bg-surface-hover rounded-lg transition-colors cursor-pointer select-none px-2.5 min-h-[36px] lg:min-h-[32px] max-w-full"
+                          className="inline-flex items-center gap-1.5 text-xs text-sub hover:text-main hover:bg-surface-hover rounded-lg transition-colors cursor-pointer select-none px-2.5 min-h-[2.25rem] lg:min-h-[2rem] max-w-full"
                           title={isOpen ? "Thu gọn phân tích câu" : "Xem AI phân tích câu vừa nói"}
                         >
                           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${statusBadge.dot}`} />
@@ -413,7 +413,7 @@ export function AiConversationChatStream({
                                     <button
                                       type="button"
                                       onClick={() => onSpeakText(msg.grammarCorrection!.corrected)}
-                                      className="min-h-[36px] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-white lg:dark:bg-emerald-950/70 lg:border lg:border-emerald-200 lg:dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50/80 lg:hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 inline-flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                                      className="min-h-[2.25rem] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-white lg:dark:bg-emerald-950/70 lg:border lg:border-emerald-200 lg:dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50/80 lg:hover:bg-emerald-100/70 dark:hover:bg-emerald-900/60 inline-flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition-colors"
                                       title="Nghe câu sửa chuẩn"
                                     >
                                       <Volume2 className="w-3.5 h-3.5" />
@@ -445,7 +445,7 @@ export function AiConversationChatStream({
                                   <button
                                     type="button"
                                     onClick={() => onSpeakText(cleanedBetter)}
-                                    className="min-h-[36px] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-surface lg:border lg:border-brand-subtle text-brand-text hover:bg-brand-tint inline-flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition-colors"
+                                    className="min-h-[2.25rem] px-2 lg:min-h-0 lg:h-7 lg:px-2.5 rounded-lg lg:bg-surface lg:border lg:border-brand-subtle text-brand-text hover:bg-brand-tint inline-flex items-center gap-1 text-xs font-bold shrink-0 cursor-pointer transition-colors"
                                     title="Nghe phát âm câu mẫu"
                                   >
                                     <Volume2 className="w-3.5 h-3.5" />
@@ -468,7 +468,7 @@ export function AiConversationChatStream({
                       <button
                         type="button"
                         onClick={() => handlePlayMessage(msg.id, msg.text)}
-                        className={`min-h-[36px] lg:min-h-[32px] px-2.5 lg:px-2 py-1 rounded-lg hover:bg-surface-hover font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        className={`min-h-[2.25rem] lg:min-h-[2rem] px-2.5 lg:px-2 py-1 rounded-lg hover:bg-surface-hover font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                           isCurrentSpeaking
                             ? "text-brand-text font-bold"
                             : "text-sub hover:text-brand-text"
@@ -488,7 +488,7 @@ export function AiConversationChatStream({
                         <button
                           type="button"
                           onClick={() => onToggleTranslation(msg.id)}
-                          className={`min-h-[36px] lg:min-h-[32px] px-2.5 lg:px-2 py-1 rounded-lg hover:bg-surface-hover font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                          className={`min-h-[2.25rem] lg:min-h-[2rem] px-2.5 lg:px-2 py-1 rounded-lg hover:bg-surface-hover font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                             isTranslated
                               ? "text-brand-text font-bold"
                               : "text-sub hover:text-brand-text"
@@ -503,7 +503,7 @@ export function AiConversationChatStream({
                       <button
                         type="button"
                         onClick={() => handleCopyText(msg.text, msg.id)}
-                        className="min-h-[36px] lg:min-h-[32px] px-2.5 lg:px-2 py-1 rounded-lg hover:bg-surface-hover font-semibold text-sub hover:text-main flex items-center gap-1 cursor-pointer transition-colors"
+                        className="min-h-[2.25rem] lg:min-h-[2rem] px-2.5 lg:px-2 py-1 rounded-lg hover:bg-surface-hover font-semibold text-sub hover:text-main flex items-center gap-1 cursor-pointer transition-colors"
                         title="Sao chép nội dung câu"
                       >
                         {copiedMsgId === msg.id ? (

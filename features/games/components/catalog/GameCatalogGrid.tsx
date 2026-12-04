@@ -308,7 +308,7 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
                       <Icon className="w-5 h-5 stroke-[2]" />
                     </div>
                     <span
-                      className={`text-[11px] font-semibold tabular-nums ${
+                      className={`text-[0.6875rem] font-semibold tabular-nums ${
                         record && record.bestScore > 0
                           ? "text-emerald-600 dark:text-emerald-400"
                           : "text-muted-theme"

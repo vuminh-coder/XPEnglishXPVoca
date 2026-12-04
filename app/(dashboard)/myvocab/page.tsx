@@ -319,7 +319,7 @@ export default function MyVocabularyPage() {
                     {item.icon}
                     <span>{item.label}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-md font-bold ${
+                      className={`text-[0.625rem] px-1.5 py-0.2 rounded-md font-bold ${
                         isActive
                           ? "bg-brand-tint text-brand-text"
                           : "bg-surface-hover text-muted-theme"
@@ -459,14 +459,14 @@ export default function MyVocabularyPage() {
                       <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         {posInfo && (
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border ${posInfo.color}`}
+                            className={`px-2 py-0.5 rounded-md text-[0.625rem] font-black uppercase tracking-wider border ${posInfo.color}`}
                           >
                             {posInfo.label}
                           </span>
                         )}
 
                         {proficiency === 5 && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center gap-1">
+                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center gap-1">
                             <Crown className="w-3 h-3 text-emerald-500" />
                             <span>Làm chủ</span>
                           </span>
@@ -583,7 +583,7 @@ export default function MyVocabularyPage() {
                             />
                           ))}
                       </div>
-                      <span className="text-[10px] font-mono font-bold text-muted-theme">
+                      <span className="text-[0.625rem] font-mono font-bold text-muted-theme">
                         {proficiency}/5
                       </span>
                     </div>
@@ -592,11 +592,11 @@ export default function MyVocabularyPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickPractice(v.vocabId)}
-                      className="min-h-[36px] sm:min-h-0 h-9 sm:h-7.5 px-3 text-xs sm:text-[11px] font-bold text-white bg-brand hover:bg-brand-hover shadow-xs hover:shadow-sm rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 font-display"
+                      className="min-h-[2.25rem] sm:min-h-0 h-9 sm:h-7.5 px-3 text-xs sm:text-[0.6875rem] font-bold text-white bg-brand hover:bg-brand-hover shadow-xs hover:shadow-sm rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 font-display"
                       title="Ôn tập nhanh và nhận điểm XP"
                     >
                       <span>Ôn tập</span>
-                      <span className="text-[11px] sm:text-[10px] text-white/80 font-mono">+15 XP</span>
+                      <span className="text-[0.6875rem] sm:text-[0.625rem] text-white/80 font-mono">+15 XP</span>
                     </button>
                   </div>
                 </div>

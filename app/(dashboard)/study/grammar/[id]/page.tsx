@@ -121,7 +121,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
         onBack={() => router.push("/study/grammar")}
         hideMobileSearch
         leftContent={
-          <span className="text-sm font-bold text-main truncate max-w-full sm:max-w-[260px]">
+          <span className="text-sm font-bold text-main truncate max-w-full sm:max-w-[16.25rem]">
             {topic.name}
           </span>
         }
@@ -129,7 +129,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
           nextTopic ? (
             <Link
               href={`/study/grammar/${nextTopic.id}`}
-              className="inline-flex items-center gap-1 min-h-[36px] px-2 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1 min-h-[2.25rem] px-2 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -155,7 +155,7 @@ function GrammarTopicDetailWorkspace({ topicId }: { topicId: string }) {
                 href={`/study/grammar/${nextTopic.id}`}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-sub hover:text-brand-text transition-colors"
               >
-                <span className="truncate max-w-[260px] xl:max-w-[340px]">
+                <span className="truncate max-w-[16.25rem] xl:max-w-[21.25rem]">
                   Bài tiếp: {nextTopic.name}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />

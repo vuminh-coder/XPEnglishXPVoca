@@ -134,21 +134,21 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => scrollToSection("features")}
-              className="text-[13px] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
+              className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
             >
               Phương pháp SRS
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("vocab-library")}
-              className="text-[13px] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
+              className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
             >
               Kho từ vựng
             </button>
             <button
               type="button"
               onClick={() => scrollToSection("capabilities")}
-              className="text-[13px] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
+              className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors cursor-pointer"
             >
               Kỹ năng &amp; AI
             </button>
@@ -158,7 +158,7 @@ export default function LandingPage() {
             {hasAuthenticatedUser ? (
               <Link
                 href="/dashboard"
-                className="text-[13px] font-semibold text-brand-text hover:underline inline-flex items-center gap-1"
+                className="text-[0.8125rem] font-semibold text-brand-text hover:underline inline-flex items-center gap-1"
               >
                 <span>Vào Dashboard</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -167,14 +167,14 @@ export default function LandingPage() {
               <>
                 <Link
                   href="/login"
-                  className="text-[13px] font-semibold text-main/85 hover:text-brand-text inline-flex items-center gap-1.5 transition-colors px-1"
+                  className="text-[0.8125rem] font-semibold text-main/85 hover:text-brand-text inline-flex items-center gap-1.5 transition-colors px-1"
                 >
                   <LogIn className="w-3.5 h-3.5 text-brand-text" />
                   <span>Đăng nhập</span>
                 </Link>
                 <Link
                   href="/register"
-                  className="h-8.5 px-3.5 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle hover:opacity-90 text-[13px] font-semibold inline-flex items-center gap-1 transition-colors"
+                  className="h-8.5 px-3.5 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle hover:opacity-90 text-[0.8125rem] font-semibold inline-flex items-center gap-1 transition-colors"
                 >
                   <span>Tạo tài khoản</span>
                 </Link>
@@ -287,13 +287,13 @@ export default function LandingPage() {
                 <span className="w-2 h-2 rounded-full bg-amber-500" aria-hidden="true" />
                 Nền tảng học tiếng Anh thông minh
               </p>
-              <h1 className="text-[26px] sm:text-4xl lg:text-[32px] xl:text-[38px] font-display font-extrabold leading-[1.18] tracking-[-0.02em] text-main max-w-[490px]">
+              <h1 className="text-[1.625rem] sm:text-4xl lg:text-[2rem] xl:text-[2.375rem] font-display font-extrabold leading-[1.18] tracking-[-0.02em] text-main max-w-[30.625rem]">
                 Chinh phục từ vựng và phản xạ nghe nói cùng{" "}
                 <span className="text-brand-text whitespace-nowrap">
                   XP English
                 </span>
               </h1>
-              <p className="text-sm sm:text-[15px] text-sub font-normal leading-relaxed max-w-md">
+              <p className="text-sm sm:text-[0.9375rem] text-sub font-normal leading-relaxed max-w-md">
                 Lặp lại ngắt quãng SRS đúng thời điểm chuẩn bị quên, kết hợp nghe chép phụ đề YouTube song ngữ, đấu trường PvP và gia sư AI 1-1.
               </p>
             </div>
@@ -303,7 +303,7 @@ export default function LandingPage() {
               {hasAuthenticatedUser ? (
                 <Link
                   href="/dashboard"
-                  className="h-11 px-6 rounded-xl bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-bold text-[13.5px] sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  className="h-11 px-6 rounded-xl bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-bold text-[0.84375rem] sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
                   <span>Vào Dashboard</span>
                   <ArrowRight className="w-4 h-4" />
@@ -311,7 +311,7 @@ export default function LandingPage() {
               ) : (
                 <Link
                   href="/register"
-                  className="h-11 px-6 rounded-xl bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-bold text-[13.5px] sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
+                  className="h-11 px-6 rounded-xl bg-brand hover:bg-brand-hover border-b-2 border-brand-lip text-white font-bold text-[0.84375rem] sm:text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
                   <span>Bắt đầu miễn phí</span>
                   <ArrowRight className="w-4 h-4" />
@@ -319,7 +319,7 @@ export default function LandingPage() {
               )}
               <Link
                 href="/dashboard"
-                className="text-[13px] sm:text-sm font-medium text-sub hover:text-brand-text inline-flex items-center gap-1 transition-colors py-2 px-1"
+                className="text-[0.8125rem] sm:text-sm font-medium text-sub hover:text-brand-text inline-flex items-center gap-1 transition-colors py-2 px-1"
               >
                 <span>Trải nghiệm ngay</span>
                 <ArrowUpRight className="w-4 h-4 text-brand-text" />
@@ -329,37 +329,37 @@ export default function LandingPage() {
             {/* Cohesive Low-Noise Metric Strip (60-30-10 Color Discipline) */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-3 sm:gap-x-5 gap-y-3 pt-4 border-t border-theme max-w-md">
               <div>
-                <div className="text-xl sm:text-[22px] font-display font-extrabold tabular-nums whitespace-nowrap text-brand-text leading-tight">
+                <div className="text-xl sm:text-[1.375rem] font-display font-extrabold tabular-nums whitespace-nowrap text-brand-text leading-tight">
                   10,000+
                 </div>
-                <div className="text-xs sm:text-[13px] font-medium text-sub mt-0.5 flex items-center gap-1.5">
+                <div className="text-xs sm:text-[0.8125rem] font-medium text-sub mt-0.5 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" aria-hidden="true" />
                   <span>Từ vựng A1–C2</span>
                 </div>
               </div>
               <div>
-                <div className="text-xl sm:text-[22px] font-display font-bold tabular-nums whitespace-nowrap text-main leading-tight">
+                <div className="text-xl sm:text-[1.375rem] font-display font-bold tabular-nums whitespace-nowrap text-main leading-tight">
                   215+
                 </div>
-                <div className="text-xs sm:text-[13px] font-medium text-sub mt-0.5 flex items-center gap-1.5">
+                <div className="text-xs sm:text-[0.8125rem] font-medium text-sub mt-0.5 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" aria-hidden="true" />
                   <span>Chủ đề luyện tập</span>
                 </div>
               </div>
               <div>
-                <div className="text-xl sm:text-[22px] font-display font-bold tabular-nums whitespace-nowrap text-main leading-tight">
+                <div className="text-xl sm:text-[1.375rem] font-display font-bold tabular-nums whitespace-nowrap text-main leading-tight">
                   5 kỹ năng
                 </div>
-                <div className="text-xs sm:text-[13px] font-medium text-sub mt-0.5 flex items-center gap-1.5">
+                <div className="text-xs sm:text-[0.8125rem] font-medium text-sub mt-0.5 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] shrink-0" aria-hidden="true" />
                   <span>Đồng bộ tiến độ</span>
                 </div>
               </div>
               <div>
-                <div className="text-xl sm:text-[22px] font-display font-bold tabular-nums whitespace-nowrap text-main leading-tight">
+                <div className="text-xl sm:text-[1.375rem] font-display font-bold tabular-nums whitespace-nowrap text-main leading-tight">
                   24/7
                 </div>
-                <div className="text-xs sm:text-[13px] font-medium text-sub mt-0.5 flex items-center gap-1.5">
+                <div className="text-xs sm:text-[0.8125rem] font-medium text-sub mt-0.5 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#8b5cf6] shrink-0" aria-hidden="true" />
                   <span>Gia sư AI phản hồi</span>
                 </div>
@@ -384,10 +384,10 @@ export default function LandingPage() {
           {/* Left 6 cols: Forgetting Curve directly on canvas */}
           <div className="lg:col-span-6 space-y-4">
             <div className="space-y-1">
-              <h2 className="text-lg sm:text-[21px] font-display font-bold text-main tracking-tight">
+              <h2 className="text-lg sm:text-[1.3125rem] font-display font-bold text-main tracking-tight">
                 Nhắc ôn đúng nhịp chuẩn bị quên (SM-2)
               </h2>
-              <p className="text-[13px] sm:text-sm font-normal text-sub leading-relaxed">
+              <p className="text-[0.8125rem] sm:text-sm font-normal text-sub leading-relaxed">
                 Hệ thống tính lịch ôn tập cá nhân cho từng từ vựng, thay vì học dồn rồi quên sạch sau vài ngày.
               </p>
             </div>
@@ -467,17 +467,17 @@ export default function LandingPage() {
           <div id="vocab-library" className="scroll-mt-20 lg:col-span-6 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="space-y-1">
-                <h2 className="text-lg sm:text-[21px] font-display font-bold text-main tracking-tight flex items-center gap-2">
+                <h2 className="text-lg sm:text-[1.3125rem] font-display font-bold text-main tracking-tight flex items-center gap-2">
                   <BookOpen className="w-4.5 h-4.5 text-brand-text shrink-0" />
                   <span>Kho từ vựng &amp; Bộ từ cá nhân</span>
                 </h2>
-                <p className="text-[13px] sm:text-sm font-normal text-sub">
+                <p className="text-[0.8125rem] sm:text-sm font-normal text-sub">
                   Chọn bộ từ học thuật chuẩn hóa hoặc tự lưu trực tiếp từ video YouTube.
                 </p>
               </div>
               <Link
                 href="/vocabulary"
-                className="text-[13px] font-semibold text-brand-text hover:underline inline-flex items-center gap-1 shrink-0"
+                className="text-[0.8125rem] font-semibold text-brand-text hover:underline inline-flex items-center gap-1 shrink-0"
               >
                 <span>Mở kho từ</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -491,11 +491,11 @@ export default function LandingPage() {
                   href={track.href}
                   className="py-3 flex flex-col items-start gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 group hover:text-brand-text transition-colors"
                 >
-                  <span className="text-[13px] sm:text-sm font-semibold text-main group-hover:text-brand-text inline-flex items-center gap-2.5 min-w-0 sm:truncate">
+                  <span className="text-[0.8125rem] sm:text-sm font-semibold text-main group-hover:text-brand-text inline-flex items-center gap-2.5 min-w-0 sm:truncate">
                     <span className={`w-2 h-2 rounded-full shrink-0 ${track.dot}`} />
                     <span className="sm:truncate">{track.name}</span>
                   </span>
-                  <span className="text-xs sm:text-[13px] font-sans font-medium text-muted-theme pl-4.5 sm:pl-0 sm:shrink-0 tabular-nums">
+                  <span className="text-xs sm:text-[0.8125rem] font-sans font-medium text-muted-theme pl-4.5 sm:pl-0 sm:shrink-0 tabular-nums">
                     {track.meta}
                   </span>
                 </Link>
@@ -515,16 +515,16 @@ export default function LandingPage() {
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconWrap}`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="text-[15px] sm:text-base font-display font-bold text-main">
+                <h3 className="text-[0.9375rem] sm:text-base font-display font-bold text-main">
                   {title}
                 </h3>
-                <p className="text-[13px] sm:text-sm font-normal text-sub leading-relaxed">
+                <p className="text-[0.8125rem] sm:text-sm font-normal text-sub leading-relaxed">
                   {desc}
                 </p>
               </div>
               <Link
                 href={href}
-                className={`inline-flex items-center gap-1 text-[13px] font-semibold hover:underline pt-1 ${linkColor}`}
+                className={`inline-flex items-center gap-1 text-[0.8125rem] font-semibold hover:underline pt-1 ${linkColor}`}
               >
                 <span>{cta}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -539,10 +539,10 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-theme">
             <div>
-              <p className="text-[15px] sm:text-base font-display font-bold text-main">
+              <p className="text-[0.9375rem] sm:text-base font-display font-bold text-main">
                 Sẵn sàng xây dựng thói quen học tiếng Anh đều đặn?
               </p>
-              <p className="text-xs sm:text-[13px] font-normal text-sub mt-1">
+              <p className="text-xs sm:text-[0.8125rem] font-normal text-sub mt-1">
                 Tạo tài khoản miễn phí để lưu tiến độ từ vựng SRS, lịch sử thi thử và chuỗi Streak.
               </p>
             </div>
@@ -551,7 +551,7 @@ export default function LandingPage() {
               {hasAuthenticatedUser ? (
                 <Link
                   href="/dashboard"
-                  className="text-[13px] sm:text-sm font-semibold text-brand-text hover:underline inline-flex items-center gap-1"
+                  className="text-[0.8125rem] sm:text-sm font-semibold text-brand-text hover:underline inline-flex items-center gap-1"
                 >
                   <span>Vào Dashboard</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -560,13 +560,13 @@ export default function LandingPage() {
                 <>
                   <Link
                     href="/dashboard"
-                    className="text-[13px] font-medium text-sub hover:text-brand-text transition-colors"
+                    className="text-[0.8125rem] font-medium text-sub hover:text-brand-text transition-colors"
                   >
                     Xem Dashboard mẫu
                   </Link>
                   <Link
                     href="/register"
-                    className="h-9 px-4 rounded-xl bg-brand-tint text-brand-text border border-brand-subtle hover:opacity-90 text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors"
+                    className="h-9 px-4 rounded-xl bg-brand-tint text-brand-text border border-brand-subtle hover:opacity-90 text-[0.8125rem] font-semibold inline-flex items-center gap-1.5 transition-colors"
                   >
                     <span>Đăng ký miễn phí</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -580,7 +580,7 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-theme">
               <Link
                 href="/"
-                className="font-display font-extrabold text-sm sm:text-[15px] tracking-tight text-main flex items-center gap-1"
+                className="font-display font-extrabold text-sm sm:text-[0.9375rem] tracking-tight text-main flex items-center gap-1"
               >
                 <span className="text-brand-text">XP</span> English
                 <span className="text-amber-500 font-normal">|</span>
@@ -590,7 +590,7 @@ export default function LandingPage() {
               <span>© 2026</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[13px] font-medium">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-[0.8125rem] font-medium">
               <Link
                 href="/vocabulary"
                 className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"

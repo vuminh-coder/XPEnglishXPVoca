@@ -141,7 +141,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 key={chip}
                 type="button"
                 onClick={() => setAiQuestion(chip)}
-                className="min-h-[36px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-full bg-surface hover:bg-purple-100/90 border border-purple-200/80 dark:bg-surface dark:hover:bg-purple-900/60 dark:border-purple-700/60 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors cursor-pointer max-w-full text-left leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                className="min-h-[2.25rem] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-full bg-surface hover:bg-purple-100/90 border border-purple-200/80 dark:bg-surface dark:hover:bg-purple-900/60 dark:border-purple-700/60 text-purple-700 dark:text-purple-300 text-xs font-semibold transition-colors cursor-pointer max-w-full text-left leading-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
               >
                 {chip}
               </button>
@@ -158,7 +158,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
-              className="p-4 rounded-xl bg-canvas-subtle space-y-2.5 flex-1 flex flex-col justify-center min-h-[160px]"
+              className="p-4 rounded-xl bg-canvas-subtle space-y-2.5 flex-1 flex flex-col justify-center min-h-[10rem]"
             >
               <div className="flex items-center gap-2">
                 <Bot className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-pulse" />
@@ -179,7 +179,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}
-              className="p-4 rounded-xl bg-canvas-subtle text-xs sm:text-sm font-medium text-main leading-relaxed flex-1 min-h-0 max-h-[320px] flex flex-col overflow-hidden"
+              className="p-4 rounded-xl bg-canvas-subtle text-xs sm:text-sm font-medium text-main leading-relaxed flex-1 min-h-0 max-h-[20rem] flex flex-col overflow-hidden"
             >
               <div className="flex items-center justify-between border-b border-theme pb-2 shrink-0 sticky top-0 bg-canvas-subtle backdrop-blur-xs z-10 -mx-1 px-1">
                 <span className="font-extrabold text-purple-600 dark:text-purple-400 flex items-center gap-1.5 text-xs font-display">
@@ -189,7 +189,7 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
                 <button
                   type="button"
                   onClick={() => speakLessonText(aiAnswer, { rate: 1.0 })}
-                  className="min-h-[36px] sm:min-h-0 px-2.5 sm:px-2 py-1 rounded-md text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 bg-purple-100/70 dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/70 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
+                  className="min-h-[2.25rem] sm:min-h-0 px-2.5 sm:px-2 py-1 rounded-md text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 bg-purple-100/70 dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/70 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
                   title="Nghe phát âm"
                 >
                   <Volume2 className="w-3.5 h-3.5" />

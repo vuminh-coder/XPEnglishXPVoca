@@ -3,6 +3,8 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
+import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import fs from "fs";
 import path from "path";
 
@@ -10,10 +12,9 @@ const ALLOWED_GRAMMAR_LEVELS = new Set(["beginner", "intermediate", "advanced"])
 const SAFE_TOPIC_ID_REGEX = /^[a-zA-Z0-9_-]{1,64}$/;
 const GRAMMAR_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60;
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
-
 export async function POST(req: NextRequest) {
   try {
+    const GEMINI_API_KEY = getServerGeminiApiKey();
     const userId = await getAuthenticatedUserId(req);
     if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -91,34 +92,41 @@ Return ONLY the raw markdown text. No JSON wrapper, no metadata.`;
 
       let guideText = "";
       try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 3000,
-              },
-            }),
-          }
-        );
+        for (const modelName of GEMINI_MODELS) {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  temperature: 0.7,
+                  maxOutputTokens: 3000,
+                },
+              }),
+            }
+          );
 
-        if (!response.ok) {
-          throw new Error("Gemini API error");
+          if (response.status === 429) break;
+          if (!response.ok) continue;
+
+          const data = await response.json();
+          const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (candidate) {
+            guideText = candidate;
+            break;
+          }
         }
 
-        const data = await response.json();
-        guideText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (!guideText) {
+          throw new Error("Gemini API unavailable");
+        }
 
         // Save to cache on success
-        if (guideText && GEMINI_API_KEY) {
-          await sharedStore.set(sharedCacheKey, guideText, GRAMMAR_CACHE_TTL_SECONDS).catch((writeErr) => {
-            console.warn("Failed to persist grammar guide in sharedStore:", writeErr);
-          });
-        }
+        await sharedStore.set(sharedCacheKey, guideText, GRAMMAR_CACHE_TTL_SECONDS).catch((writeErr) => {
+          console.warn("Failed to persist grammar guide in sharedStore:", writeErr);
+        });
       } catch (err) {
         console.warn("Failed to generate AI guide, using static details fallback:", err);
         guideText = `## Hướng dẫn Chuyên sâu: ${lesson.title}\n\nĐây là bài học phân tích chi tiết về cấu trúc **${lesson.titleEn}**.\n\n### 1. Công thức cốt lõi\n${lesson.formulas.map(f => `- ${f}`).join("\n")}\n\n### 2. Mẹo học tập & Ghi nhớ\n> [LƯU Ý]\n> ${lesson.memoryTip}\n\n### 3. Ví dụ tiêu biểu\n${lesson.examples.map(ex => `- **${ex.en}**\n  *Ý nghĩa:* ${ex.vi}`).join("\n\n")}\n\n### 4. Lỗi sai cần tránh\n${lesson.commonMistakes.map(m => `- **Sai:** *${m.wrong}* → **Đúng:** *${m.correct}*\n  *Giải thích:* ${m.explanation}`).join("\n\n")}`;
@@ -168,30 +176,39 @@ Instructions:
           contents.shift();
         }
 
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: contents,
-              systemInstruction: {
-                parts: [{ text: systemPrompt }]
-              },
-              generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 1024,
-              },
-            }),
-          }
-        );
+        for (const modelName of GEMINI_MODELS) {
+          const response = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: contents,
+                systemInstruction: {
+                  parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                  temperature: 0.7,
+                  maxOutputTokens: 1024,
+                },
+              }),
+            }
+          );
 
-        if (!response.ok) {
-          throw new Error("Gemini API error");
+          if (response.status === 429) break;
+          if (!response.ok) continue;
+
+          const data = await response.json();
+          const candidate = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          if (candidate) {
+            replyText = candidate;
+            break;
+          }
         }
 
-        const data = await response.json();
-        replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (!replyText) {
+          throw new Error("Gemini API unavailable");
+        }
       } catch (chatError) {
         console.warn("Gemini Chat failed, using simulated response:", chatError);
         if (lastUserMsg.includes("ví dụ") || lastUserMsg.includes("example")) {
@@ -209,8 +226,10 @@ Instructions:
     }
 
     return NextResponse.json({ error: "Invalid mode" }, { status: 400 });
-  } catch (error: any) {
-    console.error("API error in grammar explain:", error);
-    return NextResponse.json({ error: error.message || "Internal Server Error" }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể xử lý yêu cầu gia sư ngữ pháp lúc này.") },
+      { status: 500 }
+    );
   }
 }

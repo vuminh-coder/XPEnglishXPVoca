@@ -124,7 +124,7 @@ export default function AchievementsPage() {
             {/* Compact Summary Metrics Strip */}
             <div className="flex flex-wrap items-center gap-6 sm:gap-8 tabular-nums">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-sub">
                   Đã mở khóa
                 </p>
                 <p className="text-2xl font-bold text-main">
@@ -136,7 +136,7 @@ export default function AchievementsPage() {
               </div>
               <div className="h-9 w-px bg-[var(--xp-border)] hidden sm:block" />
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-sub">
                   Hoàn thành
                 </p>
                 <p className="text-2xl font-bold text-brand-text">
@@ -145,7 +145,7 @@ export default function AchievementsPage() {
               </div>
               <div className="h-9 w-px bg-[var(--xp-border)] hidden sm:block" />
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-sub">
+                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-sub">
                   XP huy hiệu
                 </p>
                 <p className="text-2xl font-bold text-[#10b981] dark:text-emerald-400">
@@ -178,7 +178,7 @@ export default function AchievementsPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setStatusTab(tab.id)}
-                    className={`min-h-[36px] sm:min-h-0 pt-1 pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[2.25rem] sm:min-h-0 pt-1 pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? "border-brand text-brand-text"
                         : "border-transparent text-sub hover:text-main"

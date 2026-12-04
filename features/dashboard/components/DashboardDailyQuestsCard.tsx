@@ -227,7 +227,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
 
                     <div className="min-w-0 flex-1">
                       <h4
-                        className={`text-xs sm:text-[13px] font-bold truncate leading-snug transition-colors ${
+                        className={`text-xs sm:text-[0.8125rem] font-bold truncate leading-snug transition-colors ${
                           isTaskFullyCompleted
                             ? "text-muted-theme line-through decoration-[var(--xp-border-strong)]"
                             : "text-main group-hover:text-brand-text"
@@ -252,7 +252,7 @@ export const DashboardDailyQuestsCard = React.memo(function DashboardDailyQuests
                               style={{ width: `${progressPercent}%` }}
                             />
                           </div>
-                          <span className="text-[11px] font-mono text-sub font-semibold tabular-nums">
+                          <span className="text-[0.6875rem] font-mono text-sub font-semibold tabular-nums">
                             {ch.progress}/{ch.target}
                           </span>
                         </div>

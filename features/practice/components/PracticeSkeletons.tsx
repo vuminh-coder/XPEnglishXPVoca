@@ -166,7 +166,7 @@ export function PracticeWordLinkSkeleton() {
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="w-full h-14 sm:h-[60px] rounded-2xl border border-theme bg-surface px-4 flex items-center justify-center gap-2"
+                  className="w-full h-14 sm:h-[3.75rem] rounded-2xl border border-theme bg-surface px-4 flex items-center justify-center gap-2"
                 >
                   <ShimmerBox className="w-20 h-4 rounded-md" />
                   {idx % 2 === 0 && <ShimmerBox className="w-12 h-3 rounded-sm" />}
@@ -211,7 +211,7 @@ export function PracticeSentenceBuilderSkeleton() {
             </div>
           </div>
 
-          <div className="min-h-[104px] flex flex-col justify-between py-3 shrink-0">
+          <div className="min-h-[6.5rem] flex flex-col justify-between py-3 shrink-0">
             <div className="w-full h-px bg-[var(--xp-border)]" />
             <div className="w-full h-px bg-[var(--xp-border)]" />
           </div>

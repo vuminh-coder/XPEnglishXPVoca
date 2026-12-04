@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { getServerGeminiApiKey, requireAuthenticatedAiCaller } from "@/infrastructure/security/aiGuard";
+import {
+  GEMINI_MODELS,
+  getServerGeminiApiKey,
+  requireAuthenticatedAiCaller,
+} from "@/infrastructure/security/aiGuard";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(req: Request) {
   try {
@@ -63,15 +68,9 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
   ]
 }`;
 
-    const modelsToTry = [
-      "gemini-2.5-flash",
-      "gemini-flash-latest",
-      "gemini-2.0-flash",
-      "gemini-1.5-flash",
-    ];
     let parsedData = null;
 
-    for (const modelName of modelsToTry) {
+    for (const modelName of GEMINI_MODELS) {
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
@@ -84,6 +83,7 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
           }
         );
 
+        if (response.status === 429) break;
         if (!response.ok) continue;
 
         const resData = await response.json();
@@ -97,7 +97,7 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
 
         parsedData = JSON.parse(cleanJsonText);
         if (parsedData && parsedData.questions) break;
-      } catch (e) {
+      } catch {
         // Try next model
       }
     }
@@ -110,10 +110,9 @@ Return ONLY valid JSON matching this exact structure (NO MARKDOWN BACKTICKS):
       success: true,
       data: parsedData
     });
-  } catch (error: any) {
-    console.error("AI Exam Generation Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Failed to generate AI exam questions", details: error.message },
+      { error: safeApiErrorMessage(error, "Không thể khởi tạo đề thi AI lúc này.") },
       { status: 500 }
     );
   }

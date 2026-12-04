@@ -1,6 +1,6 @@
 # Tài Liệu Tra Cứu: Danh Mục Routes Frontend (`/app`)
 
-> **`[khi cần tra]`** — Đối chiếu trực tiếp từ cây thư mục `app/` thực tế, `next.config.ts` và thông số thiết kế trong `README.md`. Mọi route trong `(dashboard)` & `(auth)` đều trang bị `loading.tsx` (trừ vài route tĩnh đơn giản như `/onboarding`, `/study/match`, `/privacy`, `/terms`).
+> **`[khi cần tra]`** — Đối chiếu trực tiếp từ cây thư mục `app/` thực tế, `next.config.ts` và thông số thiết kế trong `README.md`. Mọi route trong `(dashboard)` & `(auth)` đều trang bị `loading.tsx` (trừ vài route tĩnh đơn giản như `/onboarding`, `/study/match`, `/privacy`, `/terms`) cùng `21` `layout.tsx` metadata chuẩn SEO/OpenGraph cho Client Components.
 
 ---
 

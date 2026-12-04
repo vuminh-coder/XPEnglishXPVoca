@@ -9,9 +9,9 @@
 Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống tổ chức CSS qua orchestrator [`app/globals.css`](../../app/globals.css) (~40 dòng `@import` giữ đúng thứ tự cascade) và kiểm định AST tự động bằng `node scripts/verify_css_parity.js` (`4.601 CSS rules`, `29 keyframes`):
 
 1. **Tầng 1 — Core (`app/styles/core/`):**
-   - `tokens.css`: `:root`, `[data-theme="dark"]`, CSS custom properties (`--primary-50..900`, `--neutral-650`, `--bg-card`, `--shadow-md`).
+   - `tokens.css`: `:root`, `[data-theme="dark"]`, CSS custom properties (`--primary-50..900`, `--neutral-650`, `--bg-card`, `--shadow-md`, shell layout tokens theo `rem` để co giãn đồng bộ).
    - `agency-utilities.css`: Double-bezel, `.tactile`, `.lift`, `.icon-well`.
-   - `base.css`: `@layer base`, reset, headings `h1–h6`.
+   - `base.css`: `@layer base`, reset, headings `h1–h6`, `html { font-size: 16px }` (`< 1024px`) và `@media (min-width: 1024px) { html { font-size: 17.6px; } }` (`1.10x` Desktop baseline).
    - `utilities.css`: `@layer utilities`, `.hide-scrollbar`, tiện ích UI/UX.
    - `animations.css`: `@keyframes` (`shimmer`, `audioBar`, `authBlobMorph`, `fadeIn`, `bounce`, `spin`).
 2. **Tầng 2 — Components (`app/styles/components/`):** `buttons.css`, `inputs.css`, `cards.css`, `badges-avatars.css`, `tabs-tags.css`, `feedback.css`, `rewards.css`.

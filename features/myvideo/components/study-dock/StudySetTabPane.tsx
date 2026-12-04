@@ -116,7 +116,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
           <span>Tạo Bộ Thẻ & Bài Tập AI Ngay</span>
         </button>
 
-        <div className="flex items-center gap-4 text-[11px] text-muted-theme pt-2">
+        <div className="flex items-center gap-4 text-[0.6875rem] text-muted-theme pt-2">
           <span className="flex items-center gap-1">
             <Check className="w-3.5 h-3.5 text-emerald-500" /> 8-12 Thẻ từ vựng cốt lõi
           </span>
@@ -136,7 +136,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
         <button
           type="button"
           onClick={() => setSubTab("flashcards")}
-          className={`flex-1 shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap min-h-[2.25rem] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             subTab === "flashcards"
               ? "bg-surface text-brand-text shadow-sm"
               : "text-sub hover:text-main"
@@ -149,7 +149,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
         <button
           type="button"
           onClick={() => setSubTab("quiz")}
-          className={`flex-1 shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap min-h-[2.25rem] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             subTab === "quiz"
               ? "bg-surface text-purple-600 dark:text-purple-400 shadow-sm"
               : "text-sub hover:text-main"
@@ -162,7 +162,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
         <button
           type="button"
           onClick={() => setSubTab("summary")}
-          className={`flex-1 shrink-0 whitespace-nowrap min-h-[36px] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`flex-1 shrink-0 whitespace-nowrap min-h-[2.25rem] sm:min-h-0 py-1.5 px-2.5 sm:px-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
             subTab === "summary"
               ? "bg-surface text-amber-600 dark:text-amber-400 shadow-sm"
               : "text-sub hover:text-main"
@@ -218,7 +218,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
           </div>
 
           {/* Flashcard Items List */}
-          <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-1">
+          <div className="space-y-2.5 max-h-[31.25rem] overflow-y-auto pr-1">
             {studySet.flashcards.map((card) => {
               const isSelected = selectedCardIds.has(card.id);
               const isFlipped = Boolean(flippedCards[card.id]);
@@ -250,7 +250,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
                           <span className="text-xs text-purple-600 dark:text-purple-400 font-mono mr-2">
                             {card.phonetic}
                           </span>
-                          <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-canvas-subtle text-sub">
+                          <span className="text-[0.625rem] uppercase font-bold px-1.5 py-0.5 rounded bg-canvas-subtle text-sub">
                             {card.pos}
                           </span>
                         </div>
@@ -292,14 +292,14 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
                             &ldquo;{card.contextSentence}&rdquo;
                           </p>
                           {card.contextTranslation && (
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                            <p className="text-[0.6875rem] text-slate-500 dark:text-slate-400 mt-1">
                               👉 {card.contextTranslation}
                             </p>
                           )}
                         </div>
 
                         {card.memoryTip && (
-                          <p className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 px-2 py-1 rounded border border-amber-200 dark:border-amber-800/40">
+                          <p className="text-[0.6875rem] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 px-2 py-1 rounded border border-amber-200 dark:border-amber-800/40">
                             💡 <strong>Mẹo nhớ:</strong> {card.memoryTip}
                           </p>
                         )}
@@ -337,7 +337,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
             </div>
           )}
 
-          <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1">
+          <div className="space-y-3.5 max-h-[31.25rem] overflow-y-auto pr-1">
             {studySet.quizzes.map((quiz, qIdx) => {
               const selectedOpt = quizAnswers[quiz.id];
               const isAnswered = typeof selectedOpt === "number";
@@ -379,7 +379,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
                           className={`p-2.5 rounded-lg border text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer ${btnStyle}`}
                         >
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-bold text-[11px] text-muted-theme">
+                            <span className="font-mono font-bold text-[0.6875rem] text-muted-theme">
                               {String.fromCharCode(65 + oIdx)}.
                             </span>
                             <span>{opt}</span>
@@ -393,7 +393,7 @@ export const StudySetTabPane: React.FC<StudySetTabPaneProps> = ({
                   </div>
 
                   {quizSubmitted && (
-                    <div className="pt-2 border-t border-theme text-[11px] text-sub bg-canvas-subtle p-2 rounded-lg">
+                    <div className="pt-2 border-t border-theme text-[0.6875rem] text-sub bg-canvas-subtle p-2 rounded-lg">
                       <strong className="text-purple-600 dark:text-purple-400">Giải thích:</strong> {quiz.explanation}
                     </div>
                   )}

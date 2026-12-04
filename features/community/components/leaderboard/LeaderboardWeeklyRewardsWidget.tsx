@@ -18,7 +18,7 @@ export const LeaderboardWeeklyRewardsWidget: React.FC = () => {
           <Gift className="w-4 h-4 text-amber-500" />
           <span>Thưởng Đua Top Tuần</span>
         </div>
-        <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+        <span className="text-[0.6875rem] font-medium text-slate-400 dark:text-slate-500">
           Chủ Nhật 23:59
         </span>
       </div>

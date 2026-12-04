@@ -260,11 +260,7 @@ ${transcriptText}
 
 Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
 
-      const modelsToTry = [
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-flash-latest",
-      ];
+      const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
       for (const modelName of modelsToTry) {
         try {
@@ -286,6 +282,7 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
             }
           );
 
+          if (geminiRes.status === 429) break;
           if (geminiRes.ok) {
             const data = await geminiRes.json();
             let text = data.candidates?.[0]?.content?.parts?.[0]?.text;
@@ -331,10 +328,10 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
     // Heuristic fallback if Gemini fails or API key missing
     const fallbackSet = generateHeuristicStudySet(videoId, videoTitle, subtitles);
     return NextResponse.json(fallbackSet);
-  } catch (error: any) {
-    console.error("Error generating video study set:", error);
+  } catch (error: unknown) {
+    const { safeApiErrorMessage } = await import("@/infrastructure/security/validation");
     return NextResponse.json(
-      { error: "Lỗi nội bộ khi tạo bộ bài học từ video: " + (error?.message || "Unknown") },
+      { error: safeApiErrorMessage(error, "Lỗi nội bộ khi tạo bộ bài học từ video.") },
       { status: 500 }
     );
   }

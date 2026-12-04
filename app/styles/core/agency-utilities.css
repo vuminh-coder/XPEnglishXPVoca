@@ -59,13 +59,13 @@ input,
 
   /* --- Stat icon container with soft tint --- */
   .icon-well {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.75rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
+    font-size: 1.125rem;
     flex-shrink: 0;
   }
 } /* end @layer components (bezel/tactile/lift/icon-well) */

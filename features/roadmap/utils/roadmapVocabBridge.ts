@@ -5,6 +5,7 @@ import { ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabu
 import { BasicVocabularyItem } from "@/features/vocabulary/data/types";
 import { isPureVocabularyWord } from "@/features/practice/utils/cleanText";
 import { useAuthStore } from "@/stores/authStore";
+import { resolveActiveStorageUserId } from "@/shared/utils/storageKeys";
 
 export interface StageVocabBridgePayload {
   themeId?: string;
@@ -51,10 +52,11 @@ export function getVocabBridgeKey(params: {
       ? UNIT_CURRICULUM_CONFIGS.find((u) => u.unitNumber === params.unitNumber)
       : undefined);
 
+  const uid = resolveActiveStorageUserId();
   const theme = params.themeId || unitConfig?.themeId || "t_basic_greetings";
   const unit = params.unitNumber || unitConfig?.unitNumber || 1;
   const part = params.part || 1;
-  return `${STORAGE_PREFIX}_${theme}_u${unit}_p${part}`;
+  return `${STORAGE_PREFIX}_${uid}_${theme}_u${unit}_p${part}`;
 }
 
 function readExistingBridgeRecord(key: string): StageVocabBridgeRecord | undefined {

@@ -198,13 +198,13 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             onClick={handleLockedAttempt}
             aria-disabled="true"
             title={`Chặng ${step.stepNumber} đang khóa — Hoàn thành chặng hiện tại để mở`}
-            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-not-allowed w-[66px] min-[360px]:w-[74px] sm:w-[176px] select-none ${
+            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-not-allowed w-[4.125rem] min-[360px]:w-[4.625rem] sm:w-[11rem] select-none ${
               isLeft
                 ? "right-[calc(100%+4px)] min-[360px]:right-[calc(100%+6px)] sm:right-[calc(100%+12px)] text-right"
                 : "left-[calc(100%+4px)] min-[360px]:left-[calc(100%+6px)] sm:left-[calc(100%+12px)] text-left"
             }`}
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-muted-theme leading-snug">
+            <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-muted-theme leading-snug">
               {conciseLabel}
             </p>
           </button>
@@ -213,13 +213,13 @@ const ZiczacStepNodeComponent: React.FC<ZiczacStepNodeProps> = ({
             href={targetPracticeUrl}
             onClick={handleNodeClick}
             title={step.title}
-            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-[66px] min-[360px]:w-[74px] sm:w-[176px] select-none group/title ${
+            className={`absolute top-1/2 -translate-y-1/2 z-10 cursor-pointer w-[4.125rem] min-[360px]:w-[4.625rem] sm:w-[11rem] select-none group/title ${
               isLeft
                 ? "right-[calc(100%+4px)] min-[360px]:right-[calc(100%+6px)] sm:right-[calc(100%+12px)] text-right"
                 : "left-[calc(100%+4px)] min-[360px]:left-[calc(100%+6px)] sm:left-[calc(100%+12px)] text-left"
             }`}
           >
-            <p className="text-xs sm:text-[13px] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">
+            <p className="text-xs sm:text-[0.8125rem] font-bold font-display text-main group-hover/title:text-brand-text leading-snug transition-colors">
               {conciseLabel}
             </p>
           </Link>

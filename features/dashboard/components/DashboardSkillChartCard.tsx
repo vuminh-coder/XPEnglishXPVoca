@@ -131,7 +131,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             <h3 className="text-xs sm:text-sm font-bold text-main font-display truncate">
               Thời Lượng Tuần Này
             </h3>
-            <span className="text-[11px] font-medium text-sub block">
+            <span className="text-[0.6875rem] font-medium text-sub block">
               Tổng:{" "}
               <span
                 suppressHydrationWarning
@@ -151,7 +151,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -2 }}
             transition={{ duration: 0.16 }}
-            className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono shrink-0"
+            className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-mono shrink-0"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--skill-accent)] dark:bg-[var(--skill-accent-dark)]" />
             <span
@@ -264,7 +264,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                       y={y}
                       textAnchor="end"
                       dominantBaseline="central"
-                      className="fill-slate-400/70 dark:fill-slate-500/70 font-mono text-[22px] sm:text-[17px] font-bold tabular-nums"
+                      className="fill-slate-400/70 dark:fill-slate-500/70 font-mono text-[1.375rem] sm:text-[1.0625rem] font-bold tabular-nums"
                     >
                       {yLabels[sIdx]}
                     </text>
@@ -355,7 +355,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                     y={step.y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    className="fill-slate-400 dark:fill-slate-500 font-mono text-[22px] sm:text-[17px] font-bold tabular-nums"
+                    className="fill-slate-400 dark:fill-slate-500 font-mono text-[1.375rem] sm:text-[1.0625rem] font-bold tabular-nums"
                   >
                     {step.label}
                   </text>
@@ -463,7 +463,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                           y={tooltipLayout.textY}
                           textAnchor="middle"
                           dominantBaseline="central"
-                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] font-mono text-[17px] sm:text-[16px] font-black tracking-tight select-none"
+                          className="fill-[var(--skill-accent)] dark:fill-[var(--skill-accent-dark)] font-mono text-[1.0625rem] sm:text-[1rem] font-black tracking-tight select-none"
                         >
                           {selPoint.minutes} phút
                         </text>
@@ -551,14 +551,14 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           >
             <SubActionIcon className="w-4 h-4 stroke-[2]" />
           </div>
-          <span className="text-xs sm:text-[13px] font-bold text-main font-display leading-snug truncate">
+          <span className="text-xs sm:text-[0.8125rem] font-bold text-main font-display leading-snug truncate">
             {subAction.title}
           </span>
         </div>
 
         <Link
           href={subAction.href}
-          className={`shrink-0 min-h-[36px] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.buttonClass}`}
+          className={`shrink-0 min-h-[2.25rem] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.buttonClass}`}
         >
           <span>{subAction.ctaLabel}</span>
           <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />

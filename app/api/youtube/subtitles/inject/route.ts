@@ -1,6 +1,8 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
 import { extractSubtitlesFromTrackUrl } from "@/features/listening/services/xpSubExtractor";
 import { isAllowedYouTubeTimedTextUrl } from "@/infrastructure/security/youtubeSubtitleUrl";
+import { checkConversationalAiRateLimit } from "@/infrastructure/security/aiGuard";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 const SAFE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 
@@ -11,6 +13,15 @@ const SAFE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
  */
 export async function POST(request: NextRequest) {
   try {
+    const guard = await checkConversationalAiRateLimit(
+      request,
+      "youtube_subtitles_inject",
+      30,
+      10,
+      60_000
+    );
+    if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+
     const body = await request.json();
     const { videoId, trackBaseUrl, isBilingual = true, targetLang = "vi", videoTitle } = body;
 
@@ -49,13 +60,11 @@ export async function POST(request: NextRequest) {
       subtitles: sentences,
       totalCount: sentences.length,
     });
-  } catch (error: any) {
-    console.error("[API XP-Sub Inject] Error:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: "Lỗi hệ thống khi trích xuất và nạp phụ đề",
-        details: error?.message,
+        error: safeApiErrorMessage(error, "Lỗi hệ thống khi trích xuất và nạp phụ đề."),
       },
       { status: 500 }
     );

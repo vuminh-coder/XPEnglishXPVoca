@@ -35,7 +35,7 @@ export function AiConversationInspectorDock({
       className={
         embeddedInModal
           ? "flex flex-col w-full space-y-5 select-none"
-          : "hidden lg:flex lg:flex-col w-[288px] xl:w-[304px] shrink-0 border-l border-theme bg-surface h-full min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin select-none"
+          : "hidden lg:flex lg:flex-col w-[18rem] xl:w-[19rem] shrink-0 border-l border-theme bg-surface h-full min-h-0 overflow-y-auto px-4 py-4 space-y-5 scrollbar-thin select-none"
       }
     >
       {/* 1. MỤC TIÊU GIAO TIẾP (Flat Checklist, No Box-in-Box) */}

@@ -25,7 +25,7 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
           </div>
           <Link
             href="/community/leaderboard"
-            className="text-[11px] font-bold text-brand-text hover:underline inline-flex items-center gap-0.5"
+            className="text-[0.6875rem] font-bold text-brand-text hover:underline inline-flex items-center gap-0.5"
           >
             <span>Chi tiết</span>
             <ArrowRight className="w-3 h-3" />
@@ -80,7 +80,7 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
                     <span className="text-xs font-bold text-main truncate">
                       {name}
                       {learner.isCurrentUser && (
-                        <span className="ml-1 text-[10px] font-extrabold text-brand-text">
+                        <span className="ml-1 text-[0.625rem] font-extrabold text-brand-text">
                           (Bạn)
                         </span>
                       )}
@@ -105,7 +105,7 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
           </div>
           <Link
             href="/community/groups"
-            className="text-[11px] font-bold text-brand-text hover:underline inline-flex items-center gap-0.5"
+            className="text-[0.6875rem] font-bold text-brand-text hover:underline inline-flex items-center gap-0.5"
           >
             <span>Tất cả</span>
             <ArrowRight className="w-3 h-3" />
@@ -136,13 +136,13 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
                   <p className="text-xs font-bold text-main truncate">
                     {group.name}
                   </p>
-                  <p className="text-[11px] font-medium text-sub">
+                  <p className="text-[0.6875rem] font-medium text-sub">
                     {group.memberCount} thành viên · {group.tag || "Cộng đồng"}
                   </p>
                 </div>
                 <Link
                   href="/community/groups"
-                  className="h-7 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-[11px] font-semibold inline-flex items-center shrink-0 transition-colors"
+                  className="h-7 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-[0.6875rem] font-semibold inline-flex items-center shrink-0 transition-colors"
                 >
                   {group.joined ? "Đã tham gia" : "Xem nhóm"}
                 </Link>

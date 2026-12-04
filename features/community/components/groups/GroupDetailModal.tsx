@@ -179,7 +179,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                  <div className="flex items-center gap-1.5 font-mono text-[0.6875rem]">
                     <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold border border-brand-subtle">
                       Tổng: {totalMins}m
                     </span>
@@ -240,7 +240,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                             x={p.x}
                             y={Math.max(14, p.y - 8)}
                             textAnchor="middle"
-                            className="fill-[var(--xp-brand-text)] font-mono text-[11px] font-black"
+                            className="fill-[var(--xp-brand-text)] font-mono text-[0.6875rem] font-black"
                           >
                             {p.val}m
                           </text>
@@ -255,7 +255,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     className="grid grid-cols-7 text-center pt-1 border-t border-theme"
                   >
                     {dayLabels.map((lbl, i) => (
-                      <span key={i} className="text-[10px] sm:text-xs font-mono font-bold text-muted-theme">
+                      <span key={i} className="text-[0.625rem] sm:text-xs font-mono font-bold text-muted-theme">
                         {lbl}
                       </span>
                     ))}

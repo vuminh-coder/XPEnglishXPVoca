@@ -81,7 +81,7 @@ export function ProfileInventorySection({
               <p className="text-xs font-semibold text-main truncate">
                 Bùa Bảo Vệ Streak
               </p>
-              <p className="text-[11px] text-sub">
+              <p className="text-[0.6875rem] text-sub">
                 Tự động giữ chuỗi khi lỡ 1 ngày
               </p>
             </div>
@@ -104,7 +104,7 @@ export function ProfileInventorySection({
                   <p className="text-xs font-semibold text-main truncate">
                     {item.name}
                   </p>
-                  <p className="text-[11px] text-sub">
+                  <p className="text-[0.6875rem] text-sub">
                     {item.owned
                       ? item.equipped
                         ? "Đang hiển thị trên Avatar"
@@ -119,7 +119,7 @@ export function ProfileInventorySection({
                   type="button"
                   disabled={isBusy || !onEquipItem}
                   onClick={() => onEquipItem?.(item.id, !item.equipped)}
-                  className={`px-3 py-1 rounded-lg text-[11px] font-semibold border transition-colors shrink-0 inline-flex items-center gap-1 ${
+                  className={`px-3 py-1 rounded-lg text-[0.6875rem] font-semibold border transition-colors shrink-0 inline-flex items-center gap-1 ${
                     item.equipped
                       ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/60"
                       : "border-theme bg-surface text-sub hover:border-brand hover:text-brand-text"
@@ -136,7 +136,7 @@ export function ProfileInventorySection({
               ) : (
                 <Link
                   href="/shop"
-                  className="text-[11px] font-semibold text-brand-text hover:underline shrink-0"
+                  className="text-[0.6875rem] font-semibold text-brand-text hover:underline shrink-0"
                 >
                   Mua tại Shop
                 </Link>

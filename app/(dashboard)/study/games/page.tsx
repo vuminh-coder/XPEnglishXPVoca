@@ -343,7 +343,7 @@ export default function GamesPage() {
               <div className="space-y-4 pb-5 border-b border-theme">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 rounded-xl border border-theme bg-surface">
-                    <div className="text-[11px] font-medium text-sub flex items-center gap-1">
+                    <div className="text-[0.6875rem] font-medium text-sub flex items-center gap-1">
                       <Award className="w-3.5 h-3.5 text-emerald-500" />
                       <span>Kỷ lục trò này</span>
                     </div>
@@ -352,7 +352,7 @@ export default function GamesPage() {
                     </div>
                   </div>
                   <div className="p-3 rounded-xl border border-theme bg-surface">
-                    <div className="text-[11px] font-medium text-sub flex items-center gap-1">
+                    <div className="text-[0.6875rem] font-medium text-sub flex items-center gap-1">
                       <Coins className="w-3.5 h-3.5 text-amber-500" />
                       <span>Vàng / XP hiện có</span>
                     </div>
@@ -396,7 +396,7 @@ export default function GamesPage() {
                             {meta.title}
                           </span>
                         </div>
-                        <span className="text-[11px] text-muted-theme truncate max-w-[140px]">
+                        <span className="text-[0.6875rem] text-muted-theme truncate max-w-[8.75rem]">
                           {meta.subtitle}
                         </span>
                       </button>

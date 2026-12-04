@@ -28,8 +28,8 @@
     flex-shrink: 0;
   }
   .navbar-logo {
-    width: 36px;
-    height: 36px;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: var(--radius-lg);
     display: flex;
     align-items: center;
@@ -79,8 +79,8 @@
   }
 
   .theme-toggle {
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -128,8 +128,8 @@
   /* Mobile menu toggle */
   .navbar-menu-toggle {
     display: none;
-    width: 40px;
-    height: 40px;
+    width: 2.5rem;
+    height: 2.5rem;
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-lg);

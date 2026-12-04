@@ -52,17 +52,17 @@ export function ProfileTitleProgression({
               >
                 Cấp {tier.level} · {tier.title}
               </p>
-              <p className="text-[11px] text-muted-theme tabular-nums">
+              <p className="text-[0.6875rem] text-muted-theme tabular-nums">
                 Mốc {tier.xpRequired.toLocaleString()} XP
               </p>
             </div>
 
             {tier.isCurrent ? (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-tint text-brand-text shrink-0">
+              <span className="px-2 py-0.5 rounded-full text-[0.625rem] font-bold bg-brand-tint text-brand-text shrink-0">
                 Hiện tại
               </span>
             ) : tier.unlocked ? (
-              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
+              <span className="text-[0.6875rem] font-medium text-emerald-600 dark:text-emerald-400 shrink-0">
                 Đã mở
               </span>
             ) : null}

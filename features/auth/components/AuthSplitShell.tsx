@@ -75,8 +75,8 @@ export function AuthSplitShell({
         className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none z-0"
         aria-hidden="true"
       >
-        <div className="absolute -top-32 -left-28 w-[520px] h-[520px] rounded-full bg-[var(--color-primary)]/[0.06] dark:bg-[var(--color-primary)]/14 blur-[110px]" />
-        <div className="absolute -bottom-24 -right-24 w-[460px] h-[460px] rounded-full bg-amber-500/[0.045] dark:bg-amber-500/10 blur-[110px]" />
+        <div className="absolute -top-32 -left-28 w-[32.5rem] h-[32.5rem] rounded-full bg-[var(--color-primary)]/[0.06] dark:bg-[var(--color-primary)]/14 blur-[110px]" />
+        <div className="absolute -bottom-24 -right-24 w-[28.75rem] h-[28.75rem] rounded-full bg-amber-500/[0.045] dark:bg-amber-500/10 blur-[110px]" />
       </div>
 
       {/* Hairline Header Bar */}
@@ -84,7 +84,7 @@ export function AuthSplitShell({
         <div className="flex items-center gap-2 min-w-0">
           <Link
             href="/"
-            className="text-[15px] sm:text-lg font-black text-main flex items-center gap-1 sm:gap-1.5 font-display tracking-tight hover:opacity-85 transition-opacity whitespace-nowrap"
+            className="text-[0.9375rem] sm:text-lg font-black text-main flex items-center gap-1 sm:gap-1.5 font-display tracking-tight hover:opacity-85 transition-opacity whitespace-nowrap"
             title={chrome.brandTitle}
           >
             <span className="text-brand-text">XP</span> English
@@ -106,7 +106,7 @@ export function AuthSplitShell({
               aria-pressed={lang === "vi"}
               aria-label="Tiếng Việt"
               onClick={() => onLangChange("vi")}
-              className={`min-h-[36px] px-1.5 sm:px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
+              className={`min-h-[2.25rem] px-1.5 sm:px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
                 lang === "vi"
                   ? "font-bold text-brand-text"
                   : "font-medium text-sub hover:text-main"
@@ -123,7 +123,7 @@ export function AuthSplitShell({
               aria-pressed={lang === "en"}
               aria-label="English"
               onClick={() => onLangChange("en")}
-              className={`min-h-[36px] px-1.5 sm:px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
+              className={`min-h-[2.25rem] px-1.5 sm:px-1 py-1 rounded transition-colors cursor-pointer whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-brand/25 ${
                 lang === "en"
                   ? "font-bold text-brand-text"
                   : "font-medium text-sub hover:text-main"
@@ -144,18 +144,18 @@ export function AuthSplitShell({
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 items-center">
           {/* Left Column: Unboxed Editorial Capabilities & Community Proof (Desktop) */}
           <div className="hidden lg:flex lg:col-span-6 flex-col items-start gap-7 pr-8 xl:pr-10 text-left select-none">
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-brand-text">
+            <span className="text-[0.6875rem] font-extrabold uppercase tracking-[0.12em] text-brand-text">
               {showcase.kicker}
             </span>
 
             <div className="space-y-3">
-              <h1 className="text-[30px] xl:text-[34px] font-black leading-[1.16] text-main tracking-tight font-display">
+              <h1 className="text-[1.875rem] xl:text-[2.125rem] font-black leading-[1.16] text-main tracking-tight font-display">
                 {showcase.heroTitleLead}
                 <span className="block mt-1 text-brand-text">
                   {showcase.heroTitleAccent}
                 </span>
               </h1>
-              <p className="text-sm xl:text-[15px] text-sub max-w-md font-medium leading-relaxed">
+              <p className="text-sm xl:text-[0.9375rem] text-sub max-w-md font-medium leading-relaxed">
                 {showcase.heroDesc}
               </p>
             </div>
@@ -188,16 +188,16 @@ export function AuthSplitShell({
             <div className="w-full max-w-lg pt-5 border-t border-theme flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-2 overflow-hidden shrink-0">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-tint text-brand-text font-black text-[11px] ring-2 ring-[var(--color-background)]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-tint text-brand-text font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
                     M
                   </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/80 dark:text-amber-200 font-black text-[11px] ring-2 ring-[var(--color-background)]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/80 dark:text-amber-200 font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
                     H
                   </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/80 dark:text-emerald-200 font-black text-[11px] ring-2 ring-[var(--color-background)]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/80 dark:text-emerald-200 font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
                     L
                   </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/80 dark:text-violet-200 font-black text-[11px] ring-2 ring-[var(--color-background)]">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/80 dark:text-violet-200 font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
                     K
                   </span>
                 </div>
@@ -208,7 +208,7 @@ export function AuthSplitShell({
                       {showcase.learnersCount}
                     </span>
                   </div>
-                  <p className="text-[11px] font-medium text-sub">
+                  <p className="text-[0.6875rem] font-medium text-sub">
                     {showcase.learnersDesc}
                   </p>
                 </div>
@@ -223,7 +223,7 @@ export function AuthSplitShell({
 
           {/* Right Column: Clean Unboxed Auth Sheet separated by vertical desktop hairline */}
           <div className="lg:col-span-6 w-full lg:border-l lg:border-theme lg:pl-12 xl:pl-16 flex justify-center items-center">
-            <div className="w-full max-w-[400px]">{children}</div>
+            <div className="w-full max-w-[25rem]">{children}</div>
           </div>
         </div>
       </PageEntranceWrapper>

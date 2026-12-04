@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import {
   LESSON_ALEX_GENDLER_LANGUAGES,
   QUIZ_ALEX_GENDLER_LANGUAGES,
@@ -35,8 +36,8 @@ describe("TED-Ed: How Languages Evolve - Alex Gendler (vid_alex_gendler_language
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(7.4);
-    expect(segments[segments.length - 1].endTime).toBe(226.6);
+    expect(segments[0].startTime).toBe(7.1);
+    expect(segments[segments.length - 1].endTime).toBe(226.56);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -58,11 +59,10 @@ describe("TED-Ed: How Languages Evolve - Alex Gendler (vid_alex_gendler_language
     }
   });
 
-  it("Test 4: Token Count Precision with Regular Expressions", () => {
+  it("Test 4: Token Count Precision with Workspace Tokenizer", () => {
     const segments = LESSON_ALEX_GENDLER_LANGUAGES.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(expectedTokens);
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 

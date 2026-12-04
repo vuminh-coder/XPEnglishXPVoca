@@ -145,7 +145,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
             <h4 className="text-xs sm:text-sm font-bold text-main font-display truncate">
               {title}
             </h4>
-            <span className="text-[11px] font-medium text-sub block tabular-nums">
+            <span className="text-[0.6875rem] font-medium text-sub block tabular-nums">
               Tổng:{" "}
               <span suppressHydrationWarning className={headerTotalClass}>
                 {totalDataVal.toLocaleString()} {unit}
@@ -161,7 +161,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -2 }}
             transition={{ duration: 0.16 }}
-            className="flex items-center gap-1.5 text-[11px] sm:text-xs font-mono shrink-0"
+            className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-mono shrink-0"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--chart-accent)] dark:bg-[var(--chart-accent-dark)] shrink-0" />
             <span suppressHydrationWarning className="font-semibold text-sub tabular-nums">
@@ -383,7 +383,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = ({
                 aria-pressed={isSelected}
                 title={isToday ? "Hôm nay" : dateLabel}
                 aria-label={isToday ? "Hôm nay" : `Ngày ${dateLabel}`}
-                className={`min-h-[36px] sm:min-h-0 py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                className={`min-h-[2.25rem] sm:min-h-0 py-1.5 px-0.5 rounded-t-lg text-center transition-all cursor-pointer font-mono text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                   isSelected
                     ? isToday
                       ? "text-amber-700 dark:text-amber-400 font-black border-b-2 border-amber-500 bg-amber-50/60 dark:bg-amber-950/30"

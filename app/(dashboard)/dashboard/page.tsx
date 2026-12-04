@@ -223,9 +223,14 @@ export default function DashboardPage() {
 
   const savedWordsCount = useMemo(() => {
     if (!isMounted || !user) return user?.wordsLearned || 0;
+    const isGuestUser =
+      !user.id ||
+      user.id === "local_user" ||
+      user.id.startsWith("local_user") ||
+      user.id.startsWith("guest");
     const count = learned.filter(
       (item) =>
-        (item.userId === user.id || item.userId === "local_user") &&
+        (item.userId === user.id || (isGuestUser && item.userId === "local_user")) &&
         (item.isFavorite || (item.proficiency && item.proficiency > 0))
     ).length;
     return Math.max(count, user.wordsLearned || 0);

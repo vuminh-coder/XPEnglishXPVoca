@@ -342,7 +342,7 @@ export function PremiumPlanDeck({
               <button
                 type="button"
                 onClick={onOpenFaqTab}
-                className="font-semibold text-sub hover:text-brand-text cursor-pointer min-h-[36px] sm:min-h-0 inline-flex items-center"
+                className="font-semibold text-sub hover:text-brand-text cursor-pointer min-h-[2.25rem] sm:min-h-0 inline-flex items-center"
               >
                 Hỏi đáp & hoàn tiền →
               </button>

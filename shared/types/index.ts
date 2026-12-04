@@ -1,3 +1,12 @@
+export interface UserPreferences {
+  dailyGoal?: number;
+  dailyMinutes?: number;
+  notifyXp?: boolean;
+  notifyChallenge?: boolean;
+  notifyStreak?: boolean;
+  darkMode?: boolean;
+}
+
 export interface User {
   id: string;
   username: string;
@@ -9,6 +18,7 @@ export interface User {
   longestStreak: number;
   avatarEmoji: string;
   bio: string;
+  preferences?: UserPreferences | null;
   title: string;
   wordsLearned: number;
   wordsToReview: number;

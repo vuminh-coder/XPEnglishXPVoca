@@ -1,5 +1,5 @@
 import { prisma } from "@/infrastructure/database/prisma";
-import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
+import { findSeedVocabulary, getSeedThemeMeta } from "@/shared/data/vocabSeedRegistry";
 
 export interface VocabSeedPayload {
   word?: string;
@@ -34,9 +34,7 @@ export async function ensureVocabularyExists(
   });
   if (byWord) return byWord;
 
-  const matched = BASIC_VOCABULARIES.find(
-    (v) => v.id === vocabId || v.word.toLowerCase() === vocabId.toLowerCase()
-  );
+  const matched = findSeedVocabulary(vocabId);
 
   // Only auto-create when it matches a curated deck entry OR caller supplies a real word/meaning
   if (!matched && !fallbackPayload.word) {
@@ -44,6 +42,7 @@ export async function ensureVocabularyExists(
   }
 
   const targetThemeId = matched?.themeId || fallbackPayload.themeId || "t_basic_greetings";
+  const resolvedThemeMeta = getSeedThemeMeta(targetThemeId);
 
   const existingTheme = await prisma.vocabularyTheme.findUnique({
     where: { id: targetThemeId },
@@ -56,9 +55,9 @@ export async function ensureVocabularyExists(
       update: {},
       create: {
         id: targetThemeId,
-        name: matched?.themeNameEn || "General English",
-        nameVn: matched?.themeNameVn || "Tiếng Anh Tổng Quát",
-        icon: "📚",
+        name: matched?.themeNameEn || resolvedThemeMeta.name,
+        nameVn: matched?.themeNameVn || resolvedThemeMeta.nameVn,
+        icon: resolvedThemeMeta.icon || "📚",
         orderIndex: 999,
       },
     });

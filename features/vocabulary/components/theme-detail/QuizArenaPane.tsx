@@ -67,13 +67,13 @@ export function QuizArenaPane({
                 : "text-muted-theme"
             }`}
           />
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-theme">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
             Kết quả bài kiểm tra
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-main font-display">
             {percentage}% chính xác
           </h2>
-          <p className="text-[14px] text-sub">
+          <p className="text-[0.875rem] text-sub">
             Bạn trả lời đúng{" "}
             <span className="font-bold text-main">{quizScore}</span> trên{" "}
             <span className="font-bold text-main">{totalQuestions}</span> câu hỏi.
@@ -87,7 +87,7 @@ export function QuizArenaPane({
               style={{ width: `${percentage}%` }}
             />
           </div>
-          <p className="text-[12.5px] text-sub">
+          <p className="text-[0.78125rem] text-sub">
             {isStrong
               ? "Nền tảng từ vựng rất vững. Bạn đã sẵn sàng chuyển sang chủ đề tiếp theo."
               : isMedium
@@ -100,7 +100,7 @@ export function QuizArenaPane({
           <button
             type="button"
             onClick={onResetQuiz}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-[13.5px] font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-[0.84375rem] font-semibold transition-colors cursor-pointer"
           >
             <RotateCw className="w-4 h-4" />
             <span>Làm lại bài kiểm tra</span>
@@ -113,10 +113,10 @@ export function QuizArenaPane({
   if (!currentQuizItem || totalQuestions === 0 || quizOptions.length === 0) {
     return (
       <div className="max-w-2xl mx-auto py-12 text-center space-y-2">
-        <p className="text-[15px] font-bold text-main">
+        <p className="text-[0.9375rem] font-bold text-main">
           Chưa đủ từ vựng để tạo bài kiểm tra
         </p>
-        <p className="text-[13px] text-sub">
+        <p className="text-[0.8125rem] text-sub">
           Chủ đề cần tối thiểu 2 từ vựng có nghĩa hoàn chỉnh.
         </p>
       </div>
@@ -136,7 +136,7 @@ export function QuizArenaPane({
       {/* LEFT STAGE (8/12): Active Question + Answer Options */}
       <div className="lg:col-span-8 min-w-0 space-y-6">
         <div className="pb-3.5 border-b border-theme space-y-2">
-          <div className="flex items-center justify-between text-[13px]">
+          <div className="flex items-center justify-between text-[0.8125rem]">
             <span className="font-semibold text-main">
               Câu {quizIndex + 1} / {totalQuestions}
             </span>
@@ -153,7 +153,7 @@ export function QuizArenaPane({
         </div>
 
         <div className="space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-theme">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
             Chọn nghĩa tiếng Việt đúng cho từ sau
           </p>
           <div className="flex flex-wrap items-center gap-3">
@@ -161,12 +161,12 @@ export function QuizArenaPane({
               {currentQuizItem.word}
             </h2>
             {currentQuizItem.pos && (
-              <span className="text-[12px] font-bold uppercase tracking-wider text-brand-text">
+              <span className="text-[0.75rem] font-bold uppercase tracking-wider text-brand-text">
                 {currentQuizItem.pos}
               </span>
             )}
             {currentQuizItem.phonetic && (
-              <span className="font-mono text-[14px] text-sub">
+              <span className="font-mono text-[0.875rem] text-sub">
                 {currentQuizItem.phonetic}
               </span>
             )}
@@ -213,7 +213,7 @@ export function QuizArenaPane({
                 } ${styleClasses}`}
               >
                 <span
-                  className={`w-6 h-6 rounded-md text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 border ${
+                  className={`w-6 h-6 rounded-md text-[0.6875rem] font-bold flex items-center justify-center shrink-0 mt-0.5 border ${
                     isQuizSubmitted && isCorrectOption
                       ? "border-emerald-500 bg-emerald-500 text-white"
                       : isQuizSubmitted && isSelected
@@ -232,7 +232,7 @@ export function QuizArenaPane({
                     </>
                   )}
                 </span>{" "}
-                <span className="text-[14px] font-medium leading-snug">{optionText}</span>
+                <span className="text-[0.875rem] font-medium leading-snug">{optionText}</span>
               </button>
             );
           })}
@@ -247,7 +247,7 @@ export function QuizArenaPane({
             }`}
           >
             <p
-              className={`text-[13px] font-bold ${
+              className={`text-[0.8125rem] font-bold ${
                 isCorrectChoice
                   ? "text-emerald-700 dark:text-emerald-300"
                   : "text-rose-700 dark:text-rose-300"
@@ -258,7 +258,7 @@ export function QuizArenaPane({
                 : `Đáp án đúng: ${currentQuizItem.definitionVn}`}
             </p>
             {currentQuizItem.examples && currentQuizItem.examples.length > 0 && (
-              <p className="text-[12.5px] italic text-slate-600 dark:text-slate-400">
+              <p className="text-[0.78125rem] italic text-slate-600 dark:text-slate-400">
                 Ví dụ: “{currentQuizItem.examples[0]}”
               </p>
             )}
@@ -270,7 +270,7 @@ export function QuizArenaPane({
             type="button"
             onClick={onPrevQuestion}
             disabled={quizIndex === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-[13px] font-semibold text-slate-600 dark:text-slate-300 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-[0.8125rem] font-semibold text-slate-600 dark:text-slate-300 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Câu trước</span>
@@ -280,7 +280,7 @@ export function QuizArenaPane({
             type="button"
             onClick={onNextQuestion}
             disabled={!isQuizSubmitted}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-[13px] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-[0.8125rem] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <span>{quizIndex + 1 === totalQuestions ? "Xem kết quả" : "Câu tiếp theo"}</span>
             <ChevronRight className="w-4 h-4" />
@@ -291,7 +291,7 @@ export function QuizArenaPane({
       {/* RIGHT RAIL (4/12): Live Quiz Progress & Question Overview */}
       <aside className="lg:col-span-4 lg:border-l lg:border-theme lg:pl-7 space-y-5 min-w-0 pt-5 lg:pt-0 border-t lg:border-t-0 border-theme">
         <div className="space-y-3">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-theme">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
             Tiến độ bài kiểm tra
           </p>
           <div className="grid grid-cols-3 gap-2 text-center border-y border-theme py-3">
@@ -299,25 +299,25 @@ export function QuizArenaPane({
               <div className="text-lg font-extrabold text-main tabular-nums">
                 {answeredCount}
               </div>
-              <div className="text-[11px] text-sub">Đã trả lời</div>
+              <div className="text-[0.6875rem] text-sub">Đã trả lời</div>
             </div>
             <div className="border-x border-theme">
               <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {quizScore}
               </div>
-              <div className="text-[11px] text-sub">Câu đúng</div>
+              <div className="text-[0.6875rem] text-sub">Câu đúng</div>
             </div>
             <div>
               <div className="text-lg font-extrabold text-sub tabular-nums">
                 {remainingCount}
               </div>
-              <div className="text-[11px] text-sub">Còn lại</div>
+              <div className="text-[0.6875rem] text-sub">Còn lại</div>
             </div>
           </div>
         </div>
 
         <div className="space-y-2.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-theme">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
             Lộ trình câu hỏi ({totalQuestions} từ)
           </p>
           <div className="flex flex-wrap gap-1.5">
@@ -342,7 +342,7 @@ export function QuizArenaPane({
               );
             })}
           </div>
-          <p className="text-[11.5px] text-slate-400 dark:text-slate-500 pt-1 leading-relaxed">
+          <p className="text-[0.71875rem] text-slate-400 dark:text-slate-500 pt-1 leading-relaxed">
             Phím tắt nhanh: nhấn <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">1–4</kbd> chọn đáp án,{" "}
             <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">Enter</kbd> qua câu,{" "}
             <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">P</kbd> nghe phát âm.

@@ -154,7 +154,7 @@ export function GrammarTopicHero({
         >
           <span>Luyện tập trắc nghiệm</span>
           <span
-            className={`text-[11px] tabular-nums ${
+            className={`text-[0.6875rem] tabular-nums ${
               activeTab === "practice"
                 ? "text-brand-text font-bold"
                 : "text-muted-theme font-medium"

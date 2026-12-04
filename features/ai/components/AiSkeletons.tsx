@@ -100,13 +100,13 @@ export function AiConversationSkeleton() {
       />
 
       {/* 2. BORDERLESS CHAT CANVAS + SLIM RIGHT UTILITY RAIL */}
-      <div className="flex-1 w-full flex flex-col min-h-0 overflow-hidden pb-[50px] md:pb-0">
+      <div className="flex-1 w-full flex flex-col min-h-0 overflow-hidden pb-[3.125rem] md:pb-0">
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 overflow-hidden">
           <section className="flex-1 min-w-0 h-full min-h-0 flex flex-col bg-canvas overflow-hidden">
             {/* Desktop Top Bar */}
             <div className="hidden lg:flex border-b border-slate-200/80 dark:border-slate-800/80 px-3 xl:px-6 py-2.5 items-center justify-between gap-2 shrink-0 bg-white dark:bg-slate-900">
               <div className="flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
-                <ShimmerBox className="h-8.5 flex-1 max-w-[300px] rounded-lg" />
+                <ShimmerBox className="h-8.5 flex-1 max-w-[18.75rem] rounded-lg" />
                 <span className="h-4 w-px bg-[var(--xp-border)] mx-0.5 shrink-0" />
                 <ShimmerBox className="h-8.5 w-20 rounded-lg shrink-0" />
                 <ShimmerBox className="h-8.5 w-22 rounded-lg shrink-0" />
@@ -184,7 +184,7 @@ export function AiConversationSkeleton() {
           </section>
 
           {/* Right Slim Utility Rail (4 sections) */}
-          <aside className="hidden lg:flex lg:flex-col w-[288px] xl:w-[304px] shrink-0 border-l border-theme bg-surface px-4 py-4 space-y-5 overflow-hidden">
+          <aside className="hidden lg:flex lg:flex-col w-[18rem] xl:w-[19rem] shrink-0 border-l border-theme bg-surface px-4 py-4 space-y-5 overflow-hidden">
             {/* 1. Goals */}
             <div className="space-y-2">
               <div className="flex items-center justify-between pb-1.5 border-b border-theme">

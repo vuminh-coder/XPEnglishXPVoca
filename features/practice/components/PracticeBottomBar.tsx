@@ -83,7 +83,7 @@ export function PracticeBottomBar({
                 <button
                   type="button"
                   onClick={onSkip}
-                  className="h-9 sm:h-9.5 px-3 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
+                  className="h-9 sm:h-9.5 px-3 text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
                   title="Bỏ qua từ này"
                 >
                   <span>Bỏ qua</span>
@@ -107,28 +107,28 @@ export function PracticeBottomBar({
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("again")}
-                className="min-h-[44px] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-rose-200 hover:border-rose-300 bg-rose-50/90 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:hover:bg-rose-950/70 dark:text-rose-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[2.75rem] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-rose-200 hover:border-rose-300 bg-rose-50/90 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:border-rose-900 dark:hover:bg-rose-950/70 dark:text-rose-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Cần ôn lại (Phím 1)"
               >
-                <span className="text-[11px] sm:text-sm font-black font-display leading-tight">1. Cần ôn lại</span>
+                <span className="text-[0.6875rem] sm:text-sm font-black font-display leading-tight">1. Cần ôn lại</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("good")}
-                className="min-h-[44px] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-brand-subtle hover:border-brand bg-brand-tint hover:bg-brand/15 text-brand-text font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[2.75rem] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-brand-subtle hover:border-brand bg-brand-tint hover:bg-brand/15 text-brand-text font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Đã nhớ (Phím 2)"
               >
-                <span className="text-[11px] sm:text-sm font-black font-display leading-tight">2. Đã nhớ</span>
+                <span className="text-[0.6875rem] sm:text-sm font-black font-display leading-tight">2. Đã nhớ</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onRateFlashcard?.("easy")}
-                className="min-h-[44px] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-emerald-200 hover:border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:hover:bg-emerald-950/70 dark:text-emerald-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
+                className="min-h-[2.75rem] h-auto sm:h-11 px-2 sm:px-3 py-1.5 rounded-xl border border-emerald-200 hover:border-emerald-300 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:border-emerald-800 dark:hover:bg-emerald-950/70 dark:text-emerald-300 font-bold flex items-center justify-center text-center transition-all cursor-pointer active:scale-[0.98]"
                 title="Thuộc lòng (Phím 3)"
               >
-                <span className="text-[11px] sm:text-sm font-black font-display leading-tight">3. Thuộc lòng</span>
+                <span className="text-[0.6875rem] sm:text-sm font-black font-display leading-tight">3. Thuộc lòng</span>
               </button>
             </div>
           )
@@ -138,7 +138,7 @@ export function PracticeBottomBar({
               <button
                 type="button"
                 onClick={onSkip}
-                className="h-9 sm:h-9.5 px-3 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
+                className="h-9 sm:h-9.5 px-3 text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-muted-theme hover:text-main cursor-pointer active:scale-95 transition-all shrink-0"
                 title="Bỏ qua câu hỏi này"
               >
                 <span>Bỏ qua</span>
@@ -191,7 +191,7 @@ export function PracticeBottomBar({
                           &ldquo;{example || "She used the vocabulary in a real-world sentence."}&rdquo;
                         </p>
                         {exampleVi && (
-                          <p className="text-[11px] sm:text-xs opacity-85 font-medium leading-snug">
+                          <p className="text-[0.6875rem] sm:text-xs opacity-85 font-medium leading-snug">
                             {exampleVi}
                           </p>
                         )}
@@ -247,7 +247,7 @@ export function PracticeBottomBar({
                       {isCorrect ? "Chính xác!" : "Đáp án đúng:"}
                     </span>
                     {isCorrect && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#fcd34d] text-[#78350f] text-[11px] sm:text-xs font-black font-display shadow-2xs">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#fcd34d] text-[#78350f] text-[0.6875rem] sm:text-xs font-black font-display shadow-2xs">
                         +{earnedXp ?? (subMode === "writing" || subMode === "speaking" ? 15 : 10)} XP
                       </span>
                     )}
@@ -269,7 +269,7 @@ export function PracticeBottomBar({
                   <button
                     type="button"
                     onClick={onPlayAudio}
-                    className={`min-w-[40px] min-h-[40px] p-2 flex items-center justify-center transition-transform cursor-pointer hover:scale-110 active:scale-95 shrink-0 ${
+                    className={`min-w-[2.5rem] min-h-[2.5rem] p-2 flex items-center justify-center transition-transform cursor-pointer hover:scale-110 active:scale-95 shrink-0 ${
                       isCorrect
                         ? "text-[#15803d] dark:text-[#86efac] hover:text-[#166534]"
                         : "text-[#be123c] dark:text-[#fda4af] hover:text-[#9f1239]"
@@ -304,7 +304,7 @@ export function PracticeBottomBar({
                 <button
                   type="button"
                   onClick={onNext}
-                  className={`flex-1 sm:flex-none h-10 sm:h-11 min-w-[120px] sm:min-w-[140px] px-5 sm:px-7 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-all ${
+                  className={`flex-1 sm:flex-none h-10 sm:h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider text-white flex items-center justify-center cursor-pointer active:scale-[0.98] transition-all ${
                     isCorrect
                       ? "bg-[#00b533] hover:bg-[#009e2c]"
                       : "bg-rose-600 hover:bg-rose-700"

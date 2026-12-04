@@ -3,15 +3,15 @@ import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
-
-const GEMINI_API_KEY = getServerGeminiApiKey();
+import { getTrustedClientIp, safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(req: NextRequest) {
   try {
+    const GEMINI_API_KEY = getServerGeminiApiKey();
     const userId = await getAuthenticatedUserId(req);
     const callerKey = userId
       ? `ai_grammar_${userId}`
-      : `ai_grammar_guest_${req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon"}`;
+      : `ai_grammar_guest_${getTrustedClientIp(req)}`;
 
     if (isRateLimited(callerKey, 25, 60 * 1000)) {
       return NextResponse.json(
@@ -99,12 +99,7 @@ Rules:
 - Use real-world IELTS/TOEIC-style sentences when possible
 - Return ONLY the JSON, no markdown, no code fences`;
 
-      const modelsToTry = [
-        "gemini-2.5-flash",
-        "gemini-flash-latest",
-        "gemini-2.0-flash",
-        "gemini-1.5-flash",
-      ];
+      const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
       for (const modelName of modelsToTry) {
         try {
@@ -123,6 +118,7 @@ Rules:
             }
           );
 
+          if (res.status === 429) break;
           if (res.ok) {
             const data = await res.json();
             const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
@@ -219,8 +215,10 @@ Rules:
     }
 
     return NextResponse.json({ success: true, ...parsed });
-  } catch (error: any) {
-    console.error("Grammar API error:", error);
-    return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tạo bài tập ngữ pháp lúc này.") },
+      { status: 500 }
+    );
   }
 }

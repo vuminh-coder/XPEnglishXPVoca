@@ -76,7 +76,7 @@ export function AuthSplitSkeleton({
 
           {/* Right Column Auth Sheet Skeleton */}
           <div className="lg:col-span-6 w-full lg:border-l lg:border-theme lg:pl-12 xl:pl-16 flex justify-center items-center">
-            <div className="w-full max-w-[400px]">
+            <div className="w-full max-w-[25rem]">
               <div className={`${isForgotPassword || isRegister ? "mb-5" : "mb-6"} space-y-2`}>
                 <ShimmerBox className={`h-8 ${titleWidthClass} rounded-xl`} />
                 <ShimmerBox className="h-4 w-64 rounded-md" />

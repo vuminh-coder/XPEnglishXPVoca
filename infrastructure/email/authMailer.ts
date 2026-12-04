@@ -34,6 +34,13 @@ export async function sendPasswordResetEmail(
 
   const safeName = escapeHtml(params.displayName?.trim() || "bạn");
   const safeUrl = escapeHtml(params.resetUrl);
+  let extractedToken = "";
+  try {
+    extractedToken = new URL(params.resetUrl).searchParams.get("token") || "";
+  } catch {
+    extractedToken = "";
+  }
+  const safeToken = escapeHtml(extractedToken);
   const subject = "[XP English] Khôi phục mật khẩu tài khoản của bạn";
 
   const text = [
@@ -42,6 +49,7 @@ export async function sendPasswordResetEmail(
     "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản XP English của bạn.",
     `Vui lòng truy cập liên kết sau (hết hạn sau ${params.expiresMinutes} phút):`,
     params.resetUrl,
+    ...(extractedToken ? ["", `Hoặc nhập mã xác nhận khôi phục (Token): ${extractedToken}`] : []),
     "",
     "Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.",
   ].join("\n");
@@ -59,6 +67,14 @@ export async function sendPasswordResetEmail(
           Đặt lại mật khẩu ngay
         </a>
       </p>
+      ${
+        safeToken
+          ? `<div style="margin: 0 0 18px; padding: 12px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;">
+        <div style="font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px;">Hoặc sao chép mã xác nhận (Token) để nhập trực tiếp trên trang khôi phục:</div>
+        <code style="display: block; font-size: 13px; font-family: ui-monospace, SFMono-Regular, monospace; color: #0f172a; word-break: break-all;">${safeToken}</code>
+      </div>`
+          : ""
+      }
       <p style="margin: 0 0 12px; font-size: 13px; color: #475569; word-break: break-all;">
         Hoặc sao chép liên kết: ${safeUrl}
       </p>

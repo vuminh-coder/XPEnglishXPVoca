@@ -94,7 +94,7 @@ export default function GrammarCatalogPage() {
               href={`/study/grammar/${nextRecommendedTopic.id}`}
               className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0"
             >
-              <span className="truncate max-w-[210px] sm:max-w-[260px]">
+              <span className="truncate max-w-[13.125rem] sm:max-w-[16.25rem]">
                 Tiếp tục: {nextRecommendedTopic.name}
               </span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />

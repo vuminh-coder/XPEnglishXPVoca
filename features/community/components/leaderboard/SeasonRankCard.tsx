@@ -145,7 +145,7 @@ export const SeasonRankCard: React.FC = () => {
                   Hạng {currentTier.name}
                 </div>
                 {me.rank > 0 && (
-                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  <div className="text-[0.6875rem] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                     Xếp #{me.rank} mùa này
                   </div>
                 )}
@@ -155,7 +155,7 @@ export const SeasonRankCard: React.FC = () => {
             <div className="text-right shrink-0">
               <div className="text-lg font-black tabular-nums text-slate-900 dark:text-white leading-none">
                 {me.xp.toLocaleString("vi-VN")}{" "}
-                <span className="text-[11px] font-bold text-slate-400">XP</span>
+                <span className="text-[0.6875rem] font-bold text-slate-400">XP</span>
               </div>
             </div>
           </div>
@@ -197,7 +197,7 @@ export const SeasonRankCard: React.FC = () => {
 
       {/* Unboxed Typographic Tier Ladder (Single-line rows, zero cramped 5-col mini boxes) */}
       <div className="space-y-1.5 pt-1">
-        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <div className="flex items-center justify-between text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
           <span>Mốc thăng hạng</span>
           <span>Ngưỡng XP</span>
         </div>
@@ -229,7 +229,7 @@ export const SeasonRankCard: React.FC = () => {
                     {t.name}
                   </span>
                   {isCurrent && (
-                    <span className="text-[11px] font-bold text-brand-text shrink-0">
+                    <span className="text-[0.6875rem] font-bold text-brand-text shrink-0">
                       · Hiện tại
                     </span>
                   )}

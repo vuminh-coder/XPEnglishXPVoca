@@ -205,6 +205,7 @@ export default function AiConversationPage() {
   const {
     isRecording,
     spokenText,
+    speechConfidence,
     recordingTime,
     isSpeaking,
     startRecording,
@@ -251,7 +252,13 @@ export default function AiConversationPage() {
       }
     } else if (!probe) {
       try {
-        const localStr = localStorage.getItem("xp_active_conv_session");
+        const activeUid =
+          typeof window !== "undefined"
+            ? user?.id?.trim() ||
+              window.localStorage?.getItem("xp_voca_active_userId")?.trim() ||
+              "local_user"
+            : "local_user";
+        const localStr = localStorage.getItem(`xp_active_conv_session_${activeUid}`);
         if (localStr) {
           const parsed = JSON.parse(localStr);
           if (parsed.sessionId && Array.isArray(parsed.messages) && parsed.messages.length > 1) {
@@ -604,6 +611,7 @@ export default function AiConversationPage() {
       if (!messageText || isAiTyping) return;
 
       const usedMic = Boolean(isRecording || spokenText.trim());
+      const capturedSpeechConfidence = speechConfidence;
       if (isRecording) {
         stopRecordingOnly();
       }
@@ -633,11 +641,18 @@ export default function AiConversationPage() {
         naturalWay = messageText.replace(/i am go/i, "I'm heading");
       }
 
+      const initialPronScore =
+        usedMic && typeof capturedSpeechConfidence === "number"
+          ? capturedSpeechConfidence
+          : undefined;
+      const userMsgId = `user_${Date.now()}`;
       const userMsg: Message = {
-        id: `user_${Date.now()}`,
+        id: userMsgId,
         role: "user",
         text: messageText,
-        ...(usedMic ? { pronunciationScore: 90 + (messageText.length % 8) } : {}),
+        ...(typeof initialPronScore === "number"
+          ? { pronunciationScore: initialPronScore }
+          : {}),
         grammarCorrection: grammarFix,
         betterPhrasing: naturalWay,
       };
@@ -647,6 +662,36 @@ export default function AiConversationPage() {
       markUserInteracted();
       syncActiveSessionToDb(updatedMessages);
       setIsAiTyping(true);
+
+      const isAuthenticatedCaller = Boolean(
+        user?.id &&
+          user.id !== "local_user" &&
+          !user.id.startsWith("local_user") &&
+          !user.id.startsWith("guest")
+      );
+      if (usedMic && isAuthenticatedCaller) {
+        void fetch("/api/ai/pronunciation", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            spokenText: messageText,
+            targetText: grammarFix?.corrected || naturalWay || messageText,
+          }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((pJson) => {
+            if (typeof pJson?.score === "number") {
+              setMessages((prev) => {
+                const next = prev.map((m) =>
+                  m.id === userMsgId ? { ...m, pronunciationScore: pJson.score } : m
+                );
+                syncActiveSessionToDb(next);
+                return next;
+              });
+            }
+          })
+          .catch(() => {});
+      }
 
       try {
         const res = await fetch("/api/ai/chat", {
@@ -699,7 +744,6 @@ export default function AiConversationPage() {
             suggestedPhrases: dynamicPhrases,
           };
 
-          let currentList = updatedMessages;
           const hasRealError = Boolean(data.grammarCorrection?.hasError);
           const analyzedQuality = data.sentenceAnalysis?.quality;
           const meaningfulBetter =
@@ -707,9 +751,9 @@ export default function AiConversationPage() {
               ? data.betterPhrasing
               : undefined;
 
-          if (data.sentenceAnalysis || hasRealError || meaningfulBetter) {
-            currentList = currentList.map((m) =>
-              m.id === userMsg.id
+          setMessages((prev) => {
+            const baseList = prev.map((m) =>
+              m.id === userMsg.id && (data.sentenceAnalysis || hasRealError || meaningfulBetter)
                 ? {
                     ...m,
                     ...(data.sentenceAnalysis ? { sentenceAnalysis: data.sentenceAnalysis } : {}),
@@ -720,11 +764,10 @@ export default function AiConversationPage() {
                   }
                 : m
             );
-          }
-
-          const finalMessages = [...currentList, aiMsg];
-          setMessages(finalMessages);
-          syncActiveSessionToDb(finalMessages);
+            const finalMessages = [...baseList, aiMsg];
+            syncActiveSessionToDb(finalMessages);
+            return finalMessages;
+          });
           speakText(data.reply);
           setCurrentSuggestions({
             words: dynamicWords,
@@ -757,26 +800,33 @@ export default function AiConversationPage() {
           suggestedWords: fallbackTurnSuggestions.words,
           suggestedPhrases: fallbackTurnSuggestions.phrases,
         };
-        const offlineAnalyzedUserMsg: Message = {
-          ...userMsg,
-          sentenceAnalysis: {
-            focusTopic: grammarFix?.hasError
-              ? "Cần chỉnh nhẹ ngữ pháp câu vừa nói"
-              : currentTopic.id === DEFAULT_FREE_TALK_TOPIC.id
-              ? "Chia sẻ ý kiến trong hội thoại tự do"
-              : `Trao đổi về ${currentTopic.name}`,
-            quality: grammarFix?.hasError ? "has_error" : "natural",
-            feedback: grammarFix?.hasError
-              ? grammarFix.explanation
-              : "Câu rõ nghĩa và giữ mạch giao tiếp tự nhiên.",
-          },
-        };
-        const fallbackMessages = [
-          ...updatedMessages.map((m) => (m.id === userMsg.id ? offlineAnalyzedUserMsg : m)),
-          aiMsg,
-        ];
-        setMessages(fallbackMessages);
-        syncActiveSessionToDb(fallbackMessages);
+        setMessages((prev) => {
+          const fallbackMessages = [
+            ...prev.map((m) =>
+              m.id === userMsg.id
+                ? {
+                    ...m,
+                    sentenceAnalysis: {
+                      focusTopic: grammarFix?.hasError
+                        ? "Cần chỉnh nhẹ ngữ pháp câu vừa nói"
+                        : currentTopic.id === DEFAULT_FREE_TALK_TOPIC.id
+                        ? "Chia sẻ ý kiến trong hội thoại tự do"
+                        : `Trao đổi về ${currentTopic.name}`,
+                      quality: (grammarFix?.hasError ? "has_error" : "natural") as
+                        | "natural"
+                        | "has_error",
+                      feedback: grammarFix?.hasError
+                        ? grammarFix.explanation
+                        : "Câu rõ nghĩa và giữ mạch giao tiếp tự nhiên.",
+                    },
+                  }
+                : m
+            ),
+            aiMsg,
+          ];
+          syncActiveSessionToDb(fallbackMessages);
+          return fallbackMessages;
+        });
         setCurrentSuggestions(fallbackTurnSuggestions);
         speakText(fallbackReply);
       } finally {
@@ -785,6 +835,7 @@ export default function AiConversationPage() {
     },
     [
       spokenText,
+      speechConfidence,
       inputText,
       isAiTyping,
       isRecording,
@@ -794,6 +845,7 @@ export default function AiConversationPage() {
       currentSuggestions,
       effectiveDifficulty,
       currentPersona,
+      user?.id,
       stopRecordingOnly,
       handleResetSpeech,
       markUserInteracted,
@@ -890,7 +942,13 @@ export default function AiConversationPage() {
     }
     useAiSessionStore.getState().resetConversationSession();
     try {
-      localStorage.removeItem("xp_active_conv_session");
+      const activeUid =
+        typeof window !== "undefined"
+          ? user?.id?.trim() ||
+            window.localStorage?.getItem("xp_voca_active_userId")?.trim() ||
+            "local_user"
+          : "local_user";
+      localStorage.removeItem(`xp_active_conv_session_${activeUid}`);
     } catch {}
 
     try {

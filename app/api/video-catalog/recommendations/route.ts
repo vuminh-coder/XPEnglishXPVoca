@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { getSmartVideoRecommendations } from "@/features/listening/services/videoRecommendationEngine";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function GET(req: NextRequest) {
   try {
@@ -28,13 +29,11 @@ export async function GET(req: NextRequest) {
       },
       { status: 200, headers }
     );
-  } catch (error: any) {
-    console.error("[API Video Recommendations Error]:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: "Không thể tính toán danh sách gợi ý video thông minh lúc này.",
-        details: error?.message,
+        error: safeApiErrorMessage(error, "Không thể tính toán danh sách gợi ý video thông minh lúc này."),
       },
       { status: 500 }
     );

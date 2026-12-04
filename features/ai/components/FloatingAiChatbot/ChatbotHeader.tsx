@@ -30,7 +30,7 @@ export default function ChatbotHeader() {
             <span className="font-bold text-sm text-main tracking-tight">
               XP Mentor
             </span>
-            <span className="text-[11px] font-medium text-sub tabular-nums">
+            <span className="text-[0.6875rem] font-medium text-sub tabular-nums">
               · Lv.{user.level} · {user.currentStreak} ngày streak
             </span>
           </div>
@@ -41,7 +41,7 @@ export default function ChatbotHeader() {
       <div className="flex items-center gap-1 shrink-0">
         {!showConfirmReset && (
           <span
-            className="hidden sm:inline text-[11px] font-mono text-muted-theme pr-1 select-none"
+            className="hidden sm:inline text-[0.6875rem] font-mono text-muted-theme pr-1 select-none"
             title="Phím tắt đóng/mở nhanh: Ctrl + /"
           >
             Ctrl+/
@@ -50,13 +50,13 @@ export default function ChatbotHeader() {
 
         {showConfirmReset ? (
           <div className="flex items-center gap-1 text-xs shrink-0">
-            <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 px-1 whitespace-nowrap">
+            <span className="text-[0.6875rem] font-semibold text-rose-600 dark:text-rose-400 px-1 whitespace-nowrap">
               Làm mới?
             </span>
             <button
               type="button"
               onClick={handleConfirmReset}
-              className="h-7 px-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] flex items-center gap-0.5 cursor-pointer transition-colors"
+              className="h-7 px-2 rounded-md bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[0.6875rem] flex items-center gap-0.5 cursor-pointer transition-colors"
               title="Xác nhận xóa cuộc trò chuyện"
             >
               <Check className="w-3 h-3 stroke-[2.5]" /> Có
@@ -64,7 +64,7 @@ export default function ChatbotHeader() {
             <button
               type="button"
               onClick={() => setShowConfirmReset(false)}
-              className="h-7 px-2 rounded-md text-sub hover:bg-surface-hover font-semibold text-[11px] cursor-pointer transition-colors"
+              className="h-7 px-2 rounded-md text-sub hover:bg-surface-hover font-semibold text-[0.6875rem] cursor-pointer transition-colors"
               title="Hủy"
             >
               Hủy

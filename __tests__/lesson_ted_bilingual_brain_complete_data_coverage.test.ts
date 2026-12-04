@@ -3,6 +3,7 @@ import {
   LESSON_TED_BILINGUAL_BRAIN,
   QUIZ_TED_BILINGUAL_BRAIN,
 } from "../features/listening/data/lessons/lesson_ted_bilingual_brain";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 
 describe("TED-Ed: The Benefits of a Bilingual Brain (vid_ted_bilingual_brain) - Complete Data Coverage Suite", () => {
   it("Test 1: Full Metadata & Duration Alignment", () => {
@@ -35,8 +36,8 @@ describe("TED-Ed: The Benefits of a Bilingual Brain (vid_ted_bilingual_brain) - 
         expect(seg.startTime).toBeGreaterThanOrEqual(segments[i - 1].startTime);
       }
     }
-    expect(segments[0].startTime).toBe(6.63);
-    expect(segments[segments.length - 1].endTime).toBe(288.08);
+    expect(segments[0].startTime).toBe(6.54);
+    expect(segments[segments.length - 1].endTime).toBe(288.22);
   });
 
   it("Test 3: Comprehensive Segment Field Integrity", () => {
@@ -61,7 +62,7 @@ describe("TED-Ed: The Benefits of a Bilingual Brain (vid_ted_bilingual_brain) - 
   it("Test 4: Token Count Precision with Regular Expressions", () => {
     const segments = LESSON_TED_BILINGUAL_BRAIN.segments;
     for (const seg of segments) {
-      const expectedTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
+      const expectedTokens = tokenizeSentence(seg.text, seg.properNouns || []).length;
       expect(seg.tokenCount).toBe(expectedTokens);
     }
   });

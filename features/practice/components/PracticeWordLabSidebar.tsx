@@ -54,7 +54,7 @@ export function PracticeWordLabSidebar({
           <BookOpen className="w-4 h-4 text-brand-text" />
           <span className="text-main font-display">Thông tin từ vựng & Ví dụ ngữ cảnh</span>
         </div>
-        <div className="flex items-center gap-1.5 text-sub font-mono text-[11px]">
+        <div className="flex items-center gap-1.5 text-sub font-mono text-[0.6875rem]">
           <span>{isOpenMobile ? "Thu gọn" : "Xem chi tiết"}</span>
           <ChevronDown
             className={`w-4 h-4 transition-transform duration-200 ${
@@ -152,7 +152,7 @@ export function PracticeWordLabSidebar({
                   <button
                     type="button"
                     onClick={() => setManualReveal(true)}
-                    className="text-[11px] font-bold text-brand-text hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[0.6875rem] font-bold text-brand-text hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Eye className="w-3 h-3" />
                     <span>Xem trước</span>

@@ -239,7 +239,7 @@ export function GrammarQuizCard({
                 >
                   {letter}
                 </span>
-                <span className="text-sm sm:text-[15px] font-semibold break-words">
+                <span className="text-sm sm:text-[0.9375rem] font-semibold break-words">
                   {opt}
                 </span>
               </div>

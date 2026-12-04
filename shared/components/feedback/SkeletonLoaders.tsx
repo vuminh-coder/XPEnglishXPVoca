@@ -44,7 +44,7 @@ export function SkeletonDashboard() {
             <div className="h-full w-full bg-canvas-subtle rounded-xl" />
           </div>
         </div>
-        <div className="p-6 bg-surface border border-theme rounded-2xl shadow-xs h-[350px]">
+        <div className="p-6 bg-surface border border-theme rounded-2xl shadow-xs h-[21.875rem]">
           <div className="h-5 w-32 bg-canvas-subtle rounded-md mb-4" />
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (

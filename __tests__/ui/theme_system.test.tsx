@@ -171,7 +171,8 @@ describe("8-Theme Design System & ThemeSelector", () => {
 
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText(/Giao diện \(Xanh Sáng\)/i)).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "Chọn giao diện" })).toBeInTheDocument();
+    expect(screen.getByText("Chế độ sáng")).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");

@@ -14,7 +14,7 @@ export default function RoadmapLoading() {
     <div key={unitIdx} className="w-full relative pt-0 pb-2 sm:py-2">
       {/* Unit Header Banner Skeleton (Matches ZiczacUnitHeader border-b-4 border-brand-lip & right Guidebook dock) */}
       <div className="-mx-4 px-4 sm:-mx-6 sm:px-6 pt-1 sm:pt-2.5 lg:pt-4 pb-1.5 sm:pb-2">
-        <div className="w-full min-h-[76px] sm:min-h-[96px] rounded-2xl sm:rounded-3xl bg-brand/25 border-b-4 border-brand-lip/40 overflow-hidden flex items-stretch justify-between">
+        <div className="w-full min-h-[4.75rem] sm:min-h-[6rem] rounded-2xl sm:rounded-3xl bg-brand/25 border-b-4 border-brand-lip/40 overflow-hidden flex items-stretch justify-between">
           <div className="flex-1 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-5 space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 sm:gap-3">
               <ShimmerBox className="h-5 sm:h-7 w-16 sm:w-20 rounded-lg sm:rounded-xl bg-amber-300/40" />
@@ -22,20 +22,20 @@ export default function RoadmapLoading() {
             </div>
             <ShimmerBox className="hidden sm:block h-3.5 w-60 sm:w-80 rounded bg-white/25" />
           </div>
-          <div className="w-14 sm:w-[15%] sm:min-w-[116px] bg-white/10 border-l border-white/15 flex items-center justify-center shrink-0">
+          <div className="w-14 sm:w-[15%] sm:min-w-[7.25rem] bg-white/10 border-l border-white/15 flex items-center justify-center shrink-0">
             <ShimmerBox className="w-6 h-6 sm:w-16 sm:h-5 rounded bg-white/25" />
           </div>
         </div>
       </div>
 
       {/* 6-Step Duolingo S-Curve Nodes Skeleton with Alternating Text Labels & Step 1 Start Bubble */}
-      <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[440px] sm:min-h-[460px] pt-11 sm:pt-12 pb-6 sm:pb-10">
+      <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[27.5rem] sm:min-h-[28.75rem] pt-11 sm:pt-12 pb-6 sm:pb-10">
         <div className="space-y-9 sm:space-y-12">
           {sCurvePositions.map((xPercent, idx) => {
             const isCheckpoint = idx === 5;
             const labelOnRight = xPercent <= 50;
             return (
-              <div key={idx} className="relative w-full flex items-center min-h-[96px]">
+              <div key={idx} className="relative w-full flex items-center min-h-[6rem]">
                 <div
                   className="absolute transform -translate-x-1/2 flex items-center"
                   style={{ left: `${xPercent}%` }}
@@ -52,9 +52,9 @@ export default function RoadmapLoading() {
                     }`}
                   />
 
-                  {/* Alternating Concise Side Label (`w-[74px] sm:w-[176px]`) */}
+                  {/* Alternating Concise Side Label (`w-[4.625rem] sm:w-[11rem]`) */}
                   <div
-                    className={`absolute top-1/2 -translate-y-1/2 w-[74px] sm:w-[176px] space-y-1 ${
+                    className={`absolute top-1/2 -translate-y-1/2 w-[4.625rem] sm:w-[11rem] space-y-1 ${
                       labelOnRight ? "left-full ml-2.5 sm:ml-4" : "right-full mr-2.5 sm:mr-4 flex flex-col items-end"
                     }`}
                   >

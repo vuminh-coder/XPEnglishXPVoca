@@ -40,7 +40,7 @@ vi.mock("@/infrastructure/cache/dashboardCache", () => ({
 
 // Route Handlers
 import { GET as getSessions, POST as postSession } from "@/app/api/ai/sessions/route";
-import { POST as postTutor } from "@/app/api/ai/tutor/route";
+import { POST as postChat } from "@/app/api/ai/chat/route";
 
 describe("AI Tutor & Practice Sessions Performance Standards", () => {
   beforeEach(() => {
@@ -197,18 +197,21 @@ describe("AI Tutor & Practice Sessions Performance Standards", () => {
     });
   });
 
-  describe("3. AI Speech Coach Response Engine (POST /api/ai/tutor)", () => {
-    it("should handle polymorphic payload format and return fallback suggestion bank if no API key", async () => {
-      const req = new NextRequest("http://localhost:3000/api/ai/tutor", {
+  describe("3. AI Speech Coach Response Engine (POST /api/ai/chat)", () => {
+    it("should handle conversation payload format and return fallback suggestion bank if no API key", async () => {
+      const req = new NextRequest("http://localhost:3000/api/ai/chat", {
         method: "POST",
         body: JSON.stringify({
-          message: "I love watching movies on weekends",
+          topicId: "free_talk",
+          mode: "conversation",
           persona: "alex",
-          history: [],
+          messages: [
+            { role: "user", text: "I love watching movies on weekends" },
+          ],
         }),
       });
 
-      const res = await postTutor(req);
+      const res = await postChat(req);
       const json = await res.json();
 
       expect(res.status).toBe(200);
@@ -218,15 +221,15 @@ describe("AI Tutor & Practice Sessions Performance Standards", () => {
       expect(json.suggestedWords.length).toBeGreaterThan(0);
     });
 
-    it("should return 400 when empty message is provided", async () => {
-      const req = new NextRequest("http://localhost:3000/api/ai/tutor", {
+    it("should return 400 when empty messages array is provided", async () => {
+      const req = new NextRequest("http://localhost:3000/api/ai/chat", {
         method: "POST",
         body: JSON.stringify({
           messages: [],
         }),
       });
 
-      const res = await postTutor(req);
+      const res = await postChat(req);
       expect(res.status).toBe(400);
     });
   });

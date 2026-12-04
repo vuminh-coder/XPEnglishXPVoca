@@ -80,7 +80,7 @@ export function SubtitlesTabPane({
             Chạm câu để phát · Chạm từ để tra
           </span>
           {hasAiSubtitles && (
-            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 text-[11px] font-bold shrink-0">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 text-[0.6875rem] font-bold shrink-0">
               <Sparkles className="w-3 h-3" />
               <span>AI</span>
             </span>
@@ -108,7 +108,7 @@ export function SubtitlesTabPane({
 
       {/* MODE 1: 3-SENTENCE ROLLING VIEWPORT (Unboxed Hairline / Tonal Active Rows) */}
       {subViewMode === "rolling" && (
-        <div className="divide-y divide-[var(--xp-border)] relative min-h-[260px]">
+        <div className="divide-y divide-[var(--xp-border)] relative min-h-[16.25rem]">
           <AnimatePresence mode="popLayout" initial={false}>
             {[activeSubIndex, activeSubIndex + 1, activeSubIndex + 2].map((cueIndex, pos) => {
               const sub = activeVideo.subtitles[cueIndex];
@@ -166,7 +166,7 @@ export function SubtitlesTabPane({
                             e.stopPropagation();
                             handleWordClick(word);
                           }}
-                          className={`px-0.5 py-0.5 rounded text-xs sm:text-[13.5px] transition-colors cursor-pointer font-sans ${
+                          className={`px-0.5 py-0.5 rounded text-xs sm:text-[0.84375rem] transition-colors cursor-pointer font-sans ${
                             isKaraokeFocused
                               ? "bg-amber-300/95 text-slate-950 font-bold"
                               : isPastWord
@@ -180,7 +180,7 @@ export function SubtitlesTabPane({
                     })}
                   </div>
 
-                  <p className="text-xs sm:text-[13px] text-sub leading-relaxed">
+                  <p className="text-xs sm:text-[0.8125rem] text-sub leading-relaxed">
                     {sub.textVn}
                   </p>
                 </motion.div>
@@ -240,7 +240,7 @@ export function SubtitlesTabPane({
                           e.stopPropagation();
                           handleWordClick(w);
                         }}
-                        className={`px-0.5 py-0.5 rounded text-xs sm:text-[13.5px] font-sans transition-colors cursor-pointer ${
+                        className={`px-0.5 py-0.5 rounded text-xs sm:text-[0.84375rem] font-sans transition-colors cursor-pointer ${
                           isKaraokeFocused
                             ? "bg-amber-300/95 text-slate-950 font-bold"
                             : isPastWord
@@ -254,7 +254,7 @@ export function SubtitlesTabPane({
                   })}
                 </div>
 
-                <p className="text-xs sm:text-[13px] text-sub leading-relaxed">
+                <p className="text-xs sm:text-[0.8125rem] text-sub leading-relaxed">
                   {sub.textVn}
                 </p>
               </div>

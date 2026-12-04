@@ -50,12 +50,17 @@ export function AiConversationShareModal({
 
   if (!isOpen) return null;
 
+  const resolvedOrigin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://xpenglishvoca.vercel.app";
+
   const shareText = `🎉 Mình vừa hoàn thành buổi Hội Thoại Tiếng Anh AI tại XP English!
 🏆 Xếp Hạng [ ${sessionEvaluation.grade} ] • Điểm Tổng Kết: ${sessionEvaluation.overallScore}/100 (+${sessionEvaluation.xpAward} XP)
 💬 Chủ đề: ${currentTopic.name} (${currentTopic.nameEn})
 🧢 Bạn học AI: ${currentPersona.name} (${currentPersona.roleTitle}) • Trình độ: ${difficulty}
 🎯 Mục tiêu đạt được: ${completedGoalsCount}/${currentTopic.goals.length} | ✍️ Chuẩn ngữ pháp: ${sessionEvaluation.grammarScore}% | ⚡ Phản xạ: ${userTurnsCount} câu
-👉 Tham gia luyện phản xạ tiếng Anh 1-1 miễn phí tại: https://xpenglishvoca.netlify.app/ai/conversation`;
+👉 Tham gia luyện phản xạ tiếng Anh 1-1 miễn phí tại: ${resolvedOrigin}/ai/conversation`;
 
   const handleCopyText = async () => {
     try {
@@ -69,7 +74,10 @@ export function AiConversationShareModal({
 
   const handleCopyLink = async () => {
     try {
-      const shareUrl = typeof window !== "undefined" ? window.location.href : "https://xpenglishvoca.netlify.app/ai/conversation";
+      const shareUrl =
+        typeof window !== "undefined"
+          ? window.location.href
+          : `${resolvedOrigin}/ai/conversation`;
       await navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);

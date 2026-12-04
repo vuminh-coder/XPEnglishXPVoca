@@ -56,7 +56,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
 
         <Link
           href="/community/leaderboard"
-          className="text-[11px] sm:text-xs font-bold text-brand-text hover:underline shrink-0 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="text-[0.6875rem] sm:text-xs font-bold text-brand-text hover:underline shrink-0 whitespace-nowrap rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           Tất cả →
         </Link>
@@ -127,7 +127,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
       </div>
 
       {/* 3. Leaderboard Rows (Unboxed Hairline List) */}
-      <div suppressHydrationWarning className="min-h-[150px]">
+      <div suppressHydrationWarning className="min-h-[9.375rem]">
         {isLoadingLeaderboard ? (
           <div className="space-y-1.5">
             {/* User Row Shimmer */}
@@ -153,7 +153,7 @@ export const DashboardLeaderboardCard = React.memo(function DashboardLeaderboard
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md ${badgeStyle}`}>
-                      <span className="font-mono text-[11px] font-black text-muted-theme">{idx + 1}</span>
+                      <span className="font-mono text-[0.6875rem] font-black text-muted-theme">{idx + 1}</span>
                     </span>
                     <ShimmerCircle size="w-6 h-6" />
                     <ShimmerBox className="h-3.5 w-28 rounded" />

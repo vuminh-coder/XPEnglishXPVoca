@@ -96,7 +96,7 @@ export function GameDeckSelector({
       <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
         <span
           id="game-deck-label"
-          className="text-[11px] font-semibold uppercase tracking-wider text-muted-theme"
+          className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-theme"
         >
           Kho từ
         </span>
@@ -110,7 +110,7 @@ export function GameDeckSelector({
           className="h-10 px-3 rounded-xl bg-surface border border-theme hover:border-brand/60 transition-colors cursor-pointer flex items-center gap-2 text-xs font-semibold text-main"
         >
           <ActiveIcon className="w-3.5 h-3.5 text-brand-text shrink-0" />
-          <span className="truncate max-w-[160px]">{activeDeckObj.label}</span>
+          <span className="truncate max-w-[10rem]">{activeDeckObj.label}</span>
           <ChevronDown
             className={`w-3.5 h-3.5 text-muted-theme transition-transform ${
               isOpen ? "rotate-180" : ""
@@ -126,7 +126,7 @@ export function GameDeckSelector({
           className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-surface border border-theme shadow-lg z-50 p-1.5 space-y-0.5"
         >
           <div className="px-2.5 py-2 border-b border-theme mb-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-theme">
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-theme">
               Chọn bộ từ đưa vào mini game
             </span>
           </div>
@@ -159,14 +159,14 @@ export function GameDeckSelector({
                   />
                   <div className="min-w-0">
                     <div className="text-xs font-semibold truncate">{deck.label}</div>
-                    <div className="text-[11px] text-sub truncate">
+                    <div className="text-[0.6875rem] text-sub truncate">
                       {deck.subtitle}
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] font-medium text-muted-theme">
+                  <span className="text-[0.625rem] font-medium text-muted-theme">
                     {deck.badge}
                   </span>
                   {isSelected && <Check className="w-3.5 h-3.5 text-brand-text" />}

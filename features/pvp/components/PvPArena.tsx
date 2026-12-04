@@ -151,7 +151,7 @@ export function PvPArena({
             <span className="text-2xl font-display font-bold text-rose-500 font-mono tabular-nums">
               {opponentScore}
             </span>
-            <span className="text-xs font-bold text-sub truncate max-w-[120px]">
+            <span className="text-xs font-bold text-sub truncate max-w-[7.5rem]">
               {opponent?.name || "Đối thủ"} {opponent?.avatarEmoji || "🤖"}
             </span>
           </div>

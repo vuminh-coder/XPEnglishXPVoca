@@ -102,14 +102,14 @@ export function ThemeCardItem({
         )}
 
         {/* Minimal corner CEFR tag */}
-        <span className="absolute bottom-2 left-2 z-20 px-2 py-0.5 rounded-md bg-surface/92 border border-theme text-[10px] font-bold tracking-wide text-sub tabular-nums">
+        <span className="absolute bottom-2 left-2 z-20 px-2 py-0.5 rounded-md bg-surface/92 border border-theme text-[0.625rem] font-bold tracking-wide text-sub tabular-nums">
           {cefrLabel || diffMeta.cefr}
         </span>
 
         {/* Progress pill shown ONLY when user has learned words in this theme */}
         {resolvedLearnedCount > 0 && (
           <span
-            className={`absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold tabular-nums ${
+            className={`absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[0.625rem] font-bold tabular-nums ${
               isCompleted
                 ? "bg-emerald-50/95 dark:bg-emerald-950/90 border-emerald-200 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300"
                 : "bg-surface/92 border-theme text-brand-text"
@@ -125,11 +125,11 @@ export function ThemeCardItem({
 
       {/* Unboxed Typography directly on warm canvas */}
       <div className="pt-2.5 space-y-0.5">
-        <p className="text-[11px] font-semibold text-sub truncate tabular-nums">
+        <p className="text-[0.6875rem] font-semibold text-sub truncate tabular-nums">
           {theme.totalVocabs} từ vựng
           {resolvedLearnedCount > 0 ? ` · Đã thuộc ${percentage}%` : ""}
         </p>
-        <h3 className="text-sm sm:text-[15px] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-1 leading-snug">
+        <h3 className="text-sm sm:text-[0.9375rem] font-bold text-main group-hover:text-brand-text transition-colors line-clamp-1 leading-snug">
           {theme.name}
         </h3>
         <p className="text-xs text-sub line-clamp-1">

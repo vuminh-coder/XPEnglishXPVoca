@@ -9,12 +9,17 @@ import {
   ShadowingAudioStudioSkeleton,
   ShadowingSentenceLoadingSkeleton,
   TranscriptSentencesSkeleton as ShadowingTranscriptSentencesSkeleton,
-  ShadowingPageContent,
   ShadowingListingView,
   ShadowingAudioSuspenseFallback,
   ShadowingVideoSuspenseFallback,
   ShadowingSuspenseFallback,
 } from "@/features/shadowing";
+import {
+  ListeningSpeakingPageContent as ShadowingPageContent,
+  ListeningSpeakingAudioSuspenseFallback as DictationAudioSuspenseFallback,
+  ListeningSpeakingVideoSuspenseFallback as DictationVideoSuspenseFallback,
+  ListeningSpeakingSuspenseFallback as DictationSuspenseFallback,
+} from "@/features/listening/components/ListeningSpeakingPageContent";
 import {
   ListeningStudioSkeleton,
   VideoStudioSkeleton,
@@ -24,11 +29,6 @@ import {
   DictationWorkspaceLoadingSkeleton,
   TranscriptSentencesSkeleton as DictationTranscriptSentencesSkeleton,
 } from "@/features/listening/components/LoadingSkeletons";
-import {
-  DictationAudioSuspenseFallback,
-  DictationVideoSuspenseFallback,
-  DictationSuspenseFallback,
-} from "@/features/listening/components/DictationPageContent";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 
 describe("Shadowing & Dictation Dual Branch Routing & Skeleton Parity Suite", () => {

@@ -21,7 +21,7 @@
     text-align: center;
     color: white;
     z-index: 2;
-    max-width: 400px;
+    max-width: 25rem;
   }
   .auth-visual-icon {
     font-size: 5rem;
@@ -47,7 +47,7 @@
   }
   .auth-form-container {
     width: 100%;
-    max-width: 420px;
+    max-width: 26.25rem;
   }
   .auth-form-header {
     margin-bottom: var(--space-8);

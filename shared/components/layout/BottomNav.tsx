@@ -171,7 +171,7 @@ export default function BottomNav() {
                     </div>
                   ) : (
                     <Icon
-                      className={`w-[22px] h-[22px] transition-all duration-200 ${
+                      className={`w-[1.375rem] h-[1.375rem] transition-all duration-200 ${
                         isActive
                           ? "text-brand-text stroke-[2.3] scale-105"
                           : "text-muted-theme stroke-[1.8] group-hover:text-main"
@@ -181,7 +181,7 @@ export default function BottomNav() {
 
                   {/* Optional notification count badge */}
                   {tab.badge && tab.badge > 0 ? (
-                    <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#f43f5e] text-white text-[9px] font-bold font-mono flex items-center justify-center border border-surface shadow-2xs pointer-events-none">
+                    <span className="absolute -top-1.5 -right-2 min-w-[0.9375rem] h-[0.9375rem] px-1 rounded-full bg-[#f43f5e] text-white text-[0.5625rem] font-bold font-mono flex items-center justify-center border border-surface shadow-2xs pointer-events-none">
                       {tab.badge}
                     </span>
                   ) : null}

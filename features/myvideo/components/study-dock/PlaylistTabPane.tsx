@@ -16,7 +16,7 @@ export function PlaylistTabPane({
 }: PlaylistTabPaneProps) {
   return (
     <div className="space-y-2">
-      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block pb-1">
+      <span className="text-[0.625rem] font-bold uppercase tracking-wider text-slate-400 block pb-1">
         DANH SÁCH BÀI HỌC CỦA BẠN ({savedVideos.length})
       </span>
 

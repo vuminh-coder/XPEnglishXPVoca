@@ -1,5 +1,6 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Missing topic or essay content" }, { status: 400 });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY || "";
+    const apiKey = getServerGeminiApiKey();
 
     // 1. Fallback Mock response if GEMINI_API_KEY is not set
     if (!apiKey) {
@@ -68,14 +69,8 @@ export async function POST(request: Request) {
     const userPrompt = `Topic: "${topic}"\n\nEssay:\n"${essay}"`;
 
     let parsedData = null;
-    const modelsToTry = [
-      "gemini-2.5-flash",
-      "gemini-flash-latest",
-      "gemini-2.0-flash",
-      "gemini-1.5-flash",
-    ];
 
-    for (const modelName of modelsToTry) {
+    for (const modelName of GEMINI_MODELS) {
       try {
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`,
@@ -101,6 +96,7 @@ export async function POST(request: Request) {
           }
         );
 
+        if (response.status === 429) break;
         if (response.ok) {
           const data = await response.json();
           let candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;

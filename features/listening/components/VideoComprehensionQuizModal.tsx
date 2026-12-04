@@ -133,11 +133,11 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
               <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400">
                 <HelpCircle className="w-4 h-4" />
               </div>
-              <div className="truncate max-w-[280px]">
+              <div className="truncate max-w-[17.5rem]">
                 <h3 className="text-sm font-bold text-main truncate">
                   Đọc Hiểu Video: {lessonTitle}
                 </h3>
-                <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
+                <span className="text-[0.6875rem] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
                   <Sparkles className="w-3 h-3 text-amber-500" />
                   <span>Thưởng +25 XP khi hoàn thành</span>
                 </span>
@@ -248,7 +248,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                     Câu hỏi {currentQuestionIndex + 1} / {quizData?.questions.length}
                   </span>
                   {currentQ.targetedConcept && (
-                    <span className="px-2 py-0.5 rounded-full bg-surface-hover text-[10px] font-bold text-sub">
+                    <span className="px-2 py-0.5 rounded-full bg-surface-hover text-[0.625rem] font-bold text-sub">
                       {currentQ.targetedConcept}
                     </span>
                   )}
@@ -300,7 +300,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                         disabled={isAnswerSubmitted}
                         className={`w-full p-3 rounded-xl border text-xs sm:text-sm text-left transition-all flex items-start gap-2.5 cursor-pointer disabled:cursor-default ${optionStyle}`}
                       >
-                        <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center shrink-0 font-bold text-[11px] mt-0.5">
+                        <span className="w-5 h-5 rounded-full border border-current flex items-center justify-center shrink-0 font-bold text-[0.6875rem] mt-0.5">
                           {String.fromCharCode(65 + optIdx)}
                         </span>
                         <span className="flex-1">{option}</span>

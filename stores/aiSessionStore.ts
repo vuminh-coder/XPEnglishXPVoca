@@ -1,5 +1,21 @@
 import { create } from "zustand";
 import type { Topic } from "@/features/ai/conversation/types";
+import {
+  getScopedStorageKey,
+  readScopedStorageItem,
+  resolveActiveStorageUserId,
+} from "@/shared/utils/storageKeys";
+
+const ACTIVE_TUTOR_SESSION_BASE_KEY = "xp_active_tutor_session";
+const ACTIVE_CONV_SESSION_BASE_KEY = "xp_active_conv_session";
+
+function getActiveTutorSessionKey(userId?: string | null): string {
+  return getScopedStorageKey(ACTIVE_TUTOR_SESSION_BASE_KEY, userId);
+}
+
+function getActiveConvSessionKey(userId?: string | null): string {
+  return getScopedStorageKey(ACTIVE_CONV_SESSION_BASE_KEY, userId);
+}
 
 export interface AiSuggestedWord {
   word: string;
@@ -41,6 +57,7 @@ export interface AiTutorSessionState {
 
 export interface AiConversationSessionState {
   sessionId: string;
+  userId?: string;
   selectedTopicId: string;
   customTopic?: Topic | null;
   selectedPersonaId: string;
@@ -84,7 +101,12 @@ export function getInitialTutorSessionProbe(): AiTutorSessionState | null {
   // 2. Synchronous client localStorage probe (Frame-0 fallback)
   if (typeof window !== "undefined") {
     try {
-      const localStr = localStorage.getItem("xp_active_tutor_session");
+      const localStr = readScopedStorageItem(
+        ACTIVE_TUTOR_SESSION_BASE_KEY,
+        null,
+        "local",
+        true
+      );
       if (localStr) {
         const parsed = JSON.parse(localStr);
         if (parsed.sessionId && Array.isArray(parsed.messages) && parsed.messages.length > 0) {
@@ -111,21 +133,28 @@ export function getInitialTutorSessionProbe(): AiTutorSessionState | null {
 }
 
 export function getInitialConversationSessionProbe(): AiConversationSessionState | null {
-  // 1. RAM Store probe
+  const activeUid = resolveActiveStorageUserId();
+  // 1. RAM Store probe (must belong to active account)
   const ram = useAiSessionStore.getState().conversationSession;
-  if (ram && ram.messages && ram.messages.length > 0) {
+  if (ram && ram.messages && ram.messages.length > 0 && (!ram.userId || ram.userId === activeUid)) {
     return ram;
   }
 
   // 2. Synchronous client localStorage probe (Frame-0 fallback)
   if (typeof window !== "undefined") {
     try {
-      const localStr = localStorage.getItem("xp_active_conv_session");
+      const localStr = readScopedStorageItem(
+        ACTIVE_CONV_SESSION_BASE_KEY,
+        activeUid,
+        "local",
+        true
+      );
       if (localStr) {
         const parsed = JSON.parse(localStr);
         if (parsed.sessionId && Array.isArray(parsed.messages) && parsed.messages.length > 0) {
           const session: AiConversationSessionState = {
             sessionId: parsed.sessionId,
+            userId: parsed.userId || activeUid,
             selectedTopicId: parsed.topicId || "free_talk",
             customTopic: parsed.customTopic || null,
             selectedPersonaId: parsed.personaId || "native_friend",
@@ -183,7 +212,7 @@ export const useAiSessionStore = create<AiSessionStore>((set) => ({
     set(() => {
       if (typeof window !== "undefined") {
         try {
-          localStorage.removeItem("xp_active_tutor_session");
+          localStorage.removeItem(getActiveTutorSessionKey());
         } catch {}
       }
       return { tutorSession: null };
@@ -192,9 +221,10 @@ export const useAiSessionStore = create<AiSessionStore>((set) => ({
   setConversationSession: (session) =>
     set((state) => ({
       conversationSession: state.conversationSession
-        ? { ...state.conversationSession, ...session }
+        ? { ...state.conversationSession, userId: session.userId || state.conversationSession.userId || resolveActiveStorageUserId(), ...session }
         : {
             sessionId: session.sessionId || `ai_conv_${Date.now()}`,
+            userId: session.userId || resolveActiveStorageUserId(),
             selectedTopicId: session.selectedTopicId || "free_talk",
             selectedPersonaId: session.selectedPersonaId || "native_friend",
             selectedDifficulty: session.selectedDifficulty ?? null,
@@ -221,7 +251,7 @@ export const useAiSessionStore = create<AiSessionStore>((set) => ({
     set(() => {
       if (typeof window !== "undefined") {
         try {
-          localStorage.removeItem("xp_active_conv_session");
+          localStorage.removeItem(getActiveConvSessionKey());
         } catch {}
       }
       return { conversationSession: null };

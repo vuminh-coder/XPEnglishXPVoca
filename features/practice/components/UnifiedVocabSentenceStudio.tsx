@@ -441,7 +441,7 @@ export function UnifiedVocabSentenceStudio({
               <div
                 data-testid="practice-topic-badge"
                 title={`${displayLevel ? `${displayLevel} · ` : ""}${displayTopic}`}
-                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[220px] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-sub max-w-[13.75rem] shrink-0"
               >
                 {displayLevel && (
                   <span className="font-mono font-bold text-brand-text shrink-0">
@@ -528,7 +528,7 @@ export function UnifiedVocabSentenceStudio({
 
         {/* Mobile Context Caption (Hidden on md+ where badge sits in top bar) */}
         {displayTopic && !session.isCompleted && (
-          <div className="flex md:hidden items-center justify-center gap-1.5 text-[11px] font-medium text-sub pt-0.5 truncate">
+          <div className="flex md:hidden items-center justify-center gap-1.5 text-[0.6875rem] font-medium text-sub pt-0.5 truncate">
             {displayLevel && (
               <span className="font-mono font-bold text-brand-text shrink-0">
                 {displayLevel}
@@ -634,7 +634,7 @@ export function UnifiedVocabSentenceStudio({
 
             {/* Subtle Unboxed Keyboard Shortcut Strip on Desktop */}
             {activeBarSubMode !== "flashcard" && (
-              <div className="hidden sm:flex items-center justify-center gap-3 text-[11px] font-medium text-muted-theme pt-0.5 select-none">
+              <div className="hidden sm:flex items-center justify-center gap-3 text-[0.6875rem] font-medium text-muted-theme pt-0.5 select-none">
                 {activeBarSubMode === "quiz" && (
                   <span>
                     <strong className="font-semibold text-sub">1–4</strong> chọn đáp án

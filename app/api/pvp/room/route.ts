@@ -2,6 +2,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export interface PvpRoomStore {
   code: string;
@@ -279,8 +280,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: "Hành động không hợp lệ" }, { status: 400 });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : "Internal server error";
-    console.error("POST /api/pvp/room error:", error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể xử lý phòng đấu PvP lúc này.") },
+      { status: 500 }
+    );
   }
 }

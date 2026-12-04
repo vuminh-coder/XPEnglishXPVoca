@@ -84,7 +84,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 <h2 className="text-base sm:text-lg font-bold font-display tracking-tight text-slate-900 dark:text-white">
                   Báo Cáo & Xuất Phụ Đề Song Ngữ
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800/60 text-[10.5px] font-mono font-bold flex items-center gap-1 shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800/60 text-[0.65625rem] font-mono font-bold flex items-center gap-1 shadow-2xs">
                   <Sparkles className="w-3 h-3" /> VERIFIED 100%
                 </span>
               </div>
@@ -165,7 +165,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
               <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-brand-text">
                 {activeSubtitleResult.stats.totalDurationStr}
               </span>
-              <span className="text-[10.5px] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Chuẩn ISO/LRC</span>
+              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Chuẩn ISO/LRC</span>
             </div>
           </div>
 
@@ -180,7 +180,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
               <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-emerald-600 dark:text-emerald-400">
                 {activeSubtitleResult.stats.totalEnglishSentences} <span className="text-xs font-bold text-slate-400">câu</span>
               </span>
-              <span className="text-[10.5px] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Phân đoạn tự nhiên</span>
+              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Phân đoạn tự nhiên</span>
             </div>
           </div>
 
@@ -195,7 +195,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
               <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-600 dark:text-amber-400">
                 {activeSubtitleResult.stats.totalEnglishWords} <span className="text-xs font-bold text-slate-400">từ</span>
               </span>
-              <span className="text-[10.5px] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Kho từ vựng trích xuất</span>
+              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Kho từ vựng trích xuất</span>
             </div>
           </div>
 
@@ -210,7 +210,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
               <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-purple-600 dark:text-purple-400">
                 {activeSubtitleResult.stats.translationSuccessRate}
               </span>
-              <span className="text-[10.5px] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Google Server Neural API</span>
+              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Google Server Neural API</span>
             </div>
           </div>
         </div>
@@ -221,7 +221,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span><strong>BÁO CÁO KIỂM THỬ KỸ THUẬT:</strong> {activeSubtitleResult.errorReport[0]}</span>
           </div>
-          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono uppercase font-bold tracking-wider hidden sm:inline-block">
+          <span className="text-[0.625rem] text-emerald-700 dark:text-emerald-400 font-mono uppercase font-bold tracking-wider hidden sm:inline-block">
             ZERO OVERLAP CHECKED
           </span>
         </div>
@@ -282,7 +282,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 
             {/* Font Size Adjuster Toolbar */}
             <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex flex-wrap items-center gap-1 self-start md:self-auto max-w-full">
-              <span className="text-xs sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 px-2 uppercase font-mono">
+              <span className="text-xs sm:text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 px-2 uppercase font-mono">
                 Cỡ chữ:
               </span>
               <button
@@ -330,7 +330,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-display">
                     NỘI DUNG FILE .SRT SONG NGỮ (SUBRIP FORMAT)
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[10.5px] font-mono font-bold border border-brand-subtle">
+                  <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[0.65625rem] font-mono font-bold border border-brand-subtle">
                     {activeSubtitleResult.stats.totalEnglishSentences} CÂU
                   </span>
                 </div>
@@ -368,8 +368,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                   exportFontSize === "sm"
                     ? "text-xs leading-relaxed"
                     : exportFontSize === "lg"
-                    ? "text-base sm:text-[17px] leading-loose"
-                    : "text-sm sm:text-[14.5px] leading-relaxed font-medium"
+                    ? "text-base sm:text-[1.0625rem] leading-loose"
+                    : "text-sm sm:text-[0.90625rem] leading-relaxed font-medium"
                 }`}
               >
                 {activeSubtitleResult.srtBilingual}
@@ -386,7 +386,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-display">
                     NỘI DUNG FILE .VTT SONG NGỮ (WEB VIDEO TEXT TRACKS)
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[10.5px] font-mono font-bold border border-amber-200/60 dark:border-amber-900/40">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[0.65625rem] font-mono font-bold border border-amber-200/60 dark:border-amber-900/40">
                     HTML5 TRACK
                   </span>
                 </div>
@@ -424,8 +424,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                   exportFontSize === "sm"
                     ? "text-xs leading-relaxed"
                     : exportFontSize === "lg"
-                    ? "text-base sm:text-[17px] leading-loose"
-                    : "text-sm sm:text-[14.5px] leading-relaxed font-medium"
+                    ? "text-base sm:text-[1.0625rem] leading-loose"
+                    : "text-sm sm:text-[0.90625rem] leading-relaxed font-medium"
                 }`}
               >
                 {activeSubtitleResult.webvttBilingual}
@@ -442,7 +442,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                   <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-display">
                     DỮ LIỆU .JSON CẤU TRÚC (MỐC MILI-GIÂY CHÍNH XÁC)
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10.5px] font-mono font-bold border border-emerald-200/60 dark:border-emerald-900/40">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[0.65625rem] font-mono font-bold border border-emerald-200/60 dark:border-emerald-900/40">
                     PARSED OBJECTS
                   </span>
                 </div>
@@ -480,8 +480,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                   exportFontSize === "sm"
                     ? "text-xs leading-relaxed"
                     : exportFontSize === "lg"
-                    ? "text-base sm:text-[17px] leading-loose"
-                    : "text-sm sm:text-[14.5px] leading-relaxed font-medium"
+                    ? "text-base sm:text-[1.0625rem] leading-loose"
+                    : "text-sm sm:text-[0.90625rem] leading-relaxed font-medium"
                 }`}
               >
                 {JSON.stringify(activeSubtitleResult.json, null, 2)}

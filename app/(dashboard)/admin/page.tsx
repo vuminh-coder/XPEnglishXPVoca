@@ -571,7 +571,7 @@ export default function AdminPage() {
                     <label htmlFor="admin-def-en" className={labelClass}>Định nghĩa tiếng Anh</label>
                     <textarea
                       id="admin-def-en"
-                      className={`${inputClass} resize-none min-h-[60px]`}
+                      className={`${inputClass} resize-none min-h-[3.75rem]`}
                       value={defEn}
                       onChange={(e) => setDefEn(e.target.value)}
                       required

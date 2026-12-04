@@ -183,14 +183,14 @@ export const SkillAnalyticsCard: React.FC<SkillAnalyticsCardProps> = ({
           >
             <SubActionIcon className="w-4 h-4 stroke-[2]" />
           </div>
-          <span className="text-xs sm:text-[13px] font-bold text-main font-display leading-snug truncate">
+          <span className="text-xs sm:text-[0.8125rem] font-bold text-main font-display leading-snug truncate">
             {subAction.title}
           </span>
         </div>
 
         <Link
           href={subAction.href}
-          className={`group shrink-0 inline-flex items-center gap-1 py-1 rounded-md text-xs sm:text-[13px] font-bold hover:underline cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.linkClass}`}
+          className={`group shrink-0 inline-flex items-center gap-1 py-1 rounded-md text-xs sm:text-[0.8125rem] font-bold hover:underline cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.linkClass}`}
         >
           <span>{subAction.ctaLabel}</span>
           <ArrowRight className="w-3.5 h-3.5 stroke-[2.2] transition-transform group-hover:translate-x-0.5" />

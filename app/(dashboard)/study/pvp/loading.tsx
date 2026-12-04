@@ -23,7 +23,7 @@ export default function PvpLoading() {
             <div className="space-y-2">
               <ShimmerText className="h-3 w-40 rounded" />
               <ShimmerBox className="h-8 w-80 max-w-full rounded-lg" />
-              <ShimmerText className="h-4 w-[440px] max-w-full rounded" />
+              <ShimmerText className="h-4 w-[27.5rem] max-w-full rounded" />
             </div>
             <div className="flex items-center gap-6 shrink-0">
               <ShimmerBox className="h-10 w-28 rounded-lg" />

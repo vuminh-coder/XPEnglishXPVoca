@@ -105,7 +105,7 @@
     font-size: var(--text-sm);
     color: var(--text-primary);
     resize: none;
-    min-height: 44px;
+    min-height: 2.75rem;
   }
   .create-post-actions {
     display: flex;
@@ -134,8 +134,8 @@
     background: var(--bg-tertiary);
   }
   .leaderboard-rank {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
     display: flex;
     align-items: center;
     justify-content: center;

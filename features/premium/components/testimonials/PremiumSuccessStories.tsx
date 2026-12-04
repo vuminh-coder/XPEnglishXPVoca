@@ -44,7 +44,7 @@ export function PremiumSuccessStories({ footerSlot }: PremiumSuccessStoriesProps
                   ))}
                 </span>
               </div>
-              <blockquote className="text-xs sm:text-[13px] text-sub leading-relaxed font-medium">
+              <blockquote className="text-xs sm:text-[0.8125rem] text-sub leading-relaxed font-medium">
                 &ldquo;{item.quote}&rdquo;
               </blockquote>
             </div>

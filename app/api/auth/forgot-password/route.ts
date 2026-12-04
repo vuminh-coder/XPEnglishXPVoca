@@ -11,6 +11,18 @@ const UNIFORM_FORGOT_PASSWORD_MESSAGE =
 
 export async function POST(req: NextRequest) {
   try {
+    // Fail explicitly in production if transactional email transport is not configured
+    if (process.env.NODE_ENV === "production" && !process.env.RESEND_API_KEY?.trim()) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Hệ thống gửi email khôi phục mật khẩu hiện chưa được cấu hình. Vui lòng liên hệ quản trị viên.",
+        },
+        { status: 503 }
+      );
+    }
+
     // Anti-enumeration: 5 forgot-password requests per hour per IP (harmonized with Edge shield)
     const clientIp = getTrustedClientIp(req);
     if (isRateLimited(`auth_forgot_${clientIp}`, 5, 60 * 60 * 1000)) {

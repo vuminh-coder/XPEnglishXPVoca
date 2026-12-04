@@ -83,9 +83,9 @@ export function VideoHeroMetricsBanner({
           <div className="min-w-0 flex-1">
             <div className="text-xs sm:text-sm font-black font-display text-slate-900 dark:text-white tabular-nums leading-tight">
               {savedVideosCount}{" "}
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 font-sans">video</span>
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 font-sans">video</span>
             </div>
-            <div className="text-[10px] font-medium text-slate-400 truncate mt-0.5">
+            <div className="text-[0.625rem] font-medium text-slate-400 truncate mt-0.5">
               Bài học đã lưu
             </div>
           </div>
@@ -98,9 +98,9 @@ export function VideoHeroMetricsBanner({
           <div className="min-w-0 flex-1">
             <div className="text-xs sm:text-sm font-black font-display text-slate-900 dark:text-white tabular-nums leading-tight">
               {totalMinutes}{" "}
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 font-sans">phút</span>
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 font-sans">phút</span>
             </div>
-            <div className="text-[10px] font-medium text-slate-400 truncate mt-0.5">
+            <div className="text-[0.625rem] font-medium text-slate-400 truncate mt-0.5">
               Tổng thời lượng
             </div>
           </div>
@@ -113,9 +113,9 @@ export function VideoHeroMetricsBanner({
           <div className="min-w-0 flex-1">
             <div className="text-xs sm:text-sm font-black font-display text-slate-900 dark:text-white tabular-nums leading-tight">
               {totalSubtitlesCount}{" "}
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 font-sans">câu</span>
+              <span className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400 font-sans">câu</span>
             </div>
-            <div className="text-[10px] font-medium text-slate-400 truncate mt-0.5">
+            <div className="text-[0.625rem] font-medium text-slate-400 truncate mt-0.5">
               Phụ đề tương tác
             </div>
           </div>
@@ -129,9 +129,9 @@ export function VideoHeroMetricsBanner({
             <div className="flex items-center justify-between gap-1 leading-tight">
               <div className="text-xs sm:text-sm font-black font-display text-slate-900 dark:text-white tabular-nums">
                 {favoriteCount}{" "}
-                <span className="text-[11px] font-semibold text-brand-text font-sans">thích</span>
+                <span className="text-[0.6875rem] font-semibold text-brand-text font-sans">thích</span>
               </div>
-              <span className="px-1.5 py-0.2 rounded-md bg-brand-tint text-brand-text font-mono font-bold text-[9px] shrink-0">
+              <span className="px-1.5 py-0.2 rounded-md bg-brand-tint text-brand-text font-mono font-bold text-[0.5625rem] shrink-0">
                 {avgProgress}%
               </span>
             </div>

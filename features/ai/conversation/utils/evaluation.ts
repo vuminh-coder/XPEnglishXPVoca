@@ -13,6 +13,10 @@ import {
   DEFAULT_AI_PERSONA,
   normalizeConversationPersonaId,
 } from "../data/aiPersonas";
+import {
+  getScopedStorageKey,
+  resolveActiveStorageUserId,
+} from "@/shared/utils/storageKeys";
 
 export const CONV_LAST_RESULT_KEY = "xp_conv_last_result";
 export const CONV_RESULT_KEY_PREFIX = "xp_conv_result_";
@@ -196,27 +200,31 @@ function legacyTutorSnapshotToConversationSnapshot(
 }
 
 export function saveConversationResultSnapshot(
-  snapshot: ConversationResultSnapshot
+  snapshot: ConversationResultSnapshot,
+  explicitUserId?: string | null
 ): void {
   if (typeof window === "undefined") return;
   try {
-    const serialized = JSON.stringify(snapshot);
+    const uid = resolveActiveStorageUserId(explicitUserId);
+    const serialized = JSON.stringify({ ...snapshot, userId: uid });
     localStorage.setItem(
-      `${CONV_RESULT_KEY_PREFIX}${snapshot.sessionId}`,
+      getScopedStorageKey(`${CONV_RESULT_KEY_PREFIX}${snapshot.sessionId}`, uid),
       serialized
     );
-    localStorage.setItem(CONV_LAST_RESULT_KEY, serialized);
+    localStorage.setItem(getScopedStorageKey(CONV_LAST_RESULT_KEY, uid), serialized);
   } catch {}
 }
 
 export function loadConversationResultSnapshot(
-  sessionId?: string | null
+  sessionId?: string | null,
+  explicitUserId?: string | null
 ): ConversationResultSnapshot | null {
   if (typeof window === "undefined") return null;
   try {
+    const uid = resolveActiveStorageUserId(explicitUserId);
     const raw = sessionId
-      ? localStorage.getItem(`${CONV_RESULT_KEY_PREFIX}${sessionId}`)
-      : localStorage.getItem(CONV_LAST_RESULT_KEY);
+      ? localStorage.getItem(getScopedStorageKey(`${CONV_RESULT_KEY_PREFIX}${sessionId}`, uid))
+      : localStorage.getItem(getScopedStorageKey(CONV_LAST_RESULT_KEY, uid));
     if (raw) {
       const parsed = JSON.parse(raw);
       if (
@@ -229,12 +237,23 @@ export function loadConversationResultSnapshot(
       }
     }
 
-    // Legacy fallback: check old /ai/tutor result snapshots seamlessly
-    const legacyRaw = sessionId
-      ? localStorage.getItem(`${LEGACY_TUTOR_RESULT_KEY_PREFIX}${sessionId}`)
-      : localStorage.getItem(LEGACY_TUTOR_LAST_RESULT_KEY);
-    if (legacyRaw) {
-      return legacyTutorSnapshotToConversationSnapshot(JSON.parse(legacyRaw));
+    // Legacy fallback ONLY for non-authenticated guest sessions
+    if (uid === "local_user") {
+      const legacyTutorRaw = sessionId
+        ? localStorage.getItem(`${LEGACY_TUTOR_RESULT_KEY_PREFIX}${sessionId}`)
+        : localStorage.getItem(LEGACY_TUTOR_LAST_RESULT_KEY);
+      if (legacyTutorRaw) {
+        return legacyTutorSnapshotToConversationSnapshot(JSON.parse(legacyTutorRaw));
+      }
+      const legacyConvRaw = sessionId
+        ? localStorage.getItem(`${CONV_RESULT_KEY_PREFIX}${sessionId}`)
+        : localStorage.getItem(CONV_LAST_RESULT_KEY);
+      if (legacyConvRaw) {
+        const parsed = JSON.parse(legacyConvRaw);
+        if (parsed && typeof parsed.sessionId === "string" && Array.isArray(parsed.messages)) {
+          return parsed as ConversationResultSnapshot;
+        }
+      }
     }
   } catch {}
   return null;
@@ -326,10 +345,12 @@ export function sessionRecordToConversationSnapshot(
   };
 }
 
-export function loadLocalConversationResultHistory(): PastSession[] {
+export function loadLocalConversationResultHistory(explicitUserId?: string | null): PastSession[] {
   if (typeof window === "undefined") return [];
   const items: PastSession[] = [];
   const seen = new Set<string>();
+  const uid = resolveActiveStorageUserId(explicitUserId);
+  const expectedSuffix = `_${uid}`;
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -340,9 +361,24 @@ export function loadLocalConversationResultHistory(): PastSession[] {
       ) {
         continue;
       }
+      const isConvKey = key.startsWith(CONV_RESULT_KEY_PREFIX);
+      if (isConvKey) {
+        const matchesUser = key.endsWith(expectedSuffix);
+        if (!matchesUser && uid !== "local_user") {
+          continue;
+        }
+      } else if (uid !== "local_user") {
+        continue;
+      }
       const raw = localStorage.getItem(key);
       if (!raw) continue;
       const parsed = JSON.parse(raw);
+      if (parsed?.userId && parsed.userId !== uid) {
+        continue;
+      }
+      if (uid === "local_user" && isConvKey && !key.endsWith(expectedSuffix) && parsed?.userId && parsed.userId !== "local_user") {
+        continue;
+      }
       const snap = key.startsWith(LEGACY_TUTOR_RESULT_KEY_PREFIX)
         ? legacyTutorSnapshotToConversationSnapshot(parsed)
         : (parsed as ConversationResultSnapshot);

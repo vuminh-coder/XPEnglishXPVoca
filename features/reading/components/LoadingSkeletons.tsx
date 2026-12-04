@@ -125,7 +125,7 @@ export function ReadingStudioSkeleton() {
       <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 overflow-hidden">
         {/* LEFT COLUMN: DESKTOP TOPBAR + READING CANVAS + MOBILE CTA */}
         <div className="flex-1 min-w-0 h-full min-h-0 flex flex-col bg-canvas overflow-hidden">
-          <div className="hidden lg:flex h-[52px] px-5 lg:px-8 border-b border-theme bg-navbar items-center justify-between gap-3 shrink-0">
+          <div className="hidden lg:flex h-[3.25rem] px-5 lg:px-8 border-b border-theme bg-navbar items-center justify-between gap-3 shrink-0">
             <ShimmerBox className="h-7 w-32 rounded-lg" />
             <ShimmerBox className="hidden xl:block h-4 w-64 rounded-full" />
             <div className="flex items-center gap-2">
@@ -164,9 +164,9 @@ export function ReadingStudioSkeleton() {
         </div>
 
         {/* RIGHT: SLIM DOCK (320px-336px edge-to-edge, bg-canvas lg:bg-surface) */}
-        <div className="hidden lg:flex lg:flex-col w-[320px] xl:w-[336px] shrink-0 border-l border-theme bg-canvas lg:bg-surface h-full min-h-0 justify-between">
+        <div className="hidden lg:flex lg:flex-col w-[20rem] xl:w-[21rem] shrink-0 border-l border-theme bg-canvas lg:bg-surface h-full min-h-0 justify-between">
           <div>
-            <div className="flex items-center gap-5 px-4 h-[52px] border-b border-theme">
+            <div className="flex items-center gap-5 px-4 h-[3.25rem] border-b border-theme">
               <ShimmerBox className="h-4 w-24 rounded bg-brand/25" />
               <ShimmerBox className="h-4 w-20 rounded" />
             </div>

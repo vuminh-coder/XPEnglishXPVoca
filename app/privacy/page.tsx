@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="min-h-[36px] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-theme border-b-2 border-b-theme-strong text-xs font-bold text-brand-text hover:bg-surface-hover transition-all active:translate-y-[1px] cursor-pointer whitespace-nowrap"
+              className="min-h-[2.25rem] inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-theme border-b-2 border-b-theme-strong text-xs font-bold text-brand-text hover:bg-surface-hover transition-all active:translate-y-[1px] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4" /> Quay lại trang chủ
             </Link>

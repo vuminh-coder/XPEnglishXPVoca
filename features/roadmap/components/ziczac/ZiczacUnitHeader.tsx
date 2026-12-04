@@ -144,7 +144,7 @@ const ZiczacUnitHeaderComponent: React.FC<ZiczacUnitHeaderProps> = ({
           type="button"
           onClick={() => setShowGuidebook(true)}
           aria-label={`Mở sổ tay hướng dẫn: ${cleanTitle}`}
-          className="w-14 sm:w-[15%] sm:min-w-[116px] shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/25 transition-all flex flex-col items-center justify-center px-2 py-2.5 sm:p-3.5 text-white group cursor-pointer text-center select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          className="w-14 sm:w-[15%] sm:min-w-[7.25rem] shrink-0 bg-white/10 hover:bg-white/20 active:bg-white/25 transition-all flex flex-col items-center justify-center px-2 py-2.5 sm:p-3.5 text-white group cursor-pointer text-center select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
           title={`Mở sổ tay hướng dẫn: ${cleanTitle}`}
         >
           <BookOpen className="w-6 h-6 sm:w-8 sm:h-8 text-white stroke-[2.2] sm:mb-1 group-hover:scale-110 transition-transform duration-200" />

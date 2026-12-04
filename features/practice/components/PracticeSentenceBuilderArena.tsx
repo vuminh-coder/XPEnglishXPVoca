@@ -209,7 +209,7 @@ export function PracticeSentenceBuilderArena({
           <div className="flex-1 min-w-0 pt-0.5 space-y-1">
             <div className="text-xs font-bold text-sub flex items-center gap-1.5">
               <span>Nghĩa tiếng Việt</span>
-              <span className="px-1.5 py-0.5 rounded-md bg-brand-tint text-brand-text border border-brand-subtle text-[10px] font-black">
+              <span className="px-1.5 py-0.5 rounded-md bg-brand-tint text-brand-text border border-brand-subtle text-[0.625rem] font-black">
                 {currentWord.word}
               </span>
             </div>
@@ -241,8 +241,8 @@ export function PracticeSentenceBuilderArena({
       </div>
 
       {/* 2. ANSWER TRAY (KHAY GHÉP CÂU HOÀN CHỈNH) */}
-      <div className="flex-1 flex flex-col min-h-[110px] sm:min-h-[140px] p-3 sm:p-4 rounded-2xl border-2 border-dashed border-theme-strong bg-surface/75 relative overflow-y-auto">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-theme mb-2 select-none">
+      <div className="flex-1 flex flex-col min-h-[6.875rem] sm:min-h-[8.75rem] p-3 sm:p-4 rounded-2xl border-2 border-dashed border-theme-strong bg-surface/75 relative overflow-y-auto">
+        <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme mb-2 select-none">
           Câu bạn đang ghép:
         </div>
 
@@ -275,11 +275,11 @@ export function PracticeSentenceBuilderArena({
 
       {/* 3. WORD BANK (NGÂN HÀNG KHỐI TỪ VỰNG DUOLINGO TILES) */}
       <div className="space-y-2 shrink-0">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-theme px-1">
+        <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme px-1">
           Khối từ vựng (Word Bank):
         </div>
 
-        <div className="flex flex-wrap gap-2 sm:gap-2.5 min-h-[90px] p-3 rounded-2xl bg-canvas-subtle border border-theme items-center justify-center content-center">
+        <div className="flex flex-wrap gap-2 sm:gap-2.5 min-h-[5.625rem] p-3 rounded-2xl bg-canvas-subtle border border-theme items-center justify-center content-center">
           {bankTokens.length === 0 ? (
             <span className="text-xs text-muted-theme select-none">Đã chọn hết tất cả các khối từ.</span>
           ) : (
@@ -307,7 +307,7 @@ export function PracticeSentenceBuilderArena({
               type="button"
               disabled={placedTokens.length === 0}
               onClick={handleCheckAnswer}
-              className="w-full sm:w-auto min-w-[160px] h-12 px-6 rounded-2xl border-2 border-b-4 border-brand-lip bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:pointer-events-none text-white text-sm sm:text-base font-bold shadow-md active:border-b-2 active:translate-y-0.5 cursor-pointer transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto min-w-[10rem] h-12 px-6 rounded-2xl border-2 border-b-4 border-brand-lip bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:pointer-events-none text-white text-sm sm:text-base font-bold shadow-md active:border-b-2 active:translate-y-0.5 cursor-pointer transition-all flex items-center justify-center gap-2"
             >
               <CheckCircle2 className="w-5 h-5" />
               <span>Kiểm Tra</span>

@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { getServerGeminiApiKey, requireAuthenticatedAiCaller } from "@/infrastructure/security/aiGuard";
+import {
+  GEMINI_MODELS,
+  getServerGeminiApiKey,
+  requireAuthenticatedAiCaller,
+} from "@/infrastructure/security/aiGuard";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(req: Request) {
   try {
@@ -67,15 +72,9 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ (KHÔNG CÓ DẤU BACKT
   "grammarTip": "Mẹo làm bài hoặc công thức ngữ pháp độc quyền giúp nhớ lâu dạng câu này."
 }`;
 
-    const modelsToTry = [
-      "gemini-2.5-flash",
-      "gemini-flash-latest",
-      "gemini-2.0-flash",
-      "gemini-1.5-flash",
-    ];
     let parsedData = null;
 
-    for (const modelName of modelsToTry) {
+    for (const modelName of GEMINI_MODELS) {
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
         const response = await fetch(url, {
@@ -91,6 +90,7 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ (KHÔNG CÓ DẤU BACKT
           })
         });
 
+        if (response.status === 429) break;
         if (response.ok) {
           const resJson = await response.json();
           const rawText = resJson.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
@@ -98,7 +98,7 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ (KHÔNG CÓ DẤU BACKT
           parsedData = JSON.parse(cleanedText);
           break;
         }
-      } catch (e) {
+      } catch {
         console.warn(`Model ${modelName} failed for exam explain, trying next...`);
       }
     }
@@ -118,9 +118,9 @@ Hãy trả về DUY NHẤT một chuỗi JSON hợp lệ (KHÔNG CÓ DẤU BACKT
       success: true,
       data: parsedData
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error.message || "Lỗi xử lý phân tích AI" },
+      { error: safeApiErrorMessage(error, "Lỗi xử lý phân tích AI.") },
       { status: 500 }
     );
   }

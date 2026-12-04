@@ -19,7 +19,7 @@ export default function CommunityFeedLoading() {
               <ShimmerBox className="h-3.5 w-36 rounded" />
               <div className="flex items-start gap-3">
                 <ShimmerCircle size="w-9 h-9" />
-                <ShimmerBox className="h-[70px] flex-1 rounded-xl border border-theme" />
+                <ShimmerBox className="h-[4.375rem] flex-1 rounded-xl border border-theme" />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 pl-0 sm:pl-12">
                 <div className="flex flex-wrap gap-2">

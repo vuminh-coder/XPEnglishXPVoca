@@ -182,6 +182,8 @@ export interface AuthProfileRow {
   minutesStudied?: number | null;
   avatarEmoji?: string | null;
   avatarUrl?: string | null;
+  bio?: string | null;
+  preferences?: unknown;
   title?: string | null;
   coins?: number | null;
   streakFreezes?: number | null;
@@ -250,7 +252,8 @@ export function serializeProfileToAuthUser(
     avatarUrl,
     avatar: avatarUrl,
     imageUrl: avatarUrl,
-    bio: options?.defaultBio || "Học viên xuất sắc của XP English | XP Voca! 🚀",
+    bio: profile.bio ?? options?.defaultBio ?? "Học viên xuất sắc của XP English | XP Voca! 🚀",
+    preferences: (profile.preferences as Record<string, unknown> | null) ?? null,
     title: profile.title || "Tân Binh Ngôn Ngữ",
     coins: profile.coins ?? 50,
     streakFreezes: profile.streakFreezes ?? 1,

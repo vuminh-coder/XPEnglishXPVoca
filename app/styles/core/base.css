@@ -17,6 +17,13 @@
     overflow-x: clip;
   }
 
+  /* Match Desktop (~1.10x) comfortable reading & block proportions by default at 100% browser zoom without affecting Mobile/Tablet (< 1024px) */
+  @media (min-width: 1024px) {
+    html {
+      font-size: 17.6px;
+    }
+  }
+
   body {
     font-family: var(--font-sans);
     font-size: var(--text-base);

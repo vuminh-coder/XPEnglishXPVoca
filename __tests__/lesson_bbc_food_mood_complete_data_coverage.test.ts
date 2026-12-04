@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { tokenizeSentence } from "@/features/listening/components/DictationWorkspace";
 import { LESSON_BBC_FOOD_MOOD } from "@/features/listening/data/lessons/lesson_bbc_food_mood";
 
 describe("BBC Learning English: Food and Mood - Complete Data Coverage Test Suite", () => {
@@ -33,9 +34,8 @@ describe("BBC Learning English: Food and Mood - Complete Data Coverage Test Suit
       expect(seg.tokenCount).toBeDefined();
       expect(seg.tokenCount).toBeGreaterThan(0);
 
-      // Verify tokenCount matches regex JS exactly
-      const regexTokens = (seg.text.match(/\b[A-Za-z0-9_]+\b/g) || []).length;
-      expect(seg.tokenCount).toBe(regexTokens);
+      // Verify tokenCount matches DictationWorkspace tokenizeSentence
+      expect(seg.tokenCount).toBe(tokenizeSentence(seg.text, seg.properNouns || []).length);
     }
   });
 

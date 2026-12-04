@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function GET(req: NextRequest) {
   try {
@@ -60,10 +61,9 @@ export async function GET(req: NextRequest) {
         streakFreezes: profile.streakFreezes,
       },
     });
-  } catch (error: any) {
-    console.error("[Subscription Status API Error]:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: "Internal Server Error", message: error.message },
+      { error: safeApiErrorMessage(error, "Không thể kiểm tra trạng thái gói thành viên.") },
       { status: 500 }
     );
   }

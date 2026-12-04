@@ -4,14 +4,6 @@ import {
   getInitialTutorSessionProbe,
   getInitialConversationSessionProbe,
 } from "../stores/aiSessionStore";
-import { getTutorPersona } from "../features/ai-tutor/data/personas";
-import {
-  evaluateTutorSession,
-  extractGrammarCorrections,
-  loadTutorResultSnapshot,
-  saveTutorResultSnapshot,
-  sessionRecordToSnapshot,
-} from "../features/ai-tutor/utils/evaluation";
 import { aiTopics } from "../features/ai/conversation/data/aiTopics";
 import {
   evaluateConversationSession,
@@ -229,96 +221,7 @@ describe("AI State Retention & Frame-0 Probe (Page 8: /ai/tutor & /ai/conversati
     });
   });
 
-  describe("3. AI Tutor Result Evaluation & Snapshot Routing", () => {
-    it("should compute scorecard metrics, grade, and coach feedback accurately", () => {
-      const msgs = [
-        { id: "m1", role: "ai" as const, text: "Hello!" },
-        {
-          id: "m2",
-          role: "user" as const,
-          text: "I like read books every evening.",
-          pronunciationScore: 95,
-          grammarCorrection: {
-            hasError: true,
-            original: "I like read books",
-            corrected: "I like reading books",
-            explanation: "Use V-ing after like.",
-          },
-        },
-      ];
-
-      const evaluation = evaluateTutorSession(msgs, "chloe");
-      expect(evaluation.pronunciationScore).toBe(95);
-      expect(evaluation.grammarScore).toBe(85);
-      expect(evaluation.overallScore).toBe(89);
-      expect(evaluation.grade).toBe("A");
-      expect(evaluation.xpAward).toBe(35);
-      expect(evaluation.coachFeedback).toContain("Brilliant chat today");
-      expect(extractGrammarCorrections(msgs)).toHaveLength(1);
-
-      const eliteEvaluation = evaluateTutorSession(
-        [
-          { id: "u1", role: "user", text: "First turn", pronunciationScore: 95 },
-          { id: "u2", role: "user", text: "Second turn", pronunciationScore: 95 },
-          { id: "u3", role: "user", text: "Third turn", pronunciationScore: 95 },
-        ],
-        "chloe"
-      );
-      expect(eliteEvaluation.grade).toBe("S");
-      expect(eliteEvaluation.xpAward).toBe(45);
-    });
-
-    it("should save and load tutor result snapshots by sessionId and latest fallback", () => {
-      const evaluation = evaluateTutorSession(
-        [{ id: "u1", role: "user", text: "Today was productive.", pronunciationScore: 92 }],
-        "emma"
-      );
-
-      saveTutorResultSnapshot({
-        sessionId: "tutor_result_abc",
-        personaId: "emma",
-        messages: [{ id: "u1", role: "user", text: "Today was productive.", pronunciationScore: 92 }],
-        elapsedTime: 78,
-        createdAt: "2026-11-21T01:00:00.000Z",
-        evaluation,
-      });
-
-      const byId = loadTutorResultSnapshot("tutor_result_abc");
-      const latest = loadTutorResultSnapshot(null);
-
-      expect(byId?.sessionId).toBe("tutor_result_abc");
-      expect(byId?.personaId).toBe("emma");
-      expect(latest?.sessionId).toBe("tutor_result_abc");
-      expect(getTutorPersona(byId?.personaId).countryName).toBe("Anh Quốc");
-    });
-
-    it("should reconstruct a valid TutorResultSnapshot from a database session record", () => {
-      const snap = sessionRecordToSnapshot({
-        sessionId: "db_sess_99",
-        personaId: "chloe",
-        messages: [{ id: "u1", role: "user", text: "I enjoy hiking." }],
-        overallScore: 91,
-        grade: "S",
-        xpEarned: 45,
-        timeSpentSeconds: 95,
-        evaluationMetrics: {
-          pronunciationScore: 96,
-          fluencyScore: 88,
-          intonationScore: 93,
-          grammarScore: 100,
-          coachFeedback: "Great job!",
-        },
-      });
-
-      expect(snap.sessionId).toBe("db_sess_99");
-      expect(getTutorPersona(snap.personaId).countryName).toBe("Úc");
-      expect(snap.evaluation.overallScore).toBe(91);
-      expect(snap.evaluation.grade).toBe("S");
-      expect(snap.evaluation.coachFeedback).toBe("Great job!");
-    });
-  });
-
-  describe("4. AI Conversation Result Evaluation & Snapshot Routing", () => {
+  describe("3. AI Conversation Result Evaluation & Snapshot Routing", () => {
     it("should compute CEFR conversation scores, save/load snapshot, and reconstruct DB record", () => {
       const topic = aiTopics[0];
       const goalIds = topic.goals.slice(0, 2).map((g) => g.id);

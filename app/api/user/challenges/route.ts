@@ -2,6 +2,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { getLocalDateString, getAppStartOfToday } from "@/shared/utils/dateUtils";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -145,9 +146,11 @@ export async function GET(request: Request) {
         })),
       },
     });
-  } catch (error: any) {
-    console.error("GET /api/user/challenges error:", error);
-    return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải danh sách nhiệm vụ ngày.") },
+      { status: 500 }
+    );
   }
 }
 
@@ -274,8 +277,10 @@ export async function POST(request: Request) {
       success: true,
       data: result,
     });
-  } catch (error: any) {
-    console.error("POST /api/user/challenges/claim error:", error);
-    return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể nhận thưởng nhiệm vụ lúc này.") },
+      { status: 500 }
+    );
   }
 }

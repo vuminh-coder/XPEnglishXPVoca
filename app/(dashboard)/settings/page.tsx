@@ -45,22 +45,30 @@ const DEFAULT_SETTINGS: UserSettings = {
   darkMode: false,
 };
 
-function getSettings(): UserSettings {
+function getSettingsStorageKey(userId?: string | null): string {
+  const uid = userId?.trim();
+  return uid ? `xp_user_settings_${uid}` : "xp_user_settings";
+}
+
+function getSettings(userId?: string | null): UserSettings {
   if (typeof window === "undefined") return DEFAULT_SETTINGS;
   try {
-    const saved = localStorage.getItem("xp_user_settings");
+    const key = getSettingsStorageKey(userId);
+    const saved =
+      localStorage.getItem(key) ??
+      (!userId || userId === "local_user" ? localStorage.getItem("xp_user_settings") : null);
     if (saved) return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
   } catch {}
   return DEFAULT_SETTINGS;
 }
 
-function saveSettings(settings: UserSettings) {
+function saveSettings(settings: UserSettings, userId?: string | null) {
   if (typeof window === "undefined") return;
-  localStorage.setItem("xp_user_settings", JSON.stringify(settings));
+  localStorage.setItem(getSettingsStorageKey(userId), JSON.stringify(settings));
 }
 
 export default function SettingsPage() {
-  const { user, isAuthenticated, updateProfile, logout, checkSession } = useAuthStore();
+  const { user, isAuthenticated, updateProfile, updateUserStats, logout, checkSession } = useAuthStore();
   const { addToast } = useNotificationStore();
   const { theme, setTheme } = useUiStore();
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
@@ -73,12 +81,22 @@ export default function SettingsPage() {
   useEffect(() => {
     setIsMounted(true);
     checkSession();
-    const s = getSettings();
-    setSettings({
-      ...s,
+  }, [checkSession]);
+
+  useEffect(() => {
+    const localSettings = getSettings(user?.id);
+    const remotePrefs =
+      user?.preferences && typeof user.preferences === "object" ? user.preferences : {};
+    const merged: UserSettings = {
+      ...localSettings,
+      ...remotePrefs,
       darkMode: isDarkTheme(theme),
-    });
-  }, [checkSession, theme]);
+    };
+    setSettings(merged);
+    if (user?.id) {
+      saveSettings(merged, user.id);
+    }
+  }, [user?.id, user?.preferences, theme]);
 
   useEffect(() => {
     if (user) {
@@ -94,7 +112,15 @@ export default function SettingsPage() {
   const updateSetting = <K extends keyof UserSettings>(key: K, value: UserSettings[K]) => {
     const updated = { ...settings, [key]: value };
     setSettings(updated);
-    saveSettings(updated);
+    saveSettings(updated, user?.id);
+    updateUserStats({ preferences: updated });
+    if (isAuthenticated && user?.id && !user.id.startsWith("local_user") && !user.id.startsWith("guest")) {
+      void fetch("/api/user/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preferences: updated }),
+      }).catch(() => {});
+    }
     if (key === "darkMode") {
       const targetDark = Boolean(value);
       if (targetDark !== isDarkTheme(theme)) {
@@ -139,8 +165,13 @@ export default function SettingsPage() {
   };
 
   const handleClearCache = () => {
-    localStorage.removeItem("xp_daily_challenges");
-    localStorage.removeItem("xp_user_settings");
+    const uid = user?.id?.trim() || "local_user";
+    localStorage.removeItem(`xp_daily_challenges_${uid}`);
+    localStorage.removeItem(`xp_user_settings_${uid}`);
+    if (uid === "local_user") {
+      localStorage.removeItem("xp_daily_challenges");
+      localStorage.removeItem("xp_user_settings");
+    }
     addToast({
       type: "info",
       title: "Đã xóa cache!",
@@ -255,7 +286,7 @@ export default function SettingsPage() {
                     </label>
                     <textarea
                       id="settings-bio"
-                      className="w-full p-3.5 text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all resize-none min-h-[88px]"
+                      className="w-full p-3.5 text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all resize-none min-h-[5.5rem]"
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       placeholder="Viết vài dòng giới thiệu về bản thân và mục tiêu học tiếng Anh..."

@@ -558,7 +558,7 @@ export default function StudyRoomsPage() {
               </div>
 
               {/* Right: Live Chat & AI Mentor Box (7 Cols) */}
-              <div className="lg:col-span-7 flex flex-col h-[65dvh] min-h-[380px] lg:h-[560px] bg-surface border border-theme rounded-2xl overflow-hidden shadow-xs">
+              <div className="lg:col-span-7 flex flex-col h-[65dvh] min-h-[23.75rem] lg:h-[35rem] bg-surface border border-theme rounded-2xl overflow-hidden shadow-xs">
                 {/* Chat Header */}
                 <div className="p-3.5 sm:p-4 border-b border-theme flex flex-wrap items-center justify-between gap-1.5 bg-canvas-subtle">
                   <div className="flex items-center gap-2">

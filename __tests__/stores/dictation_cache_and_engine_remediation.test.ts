@@ -521,6 +521,9 @@ describe("Dictation Store Cache Separation, Engine & Media Utils Remediation (R4
         resume: vi.fn(),
         speak: vi.fn((utt: any) => {
           spokenUtterances.push(utt);
+          setTimeout(() => {
+            utt.onstart?.();
+          }, 0);
         }),
       };
 
@@ -574,12 +577,12 @@ describe("Dictation Store Cache Separation, Engine & Media Utils Remediation (R4
 
       speakLessonText(hundredCharSentence, { rate: 0.5, onEnd });
 
-      // At 1.0x, 100 chars -> ~11,000ms watchdog. At 0.5x (or clamped 0.6x), it must NOT fire at 11,500ms!
+      // Start utterance synchronously & verify 11,500ms does NOT prematurely end 0.5x playback
       vi.advanceTimersByTime(11500);
       expect(onEnd).not.toHaveBeenCalled();
 
-      // Advancing past 25,000ms triggers the rate-scaled watchdog cleanly
-      vi.advanceTimersByTime(14500);
+      // Advancing past (11300 / 0.5) * 1.5 = 33,900ms triggers the rate-scaled watchdog cleanly
+      vi.advanceTimersByTime(24000);
       expect(onEnd).toHaveBeenCalledTimes(1);
     });
   });

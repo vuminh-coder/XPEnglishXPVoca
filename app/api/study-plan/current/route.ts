@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 
 export const dynamic = "force-dynamic";
@@ -92,8 +93,10 @@ export async function GET(request: Request) {
     }
 
     return NextResponse.json({ success: true, data: plan });
-  } catch (error: any) {
-    console.error("GET /api/study-plan/current error:", error);
-    return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể tải kế hoạch học tập hiện tại.") },
+      { status: 500 }
+    );
   }
 }

@@ -388,7 +388,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
             type="button"
             onClick={toggleAudio}
             title={isMuted ? "Bật âm thanh" : "Tắt âm thanh"}
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-500" />
@@ -406,7 +406,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
             type="button"
             onClick={() => setShowHint((h) => !h)}
             title="Gợi ý nghĩa tiếng Việt"
-            className="py-1.5 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/60 text-xs font-bold min-h-[44px] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+            className="py-1.5 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/60 text-xs font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
           >
             <HelpCircle className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>Nghĩa</span>
@@ -417,7 +417,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
               type="button"
               onClick={handleRevealLetter}
               title="Mở 1 ký tự gợi ý"
-              className="py-1.5 px-2.5 rounded-full bg-brand-tint hover:bg-brand/15 text-brand-text border border-brand-subtle text-xs font-bold min-h-[44px] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+              className="py-1.5 px-2.5 rounded-full bg-brand-tint hover:bg-brand/15 text-brand-text border border-brand-subtle text-xs font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
             >
               <Lightbulb className="w-3.5 h-3.5 stroke-[2.2]" />
               <span>Gợi ký tự</span>
@@ -428,7 +428,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
             type="button"
             onClick={initGame}
             title="Làm mới từ khác"
-            className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub hover:text-main transition-all cursor-pointer active:scale-90"
+            className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub hover:text-main transition-all cursor-pointer active:scale-90"
           >
             <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
           </button>
@@ -442,10 +442,10 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
           animate={{ opacity: 1, y: 0 }}
           className="p-3 rounded-2xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-center space-y-0.5 shadow-2xs"
         >
-          <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+          <span className="text-[0.6875rem] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider">
             Nghĩa từ vựng
           </span>
-          <p className="text-xs sm:text-[13px] text-main font-semibold">
+          <p className="text-xs sm:text-[0.8125rem] text-main font-semibold">
             {targetPackage.definitionVn}
           </p>
         </motion.div>
@@ -535,7 +535,7 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
               type="button"
               onClick={() => speakTarget(targetPackage.word)}
               title="Nghe phát âm"
-              className="p-2.5 rounded-xl min-w-[44px] min-h-[44px] flex items-center justify-center bg-rose-200/60 dark:bg-rose-800 text-rose-800 dark:text-rose-200 cursor-pointer"
+              className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-rose-200/60 dark:bg-rose-800 text-rose-800 dark:text-rose-200 cursor-pointer"
             >
               <Volume2 className="w-4 h-4" />
             </button>
@@ -590,8 +590,8 @@ export function WordleEnglishGame({ pool, onBack }: WordleEnglishGameProps) {
                   onClick={() => handleKeyPress(key)}
                   className={`h-10 sm:h-11 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center transition-all duration-150 cursor-pointer active:scale-90 select-none shadow-2xs ${
                     isAction
-                      ? "flex-[1.5] max-w-[54px] px-1.5 sm:flex-none sm:max-w-none sm:px-3 text-[11px] font-black"
-                      : "flex-1 max-w-[34px] sm:flex-none sm:max-w-none sm:w-9"
+                      ? "flex-[1.5] max-w-[3.375rem] px-1.5 sm:flex-none sm:max-w-none sm:px-3 text-[0.6875rem] font-black"
+                      : "flex-1 max-w-[2.125rem] sm:flex-none sm:max-w-none sm:w-9"
                   } ${keyStyle}`}
                 >
                   {key === "BACKSPACE" ? (

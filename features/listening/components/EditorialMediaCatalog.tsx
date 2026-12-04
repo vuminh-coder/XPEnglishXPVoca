@@ -119,7 +119,7 @@ export function EditorialMediaTile({
       {/* 2. OPEN EDITORIAL METADATA & TITLE DIRECTLY ON CANVAS */}
       <div className="pt-2.5 flex-1 flex flex-col justify-between gap-1.5 min-w-0">
         <div className="space-y-1 min-w-0">
-          <div className="flex items-center gap-1.5 text-[11.5px] sm:text-xs text-sub font-medium min-w-0">
+          <div className="flex items-center gap-1.5 text-[0.71875rem] sm:text-xs text-sub font-medium min-w-0">
             <span className="font-mono font-bold text-brand-text shrink-0">
               {levelLabel}
             </span>
@@ -150,7 +150,7 @@ export function EditorialMediaTile({
           </div>
 
           <HeadingTag
-            className={`text-[13.5px] sm:text-sm font-bold font-sans line-clamp-2 leading-snug transition-colors ${
+            className={`text-[0.84375rem] sm:text-sm font-bold font-sans line-clamp-2 leading-snug transition-colors ${
               isSelected
                 ? "text-brand-text"
                 : "text-main lg:group-hover:text-brand-text"
@@ -161,7 +161,7 @@ export function EditorialMediaTile({
           </HeadingTag>
         </div>
 
-        <div className="text-[11.5px] sm:text-xs text-muted-theme font-medium tabular-nums">
+        <div className="text-[0.71875rem] sm:text-xs text-muted-theme font-medium tabular-nums">
           {countLabel}
         </div>
       </div>

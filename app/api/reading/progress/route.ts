@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserReadingStats } from "@/features/reading/services/readingGradingService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function GET(req: NextRequest) {
   try {
@@ -21,12 +22,11 @@ export async function GET(req: NextRequest) {
         },
       }
     );
-  } catch (error: any) {
-    console.error("[API Reading Progress GET Error]:", error);
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         success: false,
-        error: error?.message || "Không thể tải tiến độ đọc lúc này.",
+        error: safeApiErrorMessage(error, "Không thể tải tiến độ đọc lúc này."),
       },
       { status: 500 }
     );

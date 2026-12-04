@@ -23,6 +23,8 @@ export function useAiConversationSpeech({
 
   const [isRecording, setIsRecording] = useState(false);
   const [spokenText, setSpokenText] = useState("");
+  const [speechConfidence, setSpeechConfidence] = useState<number | null>(null);
+  const confidenceSamplesRef = useRef<number[]>([]);
   const isRecordingRef = useRef(false);
   const accumulatedTextRef = useRef("");
   const speechRecognitionRef = useRef<any>(null);
@@ -71,6 +73,10 @@ export function useAiConversationSpeech({
       recognition.interimResults = true;
 
       accumulatedTextRef.current = spokenText.trim() ? spokenText.trim() + " " : "";
+      if (!accumulatedTextRef.current) {
+        confidenceSamplesRef.current = [];
+        setSpeechConfidence(null);
+      }
 
       recognition.onstart = () => {
         setIsRecording(true);
@@ -86,9 +92,13 @@ export function useAiConversationSpeech({
         let newFinals = "";
 
         for (let i = event.resultIndex; i < event.results.length; ++i) {
-          const transcript = event.results[i][0].transcript;
+          const alt = event.results[i]?.[0];
+          const transcript = alt?.transcript || "";
           if (event.results[i].isFinal) {
             newFinals += transcript + " ";
+            if (typeof alt?.confidence === "number" && alt.confidence > 0) {
+              confidenceSamplesRef.current.push(alt.confidence);
+            }
           } else {
             currentInterim += transcript;
           }
@@ -96,6 +106,12 @@ export function useAiConversationSpeech({
 
         if (newFinals) {
           accumulatedTextRef.current += newFinals;
+          if (confidenceSamplesRef.current.length > 0) {
+            const avg =
+              confidenceSamplesRef.current.reduce((a, b) => a + b, 0) /
+              confidenceSamplesRef.current.length;
+            setSpeechConfidence(Math.round(Math.min(100, Math.max(40, avg * 100))));
+          }
         }
 
         const fullRecognized = (accumulatedTextRef.current + currentInterim).trim();
@@ -132,6 +148,8 @@ export function useAiConversationSpeech({
 
   const handleResetSpeech = useCallback(() => {
     accumulatedTextRef.current = "";
+    confidenceSamplesRef.current = [];
+    setSpeechConfidence(null);
     setSpokenText("");
   }, []);
 
@@ -161,6 +179,7 @@ export function useAiConversationSpeech({
   return {
     isRecording,
     spokenText,
+    speechConfidence,
     setSpokenText,
     recordingTime,
     isSpeaking,

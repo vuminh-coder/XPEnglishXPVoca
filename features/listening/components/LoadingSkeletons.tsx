@@ -255,7 +255,7 @@ function StudioTopBarSkeleton({
   return (
     <div className="w-full px-3.5 sm:px-5 lg:px-6 h-14 bg-navbar border-b border-theme flex items-center justify-between gap-2 sm:gap-4 shrink-0">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 h-full overflow-hidden">
-        <ShimmerBox className="w-8 sm:w-[76px] h-7 rounded-xl shrink-0" />
+        <ShimmerBox className="w-8 sm:w-[4.75rem] h-7 rounded-xl shrink-0" />
         <div className="pl-2 sm:pl-2.5 border-l border-theme shrink-0">
           <ShimmerBox className="h-4 w-7 rounded bg-brand/25" />
         </div>
@@ -524,9 +524,9 @@ export function RecommendationCardsSkeleton({ count = 3 }: { count?: number }) {
       {Array.from({ length: count }, (_, i) => (
         <div
           key={i}
-          className="px-4 py-3.5 flex gap-3.5 items-center select-none min-h-[92px]"
+          className="px-4 py-3.5 flex gap-3.5 items-center select-none min-h-[5.75rem]"
         >
-          <div className="w-[96px] sm:w-[104px] h-[70px] sm:h-[74px] shrink-0 rounded-xl overflow-hidden bg-canvas-subtle border border-theme">
+          <div className="w-[6rem] sm:w-[6.5rem] h-[4.375rem] sm:h-[4.625rem] shrink-0 rounded-xl overflow-hidden bg-canvas-subtle border border-theme">
             <ShimmerBox className="w-full h-full rounded-xl" />
           </div>
 

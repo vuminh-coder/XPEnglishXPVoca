@@ -1,6 +1,7 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(
   request: Request,
@@ -83,8 +84,10 @@ export async function POST(
         memberCount,
       },
     });
-  } catch (error: any) {
-    console.error("POST /api/groups/[id]/join error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { error: safeApiErrorMessage(error, "Không thể cập nhật tham gia nhóm lúc này.") },
+      { status: 500 }
+    );
   }
 }

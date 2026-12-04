@@ -43,23 +43,23 @@
 
 ## 5. Gia Sư AI, Ngữ Pháp AI & Thi Thử (39 Đề)
 *Tất cả `/api/ai/*` yêu cầu phiên đăng nhập hợp lệ + rate limit; giới hạn payload `<= 1MB`.*
-- `POST /api/ai/chat`, `/api/ai/tutor` (legacy), `/api/ai/sessions` — Hội thoại AI hợp nhất (`conversation`, `conversation_init`), sửa lỗi ngữ pháp `betterPhrasing`, sinh từ vựng/mẫu câu ngữ cảnh và lưu phiên (kèm `includeLegacyTutor=true` cho lịch sử cũ).
-- `POST /api/ai/pronunciation`, `POST /api/ai/writing`, `POST /api/ai/ui-critique` — Đánh giá phát âm 6 tiêu chí, chấm viết luận & phản hồi.
+- `POST /api/ai/chat`, `/api/ai/sessions` — Hội thoại AI hợp nhất (`conversation`, `conversation_init`), từ chối payload `messages` rỗng (`400`), đồng bộ XP/Level vào Profile khi hoàn thành phiên (`COMPLETED`), và hỗ trợ `includeLegacyTutor=true` khi đọc lịch sử cũ.
+- `POST /api/ai/pronunciation`, `POST /api/ai/writing`, `POST /api/ai/ui-critique` — Đánh giá phát âm 6 tiêu chí (dùng cho kết quả thực tế từ speech `confidence`), chấm viết luận & phản hồi.
 - `GET / POST /api/ai/chatbot/recommendations` — Truy vấn song song 6 bảng Neon DB đưa ra đề xuất bài học cho Messenger Chatbot.
 - `GET / POST /api/ai/grammar`, `/explain`, `/progress` — 60 chuyên đề ngữ pháp AI & lưu tiến độ học.
 - `GET /api/exams`, `GET /api/exams/[id]` — Danh mục 39 đề chuẩn hóa TOEIC/IELTS (Bounded Pagination `limit <= 50`, Selective Projection, MemoryCache `60s`).
 - `POST /api/exams/attempts`, `GET /api/exams/stats` — Chấm điểm Server-Authoritative trong transaction duy nhất + `invalidateDashboardCache(userId)`.
-- `POST /api/ai/exam-generate`, `/exam-explain`, `/exam-writing-grade` — Sinh đề thi Gemini AI, giải thích đáp án và chấm bài thi viết.
+- `POST /api/ai/exam-generate`, `/exam-explain`, `/exam-writing-grade` — Sinh đề thi Gemini AI, giải thích đáp án (đã nối vào `/study/exam-prep/result`) và chấm bài thi viết.
 - `GET / POST /api/tts` — Tổng hợp giọng đọc Text-to-Speech đa giọng bản xứ.
 
 ## 6. Mini-Games, PvP, Study Rooms, Cộng Đồng, Shop & Quản Trị
 - `POST /api/games/record` — Ghi nhận Mini-game chống gian lận (`>= 8s/ván`, `>= 12s` cooldown, trần `60 XP / 15 Coins`), trả về `updatedProfile` để client sync không gọi lặp `activity-award`.
-- `POST /api/pvp/room` & `GET / POST /api/pvp/match-submit` — Phòng đấu 1v1 mã PIN 5 số (`create/join` 404 & 409, `get/start/submit-progress` 403/clamp, `leave`), đối chiếu server + `MatchHistory` & `updatedProfile`, trần thưởng `50 XP`.
+- `POST /api/pvp/room` & `GET / POST /api/pvp/match-submit` — Phòng đấu 1v1 mã PIN 5 số (`create/join` 404 & 409, `get/start/submit-progress` 403/clamp), kiểm tra thời lượng thắng hợp lệ (`>= 8s`), đối chiếu server + `MatchHistory` & `updatedProfile`, trần thưởng `50 XP`.
 - `GET / POST /api/study-rooms`, `/[id]/members`, `/[id]/messages`, `/[id]/signal` — Phòng học nhóm & tín hiệu WebRTC Voice Channel.
 - `GET / POST /api/posts`, `/posts/[id]/like`, `/comment`, `/comments` — Bảng tin cộng đồng Optimistic UI (`+20 XP`).
 - `GET / POST /api/friends`, `/requests`, `/search`, `/suggestions` & `GET / POST /api/groups`, `/[id]/join`, `/stats` — Kết bạn và Nhóm học tập.
-- `GET /api/shop/inventory`, `POST /api/shop/purchase`, `POST /api/shop/equip` — Bảng giá cố định `ITEM_COSTS`, trừ Coins & equip ngoại trang nguyên tử.
-- `POST /api/subscription/checkout`, `/confirm`, `/webhook`, `GET /status`, `/history` — Thanh toán VIP PRO xác thực HMAC Webhook & Idempotency key.
+- `GET /api/shop/inventory`, `POST /api/shop/purchase`, `POST /api/shop/equip` — Bảng giá cố định `ITEM_COSTS`, trừ Coins nguyên tử và chặn `409 Conflict` khi mua trùng ngoại trang vĩnh viễn.
+- `POST /api/subscription/checkout`, `/confirm`, `/webhook`, `GET /status`, `/history` — Tạo đơn VietQR (`transferSyntax` đồng bộ `useCheckoutPayment`), xác thực HMAC Webhook & Idempotency key, chặn self-activation phía client (`403 pendingVerification`).
 - `GET /api/admin/overview`, `/api/admin/vocab` — Chỉ `role === "ADMIN"` (bắt buộc bởi `proxy.ts`).
 - `GET / POST /api/cron/daily-maintenance` — Bảo trì chuỗi Streak & reset BXH tuần (xác thực `CRON_SECRET`).
 - `GET /api/health/ping` — Kiểm tra sống dịch vụ & DB health.

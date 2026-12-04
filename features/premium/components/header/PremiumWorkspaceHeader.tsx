@@ -119,7 +119,7 @@ export function PremiumWorkspaceHeader({
               <Icon className={`w-4 h-4 shrink-0 ${isActive ? "" : iconClass}`} />
               <span>{label}</span>
               {id === "orders" && pendingOrdersCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 tabular-nums">
+                <span className="px-1.5 py-0.5 rounded-full text-[0.6875rem] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 tabular-nums">
                   {pendingOrdersCount}
                 </span>
               )}

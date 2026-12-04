@@ -113,13 +113,18 @@ function getAllPureVocabsWithMeta(): (BasicVocabularyItem & {
 /**
  * Collects mistake vocab IDs saved in Roadmap Vocab Bridge across localStorage
  */
-export function collectBridgeMistakeIds(): Set<string> {
+export function collectBridgeMistakeIds(userId?: string | null): Set<string> {
   const mistakeIds = new Set<string>();
   if (typeof window === "undefined") return mistakeIds;
   try {
+    const resolvedUid =
+      (typeof userId === "string" && userId.trim()) ||
+      window.localStorage?.getItem("xp_voca_active_userId")?.trim() ||
+      "local_user";
+    const scopedPrefix = `xp_roadmap_vocab_bridge_${resolvedUid}_`;
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith("xp_roadmap_vocab_bridge_")) {
+      if (key && key.startsWith(scopedPrefix)) {
         const raw = window.localStorage.getItem(key);
         if (!raw) continue;
         const parsed = JSON.parse(raw);

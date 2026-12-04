@@ -51,7 +51,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           <span>Vị trí của bạn</span>
         </div>
         {isAuthenticatedUser && currentUserItem && (
-          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400">
             Đang xếp hạng
           </span>
         )}
@@ -74,7 +74,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div>
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <div className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
                 {rankLabel}
               </div>
               <div className="mt-0.5 text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-tight">
@@ -83,7 +83,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
             </div>
 
             <div>
-              <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <div className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
                 {metricLabel}
               </div>
               <div className="mt-0.5 text-2xl font-black tabular-nums text-brand-text leading-tight">

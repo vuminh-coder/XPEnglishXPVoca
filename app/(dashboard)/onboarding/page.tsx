@@ -40,10 +40,22 @@ function normalizeLevel(raw: unknown): PlacementLevelCode {
   return "Intermediate";
 }
 
-function syncUserSettingsGoal(exam: OnboardingExamTarget, score: number, weeklyHours: number) {
+function syncUserSettingsGoal(
+  exam: OnboardingExamTarget,
+  score: number,
+  weeklyHours: number,
+  userId?: string | null
+) {
   if (typeof window === "undefined") return;
   try {
-    const raw = localStorage.getItem("xp_user_settings");
+    const uid =
+      userId?.trim() ||
+      window.localStorage?.getItem("xp_voca_active_userId")?.trim() ||
+      "local_user";
+    const key = `xp_user_settings_${uid}`;
+    const raw =
+      localStorage.getItem(key) ??
+      (uid === "local_user" ? localStorage.getItem("xp_user_settings") : null);
     const parsed = raw ? JSON.parse(raw) : {};
     const paceMatch = WEEKLY_HOURS_OPTIONS.find((w) => w.value === weeklyHours);
     const updated = {
@@ -57,7 +69,7 @@ function syncUserSettingsGoal(exam: OnboardingExamTarget, score: number, weeklyH
       ...(exam === "GENERAL" ? { dailyGoal: score } : {}),
       ...(paceMatch ? { dailyMinutes: paceMatch.dailyMinutes } : {}),
     };
-    localStorage.setItem("xp_user_settings", JSON.stringify(updated));
+    localStorage.setItem(key, JSON.stringify(updated));
   } catch {
     // ignore storage failures
   }
@@ -188,7 +200,7 @@ export default function OnboardingPage() {
       if (typeof window !== "undefined") {
         localStorage.removeItem(`xp_voca_dashboard_overview_${user?.id || "guest"}`);
       }
-      syncUserSettingsGoal(targetExam, targetScore, weeklyHours);
+      syncUserSettingsGoal(targetExam, targetScore, weeklyHours, user?.id);
 
       setHasCompletedPlacement(
         Boolean(payload.mode === "placement" || payload.isRetake || hasCompletedPlacement)

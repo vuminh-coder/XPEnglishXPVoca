@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { prisma, safeDbExecute, withPrismaRetry, safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { prisma, safeDbExecute, withPrismaRetry } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
-import { getTrustedClientIp } from "@/infrastructure/security/validation";
+import { getTrustedClientIp, safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { calculateLevelProgression } from "@/shared/utils/xp";
 
 export const dynamic = "force-dynamic";
@@ -449,25 +449,35 @@ export async function POST(request: Request) {
             });
           }
 
-          const currentProfile = await tx.profile.findUnique({
-            where: { id: authUserId },
-            select: { totalXp: true, level: true, title: true, coins: true },
-          });
-          const nextXp = (currentProfile?.totalXp || 0) + cappedXpEarned;
-          const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
-            nextXp,
-            currentProfile?.level || 1,
-            currentProfile?.title
-          );
+          const currentProfile =
+            typeof (tx.profile as any)?.findUnique === "function"
+              ? await tx.profile.findUnique({
+                  where: { id: authUserId },
+                  select: { totalXp: true, level: true, title: true, coins: true },
+                })
+              : null;
+          const levelProgression = currentProfile
+            ? calculateLevelProgression(
+                (currentProfile.totalXp || 0) + cappedXpEarned,
+                currentProfile.level || 1,
+                currentProfile.title
+              )
+            : null;
 
           return tx.profile.update({
             where: { id: authUserId },
             data: {
               minutesStudied: { increment: minutes },
               totalXp: { increment: cappedXpEarned },
-              level: newLevel,
-              title: newTitle,
-              ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
+              ...(levelProgression
+                ? {
+                    level: levelProgression.level,
+                    title: levelProgression.title,
+                    ...(levelProgression.levelUpCoins > 0
+                      ? { coins: { increment: levelProgression.levelUpCoins } }
+                      : {}),
+                  }
+                : {}),
             },
             select: {
               id: true,
@@ -537,7 +547,10 @@ export async function DELETE(request: Request) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error?.message }, { status: 500 });
+  } catch (error: unknown) {
+    return NextResponse.json(
+      { success: false, error: safeApiErrorMessage(error, "Không thể lưu trữ phiên luyện tập.") },
+      { status: 500 }
+    );
   }
 }

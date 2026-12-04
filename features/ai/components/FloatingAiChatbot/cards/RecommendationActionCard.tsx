@@ -86,7 +86,7 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
 
   return (
     <div className="pt-2.5 mt-1 border-t border-theme space-y-2 text-xs">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-muted-theme">
+      <div className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
         Đề xuất ưu tiên
       </div>
 
@@ -102,7 +102,7 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
                 <div className="font-semibold text-xs text-main leading-snug">
                   {item.title}
                 </div>
-                <div className="text-[11px] text-sub leading-snug">
+                <div className="text-[0.6875rem] text-sub leading-snug">
                   {item.subtitle}
                 </div>
               </div>
@@ -121,7 +121,7 @@ export default function RecommendationActionCard({ data }: { data?: any }) {
       </div>
 
       {contextualTip && (
-        <div className="flex items-center justify-between gap-2 text-[11px] text-sub">
+        <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-sub">
           <div className="flex items-start gap-1.5 min-w-0">
             <Compass className="w-3.5 h-3.5 text-brand-text shrink-0 mt-0.5" />
             <span className="leading-snug">{contextualTip.description}</span>

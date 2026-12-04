@@ -176,7 +176,7 @@ export default function DashboardLoading() {
                             y={y}
                             textAnchor="end"
                             dominantBaseline="central"
-                            className="fill-slate-400/70 dark:fill-slate-500/70 font-mono text-[22px] sm:text-[17px] font-extrabold"
+                            className="fill-slate-400/70 dark:fill-slate-500/70 font-mono text-[1.375rem] sm:text-[1.0625rem] font-extrabold"
                           >
                             {yLabels[sIdx]}
                           </text>
@@ -264,7 +264,7 @@ export default function DashboardLoading() {
               <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center pt-1">
                 {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((label, i) => (
                   <div key={i} className="flex flex-col items-center gap-1.5">
-                    <span className="text-[11px] font-mono font-bold text-muted-theme">
+                    <span className="text-[0.6875rem] font-mono font-bold text-muted-theme">
                       {label}
                     </span>
                     <ShimmerCircle size="w-7 h-7 sm:w-8 sm:h-8" />
@@ -299,7 +299,7 @@ export default function DashboardLoading() {
                 </div>
               </div>
 
-              <div className="min-h-[150px] space-y-1.5">
+              <div className="min-h-[9.375rem] space-y-1.5">
                 <div className="flex items-center justify-between p-2.5 rounded-xl bg-brand-tint/70">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <ShimmerBox className="w-4 h-4 rounded" />
@@ -321,7 +321,7 @@ export default function DashboardLoading() {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-md ${badgeStyle}`}>
-                          <span className="font-mono text-[11px] font-black text-muted-theme">{idx + 1}</span>
+                          <span className="font-mono text-[0.6875rem] font-black text-muted-theme">{idx + 1}</span>
                         </span>
                         <ShimmerCircle size="w-6 h-6" />
                         <ShimmerBox className="h-3.5 w-28 rounded" />

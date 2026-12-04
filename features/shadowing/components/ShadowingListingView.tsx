@@ -27,7 +27,7 @@ import { useAudioCatalogStore, type AudioCategoryTab } from "@/stores";
 export type ShadowingCategoryTab = "all" | "basic" | "intermediate" | "advanced" | "completed";
 
 const SECTION_LEVEL_LABEL_CLASS =
-  "font-mono font-extrabold text-xs sm:text-[13px] tracking-tight pr-2.5 border-r border-slate-200/90 dark:border-slate-800 leading-none shrink-0 whitespace-nowrap";
+  "font-mono font-extrabold text-xs sm:text-[0.8125rem] tracking-tight pr-2.5 border-r border-slate-200/90 dark:border-slate-800 leading-none shrink-0 whitespace-nowrap";
 
 export interface ShadowingStats {
   sentencesPracticed: number;
@@ -262,7 +262,7 @@ export function ShadowingListingView({
                       {tab.label}
                       {tab.id === "completed" && completedLessons.length > 0 && (
                         <span
-                          className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                          className={`ml-1.5 px-1.5 py-0.2 rounded-full text-[0.625rem] font-mono ${
                             isActive
                               ? "bg-white/20 text-white"
                               : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400"
@@ -604,7 +604,7 @@ function HorizontalShadowingRow({
           <span className={`${SECTION_LEVEL_LABEL_CLASS} ${badgeStyle}`}>
             {badge}
           </span>
-          <h2 className="text-[15px] sm:text-lg font-bold text-main tracking-tight truncate">
+          <h2 className="text-[0.9375rem] sm:text-lg font-bold text-main tracking-tight truncate">
             {title}
           </h2>
           <span className="text-muted-theme text-xs hidden md:inline truncate">

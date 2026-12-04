@@ -29,7 +29,7 @@ export function VideoTopHeaderActions({
       >
         <Keyboard className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
         <span>Phím tắt</span>
-        <kbd className="hidden sm:inline-block px-1 py-0.2 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-[9px]">
+        <kbd className="hidden sm:inline-block px-1 py-0.2 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-[0.5625rem]">
           ?
         </kbd>
       </button>

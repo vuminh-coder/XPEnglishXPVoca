@@ -201,9 +201,14 @@ export const useVideoStore = create<VideoState>((set, get) => ({
 
   loadSavedVideos: (userId) => {
     const uid = userId?.trim() || get().activeUserId || "guest";
+    const isSwitchingUser = uid !== get().activeUserId;
     const deletedIds = readDeletedIds(uid);
-    if (uid !== get().activeUserId) {
-      set({ activeUserId: uid, deletedVideoIds: deletedIds });
+    if (isSwitchingUser) {
+      set({
+        activeUserId: uid,
+        deletedVideoIds: deletedIds,
+        session: { ...DEFAULT_MYVIDEO_SESSION },
+      });
     } else {
       set({ deletedVideoIds: deletedIds });
     }
@@ -236,7 +241,9 @@ export const useVideoStore = create<VideoState>((set, get) => ({
             );
 
             if (!needsUpgrade) {
-              const positions: Record<string, number> = { ...get().session.videoExercisePositions };
+              const positions: Record<string, number> = isSwitchingUser
+                ? {}
+                : { ...get().session.videoExercisePositions };
               for (const v of parsed) {
                 if (typeof v?.lastSubIndex === "number" && v.lastSubIndex >= 0) {
                   positions[v.id] = v.lastSubIndex;

@@ -38,7 +38,7 @@ export function ResultScoreOverviewTab({
           {/* Left: Score Gauge */}
           <div className="flex items-center gap-4 sm:gap-5 w-full md:w-auto">
             {/* SVG Radial Gauge */}
-            <div className="relative w-[92px] h-[92px] sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
+            <div className="relative w-[5.75rem] h-[5.75rem] sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle
                   cx="50"
@@ -75,7 +75,7 @@ export function ResultScoreOverviewTab({
                 <span className="text-xs sm:text-sm font-black font-sans text-amber-300">
                   {examResult.accuracyPercent}%
                 </span>
-                <span className="text-[8px] sm:text-[8.5px] uppercase tracking-wider text-blue-200 font-bold">
+                <span className="text-[0.5rem] sm:text-[0.53125rem] uppercase tracking-wider text-blue-200 font-bold">
                   Độ chuẩn
                 </span>
               </div>
@@ -83,7 +83,7 @@ export function ResultScoreOverviewTab({
 
             {/* Score Numbers */}
             <div className="space-y-1 min-w-0 flex-1">
-              <span className="inline-block px-2.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 font-display">
+              <span className="inline-block px-2.5 py-0.5 rounded-md text-[0.5625rem] sm:text-[0.625rem] font-black uppercase tracking-wider bg-amber-400 text-slate-950 font-display">
                 KẾT QUẢ QUY ĐỔI CHÍNH THỨC
               </span>
               <div className="text-2xl sm:text-3xl font-black font-display text-white tracking-tight leading-tight">
@@ -92,7 +92,7 @@ export function ResultScoreOverviewTab({
                   / {examResult.maxScore}
                 </span>
               </div>
-              <p className="text-[10.5px] sm:text-[11px] text-blue-100/90 font-medium truncate font-sans">
+              <p className="text-[0.65625rem] sm:text-[0.6875rem] text-blue-100/90 font-medium truncate font-sans">
                 Trả lời đúng{" "}
                 <span className="font-bold text-white font-mono">
                   {examResult.correctCount}/{examResult.totalQuestions}
@@ -115,7 +115,7 @@ export function ResultScoreOverviewTab({
           <div className="flex flex-col gap-2 sm:gap-2.5 w-full md:w-auto">
             <div className="grid grid-cols-2 gap-2 md:flex md:items-center">
               {examResult.listeningScore !== undefined && (
-                <div className="md:w-44 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between text-[11px]">
+                <div className="md:w-44 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between text-[0.6875rem]">
                   <div className="flex items-center gap-1.5">
                     <Headphones className="w-3.5 h-3.5 text-sky-300" strokeWidth={1.8} />
                     <span className="font-bold text-white">Listening</span>
@@ -127,7 +127,7 @@ export function ResultScoreOverviewTab({
                 </div>
               )}
               {examResult.readingScore !== undefined && (
-                <div className="md:w-44 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between text-[11px]">
+                <div className="md:w-44 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-between text-[0.6875rem]">
                   <div className="flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-emerald-300" strokeWidth={1.8} />
                     <span className="font-bold text-white">Reading</span>
@@ -159,7 +159,7 @@ export function ResultScoreOverviewTab({
         <div className="flex items-center gap-3">
           <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={2} />
           <div>
-            <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[0.65625rem] font-bold text-slate-400 uppercase tracking-wider block">
               Câu Làm Đúng
             </span>
             <div className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
@@ -174,7 +174,7 @@ export function ResultScoreOverviewTab({
         <div className="flex items-center gap-3">
           <XCircle className="w-5 h-5 text-[#e11d48] dark:text-rose-400 shrink-0" strokeWidth={2} />
           <div>
-            <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[0.65625rem] font-bold text-slate-400 uppercase tracking-wider block">
               Câu Làm Sai
             </span>
             <div className="text-sm sm:text-base font-black text-[#e11d48] dark:text-rose-400 font-mono tabular-nums">
@@ -189,7 +189,7 @@ export function ResultScoreOverviewTab({
         <div className="flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0" strokeWidth={2} />
           <div>
-            <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
+            <span className="text-[0.65625rem] font-bold text-slate-400 uppercase tracking-wider block">
               Câu Bỏ Qua
             </span>
             <div className="text-sm sm:text-base font-black text-slate-700 dark:text-slate-300 font-mono tabular-nums">
@@ -204,7 +204,7 @@ export function ResultScoreOverviewTab({
         <div className="flex items-center gap-3">
           <Clock className="w-5 h-5 text-brand-text shrink-0" strokeWidth={2} />
           <div>
-            <span className="text-[10.5px] font-bold text-muted-theme uppercase tracking-wider block">
+            <span className="text-[0.65625rem] font-bold text-muted-theme uppercase tracking-wider block">
               Tốc Độ Trung Bình
             </span>
             <div className="text-sm sm:text-base font-black text-brand-text font-mono tabular-nums">
@@ -220,7 +220,7 @@ export function ResultScoreOverviewTab({
       {/* Unboxed Part Analysis Breakdown (hairline list without nested boxes) */}
       <div className="pt-1 space-y-2">
         <div className="flex items-center justify-between pb-2">
-          <h3 className="text-xs sm:text-[13px] font-bold uppercase tracking-wider text-main font-display flex items-center gap-2">
+          <h3 className="text-xs sm:text-[0.8125rem] font-bold uppercase tracking-wider text-main font-display flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-brand-text" strokeWidth={2} />
             <span>Phân Tích Độ Chính Xác Theo Từng Part</span>
           </h3>
@@ -235,7 +235,7 @@ export function ResultScoreOverviewTab({
               {/* Column 1: Grade & Title */}
               <div className="md:col-span-4 flex items-center gap-2.5 min-w-0">
                 <span
-                  className={`w-16 text-[11px] font-bold font-mono uppercase shrink-0 ${
+                  className={`w-16 text-[0.6875rem] font-bold font-mono uppercase shrink-0 ${
                     part.grade === "A+" || part.grade === "A"
                       ? "text-emerald-600 dark:text-emerald-400"
                       : part.grade === "B"

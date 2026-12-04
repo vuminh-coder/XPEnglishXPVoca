@@ -62,7 +62,7 @@ export function VoiceControlPanel({
       <Button
         variant="secondary"
         size="sm"
-        className={`rounded-lg font-bold cursor-pointer text-xs sm:text-[11px] transition-all duration-300 flex items-center justify-center h-9 sm:h-8 px-3 shrink-0 ${
+        className={`rounded-lg font-bold cursor-pointer text-xs sm:text-[0.6875rem] transition-all duration-300 flex items-center justify-center h-9 sm:h-8 px-3 shrink-0 ${
           isConnected
             ? isMuted
               ? "bg-rose-50/80 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/30 hover:bg-rose-100/50"
@@ -157,7 +157,7 @@ export function VoiceControlPanel({
 
           {/* Mic Meter Bar */}
           <div>
-            <div className="flex justify-between items-center text-[10px] font-bold text-sub mb-1">
+            <div className="flex justify-between items-center text-[0.625rem] font-bold text-sub mb-1">
               <span>Đo âm lượng Mic</span>
               <span className={volumeLevel > noiseGateThreshold ? "text-emerald-500 font-extrabold" : "text-muted-theme"}>
                 {volumeLevel}%
@@ -175,7 +175,7 @@ export function VoiceControlPanel({
 
           {/* Noise Gate Slider */}
           <div>
-            <div className="flex justify-between items-center text-[10px] font-bold text-sub mb-1">
+            <div className="flex justify-between items-center text-[0.625rem] font-bold text-sub mb-1">
               <span>Lọc tiếng ồn (Noise Gate)</span>
               <span>{noiseGateThreshold}%</span>
             </div>
@@ -191,7 +191,7 @@ export function VoiceControlPanel({
 
           {/* Input Device Selector */}
           <div>
-            <label className="text-[10px] font-bold text-sub block mb-1">Microphone đầu vào</label>
+            <label className="text-[0.625rem] font-bold text-sub block mb-1">Microphone đầu vào</label>
             <select
               value={selectedInputId}
               onChange={(e) => setSelectedInputId(e.target.value)}
@@ -207,7 +207,7 @@ export function VoiceControlPanel({
 
           {/* Push to Talk Toggle */}
           <div className="flex items-center justify-between pt-1">
-            <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">Push-to-Talk (Spacebar)</span>
+            <span className="text-[0.6875rem] font-bold text-slate-700 dark:text-slate-300">Push-to-Talk (Spacebar)</span>
             <input
               type="checkbox"
               checked={isPushToTalk}
@@ -217,7 +217,7 @@ export function VoiceControlPanel({
           </div>
 
           {/* Latency / Ping Quality Indicator */}
-          <div className="pt-2 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-[10px]">
+          <div className="pt-2 border-t border-slate-100 dark:border-neutral-800 flex items-center justify-between text-[0.625rem]">
             <span className="flex items-center gap-1 font-bold text-slate-500">
               <Wifi className="h-3 w-3 text-emerald-500" /> Ping audio: {latency}ms
             </span>

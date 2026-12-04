@@ -76,7 +76,7 @@ export function PracticeSubModeBar({
         role="tab"
         aria-selected={isActive}
         onClick={() => onSubModeChange(m.id)}
-        className={`relative pb-2 text-xs sm:text-[13px] cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors select-none shrink-0 ${
+        className={`relative pb-2 text-xs sm:text-[0.8125rem] cursor-pointer whitespace-nowrap flex items-center justify-center gap-1.5 transition-colors select-none shrink-0 ${
           isActive
             ? "text-main font-extrabold"
             : "text-sub hover:text-main font-semibold"

@@ -50,11 +50,11 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
           {/* Hàng 1: Từ vựng + IPA + Từ loại bên trái | Nút Phát âm & Đóng bên phải */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-baseline gap-2.5 flex-wrap min-w-0">
-              <h4 className="text-sm sm:text-[15px] font-bold text-main font-display capitalize">
+              <h4 className="text-sm sm:text-[0.9375rem] font-bold text-main font-display capitalize">
                 {selectedWord.word}
               </h4>
               {selectedWord.ipa && (
-                <span className="font-mono text-xs sm:text-[13px] font-semibold text-brand-text">
+                <span className="font-mono text-xs sm:text-[0.8125rem] font-semibold text-brand-text">
                   {selectedWord.ipa}
                 </span>
               )}
@@ -94,7 +94,7 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
             </div>
           ) : (
             <div className="space-y-1">
-              <p className="text-xs sm:text-[13.5px] font-bold text-main leading-snug">
+              <p className="text-xs sm:text-[0.84375rem] font-bold text-main leading-snug">
                 {selectedWord.meaning || selectedWord.word}
               </p>
               {selectedWord.detailMeaning && (

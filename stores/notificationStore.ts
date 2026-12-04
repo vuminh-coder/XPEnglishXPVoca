@@ -1,16 +1,50 @@
 import { create } from "zustand";
 
 export type ToastType = "success" | "info" | "warning" | "error" | "xp";
+export type ToastCategory = "xp" | "challenge" | "streak" | "general";
 
 export interface Toast {
   id: string;
   type: ToastType;
+  category?: ToastCategory;
   title: string;
   message?: string;
   duration?: number;
 }
 
 const NOTIFICATIONS_PREF_KEY = "xp_notifications_enabled";
+
+function isToastCategoryAllowed(toast: Omit<Toast, "id">): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const activeId = localStorage.getItem("xp_voca_active_userId");
+    const rawSettings =
+      (activeId ? localStorage.getItem(`xp_user_settings_${activeId}`) : null) ??
+      localStorage.getItem("xp_user_settings");
+    if (!rawSettings) return true;
+    const prefs = JSON.parse(rawSettings) as Record<string, unknown>;
+    const text = `${toast.title || ""} ${toast.message || ""}`.toLowerCase();
+
+    const isXpToast =
+      toast.category === "xp" ||
+      toast.type === "xp" ||
+      (/\+\d+\s*(?:xp|coins?|vàng)/i.test(text) && !/streak|điểm danh/i.test(text));
+    if (isXpToast && prefs.notifyXp === false) return false;
+
+    const isChallengeToast =
+      toast.category === "challenge" ||
+      /nhiệm vụ|thử thách|challenge|rương thưởng/i.test(text);
+    if (isChallengeToast && prefs.notifyChallenge === false) return false;
+
+    const isStreakToast =
+      toast.category === "streak" ||
+      /streak|chuỗi|điểm danh/i.test(text);
+    if (isStreakToast && prefs.notifyStreak === false) return false;
+  } catch {
+    return true;
+  }
+  return true;
+}
 
 function readInitialNotifPref(): boolean {
   if (typeof window === "undefined") return true;
@@ -58,6 +92,7 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
   addToast: (toast) => {
     if (!get().notificationsEnabled) return;
+    if (!isToastCategoryAllowed(toast)) return;
 
     const id = `toast_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     const newToast: Toast = { ...toast, id, duration: toast.duration ?? 4000 };
