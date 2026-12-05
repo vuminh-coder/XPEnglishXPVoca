@@ -54,6 +54,8 @@ next-env.d.ts
 /scripts/**/*.py
 /scripts/**/*.js
 /scripts/**/*.mjs
+# Script kiểm tra tương phản được test (__tests__/ui/theme_system.test.tsx) import — bắt buộc commit
+!/scripts/check-contrast.mjs
 /scripts/**/*.txt
 /scripts/**/*.xml
 /scripts/**/*.mp3
