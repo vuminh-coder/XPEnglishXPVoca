@@ -283,13 +283,13 @@ export function PremiumFaqSection({
 
       <footer className="border-t border-theme pt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-sub">
         <Link
-          href="/terms"
+          href="/premium/terms"
           className="inline-flex items-center min-h-[36px] underline-offset-4 hover:underline hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded"
         >
           Điều khoản sử dụng
         </Link>
         <Link
-          href="/privacy"
+          href="/premium/privacy"
           className="inline-flex items-center min-h-[36px] underline-offset-4 hover:underline hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded"
         >
           Chính sách bảo mật

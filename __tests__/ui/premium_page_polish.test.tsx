@@ -89,6 +89,8 @@ vi.mock("framer-motion", () => {
 });
 
 import PremiumPage from "@/app/(dashboard)/premium/page";
+import PremiumTermsPage from "@/app/(dashboard)/premium/terms/page";
+import PremiumPrivacyPage from "@/app/(dashboard)/premium/privacy/page";
 import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs/ShopSuiteNavTabs";
 import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
@@ -234,11 +236,11 @@ describe("Premium Page Editorial Redesign & A11y Polish", () => {
 
     expect(screen.getByRole("link", { name: "Điều khoản sử dụng" })).toHaveAttribute(
       "href",
-      "/terms",
+      "/premium/terms",
     );
     expect(screen.getByRole("link", { name: "Chính sách bảo mật" })).toHaveAttribute(
       "href",
-      "/privacy",
+      "/premium/privacy",
     );
   });
 
@@ -327,7 +329,7 @@ describe("Premium Page Editorial Redesign & A11y Polish", () => {
     });
   });
 
-  it("5. ShopSuiteNavTabs keeps 3 clean underline links and unified Premium label", () => {
+  it("5. ShopSuiteNavTabs keeps 3 clean underline links and highlights Premium on /premium/terms and /premium/privacy", () => {
     const { container } = render(<ShopSuiteNavTabs />);
     expect(container.querySelector(".bg-\\[\\#f5f7fa\\]")).toBeNull();
     const links = screen.getAllByRole("link");
@@ -335,5 +337,61 @@ describe("Premium Page Editorial Redesign & A11y Polish", () => {
     const activeLink = screen.getByRole("link", { name: "Premium" });
     expect(activeLink).toHaveAttribute("aria-current", "page");
     expect(activeLink.className).toContain("text-brand-text");
+
+    cleanup();
+    mockPathname.mockReturnValue("/premium/terms");
+    render(<ShopSuiteNavTabs />);
+    expect(screen.getByRole("link", { name: "Premium" })).toHaveAttribute("aria-current", "page");
+
+    cleanup();
+    mockPathname.mockReturnValue("/premium/privacy");
+    render(<ShopSuiteNavTabs />);
+    expect(screen.getByRole("link", { name: "Premium" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("6. Renders /premium/terms and /premium/privacy sub-routes with editorial layout, matching TOC anchors, truthful prices, and zero banned patterns", () => {
+    mockPathname.mockReturnValue("/premium/terms");
+    const termsRender = render(<PremiumTermsPage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Điều khoản sử dụng" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Quay lại Premium" })).toHaveAttribute(
+      "href",
+      "/premium",
+    );
+    expect(
+      screen.getByRole("link", { name: "Điều khoản sử dụng" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.getByRole("link", { name: "Chính sách bảo mật" }),
+    ).not.toHaveAttribute("aria-current");
+
+    const termsTocLinks = screen
+      .getByRole("navigation", { name: "Mục lục tài liệu" })
+      .querySelectorAll("a");
+    expect(termsTocLinks.length).toBeGreaterThanOrEqual(4);
+    termsTocLinks.forEach((a) => {
+      const targetId = a.getAttribute("href")?.replace("#", "");
+      expect(targetId).toBeTruthy();
+      expect(document.getElementById(targetId!)).toBeInTheDocument();
+    });
+    expect(screen.getByText(/828\.000/)).toBeInTheDocument();
+    expect(screen.getByText("support@xpenglish.com")).toBeInTheDocument();
+    expect(termsRender.container.querySelector('[class*="font-mono"]')).toBeNull();
+    expect(termsRender.container.querySelector('[class*="uppercase"]')).toBeNull();
+    expect(termsRender.container.textContent).not.toMatch(/[·•→➔—&]/);
+
+    cleanup();
+    mockPathname.mockReturnValue("/premium/privacy");
+    const privacyRender = render(<PremiumPrivacyPage />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Chính sách bảo mật" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Chính sách bảo mật" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("privacy@xpenglish.com")).toBeInTheDocument();
+    expect(privacyRender.container.querySelector('[class*="font-mono"]')).toBeNull();
+    expect(privacyRender.container.textContent).not.toMatch(/[·•→➔—&]/);
   });
 });
