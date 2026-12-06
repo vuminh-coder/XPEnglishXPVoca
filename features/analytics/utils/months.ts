@@ -1,3 +1,5 @@
+import { getShiftedAppDateString } from "@/shared/utils/dateUtils";
+
 const SHORT_MONTHS = [
   "Thg 1",
   "Thg 2",
@@ -36,9 +38,9 @@ export const ROLLING_30D_TODAY_INDEX = 7;
 export function getRolling30DayMilestoneDates(today: Date = new Date()): string[] {
   return ROLLING_30D_BUCKET_RANGES.map((range) => {
     if (range.dateOffset === 0) return "Hôm nay";
-    const d = new Date(today);
-    d.setDate(d.getDate() + range.dateOffset);
-    return `${d.getDate()}/${d.getMonth() + 1}`;
+    const iso = getShiftedAppDateString(range.dateOffset, today);
+    const [, monthStr, dayStr] = iso.split("-");
+    return `${parseInt(dayStr, 10)}/${parseInt(monthStr, 10)}`;
   });
 }
 

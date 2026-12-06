@@ -191,6 +191,40 @@ describe("Analytics & Experience Points Performance Standards", () => {
       expect(res2.headers.get("X-Cache")).toBe("HIT");
       expect(mockPrisma.profile.findUnique).toHaveBeenCalledTimes(1);
     });
+
+    it("aligns Asia/Ho_Chi_Minh date buckets and weekly rank during UTC evening rollover (18:49Z = 01:49 +07:00)", async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(new Date("2026-12-05T18:49:38Z"));
+        const userId = "analytics_utc_rollover_user";
+        mockAuth.userId = userId;
+        const vnToday = getLocalDateString(new Date()); // "2026-12-06"
+
+        mockPrisma.profile.findUnique.mockResolvedValueOnce({
+          totalXp: 500,
+          minutesStudied: 60,
+          currentStreak: 1,
+          longestStreak: 1,
+          dailySkillPractices: [
+            { skill: "dictation", date: vnToday, minutes: 20, xpEarned: 50 },
+          ],
+          examAttempts: [],
+          listeningProgresses: [],
+          _count: { vocabularies: 10 },
+        });
+        mockPrisma.$queryRaw.mockResolvedValueOnce([{ count: 0 }]);
+
+        const res = await getAnalytics(new Request("http://localhost/api/user/analytics"));
+        const json = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(mockPrisma.$queryRaw).toHaveBeenCalledTimes(1);
+        expect(json.data.stats.weeklyRank).toBe("#1");
+        expect(json.data.series.isoDates[7]).toBe(vnToday);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 
   describe("3. Activity Award Engine (POST /api/user/activity-award)", () => {

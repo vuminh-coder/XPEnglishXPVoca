@@ -267,11 +267,7 @@ describe("Stage 2: Dashboard Performance & Single Root Query Tests", () => {
       const userId = "user_checkin_perf";
       mockAuth.userId = userId;
 
-      const today = new Date();
-      const y = today.getFullYear();
-      const m = String(today.getMonth() + 1).padStart(2, "0");
-      const d = String(today.getDate()).padStart(2, "0");
-      const todayStr = `${y}-${m}-${d}`;
+      const todayStr = getLocalDateString(new Date());
 
       mockPrisma.profile.findUnique.mockResolvedValueOnce({
         id: userId,
@@ -307,15 +303,45 @@ describe("Stage 2: Dashboard Performance & Single Root Query Tests", () => {
       expect(json.data.wordsLearned).toBe(60);
     });
 
+    it("should detect today check-in accurately under UTC evening rollover (18:49Z = 01:49 +07:00)", async () => {
+      vi.useFakeTimers();
+      try {
+        vi.setSystemTime(new Date("2026-12-05T18:49:38Z"));
+        const userId = "user_checkin_utc_rollover";
+        mockAuth.userId = userId;
+        const vnToday = getLocalDateString(new Date()); // "2026-12-06"
+
+        mockPrisma.profile.findUnique.mockResolvedValueOnce({
+          id: userId,
+          currentStreak: 3,
+          longestStreak: 7,
+          totalXp: 300,
+          coins: 50,
+          minutesStudied: 45,
+          dailySkillPractices: [{ date: vnToday, skill: "checkin" }],
+          examAttempts: [],
+          listeningProgresses: [],
+          vocabularies: [],
+          _count: { vocabularies: 12 },
+        });
+
+        const req = new Request("http://localhost:3000/api/user/daily-checkin");
+        const res = await getDailyCheckin(req);
+        const json = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(json.data.isCheckedInToday).toBe(true);
+        expect(json.data.todayStr).toBe(vnToday);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("should invalidate dashboard overview cache upon successful check-in POST", async () => {
       const userId = "user_checkin_mutation";
       mockAuth.userId = userId;
 
-      const today = new Date();
-      const y = today.getFullYear();
-      const m = String(today.getMonth() + 1).padStart(2, "0");
-      const d = String(today.getDate()).padStart(2, "0");
-      const todayStr = `${y}-${m}-${d}`;
+      const todayStr = getLocalDateString(new Date());
 
       const cacheKey = `dashboard_overview:${userId}:${todayStr}`;
       memoryCache.set(cacheKey, { dummy: "stale_overview" }, 60);

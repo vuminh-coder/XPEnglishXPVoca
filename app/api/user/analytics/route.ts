@@ -6,6 +6,11 @@ import {
   ROLLING_30D_BUCKET_RANGES,
   getRolling30DayMilestoneDates,
 } from "@/features/analytics/utils/months";
+import {
+  getAppStartOfToday,
+  getLocalDateString,
+  getShiftedAppDateString,
+} from "@/shared/utils/dateUtils";
 
 export const dynamic = "force-dynamic";
 
@@ -22,20 +27,13 @@ function normalizeSkill(rawSkill: string | undefined | null): SkillKey {
   return "vocab";
 }
 
-function getLocalDateStr(d = new Date()): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 export async function GET(request: Request) {
   try {
     const authUserId = await getAuthenticatedUserId(request);
     const userId = authUserId || "local_user";
 
     const today = new Date();
-    const todayStr = getLocalDateStr(today);
+    const todayStr = getLocalDateString(today);
 
     const cacheKey = `analytics:${userId}:${todayStr}`;
     const cachedData = memoryCache.get<any>(cacheKey);
@@ -53,11 +51,9 @@ export async function GET(request: Request) {
 
     // 1. GENERATE 30-DAY MILESTONE DATES (-28, -24, -20, -16, -12, -8, -4, 0 [Hôm nay])
     const milestoneDates = getRolling30DayMilestoneDates(today);
-    const milestoneIsoDates = ROLLING_30D_BUCKET_RANGES.map((range) => {
-      const d = new Date(today);
-      d.setDate(d.getDate() + range.dateOffset);
-      return getLocalDateStr(d);
-    });
+    const milestoneIsoDates = ROLLING_30D_BUCKET_RANGES.map((range) =>
+      getShiftedAppDateString(range.dateOffset, today)
+    );
 
     // Initialize per-skill series maps
     const perSkillMinutes: Record<SkillKey, number[]> = {
@@ -81,19 +77,18 @@ export async function GET(request: Request) {
 
     // 2. GENERATE 6-MONTH HEATMAP TIMELINE (24 WEEKS x 7 DAYS = 168 DAYS)
     const totalHeatmapDays = 24 * 7; // 168 days
-    const heatmapStartDate = new Date(today);
-    heatmapStartDate.setDate(heatmapStartDate.getDate() - totalHeatmapDays + 1);
+    const heatmapStartDate = getAppStartOfToday(
+      new Date(today.getTime() - (totalHeatmapDays - 1) * 86_400_000)
+    );
 
-    const minQueryDate = getLocalDateStr(heatmapStartDate);
+    const minQueryDate = getShiftedAppDateString(-(totalHeatmapDays - 1), today);
     const maxQueryDate = milestoneIsoDates[milestoneIsoDates.length - 1] || todayStr;
 
     // Database Results: Optimized Single Root Query + Highly Selective Scalar Count
     const dbData = await safeDbExecute(async () => {
       if (userId === "local_user") return null;
 
-      const weekStartDate = new Date(today);
-      weekStartDate.setDate(weekStartDate.getDate() - 7);
-      const weekStartStr = getLocalDateStr(weekStartDate);
+      const weekStartStr = getShiftedAppDateString(-7, today);
 
       // SINGLE ROOT QUERY ARCHITECTURE (Level 1 & Level 4 Optimization):
       // Fetches user profile stats and nested practices, exams, listening, and vocabulary counts in 1 query.
@@ -269,7 +264,7 @@ export async function GET(request: Request) {
     // Integrate Exam Attempts into date map
     if (dbData?.examAttempts) {
       dbData.examAttempts.forEach((exam: any) => {
-        const examDate = getLocalDateStr(new Date(exam.startedAt));
+        const examDate = getLocalDateString(new Date(exam.startedAt));
         if (!practiceDateMap[examDate]) {
           practiceDateMap[examDate] = {
             totalMinutes: 0,
@@ -291,7 +286,7 @@ export async function GET(request: Request) {
     // Integrate Listening Progress into date map
     if (dbData?.listeningProgresses) {
       dbData.listeningProgresses.forEach((lp: any) => {
-        const lpDate = getLocalDateStr(new Date(lp.lastPracticedAt));
+        const lpDate = getLocalDateString(new Date(lp.lastPracticedAt));
         if (!practiceDateMap[lpDate]) {
           practiceDateMap[lpDate] = {
             totalMinutes: 0,
@@ -324,9 +319,7 @@ export async function GET(request: Request) {
       const skillXps: Record<SkillKey, number> = { dictation: 0, shadowing: 0, speaking: 0, vocab: 0, writing: 0 };
 
       for (let dayOffset = range.startOffset; dayOffset <= range.endOffset; dayOffset++) {
-        const d = new Date(today);
-        d.setDate(d.getDate() + dayOffset);
-        const iso = getLocalDateStr(d);
+        const iso = getShiftedAppDateString(dayOffset, today);
         const dayData = practiceDateMap[iso];
 
         if (dayData) {
@@ -353,14 +346,11 @@ export async function GET(request: Request) {
     const heatmapDaysData: any[] = [];
 
     for (let i = 0; i < totalHeatmapDays; i++) {
-      const d = new Date(heatmapStartDate);
-      d.setDate(d.getDate() + i);
-
-      const isoDate = getLocalDateStr(d);
-      const dayNum = d.getDate();
-      const monthName = monthNames[d.getMonth()];
-      const year = d.getFullYear();
-      const dateStr = `Ngày ${dayNum} ${monthName}, ${year}`;
+      const isoDate = getShiftedAppDateString(i - (totalHeatmapDays - 1), today);
+      const [yearStr, monthStr, dayStr] = isoDate.split("-");
+      const dayNum = parseInt(dayStr, 10);
+      const monthName = monthNames[parseInt(monthStr, 10) - 1] || monthStr;
+      const dateStr = `Ngày ${dayNum} ${monthName}, ${yearStr}`;
 
       const dayData = practiceDateMap[isoDate];
       const dayMin = dayData?.totalMinutes || 0;
