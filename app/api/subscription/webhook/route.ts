@@ -2,6 +2,10 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import {
+  buildPaymentsDisabledResponsePayload,
+  isPaymentsEnabled,
+} from "@/infrastructure/security/paymentKillSwitch";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 import { PlanKey } from "@/features/premium/types";
 
@@ -51,6 +55,10 @@ function verifyWebhookToken(req: NextRequest, rawBody: string): boolean {
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), { status: 503 });
+    }
+
     const rawBody = await req.text();
     if (!verifyWebhookToken(req, rawBody)) {
       return NextResponse.json(

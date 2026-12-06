@@ -3,6 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId, requireAdminUser } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import {
+  buildPaymentsDisabledResponsePayload,
+  isPaymentsEnabled,
+} from "@/infrastructure/security/paymentKillSwitch";
 import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
@@ -31,6 +35,10 @@ function hasValidWebhookSecret(req: NextRequest): boolean {
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), { status: 503 });
+    }
+
     const body = await req.json().catch(() => ({}));
     const planKey = (body?.planKey || "yearly") as PlanKey;
     const orderId = typeof body?.orderId === "string" ? body.orderId : undefined;

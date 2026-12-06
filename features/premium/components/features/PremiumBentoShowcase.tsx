@@ -24,9 +24,9 @@ const PERKS = [
   {
     Icon: FileText,
     iconClass: "bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
-    title: "39 đề thi chuẩn ETS & IELTS",
-    desc: "Đủ 4 kỹ năng với bộ đếm thời gian thật, chấm điểm tức thì và phân tích bẫy từng câu.",
-    stat: "2.908 câu giải thích chi tiết",
+    title: "Lộ trình luyện đề chuyên sâu",
+    desc: "Bộ đếm thời gian thật, chấm điểm tức thì và phân tích chi tiết giúp tối ưu chiến lược làm bài.",
+    stat: "Theo dõi tiến độ chi tiết",
     statClass: "text-rose-600 dark:text-rose-400",
   },
   {
@@ -203,7 +203,7 @@ export function PremiumBentoShowcase({
               <span className="text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
                 ({activePlan.totalPriceFormatted})
               </span>
-              {" · Hoàn tiền 100% trong 7 ngày."}
+              {" · Hỗ trợ xử lý thủ công nếu phát sinh lỗi hệ thống."}
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">

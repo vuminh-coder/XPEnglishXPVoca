@@ -74,7 +74,7 @@ export function PremiumWorkspaceHeader({
             </span>
           </div>
           <p className="text-xs sm:text-sm font-medium text-sub mt-0.5 max-w-2xl leading-relaxed">
-            Mở khóa toàn bộ 39 đề thi chuẩn TOEIC/IELTS, gia sư AI 24/7 và thuật toán SM-2 không giới hạn.
+            Nâng cấp XP Pro với Khiên bảo hộ Streak, trang bị VIP và đặc quyền nhân đôi XP thưởng học tập.
           </p>
         </div>
 

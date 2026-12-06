@@ -31,7 +31,7 @@ export function CheckoutSuccessReceipt({ plan, receiptData }: CheckoutSuccessRec
           Kích Hoạt Hội Viên {plan.name} Thành Công!
         </h1>
         <p className="text-xs sm:text-[0.8125rem] text-sub max-w-md mx-auto font-medium leading-relaxed">
-          Chúc mừng bạn đã sở hữu đặc quyền VIP của XP English. Toàn bộ kho 39 đề thi và gia sư AI đã sẵn sàng phục vụ bạn 24/7!
+          Chúc mừng bạn đã kích hoạt XP Pro. Huy hiệu VIP, Khiên bảo hộ Streak và đặc quyền nhân đôi XP thưởng học tập đã sẵn sàng!
         </p>
       </div>
 

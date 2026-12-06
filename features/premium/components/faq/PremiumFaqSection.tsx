@@ -29,10 +29,10 @@ export interface PremiumFaqSectionProps {
   onRefreshOrders?: () => void;
 }
 
-const GUARANTEE_POINTS = [
-  "Không thủ tục phức tạp, phản hồi trong ngày",
-  "Hoàn trực tiếp về tài khoản ngân hàng của bạn",
-  "Bảo lưu vĩnh viễn từ vựng, điểm XP và lịch sử học",
+const SUPPORT_GUARANTEE_POINTS = [
+  "Chỉ hoàn tiền thủ công khi có lỗi hệ thống hoặc thanh toán trùng đơn",
+  "Đối soát giao dịch trực tiếp qua lịch sử hóa đơn trên tài khoản",
+  "Bảo lưu toàn bộ từ vựng, điểm XP và lịch sử học khi gia hạn",
 ];
 
 const ACTIVATION_STEPS = [
@@ -235,25 +235,25 @@ export function PremiumFaqSection({
         </div>
       </section>
 
-      {/* 2. Bottom Row: Refund Guarantee + 3-Step Activation (5/12) + FAQ Accordion (7/12) */}
+      {/* 2. Bottom Row: Support Policy + 3-Step Activation (5/12) + FAQ Accordion (7/12) */}
       <section
-        aria-label="Hoàn tiền 7 ngày và câu hỏi thường gặp"
+        aria-label="Chính sách hỗ trợ và câu hỏi thường gặp"
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)]"
       >
-        {/* Left (5/12): Refund Guarantee + 3-Step Activation Timeline (Balanced height) */}
+        {/* Left (5/12): Support Policy + 3-Step Activation Timeline (Balanced height) */}
         <div className="lg:col-span-5 lg:pr-8 space-y-6">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-500 stroke-[2.2]" />
               <h2 className="text-base font-bold text-main font-display">
-                Cam kết hoàn tiền 100% trong 7 ngày
+                Minh bạch giao dịch & hỗ trợ sự cố
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-sub leading-relaxed font-medium">
-              Nếu 7 ngày đầu trải nghiệm bạn chưa hài lòng với gói Pro, hệ thống hoàn lại toàn bộ học phí.
+              Giao dịch được đối soát theo mã chuyển khoản; hệ thống hỗ trợ hoàn tiền thủ công 100% khi phát sinh lỗi kỹ thuật hoặc trùng đơn.
             </p>
             <ul className="space-y-2 text-xs font-medium text-sub">
-              {GUARANTEE_POINTS.map((point) => (
+              {SUPPORT_GUARANTEE_POINTS.map((point) => (
                 <li key={point} className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
                   <span>{point}</span>

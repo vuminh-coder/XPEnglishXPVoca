@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const { mockPrisma, mockAuth } = vi.hoisted(() => ({
@@ -71,6 +71,17 @@ describe("Phase 1 Security Hardening Regression Suite (BUG-01..BUG-05)", () => {
   });
 
   describe("BUG-01: Subscription Confirmation & Server-Authoritative Integrity", () => {
+    const prevPaymentsEnabled = process.env.PAYMENTS_ENABLED;
+
+    beforeEach(() => {
+      process.env.PAYMENTS_ENABLED = "true";
+    });
+
+    afterEach(() => {
+      if (prevPaymentsEnabled === undefined) delete process.env.PAYMENTS_ENABLED;
+      else process.env.PAYMENTS_ENABLED = prevPaymentsEnabled;
+    });
+
     it("blocks unprivileged learners from self-activating VIP on POST /api/subscription/confirm (403)", async () => {
       mockAuth.userId = "learner_self_vip";
       mockAuth.adminAuthorized = false;

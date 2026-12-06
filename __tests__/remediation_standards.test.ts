@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
 const mockLocalStore = new Map<string, string>();
@@ -138,6 +138,17 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
   });
 
   describe("T02: VietQR Checkout & Confirmation Guard", () => {
+    const prevPaymentsEnabled = process.env.PAYMENTS_ENABLED;
+
+    beforeEach(() => {
+      process.env.PAYMENTS_ENABLED = "true";
+    });
+
+    afterEach(() => {
+      if (prevPaymentsEnabled === undefined) delete process.env.PAYMENTS_ENABLED;
+      else process.env.PAYMENTS_ENABLED = prevPaymentsEnabled;
+    });
+
     it("creates pending order with transferSyntax and VietQR URL on checkout POST", async () => {
       mockPrisma.subscriptionOrder.findFirst.mockResolvedValue(null);
       mockPrisma.subscriptionOrder.findUnique.mockResolvedValue(null);

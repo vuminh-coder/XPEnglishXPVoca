@@ -64,10 +64,11 @@ describe("Premium Feature & Subscription Logic", () => {
       });
     });
 
-    it("should include 100% 7-day refund guarantee policy in FAQs", () => {
-      const refundFaq = FAQS.find((f) => f.q.includes("hoàn tiền 100%"));
+    it("should include manual refund policy for system errors or duplicate charges in FAQs", () => {
+      const refundFaq = FAQS.find((f) => f.q.includes("hoàn tiền"));
       expect(refundFaq).toBeDefined();
-      expect(refundFaq?.a).toContain("7 ngày đầu tiên");
+      expect(refundFaq?.a).toContain("lỗi hệ thống");
+      expect(refundFaq?.a).not.toContain("7 ngày");
     });
 
     it("should include VietQR automatic payment information in FAQs", () => {

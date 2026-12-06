@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Bot, Crown, FileText, ShieldCheck } from "lucide-react";
+import { Crown, Flame, ShieldCheck, Zap } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
 
 /**
@@ -28,22 +28,22 @@ export function PremiumMetricsStrip() {
         : "Tiết kiệm 45% gói năm",
     },
     {
-      Icon: FileText,
+      Icon: Flame,
       wellClass: "bg-brand-tint text-brand-text",
-      value: "39 đề thi",
-      label: "TOEIC & IELTS 4 kỹ năng",
+      value: "X2 XP bài học",
+      label: "Thưởng học tập & trang bị VIP",
     },
     {
-      Icon: Bot,
+      Icon: Zap,
       wellClass: "bg-purple-500/12 text-purple-600 dark:bg-purple-500/18 dark:text-purple-400",
-      value: "Gia sư AI 24/7",
-      label: "Chấm IPA & hội thoại AI",
+      value: "Khiên Streak",
+      label: "Bảo vệ chuỗi học tập liên tục",
     },
     {
       Icon: ShieldCheck,
       wellClass: "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/18 dark:text-emerald-400",
-      value: "Hoàn tiền 7 ngày",
-      label: "VietQR tự động 10–30s",
+      value: "Đối soát 24/7",
+      label: "Hỗ trợ hoàn tiền khi lỗi hệ thống",
     },
   ];
 

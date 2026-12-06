@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import {
+  buildPaymentsDisabledResponsePayload,
+  isPaymentsEnabled,
+} from "@/infrastructure/security/paymentKillSwitch";
 import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
 
@@ -10,6 +14,10 @@ import { PlanKey } from "@/features/premium/types";
  */
 export async function GET(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), { status: 503 });
+    }
+
     const userId = await getAuthenticatedUserId(req);
     if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -62,6 +70,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), { status: 503 });
+    }
+
     const userId = await getAuthenticatedUserId(req);
     if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

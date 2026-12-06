@@ -37,11 +37,11 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
     ],
     keyHighlights: [
       "Mở khóa toàn bộ 215 chủ đề từ vựng Oxford, TOEIC & IELTS",
-      "Ngân hàng 39 đề thi thử có giải thích chi tiết đáp án và bẫy đề",
-      "Gia sư AI Speaking & Writing sửa phát âm IPA và ngữ điệu 24/7",
-      "Thuật toán ghi nhớ ngắt quãng SM-2 không giới hạn số lượng từ",
-      "Tự động kích hoạt khiên bảo vệ chuỗi học tập Streak vĩnh viễn",
-      "Hệ số nhân đôi X2 XP ở tất cả bài học, minigame & đấu trường PvP",
+      "Tặng 3 Khiên Kim Cương & Nón Cử Nhân Cú Vàng độc quyền cho Avatar",
+      "Hệ số nhân đôi X2 XP thưởng cho bài học hàng ngày",
+      "Thuật toán ghi nhớ ngắt quãng SM-2 đồng bộ tiến độ học tập",
+      "Tự động bảo vệ chuỗi học tập Streak khi có Khiên bảo hộ",
+      "Huy hiệu Pro VIP nổi bật trên Hồ sơ & Bảng Vàng",
     ],
   },
   monthly: {
@@ -62,10 +62,10 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
       { icon: Zap, text: "Tặng Thẻ Nhân Đôi XP trong 7 ngày" },
     ],
     keyHighlights: [
-      "Mở khóa toàn bộ tính năng Pro trong 30 ngày",
-      "Luyện tập Gia sư AI Speaking & Writing không giới hạn",
-      "Làm toàn bộ 39 đề thi TOEIC/IELTS có giải thích",
-      "Tự động bảo vệ chuỗi Streak trong tháng",
+      "Mở khóa đầy đủ đặc quyền Pro trong 30 ngày",
+      "Nhận Khiên bảo hộ Streak và thẻ X2 XP thưởng học tập",
+      "Hiển thị huy hiệu Pro VIP và bảng theo dõi tiến độ",
+      "Tự động bảo vệ chuỗi Streak khi có Khiên bảo hộ",
     ],
   },
   lifetime: {
@@ -102,7 +102,7 @@ export const SUCCESS_STORIES: SuccessStory[] = [
     role: "Sinh viên ĐH Bách Khoa Hà Nội",
     badge: "Tăng 280 điểm TOEIC sau 2 tháng",
     initials: "HN",
-    quote: "Tính năng Dictation chép chính tả kết hợp 39 đề thi chuẩn có AI giải thích chi tiết từng câu bẫy giúp mình đạt 890 TOEIC ngay lần thi đầu tiên.",
+    quote: "Tính năng Dictation chép chính tả kết hợp bộ đề luyện tập có giải thích chi tiết từng câu giúp mình đạt 890 TOEIC ngay lần thi đầu tiên.",
     rating: 5,
   },
   {
@@ -129,8 +129,8 @@ export const FAQS: FaqItem[] = [
     a: "Hệ thống tích hợp cổng thanh toán VietQR Napas 24/7 tự động. Ngay sau khi chuyển khoản thành công (thường từ 10 - 30 giây), tài khoản của bạn sẽ tự động chuyển sang trạng thái VIP Pro ngay lập tức mà không cần chờ duyệt thủ công.",
   },
   {
-    q: "Chính sách hoàn tiền 100% trong 7 ngày hoạt động như thế nào?",
-    a: "Chúng tôi cam kết hoàn tiền 100% học phí nếu bạn cảm thấy chương trình không phù hợp trong 7 ngày đầu tiên trải nghiệm, không cần điều kiện phức tạp.",
+    q: "Trường hợp nào được hỗ trợ hoàn tiền giao dịch?",
+    a: "Chúng tôi hỗ trợ hoàn tiền thủ công 100% khi phát sinh lỗi hệ thống, thanh toán trùng đơn hoặc giao dịch bị lệch không thể kích hoạt gói. Vui lòng giữ mã đơn hàng để đội ngũ kiểm tra và hoàn về tài khoản thanh toán.",
   },
   {
     q: "Tôi có thể dùng tài khoản Premium trên bao nhiêu thiết bị?",
@@ -148,16 +148,16 @@ export const FAQS: FaqItem[] = [
 
 export const FREE_VS_PRO_COMPARISON: ComparisonFeatureRow[] = [
   {
-    feature: "Ngân hàng 39 đề thi TOEIC & IELTS",
-    detail: "Đề chuẩn ETS 200 câu & IELTS Academic 4 kỹ năng",
-    freeValue: "Đề mẫu giới hạn",
-    proValue: "Toàn bộ 39 đề + AI giải thích bẫy",
+    feature: "Kho luyện đề TOEIC & IELTS",
+    detail: "Đề luyện tập kèm giải thích đáp án & theo dõi tiến độ",
+    freeValue: "Truy cập đầy đủ",
+    proValue: "Kèm X2 XP thưởng bài học & huy hiệu VIP",
   },
   {
     feature: "Gia sư AI Hội thoại & Phát âm IPA",
     detail: "Sửa ngữ điệu bản xứ & 6 tiêu chí Shadowing",
-    freeValue: "Giới hạn lượt/ngày",
-    proValue: "Không giới hạn 24/7",
+    freeValue: "Truy cập tiêu chuẩn",
+    proValue: "Đồng hành luyện tập cùng đặc quyền Pro",
   },
   {
     feature: "Dictation & Shadowing (122 Audio · 53 Video)",

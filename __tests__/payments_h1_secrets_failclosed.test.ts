@@ -51,6 +51,7 @@ describe("H1 — Fail-Closed Secret Verification Audit on Legacy Routes", () => 
     vi.clearAllMocks();
     mockAuthState.userId = null;
     mockAuthState.adminAuthorized = false;
+    process.env.PAYMENTS_ENABLED = "true";
     delete process.env.CRON_SECRET;
     delete process.env.PAYMENT_WEBHOOK_SECRET;
     delete process.env.SEPAY_WEBHOOK_TOKEN;

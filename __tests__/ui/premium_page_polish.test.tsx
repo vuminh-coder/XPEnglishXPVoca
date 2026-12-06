@@ -124,8 +124,8 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     // H1 & 4-col metrics strip
     expect(screen.getByRole("heading", { name: /Gói Hội Viên XP Pro/i })).toBeInTheDocument();
     expect(screen.getByText("~2.300 đ/ngày")).toBeInTheDocument();
-    expect(screen.getByText("39 đề thi")).toBeInTheDocument();
-    expect(screen.getByText("Hoàn tiền 7 ngày")).toBeInTheDocument();
+    expect(screen.getByText("X2 XP bài học")).toBeInTheDocument();
+    expect(screen.getByText("Đối soát 24/7")).toBeInTheDocument();
 
     // Exact 3 underline tabs
     const tabs = screen.getAllByRole("tab");
@@ -229,11 +229,11 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     expect(screen.getByText("Đang kích hoạt PRO")).toBeInTheDocument();
     expect(screen.getByText("Hoàn tất")).toBeInTheDocument();
     expect(screen.getByText("Chờ thanh toán")).toBeInTheDocument();
-    expect(screen.getByText("Cam kết hoàn tiền 100% trong 7 ngày")).toBeInTheDocument();
+    expect(screen.getByText("Minh bạch giao dịch & hỗ trợ sự cố")).toBeInTheDocument();
 
     // FAQ accordion toggle
     const secondFaqBtn = screen.getByRole("button", {
-      name: /Chính sách hoàn tiền 100% trong 7 ngày hoạt động như thế nào/i,
+      name: /Trường hợp nào được hỗ trợ hoàn tiền giao dịch/i,
     });
     expect(secondFaqBtn).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(secondFaqBtn);

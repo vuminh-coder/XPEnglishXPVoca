@@ -129,3 +129,10 @@ Kiểm tra lại ngay `/api/health/ping`, `/`, `/login`, `/dashboard` và `/stud
 
 - Không chạy `prisma db push`, `prisma migrate` hoặc `prisma db seed` từ máy local vào chuỗi kết nối Production trong lúc triển khai.
 - Bảo đảm `DATABASE_URL` và `DIRECT_DATABASE_URL` của môi trường `Preview` trỏ về nhánh Neon `dev/preview` tách biệt hoàn toàn với `Production` trước khi kích hoạt các luồng preview rộng rãi.
+
+### Biến môi trường bảo mật bắt buộc (`CRON_SECRET`, `PAYMENTS_ENABLED`)
+
+| Biến môi trường | Mặc định khi thiếu / rỗng | Ý nghĩa & quy tắc vận hành |
+|---|---|---|
+| `CRON_SECRET` | **Từ chối (HTTP `401`)** ở mọi môi trường (kể cả Production, Preview, Development) | Bắt buộc để xác thực các yêu cầu gọi `/api/cron/daily-maintenance` qua `Authorization: Bearer <CRON_SECRET>` hoặc header `x-cron-secret` (so sánh thời gian hằng trên SHA-256). Không chấp nhận query param và không bao giờ fail-open. |
+| `PAYMENTS_ENABLED` | **`false` (TẮT — HTTP `503`)** nếu thiếu biến, rỗng hoặc khác chính xác `"true"` | Công tắc bật/tắt luồng thanh toán cũ (`/api/subscription/checkout`, `/api/subscription/confirm`, `/api/subscription/webhook` và trang `/premium/checkout`). Khi tắt, mọi API thanh toán trả `503` (`PAYMENTS_DISABLED`) và trang `/premium/checkout` hiển thị `"Hệ thống chưa mở thanh toán"`. Chỉ đặt `"true"` sau khi hoàn tất rà soát, cấu hình đủ bí mật cổng thanh toán và chủ động mở bán. |
