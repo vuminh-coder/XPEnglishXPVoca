@@ -1,7 +1,12 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { assertSafeSeedEnvironment, loadAllowedDevHosts } from "../prisma/seedGuard";
+import {
+  assertSafeSeedEnvironment,
+  assertSafeVitestDatabaseEnvironment,
+  loadAllowedDevHosts,
+} from "../prisma/seedGuard";
 
 describe("prisma/seedGuard safety barrier", () => {
   it("rejects execution when NODE_ENV=production even with local or allowlisted host", () => {
@@ -35,7 +40,7 @@ describe("prisma/seedGuard safety barrier", () => {
 
   it("rejects unlisted remote hosts even if DB name or hostname contains dev/test", () => {
     const prodUrl =
-      "postgresql://user:supersecretpass@ep-gentle-mountain-ah795z8f-pooler.c-3.us-east-1.aws.neon.tech/neondb_dev?sslmode=require";
+      "postgresql://user:supersecretpass@ep-prod-example-pooler.c-3.us-east-1.aws.neon.tech/neondb_dev?sslmode=require";
 
     let caught: Error | null = null;
     try {
@@ -51,8 +56,8 @@ describe("prisma/seedGuard safety barrier", () => {
     }
 
     expect(caught).not.toBeNull();
-    expect(caught?.message).toMatch(/TỪ CHỐI CHẠY SEED/);
-    expect(caught?.message).toContain("ep-gentle-mountain-ah795z8f-pooler.c-3.us-east-1.aws.neon.tech");
+    expect(caught?.message).toMatch(/TỪ CHỐI CHẠY/);
+    expect(caught?.message).toContain("ep-prod-example-pooler.c-3.us-east-1.aws.neon.tech");
     expect(caught?.message).not.toContain("supersecretpass");
 
     expect(() =>
@@ -73,7 +78,7 @@ describe("prisma/seedGuard safety barrier", () => {
           NODE_ENV: "test",
           DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:5432/xp_voca",
           DIRECT_DATABASE_URL:
-            "postgresql://user:pass@ep-gentle-mountain-ah795z8f.c-3.us-east-1.aws.neon.tech/neondb",
+            "postgresql://user:pass@ep-prod-example.c-3.us-east-1.aws.neon.tech/neondb",
         },
         []
       )
@@ -131,5 +136,29 @@ describe("prisma/seedGuard safety barrier", () => {
     );
     expect(repoConfigRaw).not.toMatch(/postgresql:|@|password=/i);
     expect(Array.isArray(loadAllowedDevHosts())).toBe(true);
+  });
+
+  it("enforces vitest DB guard across process.env and .env/.env.local files", () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "vitest-db-guard-"));
+    try {
+      fs.writeFileSync(
+        path.join(tmpDir, ".env"),
+        'DATABASE_URL="postgresql://user:pass@ep-prod-example.c-3.us-east-1.aws.neon.tech/neondb"\n'
+      );
+
+      expect(() =>
+        assertSafeVitestDatabaseEnvironment({}, [], tmpDir)
+      ).toThrow(/vitest-db-guard/);
+
+      expect(() =>
+        assertSafeVitestDatabaseEnvironment(
+          { DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/xp_voca_ci" },
+          [],
+          tmpDir
+        )
+      ).not.toThrow();
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });
