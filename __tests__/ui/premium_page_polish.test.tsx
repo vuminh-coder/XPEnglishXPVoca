@@ -125,7 +125,7 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     expect(screen.getByRole("heading", { name: /Gói Hội Viên XP Pro/i })).toBeInTheDocument();
     expect(screen.getByText("~2.300 đ/ngày")).toBeInTheDocument();
     expect(screen.getByText("X2 XP bài học")).toBeInTheDocument();
-    expect(screen.getByText("Đối soát 24/7")).toBeInTheDocument();
+    expect(screen.getByText("Lưu lịch sử đơn")).toBeInTheDocument();
 
     // Exact 3 underline tabs
     const tabs = screen.getAllByRole("tab");
@@ -229,7 +229,7 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     expect(screen.getByText("Đang kích hoạt PRO")).toBeInTheDocument();
     expect(screen.getByText("Hoàn tất")).toBeInTheDocument();
     expect(screen.getByText("Chờ thanh toán")).toBeInTheDocument();
-    expect(screen.getByText("Minh bạch giao dịch & hỗ trợ sự cố")).toBeInTheDocument();
+    expect(screen.getByText("Chính sách hỗ trợ và hoàn tiền")).toBeInTheDocument();
 
     // FAQ accordion toggle
     const secondFaqBtn = screen.getByRole("button", {

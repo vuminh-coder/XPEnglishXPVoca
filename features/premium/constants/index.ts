@@ -37,11 +37,11 @@ export const PLANS: Record<PlanKey, PlanConfig> = {
     ],
     keyHighlights: [
       "Mở khóa toàn bộ 215 chủ đề từ vựng Oxford, TOEIC & IELTS",
-      "Tặng 3 Khiên Kim Cương & Nón Cử Nhân Cú Vàng độc quyền cho Avatar",
+      "Tặng 3 Khiên Kim Cương và Nón Cử Nhân Cú Vàng cho Avatar",
       "Hệ số nhân đôi X2 XP thưởng cho bài học hàng ngày",
       "Thuật toán ghi nhớ ngắt quãng SM-2 đồng bộ tiến độ học tập",
       "Tự động bảo vệ chuỗi học tập Streak khi có Khiên bảo hộ",
-      "Huy hiệu Pro VIP nổi bật trên Hồ sơ & Bảng Vàng",
+      "Huy hiệu Pro VIP nổi bật trên Hồ sơ và Bảng Vàng",
     ],
   },
   monthly: {
@@ -148,10 +148,10 @@ export const FAQS: FaqItem[] = [
 
 export const FREE_VS_PRO_COMPARISON: ComparisonFeatureRow[] = [
   {
-    feature: "Kho luyện đề TOEIC & IELTS",
-    detail: "Đề luyện tập kèm giải thích đáp án & theo dõi tiến độ",
+    feature: "Kho luyện đề TOEIC và IELTS",
+    detail: "Đề luyện tập kèm giải thích đáp án và theo dõi tiến độ",
     freeValue: "Truy cập đầy đủ",
-    proValue: "Kèm X2 XP thưởng bài học & huy hiệu VIP",
+    proValue: "Kèm X2 XP thưởng bài học và huy hiệu VIP",
   },
   {
     feature: "Gia sư AI Hội thoại & Phát âm IPA",

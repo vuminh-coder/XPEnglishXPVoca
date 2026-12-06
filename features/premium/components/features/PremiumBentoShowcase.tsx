@@ -203,7 +203,7 @@ export function PremiumBentoShowcase({
               <span className="text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
                 ({activePlan.totalPriceFormatted})
               </span>
-              {" · Hỗ trợ xử lý thủ công nếu phát sinh lỗi hệ thống."}
+              {", hỗ trợ hoàn tiền thủ công khi phát sinh lỗi hệ thống."}
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">

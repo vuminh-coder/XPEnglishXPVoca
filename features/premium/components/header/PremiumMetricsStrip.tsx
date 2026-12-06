@@ -31,7 +31,7 @@ export function PremiumMetricsStrip() {
       Icon: Flame,
       wellClass: "bg-brand-tint text-brand-text",
       value: "X2 XP bài học",
-      label: "Thưởng học tập & trang bị VIP",
+      label: "Thưởng học tập và trang bị VIP",
     },
     {
       Icon: Zap,
@@ -42,8 +42,8 @@ export function PremiumMetricsStrip() {
     {
       Icon: ShieldCheck,
       wellClass: "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/18 dark:text-emerald-400",
-      value: "Đối soát 24/7",
-      label: "Hỗ trợ hoàn tiền khi lỗi hệ thống",
+      value: "Lưu lịch sử đơn",
+      label: "Hoàn tiền thủ công khi lỗi đơn",
     },
   ];
 

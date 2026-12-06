@@ -246,11 +246,11 @@ export function PremiumFaqSection({
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-500 stroke-[2.2]" />
               <h2 className="text-base font-bold text-main font-display">
-                Minh bạch giao dịch & hỗ trợ sự cố
+                Chính sách hỗ trợ và hoàn tiền
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-sub leading-relaxed font-medium">
-              Giao dịch được đối soát theo mã chuyển khoản; hệ thống hỗ trợ hoàn tiền thủ công 100% khi phát sinh lỗi kỹ thuật hoặc trùng đơn.
+              Hệ thống chỉ hỗ trợ hoàn tiền thủ công 100% khi phát sinh lỗi kỹ thuật hoặc thanh toán trùng đơn.
             </p>
             <ul className="space-y-2 text-xs font-medium text-sub">
               {SUPPORT_GUARANTEE_POINTS.map((point) => (

@@ -24,7 +24,7 @@ const PLAN_ORDER: PlanKey[] = ["monthly", "yearly", "lifetime"];
 const ROADMAP_PHASES = [
   { step: "Tuần 1–2", desc: "Vá nền tảng 215 chủ đề SM-2" },
   { step: "Tuần 3–5", desc: "Chỉnh IPA & phản xạ Dictation" },
-  { step: "Tuần 6–8", desc: "Luyện đề tổng hợp & giữ vững Streak" },
+  { step: "Tuần 6–8", desc: "Luyện đề tổng hợp và giữ vững Streak" },
 ];
 
 /**
@@ -344,7 +344,7 @@ export function PremiumPlanDeck({
                 onClick={onOpenFaqTab}
                 className="font-semibold text-sub hover:text-brand-text cursor-pointer min-h-[2.25rem] sm:min-h-0 inline-flex items-center"
               >
-                Hỏi đáp & trạng thái gói →
+                Xem hỏi đáp và trạng thái gói
               </button>
             )}
           </div>
