@@ -644,4 +644,24 @@ Giữ nguyên bố cục **Apple Bento / Editorial Folio** đã được duyệt
    * Thêm `baseXpEarned Int @default(0) @map("base_xp_earned")` vào `DailySkillPractice` (backfill `base_xp_earned = xp_earned` lúc tạo cột) cho `app/api/leaderboard/route.ts` (Tuần/Tháng) và `infrastructure/database/seasonStore.ts` (Mùa).
    * Nhờ đó: Học viên Premium vẫn nhận **X2 XP** cho cấp độ/tiến độ cá nhân (`Profile.totalXp`, biểu đồ `DailySkillPractice.xpEarned`), trong khi **Bảng xếp hạng & Mùa giải & PvP công bằng 100% trên thang `1X`** (`rankingXp` & `baseXpEarned`).
 
+---
+
+## Kế Hoạch Gộp Hai Kill Switch Khi Rebase `feat/premium-redesign` Lên `main`
+
+Hiện tồn tại hai module kiểm tra `PAYMENTS_ENABLED` trên hai nhánh tách biệt:
+1. Nhánh `hotfix/payments-old-flow-lockdown`: `infrastructure/security/paymentKillSwitch.ts` (`isPaymentsEnabled` so sánh `env.PAYMENTS_ENABLED?.trim() === "true"` + `buildPaymentsDisabledResponsePayload()`, dùng tại `app/api/subscription/{checkout,confirm,webhook}/route.ts`).
+2. Nhánh `feat/premium-redesign`: `features/payments/shared/killSwitch.ts` (`isPaymentsEnabled` so sánh `.trim().toLowerCase() === "true"`, được re-export qua `features/payments/server/security.ts` và dùng tại `app/api/payments/{orders,plans}/route.ts` cùng 3 route cũ).
+
+Khi PR hotfix được hợp nhất vào `main` và rebase `feat/premium-redesign` lên `main`, thực hiện hợp nhất thành **một nguồn chân lý duy nhất** theo thứ tự sau:
+1. **Giữ một implementation duy nhất tại `infrastructure/security/paymentKillSwitch.ts`:**
+   * Chuẩn hóa hàm `isPaymentsEnabled(env = process.env): boolean` dùng `(env.PAYMENTS_ENABLED ?? "").trim().toLowerCase() === "true"` (mặc định tắt với mọi giá trị khác `"true"` / `undefined` / `""` / `"false"` / `"0"`).
+   * Giữ helper `buildPaymentsDisabledResponsePayload()` tại đây để tất cả endpoint trả chung mã lỗi HTTP `503` và `code: "PAYMENTS_DISABLED"`.
+2. **Xóa file trùng lặp & cập nhật import trên `feat/premium-redesign`:**
+   * Xóa `features/payments/shared/killSwitch.ts` (hoặc re-export 1 dòng trong thời gian rebase rồi xóa trước khi merge `feat/premium-redesign`).
+   * Đổi import trong `features/payments/server/security.ts`, `app/api/payments/orders/route.ts`, `app/api/payments/plans/route.ts`, và `app/api/subscription/{checkout,confirm,webhook}/route.ts` sang `@/infrastructure/security/paymentKillSwitch`.
+3. **Phân tách rõ phạm vi chặn khi tắt `PAYMENTS_ENABLED`:**
+   * **Chặn (`503`):** Toàn bộ luồng tạo đơn mới (`POST /api/payments/orders`) và toàn bộ luồng thanh toán cũ (`GET/POST /api/subscription/checkout`, `POST /api/subscription/confirm`, `POST /api/subscription/webhook`).
+   * **Vẫn cho phép chạy bình thường:** `GET /api/payments/plans` (trả `paymentsEnabled: false` để UI `/premium` & `/premium/checkout` phản ứng mượt), `POST /api/payments/webhooks/[provider]`, `GET /api/payments/orders/[id]`, `GET /api/cron/payments-reconcile`, `getActiveEntitlement`, và `GET /api/subscription/status` (đảm bảo đơn đã chuyển tiền trước khi tắt công tắc vẫn kích hoạt xong và người đang Premium không bị ảnh hưởng).
+4. **Kiểm tra chống trùng lặp sau rebase:** Chạy kiểm tra không còn từ khóa `features/payments/shared/killSwitch` và chỉ tồn tại duy nhất một hàm `function isPaymentsEnabled` trong toàn repo trước khi đẩy nhánh.
+
 
