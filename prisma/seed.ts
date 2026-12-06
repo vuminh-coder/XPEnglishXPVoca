@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { assertSafeSeedEnvironment } from "./seedGuard";
 import { MOCK_THEMES } from "@/features/vocabulary/data/mockThemes";
 import { MOCK_VOCABULARIES } from "./mock-vocabularies";
 import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
@@ -8,6 +9,8 @@ import { ESSENTIAL_PHRASAL_VERBS } from "@/features/vocabulary/data/phrasalVerbs
 import { ESSENTIAL_IDIOMS } from "@/features/vocabulary/data/idioms";
 import { seedListeningLessons } from "./seedListeningData";
 import { seedExamsData } from "./seedExamsData";
+
+assertSafeSeedEnvironment();
 
 const prisma = new PrismaClient();
 

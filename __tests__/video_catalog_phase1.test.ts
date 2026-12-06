@@ -434,68 +434,72 @@ describe("Phase 1: Video Catalog & Ingestion Engine Deep Test Suite", { timeout:
       const { signAuthToken } = await import("@/infrastructure/auth/jwt");
       const token = signAuthToken({ userId: "test_video_user", role: "USER" });
 
-      const testVideoId = "a1b2c3d4e5f";
+      // ID YouTube giả lập 11 ký tự duy nhất cho mỗi lần chạy (khớp /^[a-zA-Z0-9_-]{11}$/)
+      const uniqueTs = Date.now().toString(36).slice(-4).padStart(4, "0");
+      const uniqueRand = (Math.random().toString(36).replace(/[^a-z0-9]/g, "") + "0000").slice(0, 4);
+      const testVideoId = `vt${uniqueTs}${uniqueRand}x`;
       const testUrl = `https://www.youtube.com/watch?v=${testVideoId}`;
 
-      // Clean up beforehand
-      await prisma.lessonRequest.deleteMany({
-        where: { youtubeUrl: { contains: testVideoId } },
-      });
+      try {
+        // Clean up beforehand
+        await prisma.lessonRequest.deleteMany({
+          where: { youtubeUrl: { contains: testVideoId } },
+        });
 
-      // 1. First submission
-      const req1 = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          youtubeUrl: testUrl,
-          topicCategory: "TED-Ed",
-          notes: "Thử nghiệm tích hợp request lesson",
-        }),
-      }) as any;
+        // 1. First submission
+        const req1 = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            youtubeUrl: testUrl,
+            topicCategory: "TED-Ed",
+            notes: "Thử nghiệm tích hợp request lesson",
+          }),
+        }) as any;
 
-      const res1 = await postRequest(req1);
-      const data1 = await res1.json();
+        const res1 = await postRequest(req1);
+        const data1 = await res1.json();
 
-      expect(res1.status).toBe(200);
-      expect(data1.success).toBe(true);
-      expect(data1.request.status).toBe("PENDING");
+        expect(res1.status).toBe(200);
+        expect(data1.success).toBe(true);
+        expect(data1.request.status).toBe("PENDING");
 
-      // 2. Second duplicate submission
-      const req2 = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          youtubeUrl: testUrl,
-        }),
-      }) as any;
+        // 2. Second duplicate submission
+        const req2 = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            youtubeUrl: testUrl,
+          }),
+        }) as any;
 
-      const res2 = await postRequest(req2);
-      const data2 = await res2.json();
+        const res2 = await postRequest(req2);
+        const data2 = await res2.json();
 
-      expect(data2.alreadyRequested).toBe(true);
+        expect(data2.alreadyRequested).toBe(true);
 
-      // 3. GET listing (authenticated, no PII leak)
-      const reqGet = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }) as any;
-      const resGet = await getRequests(reqGet);
-      const dataGet = await resGet.json();
+        // 3. GET listing (authenticated, no PII leak)
+        const reqGet = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }) as any;
+        const resGet = await getRequests(reqGet);
+        const dataGet = await resGet.json();
 
-      expect(dataGet.success).toBe(true);
-      expect(dataGet.requests.some((r: any) => r.youtubeUrl.includes(testVideoId))).toBe(true);
-
-      // Cleanup
-      await prisma.lessonRequest.deleteMany({
-        where: { youtubeUrl: { contains: testVideoId } },
-      });
+        expect(dataGet.success).toBe(true);
+        expect(dataGet.requests.some((r: any) => r.youtubeUrl.includes(testVideoId))).toBe(true);
+      } finally {
+        await prisma.lessonRequest.deleteMany({
+          where: { youtubeUrl: { contains: testVideoId } },
+        });
+      }
     }, 25000);
   });
 });

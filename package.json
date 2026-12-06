@@ -14,11 +14,10 @@
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
-    "@supabase/supabase-js": "^2.108.2",
     "clsx": "^2.1.1",
     "framer-motion": "^12.42.2",
     "lucide-react": "^1.21.0",
-    "next": "16.2.9",
+    "next": "16.4.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "tailwind-merge": "^3.6.0",
@@ -26,23 +25,23 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
     "prisma": "^6.19.3",
-    "puppeteer-core": "^25.12.0",
-    "sharp": "^0.35.3",
-    "tailwindcss": "^4",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.15",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "4.1.12"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
+  "overrides": {
+    "cross-spawn": "7.1.2"
   }
 }

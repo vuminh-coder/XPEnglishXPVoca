@@ -1,0 +1,4 @@
+{
+  "description": "Danh sách hostname nhánh Neon dev/preview được phép chạy prisma db seed (chỉ ghi hostname, tuyệt đối KHÔNG ghi mật khẩu hay URL đầy đủ).",
+  "allowedDevHosts": []
+}
