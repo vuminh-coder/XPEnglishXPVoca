@@ -31,16 +31,16 @@ Kiến trúc cũ ở `app/api/subscription/*`, `features/premium/services/subscr
 
 | Câu hỏi | Quyết định cuối cùng | Ghi chú triển khai |
 | :--- | :--- | :--- |
-| **Q1. Nhà cung cấp** | **PayOS** làm cổng chính + interface **`PaymentProvider`** tách biệt | PayOS xử lý VietQR/chuyển khoản A2A; giữ interface `PaymentProvider` sạch để có thể cắm thêm cổng thẻ quốc tế sau nếu mở rộng tệp người đi làm. |
-| **Q2. Gói & Giá** | Giữ **`monthly` (`99.000 đ` / 30 ngày)** và **`yearly` (`828.000 đ` / 15 tháng = `456 ngày`)**; **ngừng bán mới `lifetime`** | Đặt `lifetime.active = false` trong `PlanCatalog` (không bán trên `/premium` hay `/premium/checkout`, từ chối tạo đơn mới cho `lifetime`); **giữ nguyên quyền lợi `lifetime`** cho các tài khoản cũ nếu đã sở hữu. |
-| **Q3. Gia hạn** | **Cộng dồn từ `max(endsAt, now)`**; đang có `LIFETIME` active -> trả **`HTTP 409`** | Tránh mất ngày cũ khi gia hạn và chặn mua thêm khi đã có quyền trọn đời. |
-| **Q4. Thời hạn đơn** | **`15 phút` (`900 giây`)** | Đồng bộ `expiresAt` phía server và `expiredAt` gửi sang PayOS. |
-| **Q5. Ca lệch** | Chuyển vào **`NEEDS_REVIEW` + Admin duyệt tay** | Phù hợp thực tế web học (phụ huynh chuyển hộ con, sai nội dung/số tiền/trễ hạn). |
-| **Q6. Hoàn tiền** | **Hoàn tiền thủ công 100% chỉ khi lỗi hệ thống / trùng đơn / lệch không kích hoạt được** | Đồng bộ nguyên văn chính sách hoàn tiền & bỏ gói `lifetime` mở bán trong `/premium/terms` (`features/premium/constants/legal.ts`). |
-| **Q7. Quyền lợi & Chặn tính năng** | **Phương án A:** Thống nhất **X2 XP** trên mọi route học/thi/game/PvP/reading + Khiên Streak + Vật phẩm hồ sơ; **chưa giới hạn AI ở đợt này** | *Ghi chú tương lai:* Có thể triển khai Phương án B (gợi ý Free `3` lượt AI/ngày) sau khi thu thập đủ dữ liệu sử dụng thực tế. |
-| **Q8. Admin** | Dùng **`Profile.role === "ADMIN"`** + lý do `>= 10` ký tự + `AuditLog` | Email nhận cảnh báo cấu hình qua biến môi trường `PAYMENTS_ALERT_EMAIL` (chỉ nằm trong env). |
-| **Q9. Ngưỡng cảnh báo** | Giữ các ngưỡng mặc định **+ bổ sung ngưỡng `"đơn PAID > 24h chưa có entitlement"`** | Bắt buộc quét cả độ trễ khi chạy trên chu kỳ cron Vercel Hobby. |
-| **Q10. Cron Vercel** | Giữ thiết kế **on-demand polling (`GET /api/payments/orders/[id]`) + cron `1 lần/ngày` (`vercel.json`)** cho gói Hobby | Cân nhắc nâng cấp Vercel Pro để chạy cron `*/5 * * * *` khi doanh thu vượt chi phí gói Pro. |
+| **Q1. Nhà cung cấp** | **PayOS** làm cổng chính + interface **`PaymentProvider`** tách biệt | PayOS xử lý VietQR/chuyển khoản A2A; hệ thống VietQR tĩnh & SePay cũ ngừng hoạt động sau khi chuyển; giữ `PaymentProvider` sạch để cắm cổng thẻ nếu cần. |
+| **Q2. Gói & Giá** | Giữ giá **`monthly` (`99.000 đ` / 30 ngày)** và **`yearly` -> đổi nhãn `"15 tháng"` (`828.000 đ` / cố định `456 ngày`)**; **ngừng bán mới `lifetime`** | Chọn **1 quy tắc ngày cố định** (`30` ngày / `456` ngày UTC ms) để khớp `subscriptionActivation.ts` & test biên; đặt `lifetime.active = false` trong `PlanCatalog`, giữ nguyên quyền cho tài khoản cũ. |
+| **Q3. Gia hạn** | **Cộng dồn từ `max(endsAt, now)`**; đang có `LIFETIME` active -> trả **`HTTP 409`** | Chống mất ngày cũ khi gia hạn và chặn mua thêm khi đã có quyền trọn đời. |
+| **Q4. Thời hạn đơn** | **`15 phút` (`900 giây`)** | Đồng bộ `expiresAt` phía server và `expiredAt` gửi sang cổng PayOS. |
+| **Q5. Ca lệch (cập nhật)** | - **Trả đúng số tiền + đúng mã nhưng trễ `<= 24h`** (đơn chưa hủy/hoàn): **tự kích hoạt**, ghi trạng thái/cờ **`LATE_PAID`** <br> - **Trả thừa**: **tự kích hoạt** và đánh dấu chờ hoàn phần dư <br> - **Trả thiếu / sai mã / trả 2 lần**: **`NEEDS_REVIEW`** | Hạn chế kẹt đơn cho ca chuyển trễ trong 24h hoặc chuyển dư nhẹ; mọi ca trả thiếu/sai mã/trả 2 lần đều vào hàng đợi Admin duyệt tay. *(Sẽ đồng bộ mã `orderService.ts` ở đợt sau H1–H4/G1–G3 hoặc đầu S5 theo duyệt).* |
+| **Q6. Hoàn tiền** | **Hoàn tiền thủ công chỉ cho lỗi hệ thống hoặc trả trùng** | **GỠ NGAY** chữ `"hoàn tiền 100% trong 7 ngày"` và mọi lời hứa chưa có quy trình phía sau (`CheckoutOrderSummary.tsx`, `legal.ts`). |
+| **Q7. Quyền lợi & Chặn tính năng** | **Phương án A:** Giữ nội dung mở; sửa copy khớp thực tế (gỡ `"39 đề thi và gia sư AI"`). **KHÔNG áp X2 XP cho bảng xếp hạng / PvP** | Xem mục **G3** bên dưới: đề xuất tách XP xếp hạng/PvP (`rankingXp`) khỏi XP học tập cá nhân (`totalXp`) để tránh mất công bằng xếp hạng. |
+| **Q8. Admin** | Dùng **`Profile.role === "ADMIN"`** + lý do `>= 10` ký tự + `AuditLog` | Email cảnh báo cấu hình qua `PAYMENTS_ALERT_EMAIL` (chỉ đặt trong biến môi trường). |
+| **Q9. Ngưỡng & Kênh cảnh báo** | Email Admin (`PAYMENTS_ALERT_EMAIL`) + hộp cảnh báo trên `/admin` theo các ngưỡng đã chốt | Gồm cả ngưỡng **`đơn PAID > 24h chưa có entitlement`** cho chu kỳ cron Vercel Hobby. |
+| **Q10. Cron Vercel** | Giữ thiết kế on-demand polling (`GET /api/payments/orders/[id]`) + cron hằng ngày | Bạn tự kiểm tra gói Vercel thực tế; cân nhắc nâng Pro khi doanh thu vượt phí Pro. |
 | **Phụ thuộc** | **Đã duyệt cài `zod@4.6.7` + `@payos/node@2.0.6`** | Ghim phiên bản chính xác, kiểm tra giấy phép & chạy `npm audit signatures`. |
 
 ---
@@ -566,4 +566,82 @@ Giữ nguyên bố cục **Apple Bento / Editorial Folio** đã được duyệt
   * Che số tài khoản ngân hàng chỉ giữ 4 số cuối (`***6688`).
   * Xóa/thay `"[REDACTED]"` đối với `signature`, `checksumKey`, `apiKey`, `authorization`, chuỗi kết nối DB (`DATABASE_URL`).
   * Không lưu và không xử lý thông tin thẻ ngân hàng.
+
+---
+
+## G2. Kế Hoạch Áp Dụng Migration `payments_v2` (Kiểm Chứng Postgres Thật & Hoàn Tác)
+
+> **Ràng buộc:** Không chạy migration lên DB Production từ máy agent. Toàn bộ bước kiểm chứng chạy trước trên PostgreSQL dev/CI.
+
+### 1. Quy trình kiểm chứng trên PostgreSQL thật (dev/CI)
+1. Khởi tạo DB trống trỏ bằng env local/dev (`localhost:5432/5433` hoặc nhánh Neon dev), nạp schema cũ từ nhánh chính:
+   ```bash
+   git show main:prisma/schema.prisma > schema.main.prisma
+   npx prisma db push --schema schema.main.prisma --skip-generate
+   ```
+2. Áp dụng file SQL additive [migration.sql](file:///e:/XP%20English%20%20XP%20Voca/prisma/migrations/20261207000000_payments_v2/migration.sql):
+   ```bash
+   npx prisma db execute --file prisma/migrations/20261207000000_payments_v2/migration.sql --schema prisma/schema.prisma
+   ```
+3. Kiểm tra bằng `prisma migrate diff --exit-code` xem schema DB sau khi chạy SQL có khớp **100% không sai lệch** với `prisma/schema.prisma` hay không:
+   ```bash
+   npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+   ```
+   *(Mã thoát `0` = hoàn toàn khớp; mã thoát `2` = có lệch cần chỉnh sửa migration trước khi hợp nhất PR).*
+
+### 2. Bảng `_prisma_migrations` trên Production sẽ cần gì?
+* Hiện tại trong Git chỉ có 1 migration cũ (`prisma/migrations/20260919000000_p0_task_xp_claim/migration.sql`) và `.github/workflows/ci.yml` đang dùng `prisma db push`.
+* **Kịch bản A — Nếu Production trước đây dùng `prisma db push` (chưa có bảng `_prisma_migrations` hoặc thiếu dòng `20260919000000_p0_task_xp_claim`):**
+  * Chạy `npx prisma migrate deploy` trực tiếp sẽ báo lỗi Prisma **`P3005`** (*"The database schema is not empty"*).
+  * **Kiểm tra chỉ-đọc trước khi chạy (`SELECT to_regclass('_prisma_migrations')`, `SELECT migration_name, finished_at FROM "_prisma_migrations" ORDER BY started_at`):**
+    1. Xác nhận cột `daily_tasks.xp_claimed` đã tồn tại trong DB production.
+    2. Thực hiện baseline không đụng dữ liệu: `npx prisma migrate resolve --applied 20260919000000_p0_task_xp_claim`.
+    3. Sau đó mới chạy `npx prisma migrate deploy` (chạy `20261207000000_payments_v2/migration.sql` và ghi nhận dòng lịch sử vào `_prisma_migrations`).
+* **Kịch bản B — Nếu Production đã dùng `prisma migrate deploy` từ đầu:** Chỉ cần chạy thẳng `npx prisma migrate deploy`.
+
+### 3. Tóm tắt SQL sẽ thực thi & Kịch bản Hoàn tác (Rollback SQL)
+* **SQL áp dụng (100% Additive, không `DROP`/`ALTER COLUMN` trên bảng cũ):**
+  * Tạo 4 enum (`PaymentOrderStatus`, `PaymentProviderType`, `PaymentEventProcessingStatus`, `EntitlementStatus`) có bẫy `duplicate_object`.
+  * Tạo 5 bảng mới với `IF NOT EXISTS`: `"plan_catalog"`, `"payment_orders"`, `"payment_events"`, `"subscription_entitlements"`, `"audit_logs"`.
+  * Tạo toàn bộ khóa duy nhất (`payment_orders_provider_order_code_key`, `payment_orders_user_id_idempotency_key_key`, `payment_events_provider_provider_event_id_key`, `subscription_entitlements_order_id_key`, `subscription_entitlements_legacy_order_id_key`) và các chỉ mục hiệu năng (`IF NOT EXISTS`).
+  * Gắn 6 khóa ngoại (`FOREIGN KEY`) tham chiếu `"profiles"("id")` (`VarChar(255)`) và giữa các bảng thanh toán.
+* **SQL Hoàn tác (chỉ dùng khi vừa deploy xong mà phát hiện lỗi schema trước khi có đơn thật; chạy theo đúng thứ tự con -> cha để không vướng FK):**
+  ```sql
+  DROP TABLE IF EXISTS "payment_events";
+  DROP TABLE IF EXISTS "subscription_entitlements";
+  DROP TABLE IF EXISTS "payment_orders";
+  DROP TABLE IF EXISTS "audit_logs";
+  DROP TABLE IF EXISTS "plan_catalog";
+
+  DROP TYPE IF EXISTS "EntitlementStatus";
+  DROP TYPE IF EXISTS "PaymentEventProcessingStatus";
+  DROP TYPE IF EXISTS "PaymentProviderType";
+  DROP TYPE IF EXISTS "PaymentOrderStatus";
+  -- Nếu cần gỡ dòng lịch sử migration vừa baseline/apply:
+  -- DELETE FROM "_prisma_migrations" WHERE "migration_name" = '20261207000000_payments_v2';
+  ```
+
+---
+
+## G3. Đề Xuất Hàm Trung Tâm Hệ Số XP & Tách XP Xếp Hạng / PvP (Chờ Bạn Duyệt)
+
+### 1. Hiện trạng đọc `isPremium` thô và điểm ghép chung X2 XP
+* `app/api/user/activity-award/route.ts:52-60` và `app/api/onboarding/complete/route.ts:201-207`: Đọc trực tiếp `profile.isPremium` thô (riêng `activity-award` không kiểm tra `premiumExpiresAt`), sau đó cộng **XP đã nhân đôi** vào cả `Profile.totalXp` lẫn `DailySkillPractice.xpEarned`.
+* `app/api/leaderboard/route.ts:290,304,380` và `infrastructure/database/seasonStore.ts:31,53`: Bảng xếp hạng Toàn thời gian đọc `Profile.totalXp`; Bảng xếp hạng Tuần/Tháng & Phần thưởng Mùa (`/api/season/claim`) cộng `SUM(daily_skill_practice.xp_earned)`.
+* `app/api/pvp/match-submit/route.ts:164,192`: Cộng XP thắng/hòa/thua đấu trường trực tiếp vào `Profile.totalXp` và `DailySkillPractice.xpEarned`.
+* Các route học khác (`/api/exams/attempts`, `/api/games/record`, `/api/reading/[id]/submit`, `/api/user/skill-practice`, `/api/study-plan/task-complete`, `/api/ai/sessions`) hiện chưa dùng bộ tính hệ số chung.
+
+### 2. Kiến trúc đề xuất (`xpMultiplierService.ts`) — Chờ Duyệt Trước S6
+1. **Hàm trung tâm `resolveXpAward(userId, baseXp, context, now?)`:**
+   * Đọc quyền lợi thực qua `getEntitlement(userId, { now })` (theo hạn UTC thực tế, thay cho cột `profile.isPremium` thô) + kiểm tra `profile.doubleXpUntil > now`.
+   * Với **hoạt động học tập cá nhân** (`vocab`, `listening`, `reading`, `grammar`, `exam`, `game`, `onboarding`):
+     * `personalXp = baseXp * multiplier` (`multiplier = 2` nếu đang Premium hoặc còn hiệu lực Double XP, ngược lại `1`).
+     * `rankingXp = baseXp` (**luôn giữ 1X**).
+   * Với **đấu trường PvP (`/api/pvp/match-submit`)**:
+     * `personalXp = baseXp` (`1X`) và `rankingXp = baseXp` (`1X`) — **không nhân X2 XP từ gói Premium vào PvP** theo Q7.
+2. **Cách tách XP xếp hạng / PvP khỏi XP cá nhân (Đề xuất Phương án 1 — Additive, 0 làm lệch bảng xếp hạng):**
+   * Thêm `rankingXp Int @default(0) @map("ranking_xp")` vào `Profile` (backfill `ranking_xp = total_xp` lúc tạo cột) cho bảng xếp hạng All-time.
+   * Thêm `baseXpEarned Int @default(0) @map("base_xp_earned")` vào `DailySkillPractice` (backfill `base_xp_earned = xp_earned` lúc tạo cột) cho `app/api/leaderboard/route.ts` (Tuần/Tháng) và `infrastructure/database/seasonStore.ts` (Mùa).
+   * Nhờ đó: Học viên Premium vẫn nhận **X2 XP** cho cấp độ/tiến độ cá nhân (`Profile.totalXp`, biểu đồ `DailySkillPractice.xpEarned`), trong khi **Bảng xếp hạng & Mùa giải & PvP công bằng 100% trên thang `1X`** (`rankingXp` & `baseXpEarned`).
+
 
