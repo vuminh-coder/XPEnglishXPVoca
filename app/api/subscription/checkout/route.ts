@@ -11,7 +11,7 @@ import { PlanKey } from "@/features/premium/types";
 export async function GET(req: NextRequest) {
   try {
     const userId = await getAuthenticatedUserId(req);
-    if (!userId) {
+    if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const userId = await getAuthenticatedUserId(req);
-    if (!userId) {
+    if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

@@ -7,12 +7,21 @@ import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 
+function safeEqualFixedDigest(candidate: string | null | undefined, expected: string): boolean {
+  const cleanCandidate = candidate?.trim();
+  const cleanExpected = expected.trim();
+  if (!cleanCandidate || !cleanExpected) return false;
+
+  const a = crypto.createHash("sha256").update(cleanCandidate).digest();
+  const b = crypto.createHash("sha256").update(cleanExpected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 function hasValidWebhookSecret(req: NextRequest): boolean {
   const secret = process.env.PAYMENT_WEBHOOK_SECRET?.trim();
   if (!secret) return false;
   const header = req.headers.get("x-webhook-secret")?.trim();
-  if (!header || header.length !== secret.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(header), Buffer.from(secret));
+  return safeEqualFixedDigest(header, secret);
 }
 
 /**
@@ -55,7 +64,7 @@ export async function POST(req: NextRequest) {
 
     // 2. Check authenticated caller
     const callerId = await getAuthenticatedUserId(req);
-    if (!callerId) {
+    if (!callerId || callerId === "local_user" || callerId === "guest_user" || callerId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
