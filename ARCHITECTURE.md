@@ -92,7 +92,7 @@ e:\XP English  XP Voca\
 ├── infrastructure/                   # 🔌 EXTERNAL SYSTEMS & HARDWARE INTEGRATION
 │   ├── api/                          # API HTTP client & endpoints
 │   ├── auth/                         # JWT signing/verification, password hashing, getCurrentUser
-│   ├── database/                     # Prisma ORM client & Supabase storage client
+│   ├── database/                     # Prisma ORM client, seasonStore & vocabHelper
 │   ├── security/                     # Rate limiting & payload sanitization / validation
 │   └── webrtc/                       # WebRTC mesh / peer connection manager
 │
