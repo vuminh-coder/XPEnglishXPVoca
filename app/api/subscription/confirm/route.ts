@@ -6,6 +6,7 @@ import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
+import { isPaymentsEnabled } from "@/features/payments/shared/killSwitch";
 
 function safeEqualFixedDigest(candidate: string | null | undefined, expected: string): boolean {
   const cleanCandidate = candidate?.trim();
@@ -31,6 +32,18 @@ function hasValidWebhookSecret(req: NextRequest): boolean {
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(
+        {
+          success: false,
+          paymentsEnabled: false,
+          code: "PAYMENTS_DISABLED",
+          error: "Hệ thống chưa mở thanh toán.",
+        },
+        { status: 503 }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const planKey = (body?.planKey || "yearly") as PlanKey;
     const orderId = typeof body?.orderId === "string" ? body.orderId : undefined;

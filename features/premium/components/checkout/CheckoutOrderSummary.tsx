@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Gift, Check, ShieldCheck } from "lucide-react";
+import { Gift, Check } from "lucide-react";
 import { PlanKey, PlanConfig } from "../../types";
 import { PLANS } from "../../constants";
 
@@ -122,21 +122,6 @@ export function CheckoutOrderSummary({
                 <span className="leading-snug">{f}</span>
               </div>
             ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 100% 7-Day Money Back Guarantee Card */}
-      <div className="p-4 rounded-2xl bg-surface border border-theme shadow-2xs flex items-center gap-3 text-xs">
-        <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-2xs border border-emerald-200/60 dark:border-emerald-800/40 shrink-0">
-          <ShieldCheck className="w-4.5 h-4.5 stroke-[2.2]" />
-        </div>
-        <div>
-          <div className="font-bold text-main">
-            Cam kết hoàn tiền 100% trong 7 ngày
-          </div>
-          <div className="text-[0.6875rem] text-sub font-medium">
-            Bảo hiểm an tâm học tập tuyệt đối, không điều kiện rườm rà.
           </div>
         </div>
       </div>

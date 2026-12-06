@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { isPaymentsEnabled } from "../shared/killSwitch";
 import { redactSensitivePayload } from "../services/redaction";
 import {
   EntitlementSummary,
@@ -143,11 +144,7 @@ export async function checkDistributedRateLimit(
   return { allowed: true, limit: safeLimit, remaining: safeLimit - 1, resetSeconds };
 }
 
-export function isPaymentsEnabled(
-  env: Record<string, string | undefined> = process.env
-): boolean {
-  return (env.PAYMENTS_ENABLED || "").trim().toLowerCase() === "true";
-}
+export { isPaymentsEnabled };
 
 function collectAllowedOrigins(env: Record<string, string | undefined> = process.env): Set<string> {
   const allowed = new Set<string>();

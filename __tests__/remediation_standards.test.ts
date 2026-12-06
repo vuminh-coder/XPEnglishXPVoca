@@ -135,6 +135,7 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
     localStorage.clear();
     mockAuthState.userId = "usr_test_12345678";
     mockAuthState.isAdmin = false;
+    process.env.PAYMENTS_ENABLED = "true";
   });
 
   describe("T02: VietQR Checkout & Confirmation Guard", () => {

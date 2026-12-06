@@ -32,6 +32,9 @@ export function useCheckoutPayment() {
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [paymentAvailability, setPaymentAvailability] = useState<
+    "checking" | "enabled" | "disabled"
+  >("checking");
   const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
   const [serverOrder, setServerOrder] = useState<{
     id: string;
@@ -84,18 +87,36 @@ export function useCheckoutPayment() {
     return `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${plan.totalPriceNum}&addInfo=${desc}&accountName=${name}`;
   }, [plan.totalPriceNum, transferContent, serverOrder, selectedKey]);
 
-  // Pre-register order with backend and bind authoritative transferSyntax & VietQR URL
+  // Pre-register order with backend & enforce server PAYMENTS_ENABLED kill switch
   useEffect(() => {
     let active = true;
-    if (user?.id && user.id !== "local_user") {
-      fetch("/api/subscription/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planKey: selectedKey }),
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((json) => {
-          if (active && json?.success && json?.order?.transferSyntax) {
+    const isAuthenticated = Boolean(user?.id && user.id !== "local_user");
+
+    const checkAndInit = async () => {
+      try {
+        if (isAuthenticated) {
+          const res = await fetch("/api/subscription/checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ planKey: selectedKey }),
+          });
+          if (!active) return;
+
+          if (res.status === 503) {
+            setPaymentAvailability("disabled");
+            setServerOrder(null);
+            return;
+          }
+          const json = await res.json().catch(() => null);
+          if (!active) return;
+
+          if (json?.code === "PAYMENTS_DISABLED" || json?.paymentsEnabled === false) {
+            setPaymentAvailability("disabled");
+            setServerOrder(null);
+            return;
+          }
+          setPaymentAvailability("enabled");
+          if (res.ok && json?.success && json?.order?.transferSyntax) {
             setServerOrder({
               id: json.order.id,
               planKey: selectedKey,
@@ -103,9 +124,27 @@ export function useCheckoutPayment() {
               vietQrUrl: json.order.vietQrUrl,
             });
           }
-        })
-        .catch((err) => console.log("[Pre-order notice]:", err));
-    }
+          return;
+        }
+
+        const planRes = await fetch("/api/payments/plans", { cache: "no-store" });
+        if (!active) return;
+        const planJson = await planRes.json().catch(() => null);
+        if (!active) return;
+
+        if (!planRes.ok || planJson?.paymentsEnabled === false) {
+          setPaymentAvailability("disabled");
+          return;
+        }
+        setPaymentAvailability("enabled");
+      } catch (err) {
+        if (!active) return;
+        console.log("[Pre-order notice]:", err);
+        setPaymentAvailability("disabled");
+      }
+    };
+
+    void checkAndInit();
     return () => {
       active = false;
     };
@@ -128,6 +167,11 @@ export function useCheckoutPayment() {
     try {
       // 1. Poll server order verification status (activated only via bank webhook or Admin approval)
       const statusRes = await fetch("/api/subscription/checkout", { cache: "no-store" });
+      if (statusRes.status === 503) {
+        setPaymentAvailability("disabled");
+        setIsVerifying(false);
+        return;
+      }
       if (statusRes.ok) {
         const statusJson = await statusRes.json();
         if (statusJson.success && statusJson.isPremium && statusJson.order?.status === "completed") {
@@ -169,6 +213,12 @@ export function useCheckoutPayment() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ planKey: selectedKey }),
       });
+
+      if (res.status === 503) {
+        setPaymentAvailability("disabled");
+        setIsVerifying(false);
+        return;
+      }
 
       const json = await res.json();
 
@@ -230,6 +280,7 @@ export function useCheckoutPayment() {
     handleCopy,
     isVerifying,
     isSuccess,
+    paymentAvailability,
     receiptData,
     handleConfirmTransfer,
   };

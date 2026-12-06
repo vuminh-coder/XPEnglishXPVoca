@@ -4,6 +4,7 @@ import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 import { PlanKey } from "@/features/premium/types";
+import { isPaymentsEnabled } from "@/features/payments/shared/killSwitch";
 
 function safeEqualFixedDigest(candidate: string | null | undefined, expected: string): boolean {
   const cleanCandidate = candidate?.trim();
@@ -51,6 +52,18 @@ function verifyWebhookToken(req: NextRequest, rawBody: string): boolean {
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(
+        {
+          success: false,
+          paymentsEnabled: false,
+          code: "PAYMENTS_DISABLED",
+          error: "Hệ thống chưa mở thanh toán.",
+        },
+        { status: 503 }
+      );
+    }
+
     const rawBody = await req.text();
     if (!verifyWebhookToken(req, rawBody)) {
       return NextResponse.json(

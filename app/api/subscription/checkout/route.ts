@@ -4,12 +4,25 @@ import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
+import { isPaymentsEnabled } from "@/features/payments/shared/killSwitch";
 
 /**
  * Checks whether the current user's subscription order has been confirmed via webhook or Admin.
  */
 export async function GET(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(
+        {
+          success: false,
+          paymentsEnabled: false,
+          code: "PAYMENTS_DISABLED",
+          error: "Hệ thống chưa mở thanh toán.",
+        },
+        { status: 503 }
+      );
+    }
+
     const userId = await getAuthenticatedUserId(req);
     if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -62,6 +75,18 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(
+        {
+          success: false,
+          paymentsEnabled: false,
+          code: "PAYMENTS_DISABLED",
+          error: "Hệ thống chưa mở thanh toán.",
+        },
+        { status: 503 }
+      );
+    }
+
     const userId = await getAuthenticatedUserId(req);
     if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
