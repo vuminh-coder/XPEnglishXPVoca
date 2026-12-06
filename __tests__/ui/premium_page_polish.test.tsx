@@ -329,24 +329,30 @@ describe("Premium Page Editorial Redesign & A11y Polish", () => {
     });
   });
 
-  it("5. ShopSuiteNavTabs keeps 3 clean underline links and highlights Premium on /premium/terms and /premium/privacy", () => {
+  it("5. ShopSuiteNavTabs keeps 3 clean underline links and highlights Nâng cấp Premium on /premium/terms and /premium/privacy", () => {
     const { container } = render(<ShopSuiteNavTabs />);
     expect(container.querySelector(".bg-\\[\\#f5f7fa\\]")).toBeNull();
     const links = screen.getAllByRole("link");
     expect(links).toHaveLength(3);
-    const activeLink = screen.getByRole("link", { name: "Premium" });
+    const activeLink = screen.getByRole("link", { name: "Nâng cấp Premium" });
     expect(activeLink).toHaveAttribute("aria-current", "page");
     expect(activeLink.className).toContain("text-brand-text");
 
     cleanup();
     mockPathname.mockReturnValue("/premium/terms");
     render(<ShopSuiteNavTabs />);
-    expect(screen.getByRole("link", { name: "Premium" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Nâng cấp Premium" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
 
     cleanup();
     mockPathname.mockReturnValue("/premium/privacy");
     render(<ShopSuiteNavTabs />);
-    expect(screen.getByRole("link", { name: "Premium" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Nâng cấp Premium" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("6. Renders /premium/terms and /premium/privacy sub-routes with editorial layout, matching TOC anchors, truthful prices, and zero banned patterns", () => {

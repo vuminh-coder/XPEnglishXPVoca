@@ -99,7 +99,7 @@ export function PremiumPlanDeck({
                     <span className="text-base font-semibold text-main">{plan.name}</span>
                     <div className="flex items-center gap-2 shrink-0">
                       {isYearly && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border border-brand/35 text-brand-text bg-brand-tint/60">
+                        <span className="text-xs font-semibold text-brand-text">
                           Đề xuất
                         </span>
                       )}

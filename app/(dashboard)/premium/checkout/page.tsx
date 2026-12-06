@@ -5,7 +5,10 @@ import Link from "next/link";
 import { ArrowLeft, PauseCircle } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
-import { PremiumCheckoutSkeleton } from "@/features/premium/components/checkout/PremiumCheckoutSkeleton";
+import {
+  CheckoutBodySkeleton,
+  PremiumCheckoutSkeleton,
+} from "@/features/premium/components/checkout/PremiumCheckoutSkeleton";
 import {
   PageEntranceWrapper,
   MotionItem,
@@ -40,59 +43,35 @@ function CheckoutContent() {
       className="min-h-screen bg-canvas space-y-5 pb-28 font-sans antialiased text-main"
       suppressHydrationWarning
     >
-      {/* Top header aligned with ShopSuiteNavTabs underline links */}
+      {/* Mobile/tablet header aligned with /premium (hidden on Desktop where Sidebar owns navigation) */}
       <AppTopHeader
+        className="lg:hidden"
         showGamificationStats={false}
         hideMobileSearch={true}
-        rightMobileContent={
-          <Link
-            href="/premium"
-            aria-label="Quay lại bảng giá"
-            className="h-9 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden min-[360px]:inline">Bảng giá</span>
-          </Link>
-        }
-        rightDesktopContent={
-          <Link
-            href="/premium"
-            className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Quay lại bảng giá</span>
-          </Link>
-        }
       >
         <ShopSuiteNavTabs />
       </AppTopHeader>
 
-      <PageEntranceWrapper className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+      <PageEntranceWrapper className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-theme">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-sub">
-            <Link href="/dashboard" className="hover:text-main transition-colors">
-              Trang chủ
-            </Link>
-            <span>/</span>
-            <Link href="/premium" className="hover:text-main transition-colors">
-              Gói hội viên XP Pro
-            </Link>
-            <span>/</span>
-            <span className="text-brand-text font-bold">
-              Thanh toán VietQR Napas
-            </span>
-          </div>
+          <Link
+            href="/premium"
+            className="inline-flex items-center gap-1.5 min-h-[36px] text-sm font-medium text-brand-text hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-md"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Quay lại Nâng cấp Premium</span>
+          </Link>
 
           <Link
             href="/premium?tab=orders"
-            className="text-xs font-semibold text-sub hover:text-brand-text transition-colors"
+            className="inline-flex items-center min-h-[36px] text-xs font-medium text-sub hover:text-main hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-md"
           >
-            Xem lịch sử giao dịch →
+            Lịch sử giao dịch
           </Link>
         </div>
 
         {paymentAvailability === "checking" ? (
-          <PremiumCheckoutSkeleton />
+          <CheckoutBodySkeleton />
         ) : paymentAvailability === "disabled" ? (
           <MotionItem>
             <section
@@ -116,7 +95,7 @@ function CheckoutContent() {
                   href="/premium"
                   className="py-2.5 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition-colors"
                 >
-                  Quay lại bảng giá
+                  Về trang Nâng cấp Premium
                 </Link>
                 <Link
                   href="/dashboard"

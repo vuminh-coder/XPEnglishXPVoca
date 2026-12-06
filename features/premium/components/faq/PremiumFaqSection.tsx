@@ -40,34 +40,31 @@ function getOrderStatusConfig(status: string) {
       return {
         label: "Đã thanh toán",
         Icon: CheckCircle2,
-        className:
-          "border-emerald-accent/35 bg-emerald-tint/55 text-emerald-text",
+        className: "bg-emerald-tint/60 text-emerald-text",
       };
     case "pending":
       return {
         label: "Đang chờ",
         Icon: Clock,
-        className:
-          "border-amber-accent/35 bg-amber-tint/55 text-amber-text",
+        className: "bg-amber-tint/60 text-amber-text",
       };
     case "cancelled":
       return {
         label: "Đã hủy",
         Icon: XCircle,
-        className:
-          "border-crimson-accent/35 bg-crimson-tint/55 text-crimson-text",
+        className: "bg-crimson-tint/60 text-crimson-text",
       };
     case "expired":
       return {
         label: "Hết hạn",
         Icon: Ban,
-        className: "border-theme bg-canvas-subtle text-sub",
+        className: "bg-canvas-subtle text-sub",
       };
     default:
       return {
         label: "Không xác định",
         Icon: AlertCircle,
-        className: "border-theme bg-canvas-subtle text-sub",
+        className: "bg-canvas-subtle text-sub",
       };
   }
 }
@@ -109,7 +106,7 @@ export function PremiumOrdersPanel({
                 onClick={onRefreshOrders}
                 disabled={isLoadingOrders}
                 aria-label="Tải lại lịch sử giao dịch"
-                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-medium border border-theme text-sub hover:text-main hover:bg-canvas-subtle transition-colors motion-reduce:transition-none cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-medium text-sub hover:text-main hover:bg-canvas-subtle transition-colors motion-reduce:transition-none cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 ${isLoadingOrders ? "animate-spin motion-reduce:animate-none" : ""}`}
@@ -147,7 +144,7 @@ export function PremiumOrdersPanel({
               <button
                 type="button"
                 onClick={onRefreshOrders}
-                className="min-h-[36px] px-2.5 rounded-md border border-crimson-accent/40 text-xs font-semibold hover:bg-crimson-tint cursor-pointer"
+                className="min-h-[36px] px-1 text-xs font-semibold text-crimson-text underline underline-offset-4 hover:opacity-80 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson-accent/40 rounded"
               >
                 Thử lại
               </button>
@@ -183,7 +180,7 @@ export function PremiumOrdersPanel({
                         {formatVnd(ord.amount)}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-medium ${statusInfo.className}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${statusInfo.className}`}
                       >
                         <StatusIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{statusInfo.label}</span>

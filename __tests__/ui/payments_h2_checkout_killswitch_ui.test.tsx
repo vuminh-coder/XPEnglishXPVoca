@@ -69,6 +69,12 @@ describe("H2 — Checkout Kill Switch UI & Unbacked Refund Promise Removal", () 
 
     expect(screen.queryByAltText(/Mã QR Chuyển Khoản/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/0386766688/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Quay lại bảng giá/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Gói hội viên XP Pro/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Quay lại Nâng cấp Premium" })).toHaveAttribute(
+      "href",
+      "/premium"
+    );
   });
 
   it("removes 'hoàn tiền 7 ngày' and '39 đề thi và gia sư AI' from checkout summary and receipt", () => {

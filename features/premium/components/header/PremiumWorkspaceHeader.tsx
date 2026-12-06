@@ -42,10 +42,10 @@ export function PremiumWorkspaceHeader({
           onClick={onToggleOrders}
           aria-expanded={showOrders}
           aria-controls="premium-orders-panel"
-          className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+          className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
             showOrders
-              ? "border-brand text-brand-text bg-brand-tint/45"
-              : "border-theme text-sub hover:text-main hover:bg-canvas-subtle"
+              ? "text-brand-text bg-brand-tint/60 font-semibold"
+              : "text-sub hover:text-main hover:bg-canvas-subtle"
           }`}
         >
           <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
