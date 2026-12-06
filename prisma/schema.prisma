@@ -41,6 +41,8 @@ model Profile {
   premiumExpiresAt    DateTime?        @map("premium_expires_at")
   doubleXpUntil       DateTime?        @map("double_xp_until")
   subscriptionOrders  SubscriptionOrder[]
+  paymentOrders       PaymentOrder[]
+  subscriptionEntitlements SubscriptionEntitlement[]
   purchaseLogs        PurchaseLog[]
   vocabularies        UserVocabulary[]
   posts               Post[]
@@ -614,6 +616,166 @@ model SubscriptionOrder {
   @@index([status])
   @@index([transferSyntax])
   @@map("subscription_orders")
+}
+
+// === PAYMENTS V2 (SERVER-AUTHORITATIVE ORDERS, WEBHOOKS, ENTITLEMENTS, AUDIT) ===
+
+enum PaymentOrderStatus {
+  PENDING
+  PAID
+  EXPIRED
+  CANCELLED
+  FAILED
+  NEEDS_REVIEW
+  REFUNDED
+}
+
+enum PaymentProviderType {
+  PAYOS
+  SEPAY
+}
+
+enum PaymentEventProcessingStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  NEEDS_REVIEW
+  ERROR
+}
+
+enum EntitlementStatus {
+  ACTIVE
+  EXPIRED
+  REVOKED
+  SUPERSEDED
+}
+
+model PlanCatalog {
+  id                  String   @id @db.VarChar(50) // "monthly", "yearly", "lifetime"
+  name                String   @db.VarChar(120)
+  badge               String?  @db.VarChar(60)
+  durationDays        Int?     @map("duration_days") // 30, 456, or null for lifetime
+  isLifetime          Boolean  @default(false) @map("is_lifetime")
+  amountVnd           Int      @map("amount_vnd")
+  streakFreezesGift   Int      @default(0) @map("streak_freezes_gift")
+  unlockItemsJson     Json     @default("[]") @map("unlock_items_json")
+  active              Boolean  @default(true)
+  sortOrder           Int      @default(0) @map("sort_order")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  orders              PaymentOrder[]
+  entitlements        SubscriptionEntitlement[]
+
+  @@index([active, sortOrder])
+  @@map("plan_catalog")
+}
+
+model PaymentOrder {
+  id                    String             @id @default(uuid()) @db.VarChar(255)
+  userId                String             @map("user_id") @db.VarChar(255)
+  planId                String             @map("plan_id") @db.VarChar(50)
+  amountVnd             Int                @map("amount_vnd")
+  currency              String             @default("VND") @db.VarChar(10)
+  durationDaysSnapshot  Int?               @map("duration_days_snapshot")
+  isLifetimeSnapshot    Boolean            @default(false) @map("is_lifetime_snapshot")
+  streakFreezesSnapshot Int                @default(0) @map("streak_freezes_snapshot")
+  unlockItemsSnapshot   Json               @default("[]") @map("unlock_items_snapshot")
+  status                PaymentOrderStatus @default(PENDING)
+  provider              PaymentProviderType
+  providerOrderCode     BigInt             @unique @map("provider_order_code")
+  providerPaymentLinkId String?            @unique @map("provider_payment_link_id") @db.VarChar(255)
+  transferSyntax        String?            @unique @map("transfer_syntax") @db.VarChar(100)
+  checkoutUrl           String?            @map("checkout_url") @db.Text
+  qrCodeData            String?            @map("qr_code_data") @db.Text
+  idempotencyKey        String             @map("idempotency_key") @db.VarChar(100)
+  expiresAt             DateTime           @map("expires_at") @db.Timestamptz
+  paidAt                DateTime?          @map("paid_at") @db.Timestamptz
+  cancelledAt           DateTime?          @map("cancelled_at") @db.Timestamptz
+  refundedAt            DateTime?          @map("refunded_at") @db.Timestamptz
+  lastProviderSyncAt    DateTime?          @map("last_provider_sync_at") @db.Timestamptz
+  receivedAmountVnd     Int?               @map("received_amount_vnd")
+  failureReason         String?            @map("failure_reason") @db.VarChar(500)
+  notes                 String?            @db.Text
+  createdAt             DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  user        Profile                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan        PlanCatalog              @relation(fields: [planId], references: [id], onDelete: Restrict)
+  events      PaymentEvent[]
+  entitlement SubscriptionEntitlement?
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, status, createdAt])
+  @@index([status, expiresAt])
+  @@index([createdAt])
+  @@map("payment_orders")
+}
+
+model PaymentEvent {
+  id                String                       @id @default(uuid()) @db.VarChar(255)
+  provider          PaymentProviderType
+  providerEventId   String                       @map("provider_event_id") @db.VarChar(255)
+  orderId           String?                      @map("order_id") @db.VarChar(255)
+  providerOrderCode BigInt?                      @map("provider_order_code")
+  eventType         String                       @map("event_type") @db.VarChar(80)
+  signatureValid    Boolean                      @map("signature_valid")
+  processingStatus  PaymentEventProcessingStatus @default(RECEIVED) @map("processing_status")
+  amountVnd         Int?                         @map("amount_vnd")
+  errorReason       String?                      @map("error_reason") @db.VarChar(500)
+  maskedPayload     Json                         @map("masked_payload")
+  receivedAt        DateTime                     @default(now()) @map("received_at") @db.Timestamptz
+  processedAt       DateTime?                    @map("processed_at") @db.Timestamptz
+
+  order PaymentOrder? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerEventId])
+  @@index([orderId, receivedAt])
+  @@index([processingStatus, receivedAt])
+  @@index([signatureValid, receivedAt])
+  @@map("payment_events")
+}
+
+model SubscriptionEntitlement {
+  id            String            @id @default(uuid()) @db.VarChar(255)
+  userId        String            @map("user_id") @db.VarChar(255)
+  orderId       String?           @unique @map("order_id") @db.VarChar(255)
+  legacyOrderId String?           @unique @map("legacy_order_id") @db.VarChar(255)
+  planId        String            @map("plan_id") @db.VarChar(50)
+  startsAt      DateTime          @map("starts_at") @db.Timestamptz
+  endsAt        DateTime?         @map("ends_at") @db.Timestamptz
+  isLifetime    Boolean           @default(false) @map("is_lifetime")
+  status        EntitlementStatus @default(ACTIVE)
+  source        String            @default("PAYMENT") @db.VarChar(50)
+  revokedAt     DateTime?         @map("revoked_at") @db.Timestamptz
+  revokeReason  String?           @map("revoke_reason") @db.VarChar(500)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+
+  user  Profile       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  order PaymentOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  plan  PlanCatalog   @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([userId, status, endsAt])
+  @@index([userId, isLifetime, status])
+  @@map("subscription_entitlements")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.VarChar(255)
+  actorId    String   @map("actor_id") @db.VarChar(255)
+  actorRole  String   @map("actor_role") @db.VarChar(30)
+  action     String   @db.VarChar(80)
+  targetType String   @map("target_type") @db.VarChar(80)
+  targetId   String   @map("target_id") @db.VarChar(255)
+  reason     String   @db.Text
+  metadata   Json?
+  ipHash     String?  @map("ip_hash") @db.VarChar(128)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([targetType, targetId, createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
 }
 
 model SeasonRewardClaim {
