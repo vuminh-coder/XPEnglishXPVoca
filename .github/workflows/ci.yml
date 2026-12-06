@@ -61,5 +61,10 @@ jobs:
       - name: Run Unit Tests
         run: npm run test
 
+      - name: Run Real Postgres DB Integration Tests (G1)
+        env:
+          RUN_DB_INTEGRATION: "true"
+        run: npx vitest run __tests__/db-integration/
+
       - name: Production Build Check
         run: npx next build --webpack
