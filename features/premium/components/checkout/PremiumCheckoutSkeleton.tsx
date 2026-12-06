@@ -4,42 +4,48 @@ import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import { AppTopHeaderSkeleton } from "@/shared/components/feedback/AppTopHeaderSkeleton";
 
 /**
- * Two-column body skeleton without header bar, used inside `checkout/page.tsx`
- * while `paymentAvailability === "checking"` so we never render a duplicate header.
+ * Two-column body skeleton matching the flat editorial `CheckoutOrderSummary` + `CheckoutQrTerminal`.
  */
 export function CheckoutBodySkeleton() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start select-none">
-      {/* Left Column (5/12): Summary Card */}
+      {/* Left Column (5/12): Segmented Cycle Switcher + Summary Card */}
       <div className="lg:col-span-5 space-y-4">
-        <ShimmerBox className="h-10 rounded-full" />
-        <div className="rounded-2xl bg-surface border border-theme p-6 space-y-4">
+        <ShimmerBox className="h-11 rounded-xl" />
+        <div className="rounded-2xl bg-surface border border-theme p-5 sm:p-6 space-y-4">
           <ShimmerBox className="h-6 w-40 rounded" />
-          <ShimmerBox className="h-9 w-36 rounded-xl" />
-          <div className="space-y-2.5 pt-2">
-            {[1, 2, 3, 4].map((row) => (
+          <ShimmerBox className="h-9 w-36 rounded-lg" />
+          <div className="pt-3.5 border-t border-theme space-y-2">
+            {[1, 2, 3].map((row) => (
               <ShimmerBox key={row} className="h-4 w-full rounded" />
             ))}
           </div>
-          <ShimmerBox className="h-20 rounded-xl" />
+          <div className="pt-3.5 border-t border-theme space-y-2">
+            {[1, 2, 3].map((row) => (
+              <ShimmerBox key={row} className="h-4 w-5/6 rounded" />
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Right Column (7/12): QR Terminal */}
-      <div className="lg:col-span-7 space-y-4">
-        <div className="rounded-2xl bg-surface border border-theme p-4 sm:p-6 space-y-4">
-          <div className="flex flex-wrap justify-between items-center gap-2">
-            <ShimmerBox className="h-6 w-36 sm:w-48 rounded" />
-            <ShimmerBox className="h-6 w-20 rounded-xl" />
+      {/* Right Column (7/12): QR Terminal with hairline rows */}
+      <div className="lg:col-span-7">
+        <div className="rounded-2xl bg-surface border border-theme p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap justify-between items-center gap-2 pb-3.5 border-b border-theme">
+            <ShimmerBox className="h-6 w-44 rounded" />
+            <ShimmerBox className="h-6 w-16 rounded-lg" />
           </div>
 
-          <div className="h-48 sm:h-56 rounded-2xl bg-canvas-subtle flex items-center justify-center">
-            <ShimmerBox className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl" />
+          <div className="flex justify-center py-2">
+            <ShimmerBox className="w-44 h-44 sm:w-52 sm:h-52 rounded-xl" />
           </div>
 
-          <div className="space-y-2">
+          <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
             {[1, 2, 3, 4].map((r) => (
-              <ShimmerBox key={r} className="h-11 rounded-xl" />
+              <div key={r} className="py-3 flex justify-between items-center gap-3">
+                <ShimmerBox className="h-4 w-48 rounded" />
+                <ShimmerBox className="h-4 w-16 rounded" />
+              </div>
             ))}
           </div>
 
@@ -67,7 +73,7 @@ export function PremiumCheckoutSkeleton() {
       <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-theme">
           <ShimmerBox className="h-4 w-48 rounded" />
-          <ShimmerBox className="h-4 w-32 rounded" />
+          <ShimmerBox className="h-4 w-28 rounded" />
         </div>
 
         <CheckoutBodySkeleton />

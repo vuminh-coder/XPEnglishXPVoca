@@ -28,6 +28,7 @@ vi.mock("next/link", () => ({
 
 import PremiumCheckoutPage from "@/app/(dashboard)/premium/checkout/page";
 import { CheckoutOrderSummary } from "@/features/premium/components/checkout/CheckoutOrderSummary";
+import { CheckoutQrTerminal } from "@/features/premium/components/checkout/CheckoutQrTerminal";
 import { CheckoutSuccessReceipt } from "@/features/premium/components/checkout/CheckoutSuccessReceipt";
 import { PLANS } from "@/features/premium/constants";
 import { useAuthStore } from "@/stores/authStore";
@@ -95,5 +96,21 @@ describe("H2 — Checkout Kill Switch UI & Unbacked Refund Promise Removal", () 
       />
     );
     expect(receiptContainer.textContent).not.toMatch(/39 đề thi/i);
+
+    const { container: qrContainer } = render(
+      <CheckoutQrTerminal
+        plan={PLANS.yearly}
+        timeLeft={900}
+        formatTimer={() => "15:00"}
+        vietQrUrl="https://img.vietqr.io/image/MB-0386766688-compact2.png"
+        transferContent="XP PRO TEST"
+        copiedField={null}
+        onCopy={() => {}}
+        isVerifying={false}
+        onConfirmTransfer={() => {}}
+      />
+    );
+    expect(qrContainer.textContent).toContain("Thanh toán qua VietQR");
+    expect(qrContainer.textContent).toContain("Tôi đã chuyển khoản xong");
   });
 });
