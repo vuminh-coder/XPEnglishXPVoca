@@ -1087,4 +1087,277 @@ describe("Payments V2 S2 — Pure Domain Services & Concurrency Safety", () => {
     expect(badReceiver.outcome).toBe("NEEDS_REVIEW");
     expect(badReceiver.reason).toBe("RECEIVER_ACCOUNT_MISMATCH");
   });
+
+  it("G1 & G2: marks order FAILED with redacted failureReason on provider error and stops reusing PENDING orders with <60s left", async () => {
+    const h = createStatefulPaymentHarness();
+    const t0 = new Date("2026-12-07T08:00:00.000Z");
+
+    // G1: Provider link initialization throws with raw DB connection string / API key
+    await expect(
+      createOrder(
+        {
+          userId: "usr_alice",
+          planId: "monthly",
+          idempotencyKey: "g1111111-1111-4111-8111-111111111111",
+          now: t0,
+        },
+        {
+          db: h.db as never,
+          initializeProviderLink: async () => {
+            throw new Error(
+              "Upstream error postgresql://user:secret_pass@neon.tech/prod"
+            );
+          },
+        }
+      )
+    ).rejects.toMatchObject({ code: "PROVIDER_INIT_FAILED", statusHint: 502 });
+
+    expect(h.orders[0]?.status).toBe("FAILED");
+    expect(h.orders[0]?.failureReason).not.toContain("secret_pass");
+    expect(h.orders[0]?.failureReason).toContain("[REDACTED]");
+
+    // G2: Create valid order at t0 (expires t0 + 15m), then retry at t0 + 14m20s (<60s left)
+    const first = await createOrder(
+      {
+        userId: "usr_bob",
+        planId: "monthly",
+        idempotencyKey: "g2111111-1111-4111-8111-111111111111",
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    expect(first.created).toBe(true);
+
+    const nearExpiry = new Date(t0.getTime() + 14 * 60 * 1000 + 20 * 1000);
+    const second = await createOrder(
+      {
+        userId: "usr_bob",
+        planId: "monthly",
+        idempotencyKey: "g2222222-2222-4222-8222-222222222222",
+        now: nearExpiry,
+      },
+      { db: h.db as never }
+    );
+    expect(second.created).toBe(true);
+    expect(second.reusedBy).toBeNull();
+    expect(second.order.id).not.toBe(first.order.id);
+  });
+
+  it("G3: expireOrders reconciles gateway-PAID orders instead of closing them and tolerates cancel network errors", async () => {
+    const h = createStatefulPaymentHarness();
+    const t0 = new Date("2026-12-07T09:00:00.000Z");
+
+    const { order: paidInTime } = await createOrder(
+      {
+        userId: "usr_alice",
+        planId: "monthly",
+        idempotencyKey: "g3111111-1111-4111-8111-111111111111",
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    const { order: paidLate } = await createOrder(
+      {
+        userId: "usr_bob",
+        planId: "monthly",
+        idempotencyKey: "g3222222-2222-4222-8222-222222222222",
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    const { order: unpaid } = await createOrder(
+      {
+        userId: "usr_alice",
+        planId: "yearly",
+        idempotencyKey: "g3333333-3333-4333-8333-333333333333",
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+
+    const tSweep = new Date(t0.getTime() + 16 * 60 * 1000);
+    const res = await expireOrders(
+      { now: tSweep },
+      {
+        db: h.db as never,
+        inspectProviderBeforeExpire: async (ord) => {
+          if (ord.id === paidInTime.id) {
+            return {
+              status: "PAID",
+              paidAmountVnd: 99_000,
+              paidAt: new Date(t0.getTime() + 5 * 60 * 1000),
+              providerEventId: "evt_reconcile_in_time",
+            };
+          }
+          if (ord.id === paidLate.id) {
+            return {
+              status: "PAID",
+              paidAmountVnd: 99_000,
+              paidAt: new Date(t0.getTime() + 15 * 60 * 1000 + 5_000),
+              providerEventId: "evt_reconcile_late",
+            };
+          }
+          return { status: "EXPIRED" };
+        },
+        cancelProviderOrder: async () => {
+          throw new Error("Transient cancel failure should not block DB expiration");
+        },
+      }
+    );
+
+    expect(res.scannedCount).toBe(3);
+    expect(res.reconciledPaidOrderIds).toEqual([paidInTime.id]);
+    expect(res.needsReviewOrderIds).toEqual([paidLate.id]);
+    expect(res.expiredOrderIds).toEqual([unpaid.id]);
+    expect((await getEntitlement("usr_alice", { now: tSweep, db: h.db as never })).isPremium).toBe(
+      true
+    );
+    expect((await getEntitlement("usr_bob", { now: tSweep, db: h.db as never })).isPremium).toBe(
+      false
+    );
+  });
+
+  it("G4: routes PAID_AFTER_CANCEL and CURRENCY_MISMATCH to NEEDS_REVIEW and allows exact-expiry boundary millisecond", async () => {
+    const h = createStatefulPaymentHarness();
+    const t0 = new Date("2026-12-07T10:00:00.000Z");
+
+    const { order: cancelledOrder } = await createOrder(
+      {
+        userId: "usr_alice",
+        planId: "monthly",
+        idempotencyKey: "g4111111-1111-4111-8111-111111111111",
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    cancelledOrder.status = "CANCELLED";
+
+    const cancelPay = await applyVerifiedPayment(
+      {
+        provider: "PAYOS",
+        providerEventId: "evt_after_cancel",
+        providerOrderCode: cancelledOrder.providerOrderCode,
+        amountVnd: 99_000,
+        isIncomingCredit: true,
+        receiverAccountMatches: true,
+        rawPayload: {},
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    expect(cancelPay.outcome).toBe("NEEDS_REVIEW");
+    expect(cancelPay.reason).toBe("PAID_AFTER_CANCEL");
+
+    const { order: usdOrder } = await createOrder(
+      {
+        userId: "usr_bob",
+        planId: "monthly",
+        idempotencyKey: "g4222222-2222-4222-8222-222222222222",
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    const badCurrency = await applyVerifiedPayment(
+      {
+        provider: "PAYOS",
+        providerEventId: "evt_bad_currency",
+        providerOrderCode: usdOrder.providerOrderCode,
+        amountVnd: 99_000,
+        currency: "USD",
+        isIncomingCredit: true,
+        receiverAccountMatches: true,
+        rawPayload: {},
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    expect(badCurrency.outcome).toBe("NEEDS_REVIEW");
+    expect(badCurrency.reason).toBe("CURRENCY_MISMATCH");
+
+    // Exact millisecond equality occurredAt === expiresAt stays valid (only > expiresAt is late)
+    const { order: boundaryOrder } = await createOrder(
+      {
+        userId: "usr_alice",
+        planId: "monthly",
+        idempotencyKey: "g4333333-3333-4333-8333-333333333333",
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    const exactRes = await applyVerifiedPayment(
+      {
+        provider: "PAYOS",
+        providerEventId: "evt_exact_boundary_ms",
+        providerOrderCode: boundaryOrder.providerOrderCode,
+        amountVnd: 99_000,
+        isIncomingCredit: true,
+        receiverAccountMatches: true,
+        occurredAt: boundaryOrder.expiresAt,
+        rawPayload: {},
+        now: t0,
+      },
+      { db: h.db as never }
+    );
+    expect(exactRes.outcome).toBe("PAID");
+  });
+
+  it("G5: evaluates legacy Profile fallback expiry strictly and never revives REVOKED v2 entitlements", async () => {
+    const h = createStatefulPaymentHarness();
+    const t0 = new Date("2026-12-07T11:00:00.000Z");
+
+    // Expired legacy profile must return false
+    h.profiles.set("usr_legacy_expired", {
+      id: "usr_legacy_expired",
+      isPremium: true,
+      premiumTier: "monthly",
+      premiumStartedAt: new Date("2026-10-01T00:00:00.000Z"),
+      premiumExpiresAt: new Date("2026-11-01T00:00:00.000Z"),
+      streakFreezes: 1,
+    });
+    expect(
+      (await getEntitlement("usr_legacy_expired", { now: t0, db: h.db as never })).isPremium
+    ).toBe(false);
+
+    // Valid legacy profile with no v2 entitlements returns true until expiry
+    h.profiles.set("usr_legacy_active", {
+      id: "usr_legacy_active",
+      isPremium: true,
+      premiumTier: "yearly",
+      premiumStartedAt: new Date("2026-11-01T00:00:00.000Z"),
+      premiumExpiresAt: new Date("2027-02-01T00:00:00.000Z"),
+      streakFreezes: 3,
+    });
+    const legacyActive = await getEntitlement("usr_legacy_active", { now: t0, db: h.db as never });
+    expect(legacyActive.isPremium).toBe(true);
+    expect(legacyActive.source).toBe("LEGACY_PROFILE");
+
+    // Revoked v2 entitlement MUST NOT fall back to stale Profile.isPremium=true
+    h.profiles.set("usr_revoked_v2", {
+      id: "usr_revoked_v2",
+      isPremium: true,
+      premiumTier: "yearly",
+      premiumStartedAt: t0,
+      premiumExpiresAt: new Date("2028-01-01T00:00:00.000Z"),
+      streakFreezes: 0,
+    });
+    h.entitlements.push({
+      id: "ent_revoked_1",
+      userId: "usr_revoked_v2",
+      orderId: null,
+      legacyOrderId: null,
+      planId: "yearly",
+      startsAt: t0,
+      endsAt: new Date("2028-01-01T00:00:00.000Z"),
+      isLifetime: false,
+      status: "REVOKED",
+      source: "PAYMENT",
+      revokedAt: t0,
+      revokeReason: "Refunded",
+      createdAt: t0,
+      updatedAt: t0,
+    });
+    expect(
+      (await getEntitlement("usr_revoked_v2", { now: t0, db: h.db as never })).isPremium
+    ).toBe(false);
+  });
 });
