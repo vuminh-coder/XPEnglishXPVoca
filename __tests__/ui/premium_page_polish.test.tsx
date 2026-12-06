@@ -1,16 +1,24 @@
 // @vitest-environment jsdom
 import React from "react";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  cleanup,
+  waitFor,
+} from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 
-const { mockPathname } = vi.hoisted(() => ({
+const { mockPathname, mockPush, mockUseReducedMotion } = vi.hoisted(() => ({
   mockPathname: vi.fn(() => "/premium"),
+  mockPush: vi.fn(),
+  mockUseReducedMotion: vi.fn(() => false),
 }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
-    push: vi.fn(),
+    push: mockPush,
     replace: vi.fn(),
     back: vi.fn(),
   }),
@@ -65,7 +73,7 @@ vi.mock("framer-motion", () => {
             ...rest
           }: Record<string, unknown> & { children?: React.ReactNode }) => {
             const cleanProps = Object.fromEntries(
-              Object.entries(rest).filter(([k]) => !MOTION_KEYS.has(k))
+              Object.entries(rest).filter(([k]) => !MOTION_KEYS.has(k)),
             );
             return React.createElement(tag, cleanProps, children);
           };
@@ -73,10 +81,10 @@ vi.mock("framer-motion", () => {
           cache.set(prop, Comp);
           return Comp;
         },
-      }
+      },
     ),
     AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-    useReducedMotion: () => false,
+    useReducedMotion: () => mockUseReducedMotion(),
   };
 });
 
@@ -85,10 +93,12 @@ import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs/ShopSuiteN
 import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
 
-describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
+describe("Premium Page Editorial Redesign & A11y Polish", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/premium");
     mockPathname.mockReturnValue("/premium");
+    mockPush.mockReset();
+    mockUseReducedMotion.mockReturnValue(false);
     useUiStore.setState({ theme: "light", sidebarCollapsed: false, sidebarOpen: false });
     useUserStore.setState({
       user: {
@@ -114,63 +124,62 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     vi.restoreAllMocks();
   });
 
-  it("1. Renders single unified Editorial header (desktop AppTopHeader hidden), 4-col metrics strip, symmetric 3 plans & interactive simulator", () => {
+  it("1. Renders lean editorial header, 2-plan radiogroup, single primary CTA, 4 benefits, and collapsed disclosures", () => {
     const fetchSpy = vi.spyOn(global, "fetch");
     const { container } = render(<PremiumPage />);
 
-    // Guest should not trigger background /api/subscription/checkout fetch
+    // Guest does not fetch orders on mount
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    // H1 & 4-col metrics strip
-    expect(screen.getByRole("heading", { name: /Gói Hội Viên XP Pro/i })).toBeInTheDocument();
-    expect(screen.getByText("~2.300 đ/ngày")).toBeInTheDocument();
-    expect(screen.getByText("39 đề thi")).toBeInTheDocument();
-    expect(screen.getByText("Hoàn tiền 7 ngày")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Nâng cấp Premium" }),
+    ).toBeInTheDocument();
 
-    // Exact 3 underline tabs
-    const tabs = screen.getAllByRole("tab");
-    expect(tabs).toHaveLength(3);
-    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    const radiogroup = screen.getByRole("radiogroup", { name: "Chọn gói Premium" });
+    expect(radiogroup).toBeInTheDocument();
 
-    // 3 symmetric pricing columns & single primary CTA button rule (#18)
-    const primaryLinks = container.querySelectorAll('a[class*="bg-brand "]');
-    expect(primaryLinks).toHaveLength(1);
-    expect(primaryLinks[0]).toHaveTextContent("Kích hoạt gói 1 năm");
-    expect(primaryLinks[0]).toHaveAttribute("href", "/premium/checkout?plan=yearly");
+    const radios = screen.getAllByRole("radio");
+    expect(radios).toHaveLength(2);
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByText("Đề xuất")).toBeInTheDocument();
 
-    // Interactive Score Simulator live on Tab 1: TOEIC 600 -> 860, IELTS 5.5 -> 7.0
-    const projectedScoreEl = screen.getByTestId("premium-projected-score");
-    expect(projectedScoreEl).toHaveTextContent("860");
-    fireEvent.click(screen.getByRole("button", { name: "IELTS" }));
-    expect(projectedScoreEl).toHaveTextContent("7.0");
+    // Only one primary CTA button
+    const primaryButtons = container.querySelectorAll('button[class*="bg-brand "]');
+    expect(primaryButtons).toHaveLength(1);
+    const ctaBtn = screen.getByRole("button", { name: "Thanh toán gói 1 năm" });
+    expect(ctaBtn).toBeInTheDocument();
 
-    const rangeSlider = screen.getByLabelText(/Điểm IELTS hiện tại/i) as HTMLInputElement;
-    fireEvent.change(rangeSlider, { target: { value: "6.5" } });
-    expect(projectedScoreEl).toHaveTextContent("8.0");
-    fireEvent.change(rangeSlider, { target: { value: "8.0" } });
-    expect(projectedScoreEl).toHaveTextContent("9.0");
+    // Subtle lifetime link remains reachable
+    const lifetimeLink = screen.getByRole("link", { name: "Gói trọn đời" });
+    expect(lifetimeLink).toHaveAttribute("href", "/premium/checkout?plan=lifetime");
+
+    // 4 short real benefits
+    const benefitList = screen.getByRole("list", { name: "Quyền lợi Premium" });
+    expect(benefitList.querySelectorAll("li")).toHaveLength(4);
+
+    // Comparison & FAQ start collapsed
+    expect(screen.getByRole("button", { name: "So sánh gói" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Hỏi đáp" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+
+    // Keyboard ArrowLeft switches radiogroup selection & updates primary CTA target
+    fireEvent.keyDown(radiogroup, { key: "ArrowLeft" });
+    expect(radios[0]).toHaveAttribute("aria-checked", "true");
+    expect(radios[1]).toHaveAttribute("aria-checked", "false");
+
+    const updatedCta = screen.getByRole("button", { name: "Thanh toán gói 1 tháng" });
+    fireEvent.click(updatedCta);
+    expect(mockPush).toHaveBeenCalledWith("/premium/checkout?plan=monthly");
   });
 
-  it("2. Switches cleanly across all 3 underline tabs with Arrow keys & clicks, displaying Comparison Table & Testimonials", () => {
-    render(<PremiumPage />);
-
-    const plansTab = screen.getByRole("tab", { name: /Bảng giá/i });
-    const compTab = screen.getByRole("tab", { name: /So sánh & Pro/i });
-
-    // WAI-ARIA ArrowRight switches from Plans -> Comparison
-    fireEvent.keyDown(plansTab, { key: "ArrowRight" });
-    expect(compTab).toHaveAttribute("aria-selected", "true");
-
-    // Comparison table + 4 pillars + 3 testimonials render cleanly
-    expect(screen.getByRole("table")).toBeInTheDocument();
-    expect(screen.getByText("So sánh tài khoản Miễn phí và XP Pro")).toBeInTheDocument();
-    expect(screen.getByText("4 Trụ cột công nghệ XP Pro")).toBeInTheDocument();
-    expect(screen.getByText("Nguyễn Hoàng Nam")).toBeInTheDocument();
-    expect(screen.getByText("Trần Thu Trang")).toBeInTheDocument();
-    expect(screen.getByText("Lê Minh Đức")).toBeInTheDocument();
-  });
-
-  it("3. Tab 3 (Giao dịch & FAQ) loads real VietQR orders when authenticated and toggles FAQ accordions", async () => {
+  it("2. Displays Emerald active Premium status banner with formatted date and handles invalid ?plan query safely", async () => {
+    window.history.replaceState(null, "", "/premium?plan=invalid_tier");
     useUserStore.setState({
       user: {
         id: "usr_vip_1234",
@@ -189,61 +198,141 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
       isAuthenticated: true,
     });
 
-    vi.spyOn(global, "fetch").mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          success: true,
-          isPremium: true,
-          orders: [
-            {
-              id: "ord_1",
-              planKey: "yearly",
-              amount: 828000,
-              transferSyntax: "XP PRO VIP1234",
-              status: "completed",
-            },
-            {
-              id: "ord_2",
-              planKey: "monthly",
-              amount: 99000,
-              transferSyntax: "XP PRO VIP1234_A1B2",
-              status: "pending",
-            },
-          ],
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      )
-    );
-
     render(<PremiumPage />);
 
-    // Pending badge count "1" visible on Orders tab
-    const ordersTab = await screen.findByRole("tab", { name: /Giao dịch & FAQ/i });
-    fireEvent.click(ordersTab);
+    expect(screen.getByText("Đang kích hoạt Premium")).toBeInTheDocument();
+    expect(screen.getByText(/01\/06\/2027/)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("Không tìm thấy gói được yêu cầu. Đã chọn Gói 1 năm."),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("3. Expands comparison table (<= 6 rows), FAQ accordions (<= 5 items), and renders legal links", () => {
+    mockUseReducedMotion.mockReturnValue(true);
+    render(<PremiumPage />);
+
+    const compToggle = screen.getByRole("button", { name: "So sánh gói" });
+    fireEvent.click(compToggle);
+    expect(compToggle).toHaveAttribute("aria-expanded", "true");
+
+    const table = screen.getByRole("table");
+    expect(table.querySelectorAll("tbody tr")).toHaveLength(5);
+
+    const faqToggle = screen.getByRole("button", { name: "Hỏi đáp" });
+    fireEvent.click(faqToggle);
+    expect(faqToggle).toHaveAttribute("aria-expanded", "true");
+
+    const firstFaq = screen.getByRole("button", {
+      name: /Sau khi chuyển khoản VietQR thì bao lâu/i,
+    });
+    expect(firstFaq).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(firstFaq);
+    expect(firstFaq).toHaveAttribute("aria-expanded", "true");
+
+    expect(screen.getByRole("link", { name: "Điều khoản sử dụng" })).toHaveAttribute(
+      "href",
+      "/terms",
+    );
+    expect(screen.getByRole("link", { name: "Chính sách bảo mật" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+  });
+
+  it("4. Lazily loads order history when toggled, distinguishes cancelled/pending/completed/expired statuses, and handles fetch errors", async () => {
+    useUserStore.setState({
+      user: {
+        id: "usr_vip_1234",
+        username: "minhanh",
+        email: "minhanh@xpenglish.vn",
+        fullName: "Nguyễn Minh Anh",
+        role: "USER",
+        xp: 800,
+        coins: 220,
+        level: 4,
+        isPremium: false,
+        streakFreezes: 1,
+      } as never,
+      isAuthenticated: true,
+    });
+
+    const fetchMock = vi
+      .spyOn(global, "fetch")
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            success: true,
+            orders: [
+              {
+                id: "ord_1",
+                planKey: "yearly",
+                amount: 828000,
+                transferSyntax: "XP PRO VIP1234",
+                status: "completed",
+              },
+              {
+                id: "ord_2",
+                planKey: "monthly",
+                amount: 99000,
+                transferSyntax: "XP PRO VIP1234_A1B2",
+                status: "pending",
+              },
+              {
+                id: "ord_3",
+                planKey: "monthly",
+                amount: 99000,
+                transferSyntax: "XP PRO VIP1234_C3D4",
+                status: "cancelled",
+              },
+              {
+                id: "ord_4",
+                planKey: "lifetime",
+                amount: 1490000,
+                transferSyntax: "XP PRO VIP1234_E5F6",
+                status: "expired",
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      )
+      .mockResolvedValueOnce(new Response("Error", { status: 500 }));
+
+    render(<PremiumPage />);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const ordersBtn = screen.getByRole("button", { name: "Lịch sử giao dịch" });
+    fireEvent.click(ordersBtn);
+    expect(ordersBtn).toHaveAttribute("aria-expanded", "true");
 
     await waitFor(() => {
       expect(screen.getByText("XP PRO VIP1234")).toBeInTheDocument();
-      expect(screen.getByText("XP PRO VIP1234_A1B2")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("Đang kích hoạt PRO")).toBeInTheDocument();
-    expect(screen.getByText("Hoàn tất")).toBeInTheDocument();
-    expect(screen.getByText("Chờ thanh toán")).toBeInTheDocument();
-    expect(screen.getByText("Cam kết hoàn tiền 100% trong 7 ngày")).toBeInTheDocument();
+    expect(screen.getByText("Đã thanh toán")).toBeInTheDocument();
+    expect(screen.getByText("Đang chờ")).toBeInTheDocument();
+    expect(screen.getByText("Đã hủy")).toBeInTheDocument();
+    expect(screen.getByText("Hết hạn")).toBeInTheDocument();
+    expect(screen.queryByText("Chờ thanh toán")).not.toBeInTheDocument();
 
-    // FAQ accordion toggle
-    const secondFaqBtn = screen.getByRole("button", {
-      name: /Chính sách hoàn tiền 100% trong 7 ngày hoạt động như thế nào/i,
+    // Refresh failure renders accessible alert without crashing
+    fireEvent.click(screen.getByRole("button", { name: "Tải lại lịch sử giao dịch" }));
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "Không tải được lịch sử giao dịch. Vui lòng thử lại.",
+      );
     });
-    expect(secondFaqBtn).toHaveAttribute("aria-expanded", "false");
-    fireEvent.click(secondFaqBtn);
-    expect(secondFaqBtn).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("4. ShopSuiteNavTabs renders crisp underline links instead of boxy HeaderPillContainer", () => {
+  it("5. ShopSuiteNavTabs keeps 3 clean underline links and unified Premium label", () => {
     const { container } = render(<ShopSuiteNavTabs />);
     expect(container.querySelector(".bg-\\[\\#f5f7fa\\]")).toBeNull();
-    const activeLink = screen.getByRole("link", { name: /Nâng cấp Premium/i });
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(3);
+    const activeLink = screen.getByRole("link", { name: "Premium" });
     expect(activeLink).toHaveAttribute("aria-current", "page");
     expect(activeLink.className).toContain("text-brand-text");
   });

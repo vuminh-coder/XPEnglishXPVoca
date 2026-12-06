@@ -1,332 +1,300 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
-  Check,
+  AlertCircle,
+  Ban,
+  CheckCircle2,
   ChevronDown,
   Clock,
-  Crown,
-  Flame,
   RefreshCw,
-  ShieldCheck,
-  Zap,
+  XCircle,
 } from "lucide-react";
+import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
+import { formatVnd } from "@/shared/utils/formatCurrency";
+import { formatDate } from "@/shared/utils/formatDate";
 import { FAQS, PLANS } from "../../constants";
 import { PlanKey, SubscriptionOrderSummary } from "../../types";
-import { useUserStore } from "@/stores/userStore";
-import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 
-export interface PremiumFaqSectionProps {
-  openFaqIdx: number | null;
-  onToggleFaq: (idx: number) => void;
-  selectedPlanKey?: PlanKey;
-  orders?: SubscriptionOrderSummary[];
-  isLoadingOrders?: boolean;
-  isAuthenticatedUser?: boolean;
-  onRefreshOrders?: () => void;
+export interface PremiumOrdersPanelProps {
+  showOrders: boolean;
+  isAuthenticatedUser: boolean;
+  orders: SubscriptionOrderSummary[];
+  isLoadingOrders: boolean;
+  ordersError: string | null;
+  onRefreshOrders: () => void;
 }
 
-const GUARANTEE_POINTS = [
-  "Không thủ tục phức tạp, phản hồi trong ngày",
-  "Hoàn trực tiếp về tài khoản ngân hàng của bạn",
-  "Bảo lưu vĩnh viễn từ vựng, điểm XP và lịch sử học",
-];
+function safeFormatOrderDate(value?: string | null): string | null {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return formatDate(value);
+}
 
-const ACTIVATION_STEPS = [
-  { num: "1", title: "Chọn gói cước phù hợp", desc: "Gói 1 tháng, 1 năm hoặc Trọn đời" },
-  { num: "2", title: "Quét mã VietQR Napas 24/7", desc: "Giữ đúng cú pháp XP PRO để đối soát tự động" },
-  { num: "3", title: "Mở khóa ngay trong 10–30 giây", desc: "Cập nhật đồng bộ VIP & tặng Khiên Streak tức thì" },
-];
+function getOrderStatusConfig(status: string) {
+  switch (status) {
+    case "completed":
+      return {
+        label: "Đã thanh toán",
+        Icon: CheckCircle2,
+        className:
+          "border-emerald-accent/35 bg-emerald-tint/55 text-emerald-text",
+      };
+    case "pending":
+      return {
+        label: "Đang chờ",
+        Icon: Clock,
+        className:
+          "border-amber-accent/35 bg-amber-tint/55 text-amber-text",
+      };
+    case "cancelled":
+      return {
+        label: "Đã hủy",
+        Icon: XCircle,
+        className:
+          "border-crimson-accent/35 bg-crimson-tint/55 text-crimson-text",
+      };
+    case "expired":
+      return {
+        label: "Hết hạn",
+        Icon: Ban,
+        className: "border-theme bg-canvas-subtle text-sub",
+      };
+    default:
+      return {
+        label: "Không xác định",
+        Icon: AlertCircle,
+        className: "border-theme bg-canvas-subtle text-sub",
+      };
+  }
+}
 
-export function PremiumFaqSection({
-  openFaqIdx,
-  onToggleFaq,
-  selectedPlanKey = "yearly",
-  orders = [],
-  isLoadingOrders = false,
-  isAuthenticatedUser = false,
+export function PremiumOrdersPanel({
+  showOrders,
+  isAuthenticatedUser,
+  orders,
+  isLoadingOrders,
+  ordersError,
   onRefreshOrders,
-}: PremiumFaqSectionProps) {
-  const user = useUserStore((s) => s.user);
-  const isPremium = Boolean(user?.isPremium);
-  const tierName =
-    user?.premiumTier && PLANS[user.premiumTier as PlanKey]
-      ? PLANS[user.premiumTier as PlanKey].name
-      : isPremium
-      ? "Gói Pro VIP"
-      : "Tài khoản Miễn phí";
-  const expiresLabel = user?.premiumExpiresAt
-    ? new Date(user.premiumExpiresAt).toLocaleDateString("vi-VN")
-    : isPremium && user?.premiumTier === "lifetime"
-    ? "Vĩnh viễn"
-    : "Chưa kích hoạt";
+}: PremiumOrdersPanelProps) {
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="space-y-7">
-      {/* 1. Top Row: Current Membership Status (5/12) + Live VietQR Order History (7/12) */}
-      <section
-        aria-label="Trạng thái hội viên và lịch sử giao dịch"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] pb-6 border-b border-theme"
-      >
-        {/* Left (5/12): Live Membership Summary */}
-        <div className="lg:col-span-5 lg:pr-8 space-y-4">
+    <AnimatePresence initial={false}>
+      {showOrders && (
+        <motion.section
+          id="premium-orders-panel"
+          aria-label="Lịch sử giao dịch"
+          aria-live="polite"
+          initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+          transition={
+            shouldReduceMotion
+              ? { duration: 0 }
+              : { duration: 0.16, ease: [0.2, 0, 0, 1] }
+          }
+          className="overflow-hidden border-b border-theme pb-5 space-y-3"
+        >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-main font-display flex items-center gap-2">
-              <Crown className={`w-4.5 h-4.5 ${isPremium ? "text-amber-500 fill-amber-500" : "text-muted-theme"}`} />
-              <span>Trạng thái hội viên của bạn</span>
+            <h2 className="text-base font-semibold text-main">
+              Lịch sử giao dịch
             </h2>
-            <span
-              className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                isPremium
-                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                  : "bg-canvas-subtle text-sub border border-theme"
-              }`}
-            >
-              {isPremium ? "Đang kích hoạt PRO" : "Miễn phí"}
-            </span>
-          </div>
-
-          <dl className="divide-y divide-[var(--xp-border)] border-y border-theme text-xs">
-            <div className="py-2.5 flex items-center justify-between gap-3">
-              <dt className="text-sub font-medium">Gói hiện tại</dt>
-              <dd className="font-bold text-main">{tierName}</dd>
-            </div>
-            <div className="py-2.5 flex items-center justify-between gap-3">
-              <dt className="text-sub font-medium">Hạn sử dụng</dt>
-              <dd className="font-bold text-main tabular-nums">{expiresLabel}</dd>
-            </div>
-            <div className="py-2.5 flex items-center justify-between gap-3">
-              <dt className="text-sub font-medium">Khiên bảo hộ Streak</dt>
-              <dd className="font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1 tabular-nums">
-                <Flame className="w-3.5 h-3.5 text-orange-500" />
-                <span>{user?.streakFreezes ?? 0} khiên</span>
-              </dd>
-            </div>
-          </dl>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href={`/premium/checkout?plan=${selectedPlanKey}`}
-              className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán qua VietQR"}</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
-            </Link>
-            {!isAuthenticatedUser && (
-              <Link
-                href="/login?redirect=%2Fpremium%3Ftab%3Dorders"
-                className="h-9 px-3.5 rounded-xl bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-bold inline-flex items-center transition-colors"
-              >
-                Đăng nhập xem hóa đơn
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Right (7/12): Live Order History from /api/subscription/checkout */}
-        <div className="lg:col-span-7 lg:pl-8 space-y-3 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-main font-display">
-                Lịch sử giao dịch VietQR
-              </h2>
-              <p className="text-xs text-sub font-medium mt-0.5">
-                Theo dõi mã nội dung chuyển khoản XP PRO và trạng thái đối soát
-              </p>
-            </div>
-            {isAuthenticatedUser && onRefreshOrders && (
+            {isAuthenticatedUser && (
               <button
                 type="button"
                 onClick={onRefreshOrders}
                 disabled={isLoadingOrders}
-                className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                aria-label="Tải lại lịch sử giao dịch"
+                className="inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-lg text-xs font-medium border border-theme text-sub hover:text-main hover:bg-canvas-subtle transition-colors motion-reduce:transition-none cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingOrders ? "animate-spin" : ""}`} />
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${isLoadingOrders ? "animate-spin motion-reduce:animate-none" : ""}`}
+                  aria-hidden="true"
+                />
                 <span>Làm mới</span>
               </button>
             )}
           </div>
 
-          {isLoadingOrders ? (
-            <div role="status" aria-label="Đang tải lịch sử giao dịch" className="space-y-2.5 pt-1">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="py-2.5 flex items-center justify-between gap-4 border-b border-theme"
-                >
-                  <ShimmerBox className="h-4 w-44 rounded" />
-                  <ShimmerBox className="h-4 w-24 rounded" />
-                </div>
-              ))}
-            </div>
-          ) : orders.length > 0 ? (
-            <div className="border-y border-theme sm:overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs block sm:table">
-                <thead className="hidden sm:table-header-group">
-                  <tr className="border-b border-theme text-[0.6875rem] uppercase tracking-wider text-sub">
-                    <th scope="col" className="py-2 pr-3 font-bold">Mã giao dịch</th>
-                    <th scope="col" className="py-2 px-3 font-bold">Gói cước</th>
-                    <th scope="col" className="py-2 px-3 font-bold">Số tiền</th>
-                    <th scope="col" className="py-2 pl-3 font-bold text-right">Trạng thái</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--xp-border)] block sm:table-row-group">
-                  {orders.map((ord) => {
-                    const isCompleted = ord.status === "completed";
-                    const pName = PLANS[ord.planKey as PlanKey]?.name.split("(")[0].trim() || ord.planKey;
-                    return (
-                      <tr
-                        key={ord.id}
-                        className="grid grid-cols-2 sm:table-row gap-x-2 gap-y-1.5 py-3 sm:py-0"
-                      >
-                        <td className="sm:table-cell sm:py-2.5 sm:pr-3 font-mono font-bold text-main break-all sm:whitespace-nowrap">
-                          {ord.transferSyntax}
-                        </td>
-                        <td className="order-3 sm:order-none sm:table-cell sm:py-2.5 sm:px-3 font-medium text-sub sm:whitespace-nowrap">
-                          {pName}
-                        </td>
-                        <td className="order-2 sm:order-none sm:table-cell text-right sm:text-left sm:py-2.5 sm:px-3 font-bold text-main tabular-nums whitespace-nowrap">
-                          {ord.amount.toLocaleString("vi-VN")} đ
-                        </td>
-                        <td className="order-4 sm:order-none sm:table-cell sm:py-2.5 sm:pl-3 text-right whitespace-nowrap">
-                          {isCompleted ? (
-                            <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
-                              <Check className="w-3.5 h-3.5 stroke-[2.6]" /> Hoàn tất
-                            </span>
-                          ) : (
-                            <Link
-                              href={`/premium/checkout?plan=${ord.planKey}`}
-                              className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline min-h-[2.25rem] sm:min-h-0"
-                            >
-                              <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
-                            </Link>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="py-5 border-y border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="space-y-0.5">
-                <p className="font-bold text-main">
-                  {isAuthenticatedUser
-                    ? "Bạn chưa có giao dịch nâng cấp nào"
-                    : "Chưa đồng bộ hóa đơn tài khoản"}
-                </p>
-                <p className="text-sub font-medium">
-                  Khi tạo đơn thanh toán VietQR, mã đối soát và hóa đơn điện tử sẽ hiển thị tại đây.
-                </p>
-              </div>
+          {!isAuthenticatedUser ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm text-sub">
+              <span>Đăng nhập để xem lịch sử giao dịch của bạn.</span>
               <Link
-                href={`/premium/checkout?plan=${selectedPlanKey}`}
-                className="text-xs font-bold text-brand-text hover:underline shrink-0 inline-flex items-center gap-1"
+                href="/login"
+                className="inline-flex items-center min-h-[36px] px-3 py-1 rounded-lg border border-theme font-medium text-brand-text hover:bg-canvas-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
-                <span>Tạo mã VietQR ngay</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                Đăng nhập
               </Link>
             </div>
-          )}
-        </div>
-      </section>
-
-      {/* 2. Bottom Row: Refund Guarantee + 3-Step Activation (5/12) + FAQ Accordion (7/12) */}
-      <section
-        aria-label="Hoàn tiền 7 ngày và câu hỏi thường gặp"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)]"
-      >
-        {/* Left (5/12): Refund Guarantee + 3-Step Activation Timeline (Balanced height) */}
-        <div className="lg:col-span-5 lg:pr-8 space-y-6">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-emerald-500 stroke-[2.2]" />
-              <h2 className="text-base font-bold text-main font-display">
-                Cam kết hoàn tiền 100% trong 7 ngày
-              </h2>
+          ) : isLoadingOrders ? (
+            <div className="space-y-2.5" aria-busy="true">
+              <ShimmerBox className="h-12 w-full rounded-lg" />
+              <ShimmerBox className="h-12 w-full rounded-lg" />
             </div>
-            <p className="text-xs sm:text-sm text-sub leading-relaxed font-medium">
-              Nếu 7 ngày đầu trải nghiệm bạn chưa hài lòng với gói Pro, hệ thống hoàn lại toàn bộ học phí.
-            </p>
-            <ul className="space-y-2 text-xs font-medium text-sub">
-              {GUARANTEE_POINTS.map((point) => (
-                <li key={point} className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          ) : ordersError ? (
+            <div
+              role="alert"
+              className="rounded-lg border border-crimson-accent/35 bg-crimson-tint/55 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-sm text-crimson-text"
+            >
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>{ordersError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={onRefreshOrders}
+                className="min-h-[36px] px-2.5 rounded-md border border-crimson-accent/40 text-xs font-semibold hover:bg-crimson-tint cursor-pointer"
+              >
+                Thử lại
+              </button>
+            </div>
+          ) : orders.length === 0 ? (
+            <p className="text-sm text-sub py-1">Chưa có giao dịch nào.</p>
+          ) : (
+            <ul className="divide-y divide-[var(--xp-border)] border-t border-theme">
+              {orders.map((ord) => {
+                const statusInfo = getOrderStatusConfig(ord.status);
+                const StatusIcon = statusInfo.Icon;
+                const planName =
+                  PLANS[ord.planKey as PlanKey]?.name || ord.planKey;
+                const dateLabel =
+                  safeFormatOrderDate(ord.activatedAt) ||
+                  safeFormatOrderDate(ord.createdAt);
 
-          <div className="pt-5 border-t border-theme space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sub flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>Quy trình kích hoạt tự động 24/7</span>
-            </h3>
-            <ol className="space-y-2.5">
-              {ACTIVATION_STEPS.map((st) => (
-                <li key={st.num} className="flex items-start gap-2.5 text-xs">
-                  <span className="w-5 h-5 rounded-full bg-brand-tint text-brand-text font-bold text-[0.6875rem] flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
-                    {st.num}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="font-bold text-main">{st.title}</div>
-                    <div className="text-sub font-medium">{st.desc}</div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-
-        {/* Right (7/12): FAQ Accordions */}
-        <div className="lg:col-span-7 lg:pl-8">
-          <h2 className="text-base font-bold text-main font-display mb-2">
-            Câu hỏi thường gặp
-          </h2>
-          <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
-                <div key={faq.q}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => onToggleFaq(idx)}
-                    className="w-full py-3.5 text-left flex items-center justify-between gap-4 text-xs sm:text-sm font-bold text-main hover:text-brand-text transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded"
+                return (
+                  <li
+                    key={ord.id}
+                    className="py-3 flex flex-wrap items-center justify-between gap-3 text-sm"
                   >
-                    <span>{faq.q}</span>
-                    <ChevronDown
-                      className={`w-4 h-4 shrink-0 transition-transform duration-200 stroke-[2.2] ${
-                        isOpen ? "rotate-180 text-brand-text" : "text-muted-theme"
-                      }`}
-                    />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
-                        className="overflow-hidden"
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="font-medium text-main">{planName}</div>
+                      <div className="text-xs text-sub tabular-nums">
+                        <span>{ord.transferSyntax}</span>
+                        {dateLabel && <span className="ml-2">{dateLabel}</span>}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 shrink-0">
+                      <span className="font-semibold text-main tabular-nums">
+                        {formatVnd(ord.amount)}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-medium ${statusInfo.className}`}
                       >
-                        <p className="pb-4 pr-2 sm:pr-8 text-xs sm:text-[0.8125rem] text-sub leading-relaxed font-medium">
-                          {faq.a}
+                        <StatusIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{statusInfo.label}</span>
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </motion.section>
+      )}
+    </AnimatePresence>
+  );
+}
+
+export interface PremiumFaqSectionProps {
+  openFaqIdx: number | null;
+  onToggleFaq: (idx: number) => void;
+}
+
+export function PremiumFaqSection({
+  openFaqIdx,
+  onToggleFaq,
+}: PremiumFaqSectionProps) {
+  const [showFaqList, setShowFaqList] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <section aria-label="Thông tin thêm" className="space-y-4">
+      <div className="border-t border-theme pt-4">
+        <button
+          type="button"
+          onClick={() => setShowFaqList((prev) => !prev)}
+          aria-expanded={showFaqList}
+          aria-controls="premium-faq-panel"
+          className="w-full min-h-[40px] flex items-center justify-between gap-2 text-left text-sm font-semibold text-main hover:text-brand-text transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-lg py-1"
+        >
+          <span>Hỏi đáp</span>
+          <ChevronDown
+            className={`w-4 h-4 text-sub shrink-0 transition-transform motion-reduce:transition-none ${
+              showFaqList ? "rotate-180" : ""
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <AnimatePresence initial={false}>
+          {showFaqList && (
+            <motion.div
+              id="premium-faq-panel"
+              initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.16, ease: [0.2, 0, 0, 1] }
+              }
+              className="overflow-hidden"
+            >
+              <div className="mt-2 divide-y divide-[var(--xp-border)] border-t border-theme">
+                {FAQS.map((item, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  const answerId = `premium-faq-answer-${idx}`;
+
+                  return (
+                    <div key={item.q} className="py-1">
+                      <button
+                        type="button"
+                        onClick={() => onToggleFaq(idx)}
+                        aria-expanded={isOpen}
+                        aria-controls={answerId}
+                        className="w-full min-h-[44px] py-2 flex items-center justify-between gap-3 text-left text-sm font-medium text-main hover:text-brand-text transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-md"
+                      >
+                        <span>{item.q}</span>
+                        <ChevronDown
+                          className={`w-4 h-4 text-sub shrink-0 transition-transform motion-reduce:transition-none ${
+                            isOpen ? "rotate-180" : ""
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      {isOpen && (
+                        <p id={answerId} className="pb-2.5 text-sm text-sub leading-relaxed">
+                          {item.a}
                         </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-    </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <footer className="border-t border-theme pt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-sub">
+        <Link
+          href="/terms"
+          className="inline-flex items-center min-h-[36px] underline-offset-4 hover:underline hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded"
+        >
+          Điều khoản sử dụng
+        </Link>
+        <Link
+          href="/privacy"
+          className="inline-flex items-center min-h-[36px] underline-offset-4 hover:underline hover:text-main focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded"
+        >
+          Chính sách bảo mật
+        </Link>
+      </footer>
+    </section>
   );
 }

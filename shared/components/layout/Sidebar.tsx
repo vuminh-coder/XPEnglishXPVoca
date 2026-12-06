@@ -605,7 +605,7 @@ function SidebarNavInner({
                                 <Crown className="w-[1.25rem] h-[1.25rem] text-amber-text" strokeWidth={1.85} />
                               </span>
                               <span className="font-semibold text-[0.875rem] whitespace-nowrap select-none">
-                                {user?.isPremium ? "Hội viên gói đầy đủ" : "Nâng cấp tài khoản"}
+                                Nâng cấp Premium
                               </span>
                             </div>
                           </Link>
@@ -684,9 +684,7 @@ function SidebarNavInner({
                 className="w-4 h-4 text-amber-text shrink-0"
                 strokeWidth={1.9}
               />
-              <span>
-                {user?.isPremium ? "Hội viên gói đầy đủ" : "Nâng cấp tài khoản"}
-              </span>
+              <span>Nâng cấp Premium</span>
             </Link>
           </div>
 

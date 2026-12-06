@@ -1,93 +1,99 @@
 import { describe, it, expect } from "vitest";
-import { PLANS, SUCCESS_STORIES, FAQS } from "../features/premium/constants";
+import { formatVnd, resolvePlanParam } from "../shared/utils/formatCurrency";
+import {
+  PLANS,
+  FAQS,
+  PREMIUM_PRIMARY_PLANS,
+  PREMIUM_REAL_BENEFITS,
+  PREMIUM_COMPARISON_ROWS,
+  YEARLY_TOTAL_PRICE,
+  YEARLY_DURATION_MONTHS,
+  YEARLY_MONTHLY_EQUIVALENT,
+} from "../features/premium/constants";
 
 describe("Premium Feature & Subscription Logic", () => {
-  describe("PLANS Data Integrity & Pricing", () => {
-    it("should contain all three core subscription plans: yearly, monthly, lifetime", () => {
-      expect(PLANS).toHaveProperty("yearly");
-      expect(PLANS).toHaveProperty("monthly");
-      expect(PLANS).toHaveProperty("lifetime");
+  describe("Shared currency & plan param utilities", () => {
+    it("should format VND amounts using Intl.NumberFormat vi-VN", () => {
+      const expected = (n: number) =>
+        new Intl.NumberFormat("vi-VN", {
+          style: "currency",
+          currency: "VND",
+          maximumFractionDigits: 0,
+        }).format(n);
+
+      expect(formatVnd(828000)).toBe(expected(828000));
+      expect(formatVnd(99000)).toBe(expected(99000));
+      expect(formatVnd(55200)).toBe(expected(55200));
+      expect(formatVnd(1490000)).toBe(expected(1490000));
+      expect(formatVnd(Number.NaN)).toBe(expected(0));
     });
 
-    it("should have correct prices and savings for the yearly plan", () => {
-      const yearly = PLANS.yearly;
-      expect(yearly.totalPriceNum).toBe(828000);
-      expect(yearly.pricePerMonthNum).toBe(69000);
-      expect(yearly.gifts.length).toBeGreaterThanOrEqual(3);
-      expect(yearly.keyHighlights.length).toBeGreaterThanOrEqual(5);
-    });
-
-    it("should provide flexible month-to-month access on monthly plan", () => {
-      const monthly = PLANS.monthly;
-      expect(monthly.totalPriceNum).toBe(99000);
-      expect(monthly.pricePerMonthNum).toBe(99000);
-      expect(monthly.badgeType).toBe("flex");
-    });
-
-    it("should offer lifetime benefits and golden crown gift on lifetime plan", () => {
-      const lifetime = PLANS.lifetime;
-      expect(lifetime.totalPriceNum).toBe(1490000);
-      expect(lifetime.badgeType).toBe("vip");
-      expect(lifetime.gifts.some((g) => g.text.includes("Vương Miện Vàng"))).toBe(true);
-    });
-  });
-
-  describe("Exam Score Simulator Calculations", () => {
-    it("should correctly estimate TOEIC score improvement capped at 990", () => {
-      const calculateToeic = (score: number) => Math.min(990, score + 260);
-
-      expect(calculateToeic(600)).toBe(860);
-      expect(calculateToeic(700)).toBe(960);
-      expect(calculateToeic(800)).toBe(990); // Capped at max 990
-      expect(calculateToeic(950)).toBe(990);
-    });
-
-    it("should correctly estimate IELTS score improvement capped at 9.0", () => {
-      const calculateIelts = (score: number) => Math.min(9.0, Number((score + 1.5).toFixed(1)));
-
-      expect(calculateIelts(5.5)).toBe(7.0);
-      expect(calculateIelts(6.5)).toBe(8.0);
-      expect(calculateIelts(8.0)).toBe(9.0); // Capped at max 9.0
-      expect(calculateIelts(8.5)).toBe(9.0);
-    });
-  });
-
-  describe("Testimonials & FAQs Content", () => {
-    it("should have at least 3 success stories with ratings and quotes", () => {
-      expect(SUCCESS_STORIES.length).toBeGreaterThanOrEqual(3);
-      SUCCESS_STORIES.forEach((story) => {
-        expect(story.name).toBeTruthy();
-        expect(story.role).toBeTruthy();
-        expect(story.badge).toBeTruthy();
-        expect(story.initials).toBeTruthy();
-        expect(story.quote).toBeTruthy();
+    it("should resolve valid and invalid ?plan query params safely", () => {
+      expect(resolvePlanParam(null)).toEqual({
+        planKey: "yearly",
+        isValid: true,
+        requestedPlan: null,
+      });
+      expect(resolvePlanParam("  ")).toEqual({
+        planKey: "yearly",
+        isValid: true,
+        requestedPlan: null,
+      });
+      expect(resolvePlanParam("MONTHLY")).toEqual({
+        planKey: "monthly",
+        isValid: true,
+        requestedPlan: "monthly",
+      });
+      expect(resolvePlanParam("lifetime")).toEqual({
+        planKey: "lifetime",
+        isValid: true,
+        requestedPlan: "lifetime",
+      });
+      expect(resolvePlanParam("vip_week")).toEqual({
+        planKey: "yearly",
+        isValid: false,
+        requestedPlan: "vip_week",
       });
     });
-
-    it("should include 100% 7-day refund guarantee policy in FAQs", () => {
-      const refundFaq = FAQS.find((f) => f.q.includes("hoàn tiền 100%"));
-      expect(refundFaq).toBeDefined();
-      expect(refundFaq?.a).toContain("7 ngày đầu tiên");
-    });
-
-    it("should include VietQR automatic payment information in FAQs", () => {
-      const qrFaq = FAQS.find((f) => f.q.includes("VietQR"));
-      expect(qrFaq).toBeDefined();
-      expect(qrFaq?.a).toContain("VietQR Napas 24/7");
-    });
   });
 
-  describe("Checkout Plans & Payment Config", () => {
-    it("should have valid billingDuration and pricing for checkout flow", () => {
-      expect(PLANS.yearly.billingDuration).toBe("12 tháng học + 3 tháng tặng kèm");
-      expect(PLANS.yearly.originalPriceFormatted).toBe("1.188.000 đ");
-      expect(PLANS.yearly.savingsFormatted).toContain("Tiết kiệm 360.000 đ");
-
-      expect(PLANS.monthly.billingDuration).toBe("30 ngày học toàn diện");
-      expect(PLANS.lifetime.billingDuration).toBe("Sở hữu vĩnh viễn trọn đời");
+  describe("PLANS Data Integrity & Transparent Math", () => {
+    it("should contain yearly, monthly, and lifetime plans with exact total prices", () => {
+      expect(PLANS.monthly.totalPriceNum).toBe(99000);
+      expect(PLANS.yearly.totalPriceNum).toBe(828000);
+      expect(PLANS.lifetime.totalPriceNum).toBe(1490000);
     });
 
-    it("should generate valid VietQR transfer syntax with prefix and short ID", () => {
+    it("should derive yearly monthly equivalent transparently from 15 months (828.000 / 15 = 55.200)", () => {
+      expect(YEARLY_TOTAL_PRICE).toBe(828000);
+      expect(YEARLY_DURATION_MONTHS).toBe(15);
+      expect(YEARLY_MONTHLY_EQUIVALENT).toBe(55200);
+      expect(PLANS.yearly.pricePerMonthNum).toBe(55200);
+      expect(PLANS.yearly.pricePerMonthFormatted).toBe(formatVnd(55200));
+      expect(PLANS.yearly.totalPriceFormatted).toBe(formatVnd(828000));
+    });
+
+    it("should keep primary radiogroup plans, benefits, comparison rows, and FAQs concise and truthful", () => {
+      expect(PREMIUM_PRIMARY_PLANS).toEqual(["monthly", "yearly"]);
+      expect(PREMIUM_REAL_BENEFITS).toHaveLength(4);
+      PREMIUM_REAL_BENEFITS.forEach((item) => {
+        expect(item.trim().split(/\s+/).length).toBeLessThanOrEqual(7);
+      });
+
+      expect(PREMIUM_COMPARISON_ROWS.length).toBeLessThanOrEqual(6);
+      expect(FAQS.length).toBeLessThanOrEqual(5);
+
+      const allText = [
+        ...PREMIUM_REAL_BENEFITS,
+        ...PREMIUM_COMPARISON_ROWS.flatMap((r) => [r.feature, r.freeValue, r.proValue]),
+        ...FAQS.flatMap((f) => [f.q, f.a]),
+      ].join(" ");
+
+      expect(allText).not.toMatch(/[·•→➔—&]/);
+      expect(allText).not.toContain("hoàn tiền");
+    });
+
+    it("should format standardized VietQR transfer syntax prefix correctly", () => {
       const userId = "usr_123456789abcdef";
       const shortId = userId.slice(0, 8).toUpperCase();
       const transferContent = `XP PRO ${shortId}`;
@@ -97,4 +103,3 @@ describe("Premium Feature & Subscription Logic", () => {
     });
   });
 });
-

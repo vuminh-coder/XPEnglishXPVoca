@@ -28,23 +28,10 @@ export interface PlanConfig {
   keyHighlights: string[];
 }
 
-export interface SuccessStory {
-  name: string;
-  role: string;
-  badge: string;
-  initials: string;
-  quote: string;
-  rating?: number;
-}
-
 export interface FaqItem {
   q: string;
   a: string;
 }
-
-export type ExamType = "toeic" | "ielts";
-
-export type PremiumTab = "plans" | "comparison" | "orders";
 
 export interface SubscriptionOrderSummary {
   id: string;
@@ -64,10 +51,4 @@ export interface ComparisonFeatureRow {
   detail: string;
   freeValue: string;
   proValue: string;
-}
-
-export interface ScoreSimulatorResult {
-  targetExam: ExamType;
-  currentScore: number;
-  estimatedProScore: number;
 }

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShoppingBag, Crown, User } from "lucide-react";
+import { ShoppingBag, ShieldCheck, User } from "lucide-react";
 
 export interface ShopSuiteNavTabsProps {
   className?: string;
@@ -30,10 +30,10 @@ export function ShopSuiteNavTabs({ className = "" }: ShopSuiteNavTabsProps) {
     },
     {
       href: "/premium",
-      label: "Nâng cấp Premium",
+      label: "Premium",
       active: isPremiumActive,
-      Icon: Crown,
-      inactiveIconClass: "text-amber-500 dark:text-amber-400",
+      Icon: ShieldCheck,
+      inactiveIconClass: "text-sub",
     },
     {
       href: "/profile",

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Gói Hội Viên Cao Cấp (Premium VIP)",
+  title: "Premium",
   description:
-    "Nâng cấp gói Premium VIP: Mở khóa không giới hạn bài học, nhận diện giọng nói AI không giới hạn và tính năng nâng cao.",
+    "Nâng cấp Premium XP English: nhân đôi XP, tặng khiên bảo vệ Streak, mở trang bị hồ sơ và cộng dồn thời hạn khi gia hạn.",
 };
 
 export default function PremiumLayout({
