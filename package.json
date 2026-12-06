@@ -40,8 +40,5 @@
     "tailwindcss": "4.3.5",
     "typescript": "^5",
     "vitest": "4.1.12"
-  },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
   }
 }
