@@ -345,6 +345,7 @@ vi.mock("@/features/payments/providers/registry", async () => {
   };
 });
 
+import { proxy } from "../proxy";
 import { GET as getPlans } from "../app/api/payments/plans/route";
 import { GET as listOrders, POST as createOrderRoute } from "../app/api/payments/orders/route";
 import { GET as getOrderDetail } from "../app/api/payments/orders/[id]/route";
@@ -727,5 +728,33 @@ describe("Payments V2 S4 — Zod-Validated API Route Handlers & Security Gates",
     expect(pollJson.order.status).toBe("PAID");
     expect(pollJson.entitlement.isPremium).toBe(true);
     expect(mockStore.entitlements).toHaveLength(1);
+  });
+
+  it("Rà soát S3-S4(a): allows unauthenticated cookie-less webhook traffic in proxy.ts without 100/min/IP throttle and reads rawBody once", async () => {
+    for (let i = 0; i < 105; i += 1) {
+      const req = new NextRequest("http://localhost:3000/api/payments/webhooks/payos", {
+        method: "POST",
+        headers: { "x-forwarded-for": "203.0.113.77" },
+        body: "{}",
+      });
+      const proxyRes = await proxy(req);
+      expect(proxyRes.status).not.toBe(401);
+      expect(proxyRes.status).not.toBe(403);
+      expect(proxyRes.status).not.toBe(429);
+    }
+
+    const reqSingleRead = new NextRequest(
+      "http://localhost:3000/api/payments/webhooks/payos",
+      {
+        method: "POST",
+        body: "{bad_json",
+      }
+    );
+    const cloneSpy = vi.spyOn(reqSingleRead, "clone");
+    const whRes = await webhookRoute(reqSingleRead, {
+      params: Promise.resolve({ provider: "payos" }),
+    });
+    expect(whRes.status).toBe(400);
+    expect(cloneSpy).not.toHaveBeenCalled();
   });
 });

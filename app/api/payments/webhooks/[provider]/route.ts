@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getTrustedClientIp, isStreamPayloadTooLarge } from "@/infrastructure/security/validation";
+import { isPayloadTooLarge } from "@/infrastructure/security/validation";
 import { getPaymentProvider } from "@/features/payments/providers/registry";
 import { PaymentProviderError } from "@/features/payments/providers/types";
 import { applyVerifiedPayment } from "@/features/payments/services/orderService";
@@ -18,6 +18,47 @@ function resolveProviderTypeFromParam(raw: string): PaymentProviderType | null {
   return null;
 }
 
+/**
+ * Reads webhook raw body stream strictly ONCE with a hard byte cap (64 KB).
+ * Never calls req.clone() and does not throttle shared gateway NAT IPs.
+ */
+async function readRawBodyOnceWithCap(
+  req: Request,
+  maxBytes: number
+): Promise<{ tooLarge: true } | { tooLarge: false; rawBody: string }> {
+  if (isPayloadTooLarge(req.headers.get("content-length"), maxBytes)) {
+    return { tooLarge: true };
+  }
+
+  if (!req.body) {
+    const rawBody = await req.text();
+    if (Buffer.byteLength(rawBody, "utf8") > maxBytes) {
+      return { tooLarge: true };
+    }
+    return { tooLarge: false, rawBody };
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return { tooLarge: true };
+    }
+    chunks.push(value);
+  }
+
+  const rawBody = Buffer.concat(chunks, totalBytes).toString("utf8");
+  return { tooLarge: false, rawBody };
+}
+
 export async function POST(
   req: Request,
   context: { params: Promise<{ provider: string }> }
@@ -32,33 +73,14 @@ export async function POST(
       );
     }
 
-    if (await isStreamPayloadTooLarge(req, MAX_WEBHOOK_BODY_BYTES)) {
+    const bodyRead = await readRawBodyOnceWithCap(req, MAX_WEBHOOK_BODY_BYTES);
+    if (bodyRead.tooLarge) {
       return NextResponse.json(
         { success: false, error: "Webhook payload exceeds maximum allowed size." },
         { status: 413 }
       );
     }
-
-    const clientIp = getTrustedClientIp(req);
-    const ipLimit = await checkDistributedRateLimit(
-      `webhook_ip:${providerType}:${clientIp}`,
-      180,
-      60_000
-    );
-    if (!ipLimit.allowed) {
-      return NextResponse.json(
-        { success: false, error: "Rate limit exceeded." },
-        { status: 429, headers: { "Retry-After": String(ipLimit.resetSeconds) } }
-      );
-    }
-
-    const rawBody = await req.text();
-    if (Buffer.byteLength(rawBody, "utf8") > MAX_WEBHOOK_BODY_BYTES) {
-      return NextResponse.json(
-        { success: false, error: "Webhook payload exceeds maximum allowed size." },
-        { status: 413 }
-      );
-    }
+    const rawBody = bodyRead.rawBody;
 
     const headers: Record<string, string | undefined> = {};
     req.headers.forEach((value, key) => {

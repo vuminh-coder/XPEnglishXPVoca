@@ -68,8 +68,10 @@ export async function proxy(request: NextRequest) {
   const rawSessionToken = request.cookies.get("xp_voca_session")?.value;
   const sessionPayload = rawSessionToken ? await verifyEdgeAuthToken(rawSessionToken) : null;
 
-  // ─── 1. PAYLOAD SIZE VALIDATION (APIs) ───
-  if (pathname.startsWith("/api/")) {
+  const isPaymentWebhookRoute = pathname.startsWith("/api/payments/webhooks/");
+
+  // ─── 1. PAYLOAD SIZE VALIDATION (APIs; webhook handles its own stricter 64KB single-read limit) ───
+  if (pathname.startsWith("/api/") && !isPaymentWebhookRoute) {
     const isMediaUploadRoute =
       pathname.startsWith("/api/listening/notes") || pathname.startsWith("/api/user/profile");
     const maxAllowedSize = isMediaUploadRoute ? MAX_MEDIA_PAYLOAD_SIZE : MAX_GENERAL_PAYLOAD_SIZE;
