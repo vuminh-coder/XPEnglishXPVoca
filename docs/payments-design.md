@@ -23,7 +23,7 @@
 Kiến trúc cũ ở `app/api/subscription/*`, `features/premium/services/subscriptionActivation.ts`, `features/premium/hooks/useCheckoutPayment.ts` và `stores/userStore.ts` tồn tại 8 rủi ro chính (`R1–R8`), nổi bật là:
 1. `POST /api/subscription/confirm` cho phép chính người dùng cuối hoặc caller không xác thực thanh toán kích hoạt hoặc gia hạn đơn (`pendingOrder` không bắt buộc có giao dịch ngân hàng), cộng thêm UI checkout có `localStorage` fallback và STK dự phòng hardcoded.
 2. `POST /api/subscription/webhook` không ghi bảng idempotency theo `eventId`, không kiểm tra `timestamp`/kiểu tiền vào/số tài khoản nhận, không xác thực chữ ký theo raw body chuẩn nhà cung cấp, và trả `404` khi đơn đã hoàn tất (gây retry thừa).
-3. Thiếu bảng `SubscriptionEntitlement` và bảng `PaymentEvent`; quyền lợi `isPremium` chỉ lưu trực tiếp trên `Profile` và mới chỉ được kiểm tra X2 XP tại `/api/user/activity-award` & `/api/onboarding/complete` (trong khi `activity-award/route.ts:57` chưa kiểm tra `premiumExpiresAt > now`).
+3. Thiếu bảng `SubscriptionEntitlement` và bảng `PaymentEvent`; quyền lợi `isPremium` chỉ lưu trực tiếp trên `Profile` và mới chỉ được kiểm tra X2 XP tại `/api/user/activity-award` & `/api/onboarding/complete` (**R5**: `X2 XP` có thể còn hiệu lực sau khi hết hạn vì route chỉ đọc cột `isPremium` mà không kiểm tra `premiumExpiresAt > now` — **được chốt xử lý ở S6** bằng hàm trung tâm đọc `SubscriptionEntitlement` còn hạn, xem mục bổ sung cuối tài liệu).
 
 ---
 
@@ -663,5 +663,26 @@ Khi PR hotfix được hợp nhất vào `main` và rebase `feat/premium-redesig
    * **Chặn (`503`):** Toàn bộ luồng tạo đơn mới (`POST /api/payments/orders`) và toàn bộ luồng thanh toán cũ (`GET/POST /api/subscription/checkout`, `POST /api/subscription/confirm`, `POST /api/subscription/webhook`).
    * **Vẫn cho phép chạy bình thường:** `GET /api/payments/plans` (trả `paymentsEnabled: false` để UI `/premium` & `/premium/checkout` phản ứng mượt), `POST /api/payments/webhooks/[provider]`, `GET /api/payments/orders/[id]`, `GET /api/cron/payments-reconcile`, `getActiveEntitlement`, và `GET /api/subscription/status` (đảm bảo đơn đã chuyển tiền trước khi tắt công tắc vẫn kích hoạt xong và người đang Premium không bị ảnh hưởng).
 4. **Kiểm tra chống trùng lặp sau rebase:** Chạy kiểm tra không còn từ khóa `features/payments/shared/killSwitch` và chỉ tồn tại duy nhất một hàm `function isPaymentsEnabled` trong toàn repo trước khi đẩy nhánh.
+
+---
+
+## Ghi Nhận Bổ Sung: R5 & Bảng Giá Trị Premium Thực Tế (Chưa Sửa Code)
+
+### 1. Rủi ro R5 — Hiệu lực X2 XP sau khi hết hạn
+* **Hiện trạng:** `X2 XP` có thể còn hiệu lực sau khi gói đã hết hạn vì route (như `app/api/user/activity-award/route.ts:52-60` và `app/api/onboarding/complete/route.ts:201-207`) chỉ đọc cột cache `Profile.isPremium` mà không đối chiếu `premiumExpiresAt > now` hay bảng entitlement thật.
+* **Phương án xử lý ở S6:** Thay mọi điểm đọc cột thô `Profile.isPremium` bằng **hàm trung tâm phía máy chủ theo `SubscriptionEntitlement` còn hạn** (`status = ACTIVE` và `isLifetime = true || endsAt > now` theo UTC server). Không dựa vào cron chạy bù để hạ quyền đúng hạn.
+
+### 2. Bảng Giá Trị Premium Thực Tế Trong Code (Chỉ Liệt Kê Mục Premium-only Có Thật)
+
+| Giá trị / Quyền lợi | Cơ chế thực tế cho Premium | Trạng thái với người dùng Miễn phí (Free) |
+| :--- | :--- | :--- |
+| **Hệ số `X2 XP` hoạt động học tập** | Nhân đôi XP tự động suốt thời hạn gói (không áp dụng cho PvP/bảng xếp hạng ở S6) | Mặc định `1X`; **có thể mua thuốc `X2 XP` 30 phút bằng `100` Vàng** tại `/shop` (`app/api/shop/purchase/route.ts`) |
+| **Tặng sẵn Khiên bảo vệ chuỗi Streak** | Cộng `+1` Khiên (gói 1 tháng) hoặc `+3` Khiên (gói 15 tháng; gói Trọn đời cũ `+99`) ngay khi kích hoạt | **Có thể tự kiếm Vàng và mua Khiên Streak** (`50` Vàng / `120` Vàng cho 3 Khiên) tại `/shop` |
+| **Trang bị Avatar kèm gói (`0 Vàng`)** | Mở khóa `Mũ Cử Nhân Cú Vàng` (15 tháng & Trọn đời cũ) và `Vương Miện Hoàng Gia VIP` (Trọn đời cũ) miễn phí | **Có thể tự kiếm Vàng và mua bằng `250` Vàng (`premium_owl`) hoặc `300` Vàng (`golden_badge`)** tại `/shop` |
+| **Huy hiệu `PRO` trên Hồ sơ** | Hiển thị huy hiệu `PRO` cạnh tên tại `ProfileHeroCard` khi gói còn hiệu lực | Không hiển thị huy hiệu `PRO` |
+| **Cộng dồn thời hạn khi gia hạn sớm** | Nối tiếp ngày sử dụng mới từ `max(endsAt, now)` | Không áp dụng |
+
+> **Ghi chú — Quyết định sản phẩm của chủ dự án:** Theo trạng thái code hiện tại, người dùng Free **vẫn mua được Khiên Streak, thuốc `X2 XP` 30 phút, Cú Vàng và Vương Miện bằng Vàng** kiếm từ quá trình học, và toàn bộ nội dung bài học/đề thi/AI hiện đang mở cho Free. Nếu cần bổ sung thêm giá trị khác biệt cho gói Premium ngoài danh sách trên, đây là **quyết định sản phẩm của chủ dự án** (tài liệu thiết kế này không tự đề xuất giới hạn tính năng cho gói miễn phí).
+
 
 
