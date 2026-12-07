@@ -4,7 +4,7 @@ import { verifyAuthToken } from "@/infrastructure/auth/jwt";
 import {
   clearAuthSessionCookies,
   issueAuthSessionToken,
-  resolvePasswordSignature,
+  isSessionTokenValidForProfile,
   SESSION_COOKIE_NAME,
   setAuthSessionCookie,
 } from "@/infrastructure/auth/sessionHelpers";
@@ -40,10 +40,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    if (
-      !profile ||
-      (payload.pwdSig && payload.pwdSig !== resolvePasswordSignature(profile.passwordHash))
-    ) {
+    if (!profile || !isSessionTokenValidForProfile(payload, profile)) {
       const res = NextResponse.json(
         { success: false, error: "Phiên đăng nhập đã bị thu hồi." },
         { status: 401 }

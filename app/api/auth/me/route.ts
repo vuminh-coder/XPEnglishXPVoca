@@ -3,7 +3,7 @@ import { prisma } from "@/infrastructure/database/prisma";
 import { verifyAuthToken } from "@/infrastructure/auth/jwt";
 import {
   clearAuthSessionCookies,
-  resolvePasswordSignature,
+  isSessionTokenValidForProfile,
   resolvePremiumStatus,
   serializeProfileToAuthUser,
   SESSION_COOKIE_NAME,
@@ -63,11 +63,8 @@ export async function GET(req: NextRequest) {
       return res;
     }
 
-    // Revoke session if password was changed/reset after JWT issuance
-    if (
-      payload.pwdSig &&
-      payload.pwdSig !== resolvePasswordSignature(profile.passwordHash)
-    ) {
+    // Revoke session if password was changed/reset after JWT issuance (or token lacks pwdSig for password account)
+    if (!isSessionTokenValidForProfile(payload, profile)) {
       const revokedRes = NextResponse.json(
         { success: false, error: "Phiên đăng nhập đã hết hiệu lực.", data: null },
         { status: 401 }

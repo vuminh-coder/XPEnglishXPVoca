@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { verifyAuthToken, SessionPayload } from "@/infrastructure/auth/jwt";
-import { resolvePasswordSignature } from "@/infrastructure/auth/sessionHelpers";
+import { isSessionTokenValidForProfile } from "@/infrastructure/auth/sessionHelpers";
 import { prisma } from "@/infrastructure/database/prisma";
 
 function parseCookieFromHeader(cookieHeader: string | null, name: string): string | null {
@@ -66,12 +66,29 @@ async function resolveSessionPayload(req?: Request): Promise<SessionPayload | nu
 
 /**
  * Secure Server-Side User Authentication Resolver.
- * Cryptographically verifies JWT session cookies or Bearer Authorization headers.
+ * Cryptographically verifies JWT session cookies or Bearer Authorization headers,
+ * and enforces live password-signature revocation against PostgreSQL Profile (R8, SEC-03).
  * NEVER trusts unauthenticated client headers (e.g. x-user-id) to prevent identity spoofing.
  */
 export async function getAuthenticatedUserId(req?: Request): Promise<string | null> {
   const payload = await resolveSessionPayload(req);
-  return payload?.userId || null;
+  if (!payload?.userId) return null;
+
+  try {
+    const profile = await prisma.profile.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, passwordHash: true },
+    });
+
+    if (!isSessionTokenValidForProfile(payload, profile)) {
+      return null;
+    }
+
+    return profile!.id;
+  } catch (error) {
+    console.error("[Auth Session Verification Error]:", error);
+    return null;
+  }
 }
 
 /**
@@ -94,11 +111,7 @@ export async function requireAdminUser(req?: Request): Promise<
     select: { id: true, role: true, passwordHash: true },
   });
 
-  if (
-    profile &&
-    payload.pwdSig &&
-    payload.pwdSig !== resolvePasswordSignature(profile.passwordHash)
-  ) {
+  if (profile && !isSessionTokenValidForProfile(payload, profile)) {
     return {
       authorized: false,
       response: NextResponse.json(

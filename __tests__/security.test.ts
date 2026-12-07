@@ -5,6 +5,8 @@ import { sanitizeInput, isValidEmail, isPayloadTooLarge } from "@/infrastructure
 import { signAuthToken, verifyAuthToken } from "@/infrastructure/auth/jwt";
 import { hashPassword, comparePassword } from "@/infrastructure/auth/password";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { resolvePasswordSignature } from "@/infrastructure/auth/sessionHelpers";
+import { prisma } from "@/infrastructure/database/prisma";
 import { createOAuthState, hasValidOAuthState } from "@/infrastructure/auth/oauthState";
 
 const { mockCookieStore } = vi.hoisted(() => ({
@@ -264,11 +266,21 @@ describe("Security Modules Deep Audit & Unit Tests", () => {
 
   describe("5. Authentication Session Hardening (infrastructure/auth/auth.ts)", () => {
     beforeEach(() => {
+      vi.restoreAllMocks();
       mockCookieStore.data = {};
     });
 
-    it("should successfully authenticate valid JWT session token in cookies", async () => {
-      const token = signAuthToken({ userId: "auth_user_456" });
+    it("should successfully authenticate valid JWT session token in cookies when pwdSig matches profile", async () => {
+      const pwdHash = hashPassword("ValidPass123!");
+      vi.spyOn(prisma.profile, "findUnique").mockResolvedValueOnce({
+        id: "auth_user_456",
+        passwordHash: pwdHash,
+      } as never);
+
+      const token = signAuthToken({
+        userId: "auth_user_456",
+        pwdSig: resolvePasswordSignature(pwdHash),
+      });
       mockCookieStore.data["xp_voca_session"] = token;
 
       const userId = await getAuthenticatedUserId();
@@ -276,7 +288,12 @@ describe("Security Modules Deep Audit & Unit Tests", () => {
     });
 
     it("should authenticate valid Bearer Authorization header in request", async () => {
-      const token = signAuthToken({ userId: "bearer_user_789" });
+      vi.spyOn(prisma.profile, "findUnique").mockResolvedValueOnce({
+        id: "bearer_user_789",
+        passwordHash: null,
+      } as never);
+
+      const token = signAuthToken({ userId: "bearer_user_789", pwdSig: "none" });
       const req = new Request("https://api.xpvoca.com/api/user/profile", {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -285,6 +302,28 @@ describe("Security Modules Deep Audit & Unit Tests", () => {
 
       const userId = await getAuthenticatedUserId(req);
       expect(userId).toBe("bearer_user_789");
+    });
+
+    it("R8 & SEC-03: rejects stale pwdSig after password reset AND rejects token missing pwdSig for password accounts", async () => {
+      const oldHash = hashPassword("OldPass123!");
+      const newHash = hashPassword("NewPass456!");
+      const findSpy = vi.spyOn(prisma.profile, "findUnique").mockResolvedValue({
+        id: "revoked_user_1",
+        passwordHash: newHash,
+      } as never);
+
+      const staleToken = signAuthToken({
+        userId: "revoked_user_1",
+        pwdSig: resolvePasswordSignature(oldHash),
+      });
+      const legacyNoSigToken = signAuthToken({ userId: "revoked_user_1" });
+
+      mockCookieStore.data["xp_voca_session"] = staleToken;
+      expect(await getAuthenticatedUserId()).toBeNull();
+
+      mockCookieStore.data["xp_voca_session"] = legacyNoSigToken;
+      expect(await getAuthenticatedUserId()).toBeNull();
+      expect(findSpy).toHaveBeenCalledTimes(2);
     });
 
     it("should REJECT unauthenticated client attempts to spoof x-user-id header", async () => {
