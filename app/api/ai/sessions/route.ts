@@ -5,15 +5,13 @@ import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache"
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { getTrustedClientIp, safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { calculateLevelProgression } from "@/shared/utils/xp";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
+import {
+  consumeDailyCounterQuota,
+  MAX_DAILY_AI_SESSION_XP,
+} from "@/infrastructure/security/telemetryGuard";
 
 export const dynamic = "force-dynamic";
-
-function getLocalDateStr(d = new Date()): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
 
 export interface AiSessionPayload {
   sessionId?: string;
@@ -302,6 +300,13 @@ export async function POST(request: Request) {
     }
     const userId = authUserId;
 
+    if (isRateLimited(`ai_sessions_post_${userId}`, 8, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Too many AI session sync requests. Please wait a moment." },
+        { status: 429 }
+      );
+    }
+
     const {
       sessionId = `ai_${body.mode || "conversation"}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
       mode = "conversation",
@@ -319,7 +324,18 @@ export async function POST(request: Request) {
     const nowIso = new Date().toISOString();
 
     const cappedTimeSeconds = Math.min(3600, Math.max(0, Number(timeSpentSeconds) || 0));
-    const cappedXpEarned = Math.min(80, Math.max(0, Math.round(Number(xpEarned) || 0)));
+    const validUserTurns = Array.isArray(messages)
+      ? messages.filter(
+          (m) => m && m.role === "user" && typeof m.text === "string" && m.text.trim().length >= 3
+        ).length
+      : 0;
+    const requestedXp = Math.min(80, Math.max(0, Math.round(Number(xpEarned) || 0)));
+    // Server-derived session XP cap requires non-trivial conversation turns & elapsed duration (R7)
+    const serverDerivedMaxXp =
+      validUserTurns > 0 && cappedTimeSeconds >= 15
+        ? Math.min(80, 15 + validUserTurns * 15)
+        : 0;
+    const cappedXpEarned = Math.min(requestedXp, serverDerivedMaxXp);
 
     const sessionRecord: AiSessionPayload = {
       sessionId,
@@ -418,15 +434,24 @@ export async function POST(request: Request) {
 
     // 3. If session transitions to COMPLETED for the first time, sync to DailySkillPractice & Profile once
     let updatedProfile: any = null;
+    let awardedSessionXp = 0;
     const alreadyCompleted = wasCompletedInDb || wasCompletedInMemory;
     if (status === "COMPLETED" && !alreadyCompleted && authUserId && authUserId !== "guest_ai_user") {
       try {
         const skillKey = mode === "writing" ? "writing" : "speaking";
-        const todayDate = getLocalDateStr();
-        const minutes = Math.min(60, Math.max(1, Math.ceil(cappedTimeSeconds / 60)));
+        const todayDate = getLocalDateString();
+        const minutes =
+          cappedTimeSeconds >= 15 ? Math.min(60, Math.max(1, Math.ceil(cappedTimeSeconds / 60))) : 0;
+        awardedSessionXp = await consumeDailyCounterQuota(
+          "ai_session_daily",
+          authUserId,
+          todayDate,
+          cappedXpEarned,
+          MAX_DAILY_AI_SESSION_XP
+        );
 
         updatedProfile = await prisma.$transaction(async (tx) => {
-          if ((tx as any).dailySkillPractice) {
+          if ((tx as any).dailySkillPractice && (minutes > 0 || awardedSessionXp > 0)) {
             await (tx as any).dailySkillPractice.upsert({
               where: {
                 userId_skill_date: {
@@ -440,11 +465,11 @@ export async function POST(request: Request) {
                 skill: skillKey,
                 date: todayDate,
                 minutes,
-                xpEarned: cappedXpEarned,
+                xpEarned: awardedSessionXp,
               },
               update: {
                 minutes: { increment: minutes },
-                xpEarned: { increment: cappedXpEarned },
+                xpEarned: { increment: awardedSessionXp },
               },
             });
           }
@@ -458,7 +483,7 @@ export async function POST(request: Request) {
               : null;
           const levelProgression = currentProfile
             ? calculateLevelProgression(
-                (currentProfile.totalXp || 0) + cappedXpEarned,
+                (currentProfile.totalXp || 0) + awardedSessionXp,
                 currentProfile.level || 1,
                 currentProfile.title
               )
@@ -468,7 +493,7 @@ export async function POST(request: Request) {
             where: { id: authUserId },
             data: {
               minutesStudied: { increment: minutes },
-              totalXp: { increment: cappedXpEarned },
+              ...(awardedSessionXp > 0 ? { totalXp: { increment: awardedSessionXp } } : {}),
               ...(levelProgression
                 ? {
                     level: levelProgression.level,
@@ -502,7 +527,7 @@ export async function POST(request: Request) {
       sessionId,
       savedAt: sessionRecord.updatedAt,
       status: sessionRecord.status,
-      xpAwarded: alreadyCompleted ? 0 : cappedXpEarned,
+      xpAwarded: alreadyCompleted ? 0 : awardedSessionXp,
       profile: updatedProfile,
     });
   } catch (error: any) {
