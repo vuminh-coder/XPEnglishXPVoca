@@ -12,6 +12,12 @@ interface UserState {
   awardXp: (amount: number, skill?: SkillType | string) => { levelUp: boolean };
   addPracticeTime: (minutes: number, skill?: SkillType | string) => void;
   awardCoins: (amount: number) => void;
+  applyLocalReward: (delta: {
+    xp?: number;
+    coins?: number;
+    minutes?: number;
+    syncLocalStreak?: boolean;
+  }) => { levelUp: boolean };
   updateProfile: (
     fullName: string,
     bio: string,
@@ -364,33 +370,48 @@ export const useUserStore = create<UserState>((set, get) => ({
   },
   awardCoins: (amount) => {
     const user = get().user;
-    if (!user) return;
-    const newCoins = (user.coins || 0) + amount;
+    if (!user || typeof amount !== "number" || !Number.isFinite(amount)) return;
+    const newCoins = Math.max(0, (user.coins || 0) + Math.round(amount));
     const updatedUser = { ...user, coins: newCoins };
     set({ user: updatedUser });
     if (typeof window !== "undefined") {
       localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
     }
-
-    // Sync coins with server-authoritative API
-    if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
-      fetch("/api/user/activity-award", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          coins: amount,
-        }),
-      })
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success && json.data) {
-            get().updateUserStats({
-              coins: json.data.coins,
-            });
-          }
-        })
-        .catch((err) => console.error("Error syncing awardCoins to DB:", err));
+  },
+  applyLocalReward: ({ xp = 0, coins = 0, minutes = 0, syncLocalStreak = false }) => {
+    if (syncLocalStreak) {
+      get().syncStreak(true);
     }
+    const user = get().user;
+    if (!user) return { levelUp: false };
+
+    const safeXp = Math.max(0, Math.round(xp));
+    const safeCoins = Math.round(coins);
+    const safeMinutes = Math.max(0, Math.round(minutes));
+
+    const newXp = (user.totalXp || 0) + safeXp;
+    const {
+      level: newLevel,
+      title: newTitle,
+      leveledUp: levelUp,
+      levelUpCoins,
+    } = calculateLevelProgression(newXp, user.level || 1, user.title);
+
+    const updatedUser: User = {
+      ...user,
+      totalXp: newXp,
+      level: newLevel,
+      title: newTitle,
+      coins: Math.max(0, (user.coins || 0) + safeCoins + levelUpCoins),
+      minutesStudied: (user.minutesStudied || 0) + safeMinutes,
+    };
+    set({ user: updatedUser });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
+      } catch {}
+    }
+    return { levelUp };
   },
   updateProfile: async (fullName, bio, avatarUrl, avatarEmoji, username) => {
     const user = get().user;
