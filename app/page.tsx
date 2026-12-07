@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { HeroQuickStudyCard } from "@/features/landing/components/HeroQuickStudyCard";
 import { ThemePopoverButton } from "@/shared/components/feedback/ThemeSelector";
+import { getPublicSupportEmail } from "@/infrastructure/config/contactConfig";
 
 const HEATMAP_LEVELS = [1, 2, 3, 2, 4, 3, 4, 2, 3, 4, 4, 3, 4, 4] as const;
 
@@ -575,12 +576,17 @@ export default function LandingPage() {
               >
                 Điều khoản
               </Link>
-              <a
-                href="mailto:support@xpenglish.com"
-                className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
-              >
-                Liên hệ hỗ trợ
-              </a>
+              {(() => {
+                const supportEmail = getPublicSupportEmail();
+                return supportEmail ? (
+                  <a
+                    href={`mailto:${supportEmail}`}
+                    className="py-1 sm:py-0 text-sub hover:text-brand-text transition-colors"
+                  >
+                    Liên hệ hỗ trợ
+                  </a>
+                ) : null;
+              })()}
             </div>
           </div>
         </div>

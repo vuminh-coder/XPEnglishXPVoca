@@ -165,3 +165,30 @@ Kiểm tra lại ngay `/api/health/ping`, `/`, `/login`, `/dashboard` và `/stud
    - **Kiểm tra giao diện `/premium`:** mở `https://xpenglishvoca.vercel.app/premium`, nếu các nút chọn gói hiển thị `Chưa mở bán` (trạng thái vô hiệu hóa) → công tắc thực tế trên bản đang chạy đang **TẮT**.
 
 > **Lưu ý pháp chế:** Toàn bộ nội dung FAQ hoàn tiền, quyền lợi gói và điều khoản thanh toán trên `/premium` và `/premium/checkout` **cần được luật sư hoặc bộ phận pháp chế xem xét và phê duyệt** trước khi bật `PAYMENTS_ENABLED="true"` để mở thanh toán thật.
+
+---
+
+## 7. Cấu hình Email khôi phục mật khẩu (Resend) & Địa chỉ liên hệ
+
+Tất cả địa chỉ hỗ trợ, riêng tư và địa chỉ gửi thư giao dịch được đọc tập trung từ biến môi trường qua module `infrastructure/config/contactConfig.ts` (xem mẫu tại `.env.example`) và **không có tên miền dự phòng ngầm định**.
+
+| Biến môi trường | Mặc định khi thiếu / rỗng | Ý nghĩa & quy tắc vận hành |
+|---|---|---|
+| `RESEND_API_KEY` | **Trả HTTP `503`** tại `POST /api/auth/forgot-password` ở Production | API key Resend phía máy chủ. Nếu thiếu/rỗng ở môi trường Production, endpoint khôi phục mật khẩu từ chối fail-closed (`503`). Ở dev/test chỉ ghi dev-preview log. |
+| `RESEND_FROM_EMAIL` | **Không có mặc định — trả HTTP `503`** tại `POST /api/auth/forgot-password` ở Production | Địa chỉ người gửi đã xác thực trên Resend (ví dụ `XP English <no-reply@mail.ten-mien-cua-ban.com>`). Bắt buộc phải thuộc tên miền bạn sở hữu và đã xác minh DNS trong Resend. Nếu Resend từ chối hoặc lỗi mạng lúc gửi, hệ thống vẫn trả phản hồi chung chống dò email nhưng ghi log che địa chỉ người nhận và tăng bộ đếm lỗi cảnh báo (`recordAuthMailFailure`). |
+| `SUPPORT_EMAIL` / `NEXT_PUBLIC_SUPPORT_EMAIL` | **Không hiển thị / ẩn liên kết `mailto:`** khi thiếu | Email hỗ trợ người dùng dùng cho trang chủ (`/`) và Điều khoản (`/terms`). Đặt biến `NEXT_PUBLIC_SUPPORT_EMAIL` cho phần hiển thị client-side. |
+| `PRIVACY_EMAIL` / `NEXT_PUBLIC_PRIVACY_EMAIL` | **Không hiển thị email dự phòng** khi thiếu | Email tiếp nhận yêu cầu quyền riêng tư / xóa dữ liệu trên `/privacy` (khi thiếu biến, trang chỉ hướng dẫn thao tác tại mục Cài đặt). |
+
+### Hướng dẫn xác minh tên miền trong Resend (DNS SPF / DKIM)
+
+- **Tài liệu chính thức Resend (Verified Domains):** https://resend.com/docs/dashboard/domains/introduction *(kiểm tra ngày `2026-12-07`)*.
+- **Quy trình bắt buộc khi bạn đã sở hữu tên miền riêng:**
+  1. Trong **Resend Dashboard → Domains → Add Domain**, nên ưu tiên dùng **subdomain riêng** cho email giao dịch (ví dụ `mail.ten-mien-cua-ban.com`) để tách biệt uy tín gửi thư (sending reputation) và không ảnh hưởng bản ghi email gốc của tên miền chính.
+  2. Mở tab **Records** của domain vừa thêm trong Resend và khai báo chính xác các bản ghi DNS do Resend sinh ra tại nhà cung cấp DNS (Cloudflare, Route53, Namecheap...):
+     - **DKIM (`TXT`):** xác thực chữ ký mật mã cho nội dung thư (thường có host dạng `resend._domainkey` hoặc theo Resend hiển thị).
+     - **SPF (`TXT`):** cấp quyền cho hạ tầng gửi của Resend (thường dạng `v=spf1 include:amazonses.com ~all` tại subdomain `send` / return-path theo Resend chỉ định).
+     - **MX (cho return-path/bounces):** trỏ host `send` (priority `10` hoặc đúng giá trị trong tab Records) để nhận phản hồi bounce/complaint.
+     - **Khuyến nghị bổ sung DMARC (`TXT` tại `_dmarc`):** ví dụ `v=DMARC1; p=none;` giai đoạn theo dõi trước khi siết chặt.
+     - *Lưu ý nếu dùng Cloudflare:* nếu Resend yêu cầu bản ghi **CNAME**, bắt buộc tắt proxy (đặt **DNS only / đám mây xám**), không bật đám mây cam nếu không việc xác minh sẽ thất bại.
+  3. Quay lại Resend Dashboard bấm **Verify DNS Records** và chờ trạng thái chuyển sang **`verified`** (thường vài phút, tối đa 72 giờ truyền DNS) trước khi đặt `RESEND_API_KEY` + `RESEND_FROM_EMAIL` lên môi trường Production và redeploy.
+

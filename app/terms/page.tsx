@@ -1,6 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft } from "lucide-react";
+import { getPublicSupportEmail } from "@/infrastructure/config/contactConfig";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Điều Khoản Dịch Vụ (Terms of Service) - XP English | XP Voca",
@@ -8,6 +11,7 @@ export const metadata = {
 };
 
 export default function TermsPage() {
+  const supportEmail = getPublicSupportEmail();
   return (
     <div className="min-h-[100dvh] bg-canvas text-main py-8 sm:py-14 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       <div className="max-w-4xl mx-auto space-y-8">
@@ -80,9 +84,19 @@ export default function TermsPage() {
             <h2 className="text-base font-bold text-main flex items-center gap-2 font-display">
               <span className="w-2.5 h-2.5 rounded-full bg-brand" /> 5. Liên Hệ Hỗ Trợ
             </h2>
-            <p>
-              Nếu bạn có bất kỳ thắc mắc hoặc yêu cầu hỗ trợ nào về điều khoản dịch vụ, vui lòng liên hệ qua email quản trị hệ thống tại: <strong className="text-brand-text">support@xpenglish.com</strong>.
-            </p>
+            {supportEmail ? (
+              <p>
+                Nếu bạn có bất kỳ thắc mắc hoặc yêu cầu hỗ trợ nào về điều khoản dịch vụ, vui lòng liên hệ qua email quản trị hệ thống tại:{" "}
+                <a href={`mailto:${supportEmail}`} className="font-bold text-brand-text hover:underline">
+                  {supportEmail}
+                </a>
+                .
+              </p>
+            ) : (
+              <p>
+                Kênh email hỗ trợ chính thức hiện đang được cập nhật theo tên miền xác thực của hệ thống. Vui lòng kiểm tra thông báo trong tài khoản hoặc quay lại sau khi kênh liên hệ được công bố.
+              </p>
+            )}
           </section>
         </div>
 
