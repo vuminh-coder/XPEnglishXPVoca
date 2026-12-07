@@ -4,11 +4,12 @@ import { invalidateDashboardCache, invalidateAnalyticsCache } from "@/infrastruc
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 
 // Hoist mocks
-const { mockPrisma, mockAuth } = vi.hoisted(() => ({
-  mockPrisma: {
+const { mockPrisma, mockAuth } = vi.hoisted(() => {
+  const mPrisma: any = {
     profile: {
       findUnique: vi.fn(),
       update: vi.fn(),
+      updateMany: vi.fn(),
       count: vi.fn(),
     },
     dailySkillPractice: {
@@ -16,11 +17,18 @@ const { mockPrisma, mockAuth } = vi.hoisted(() => ({
       upsert: vi.fn(),
     },
     $queryRaw: vi.fn(),
-  },
-  mockAuth: {
-    userId: null as string | null,
-  },
-}));
+    $transaction: vi.fn(async (arg: any) => {
+      if (typeof arg === "function") return arg(mPrisma);
+      return Promise.all(arg);
+    }),
+  };
+  return {
+    mockPrisma: mPrisma,
+    mockAuth: {
+      userId: null as string | null,
+    },
+  };
+});
 
 vi.mock("@/infrastructure/database/prisma", () => ({
   prisma: mockPrisma,
@@ -248,13 +256,8 @@ describe("Analytics & Experience Points Performance Standards", () => {
         longestStreak: 8,
       });
 
-      // Second update for level-up
-      mockPrisma.profile.update.mockResolvedValueOnce({
-        id: userId,
-        level: 5,
-        title: "Achiever",
-        coins: 700,
-      });
+      // Race-safe conditional level-up bonus via updateMany (D9)
+      mockPrisma.profile.updateMany.mockResolvedValueOnce({ count: 1 });
 
       mockPrisma.dailySkillPractice.findFirst.mockResolvedValueOnce({
         id: "dsp_today",
