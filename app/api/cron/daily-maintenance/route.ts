@@ -4,6 +4,20 @@ import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 
+const MAINTENANCE_BATCH_LIMIT = 200;
+const DEDUP_WINDOW_HOURS = 20;
+
+interface CandidateActivityRow {
+  id: string;
+  currentStreak: number;
+  streakFreezes: number;
+  updatedAt: Date;
+  dailySkillPractices?: Array<{ date?: string | null }>;
+  examAttempts?: Array<{ startedAt?: Date | string | null }>;
+  listeningProgresses?: Array<{ lastPracticedAt?: Date | string | null }>;
+  vocabularies?: Array<{ lastPracticed?: Date | string | null }>;
+}
+
 function safeEqualSecret(candidate: string | null | undefined, expected: string): boolean {
   const normalizedCandidate = candidate?.trim();
   const normalizedExpected = expected.trim();
@@ -28,6 +42,33 @@ function verifyCronAuth(request: Request): boolean {
   return safeEqualSecret(bearerToken, expectedSecret) || safeEqualSecret(customHeader, expectedSecret);
 }
 
+function collectActiveAppDays(profile: CandidateActivityRow): Set<string> {
+  const days = new Set<string>();
+  for (const row of profile.dailySkillPractices ?? []) {
+    if (row?.date) days.add(row.date);
+  }
+  for (const row of profile.examAttempts ?? []) {
+    if (row?.startedAt) days.add(getLocalDateString(new Date(row.startedAt)));
+  }
+  for (const row of profile.listeningProgresses ?? []) {
+    if (row?.lastPracticedAt) days.add(getLocalDateString(new Date(row.lastPracticedAt)));
+  }
+  for (const row of profile.vocabularies ?? []) {
+    if (row?.lastPracticed) days.add(getLocalDateString(new Date(row.lastPracticed)));
+  }
+  return days;
+}
+
+function parseDryRunFlag(requestUrl: string): boolean {
+  try {
+    const { searchParams } = new URL(requestUrl, "http://localhost");
+    const raw = searchParams.get("dryRun")?.trim().toLowerCase();
+    return raw === "1" || raw === "true";
+  } catch {
+    return false;
+  }
+}
+
 export async function GET(request: Request) {
   return POST(request);
 }
@@ -40,24 +81,56 @@ export async function POST(request: Request) {
     );
   }
 
+  const isDryRun = parseDryRunFlag(request.url);
+
   try {
     const startTime = Date.now();
-    const oneDayAgo = new Date(Date.now() - 36 * 60 * 60 * 1000); // 36 hours threshold
+    const now = new Date();
+    const dedupCutoff = new Date(now.getTime() - DEDUP_WINDOW_HOURS * 60 * 60 * 1000);
 
-    // 1. Maintain Streak Protection Logic
     const result = await safeDbExecute(async () => {
-      const now = new Date();
       const todayStr = getLocalDateString(now);
       const yesterdayStr = getShiftedAppDateString(-1, now);
+      const dayBeforeYesterdayStr = getShiftedAppDateString(-2, now);
 
+      const dayMinus2Start = new Date(`${dayBeforeYesterdayStr}T00:00:00.000+07:00`);
       const yesterdayStart = new Date(`${yesterdayStr}T00:00:00.000+07:00`);
       const todayEnd = new Date(`${todayStr}T23:59:59.999+07:00`);
 
-      // Find candidates with active streak (unified across check-in + all learning tables)
-      const candidates = await prisma.profile.findMany({
-        where: {
-          currentStreak: { gt: 0 },
+      const inactiveWhere = {
+        currentStreak: { gt: 0 },
+        updatedAt: { lt: dedupCutoff },
+        dailySkillPractices: {
+          none: {
+            date: { in: [todayStr, yesterdayStr] },
+          },
         },
+        examAttempts: {
+          none: {
+            startedAt: { gte: yesterdayStart, lte: todayEnd },
+          },
+        },
+        listeningProgresses: {
+          none: {
+            lastPracticedAt: { gte: yesterdayStart, lte: todayEnd },
+          },
+        },
+        vocabularies: {
+          none: {
+            lastPracticed: { gte: yesterdayStart, lte: todayEnd },
+          },
+        },
+      };
+
+      const totalBacklogFromDb =
+        typeof prisma.profile.count === "function"
+          ? await prisma.profile.count({ where: inactiveWhere })
+          : null;
+
+      const candidates = (await prisma.profile.findMany({
+        where: inactiveWhere,
+        orderBy: { updatedAt: "asc" },
+        take: MAINTENANCE_BATCH_LIMIT,
         select: {
           id: true,
           currentStreak: true,
@@ -65,75 +138,120 @@ export async function POST(request: Request) {
           updatedAt: true,
           dailySkillPractices: {
             where: {
-              date: { in: [todayStr, yesterdayStr] },
+              date: { in: [todayStr, yesterdayStr, dayBeforeYesterdayStr] },
             },
-            select: { id: true },
-            take: 1,
+            select: { date: true },
           },
           examAttempts: {
             where: {
-              startedAt: { gte: yesterdayStart, lte: todayEnd },
+              startedAt: { gte: dayMinus2Start, lte: todayEnd },
             },
-            select: { id: true },
-            take: 1,
+            select: { startedAt: true },
           },
           listeningProgresses: {
             where: {
-              lastPracticedAt: { gte: yesterdayStart, lte: todayEnd },
+              lastPracticedAt: { gte: dayMinus2Start, lte: todayEnd },
             },
-            select: { id: true },
-            take: 1,
+            select: { lastPracticedAt: true },
           },
           vocabularies: {
             where: {
-              lastPracticed: { gte: yesterdayStart, lte: todayEnd },
+              lastPracticed: { gte: dayMinus2Start, lte: todayEnd },
             },
-            select: { id: true },
-            take: 1,
+            select: { lastPracticed: true },
           },
         },
-      });
+      })) as CandidateActivityRow[];
 
-      // User is inactive ONLY if no study or check-in recorded in current/yesterday window AND updatedAt is older than threshold
-      const inactiveProfiles = candidates.filter(
-        (p) =>
-          p.dailySkillPractices.length === 0 &&
-          p.examAttempts.length === 0 &&
-          p.listeningProgresses.length === 0 &&
-          p.vocabularies.length === 0 &&
-          p.updatedAt < oneDayAgo
-      );
+      const eligibleInactive = candidates
+        .filter((p) => {
+          if (new Date(p.updatedAt).getTime() >= dedupCutoff.getTime()) {
+            return false;
+          }
+          const activeDays = collectActiveAppDays(p);
+          return !activeDays.has(todayStr) && !activeDays.has(yesterdayStr);
+        })
+        .sort((a, b) => new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime());
+
+      const batch = eligibleInactive.slice(0, MAINTENANCE_BATCH_LIMIT);
+      const freezeIds: string[] = [];
+      const resetIds: string[] = [];
+
+      for (const p of batch) {
+        const activeDays = collectActiveAppDays(p);
+        const missedExactlyOneDay = activeDays.has(dayBeforeYesterdayStr);
+        if (missedExactlyOneDay && p.streakFreezes > 0) {
+          freezeIds.push(p.id);
+        } else {
+          resetIds.push(p.id);
+        }
+      }
+
+      const wouldPreserveWithFreeze = freezeIds.length;
+      const wouldResetToZero = resetIds.length;
+      const effectiveBacklogTotal =
+        totalBacklogFromDb !== null ? totalBacklogFromDb : eligibleInactive.length;
+      const remainingBacklog = Math.max(0, effectiveBacklogTotal - batch.length);
 
       let frozenCount = 0;
       let resetCount = 0;
 
-      for (const p of inactiveProfiles) {
-        if (p.streakFreezes > 0) {
-          // Use 1 Streak Freeze to protect streak
-          await prisma.profile.update({
-            where: { id: p.id },
-            data: {
-              streakFreezes: { decrement: 1 },
-              updatedAt: new Date(),
-            },
-          });
-          frozenCount++;
+      if (!isDryRun) {
+        if (typeof prisma.profile.updateMany === "function") {
+          if (freezeIds.length > 0) {
+            const freezeRes = await prisma.profile.updateMany({
+              where: { id: { in: freezeIds }, streakFreezes: { gt: 0 } },
+              data: {
+                streakFreezes: { decrement: 1 },
+                updatedAt: now,
+              },
+            });
+            frozenCount = freezeRes?.count ?? freezeIds.length;
+          }
+          if (resetIds.length > 0) {
+            const resetRes = await prisma.profile.updateMany({
+              where: { id: { in: resetIds }, currentStreak: { gt: 0 } },
+              data: {
+                currentStreak: 0,
+                updatedAt: now,
+              },
+            });
+            resetCount = resetRes?.count ?? resetIds.length;
+          }
         } else {
-          // Reset streak to 0
-          await prisma.profile.update({
-            where: { id: p.id },
-            data: {
-              currentStreak: 0,
-            },
-          });
-          resetCount++;
+          for (const id of freezeIds) {
+            await prisma.profile.update({
+              where: { id },
+              data: {
+                streakFreezes: { decrement: 1 },
+                updatedAt: now,
+              },
+            });
+            frozenCount++;
+          }
+          for (const id of resetIds) {
+            await prisma.profile.update({
+              where: { id },
+              data: {
+                currentStreak: 0,
+                updatedAt: now,
+              },
+            });
+            resetCount++;
+          }
         }
       }
 
       return {
-        totalEvaluated: inactiveProfiles.length,
-        streaksPreservedWithFreeze: frozenCount,
-        streaksResetToZero: resetCount,
+        dryRun: isDryRun,
+        batchLimit: MAINTENANCE_BATCH_LIMIT,
+        dedupWindowHours: DEDUP_WINDOW_HOURS,
+        totalEvaluated: batch.length,
+        wouldPreserveWithFreeze,
+        wouldResetToZero,
+        streaksPreservedWithFreeze: isDryRun ? 0 : frozenCount,
+        streaksResetToZero: isDryRun ? 0 : resetCount,
+        remainingBacklog,
       };
     }, "Daily Streak Maintenance Cron");
 
@@ -141,14 +259,22 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      timestamp: new Date().toISOString(),
+      timestamp: now.toISOString(),
       durationMs,
       maintenance: result || {
+        dryRun: isDryRun,
+        batchLimit: MAINTENANCE_BATCH_LIMIT,
+        dedupWindowHours: DEDUP_WINDOW_HOURS,
         totalEvaluated: 0,
+        wouldPreserveWithFreeze: 0,
+        wouldResetToZero: 0,
         streaksPreservedWithFreeze: 0,
         streaksResetToZero: 0,
+        remainingBacklog: 0,
       },
-      message: "Bảo trì định kỳ hằng ngày thành công.",
+      message: isDryRun
+        ? "Chạy thử nghiệm kiểm đếm cron thành công (không ghi dữ liệu)."
+        : "Bảo trì định kỳ hằng ngày thành công.",
     });
   } catch (error: unknown) {
     return NextResponse.json(
