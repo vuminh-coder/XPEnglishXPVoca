@@ -1,6 +1,18 @@
 // @vitest-environment jsdom
+import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen } from "@testing-library/react";
 import { NextRequest } from "next/server";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: vi.fn(),
+    replace: vi.fn(),
+    prefetch: vi.fn(),
+  }),
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/login",
+}));
 
 const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
@@ -46,6 +58,9 @@ import { GET as getAdminOverview } from "@/app/api/admin/overview/route";
 import { GET as getDashboardOverview } from "@/app/api/dashboard/overview/route";
 import { GET as getMyVideo } from "@/app/api/myvideo/route";
 import { DEFAULT_LEARNER_USER, useUserStore } from "@/stores/userStore";
+import { useNotificationStore } from "@/stores/notificationStore";
+import { proxy } from "@/proxy";
+import LoginPage from "@/app/(auth)/login/page";
 
 function createMemoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -81,6 +96,7 @@ describe("PR1 Auth Item 3a — DB Outage 503 vs Revoked 401 & Client Session Pre
       isAuthenticated: false,
       hasCheckedSession: false,
     });
+    useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
   });
 
   afterEach(() => {
@@ -222,5 +238,24 @@ describe("PR1 Auth Item 3a — DB Outage 503 vs Revoked 401 & Client Session Pre
     expect(useUserStore.getState().isAuthenticated).toBe(false);
     expect(localStorage.getItem("xp_voca_active_userId")).toBe("local_user");
     expect(useUserStore.getState().user?.id).toBe("local_user");
+    expect(
+      useNotificationStore
+        .getState()
+        .toasts.some((t) => /nâng cấp bảo mật, vui lòng đăng nhập lại/i.test(t.message || ""))
+    ).toBe(true);
+  });
+
+  it("Client & Edge UX (SEC-03): redirects stale cookie on protected routes with reason=session_expired and renders /login banner", async () => {
+    const req = new NextRequest(new URL("https://xpenglish.com/settings"));
+    req.cookies.set("xp_voca_session", "legacy.stale.jwt");
+    const res = await proxy(req);
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toContain("reason=session_expired");
+
+    window.history.replaceState({}, "", "/login?reason=session_expired&redirect=%2Fsettings");
+    render(<LoginPage />);
+    expect(screen.getByRole("alert").textContent).toContain(
+      "Phiên đăng nhập cũ đã hết hiệu lực để nâng cấp bảo mật, vui lòng đăng nhập lại."
+    );
   });
 });

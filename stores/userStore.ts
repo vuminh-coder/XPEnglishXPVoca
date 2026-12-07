@@ -4,6 +4,7 @@ import { useVocabularyStore } from "./vocabularyStore";
 import { addSkillPracticeMinutes, addSkillPracticeSession, SkillType } from "./skillChartStore";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelProgression } from "@/shared/utils/xp";
+import { useNotificationStore } from "./notificationStore";
 
 interface UserState {
   user: User | null;
@@ -679,13 +680,23 @@ export const useUserStore = create<UserState>((set, get) => ({
         if (res.ok && json?.success && json?.data) {
           get().setUserPayload(json.data);
         } else {
-          if (typeof window !== "undefined") {
-            const activeId = localStorage.getItem("xp_voca_active_userId");
-            if (activeId && isRealAuthenticatedId(activeId)) {
-              localStorage.setItem("xp_voca_active_userId", "local_user");
-            }
+          const hadStoredRealId =
+            typeof window !== "undefined" &&
+            isRealAuthenticatedId(localStorage.getItem("xp_voca_active_userId"));
+          const hadRealSession = isRealAuthenticatedId(get().user?.id) || hadStoredRealId;
+          if (typeof window !== "undefined" && hadStoredRealId) {
+            localStorage.setItem("xp_voca_active_userId", "local_user");
           }
           get().setLocalUser();
+          if (res.status === 401 || hadRealSession) {
+            useNotificationStore.getState().addToast({
+              type: "warning",
+              title: "Phiên đăng nhập đã hết hiệu lực",
+              message:
+                "Phiên đăng nhập cũ đã hết hiệu lực để nâng cấp bảo mật, vui lòng đăng nhập lại.",
+              duration: 6000,
+            });
+          }
         }
       } catch {
         // Network error / abort: preserve active authenticated session without wiping to guest
