@@ -2,63 +2,45 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Crown, Gift, Sparkles } from "lucide-react";
-import { ExamType, PlanKey } from "../../types";
-import { PLANS, SUCCESS_STORIES } from "../../constants";
+import { ArrowRight, Check, Crown, Gift } from "lucide-react";
+import { PlanKey } from "../../types";
+import {
+  PLANS,
+  PAYMENTS_CLOSED_BUTTON_CLASS,
+  PAYMENTS_CLOSED_CTA_LABEL,
+  computePlanPricingMetrics,
+  formatVndAmount,
+} from "../../constants";
+import { PaymentsClosedNotice } from "../PaymentsClosedNotice";
 import { useUserStore } from "@/stores/userStore";
 
 export interface PremiumPlanDeckProps {
   selectedPlanKey: PlanKey;
   onSelectPlan: (key: PlanKey) => void;
-  targetExam?: ExamType;
-  currentScore?: number;
-  setCurrentScore?: (score: number) => void;
-  estimatedProScore?: number;
-  onSelectExam?: (exam: ExamType) => void;
-  onOpenComparisonTab?: () => void;
-  onOpenFaqTab?: () => void;
+  paymentsEnabled?: boolean;
 }
 
 const PLAN_ORDER: PlanKey[] = ["monthly", "yearly", "lifetime"];
 
-const ROADMAP_PHASES = [
-  { step: "Tuần 1–2", desc: "Vá nền tảng 215 chủ đề SM-2" },
-  { step: "Tuần 3–5", desc: "Chỉnh IPA & phản xạ Dictation" },
-  { step: "Tuần 6–8", desc: "Thực chiến 39 đề TOEIC/IELTS" },
-];
-
 /**
- * Tab 1 ("Gói & Bảng giá"):
- * 1) Bảng giá 3 cột căn đều tuyệt đối (symmetric padding -> cùng bề rộng nút CTA, zero lệch px).
- * 2) Dải tương tác bên dưới (7/12 Bộ dự báo điểm + 5/12 Trải nghiệm thực tế học viên)
- *    giúp lấp đầy hoàn hảo khung hình 1440×900 mà không đóng khung nặng nề.
+ * Tab 1 ("Gói & Bảng giá"): Bảng giá 3 cột căn đều, mọi mức giá và tỷ lệ tiết kiệm
+ * được tính trực tiếp từ `computePlanPricingMetrics` đọc `PLANS`.
  */
 export function PremiumPlanDeck({
   selectedPlanKey,
   onSelectPlan,
-  targetExam = "toeic",
-  currentScore = 600,
-  setCurrentScore,
-  estimatedProScore = 860,
-  onSelectExam,
-  onOpenComparisonTab,
-  onOpenFaqTab,
+  paymentsEnabled = false,
 }: PremiumPlanDeckProps) {
   const user = useUserStore((s) => s.user);
-  const isToeic = targetExam === "toeic";
-  const minScore = isToeic ? 300 : 3.0;
-  const maxScore = isToeic ? 900 : 8.0;
-  const scoreStep = isToeic ? 10 : 0.5;
-  const scoreGain = isToeic ? 260 : 1.5;
-  const fmt = (val: number) => (isToeic ? String(Math.round(val)) : val.toFixed(1));
+  const monthlyListPrice = formatVndAmount(PLANS.monthly.totalPriceNum);
 
   return (
     <div className="space-y-6">
-      {/* 1. Symmetric 3-Column Hairline Pricing Deck */}
       <section aria-label="Bảng giá gói Premium">
         <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[var(--xp-border)] border-b border-theme">
           {PLAN_ORDER.map((key) => {
             const plan = PLANS[key];
+            const metrics = computePlanPricingMetrics(key);
             const isYearly = key === "yearly";
             const isSelected = selectedPlanKey === key;
             const isCurrentActive = Boolean(user?.isPremium && user?.premiumTier === key);
@@ -102,43 +84,55 @@ export function PremiumPlanDeck({
                     {isCurrentActive
                       ? "Gói đang sử dụng"
                       : isYearly
-                      ? "Phổ biến nhất · Tiết kiệm 45%"
+                      ? `Phổ biến nhất, tiết kiệm ${metrics.savingsPercent}%`
                       : key === "lifetime"
-                      ? "Trả 1 lần · Trọn đời"
-                      : "Linh hoạt từng tháng"}
+                      ? "Thanh toán một lần"
+                      : "Linh hoạt 30 ngày"}
                   </span>
                   {isCurrentActive && <Check className="w-4 h-4 text-emerald-500 stroke-[2.8]" />}
                 </div>
 
-                {/* Title & Price */}
+                {/* Title & Computed Price */}
                 <h2 className="mt-2 text-sm font-bold text-sub">{plan.name}</h2>
                 <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
                   <span className="text-3xl font-black text-main font-display tabular-nums tracking-tight">
-                    {plan.pricePerMonthFormatted}
+                    {key === "lifetime"
+                      ? metrics.totalPriceFormatted
+                      : metrics.pricePerMonthFormatted}
                   </span>
                   {key !== "lifetime" && (
                     <span className="text-xs font-semibold text-sub">/ tháng</span>
                   )}
                   {isYearly && (
                     <span className="text-xs font-medium text-muted-theme line-through tabular-nums">
-                      99.000 đ
+                      {monthlyListPrice}
                     </span>
                   )}
                 </div>
 
-                <p className="mt-1 text-xs font-medium text-sub min-h-5 leading-relaxed">
-                  {key === "yearly" ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Tổng 828.000 đ/năm · chỉ ~2.300 đ/ngày
-                    </span>
+                <div className="mt-1.5 space-y-0.5 text-xs font-medium text-sub leading-relaxed">
+                  {isYearly ? (
+                    <>
+                      <p className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                        {metrics.monthlyComparisonText}
+                      </p>
+                      <p className="tabular-nums">
+                        Tổng {metrics.totalPriceFormatted} cho {metrics.durationMonths} tháng.{" "}
+                        {metrics.savingsText}.
+                      </p>
+                      <p className="tabular-nums text-muted-theme">{metrics.dailyCostText}</p>
+                    </>
                   ) : key === "lifetime" ? (
-                    "Đầu tư 1 lần duy nhất, nhận mọi cập nhật mới"
+                    <p>{metrics.dailyCostText}</p>
                   ) : (
-                    "Thanh toán từng tháng, hủy bất kỳ lúc nào"
+                    <>
+                      <p>Tổng {metrics.totalPriceFormatted} cho {metrics.durationDays} ngày</p>
+                      <p className="tabular-nums text-muted-theme">{metrics.dailyCostText}</p>
+                    </>
                   )}
-                </p>
+                </div>
 
-                {/* Concise highlights */}
+                {/* Concise real highlights */}
                 <ul className="mt-3.5 space-y-1.5 text-xs font-medium text-sub flex-1">
                   {mainGift && (
                     <li className="flex items-start gap-2 font-bold text-amber-700 dark:text-amber-300">
@@ -166,7 +160,7 @@ export function PremiumPlanDeck({
                       <Crown className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
                       <span>Đang sở hữu trọn đời</span>
                     </Link>
-                  ) : (
+                  ) : paymentsEnabled ? (
                     <Link
                       href={`/premium/checkout?plan=${key}`}
                       onClick={() => onSelectPlan(key)}
@@ -182,173 +176,31 @@ export function PremiumPlanDeck({
                           : user?.isPremium
                           ? `Nâng cấp ${shortName}`
                           : isYearly
-                          ? "Kích hoạt gói 1 năm"
+                          ? `Kích hoạt gói ${metrics.durationMonths} tháng`
                           : `Chọn ${shortName}`}
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                     </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      aria-describedby="premium-plan-deck-closed-notice"
+                      className={`w-full h-10 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+                    >
+                      <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+                    </button>
                   )}
                 </div>
               </article>
             );
           })}
         </div>
-      </section>
-
-      {/* 2. Lower Interactive Decision Band (7/12 Score Simulator + 5/12 Real Outcomes & Links) */}
-      <section
-        aria-label="Dự báo hiệu quả và cảm nhận học viên"
-        className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] items-start"
-      >
-        {/* Left (7/12): Interactive Score Simulator */}
-        <div className="lg:col-span-7 lg:pr-8 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-main font-display flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-brand-text" />
-                <span>Dự báo bứt phá sau 8 tuần học XP Pro</span>
-              </h2>
-              <p className="text-xs text-sub font-medium mt-0.5">
-                Kéo mức điểm hiện tại để xem lộ trình dự kiến khi luyện đều 20 phút/ngày
-              </p>
-            </div>
-
-            <div
-              role="group"
-              aria-label="Chọn kỳ thi mục tiêu"
-              className="flex items-center gap-4 border-b border-theme"
-            >
-              {(["toeic", "ielts"] as ExamType[]).map((exam) => {
-                const active = targetExam === exam;
-                return (
-                  <button
-                    key={exam}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onSelectExam?.(exam)}
-                    className={`pb-1.5 text-xs border-b-2 -mb-px transition-colors cursor-pointer ${
-                      active
-                        ? "border-brand text-brand-text font-extrabold"
-                        : "border-transparent text-sub hover:text-main font-semibold"
-                    }`}
-                  >
-                    {exam.toUpperCase()}
-                  </button>
-                );
-              })}
-            </div>
+        {!paymentsEnabled && (
+          <div className="mt-4">
+            <PaymentsClosedNotice id="premium-plan-deck-closed-notice" />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center py-1">
-            <div className="sm:col-span-7 space-y-2">
-              <div className="flex items-baseline justify-between">
-                <label
-                  htmlFor="premium-tab1-score-range"
-                  className="text-xs font-semibold text-sub"
-                >
-                  Điểm {targetExam.toUpperCase()} hiện tại
-                </label>
-                <span className="text-sm font-black text-main tabular-nums">
-                  {fmt(currentScore)}
-                </span>
-              </div>
-              <input
-                id="premium-tab1-score-range"
-                type="range"
-                min={minScore}
-                max={maxScore}
-                step={scoreStep}
-                value={currentScore}
-                onChange={(e) => setCurrentScore?.(Number(e.target.value))}
-                className="w-full accent-[var(--color-primary)] cursor-pointer"
-              />
-              <div className="flex justify-between text-xs font-medium text-muted-theme tabular-nums">
-                <span>{fmt(minScore)}</span>
-                <span>{fmt(maxScore)}</span>
-              </div>
-            </div>
-
-            <div className="sm:col-span-5 sm:pl-5 sm:border-l border-theme flex items-end justify-between sm:block">
-              <p className="text-xs font-semibold text-sub">
-                Mục tiêu dự kiến
-              </p>
-              <div className="flex items-baseline gap-2 mt-0.5">
-                <span
-                  data-testid="premium-projected-score"
-                  className="text-3xl font-black font-display text-emerald-600 dark:text-emerald-400 tabular-nums leading-none"
-                >
-                  {fmt(estimatedProScore)}
-                </span>
-                <span className="text-xs font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                  +{isToeic ? scoreGain : scoreGain.toFixed(1)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 3 timeline phases */}
-          <dl className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-3 sm:gap-4 pt-3 border-t border-theme text-xs">
-            {ROADMAP_PHASES.map((phase) => (
-              <div key={phase.step}>
-                <dt className="font-bold text-brand-text">{phase.step}</dt>
-                <dd className="text-sub font-medium mt-0.5 leading-snug">
-                  {phase.desc}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {/* Right (5/12): Concise Learner Proof & Quick Tab Cross-Links (clears bottom-right FAB) */}
-        <div className="lg:col-span-5 lg:pl-8 lg:pr-14 space-y-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-sm sm:text-base font-bold text-main font-display">
-              Học viên đạt mục tiêu
-            </h2>
-            {onOpenComparisonTab && (
-              <button
-                type="button"
-                onClick={onOpenComparisonTab}
-                className="text-xs font-semibold text-brand-text hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <span>So sánh Free vs Pro</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-
-          <div className="divide-y divide-[var(--xp-border)] border-y border-theme">
-            {SUCCESS_STORIES.slice(0, 2).map((story) => (
-              <div key={story.name} className="py-2.5 space-y-1">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-main truncate">
-                    {story.name}{" "}
-                    <span className="font-medium text-muted-theme">· {story.role}</span>
-                  </span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
-                    {story.badge}
-                  </span>
-                </div>
-                <p className="text-xs text-sub leading-relaxed line-clamp-2">
-                  &ldquo;{story.quote}&rdquo;
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-sub font-medium">
-            <span>Gói đang chọn: <strong className="text-main">{PLANS[selectedPlanKey].name.split("(")[0].trim()}</strong></span>
-            {onOpenFaqTab && (
-              <button
-                type="button"
-                onClick={onOpenFaqTab}
-                className="font-semibold text-sub hover:text-brand-text cursor-pointer min-h-[2.25rem] sm:min-h-0 inline-flex items-center"
-              >
-                Hỏi đáp & hoàn tiền →
-              </button>
-            )}
-          </div>
-        </div>
+        )}
       </section>
     </div>
   );

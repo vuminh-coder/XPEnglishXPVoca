@@ -2,17 +2,56 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import {
+  buildPaymentsDisabledResponsePayload,
+  isPaymentsEnabled,
+} from "@/infrastructure/security/paymentKillSwitch";
 import { PLANS } from "@/features/premium/constants";
 import { PlanKey } from "@/features/premium/types";
+
+function readReceiverBankConfig(
+  env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env
+) {
+  const bankId = env.VIETQR_BANK_ID?.trim() || "";
+  const bankName = env.VIETQR_BANK_NAME?.trim() || "";
+  const bankCopyValue = env.VIETQR_BANK_COPY?.trim() || bankName;
+  const accountNo = env.VIETQR_ACCOUNT_NO?.trim() || "";
+  const accountName = env.VIETQR_ACCOUNT_NAME?.trim() || "";
+
+  if (!bankId || !bankName || !accountNo || !accountName) {
+    return null;
+  }
+
+  return { bankId, bankName, bankCopyValue, accountNo, accountName };
+}
+
+function buildPaymentsMisconfiguredResponse() {
+  return NextResponse.json(
+    {
+      success: false,
+      code: "PAYMENTS_MISCONFIGURED",
+      error: "Hệ thống chưa cấu hình đầy đủ thông tin tài khoản nhận thanh toán.",
+    },
+    { status: 503 }
+  );
+}
 
 /**
  * Checks whether the current user's subscription order has been confirmed via webhook or Admin.
  */
 export async function GET(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), { status: 503 });
+    }
+
     const userId = await getAuthenticatedUserId(req);
-    if (!userId) {
+    if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!readReceiverBankConfig()) {
+      return buildPaymentsMisconfiguredResponse();
     }
 
     const [profile, orders] = await Promise.all([
@@ -62,8 +101,12 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), { status: 503 });
+    }
+
     const userId = await getAuthenticatedUserId(req);
-    if (!userId) {
+    if (!userId || userId === "local_user" || userId === "guest_user" || userId.startsWith("local_user")) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -75,6 +118,11 @@ export async function POST(req: NextRequest) {
         { error: "Invalid plan key. Must be 'monthly', 'yearly', or 'lifetime'." },
         { status: 400 }
       );
+    }
+
+    const receiverConfig = readReceiverBankConfig();
+    if (!receiverConfig) {
+      return buildPaymentsMisconfiguredResponse();
     }
 
     const planConfig = PLANS[planKey];
@@ -122,14 +170,10 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Generate standard VietQR format using configurable receiver credentials
-    const bank = process.env.VIETQR_BANK_ID?.trim() || "MB";
-    const acc = process.env.VIETQR_ACCOUNT_NO?.trim() || "0386766688";
-    const name = encodeURIComponent(
-      process.env.VIETQR_ACCOUNT_NAME?.trim() || "XP ENGLISH VIP"
-    );
+    // Generate bank transfer QR strictly from validated server-only receiver configuration
+    const name = encodeURIComponent(receiverConfig.accountName);
     const desc = encodeURIComponent(order.transferSyntax);
-    const vietQrUrl = `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${order.amount}&addInfo=${desc}&accountName=${name}`;
+    const vietQrUrl = `https://img.vietqr.io/image/${encodeURIComponent(receiverConfig.bankId)}-${encodeURIComponent(receiverConfig.accountNo)}-compact2.png?amount=${order.amount}&addInfo=${desc}&accountName=${name}`;
 
     return NextResponse.json({
       success: true,
@@ -140,6 +184,11 @@ export async function POST(req: NextRequest) {
         transferSyntax: order.transferSyntax,
         status: order.status,
         vietQrUrl,
+        qrImageUrl: vietQrUrl,
+        bankName: receiverConfig.bankName,
+        bankCopyValue: receiverConfig.bankCopyValue,
+        accountNo: receiverConfig.accountNo,
+        accountName: receiverConfig.accountName,
         expiresAt: order.expiresAt,
         durationMonths: order.durationMonths,
       },

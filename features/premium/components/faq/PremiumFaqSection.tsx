@@ -14,7 +14,13 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import { FAQS, PLANS } from "../../constants";
+import {
+  FAQS,
+  PLANS,
+  PAYMENTS_CLOSED_BUTTON_CLASS,
+  PAYMENTS_CLOSED_CTA_LABEL,
+} from "../../constants";
+import { PaymentsClosedNotice } from "../PaymentsClosedNotice";
 import { PlanKey, SubscriptionOrderSummary } from "../../types";
 import { useUserStore } from "@/stores/userStore";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
@@ -27,18 +33,19 @@ export interface PremiumFaqSectionProps {
   isLoadingOrders?: boolean;
   isAuthenticatedUser?: boolean;
   onRefreshOrders?: () => void;
+  paymentsEnabled?: boolean;
 }
 
-const GUARANTEE_POINTS = [
-  "Không thủ tục phức tạp, phản hồi trong ngày",
-  "Hoàn trực tiếp về tài khoản ngân hàng của bạn",
-  "Bảo lưu vĩnh viễn từ vựng, điểm XP và lịch sử học",
+const SUPPORT_GUARANTEE_POINTS = [
+  "Chỉ hoàn tiền thủ công khi có lỗi hệ thống hoặc thanh toán trùng đơn",
+  "Đối soát giao dịch trực tiếp qua lịch sử hóa đơn trên tài khoản",
+  "Bảo lưu toàn bộ từ vựng, điểm XP và lịch sử học khi gia hạn",
 ];
 
 const ACTIVATION_STEPS = [
-  { num: "1", title: "Chọn gói cước phù hợp", desc: "Gói 1 tháng, 1 năm hoặc Trọn đời" },
-  { num: "2", title: "Quét mã VietQR Napas 24/7", desc: "Giữ đúng cú pháp XP PRO để đối soát tự động" },
-  { num: "3", title: "Mở khóa ngay trong 10–30 giây", desc: "Cập nhật đồng bộ VIP & tặng Khiên Streak tức thì" },
+  { num: "1", title: "Chọn gói cước phù hợp", desc: "Gói 1 tháng, 15 tháng hoặc Trọn đời" },
+  { num: "2", title: "Chuyển khoản theo đúng mã đơn", desc: "Giữ đúng nội dung chuyển khoản để đối chiếu giao dịch" },
+  { num: "3", title: "Kích hoạt quyền lợi hội viên", desc: "Cộng X2 XP hoạt động học tập, Khiên Streak và trang bị đi kèm" },
 ];
 
 export function PremiumFaqSection({
@@ -49,6 +56,7 @@ export function PremiumFaqSection({
   isLoadingOrders = false,
   isAuthenticatedUser = false,
   onRefreshOrders,
+  paymentsEnabled = false,
 }: PremiumFaqSectionProps) {
   const user = useUserStore((s) => s.user);
   const isPremium = Boolean(user?.isPremium);
@@ -66,7 +74,7 @@ export function PremiumFaqSection({
 
   return (
     <div className="space-y-7">
-      {/* 1. Top Row: Current Membership Status (5/12) + Live VietQR Order History (7/12) */}
+      {/* 1. Top Row: Current Membership Status (5/12) + Live Order History (7/12) */}
       <section
         aria-label="Trạng thái hội viên và lịch sử giao dịch"
         className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] pb-6 border-b border-theme"
@@ -108,13 +116,24 @@ export function PremiumFaqSection({
           </dl>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href={`/premium/checkout?plan=${selectedPlanKey}`}
-              className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán qua VietQR"}</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
-            </Link>
+            {paymentsEnabled ? (
+              <Link
+                href={`/premium/checkout?plan=${selectedPlanKey}`}
+                className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán đơn hàng"}</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-describedby="premium-faq-payments-closed-notice"
+                className={`h-9 px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+              >
+                <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+              </button>
+            )}
             {!isAuthenticatedUser && (
               <Link
                 href="/login?redirect=%2Fpremium%3Ftab%3Dorders"
@@ -124,6 +143,9 @@ export function PremiumFaqSection({
               </Link>
             )}
           </div>
+          {!paymentsEnabled && (
+            <PaymentsClosedNotice id="premium-faq-payments-closed-notice" />
+          )}
         </div>
 
         {/* Right (7/12): Live Order History from /api/subscription/checkout */}
@@ -131,10 +153,10 @@ export function PremiumFaqSection({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-main font-display">
-                Lịch sử giao dịch VietQR
+                Lịch sử giao dịch
               </h2>
               <p className="text-xs text-sub font-medium mt-0.5">
-                Theo dõi mã nội dung chuyển khoản XP PRO và trạng thái đối soát
+                Theo dõi mã đối soát đơn hàng và trạng thái xử lý
               </p>
             </div>
             {isAuthenticatedUser && onRefreshOrders && (
@@ -196,13 +218,17 @@ export function PremiumFaqSection({
                             <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
                               <Check className="w-3.5 h-3.5 stroke-[2.6]" /> Hoàn tất
                             </span>
-                          ) : (
+                          ) : paymentsEnabled ? (
                             <Link
                               href={`/premium/checkout?plan=${ord.planKey}`}
                               className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline min-h-[2.25rem] sm:min-h-0"
                             >
                               <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
                             </Link>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 font-bold text-sub">
+                              <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -220,40 +246,51 @@ export function PremiumFaqSection({
                     : "Chưa đồng bộ hóa đơn tài khoản"}
                 </p>
                 <p className="text-sub font-medium">
-                  Khi tạo đơn thanh toán VietQR, mã đối soát và hóa đơn điện tử sẽ hiển thị tại đây.
+                  Khi tạo đơn thanh toán, mã đối soát và hóa đơn điện tử sẽ hiển thị tại đây.
                 </p>
               </div>
-              <Link
-                href={`/premium/checkout?plan=${selectedPlanKey}`}
-                className="text-xs font-bold text-brand-text hover:underline shrink-0 inline-flex items-center gap-1"
-              >
-                <span>Tạo mã VietQR ngay</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              {paymentsEnabled ? (
+                <Link
+                  href={`/premium/checkout?plan=${selectedPlanKey}`}
+                  className="text-xs font-bold text-brand-text hover:underline shrink-0 inline-flex items-center gap-1"
+                >
+                  <span>Tạo đơn thanh toán ngay</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-describedby="premium-faq-payments-closed-notice"
+                  className={`h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center shrink-0 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+                >
+                  <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+                </button>
+              )}
             </div>
           )}
         </div>
       </section>
 
-      {/* 2. Bottom Row: Refund Guarantee + 3-Step Activation (5/12) + FAQ Accordion (7/12) */}
+      {/* 2. Bottom Row: Support Policy + 3-Step Activation (5/12) + FAQ Accordion (7/12) */}
       <section
-        aria-label="Hoàn tiền 7 ngày và câu hỏi thường gặp"
+        aria-label="Chính sách hỗ trợ và câu hỏi thường gặp"
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)]"
       >
-        {/* Left (5/12): Refund Guarantee + 3-Step Activation Timeline (Balanced height) */}
+        {/* Left (5/12): Support Policy + 3-Step Activation Timeline (Balanced height) */}
         <div className="lg:col-span-5 lg:pr-8 space-y-6">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-500 stroke-[2.2]" />
               <h2 className="text-base font-bold text-main font-display">
-                Cam kết hoàn tiền 100% trong 7 ngày
+                Chính sách hỗ trợ và hoàn tiền
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-sub leading-relaxed font-medium">
-              Nếu 7 ngày đầu trải nghiệm bạn chưa hài lòng với gói Pro, hệ thống hoàn lại toàn bộ học phí.
+              Hệ thống chỉ hỗ trợ hoàn tiền thủ công 100% khi phát sinh lỗi kỹ thuật hoặc thanh toán trùng đơn.
             </p>
             <ul className="space-y-2 text-xs font-medium text-sub">
-              {GUARANTEE_POINTS.map((point) => (
+              {SUPPORT_GUARANTEE_POINTS.map((point) => (
                 <li key={point} className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 stroke-[2.5]" />
                   <span>{point}</span>
@@ -265,7 +302,7 @@ export function PremiumFaqSection({
           <div className="pt-5 border-t border-theme space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-sub flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>Quy trình kích hoạt tự động 24/7</span>
+              <span>Quy trình kích hoạt tài khoản</span>
             </h3>
             <ol className="space-y-2.5">
               {ACTIVATION_STEPS.map((st) => (

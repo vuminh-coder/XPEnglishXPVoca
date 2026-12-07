@@ -4,193 +4,282 @@ import {
   GraduationCap,
   Zap,
   Crown,
-  Compass,
 } from "lucide-react";
 import {
   PlanKey,
   PlanConfig,
-  SuccessStory,
+  PlanPricingMetrics,
   FaqItem,
   ComparisonFeatureRow,
 } from "../types";
 
-export const PLANS: Record<PlanKey, PlanConfig> = {
-  yearly: {
-    key: "yearly",
-    name: "Gói 1 Năm (Pro VIP Pass)",
-    badge: "TIẾT KIỆM 45% • LỰA CHỌN PHỔ BIẾN NHẤT",
-    badgeType: "hot",
-    pricePerMonthFormatted: "69.000 đ",
-    pricePerMonthNum: 69000,
-    totalPriceFormatted: "828.000 đ",
-    totalPriceNum: 828000,
-    durationLabel: "Thanh toán 1 năm (12 tháng + 3 tháng tặng kèm)",
-    billingDuration: "12 tháng học + 3 tháng tặng kèm",
-    dailyCostNote: "Chỉ ~2.300 đ / ngày cho toàn bộ lộ trình",
-    savingsLabel: "Tiết kiệm ngay 360.000 đ so với thanh toán từng tháng",
-    originalPriceFormatted: "1.188.000 đ",
-    savingsFormatted: "Tiết kiệm 360.000 đ (45%)",
-    gifts: [
-      { icon: Gift, text: "Tặng thêm 3 tháng học miễn phí toàn diện (Trị giá 297.000 đ)" },
-      { icon: ShieldCheck, text: "Tặng 3 Khiên Kim Cương bảo vệ ngọn lửa Streak" },
-      { icon: GraduationCap, text: "Trang bị Nón Cử Nhân Cú Vàng độc quyền cho Avatar" },
-    ],
-    keyHighlights: [
-      "Mở khóa toàn bộ 215 chủ đề từ vựng Oxford, TOEIC & IELTS",
-      "Ngân hàng 39 đề thi thử có giải thích chi tiết đáp án và bẫy đề",
-      "Gia sư AI Speaking & Writing sửa phát âm IPA và ngữ điệu 24/7",
-      "Thuật toán ghi nhớ ngắt quãng SM-2 không giới hạn số lượng từ",
-      "Tự động kích hoạt khiên bảo vệ chuỗi học tập Streak vĩnh viễn",
-      "Hệ số nhân đôi X2 XP ở tất cả bài học, minigame & đấu trường PvP",
-    ],
-  },
+export function formatVndAmount(amount: number): string {
+  return `${Math.round(amount).toLocaleString("vi-VN")} đ`;
+}
+
+interface PlanBaseDefinition {
+  key: PlanKey;
+  name: string;
+  badgeType: "hot" | "flex" | "vip";
+  totalPriceNum: number;
+  durationMonths: number | null;
+  durationDays: number | null;
+}
+
+const PLAN_BASE_DEFINITIONS: Record<PlanKey, PlanBaseDefinition> = {
   monthly: {
     key: "monthly",
-    name: "Gói 1 Tháng (Linh Hoạt)",
-    badge: "LINH HOẠT TỪNG THÁNG",
+    name: "Gói 1 tháng (Linh Hoạt)",
     badgeType: "flex",
-    pricePerMonthFormatted: "99.000 đ",
-    pricePerMonthNum: 99000,
-    totalPriceFormatted: "99.000 đ",
     totalPriceNum: 99000,
-    durationLabel: "Thanh toán từng tháng linh hoạt, hủy bất cứ lúc nào",
-    billingDuration: "30 ngày học toàn diện",
-    dailyCostNote: "Chỉ ~3.300 đ / ngày trải nghiệm không ràng buộc",
-    savingsLabel: "Linh hoạt từng tháng, hủy gia hạn bất kỳ lúc nào",
-    gifts: [
-      { icon: ShieldCheck, text: "Tặng 1 Khiên Bảo Hộ Lửa Streak" },
-      { icon: Zap, text: "Tặng Thẻ Nhân Đôi XP trong 7 ngày" },
-    ],
-    keyHighlights: [
-      "Mở khóa toàn bộ tính năng Pro trong 30 ngày",
-      "Luyện tập Gia sư AI Speaking & Writing không giới hạn",
-      "Làm toàn bộ 39 đề thi TOEIC/IELTS có giải thích",
-      "Tự động bảo vệ chuỗi Streak trong tháng",
-    ],
+    durationMonths: 1,
+    durationDays: 30,
+  },
+  yearly: {
+    key: "yearly",
+    name: "Gói 15 tháng (Pro VIP Pass)",
+    badgeType: "hot",
+    totalPriceNum: 828000,
+    durationMonths: 15,
+    durationDays: 456,
   },
   lifetime: {
     key: "lifetime",
     name: "Gói Trọn Đời (Master Lifetime)",
-    badge: "ĐẶC QUYỀN 1 LẦN DUY NHẤT • TRỌN ĐỜI",
     badgeType: "vip",
-    pricePerMonthFormatted: "1.490.000 đ",
-    pricePerMonthNum: 1490000,
-    totalPriceFormatted: "1.490.000 đ",
     totalPriceNum: 1490000,
-    durationLabel: "Sở hữu vĩnh viễn trọn đời, không bao giờ phải gia hạn",
-    billingDuration: "Sở hữu vĩnh viễn trọn đời",
-    dailyCostNote: "Đầu tư 1 lần duy nhất cho tương lai sự nghiệp",
-    savingsLabel: "Đặc quyền nhận mọi bản cập nhật bài học và đề thi mới vĩnh viễn",
+    durationMonths: null,
+    durationDays: null,
+  },
+};
+
+/**
+ * Hàm duy nhất đọc cấu hình PLANS/base để tính toán đồng bộ mọi giá, đơn giá tháng/ngày và mức tiết kiệm.
+ */
+export function computePlanPricingMetrics(
+  planKey: PlanKey,
+  catalog: Record<PlanKey, Pick<PlanBaseDefinition, "key" | "totalPriceNum" | "durationMonths" | "durationDays">> = PLAN_BASE_DEFINITIONS
+): PlanPricingMetrics {
+  const current = catalog[planKey];
+  const monthlyPriceNum = catalog.monthly.totalPriceNum;
+  const totalPriceNum = current.totalPriceNum;
+  const totalPriceFormatted = formatVndAmount(totalPriceNum);
+
+  if (current.durationMonths === null || current.durationDays === null) {
+    return {
+      planKey,
+      totalPriceNum,
+      totalPriceFormatted,
+      durationMonths: null,
+      durationDays: null,
+      pricePerMonthNum: null,
+      pricePerMonthFormatted: null,
+      pricePerDayNum: null,
+      pricePerDayFormatted: null,
+      monthlyBaselineTotalNum: null,
+      monthlyBaselineTotalFormatted: null,
+      savingsAmountNum: 0,
+      savingsAmountFormatted: null,
+      savingsPercent: 0,
+      monthlyComparisonText: `${totalPriceFormatted} thanh toán một lần`,
+      dailyCostText: "Thanh toán một lần, không giới hạn thời hạn",
+      savingsText: null,
+    };
+  }
+
+  const pricePerMonthNum = Math.round(totalPriceNum / current.durationMonths);
+  const pricePerMonthFormatted = formatVndAmount(pricePerMonthNum);
+  const pricePerDayNum = Math.round(totalPriceNum / current.durationDays);
+  const pricePerDayFormatted = formatVndAmount(pricePerDayNum);
+
+  const monthlyBaselineTotalNum = monthlyPriceNum * current.durationMonths;
+  const monthlyBaselineTotalFormatted = formatVndAmount(monthlyBaselineTotalNum);
+  const savingsAmountNum = Math.max(0, monthlyBaselineTotalNum - totalPriceNum);
+  const savingsAmountFormatted = savingsAmountNum > 0 ? formatVndAmount(savingsAmountNum) : null;
+  const savingsPercent =
+    savingsAmountNum > 0
+      ? Math.round((savingsAmountNum / monthlyBaselineTotalNum) * 100)
+      : 0;
+
+  const monthlyComparisonText =
+    savingsPercent > 0
+      ? `${pricePerMonthFormatted} mỗi tháng, so với ${formatVndAmount(monthlyPriceNum)} khi trả theo tháng`
+      : `${pricePerMonthFormatted} cho ${current.durationDays} ngày sử dụng`;
+
+  const dailyCostText = `${pricePerDayFormatted} mỗi ngày (tính trên ${current.durationDays} ngày)`;
+  const savingsText =
+    savingsAmountFormatted && savingsPercent > 0
+      ? `Tiết kiệm ${savingsAmountFormatted} (${savingsPercent}%) so với ${current.durationMonths} tháng trả theo gói tháng (${monthlyBaselineTotalFormatted})`
+      : null;
+
+  return {
+    planKey,
+    totalPriceNum,
+    totalPriceFormatted,
+    durationMonths: current.durationMonths,
+    durationDays: current.durationDays,
+    pricePerMonthNum,
+    pricePerMonthFormatted,
+    pricePerDayNum,
+    pricePerDayFormatted,
+    monthlyBaselineTotalNum,
+    monthlyBaselineTotalFormatted,
+    savingsAmountNum,
+    savingsAmountFormatted,
+    savingsPercent,
+    monthlyComparisonText,
+    dailyCostText,
+    savingsText,
+  };
+}
+
+const yearlyMetrics = computePlanPricingMetrics("yearly");
+const monthlyMetrics = computePlanPricingMetrics("monthly");
+const lifetimeMetrics = computePlanPricingMetrics("lifetime");
+
+export const PLANS: Record<PlanKey, PlanConfig> = {
+  yearly: {
+    key: "yearly",
+    name: PLAN_BASE_DEFINITIONS.yearly.name,
+    badge: `TIẾT KIỆM ${yearlyMetrics.savingsPercent}% • GÓI 15 THÁNG`,
+    badgeType: "hot",
+    durationMonths: yearlyMetrics.durationMonths,
+    durationDays: yearlyMetrics.durationDays,
+    pricePerMonthFormatted: yearlyMetrics.pricePerMonthFormatted!,
+    pricePerMonthNum: yearlyMetrics.pricePerMonthNum!,
+    totalPriceFormatted: yearlyMetrics.totalPriceFormatted,
+    totalPriceNum: yearlyMetrics.totalPriceNum,
+    durationLabel: "15 tháng sử dụng (456 ngày)",
+    billingDuration: "15 tháng (456 ngày)",
+    dailyCostNote: yearlyMetrics.dailyCostText,
+    savingsLabel: yearlyMetrics.savingsText!,
+    originalPriceFormatted: yearlyMetrics.monthlyBaselineTotalFormatted!,
+    savingsFormatted: `Tiết kiệm ${yearlyMetrics.savingsAmountFormatted} (${yearlyMetrics.savingsPercent}%)`,
     gifts: [
-      { icon: Crown, text: "Huy hiệu Vương Miện Vàng Golden Crown độc quyền" },
-      { icon: ShieldCheck, text: "Bảo hộ Streak Vĩnh Viễn Không Bao Giờ Mất Chuỗi" },
-      { icon: Zap, text: "Ưu tiên máy chủ AI tốc độ cao nhất (Ultra Low Latency)" },
-      { icon: Compass, text: "1 buổi định hướng lộ trình học 1-on-1 cùng Mentor" },
+      { icon: Gift, text: "Hiệu lực sử dụng 15 tháng (456 ngày) thay vì 12 tháng" },
+      { icon: ShieldCheck, text: "Tặng 3 Khiên bảo vệ chuỗi Streak" },
+      { icon: GraduationCap, text: "Tặng trang bị Mũ Cử Nhân Cú Vàng cho Avatar (0 Vàng)" },
     ],
     keyHighlights: [
-      "Toàn bộ quyền lợi của gói Pro VIP trọn đời vĩnh viễn",
-      "Tự động nhận tất cả bộ đề TOEIC/IELTS cập nhật mới",
-      "Truy cập sớm các tính năng AI thế hệ mới nhất",
-      "Quyền truy cập phòng học VIP Master Class",
+      "Nhân đôi X2 XP cho các hoạt động học tập trong 456 ngày",
+      "Tặng 3 Khiên bảo vệ chuỗi Streak ngay khi kích hoạt",
+      "Tặng Mũ Cử Nhân Cú Vàng cho Avatar không cần đổi Vàng",
+      "Hiển thị huy hiệu PRO trên trang Hồ sơ cá nhân",
+      "Cộng dồn thêm 456 ngày khi gia hạn hoặc nâng cấp sớm",
+    ],
+  },
+  monthly: {
+    key: "monthly",
+    name: PLAN_BASE_DEFINITIONS.monthly.name,
+    badge: "LINH HOẠT 30 NGÀY",
+    badgeType: "flex",
+    durationMonths: monthlyMetrics.durationMonths,
+    durationDays: monthlyMetrics.durationDays,
+    pricePerMonthFormatted: monthlyMetrics.pricePerMonthFormatted!,
+    pricePerMonthNum: monthlyMetrics.pricePerMonthNum!,
+    totalPriceFormatted: monthlyMetrics.totalPriceFormatted,
+    totalPriceNum: monthlyMetrics.totalPriceNum,
+    durationLabel: "Sử dụng trong 30 ngày",
+    billingDuration: "30 ngày sử dụng",
+    dailyCostNote: monthlyMetrics.dailyCostText,
+    savingsLabel: monthlyMetrics.monthlyComparisonText,
+    gifts: [
+      { icon: ShieldCheck, text: "Tặng 1 Khiên bảo vệ chuỗi Streak" },
+      { icon: Zap, text: "Kích hoạt hệ số X2 XP hoạt động học tập trong 30 ngày" },
+    ],
+    keyHighlights: [
+      "Nhân đôi X2 XP cho các hoạt động học tập trong 30 ngày",
+      "Tặng 1 Khiên bảo vệ chuỗi Streak ngay khi kích hoạt",
+      "Hiển thị huy hiệu PRO trên trang Hồ sơ cá nhân",
+      "Cộng dồn thêm 30 ngày khi gia hạn hoặc nâng cấp sớm",
+    ],
+  },
+  lifetime: {
+    key: "lifetime",
+    name: PLAN_BASE_DEFINITIONS.lifetime.name,
+    badge: "MỘT LẦN • KHÔNG GIỚI HẠN THỜI HẠN",
+    badgeType: "vip",
+    durationMonths: lifetimeMetrics.durationMonths,
+    durationDays: lifetimeMetrics.durationDays,
+    pricePerMonthFormatted: lifetimeMetrics.totalPriceFormatted,
+    pricePerMonthNum: lifetimeMetrics.totalPriceNum,
+    totalPriceFormatted: lifetimeMetrics.totalPriceFormatted,
+    totalPriceNum: lifetimeMetrics.totalPriceNum,
+    durationLabel: "Thanh toán một lần, không giới hạn thời hạn",
+    billingDuration: "Không giới hạn thời hạn",
+    dailyCostNote: lifetimeMetrics.dailyCostText,
+    gifts: [
+      { icon: Crown, text: "Tặng trang bị Vương Miện Hoàng Gia VIP cho Avatar (0 Vàng)" },
+      { icon: GraduationCap, text: "Tặng trang bị Mũ Cử Nhân Cú Vàng cho Avatar (0 Vàng)" },
+      { icon: ShieldCheck, text: "Tặng 99 Khiên bảo vệ chuỗi Streak" },
+    ],
+    keyHighlights: [
+      "Nhân đôi X2 XP cho các hoạt động học tập không giới hạn thời hạn",
+      "Tặng 99 Khiên bảo vệ chuỗi Streak ngay khi kích hoạt",
+      "Tặng Mũ Cử Nhân Cú Vàng và Vương Miện Hoàng Gia VIP (0 Vàng)",
+      "Hiển thị huy hiệu PRO trên trang Hồ sơ cá nhân",
     ],
   },
 };
 
-export const SUCCESS_STORIES: SuccessStory[] = [
-  {
-    name: "Nguyễn Hoàng Nam",
-    role: "Sinh viên ĐH Bách Khoa Hà Nội",
-    badge: "Tăng 280 điểm TOEIC sau 2 tháng",
-    initials: "HN",
-    quote: "Tính năng Dictation chép chính tả kết hợp 39 đề thi chuẩn có AI giải thích chi tiết từng câu bẫy giúp mình đạt 890 TOEIC ngay lần thi đầu tiên.",
-    rating: 5,
-  },
-  {
-    name: "Trần Thu Trang",
-    role: "Chuyên viên Marketing",
-    badge: "Speaking 6.0 ➔ 7.5 IELTS",
-    initials: "TT",
-    quote: "Gia sư AI Speaking thực sự giúp mình vượt qua nỗi sợ nói tiếng Anh. AI chấm điểm IPA từng âm tiết và sửa ngữ điệu tự nhiên như người bản xứ.",
-    rating: 5,
-  },
-  {
-    name: "Lê Minh Đức",
-    role: "Học sinh THPT Chuyên",
-    badge: "Nhớ 2.400+ từ vựng SM-2",
-    initials: "MĐ",
-    quote: "Gói Pro có X2 XP và thuật toán SM-2 giúp mình ghi nhớ hơn 2.400 từ vựng học thuật mà không hề bị quên, luôn duy trì Top 1 Bảng Vàng vinh danh.",
-    rating: 5,
-  },
-];
-
 export const FAQS: FaqItem[] = [
   {
-    q: "Sau khi quét mã VietQR, tài khoản của tôi được nâng cấp trong bao lâu?",
-    a: "Hệ thống tích hợp cổng thanh toán VietQR Napas 24/7 tự động. Ngay sau khi chuyển khoản thành công (thường từ 10 - 30 giây), tài khoản của bạn sẽ tự động chuyển sang trạng thái VIP Pro ngay lập tức mà không cần chờ duyệt thủ công.",
+    q: "Sau khi thanh toán thành công, tài khoản được nâng cấp như thế nào?",
+    a: "Khi cổng thanh toán đang mở bán và giao dịch được hệ thống xác nhận thành công, quyền lợi hội viên sẽ được kích hoạt cùng toàn bộ Khiên Streak và trang bị đi kèm.",
   },
   {
-    q: "Chính sách hoàn tiền 100% trong 7 ngày hoạt động như thế nào?",
-    a: "Chúng tôi cam kết hoàn tiền 100% học phí nếu bạn cảm thấy chương trình không phù hợp trong 7 ngày đầu tiên trải nghiệm, không cần điều kiện phức tạp.",
+    q: "Trường hợp nào được hỗ trợ hoàn tiền giao dịch?",
+    a: "Chúng tôi hỗ trợ hoàn tiền thủ công 100% khi phát sinh lỗi hệ thống, thanh toán trùng đơn hoặc giao dịch bị lệch không thể kích hoạt gói. Vui lòng giữ mã đơn hàng để đội ngũ kiểm tra và hoàn về tài khoản thanh toán.",
   },
   {
-    q: "Tôi có thể dùng tài khoản Premium trên bao nhiêu thiết bị?",
-    a: "Bạn có thể đăng nhập đồng bộ toàn bộ tiến độ học tập trên không giới hạn thiết bị: Điện thoại iOS, Android, Máy tính bảng, Laptop và PC cùng lúc.",
+    q: "Tôi có thể dùng tài khoản đã nâng cấp trên nhiều thiết bị không?",
+    a: "Có. Trạng thái hội viên gắn trực tiếp với tài khoản của bạn và đồng bộ trên trình duyệt điện thoại, máy tính bảng và máy tính.",
   },
   {
-    q: "Gói Trọn Đời (Lifetime) có phát sinh thêm chi phí nào khi có đề thi mới không?",
-    a: "Hoàn toàn KHÔNG. Bạn thanh toán 1 lần duy nhất để sở hữu vĩnh viễn và tự động nhận mọi bản cập nhật bài học, đề thi TOEIC/IELTS mới nhất trong tương lai.",
-  },
-  {
-    q: "Tiến độ từ vựng và số Vàng hiện tại của tôi có được bảo lưu không?",
-    a: "Toàn bộ chuỗi Streak, số điểm Vàng, danh sách từ vựng và lịch sử thi thử của bạn đều được giữ nguyên 100% và nhận thêm quà tặng khi kích hoạt gói VIP.",
+    q: "Nếu mua thêm gói khi hạn cũ vẫn còn thì thời gian được tính thế nào?",
+    a: "Hệ thống tự động cộng dồn thời hạn gói mới nối tiếp sau ngày hết hạn hiện tại của bạn, không làm mất số ngày còn lại.",
   },
 ];
 
 export const FREE_VS_PRO_COMPARISON: ComparisonFeatureRow[] = [
   {
-    feature: "Ngân hàng 39 đề thi TOEIC & IELTS",
-    detail: "Đề chuẩn ETS 200 câu & IELTS Academic 4 kỹ năng",
-    freeValue: "Đề mẫu giới hạn",
-    proValue: "Toàn bộ 39 đề + AI giải thích bẫy",
+    feature: "Hệ số XP hoạt động học tập",
+    detail: "Áp dụng cho hoạt động học tập và bài kiểm tra đầu vào",
+    freeValue: "1X chuẩn (hoặc mua thuốc 30 phút bằng Vàng)",
+    proValue: "X2 XP tự động suốt thời hạn gói",
   },
   {
-    feature: "Gia sư AI Hội thoại & Phát âm IPA",
-    detail: "Sửa ngữ điệu bản xứ & 6 tiêu chí Shadowing",
-    freeValue: "Giới hạn lượt/ngày",
-    proValue: "Không giới hạn 24/7",
+    feature: "Khiên bảo vệ chuỗi Streak",
+    detail: "Tự động bảo vệ chuỗi ngày học nếu nghỉ một ngày",
+    freeValue: "Đổi bằng 50 đến 120 Vàng tại Cửa hàng",
+    proValue: "Tặng sẵn +1 (1 tháng) hoặc +3 (15 tháng) khi kích hoạt",
   },
   {
-    feature: "Dictation & Shadowing (122 Audio · 53 Video)",
-    detail: "Chép chính tả & nhại giọng từng câu chuẩn CC",
-    freeValue: "Truy cập cơ bản",
-    proValue: "Mở khóa 100% + Chấm AI từng từ",
+    feature: "Trang bị Cú Vàng cho Avatar",
+    detail: "Mũ Cử Nhân Cú Vàng trong bộ sưu tập hồ sơ",
+    freeValue: "Đổi bằng 250 Vàng tại Cửa hàng",
+    proValue: "Tặng kèm 0 Vàng cho gói 15 tháng và Trọn đời",
   },
   {
-    feature: "Kho 215 chủ đề Từ vựng & Ôn tập SM-2",
-    detail: "60 chủ đề Cơ bản + 155 chủ đề Nâng cao",
-    freeValue: "Giới hạn lượt ôn",
-    proValue: "Không giới hạn từ + Nhắc SM-2 chuẩn",
+    feature: "Huy hiệu PRO trên Hồ sơ",
+    detail: "Nhãn nhận diện hội viên cạnh tên tại trang Hồ sơ",
+    freeValue: "Không hiển thị",
+    proValue: "Hiển thị huy hiệu PRO cạnh tên",
   },
   {
-    feature: "Tốc độ tích lũy XP & Đấu trường 1v1 PvP",
-    detail: "Đua Top Bảng Xếp Hạng & leo hạng Mùa giải",
-    freeValue: "1X XP tiêu chuẩn",
-    proValue: "Nhân đôi X2 XP toàn bộ bài học",
-  },
-  {
-    feature: "Khiên bảo hộ Streak & Trang bị VIP",
-    detail: "Tránh đứt chuỗi khi bận & mở khóa huy hiệu",
-    freeValue: "Đổi bằng Vàng",
-    proValue: "Tặng Khiên Kim Cương + Nón Cú Vàng",
-  },
-  {
-    feature: "Cẩm nang 60 chuyên đề Ngữ pháp & Lộ trình AI",
-    detail: "S-Curve 24 Units & ưu tiên máy chủ AI tốc độ cao",
-    freeValue: "Tốc độ tiêu chuẩn",
-    proValue: "Mở khóa toàn diện + Ưu tiên AI",
+    feature: "Cộng dồn thời hạn khi gia hạn",
+    detail: "Bảo lưu toàn bộ số ngày còn lại khi mua gói tiếp theo",
+    freeValue: "Không áp dụng",
+    proValue: "Cộng nối tiếp từ ngày hết hạn hiện tại",
   },
 ];
 
 export const WAVEFORM_BAR_HEIGHTS = [
   40, 75, 95, 60, 85, 100, 70, 90, 65, 80, 100, 85, 60, 90, 75, 50,
 ];
+
+export const PAYMENTS_CLOSED_CTA_LABEL = "Chưa mở bán";
+export const PAYMENTS_CLOSED_NOTICE_TEXT =
+  "Cổng thanh toán hiện đang tạm đóng nên chưa mở bán gói mới. Tài khoản đang có gói vẫn sử dụng bình thường đến hết hạn.";
+export const PAYMENTS_CLOSED_BUTTON_CLASS =
+  "bg-canvas-subtle border border-theme text-muted-theme cursor-not-allowed select-none";

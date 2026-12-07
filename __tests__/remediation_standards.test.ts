@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
 const mockLocalStore = new Map<string, string>();
@@ -138,6 +138,37 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
   });
 
   describe("T02: VietQR Checkout & Confirmation Guard", () => {
+    const prevPaymentsEnabled = process.env.PAYMENTS_ENABLED;
+    const prevBankId = process.env.VIETQR_BANK_ID;
+    const prevBankName = process.env.VIETQR_BANK_NAME;
+    const prevBankCopy = process.env.VIETQR_BANK_COPY;
+    const prevAccountNo = process.env.VIETQR_ACCOUNT_NO;
+    const prevAccountName = process.env.VIETQR_ACCOUNT_NAME;
+
+    beforeEach(() => {
+      process.env.PAYMENTS_ENABLED = "true";
+      process.env.VIETQR_BANK_ID = "TESTBANK";
+      process.env.VIETQR_BANK_NAME = "Test Bank";
+      process.env.VIETQR_BANK_COPY = "Test Bank";
+      process.env.VIETQR_ACCOUNT_NO = "9999000011";
+      process.env.VIETQR_ACCOUNT_NAME = "XP TEST RECEIVER";
+    });
+
+    afterEach(() => {
+      if (prevPaymentsEnabled === undefined) delete process.env.PAYMENTS_ENABLED;
+      else process.env.PAYMENTS_ENABLED = prevPaymentsEnabled;
+      if (prevBankId === undefined) delete process.env.VIETQR_BANK_ID;
+      else process.env.VIETQR_BANK_ID = prevBankId;
+      if (prevBankName === undefined) delete process.env.VIETQR_BANK_NAME;
+      else process.env.VIETQR_BANK_NAME = prevBankName;
+      if (prevBankCopy === undefined) delete process.env.VIETQR_BANK_COPY;
+      else process.env.VIETQR_BANK_COPY = prevBankCopy;
+      if (prevAccountNo === undefined) delete process.env.VIETQR_ACCOUNT_NO;
+      else process.env.VIETQR_ACCOUNT_NO = prevAccountNo;
+      if (prevAccountName === undefined) delete process.env.VIETQR_ACCOUNT_NAME;
+      else process.env.VIETQR_ACCOUNT_NAME = prevAccountName;
+    });
+
     it("creates pending order with transferSyntax and VietQR URL on checkout POST", async () => {
       mockPrisma.subscriptionOrder.findFirst.mockResolvedValue(null);
       mockPrisma.subscriptionOrder.findUnique.mockResolvedValue(null);
@@ -160,6 +191,12 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
       expect(json.order.transferSyntax).toBe("XP PRO 12345678");
       expect(json.order.vietQrUrl).toContain(encodeURIComponent("XP PRO 12345678"));
       expect(json.order.durationMonths).toBe(15);
+      expect(json.order.accountNo).toBe("9999000011");
+      expect(json.order.bankName).toBe("Test Bank");
+      expect(json.order.accountName).toBe("XP TEST RECEIVER");
+      expect(JSON.stringify(json)).not.toContain("0386766688");
+      expect(JSON.stringify(json).toLowerCase()).not.toContain("mb bank");
+      expect(JSON.stringify(json).toLowerCase()).not.toContain("xp english vip");
     });
 
     it("propagates pending order transferSyntax & blocks non-admin self-activation with 403", async () => {

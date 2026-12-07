@@ -148,4 +148,18 @@ describe("Auth Pages (/login & /register Unboxed Split UI)", () => {
       document.querySelectorAll('[class*="animate-shimmer"], .animate-pulse').length
     ).toBeGreaterThan(0);
   });
+
+  it("A.5 regression guard: Login and Register pages contain zero unverified learner counts or 4.9 ratings", () => {
+    const { container: loginContainer, unmount: unmountLogin } = render(<LoginPage />);
+    const loginText = loginContainer.textContent || "";
+    unmountLogin();
+
+    const { container: registerContainer } = render(<RegisterPage />);
+    const registerText = registerContainer.textContent || "";
+
+    const combined = `${loginText}\n${registerText}`.toLowerCase();
+    for (const banned of ["4.9", "12,450", "12.500", "50,000", "đánh giá"]) {
+      expect(combined).not.toContain(banned);
+    }
+  });
 });

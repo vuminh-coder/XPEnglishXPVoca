@@ -2,8 +2,12 @@
 
 import React, { useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Crown, ReceiptText, ShoppingBag, Sparkles, Star } from "lucide-react";
+import { ArrowUpRight, Crown, ReceiptText, ShoppingBag, Sparkles } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import {
+  PAYMENTS_CLOSED_CTA_LABEL,
+  PAYMENTS_CLOSED_NOTICE_TEXT,
+} from "../../constants";
 import type { PlanKey, PremiumTab } from "../../types";
 
 export interface PremiumWorkspaceHeaderProps {
@@ -11,6 +15,7 @@ export interface PremiumWorkspaceHeaderProps {
   onChangeTab: (tab: PremiumTab) => void;
   selectedPlanKey?: PlanKey;
   pendingOrdersCount?: number;
+  paymentsEnabled?: boolean;
 }
 
 const TABS: {
@@ -46,6 +51,7 @@ export function PremiumWorkspaceHeader({
   onChangeTab,
   selectedPlanKey = "yearly",
   pendingOrdersCount = 0,
+  paymentsEnabled = false,
 }: PremiumWorkspaceHeaderProps) {
   const user = useUserStore((s) => s.user);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -67,14 +73,9 @@ export function PremiumWorkspaceHeader({
             <h1 className="text-xl sm:text-2xl font-black text-main font-display leading-tight tracking-tight">
               Gói Hội Viên <span className="text-brand-text">XP Pro</span>
             </h1>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-sub tabular-nums">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span className="font-bold text-main">4.9/5</span>
-              <span>(12.500+ đánh giá)</span>
-            </span>
           </div>
           <p className="text-xs sm:text-sm font-medium text-sub mt-0.5 max-w-2xl leading-relaxed">
-            Mở khóa toàn bộ 39 đề thi chuẩn TOEIC/IELTS, gia sư AI 24/7 và thuật toán SM-2 không giới hạn.
+            Đặc quyền X2 XP cho hoạt động học tập, tặng Khiên bảo hộ Streak, trang bị Cú Vàng và huy hiệu PRO.
           </p>
         </div>
 
@@ -83,10 +84,26 @@ export function PremiumWorkspaceHeader({
             <ShoppingBag className="w-3.5 h-3.5 text-purple-500" />
             <span>Cửa hàng XP</span>
           </Link>
-          <Link href={`/premium/checkout?plan=${selectedPlanKey}`} className={HEADER_LINK_CLASS}>
-            <span>{user?.isPremium ? "Gia hạn VIP" : "Thanh toán VietQR"}</span>
-            <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
-          </Link>
+          {paymentsEnabled ? (
+            <Link href={`/premium/checkout?plan=${selectedPlanKey}`} className={HEADER_LINK_CLASS}>
+              <span>{user?.isPremium ? "Gia hạn VIP" : "Thanh toán đơn hàng"}</span>
+              <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
+            </Link>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled
+                aria-describedby="premium-header-payments-closed-notice"
+                className="h-8 px-3 rounded-lg bg-canvas-subtle border border-theme text-muted-theme text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-not-allowed select-none"
+              >
+                <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+              </button>
+              <span id="premium-header-payments-closed-notice" className="sr-only">
+                {PAYMENTS_CLOSED_NOTICE_TEXT}
+              </span>
+            </>
+          )}
         </div>
       </div>
 

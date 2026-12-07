@@ -2,8 +2,22 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import {
+  buildPaymentsDisabledResponsePayload,
+  isPaymentsEnabled,
+} from "@/infrastructure/security/paymentKillSwitch";
 import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 import { PlanKey } from "@/features/premium/types";
+
+function safeEqualFixedDigest(candidate: string | null | undefined, expected: string): boolean {
+  const cleanCandidate = candidate?.trim();
+  const cleanExpected = expected.trim();
+  if (!cleanCandidate || !cleanExpected) return false;
+
+  const a = crypto.createHash("sha256").update(cleanCandidate).digest();
+  const b = crypto.createHash("sha256").update(cleanExpected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
 
 function verifyWebhookToken(req: NextRequest, rawBody: string): boolean {
   const secret = process.env.PAYMENT_WEBHOOK_SECRET?.trim() || process.env.SEPAY_WEBHOOK_TOKEN?.trim();
@@ -14,25 +28,22 @@ function verifyWebhookToken(req: NextRequest, rawBody: string): boolean {
   const authHeader = req.headers.get("authorization");
   const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
   const headerToken = req.headers.get("x-webhook-secret")?.trim() || req.headers.get("x-api-key")?.trim();
-  const signature = req.headers.get("x-webhook-signature")?.trim();
+  const signature = req.headers.get("x-webhook-signature")?.trim()?.toLowerCase();
 
-  if (bearerToken && bearerToken.length === secret.length) {
-    if (crypto.timingSafeEqual(Buffer.from(bearerToken), Buffer.from(secret))) {
-      return true;
-    }
+  if (safeEqualFixedDigest(bearerToken, secret)) {
+    return true;
   }
 
-  if (headerToken && headerToken.length === secret.length) {
-    if (crypto.timingSafeEqual(Buffer.from(headerToken), Buffer.from(secret))) {
-      return true;
-    }
+  if (safeEqualFixedDigest(headerToken, secret)) {
+    return true;
   }
 
-  if (signature) {
+  if (signature && /^[0-9a-f]{64}$/.test(signature)) {
     const expectedHmac = crypto.createHmac("sha256", secret).update(rawBody).digest("hex");
-    if (signature.length === expectedHmac.length) {
-      return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expectedHmac));
-    }
+    return crypto.timingSafeEqual(
+      Buffer.from(signature, "hex"),
+      Buffer.from(expectedHmac, "hex")
+    );
   }
 
   return false;
@@ -44,6 +55,10 @@ function verifyWebhookToken(req: NextRequest, rawBody: string): boolean {
  */
 export async function POST(req: NextRequest) {
   try {
+    if (!isPaymentsEnabled()) {
+      return NextResponse.json(buildPaymentsDisabledResponsePayload(), { status: 503 });
+    }
+
     const rawBody = await req.text();
     if (!verifyWebhookToken(req, rawBody)) {
       return NextResponse.json(

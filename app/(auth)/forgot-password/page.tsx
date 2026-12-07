@@ -66,8 +66,6 @@ const FORGOT_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         iconColor: "text-purple-600 dark:text-purple-400",
       },
     ],
-    learnersCount: "50,000+",
-    learnersDesc: "tài khoản được bảo vệ an toàn",
   },
   en: {
     kicker: "Secure Self-Service Account Recovery",
@@ -105,8 +103,6 @@ const FORGOT_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         iconColor: "text-purple-600 dark:text-purple-400",
       },
     ],
-    learnersCount: "50,000+",
-    learnersDesc: "protected learner accounts",
   },
 };
 

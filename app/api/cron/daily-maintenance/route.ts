@@ -4,19 +4,21 @@ import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 
-function safeEqualSecret(candidate: string | null, expected: string): boolean {
-  if (!candidate) return false;
-  const a = Buffer.from(candidate);
-  const b = Buffer.from(expected);
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+function safeEqualSecret(candidate: string | null | undefined, expected: string): boolean {
+  const normalizedCandidate = candidate?.trim();
+  const normalizedExpected = expected.trim();
+  if (!normalizedCandidate || !normalizedExpected) return false;
+
+  const candidateDigest = crypto.createHash("sha256").update(normalizedCandidate).digest();
+  const expectedDigest = crypto.createHash("sha256").update(normalizedExpected).digest();
+  return crypto.timingSafeEqual(candidateDigest, expectedDigest);
 }
 
 function verifyCronAuth(request: Request): boolean {
   const expectedSecret = process.env.CRON_SECRET?.trim();
+  // Fail closed across ALL environments (dev, preview, prod) when CRON_SECRET is missing or empty
   if (!expectedSecret) {
-    // Fail closed in production; allow local/test runs without CRON_SECRET only in non-production
-    return process.env.NODE_ENV !== "production";
+    return false;
   }
 
   const authHeader = request.headers.get("authorization");

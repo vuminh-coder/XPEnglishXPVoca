@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
-import { Bot, Crown, FileText, ShieldCheck } from "lucide-react";
+import { Award, Crown, Flame, ShieldCheck } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { computePlanPricingMetrics } from "../../constants";
 
 /**
- * Dải 4 chỉ số tổng quan dạng Editorial Hairline (`divide-x`),
- * đồng bộ 1:1 với `AnalyticsMetricsBar` và `GameHeroBanner`.
+ * Dải 4 chỉ số tổng quan sử dụng dữ liệu tính toán trực tiếp từ PLANS và quyền lợi thật.
  */
 export function PremiumMetricsStrip() {
   const user = useUserStore((s) => s.user);
@@ -15,35 +15,36 @@ export function PremiumMetricsStrip() {
   const expiresLabel = user?.premiumExpiresAt
     ? new Date(user.premiumExpiresAt).toLocaleDateString("vi-VN")
     : null;
+  const yearlyMetrics = computePlanPricingMetrics("yearly");
 
   const items = [
     {
       Icon: Crown,
       wellClass: "bg-amber-500/12 text-amber-600 dark:bg-amber-500/18 dark:text-amber-400",
-      value: isPremium ? `PRO ${tierLabel}` : "~2.300 đ/ngày",
+      value: isPremium ? `PRO ${tierLabel}` : `${yearlyMetrics.pricePerDayFormatted}/ngày`,
       label: isPremium
         ? expiresLabel
           ? `Hạn dùng: ${expiresLabel}`
           : "Kích hoạt trọn đời"
-        : "Tiết kiệm 45% gói năm",
+        : `Tiết kiệm ${yearlyMetrics.savingsPercent}% gói ${yearlyMetrics.durationMonths} tháng`,
     },
     {
-      Icon: FileText,
+      Icon: Flame,
       wellClass: "bg-brand-tint text-brand-text",
-      value: "39 đề thi",
-      label: "TOEIC & IELTS 4 kỹ năng",
-    },
-    {
-      Icon: Bot,
-      wellClass: "bg-purple-500/12 text-purple-600 dark:bg-purple-500/18 dark:text-purple-400",
-      value: "Gia sư AI 24/7",
-      label: "Chấm IPA & hội thoại AI",
+      value: "X2 XP học tập",
+      label: "Áp dụng hoạt động học tập",
     },
     {
       Icon: ShieldCheck,
       wellClass: "bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/18 dark:text-emerald-400",
-      value: "Hoàn tiền 7 ngày",
-      label: "VietQR tự động 10–30s",
+      value: "Khiên Streak",
+      label: "Tặng sẵn khi kích hoạt gói",
+    },
+    {
+      Icon: Award,
+      wellClass: "bg-purple-500/12 text-purple-600 dark:bg-purple-500/18 dark:text-purple-400",
+      value: "Cú Vàng và PRO",
+      label: "Trang bị hồ sơ và huy hiệu",
     },
   ];
 

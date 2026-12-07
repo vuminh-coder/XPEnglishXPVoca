@@ -82,11 +82,17 @@ vi.mock("framer-motion", () => {
 
 import PremiumPage from "@/app/(dashboard)/premium/page";
 import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs/ShopSuiteNavTabs";
+import { CheckoutOrderSummary } from "@/features/premium/components/checkout/CheckoutOrderSummary";
+import { CheckoutSuccessReceipt } from "@/features/premium/components/checkout/CheckoutSuccessReceipt";
+import { FAQS, FREE_VS_PRO_COMPARISON, PLANS } from "@/features/premium/constants";
 import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
 
 describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
+  const originalPaymentsEnabled = process.env.PAYMENTS_ENABLED;
+
   beforeEach(() => {
+    delete process.env.PAYMENTS_ENABLED;
     window.history.replaceState(null, "", "/premium");
     mockPathname.mockReturnValue("/premium");
     useUiStore.setState({ theme: "light", sidebarCollapsed: false, sidebarOpen: false });
@@ -110,22 +116,31 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
   });
 
   afterEach(() => {
+    if (originalPaymentsEnabled === undefined) {
+      delete process.env.PAYMENTS_ENABLED;
+    } else {
+      process.env.PAYMENTS_ENABLED = originalPaymentsEnabled;
+    }
     cleanup();
     vi.restoreAllMocks();
   });
 
-  it("1. Renders single unified Editorial header (desktop AppTopHeader hidden), 4-col metrics strip, symmetric 3 plans & interactive simulator", () => {
+  it("1. Renders single unified Editorial header, 4-col verified metrics strip & symmetric 3 plans computed from PLANS", () => {
+    process.env.PAYMENTS_ENABLED = "true";
     const fetchSpy = vi.spyOn(global, "fetch");
     const { container } = render(<PremiumPage />);
 
     // Guest should not trigger background /api/subscription/checkout fetch
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    // H1 & 4-col metrics strip
+    // H1 & 4-col metrics strip (derived from computePlanPricingMetrics & real entitlements)
     expect(screen.getByRole("heading", { name: /Gói Hội Viên XP Pro/i })).toBeInTheDocument();
-    expect(screen.getByText("~2.300 đ/ngày")).toBeInTheDocument();
-    expect(screen.getByText("39 đề thi")).toBeInTheDocument();
-    expect(screen.getByText("Hoàn tiền 7 ngày")).toBeInTheDocument();
+    expect(screen.getByText("1.816 đ/ngày")).toBeInTheDocument();
+    expect(screen.getByText("Tiết kiệm 44% gói 15 tháng")).toBeInTheDocument();
+    expect(screen.getByText("X2 XP học tập")).toBeInTheDocument();
+    expect(screen.getByText("Khiên Streak")).toBeInTheDocument();
+    expect(screen.getByText("Cú Vàng và PRO")).toBeInTheDocument();
+    expect(screen.queryByTestId("premium-projected-score")).not.toBeInTheDocument();
 
     // Exact 3 underline tabs
     const tabs = screen.getAllByRole("tab");
@@ -135,23 +150,18 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     // 3 symmetric pricing columns & single primary CTA button rule (#18)
     const primaryLinks = container.querySelectorAll('a[class*="bg-brand "]');
     expect(primaryLinks).toHaveLength(1);
-    expect(primaryLinks[0]).toHaveTextContent("Kích hoạt gói 1 năm");
+    expect(primaryLinks[0]).toHaveTextContent("Kích hoạt gói 15 tháng");
     expect(primaryLinks[0]).toHaveAttribute("href", "/premium/checkout?plan=yearly");
 
-    // Interactive Score Simulator live on Tab 1: TOEIC 600 -> 860, IELTS 5.5 -> 7.0
-    const projectedScoreEl = screen.getByTestId("premium-projected-score");
-    expect(projectedScoreEl).toHaveTextContent("860");
-    fireEvent.click(screen.getByRole("button", { name: "IELTS" }));
-    expect(projectedScoreEl).toHaveTextContent("7.0");
-
-    const rangeSlider = screen.getByLabelText(/Điểm IELTS hiện tại/i) as HTMLInputElement;
-    fireEvent.change(rangeSlider, { target: { value: "6.5" } });
-    expect(projectedScoreEl).toHaveTextContent("8.0");
-    fireEvent.change(rangeSlider, { target: { value: "8.0" } });
-    expect(projectedScoreEl).toHaveTextContent("9.0");
+    // Computed 15-month comparison & baseline totals
+    expect(
+      screen.getByText("55.200 đ mỗi tháng, so với 99.000 đ khi trả theo tháng")
+    ).toBeInTheDocument();
+    expect(screen.getByText(/657\.000 đ \(44%\)/)).toBeInTheDocument();
+    expect(screen.getByText(/1\.485\.000 đ/)).toBeInTheDocument();
   });
 
-  it("2. Switches cleanly across all 3 underline tabs with Arrow keys & clicks, displaying Comparison Table & Testimonials", () => {
+  it("2. Switches cleanly across tabs with Arrow keys & clicks, showing verified Comparison Table & 4 real entitlements without testimonials", () => {
     render(<PremiumPage />);
 
     const plansTab = screen.getByRole("tab", { name: /Bảng giá/i });
@@ -161,13 +171,14 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     fireEvent.keyDown(plansTab, { key: "ArrowRight" });
     expect(compTab).toHaveAttribute("aria-selected", "true");
 
-    // Comparison table + 4 pillars + 3 testimonials render cleanly
+    // Comparison table + 4 real perks render cleanly, with no unverified testimonials
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.getByText("So sánh tài khoản Miễn phí và XP Pro")).toBeInTheDocument();
-    expect(screen.getByText("4 Trụ cột công nghệ XP Pro")).toBeInTheDocument();
-    expect(screen.getByText("Nguyễn Hoàng Nam")).toBeInTheDocument();
-    expect(screen.getByText("Trần Thu Trang")).toBeInTheDocument();
-    expect(screen.getByText("Lê Minh Đức")).toBeInTheDocument();
+    expect(screen.getByText("4 Quyền lợi thực tế khi nâng cấp")).toBeInTheDocument();
+    expect(screen.queryByText("4 Trụ cột công nghệ XP Pro")).not.toBeInTheDocument();
+    expect(screen.queryByText("Nguyễn Hoàng Nam")).not.toBeInTheDocument();
+    expect(screen.queryByText("Trần Thu Trang")).not.toBeInTheDocument();
+    expect(screen.queryByText("Lê Minh Đức")).not.toBeInTheDocument();
   });
 
   it("3. Tab 3 (Giao dịch & FAQ) loads real VietQR orders when authenticated and toggles FAQ accordions", async () => {
@@ -229,11 +240,11 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     expect(screen.getByText("Đang kích hoạt PRO")).toBeInTheDocument();
     expect(screen.getByText("Hoàn tất")).toBeInTheDocument();
     expect(screen.getByText("Chờ thanh toán")).toBeInTheDocument();
-    expect(screen.getByText("Cam kết hoàn tiền 100% trong 7 ngày")).toBeInTheDocument();
+    expect(screen.getByText("Chính sách hỗ trợ và hoàn tiền")).toBeInTheDocument();
 
     // FAQ accordion toggle
     const secondFaqBtn = screen.getByRole("button", {
-      name: /Chính sách hoàn tiền 100% trong 7 ngày hoạt động như thế nào/i,
+      name: /Trường hợp nào được hỗ trợ hoàn tiền giao dịch/i,
     });
     expect(secondFaqBtn).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(secondFaqBtn);
@@ -246,5 +257,136 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
     const activeLink = screen.getByRole("link", { name: /Nâng cấp Premium/i });
     expect(activeLink).toHaveAttribute("aria-current", "page");
     expect(activeLink.className).toContain("text-brand-text");
+  });
+
+  it("5. A.5 regression guard: fails if unverified ratings, testimonials, score claims, or Free features reappear on /premium or checkout UI", async () => {
+    const { container } = render(<PremiumPage />);
+    const collectTabText = async () => {
+      const tab1 = container.textContent || "";
+      fireEvent.click(screen.getByRole("tab", { name: /So sánh & Pro/i }));
+      await waitFor(() => {
+        expect(screen.getByRole("table")).toBeInTheDocument();
+      });
+      const tab2 = container.textContent || "";
+      fireEvent.click(screen.getByRole("tab", { name: /Giao dịch & FAQ/i }));
+      await waitFor(() => {
+        expect(screen.getByText("Câu hỏi thường gặp")).toBeInTheDocument();
+      });
+      const tab3 = container.textContent || "";
+      return `${tab1}\n${tab2}\n${tab3}`;
+    };
+
+    const pageCorpus = await collectTabText();
+    const { container: summaryContainer } = render(
+      <CheckoutOrderSummary
+        selectedKey="yearly"
+        onSelectPlan={() => {}}
+        plan={PLANS.yearly}
+      />
+    );
+    const { container: receiptContainer } = render(
+      <CheckoutSuccessReceipt
+        plan={PLANS.yearly}
+        receiptData={{ orderId: "ORD-123", expiresAt: "01/01/2028" }}
+      />
+    );
+
+    const fullCorpus = [
+      pageCorpus,
+      summaryContainer.textContent || "",
+      receiptContainer.textContent || "",
+      JSON.stringify(PLANS),
+      JSON.stringify(FAQS),
+      JSON.stringify(FREE_VS_PRO_COMPARISON),
+    ].join("\n");
+
+    const bannedPhrases = [
+      "đánh giá",
+      "4.9",
+      "12.500",
+      "12,450",
+      "50,000",
+      "Nguyễn Hoàng Nam",
+      "Trần Thu Trang",
+      "Lê Minh Đức",
+      "98.4",
+      "95% sau 6 tháng",
+      "hoàn tiền 100% trong 7 ngày",
+      "39 đề thi",
+      "Gia sư AI 24/7",
+      "Top 1 Bảng Vàng",
+      "215 chủ đề",
+      "60 chuyên đề",
+      "24 Units",
+      "Lộ trình luyện đề chuyên sâu",
+      "Lưu lịch sử đơn",
+      "360.000",
+      "1.188.000",
+      "~2.300",
+      "45%",
+      "69.000",
+    ];
+
+    for (const phrase of bannedPhrases) {
+      expect(fullCorpus.toLowerCase()).not.toContain(phrase.toLowerCase());
+    }
+  });
+
+  it("6. Section B: /premium shows neutral disabled 'Chưa mở bán' buttons with aria-describedby when PAYMENTS_ENABLED is OFF while preserving prices & real benefits", async () => {
+    for (const envVal of [undefined, "false"]) {
+      window.history.replaceState(null, "", "/premium");
+      if (envVal === undefined) {
+        delete process.env.PAYMENTS_ENABLED;
+      } else {
+        process.env.PAYMENTS_ENABLED = envVal;
+      }
+
+      const fetchSpy = vi.spyOn(global, "fetch");
+      const { container, unmount } = render(<PremiumPage />);
+
+      // No API polling/calls on render & no email input form
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(container.querySelector('input[type="email"]')).toBeNull();
+      expect(container.querySelectorAll('a[href*="/premium/checkout"]')).toHaveLength(0);
+
+      // Prices and real benefits remain visible on Tab 1
+      expect(screen.getByText("55.200 đ")).toBeInTheDocument();
+      expect(screen.getByText(/Tổng 828\.000 đ cho 15 tháng/)).toBeInTheDocument();
+      expect(screen.getAllByText("99.000 đ").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText("1.490.000 đ")).toBeInTheDocument();
+      expect(screen.getByText("X2 XP học tập")).toBeInTheDocument();
+      expect(screen.getByText("Khiên Streak")).toBeInTheDocument();
+
+      // Header button + 3 plan buttons are disabled, neutral (not red/rose/alert), and describe reason via aria-describedby
+      const closedButtons = screen.getAllByRole("button", { name: "Chưa mở bán" });
+      expect(closedButtons.length).toBeGreaterThanOrEqual(3);
+      closedButtons.forEach((btn) => {
+        expect(btn).toBeDisabled();
+        expect(btn.className).not.toMatch(/rose|red|crimson|destructive/i);
+        const descId = btn.getAttribute("aria-describedby");
+        expect(descId).toBeTruthy();
+        const descNode = document.getElementById(descId!);
+        expect(descNode).toBeTruthy();
+        expect(descNode!.textContent).toMatch(/tạm đóng/i);
+      });
+
+      // Switch to Tab 2 and Tab 3: zero checkout links, all CTAs disabled 'Chưa mở bán'
+      fireEvent.click(screen.getByRole("tab", { name: /So sánh & Pro/i }));
+      await waitFor(() => {
+        expect(screen.getByRole("table")).toBeInTheDocument();
+      });
+      expect(container.querySelectorAll('a[href*="/premium/checkout"]')).toHaveLength(0);
+
+      fireEvent.click(screen.getByRole("tab", { name: /Giao dịch & FAQ/i }));
+      await waitFor(() => {
+        expect(screen.getByText("Câu hỏi thường gặp")).toBeInTheDocument();
+      });
+      expect(container.querySelectorAll('a[href*="/premium/checkout"]')).toHaveLength(0);
+      expect(container.querySelector('[role="alert"]')).toBeNull();
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      unmount();
+      vi.restoreAllMocks();
+    }
   });
 });

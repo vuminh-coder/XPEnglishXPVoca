@@ -14,6 +14,8 @@ export interface PlanConfig {
   name: string;
   badge: string;
   badgeType: BadgeVariantType;
+  durationMonths: number | null;
+  durationDays: number | null;
   pricePerMonthFormatted: string;
   pricePerMonthNum: number;
   totalPriceFormatted: string;
@@ -28,21 +30,30 @@ export interface PlanConfig {
   keyHighlights: string[];
 }
 
-export interface SuccessStory {
-  name: string;
-  role: string;
-  badge: string;
-  initials: string;
-  quote: string;
-  rating?: number;
+export interface PlanPricingMetrics {
+  planKey: PlanKey;
+  totalPriceNum: number;
+  totalPriceFormatted: string;
+  durationMonths: number | null;
+  durationDays: number | null;
+  pricePerMonthNum: number | null;
+  pricePerMonthFormatted: string | null;
+  pricePerDayNum: number | null;
+  pricePerDayFormatted: string | null;
+  monthlyBaselineTotalNum: number | null;
+  monthlyBaselineTotalFormatted: string | null;
+  savingsAmountNum: number;
+  savingsAmountFormatted: string | null;
+  savingsPercent: number;
+  monthlyComparisonText: string;
+  dailyCostText: string;
+  savingsText: string | null;
 }
 
 export interface FaqItem {
   q: string;
   a: string;
 }
-
-export type ExamType = "toeic" | "ielts";
 
 export type PremiumTab = "plans" | "comparison" | "orders";
 
@@ -64,10 +75,4 @@ export interface ComparisonFeatureRow {
   detail: string;
   freeValue: string;
   proValue: string;
-}
-
-export interface ScoreSimulatorResult {
-  targetExam: ExamType;
-  currentScore: number;
-  estimatedProScore: number;
 }

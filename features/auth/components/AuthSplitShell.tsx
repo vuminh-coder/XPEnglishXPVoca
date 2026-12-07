@@ -2,7 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
-import { Globe, Smartphone, Star, type LucideIcon } from "lucide-react";
+import { Globe, type LucideIcon } from "lucide-react";
 
 export type AuthLang = "vi" | "en";
 
@@ -20,8 +20,6 @@ export interface AuthShowcaseContent {
   heroTitleAccent: string;
   heroDesc: string;
   features: AuthFeatureItem[];
-  learnersCount: string;
-  learnersDesc: string;
 }
 
 export interface AuthChromeText {
@@ -182,42 +180,6 @@ export function AuthSplitShell({
                   </div>
                 );
               })}
-            </div>
-
-            {/* Unboxed Community Proof Row */}
-            <div className="w-full max-w-lg pt-5 border-t border-theme flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="flex -space-x-2 overflow-hidden shrink-0">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-tint text-brand-text font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
-                    M
-                  </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-900/80 dark:text-amber-200 font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
-                    H
-                  </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/80 dark:text-emerald-200 font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
-                    L
-                  </span>
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-100 text-violet-700 dark:bg-violet-900/80 dark:text-violet-200 font-black text-[0.6875rem] ring-2 ring-[var(--color-background)]">
-                    K
-                  </span>
-                </div>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span className="text-xs font-bold text-main">
-                      {showcase.learnersCount}
-                    </span>
-                  </div>
-                  <p className="text-[0.6875rem] font-medium text-sub">
-                    {showcase.learnersDesc}
-                  </p>
-                </div>
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 text-amber-600 dark:text-amber-400 text-xs font-bold shrink-0">
-                <Star className="w-3.5 h-3.5 fill-current" />
-                <span>4.9 / 5</span>
-              </div>
             </div>
           </div>
 

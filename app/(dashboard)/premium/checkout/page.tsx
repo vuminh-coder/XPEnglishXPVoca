@@ -2,7 +2,7 @@
 
 import React, { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, PauseCircle } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ShopSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PremiumCheckoutSkeleton } from "@/features/premium/components/checkout/PremiumCheckoutSkeleton";
@@ -25,11 +25,16 @@ function CheckoutContent() {
     timeLeft,
     formatTimer,
     transferContent,
-    vietQrUrl,
+    qrImageUrl,
+    bankName,
+    bankCopyValue,
+    accountNo,
+    accountName,
     copiedField,
     handleCopy,
     isVerifying,
     isSuccess,
+    paymentAvailability,
     receiptData,
     handleConfirmTransfer,
   } = useCheckoutPayment();
@@ -78,7 +83,7 @@ function CheckoutContent() {
             </Link>
             <span>/</span>
             <span className="text-brand-text font-bold">
-              Thanh toán VietQR Napas
+              Thanh toán đơn hàng
             </span>
           </div>
 
@@ -90,7 +95,43 @@ function CheckoutContent() {
           </Link>
         </div>
 
-        {isSuccess ? (
+        {paymentAvailability === "checking" ? (
+          <PremiumCheckoutSkeleton />
+        ) : paymentAvailability === "disabled" ? (
+          <MotionItem>
+            <section
+              role="status"
+              aria-live="polite"
+              className="max-w-xl mx-auto p-6 sm:p-8 rounded-2xl bg-surface border border-theme shadow-2xs text-center space-y-4"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-amber-tint text-amber-text flex items-center justify-center mx-auto border border-amber-accent/30">
+                <PauseCircle className="w-6 h-6" strokeWidth={2} />
+              </div>
+              <div className="space-y-1.5">
+                <h1 className="text-lg sm:text-xl font-bold text-main font-display">
+                  Hệ thống chưa mở thanh toán
+                </h1>
+                <p className="text-sm text-sub leading-relaxed">
+                  Tính năng thanh toán Premium hiện đang tạm đóng để nâng cấp hệ thống cổng thanh toán. Bạn vẫn có thể học tập bình thường và quay lại sau.
+                </p>
+              </div>
+              <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center">
+                <Link
+                  href="/premium"
+                  className="py-2.5 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold transition-colors"
+                >
+                  Quay lại bảng giá
+                </Link>
+                <Link
+                  href="/dashboard"
+                  className="py-2.5 px-5 rounded-xl bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-sm font-semibold transition-colors"
+                >
+                  Về trang học tập
+                </Link>
+              </div>
+            </section>
+          </MotionItem>
+        ) : isSuccess ? (
           <MotionItem>
             <CheckoutSuccessReceipt plan={plan} receiptData={receiptData} />
           </MotionItem>
@@ -112,7 +153,11 @@ function CheckoutContent() {
                   plan={plan}
                   timeLeft={timeLeft}
                   formatTimer={formatTimer}
-                  vietQrUrl={vietQrUrl}
+                  qrImageUrl={qrImageUrl}
+                  bankName={bankName}
+                  bankCopyValue={bankCopyValue}
+                  accountNo={accountNo}
+                  accountName={accountName}
                   transferContent={transferContent}
                   copiedField={copiedField}
                   onCopy={handleCopy}

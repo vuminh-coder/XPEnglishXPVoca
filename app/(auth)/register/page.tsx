@@ -72,8 +72,6 @@ const REGISTER_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         iconColor: "text-emerald-600 dark:text-emerald-400",
       },
     ],
-    learnersCount: "12,450+ học viên",
-    learnersDesc: "Đang học tập và thi đấu hôm nay",
   },
   en: {
     kicker: "Join Smart Vocabulary Learners",
@@ -111,8 +109,6 @@ const REGISTER_SHOWCASE: Record<AuthLang, AuthShowcaseContent> = {
         iconColor: "text-emerald-600 dark:text-emerald-400",
       },
     ],
-    learnersCount: "12,450+ learners",
-    learnersDesc: "Studying and competing today",
   },
 };
 
