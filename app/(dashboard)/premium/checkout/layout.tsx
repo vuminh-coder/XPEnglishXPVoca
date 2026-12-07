@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Thanh Toán Hội Viên Premium",
-  description: "Thanh toán nâng cấp XP Premium an toàn qua chuyển khoản VietQR tự động.",
+  description: "Thanh toán nâng cấp gói hội viên Premium.",
   robots: { index: false, follow: false },
 };
 

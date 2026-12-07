@@ -98,7 +98,11 @@ Các mục cần xác nhận trong kết quả:
 
 ---
 
-## 5. Quy trình Rollback khi phát sinh sự cố
+## 5. Quy trình Rollback và Tắt khẩn cấp (Instant Rollback) khi phát sinh sự cố
+
+### Khi nào dùng Instant Rollback?
+- Dùng khi vừa triển khai bản mới hoặc vừa bật biến môi trường mở thanh toán (`PAYMENTS_ENABLED="true"`) trên bản mới và cần **ngắt khẩn cấp ngay trong vài giây** mà không chờ build lại: chuyển Production về snapshot deployment ổn định liền trước (nơi có code và snapshot biến môi trường cũ, ví dụ `PAYMENTS_ENABLED="false"`).
+- **Lưu ý quan trọng về Instant Rollback trên Vercel:** thao tác `vercel rollback` trỏ alias Production về đúng snapshot code + env của deployment được chọn và **tạm tắt auto-assignment cho các lần deploy mới** cho tới khi bạn chủ động `vercel promote` hoặc deploy lại.
 
 ### Bước 1: Liệt kê các bản Production `READY` gần đây
 
@@ -110,11 +114,15 @@ Chọn `<stable-deployment-url-or-id>` của bản ổn định liền trước 
 
 ### Bước 2: Khôi phục Production
 
-- **Rollback về bản deployment chỉ định:**
+- **Rollback tức thì về bản deployment chỉ định:**
   ```powershell
   vercel rollback <stable-deployment-url-or-id> --yes
   ```
-- **Hoặc Promote một bản deployment cũ lên lại Production:**
+- **Kiểm tra trạng thái rollback đang xử lý:**
+  ```powershell
+  vercel rollback status
+  ```
+- **Hoặc Promote một bản deployment đã build sẵn lên lại Production:**
   ```powershell
   vercel promote <stable-deployment-url-or-id> --yes
   ```
@@ -132,9 +140,24 @@ Kiểm tra lại ngay `/api/health/ping`, `/`, `/login`, `/dashboard` và `/stud
 
 ### Biến môi trường bảo mật bắt buộc (`CRON_SECRET`, `PAYMENTS_ENABLED`)
 
+> [!IMPORTANT]
+> **Thay đổi biến môi trường trên Vercel CHỈ có hiệu lực ở bản triển khai MỚI:** Mọi bản deployment đang chạy vẫn giữ nguyên snapshot biến môi trường tại thời điểm bản đó được deploy. Sau khi thêm/sửa `CRON_SECRET` hoặc `PAYMENTS_ENABLED` trên Vercel Dashboard hoặc `vercel env`, **bắt buộc phải triển khai một bản mới** (hoặc `vercel redeploy <deployment-url>` / chạy lại Bước 1–3 mục 3) để cấu hình mới có hiệu lực.
+
 | Biến môi trường | Mặc định khi thiếu / rỗng | Ý nghĩa & quy tắc vận hành |
 |---|---|---|
 | `CRON_SECRET` | **Từ chối (HTTP `401`)** ở mọi môi trường (kể cả Production, Preview, Development) | Bắt buộc để xác thực các yêu cầu gọi `/api/cron/daily-maintenance` qua `Authorization: Bearer <CRON_SECRET>` hoặc header `x-cron-secret` (so sánh thời gian hằng trên SHA-256). Không chấp nhận query param và không bao giờ fail-open. |
-| `PAYMENTS_ENABLED` | **`false` (TẮT — HTTP `503`)** nếu thiếu biến, rỗng hoặc khác chính xác `"true"` | Công tắc bật/tắt luồng thanh toán cũ (`/api/subscription/checkout`, `/api/subscription/confirm`, `/api/subscription/webhook` và trang `/premium/checkout`). Khi tắt, mọi API thanh toán trả `503` (`PAYMENTS_DISABLED`) và trang `/premium/checkout` hiển thị `"Hệ thống chưa mở thanh toán"`. Chỉ đặt `"true"` sau khi hoàn tất rà soát, cấu hình đủ bí mật cổng thanh toán và chủ động mở bán. |
+| `PAYMENTS_ENABLED` | **`false` (TẮT — HTTP `503`)** nếu thiếu biến, rỗng hoặc khác chính xác `"true"` | Công tắc bật/tắt luồng thanh toán cũ (`/api/subscription/checkout`, `/api/subscription/confirm`, `/api/subscription/webhook` và trang `/premium/checkout`). Khi tắt, mọi API thanh toán trả `503` (`PAYMENTS_DISABLED`), trang `/premium` khóa nút mua thành `Chưa mở bán` và `/premium/checkout` hiển thị `"Hệ thống chưa mở thanh toán"`. Chỉ đặt `"true"` sau khi hoàn tất rà soát, cấu hình đủ bí mật cổng thanh toán, deploy bản mới và chủ động mở bán. |
+
+### Cách xác nhận giá trị `PAYMENTS_ENABLED` thực tế của bản Production đang chạy
+
+1. **Không** chỉ dựa vào `vercel env ls production` (lệnh này chỉ cho biết cấu hình đang lưu cho các lần deploy **tiếp theo**, không phản ánh snapshot biến môi trường của bản đang phục vụ).
+2. Kiểm tra trực tiếp hành vi runtime của bản Production đang chạy (`https://xpenglishvoca.vercel.app`):
+   - **Kiểm tra API cổng thanh toán (`GET`):**
+     ```powershell
+     Invoke-WebRequest -Uri "https://xpenglishvoca.vercel.app/api/subscription/checkout" -Method GET -SkipHttpErrorCheck | Select-Object StatusCode, Content
+     ```
+     - Trả về **`HTTP 503`** với `code: "PAYMENTS_DISABLED"` (`paymentsEnabled: false`) → bản đang chạy đang **TẮT** thanh toán.
+     - Trả về **`HTTP 401`** (khi chưa đăng nhập) hoặc **`HTTP 200`** (khi đã đăng nhập) → bản đang chạy đang **BẬT** (`PAYMENTS_ENABLED="true"`).
+   - **Kiểm tra giao diện `/premium`:** mở `https://xpenglishvoca.vercel.app/premium`, nếu các nút chọn gói hiển thị `Chưa mở bán` (trạng thái vô hiệu hóa) → công tắc thực tế trên bản đang chạy đang **TẮT**.
 
 > **Lưu ý pháp chế:** Toàn bộ nội dung FAQ hoàn tiền, quyền lợi gói và điều khoản thanh toán trên `/premium` và `/premium/checkout` **cần được luật sư hoặc bộ phận pháp chế xem xét và phê duyệt** trước khi bật `PAYMENTS_ENABLED="true"` để mở thanh toán thật.

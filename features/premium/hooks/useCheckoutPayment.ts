@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -40,7 +40,11 @@ export function useCheckoutPayment() {
     id: string;
     planKey: PlanKey;
     transferSyntax: string;
-    vietQrUrl: string;
+    qrImageUrl: string;
+    bankName: string;
+    bankCopyValue: string;
+    accountNo: string;
+    accountName: string;
   } | null>(null);
 
   // 15:00 countdown timer
@@ -61,31 +65,15 @@ export function useCheckoutPayment() {
 
   const plan = PLANS[selectedKey];
 
-  const fallbackTransferContent = useMemo(() => {
-    if (!user?.id) return "XP PRO PROVIP";
-    const userIdShort = user.id.startsWith("usr_")
-      ? user.id.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase()
-      : user.id.slice(0, 8).toUpperCase();
-    return `XP PRO ${userIdShort}`;
-  }, [user]);
+  const activeServerOrder =
+    serverOrder && serverOrder.planKey === selectedKey ? serverOrder : null;
 
-  const transferContent =
-    serverOrder && serverOrder.planKey === selectedKey
-      ? serverOrder.transferSyntax
-      : fallbackTransferContent;
-
-  const vietQrUrl = useMemo(() => {
-    if (serverOrder && serverOrder.planKey === selectedKey && serverOrder.vietQrUrl) {
-      return serverOrder.vietQrUrl;
-    }
-    const bank = process.env.NEXT_PUBLIC_VIETQR_BANK_ID || "MB";
-    const acc = process.env.NEXT_PUBLIC_VIETQR_ACCOUNT_NO || "0386766688";
-    const name = encodeURIComponent(
-      process.env.NEXT_PUBLIC_VIETQR_ACCOUNT_NAME || "XP ENGLISH VIP"
-    );
-    const desc = encodeURIComponent(transferContent);
-    return `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${plan.totalPriceNum}&addInfo=${desc}&accountName=${name}`;
-  }, [plan.totalPriceNum, transferContent, serverOrder, selectedKey]);
+  const transferContent = activeServerOrder?.transferSyntax || "";
+  const qrImageUrl = activeServerOrder?.qrImageUrl || "";
+  const bankName = activeServerOrder?.bankName || "";
+  const bankCopyValue = activeServerOrder?.bankCopyValue || "";
+  const accountNo = activeServerOrder?.accountNo || "";
+  const accountName = activeServerOrder?.accountName || "";
 
   // Pre-register order with backend & enforce server PAYMENTS_ENABLED kill switch
   useEffect(() => {
@@ -121,7 +109,11 @@ export function useCheckoutPayment() {
               id: json.order.id,
               planKey: selectedKey,
               transferSyntax: json.order.transferSyntax,
-              vietQrUrl: json.order.vietQrUrl,
+              qrImageUrl: json.order.qrImageUrl || "",
+              bankName: json.order.bankName || "",
+              bankCopyValue: json.order.bankCopyValue || json.order.bankName || "",
+              accountNo: json.order.accountNo || "",
+              accountName: json.order.accountName || "",
             });
           }
           return;
@@ -281,7 +273,11 @@ export function useCheckoutPayment() {
     timeLeft,
     formatTimer,
     transferContent,
-    vietQrUrl,
+    qrImageUrl,
+    bankName,
+    bankCopyValue,
+    accountNo,
+    accountName,
     copiedField,
     handleCopy,
     isVerifying,

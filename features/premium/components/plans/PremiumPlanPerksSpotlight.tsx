@@ -139,7 +139,7 @@ export function PremiumPlanPerksSpotlight({
 
             <div className="flex items-center justify-center gap-3.5 text-[0.65625rem] text-sub font-medium pt-0.5">
               <span className="flex items-center gap-1">
-                <Zap className="w-3.5 h-3.5 text-amber-500 stroke-[2.2]" /> Quét mã VietQR 24/7
+                <Zap className="w-3.5 h-3.5 text-amber-500 stroke-[2.2]" /> Thanh toán trực tuyến khi mở bán
               </span>
             </div>
           </div>

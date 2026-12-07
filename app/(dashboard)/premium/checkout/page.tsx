@@ -25,7 +25,11 @@ function CheckoutContent() {
     timeLeft,
     formatTimer,
     transferContent,
-    vietQrUrl,
+    qrImageUrl,
+    bankName,
+    bankCopyValue,
+    accountNo,
+    accountName,
     copiedField,
     handleCopy,
     isVerifying,
@@ -79,7 +83,7 @@ function CheckoutContent() {
             </Link>
             <span>/</span>
             <span className="text-brand-text font-bold">
-              Thanh toán VietQR Napas
+              Thanh toán đơn hàng
             </span>
           </div>
 
@@ -149,7 +153,11 @@ function CheckoutContent() {
                   plan={plan}
                   timeLeft={timeLeft}
                   formatTimer={formatTimer}
-                  vietQrUrl={vietQrUrl}
+                  qrImageUrl={qrImageUrl}
+                  bankName={bankName}
+                  bankCopyValue={bankCopyValue}
+                  accountNo={accountNo}
+                  accountName={accountName}
                   transferContent={transferContent}
                   copiedField={copiedField}
                   onCopy={handleCopy}

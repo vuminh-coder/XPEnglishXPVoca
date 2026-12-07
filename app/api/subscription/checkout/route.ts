@@ -134,12 +134,15 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // Generate standard VietQR format using configurable receiver credentials
+    // Generate standard bank transfer QR format using server-only receiver credentials
     const bank = process.env.VIETQR_BANK_ID?.trim() || "MB";
+    const bankName =
+      process.env.VIETQR_BANK_NAME?.trim() || "MB Bank (Ngân Hàng Quân Đội)";
+    const bankCopyValue = process.env.VIETQR_BANK_COPY?.trim() || "MB Bank";
     const acc = process.env.VIETQR_ACCOUNT_NO?.trim() || "0386766688";
-    const name = encodeURIComponent(
-      process.env.VIETQR_ACCOUNT_NAME?.trim() || "XP ENGLISH VIP"
-    );
+    const rawAccountName =
+      process.env.VIETQR_ACCOUNT_NAME?.trim() || "XP ENGLISH VIP";
+    const name = encodeURIComponent(rawAccountName);
     const desc = encodeURIComponent(order.transferSyntax);
     const vietQrUrl = `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${order.amount}&addInfo=${desc}&accountName=${name}`;
 
@@ -152,6 +155,11 @@ export async function POST(req: NextRequest) {
         transferSyntax: order.transferSyntax,
         status: order.status,
         vietQrUrl,
+        qrImageUrl: vietQrUrl,
+        bankName,
+        bankCopyValue,
+        accountNo: acc,
+        accountName: rawAccountName,
         expiresAt: order.expiresAt,
         durationMonths: order.durationMonths,
       },

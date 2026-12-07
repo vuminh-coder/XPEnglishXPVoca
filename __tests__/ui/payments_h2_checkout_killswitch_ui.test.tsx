@@ -28,6 +28,7 @@ vi.mock("next/link", () => ({
 
 import PremiumCheckoutPage from "@/app/(dashboard)/premium/checkout/page";
 import { CheckoutOrderSummary } from "@/features/premium/components/checkout/CheckoutOrderSummary";
+import { CheckoutQrTerminal } from "@/features/premium/components/checkout/CheckoutQrTerminal";
 import { CheckoutSuccessReceipt } from "@/features/premium/components/checkout/CheckoutSuccessReceipt";
 import { PremiumMetricsStrip } from "@/features/premium/components/header/PremiumMetricsStrip";
 import { PremiumWorkspaceHeader } from "@/features/premium/components/header/PremiumWorkspaceHeader";
@@ -153,5 +154,52 @@ describe("H2 — Checkout Kill Switch UI & Unbacked Promises Removal", () => {
     expect(document.getElementById(descId!)?.textContent).toMatch(/tạm đóng/i);
     expect(container.querySelector('a[href*="/premium/checkout"]')).toBeNull();
     expect(container.querySelector('input[type="email"]')).toBeNull();
+  });
+
+  it("contains zero hardcoded bank account, bank name, account holder, VietQR, or XP PRO transfer prefix in CheckoutQrTerminal without server order", () => {
+    const { container, rerender } = render(
+      <CheckoutQrTerminal
+        plan={PLANS.yearly}
+        timeLeft={900}
+        formatTimer={() => "15:00"}
+        qrImageUrl=""
+        bankName=""
+        bankCopyValue=""
+        accountNo=""
+        accountName=""
+        transferContent=""
+        copiedField={null}
+        onCopy={() => {}}
+        isVerifying={false}
+        onConfirmTransfer={() => {}}
+      />
+    );
+
+    const text = (container.textContent || "").toLowerCase();
+    for (const leaked of ["0386766688", "mb bank", "xp english vip", "vietqr", "xp pro"]) {
+      expect(text).not.toContain(leaked);
+    }
+
+    rerender(
+      <CheckoutQrTerminal
+        plan={PLANS.yearly}
+        timeLeft={900}
+        formatTimer={() => "15:00"}
+        qrImageUrl="https://example.test/qr.png"
+        bankName="Ngân hàng đối tác"
+        bankCopyValue="Ngân hàng đối tác"
+        accountNo="99998888"
+        accountName="TEST HOLDER"
+        transferContent="XP TEST 001"
+        copiedField={null}
+        onCopy={() => {}}
+        isVerifying={false}
+        onConfirmTransfer={() => {}}
+      />
+    );
+
+    expect(screen.getByText("99998888")).toBeInTheDocument();
+    expect(screen.getByText("Ngân hàng đối tác")).toBeInTheDocument();
+    expect(screen.getByText("TEST HOLDER")).toBeInTheDocument();
   });
 });

@@ -74,7 +74,7 @@ export function PremiumFaqSection({
 
   return (
     <div className="space-y-7">
-      {/* 1. Top Row: Current Membership Status (5/12) + Live VietQR Order History (7/12) */}
+      {/* 1. Top Row: Current Membership Status (5/12) + Live Order History (7/12) */}
       <section
         aria-label="Trạng thái hội viên và lịch sử giao dịch"
         className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] pb-6 border-b border-theme"
@@ -121,7 +121,7 @@ export function PremiumFaqSection({
                 href={`/premium/checkout?plan=${selectedPlanKey}`}
                 className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
               >
-                <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán qua VietQR"}</span>
+                <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán đơn hàng"}</span>
                 <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
               </Link>
             ) : (
@@ -153,10 +153,10 @@ export function PremiumFaqSection({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-main font-display">
-                Lịch sử giao dịch VietQR
+                Lịch sử giao dịch
               </h2>
               <p className="text-xs text-sub font-medium mt-0.5">
-                Theo dõi mã nội dung chuyển khoản XP PRO và trạng thái đối soát
+                Theo dõi mã đối soát đơn hàng và trạng thái xử lý
               </p>
             </div>
             {isAuthenticatedUser && onRefreshOrders && (
@@ -246,7 +246,7 @@ export function PremiumFaqSection({
                     : "Chưa đồng bộ hóa đơn tài khoản"}
                 </p>
                 <p className="text-sub font-medium">
-                  Khi tạo đơn thanh toán VietQR, mã đối soát và hóa đơn điện tử sẽ hiển thị tại đây.
+                  Khi tạo đơn thanh toán, mã đối soát và hóa đơn điện tử sẽ hiển thị tại đây.
                 </p>
               </div>
               {paymentsEnabled ? (
@@ -254,7 +254,7 @@ export function PremiumFaqSection({
                   href={`/premium/checkout?plan=${selectedPlanKey}`}
                   className="text-xs font-bold text-brand-text hover:underline shrink-0 inline-flex items-center gap-1"
                 >
-                  <span>Tạo mã VietQR ngay</span>
+                  <span>Tạo đơn thanh toán ngay</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               ) : (

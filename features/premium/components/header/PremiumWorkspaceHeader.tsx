@@ -86,7 +86,7 @@ export function PremiumWorkspaceHeader({
           </Link>
           {paymentsEnabled ? (
             <Link href={`/premium/checkout?plan=${selectedPlanKey}`} className={HEADER_LINK_CLASS}>
-              <span>{user?.isPremium ? "Gia hạn VIP" : "Thanh toán VietQR"}</span>
+              <span>{user?.isPremium ? "Gia hạn VIP" : "Thanh toán đơn hàng"}</span>
               <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
             </Link>
           ) : (
