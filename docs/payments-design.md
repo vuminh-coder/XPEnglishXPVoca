@@ -649,7 +649,9 @@ Giữ nguyên bố cục **Apple Bento / Editorial Folio** đã được duyệt
 ## Kế Hoạch Gộp Hai Kill Switch Khi Rebase `feat/premium-redesign` Lên `main`
 
 Hiện tồn tại hai module kiểm tra `PAYMENTS_ENABLED` trên hai nhánh tách biệt:
-1. Nhánh `hotfix/payments-old-flow-lockdown`: `infrastructure/security/paymentKillSwitch.ts` (`isPaymentsEnabled` so sánh `env.PAYMENTS_ENABLED?.trim() === "true"` + `buildPaymentsDisabledResponsePayload()`, dùng tại `app/api/subscription/{checkout,confirm,webhook}/route.ts`).
+1. Nhánh `hotfix/payments-old-flow-lockdown` (`fde00c0d`): `infrastructure/security/paymentKillSwitch.ts` (`isPaymentsEnabled` so sánh `env.PAYMENTS_ENABLED?.trim() === "true"` + `buildPaymentsDisabledResponsePayload()`), được dùng tại:
+   * Backend cũ: `app/api/subscription/{checkout,confirm,webhook}/route.ts` (trả `503` khi tắt; riêng `checkout/route.ts` giữ toàn bộ thông tin tài khoản/ngân hàng/QR/mã chuyển khoản `XP PRO` ở server-only).
+   * Trang `/premium` SSR (`app/(dashboard)/premium/page.tsx` gọi `isPaymentsEnabled()` truyền xuống `PremiumPageClient.tsx` -> hiển thị nút `Chưa mở bán` vô hiệu hóa kèm `PaymentsClosedNotice` khi tắt).
 2. Nhánh `feat/premium-redesign`: `features/payments/shared/killSwitch.ts` (`isPaymentsEnabled` so sánh `.trim().toLowerCase() === "true"`, được re-export qua `features/payments/server/security.ts` và dùng tại `app/api/payments/{orders,plans}/route.ts` cùng 3 route cũ).
 
 Khi PR hotfix được hợp nhất vào `main` và rebase `feat/premium-redesign` lên `main`, thực hiện hợp nhất thành **một nguồn chân lý duy nhất** theo thứ tự sau:
@@ -657,11 +659,11 @@ Khi PR hotfix được hợp nhất vào `main` và rebase `feat/premium-redesig
    * Chuẩn hóa hàm `isPaymentsEnabled(env = process.env): boolean` dùng `(env.PAYMENTS_ENABLED ?? "").trim().toLowerCase() === "true"` (mặc định tắt với mọi giá trị khác `"true"` / `undefined` / `""` / `"false"` / `"0"`).
    * Giữ helper `buildPaymentsDisabledResponsePayload()` tại đây để tất cả endpoint trả chung mã lỗi HTTP `503` và `code: "PAYMENTS_DISABLED"`.
 2. **Xóa file trùng lặp & cập nhật import trên `feat/premium-redesign`:**
-   * Xóa `features/payments/shared/killSwitch.ts` (hoặc re-export 1 dòng trong thời gian rebase rồi xóa trước khi merge `feat/premium-redesign`).
-   * Đổi import trong `features/payments/server/security.ts`, `app/api/payments/orders/route.ts`, `app/api/payments/plans/route.ts`, và `app/api/subscription/{checkout,confirm,webhook}/route.ts` sang `@/infrastructure/security/paymentKillSwitch`.
+   * Xóa `features/payments/shared/killSwitch.ts` và hợp nhất re-export/import trong `features/payments/server/security.ts`, `app/api/payments/orders/route.ts`, `app/api/payments/plans/route.ts`, `app/api/subscription/{checkout,confirm,webhook}/route.ts`, và `app/(dashboard)/premium/page.tsx` sang `@/infrastructure/security/paymentKillSwitch`.
+   * Giữ lại hành vi SSR từ hotfix trên `/premium` (`Chưa mở bán` + `PaymentsClosedNotice` khi `isPaymentsEnabled()` trả `false`) và giữ thông tin thanh toán cũ ở server-only cho tới khi chuyển hoàn toàn sang PayOS.
 3. **Phân tách rõ phạm vi chặn khi tắt `PAYMENTS_ENABLED`:**
-   * **Chặn (`503`):** Toàn bộ luồng tạo đơn mới (`POST /api/payments/orders`) và toàn bộ luồng thanh toán cũ (`GET/POST /api/subscription/checkout`, `POST /api/subscription/confirm`, `POST /api/subscription/webhook`).
-   * **Vẫn cho phép chạy bình thường:** `GET /api/payments/plans` (trả `paymentsEnabled: false` để UI `/premium` & `/premium/checkout` phản ứng mượt), `POST /api/payments/webhooks/[provider]`, `GET /api/payments/orders/[id]`, `GET /api/cron/payments-reconcile`, `getActiveEntitlement`, và `GET /api/subscription/status` (đảm bảo đơn đã chuyển tiền trước khi tắt công tắc vẫn kích hoạt xong và người đang Premium không bị ảnh hưởng).
+   * **Chặn (`503` / vô hiệu hóa CTA):** Toàn bộ luồng tạo đơn mới (`POST /api/payments/orders`), toàn bộ luồng thanh toán cũ (`GET/POST /api/subscription/checkout`, `POST /api/subscription/confirm`, `POST /api/subscription/webhook`), và nút mua gói trên `/premium` (`Chưa mở bán`).
+   * **Vẫn cho phép chạy bình thường:** `GET /api/payments/plans` (trả `paymentsEnabled: false` để UI đồng bộ mượt), `POST /api/payments/webhooks/[provider]`, `GET /api/payments/orders/[id]`, `GET /api/cron/payments-reconcile`, `getActiveEntitlement`, và `GET /api/subscription/status` + `GET /api/auth/me` (đảm bảo đơn đã chuyển tiền trước khi tắt công tắc vẫn kích hoạt xong và người đang Premium không bị ảnh hưởng).
 4. **Kiểm tra chống trùng lặp sau rebase:** Chạy kiểm tra không còn từ khóa `features/payments/shared/killSwitch` và chỉ tồn tại duy nhất một hàm `function isPaymentsEnabled` trong toàn repo trước khi đẩy nhánh.
 
 ---

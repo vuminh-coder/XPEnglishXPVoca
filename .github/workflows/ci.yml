@@ -3,6 +3,7 @@ name: CI Pipeline
 on:
   push:
     branches: [ main, master, dev ]
+  # Tự động kích hoạt cho mọi PR (kể cả Draft PR) nhắm vào main/master/dev
   pull_request:
     branches: [ main, master, dev ]
 
@@ -47,6 +48,14 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Verify Additive Migration G2 (Main Schema -> payments_v2 SQL)
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          git show origin/main:prisma/schema.prisma > /tmp/schema.main.prisma
+          npx prisma db push --schema /tmp/schema.main.prisma --skip-generate
+          npx prisma db execute --file prisma/migrations/20261207000000_payments_v2/migration.sql --url "$DATABASE_URL"
+          npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
       - name: Generate Prisma Client & Sync Schema
         run: |
           npx prisma generate
@@ -63,6 +72,7 @@ jobs:
 
       - name: Run Real Postgres DB Integration Tests (G1)
         env:
+          CI: "true"
           RUN_DB_INTEGRATION: "true"
         run: npx vitest run __tests__/db-integration/
 
