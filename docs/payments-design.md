@@ -686,5 +686,24 @@ Khi PR hotfix được hợp nhất vào `main` và rebase `feat/premium-redesig
 
 > **Ghi chú — Quyết định sản phẩm của chủ dự án:** Theo trạng thái code hiện tại, người dùng Free **vẫn mua được Khiên Streak, thuốc `X2 XP` 30 phút, Cú Vàng và Vương Miện bằng Vàng** kiếm từ quá trình học, và toàn bộ nội dung bài học/đề thi/AI hiện đang mở cho Free. Nếu cần bổ sung thêm giá trị khác biệt cho gói Premium ngoài danh sách trên, đây là **quyết định sản phẩm của chủ dự án** (tài liệu thiết kế này không tự đề xuất giới hạn tính năng cho gói miễn phí).
 
+---
+
+## Nội Dung và Pháp Lý Cần Có Trước Khi Mở Bán
+
+> **Nguyên tắc biên soạn:** Mọi điều khoản pháp lý chính thức dưới đây chỉ được ghi nhận dưới dạng danh mục yêu cầu bắt buộc từ ma trận kiểm tra nhất quán nội dung và **cần luật sư** rà soát, soạn thảo chuẩn hóa trước khi bật thanh toán thật. Tài liệu này không tự viết câu chữ điều khoản thay cho luật sư.
+
+| Hạng mục | Yêu cầu cần hoàn thiện trước khi mở bán | Trạng thái |
+|---|---|---|
+| **1. Điều khoản gói trả phí — Hoàn tiền** | Quy định rõ điều kiện, thời hạn xem xét, quy trình xử lý hoàn tiền hoặc từ chối hoàn tiền đối với gói đã kích hoạt và giao dịch chuyển sai số tiền/nội dung. | **cần luật sư** |
+| **2. Điều khoản gói trả phí — Thời hạn & cách tính** | Nêu thống nhất cách tính thời hạn gói theo đồng hồ UTC máy chủ (ví dụ gói 1 tháng, gói 15 tháng quy đổi `456 ngày`, quy tắc cộng dồn nối tiếp từ `max(endsAt, now)` khi gia hạn sớm). | **cần luật sư** |
+| **3. Điều khoản gói trả phí — Không tự gia hạn** | Khẳng định rõ mô hình thanh toán từng lần (one-time), **không** tự động gia hạn hoặc tự động trừ tiền định kỳ cho tới khi có cổng đăng ký định kỳ riêng được công bố. | **cần luật sư** |
+| **4. Điều khoản gói trả phí — Hủy đơn chờ & hết hạn** | Quy định trạng thái đơn `pending`, thời điểm hết hạn phiên thanh toán (`expiresAt`), quyền hủy đơn chưa thanh toán của người dùng và cách xử lý nếu lỡ chuyển khoản sau khi đơn hết hạn. | **cần luật sư** |
+| **5. Định nghĩa gói `"trọn đời"`** | Nếu giữ bán hoặc tiếp tục hỗ trợ gói `"trọn đời"`, phải định nghĩa rõ phạm vi "trọn đời dịch vụ/sản phẩm", trường hợp ngừng vận hành hệ thống và quyền lợi tối thiểu đi kèm. | **cần luật sư** |
+| **6. Chính sách Bảo mật — Dữ liệu thanh toán & hóa đơn** | Bổ sung mục xử lý dữ liệu thanh toán (trạng thái đơn, số tiền, mã tham chiếu giao dịch từ cổng thanh toán, lịch sử gia hạn) và thời hạn lưu trữ chứng từ/hóa đơn theo luật kế toán và bảo vệ dữ liệu cá nhân. | **cần luật sư** |
+| **7. Liên kết điều khoản trên `/premium` & `/premium/checkout`** | Hiển thị liên kết trực tiếp tới Điều khoản dịch vụ/thanh toán và Chính sách bảo mật ngay tại trang chọn gói `/premium` và trang thanh toán `/premium/checkout` trước bước tạo đơn. | **cần luật sư** |
+| **8. Kênh liên hệ hỗ trợ đơn lỗi** | Ghi nhận kênh hỗ trợ thật, có người vận hành kiểm tra (địa chỉ email hỗ trợ/bảo mật đã xác thực hoạt động) ở cả điều khoản, chân trang và màn hình đơn lỗi/hết hạn. | **cần luật sư** |
+| **9. Không hứa "kích hoạt tức thì"** | Gỡ bỏ mọi cam kết kích hoạt tức thì vô điều kiện; nêu rõ quyền lợi chỉ được kích hoạt sau khi máy chủ nhận và xác thực hợp lệ tín hiệu đối soát/webhook thanh toán. | **cần luật sư** |
+| **10. Mã đơn hàng không nhúng `userId`** | Định dạng mã đơn hàng và nội dung tham chiếu chuyển khoản không được chứa/tiết lộ `userId` (dùng mã ngẫu nhiên khó đoán như `orderCode` / token đối soát độc lập). | **cần luật sư** (phối hợp triển khai ở luồng thanh toán mới) |
+
 
 
