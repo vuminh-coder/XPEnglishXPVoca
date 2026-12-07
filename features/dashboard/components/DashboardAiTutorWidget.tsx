@@ -12,7 +12,10 @@ export interface DashboardAiTutorWidgetProps {
   isAiLoading?: boolean;
   aiAnswer?: string | null;
   handleQuickAskSubmit?: (e: React.FormEvent) => Promise<void>;
-  onXpAwarded?: (xp: number) => void;
+  onXpAwarded?: (
+    xp: number,
+    profile?: { totalXp?: number; level?: number; title?: string | null; coins?: number }
+  ) => void;
 }
 
 export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget({
@@ -60,8 +63,10 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
       const data = await res.json();
       if (data.success && data.reply) {
         setInternalAnswer(data.reply);
-        const xpEarned = data.xpAwarded || 10;
-        onXpAwarded?.(xpEarned);
+        const xpEarned = typeof data.xpAwarded === "number" ? data.xpAwarded : 0;
+        if (xpEarned > 0) {
+          onXpAwarded?.(xpEarned, data.profile);
+        }
       } else {
         setInternalAnswer("Trợ lý AI hiện chưa phản hồi được. Bạn hãy thử gửi lại câu hỏi sau vài giây.");
       }

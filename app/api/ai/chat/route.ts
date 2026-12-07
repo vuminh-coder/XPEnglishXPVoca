@@ -1,5 +1,7 @@
 import { checkConversationalAiRateLimit, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
-import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { prisma } from "@/infrastructure/database/prisma";
+import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { calculateLevelProgression } from "@/shared/utils/xp";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { NextResponse } from "next/server";
 
@@ -1159,8 +1161,16 @@ CRITICAL RULES:
     parsedData.suggestedPhrases = normalizedSuggestions.phrases;
     parsedData.goalsCompleted = Array.isArray(parsedData.goalsCompleted) ? parsedData.goalsCompleted : [];
 
-    // Server-Side XP Persistence for authenticated user (+10 XP per interaction, capped at 50 XP/day)
+    // Server-Side XP Persistence for authenticated user (+10 XP per interaction, hard-capped at 50 XP/day atomically)
+    const AI_DAILY_XP_CAP = 50;
+    const AI_XP_PER_ASK = 10;
     let xpAwarded = 0;
+    let updatedProfileSummary: {
+      totalXp: number;
+      level: number;
+      title: string | null;
+      coins: number;
+    } | null = null;
     if (
       mode !== "conversation_init" &&
       userId &&
@@ -1169,26 +1179,117 @@ CRITICAL RULES:
       userId !== "local_user" &&
       !userId.startsWith("local_user")
     ) {
-      await safeDbExecute(async () => {
-        const todayStr = getLocalDateString(new Date());
-        const practicesToday = await prisma.dailySkillPractice.findMany({
-          where: { userId, date: todayStr, skill: "ai_ask" },
-        });
-        const currentAiXp = practicesToday.reduce((acc, p) => acc + (p.xpEarned || 0), 0);
-        if (currentAiXp < 50) {
-          xpAwarded = 10;
-          await prisma.profile.update({
+      const todayStr = getLocalDateString(new Date());
+      const awardAttempt = async () =>
+        prisma.$transaction(async (tx) => {
+          const existing = await tx.dailySkillPractice.findUnique({
+            where: {
+              userId_skill_date: { userId, skill: "ai_ask", date: todayStr },
+            },
+            select: { xpEarned: true },
+          });
+          if (!existing) {
+            await tx.dailySkillPractice.upsert({
+              where: {
+                userId_skill_date: { userId, skill: "ai_ask", date: todayStr },
+              },
+              create: {
+                userId,
+                skill: "ai_ask",
+                date: todayStr,
+                minutes: 0,
+                xpEarned: 0,
+              },
+              update: {},
+            });
+          } else if ((existing.xpEarned || 0) >= AI_DAILY_XP_CAP) {
+            return { awarded: 0, profile: null };
+          }
+
+          // Atomic row-lock guard guarantees concurrent asks cannot breach the 50 XP/day cap (D7 + D16)
+          const guard = await tx.dailySkillPractice.updateMany({
+            where: {
+              userId,
+              skill: "ai_ask",
+              date: todayStr,
+              xpEarned: { lte: AI_DAILY_XP_CAP - AI_XP_PER_ASK },
+            },
+            data: {
+              xpEarned: { increment: AI_XP_PER_ASK },
+              minutes: { increment: 1 },
+              updatedAt: new Date(),
+            },
+          });
+
+          if (guard.count === 0) {
+            return { awarded: 0, profile: null };
+          }
+
+          const currentProfile =
+            typeof (tx.profile as any)?.findUnique === "function"
+              ? await tx.profile.findUnique({
+                  where: { id: userId },
+                  select: { totalXp: true, level: true, title: true },
+                })
+              : null;
+          const prog = currentProfile
+            ? calculateLevelProgression(
+                (currentProfile.totalXp || 0) + AI_XP_PER_ASK,
+                currentProfile.level || 1,
+                currentProfile.title
+              )
+            : null;
+
+          const updatedProf = await tx.profile.update({
             where: { id: userId },
-            data: { totalXp: { increment: 10 }, updatedAt: new Date() },
+            data: {
+              totalXp: { increment: AI_XP_PER_ASK },
+              ...(prog
+                ? {
+                    level: prog.level,
+                    title: prog.title,
+                    ...(prog.levelUpCoins > 0 ? { coins: { increment: prog.levelUpCoins } } : {}),
+                  }
+                : {}),
+              updatedAt: new Date(),
+            },
+            select: {
+              totalXp: true,
+              level: true,
+              title: true,
+              coins: true,
+            },
           });
-          await prisma.dailySkillPractice.create({
-            data: { userId, skill: "ai_ask", date: todayStr, minutes: 1, xpEarned: 10 },
-          });
+
+          return { awarded: AI_XP_PER_ASK, profile: updatedProf };
+        });
+
+      try {
+        let txResult;
+        try {
+          txResult = await awardAttempt();
+        } catch (firstErr: any) {
+          if (firstErr?.code === "P2002") {
+            txResult = await awardAttempt();
+          } else {
+            throw firstErr;
+          }
         }
-      }, "AI Chat XP Persistence");
+        xpAwarded = txResult?.awarded ?? 0;
+        updatedProfileSummary = txResult?.profile ?? null;
+        if (xpAwarded > 0) {
+          invalidateDashboardCache(userId);
+        }
+      } catch (persistErr) {
+        console.error("[AI Chat XP Persistence Error]:", persistErr);
+        xpAwarded = 0;
+      }
     }
 
     parsedData.xpAwarded = xpAwarded;
+    if (updatedProfileSummary) {
+      parsedData.profile = updatedProfileSummary;
+    }
 
     // ─── SSE STREAMING MODE ───
     if (stream) {
