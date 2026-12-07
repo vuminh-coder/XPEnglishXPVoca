@@ -637,18 +637,46 @@ export const useUserStore = create<UserState>((set, get) => ({
     if (inFlightSessionPromise) {
       return inFlightSessionPromise;
     }
+
+    const preserveSessionOnTransientFailure = () => {
+      const currentUser = get().user;
+      if (isRealAuthenticatedId(currentUser?.id)) {
+        set({ isAuthenticated: true, hasCheckedSession: true });
+        return;
+      }
+
+      if (typeof window !== "undefined") {
+        const activeId = localStorage.getItem("xp_voca_active_userId");
+        if (activeId && isRealAuthenticatedId(activeId)) {
+          try {
+            const cachedRaw = localStorage.getItem(`xp_voca_user_${activeId}`);
+            if (cachedRaw) {
+              const cachedUser = JSON.parse(cachedRaw) as User;
+              if (cachedUser && isRealAuthenticatedId(cachedUser.id)) {
+                set({ user: cachedUser, isAuthenticated: true, hasCheckedSession: true });
+                useVocabularyStore.getState().loadLearnedWords(activeId);
+                return;
+              }
+            }
+          } catch {}
+          set({ isAuthenticated: true, hasCheckedSession: true });
+          return;
+        }
+      }
+
+      get().setLocalUser();
+    };
+
     inFlightSessionPromise = (async () => {
       try {
         const res = await fetch("/api/auth/me");
         if (res.status >= 500) {
-          // Transient backend outage: preserve existing authenticated user in memory instead of wiping to guest
-          if (!isRealAuthenticatedId(get().user?.id)) {
-            get().setLocalUser();
-          }
+          // Transient backend / DB outage (e.g. 503): preserve authenticated session without wiping local identity
+          preserveSessionOnTransientFailure();
           return;
         }
-        const json = await res.json();
-        if (json.success && json.data) {
+        const json = await res.json().catch(() => null);
+        if (res.ok && json?.success && json?.data) {
           get().setUserPayload(json.data);
         } else {
           if (typeof window !== "undefined") {
@@ -660,10 +688,8 @@ export const useUserStore = create<UserState>((set, get) => ({
           get().setLocalUser();
         }
       } catch {
-        // Network error / abort: preserve active authenticated user if already hydrated
-        if (!isRealAuthenticatedId(get().user?.id)) {
-          get().setLocalUser();
-        }
+        // Network error / abort: preserve active authenticated session without wiping to guest
+        preserveSessionOnTransientFailure();
       } finally {
         inFlightSessionPromise = null;
       }

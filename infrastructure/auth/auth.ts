@@ -3,6 +3,12 @@ import { NextResponse } from "next/server";
 import { verifyAuthToken, SessionPayload } from "@/infrastructure/auth/jwt";
 import { isSessionTokenValidForProfile } from "@/infrastructure/auth/sessionHelpers";
 import { prisma } from "@/infrastructure/database/prisma";
+import {
+  AuthServiceUnavailableError,
+  DB_UNAVAILABLE_MESSAGE,
+} from "@/infrastructure/database/dbErrors";
+
+export { AuthServiceUnavailableError };
 
 function parseCookieFromHeader(cookieHeader: string | null, name: string): string | null {
   if (!cookieHeader) return null;
@@ -87,7 +93,8 @@ export async function getAuthenticatedUserId(req?: Request): Promise<string | nu
     return profile!.id;
   } catch (error) {
     console.error("[Auth Session Verification Error]:", error);
-    return null;
+    // Database unavailability or timeout after JWT verification must surface 503 (never false 401)
+    throw new AuthServiceUnavailableError(DB_UNAVAILABLE_MESSAGE, error);
   }
 }
 
@@ -106,10 +113,22 @@ export async function requireAdminUser(req?: Request): Promise<
     };
   }
 
-  const profile = await prisma.profile.findUnique({
-    where: { id: payload.userId },
-    select: { id: true, role: true, passwordHash: true },
-  });
+  let profile: { id: string; role: string; passwordHash: string | null } | null = null;
+  try {
+    profile = await prisma.profile.findUnique({
+      where: { id: payload.userId },
+      select: { id: true, role: true, passwordHash: true },
+    });
+  } catch (error) {
+    console.error("[Admin Auth Verification Error]:", error);
+    return {
+      authorized: false,
+      response: NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      ),
+    };
+  }
 
   if (profile && !isSessionTokenValidForProfile(payload, profile)) {
     return {

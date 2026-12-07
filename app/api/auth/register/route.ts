@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { hashPassword } from "@/infrastructure/auth/password";
 import {
   generateUniqueUsername,
@@ -159,6 +160,9 @@ export async function POST(req: NextRequest) {
       );
     }
     console.error("Register API Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json({ success: false, error: DB_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
     return NextResponse.json(
       { success: false, error: "Đã xảy ra lỗi hệ thống khi tạo tài khoản." },
       { status: 500 }

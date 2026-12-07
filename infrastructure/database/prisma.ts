@@ -1,4 +1,12 @@
 import { PrismaClient, Prisma } from '@prisma/client';
+import {
+  AuthServiceUnavailableError,
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  resolveApiErrorStatus,
+} from '@/infrastructure/database/dbErrors';
+
+export { AuthServiceUnavailableError, isDatabaseUnavailableError, resolveApiErrorStatus };
 
 /**
  * Enhanced Database URL Optimizer.
@@ -194,9 +202,9 @@ export async function safeDbExecute<T>(
 export function handlePrismaError(error: unknown): { error: string; status: number } {
   console.error("Database error occurred:", error);
 
-  if (error instanceof Prisma.PrismaClientInitializationError) {
+  if (error instanceof Prisma.PrismaClientInitializationError || isDatabaseUnavailableError(error)) {
     return {
-      error: "Hệ thống cơ sở dữ liệu hiện không khả dụng. Vui lòng quay lại sau.",
+      error: DB_UNAVAILABLE_MESSAGE,
       status: 503, // Service Unavailable
     };
   }
@@ -236,8 +244,8 @@ export function safeApiErrorMessage(
   fallback = "Đã xảy ra lỗi máy chủ nội bộ. Vui lòng thử lại sau."
 ): string {
   console.error("[API Internal Error]:", error);
-  if (error instanceof Prisma.PrismaClientInitializationError) {
-    return "Hệ thống cơ sở dữ liệu hiện không khả dụng. Vui lòng quay lại sau.";
+  if (error instanceof Prisma.PrismaClientInitializationError || isDatabaseUnavailableError(error)) {
+    return DB_UNAVAILABLE_MESSAGE;
   }
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
     return "Dữ liệu đã tồn tại trong hệ thống.";

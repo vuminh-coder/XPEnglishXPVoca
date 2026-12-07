@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { verifyAuthToken } from "@/infrastructure/auth/jwt";
 import {
   clearAuthSessionCookies,
@@ -59,6 +60,12 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error) {
     console.error("Auth Refresh Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Không thể làm mới phiên đăng nhập." },
       { status: 500 }
