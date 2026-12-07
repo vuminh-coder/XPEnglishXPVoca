@@ -2,6 +2,7 @@ export * from "./types";
 export * from "./constants";
 export * from "./hooks/usePremiumPlan";
 export * from "./hooks/useCheckoutPayment";
+export * from "./components/PremiumPageClient";
 export * from "./components/header/PremiumWorkspaceHeader";
 export * from "./components/header/PremiumMetricsStrip";
 export * from "./components/plans/PremiumPlanDeck";

@@ -277,3 +277,9 @@ export const FREE_VS_PRO_COMPARISON: ComparisonFeatureRow[] = [
 export const WAVEFORM_BAR_HEIGHTS = [
   40, 75, 95, 60, 85, 100, 70, 90, 65, 80, 100, 85, 60, 90, 75, 50,
 ];
+
+export const PAYMENTS_CLOSED_CTA_LABEL = "Chưa mở bán";
+export const PAYMENTS_CLOSED_NOTICE_TEXT =
+  "Cổng thanh toán hiện đang tạm đóng nên chưa mở bán gói mới. Tài khoản đang có gói vẫn sử dụng bình thường đến hết hạn.";
+export const PAYMENTS_CLOSED_BUTTON_CLASS =
+  "bg-canvas-subtle border border-theme text-muted-theme cursor-not-allowed select-none";

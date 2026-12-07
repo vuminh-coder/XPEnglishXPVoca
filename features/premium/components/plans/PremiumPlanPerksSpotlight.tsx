@@ -11,16 +11,23 @@ import {
   Zap,
 } from "lucide-react";
 import { PlanKey, PlanConfig } from "../../types";
-import { computePlanPricingMetrics } from "../../constants";
+import {
+  PAYMENTS_CLOSED_BUTTON_CLASS,
+  PAYMENTS_CLOSED_CTA_LABEL,
+  computePlanPricingMetrics,
+} from "../../constants";
+import { PaymentsClosedNotice } from "../PaymentsClosedNotice";
 
 export interface PremiumPlanPerksSpotlightProps {
   selectedPlan: PlanConfig;
   selectedPlanKey: PlanKey;
+  paymentsEnabled?: boolean;
 }
 
 export function PremiumPlanPerksSpotlight({
   selectedPlan,
   selectedPlanKey,
+  paymentsEnabled = false,
 }: PremiumPlanPerksSpotlightProps) {
   const metrics = computePlanPricingMetrics(selectedPlanKey);
 
@@ -101,20 +108,34 @@ export function PremiumPlanPerksSpotlight({
               </div>
             </div>
 
-            {/* Direct Link to Dedicated Checkout Page with Button-in-Button Pattern */}
-            <Link
-              href={`/premium/checkout?plan=${selectedPlanKey}`}
-              className="w-full py-2.5 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold flex items-center justify-between shadow-md active:scale-[0.98] transition-all group cursor-pointer select-none"
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Crown className="w-4 h-4 text-amber-300 stroke-[2.2] shrink-0" />
-                <span className="truncate">Kích hoạt {selectedPlan.name}</span>
+            {/* Direct Link or Closed Disabled Button */}
+            {paymentsEnabled ? (
+              <Link
+                href={`/premium/checkout?plan=${selectedPlanKey}`}
+                className="w-full py-2.5 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold flex items-center justify-between shadow-md active:scale-[0.98] transition-all group cursor-pointer select-none"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Crown className="w-4 h-4 text-amber-300 stroke-[2.2] shrink-0" />
+                  <span className="truncate">Kích hoạt {selectedPlan.name}</span>
+                </div>
+                {/* Trailing Icon Button-in-Button */}
+                <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0 ml-2 transition-transform duration-200 group-hover:translate-x-0.5">
+                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                </div>
+              </Link>
+            ) : (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  disabled
+                  aria-describedby="premium-spotlight-payments-closed-notice"
+                  className={`w-full py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+                >
+                  <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+                </button>
+                <PaymentsClosedNotice id="premium-spotlight-payments-closed-notice" />
               </div>
-              {/* Trailing Icon Button-in-Button */}
-              <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0 ml-2 transition-transform duration-200 group-hover:translate-x-0.5">
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-              </div>
-            </Link>
+            )}
 
             <div className="flex items-center justify-center gap-3.5 text-[0.65625rem] text-sub font-medium pt-0.5">
               <span className="flex items-center gap-1">

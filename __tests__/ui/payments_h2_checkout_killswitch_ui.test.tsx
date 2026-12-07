@@ -31,6 +31,7 @@ import { CheckoutOrderSummary } from "@/features/premium/components/checkout/Che
 import { CheckoutSuccessReceipt } from "@/features/premium/components/checkout/CheckoutSuccessReceipt";
 import { PremiumMetricsStrip } from "@/features/premium/components/header/PremiumMetricsStrip";
 import { PremiumWorkspaceHeader } from "@/features/premium/components/header/PremiumWorkspaceHeader";
+import { PremiumPlanPerksSpotlight } from "@/features/premium/components/plans/PremiumPlanPerksSpotlight";
 import { PLANS } from "@/features/premium/constants";
 import { useAuthStore } from "@/stores/authStore";
 
@@ -133,5 +134,24 @@ describe("H2 — Checkout Kill Switch UI & Unbacked Promises Removal", () => {
       />
     );
     expect(headerContainer.textContent).not.toMatch(/39 đề thi/i);
+  });
+
+  it("renders disabled 'Chưa mở bán' CTA with aria-describedby when paymentsEnabled is false on Spotlight and Header", () => {
+    const { container } = render(
+      <PremiumPlanPerksSpotlight
+        selectedPlan={PLANS.yearly}
+        selectedPlanKey="yearly"
+        paymentsEnabled={false}
+      />
+    );
+
+    const btn = screen.getByRole("button", { name: "Chưa mở bán" });
+    expect(btn).toBeDisabled();
+    expect(btn.className).not.toMatch(/rose|red|crimson/i);
+    const descId = btn.getAttribute("aria-describedby");
+    expect(descId).toBeTruthy();
+    expect(document.getElementById(descId!)?.textContent).toMatch(/tạm đóng/i);
+    expect(container.querySelector('a[href*="/premium/checkout"]')).toBeNull();
+    expect(container.querySelector('input[type="email"]')).toBeNull();
   });
 });

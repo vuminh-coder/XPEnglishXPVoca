@@ -89,7 +89,10 @@ import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
 
 describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
+  const originalPaymentsEnabled = process.env.PAYMENTS_ENABLED;
+
   beforeEach(() => {
+    delete process.env.PAYMENTS_ENABLED;
     window.history.replaceState(null, "", "/premium");
     mockPathname.mockReturnValue("/premium");
     useUiStore.setState({ theme: "light", sidebarCollapsed: false, sidebarOpen: false });
@@ -113,11 +116,17 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
   });
 
   afterEach(() => {
+    if (originalPaymentsEnabled === undefined) {
+      delete process.env.PAYMENTS_ENABLED;
+    } else {
+      process.env.PAYMENTS_ENABLED = originalPaymentsEnabled;
+    }
     cleanup();
     vi.restoreAllMocks();
   });
 
   it("1. Renders single unified Editorial header, 4-col verified metrics strip & symmetric 3 plans computed from PLANS", () => {
+    process.env.PAYMENTS_ENABLED = "true";
     const fetchSpy = vi.spyOn(global, "fetch");
     const { container } = render(<PremiumPage />);
 
@@ -320,6 +329,64 @@ describe("Premium Page Comprehensive Unboxed Editorial & Tabs Polish", () => {
 
     for (const phrase of bannedPhrases) {
       expect(fullCorpus.toLowerCase()).not.toContain(phrase.toLowerCase());
+    }
+  });
+
+  it("6. Section B: /premium shows neutral disabled 'Chưa mở bán' buttons with aria-describedby when PAYMENTS_ENABLED is OFF while preserving prices & real benefits", async () => {
+    for (const envVal of [undefined, "false"]) {
+      window.history.replaceState(null, "", "/premium");
+      if (envVal === undefined) {
+        delete process.env.PAYMENTS_ENABLED;
+      } else {
+        process.env.PAYMENTS_ENABLED = envVal;
+      }
+
+      const fetchSpy = vi.spyOn(global, "fetch");
+      const { container, unmount } = render(<PremiumPage />);
+
+      // No API polling/calls on render & no email input form
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(container.querySelector('input[type="email"]')).toBeNull();
+      expect(container.querySelectorAll('a[href*="/premium/checkout"]')).toHaveLength(0);
+
+      // Prices and real benefits remain visible on Tab 1
+      expect(screen.getByText("55.200 đ")).toBeInTheDocument();
+      expect(screen.getByText(/Tổng 828\.000 đ cho 15 tháng/)).toBeInTheDocument();
+      expect(screen.getAllByText("99.000 đ").length).toBeGreaterThanOrEqual(1);
+      expect(screen.getByText("1.490.000 đ")).toBeInTheDocument();
+      expect(screen.getByText("X2 XP học tập")).toBeInTheDocument();
+      expect(screen.getByText("Khiên Streak")).toBeInTheDocument();
+
+      // Header button + 3 plan buttons are disabled, neutral (not red/rose/alert), and describe reason via aria-describedby
+      const closedButtons = screen.getAllByRole("button", { name: "Chưa mở bán" });
+      expect(closedButtons.length).toBeGreaterThanOrEqual(3);
+      closedButtons.forEach((btn) => {
+        expect(btn).toBeDisabled();
+        expect(btn.className).not.toMatch(/rose|red|crimson|destructive/i);
+        const descId = btn.getAttribute("aria-describedby");
+        expect(descId).toBeTruthy();
+        const descNode = document.getElementById(descId!);
+        expect(descNode).toBeTruthy();
+        expect(descNode!.textContent).toMatch(/tạm đóng/i);
+      });
+
+      // Switch to Tab 2 and Tab 3: zero checkout links, all CTAs disabled 'Chưa mở bán'
+      fireEvent.click(screen.getByRole("tab", { name: /So sánh & Pro/i }));
+      await waitFor(() => {
+        expect(screen.getByRole("table")).toBeInTheDocument();
+      });
+      expect(container.querySelectorAll('a[href*="/premium/checkout"]')).toHaveLength(0);
+
+      fireEvent.click(screen.getByRole("tab", { name: /Giao dịch & FAQ/i }));
+      await waitFor(() => {
+        expect(screen.getByText("Câu hỏi thường gặp")).toBeInTheDocument();
+      });
+      expect(container.querySelectorAll('a[href*="/premium/checkout"]')).toHaveLength(0);
+      expect(container.querySelector('[role="alert"]')).toBeNull();
+      expect(fetchSpy).not.toHaveBeenCalled();
+
+      unmount();
+      vi.restoreAllMocks();
     }
   });
 });

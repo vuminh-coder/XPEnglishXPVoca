@@ -3,12 +3,14 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowRight, Award, CalendarPlus, Check, Crown, Flame, ShieldCheck } from "lucide-react";
-import { FREE_VS_PRO_COMPARISON, PLANS } from "../../constants";
+import { FREE_VS_PRO_COMPARISON, PLANS, PAYMENTS_CLOSED_BUTTON_CLASS, PAYMENTS_CLOSED_CTA_LABEL } from "../../constants";
+import { PaymentsClosedNotice } from "../PaymentsClosedNotice";
 import { PlanKey } from "../../types";
 
 export interface PremiumBentoShowcaseProps {
   selectedPlanKey?: PlanKey;
   onSelectPlansTab?: () => void;
+  paymentsEnabled?: boolean;
 }
 
 const VERIFIED_PERKS = [
@@ -52,6 +54,7 @@ const VERIFIED_PERKS = [
 export function PremiumBentoShowcase({
   selectedPlanKey = "yearly",
   onSelectPlansTab,
+  paymentsEnabled = false,
 }: PremiumBentoShowcaseProps) {
   const activePlan = PLANS[selectedPlanKey] || PLANS.yearly;
 
@@ -207,15 +210,29 @@ export function PremiumBentoShowcase({
               Xem bảng giá 3 gói
             </button>
           )}
-          <Link
-            href={`/premium/checkout?plan=${selectedPlanKey}`}
-            className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-          >
-            <span>Kích hoạt ngay</span>
-            <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
-          </Link>
+          {paymentsEnabled ? (
+            <Link
+              href={`/premium/checkout?plan=${selectedPlanKey}`}
+              className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>Kích hoạt ngay</span>
+              <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              disabled
+              aria-describedby="premium-bento-payments-closed-notice"
+              className={`h-9 px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+            >
+              <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+            </button>
+          )}
         </div>
       </div>
+      {!paymentsEnabled && (
+        <PaymentsClosedNotice id="premium-bento-payments-closed-notice" />
+      )}
     </div>
   );
 }

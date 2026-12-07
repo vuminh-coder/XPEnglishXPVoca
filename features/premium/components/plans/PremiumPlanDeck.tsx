@@ -4,12 +4,20 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Crown, Gift } from "lucide-react";
 import { PlanKey } from "../../types";
-import { PLANS, computePlanPricingMetrics, formatVndAmount } from "../../constants";
+import {
+  PLANS,
+  PAYMENTS_CLOSED_BUTTON_CLASS,
+  PAYMENTS_CLOSED_CTA_LABEL,
+  computePlanPricingMetrics,
+  formatVndAmount,
+} from "../../constants";
+import { PaymentsClosedNotice } from "../PaymentsClosedNotice";
 import { useUserStore } from "@/stores/userStore";
 
 export interface PremiumPlanDeckProps {
   selectedPlanKey: PlanKey;
   onSelectPlan: (key: PlanKey) => void;
+  paymentsEnabled?: boolean;
 }
 
 const PLAN_ORDER: PlanKey[] = ["monthly", "yearly", "lifetime"];
@@ -21,6 +29,7 @@ const PLAN_ORDER: PlanKey[] = ["monthly", "yearly", "lifetime"];
 export function PremiumPlanDeck({
   selectedPlanKey,
   onSelectPlan,
+  paymentsEnabled = false,
 }: PremiumPlanDeckProps) {
   const user = useUserStore((s) => s.user);
   const monthlyListPrice = formatVndAmount(PLANS.monthly.totalPriceNum);
@@ -151,7 +160,7 @@ export function PremiumPlanDeck({
                       <Crown className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
                       <span>Đang sở hữu trọn đời</span>
                     </Link>
-                  ) : (
+                  ) : paymentsEnabled ? (
                     <Link
                       href={`/premium/checkout?plan=${key}`}
                       onClick={() => onSelectPlan(key)}
@@ -172,12 +181,26 @@ export function PremiumPlanDeck({
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
                     </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      aria-describedby="premium-plan-deck-closed-notice"
+                      className={`w-full h-10 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+                    >
+                      <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+                    </button>
                   )}
                 </div>
               </article>
             );
           })}
         </div>
+        {!paymentsEnabled && (
+          <div className="mt-4">
+            <PaymentsClosedNotice id="premium-plan-deck-closed-notice" />
+          </div>
+        )}
       </section>
     </div>
   );

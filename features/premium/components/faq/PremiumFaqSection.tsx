@@ -14,7 +14,13 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import { FAQS, PLANS } from "../../constants";
+import {
+  FAQS,
+  PLANS,
+  PAYMENTS_CLOSED_BUTTON_CLASS,
+  PAYMENTS_CLOSED_CTA_LABEL,
+} from "../../constants";
+import { PaymentsClosedNotice } from "../PaymentsClosedNotice";
 import { PlanKey, SubscriptionOrderSummary } from "../../types";
 import { useUserStore } from "@/stores/userStore";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
@@ -27,6 +33,7 @@ export interface PremiumFaqSectionProps {
   isLoadingOrders?: boolean;
   isAuthenticatedUser?: boolean;
   onRefreshOrders?: () => void;
+  paymentsEnabled?: boolean;
 }
 
 const SUPPORT_GUARANTEE_POINTS = [
@@ -49,6 +56,7 @@ export function PremiumFaqSection({
   isLoadingOrders = false,
   isAuthenticatedUser = false,
   onRefreshOrders,
+  paymentsEnabled = false,
 }: PremiumFaqSectionProps) {
   const user = useUserStore((s) => s.user);
   const isPremium = Boolean(user?.isPremium);
@@ -108,13 +116,24 @@ export function PremiumFaqSection({
           </dl>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href={`/premium/checkout?plan=${selectedPlanKey}`}
-              className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-            >
-              <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán qua VietQR"}</span>
-              <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
-            </Link>
+            {paymentsEnabled ? (
+              <Link
+                href={`/premium/checkout?plan=${selectedPlanKey}`}
+                className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <span>{isPremium ? "Gia hạn hoặc nâng cấp" : "Thanh toán qua VietQR"}</span>
+                <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                aria-describedby="premium-faq-payments-closed-notice"
+                className={`h-9 px-4 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+              >
+                <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+              </button>
+            )}
             {!isAuthenticatedUser && (
               <Link
                 href="/login?redirect=%2Fpremium%3Ftab%3Dorders"
@@ -124,6 +143,9 @@ export function PremiumFaqSection({
               </Link>
             )}
           </div>
+          {!paymentsEnabled && (
+            <PaymentsClosedNotice id="premium-faq-payments-closed-notice" />
+          )}
         </div>
 
         {/* Right (7/12): Live Order History from /api/subscription/checkout */}
@@ -196,13 +218,17 @@ export function PremiumFaqSection({
                             <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
                               <Check className="w-3.5 h-3.5 stroke-[2.6]" /> Hoàn tất
                             </span>
-                          ) : (
+                          ) : paymentsEnabled ? (
                             <Link
                               href={`/premium/checkout?plan=${ord.planKey}`}
                               className="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400 hover:underline min-h-[2.25rem] sm:min-h-0"
                             >
                               <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
                             </Link>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 font-bold text-sub">
+                              <Clock className="w-3.5 h-3.5" /> Chờ thanh toán
+                            </span>
                           )}
                         </td>
                       </tr>
@@ -223,13 +249,24 @@ export function PremiumFaqSection({
                   Khi tạo đơn thanh toán VietQR, mã đối soát và hóa đơn điện tử sẽ hiển thị tại đây.
                 </p>
               </div>
-              <Link
-                href={`/premium/checkout?plan=${selectedPlanKey}`}
-                className="text-xs font-bold text-brand-text hover:underline shrink-0 inline-flex items-center gap-1"
-              >
-                <span>Tạo mã VietQR ngay</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              {paymentsEnabled ? (
+                <Link
+                  href={`/premium/checkout?plan=${selectedPlanKey}`}
+                  className="text-xs font-bold text-brand-text hover:underline shrink-0 inline-flex items-center gap-1"
+                >
+                  <span>Tạo mã VietQR ngay</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-describedby="premium-faq-payments-closed-notice"
+                  className={`h-8 px-3 rounded-lg text-xs font-bold inline-flex items-center shrink-0 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
+                >
+                  <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
+                </button>
+              )}
             </div>
           )}
         </div>
