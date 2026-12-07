@@ -143,10 +143,14 @@ Kiểm tra lại ngay `/api/health/ping`, `/`, `/login`, `/dashboard` và `/stud
 > [!IMPORTANT]
 > **Thay đổi biến môi trường trên Vercel CHỈ có hiệu lực ở bản triển khai MỚI:** Mọi bản deployment đang chạy vẫn giữ nguyên snapshot biến môi trường tại thời điểm bản đó được deploy. Sau khi thêm/sửa `CRON_SECRET` hoặc `PAYMENTS_ENABLED` trên Vercel Dashboard hoặc `vercel env`, **bắt buộc phải triển khai một bản mới** (hoặc `vercel redeploy <deployment-url>` / chạy lại Bước 1–3 mục 3) để cấu hình mới có hiệu lực.
 
+> [!CAUTION]
+> **Tuyệt đối KHÔNG bật `PAYMENTS_ENABLED="true"` ở Production trong lúc luồng thanh toán cũ còn tồn tại:** Hai rủi ro kiến trúc đã xác định (**R1** — đơn pending cũ/trùng nội dung chuyển khoản khi đối soát và **R4** — không có trạng thái/cổng đối soát tự động hoàn chỉnh) **chưa được giải quyết ở luồng cũ**. Luồng thanh toán cũ (`/api/subscription/*`) chỉ được giữ ở trạng thái **TẮT mặc định** trên nhánh hotfix này và sẽ được thay thế hoàn toàn bằng luồng thanh toán mới.
+
 | Biến môi trường | Mặc định khi thiếu / rỗng | Ý nghĩa & quy tắc vận hành |
 |---|---|---|
 | `CRON_SECRET` | **Từ chối (HTTP `401`)** ở mọi môi trường (kể cả Production, Preview, Development) | Bắt buộc để xác thực các yêu cầu gọi `/api/cron/daily-maintenance` qua `Authorization: Bearer <CRON_SECRET>` hoặc header `x-cron-secret` (so sánh thời gian hằng trên SHA-256). Không chấp nhận query param và không bao giờ fail-open. |
-| `PAYMENTS_ENABLED` | **`false` (TẮT — HTTP `503`)** nếu thiếu biến, rỗng hoặc khác chính xác `"true"` | Công tắc bật/tắt luồng thanh toán cũ (`/api/subscription/checkout`, `/api/subscription/confirm`, `/api/subscription/webhook` và trang `/premium/checkout`). Khi tắt, mọi API thanh toán trả `503` (`PAYMENTS_DISABLED`), trang `/premium` khóa nút mua thành `Chưa mở bán` và `/premium/checkout` hiển thị `"Hệ thống chưa mở thanh toán"`. Chỉ đặt `"true"` sau khi hoàn tất rà soát, cấu hình đủ bí mật cổng thanh toán, deploy bản mới và chủ động mở bán. |
+| `PAYMENTS_ENABLED` | **`false` (TẮT — HTTP `503`)** nếu thiếu biến, rỗng hoặc khác chính xác `"true"` | Công tắc bật/tắt luồng thanh toán cũ (`/api/subscription/checkout`, `/api/subscription/confirm`, `/api/subscription/webhook` và trang `/premium/checkout`). Khi tắt, mọi API thanh toán trả `503` (`PAYMENTS_DISABLED`), trang `/premium` khóa nút mua thành `Chưa mở bán` và `/premium/checkout` hiển thị `"Hệ thống chưa mở thanh toán"`. **Không bật ở Production đối với luồng cũ**; chỉ chuyển sang luồng mới sau khi triển khai đầy đủ hệ thống thanh toán mới. |
+| `VIETQR_BANK_ID`, `VIETQR_BANK_NAME`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME` (tùy chọn `VIETQR_BANK_COPY`) | **Không có giá trị mặc định — trả HTTP `503` (`PAYMENTS_MISCONFIGURED`)** nếu thiếu bất kỳ biến bắt buộc nào | Thông tin tài khoản nhận thanh toán phía máy chủ cho route checkout cũ. Code không chứa bất kỳ số tài khoản hay tên ngân hàng dự phòng nào; nếu `PAYMENTS_ENABLED="true"` mà thiếu cấu hình nhận tiền, API trả `503` (`PAYMENTS_MISCONFIGURED`) và không sinh đơn hàng hay thông tin chuyển khoản. |
 
 ### Cách xác nhận giá trị `PAYMENTS_ENABLED` thực tế của bản Production đang chạy
 

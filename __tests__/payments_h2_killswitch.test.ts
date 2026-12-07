@@ -88,8 +88,12 @@ describe("H2 — PAYMENTS_ENABLED Kill Switch on Legacy Subscription Routes", ()
     expect(mockPrisma.profile.update).not.toHaveBeenCalled();
   });
 
-  it("allows route handlers to proceed past kill switch only when PAYMENTS_ENABLED is 'true'", async () => {
+  it("allows route handlers to proceed past kill switch only when PAYMENTS_ENABLED is 'true' and receiver config is present", async () => {
     process.env.PAYMENTS_ENABLED = "true";
+    process.env.VIETQR_BANK_ID = "TESTBANK";
+    process.env.VIETQR_BANK_NAME = "Test Bank";
+    process.env.VIETQR_ACCOUNT_NO = "9999000011";
+    process.env.VIETQR_ACCOUNT_NAME = "XP TEST RECEIVER";
     mockPrisma.profile.findUnique.mockResolvedValueOnce({
       isPremium: false,
       premiumTier: null,
@@ -103,6 +107,50 @@ describe("H2 — PAYMENTS_ENABLED Kill Switch on Legacy Subscription Routes", ()
       new NextRequest("http://localhost:3000/api/subscription/checkout")
     );
     expect(cGet.status).toBe(200);
+  });
+
+  it("returns 503 PAYMENTS_MISCONFIGURED with zero bank defaults when PAYMENTS_ENABLED is 'true' but receiver env vars are missing", async () => {
+    process.env.PAYMENTS_ENABLED = "true";
+    const fullReceiverEnv = {
+      VIETQR_BANK_ID: "TESTBANK",
+      VIETQR_BANK_NAME: "Test Bank",
+      VIETQR_ACCOUNT_NO: "9999000011",
+      VIETQR_ACCOUNT_NAME: "XP TEST RECEIVER",
+    } as const;
+
+    for (const omittedKey of Object.keys(fullReceiverEnv) as Array<keyof typeof fullReceiverEnv>) {
+      for (const [key, val] of Object.entries(fullReceiverEnv)) {
+        process.env[key] = val;
+      }
+      delete process.env[omittedKey];
+
+      const postRes = await checkoutPOST(
+        new NextRequest("http://localhost:3000/api/subscription/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ planKey: "yearly" }),
+        })
+      );
+      expect(postRes.status).toBe(503);
+      const postJson = await postRes.json();
+      expect(postJson.success).toBe(false);
+      expect(postJson.code).toBe("PAYMENTS_MISCONFIGURED");
+      expect(postJson.order).toBeUndefined();
+
+      const serialized = JSON.stringify(postJson).toLowerCase();
+      expect(serialized).not.toContain("0386766688");
+      expect(serialized).not.toContain("mb bank");
+      expect(serialized).not.toContain("xp english vip");
+
+      const getRes = await checkoutGET(
+        new NextRequest("http://localhost:3000/api/subscription/checkout")
+      );
+      expect(getRes.status).toBe(503);
+      const getJson = await getRes.json();
+      expect(getJson.code).toBe("PAYMENTS_MISCONFIGURED");
+    }
+
+    expect(mockPrisma.subscriptionOrder.create).not.toHaveBeenCalled();
   });
 
   it("preserves active Premium isPremium/premiumExpiresAt and keeps GET /api/subscription/status working when kill switch is OFF", async () => {
