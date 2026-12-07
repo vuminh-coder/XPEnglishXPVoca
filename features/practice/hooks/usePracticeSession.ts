@@ -783,14 +783,14 @@ export function usePracticeSession() {
           title: "Đồng bộ tiến độ quá nhanh",
           message:
             syncJson?.error ||
-            "Bạn đang đồng bộ tiến độ quá nhanh (tối đa 4 lượt/phút). Vui lòng đợi giây lát.",
+            "Bạn đang đồng bộ tiến độ quá nhanh (tối đa 12 lượt/phút). Vui lòng đợi giây lát.",
         });
       } else if (syncRes.ok && syncJson?.quotaReached) {
         addToast({
           type: "info",
           title: "Đã đạt giới hạn tự học hôm nay",
           message:
-            "Bạn đã đạt giới hạn ghi nhận tự động 200 XP / 90 phút trong ngày. Kết quả ôn tập vẫn được lưu.",
+            "Bạn đã đạt giới hạn ghi nhận tự động 500 XP / 180 phút trong ngày. Kết quả ôn tập vẫn được lưu.",
         });
       }
     } catch (e) {

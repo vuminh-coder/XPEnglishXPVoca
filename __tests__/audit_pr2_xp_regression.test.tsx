@@ -260,6 +260,12 @@ import { POST as postAiChat } from "@/app/api/ai/chat/route";
 import { POST as postAiSessions } from "@/app/api/ai/sessions/route";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { DEFAULT_LEARNER_USER, useUserStore } from "@/stores/userStore";
+import {
+  flushXpTelemetryQueue,
+  getXpQueueStorageKey,
+  hydrateAndFlushXpQueue,
+  resetXpTelemetryQueue,
+} from "@/stores/telemetryQueue";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboardOverview";
 import { DashboardAiTutorWidget } from "@/features/dashboard/components/DashboardAiTutorWidget";
@@ -316,6 +322,7 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
     simDb.aiSessions.clear();
     simDb.failNextProfileUpdate = false;
     memoryCache.invalidatePattern(".*");
+    resetXpTelemetryQueue();
     useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
     const rlStore = (globalThis as any).__sharedRateLimiterStore as Map<string, unknown> | undefined;
     rlStore?.clear();
@@ -325,14 +332,14 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
     vi.unstubAllGlobals();
   });
 
-  it("R7: stops unverified Coins, enforces 4/min rate limit & 200 XP/90m daily cap across activity-award, skill-practice & ai/sessions", async () => {
+  it("R7: stops unverified Coins, enforces 12/min rate limit & 500 XP/180m daily cap across activity-award, skill-practice & ai/sessions", async () => {
     const pwdHash = hashPassword("Pass123!");
     const uid = "u_r7_abuser";
     simDb.profiles.set(uid, makeProfile({ id: uid, passwordHash: pwdHash, coins: 50, totalXp: 0 }));
     const cookie = `xp_voca_session=${issueAuthSessionToken({ id: uid, role: "USER", passwordHash: pwdHash })}`;
 
-    const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) {
+    const results: Array<{ status: number; quotaReached?: boolean }> = [];
+    for (let i = 0; i < 14; i++) {
       const res = await postActivityAward(
         new Request("http://localhost/api/user/activity-award", {
           method: "POST",
@@ -340,11 +347,16 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
           body: JSON.stringify({ xp: 100, coins: 50, minutes: 60, skill: "checkin" }),
         })
       );
-      statuses.push(res.status);
+      const json = await res.json().catch(() => null);
+      results.push({ status: res.status, quotaReached: json?.quotaReached });
     }
-    expect(statuses.slice(0, 4)).toEqual([200, 200, 200, 200]);
-    expect(statuses.slice(4)).toEqual([429, 429]);
-    expect(simDb.profiles.get(uid)!.totalXp).toBe(200);
+    expect(results.slice(0, 10).every((r) => r.status === 200 && !r.quotaReached)).toBe(true);
+    expect(results.slice(10, 12)).toEqual([
+      { status: 200, quotaReached: true },
+      { status: 200, quotaReached: true },
+    ]);
+    expect(results.slice(12).map((r) => r.status)).toEqual([429, 429]);
+    expect(simDb.profiles.get(uid)!.totalXp).toBe(500);
     expect(simDb.dailySkills.some((r) => r.skill === "checkin")).toBe(false);
 
     const spRes1 = await postSkillPractice(
@@ -359,7 +371,7 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
     expect(spJson1.quotaReached).toBe(true);
     expect(spJson1.data.addedXp).toBe(0);
     expect(spJson1.data.addedMinutes).toBe(0);
-    expect(simDb.profiles.get(uid)!.totalXp).toBe(200);
+    expect(simDb.profiles.get(uid)!.totalXp).toBe(500);
 
     const emptySessRes = await postAiSessions(
       new Request("http://localhost/api/ai/sessions", {
@@ -377,7 +389,7 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
     );
     expect(emptySessRes.status).toBe(200);
     expect((await emptySessRes.json()).xpAwarded).toBe(0);
-    expect(simDb.profiles.get(uid)!.totalXp).toBe(200);
+    expect(simDb.profiles.get(uid)!.totalXp).toBe(500);
   });
 
   it("D16 + D7 + D2: ai/chat hard-caps 50 XP/day sequentially/concurrently & widget shows cap notice instead of phantom XP", async () => {
@@ -542,11 +554,12 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
     expect(simDb.dailySkills.filter((r) => r.userId === uidRollback)).toHaveLength(0);
   });
 
-  it("Item 4 UI Notifications: userStore shows throttled warning/info toast and rolls back optimistic XP/minutes on 429 and quotaReached", async () => {
+  it("Batch Queue & Item 4 UI Notifications: batches by skill, chunks <=50 XP, persists to localStorage, flushes on page exit, retries 429 & reverts on quotaReached", async () => {
+    const uid = "usr_cap_toast_1";
     useUserStore.setState({
       user: {
         ...DEFAULT_LEARNER_USER,
-        id: "usr_cap_toast_1",
+        id: uid,
         totalXp: 100,
         coins: 50,
         minutesStudied: 20,
@@ -554,6 +567,64 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
       isAuthenticated: true,
     });
 
+    // 1. Batching + 50 XP chunking: 5 rapid dictation clicks (15 XP each = 75 XP total) -> 2 chunked POSTs (50 + 25)
+    const sentPayloads: Array<{ xp?: number; minutes?: number; skill: string; keepalive?: boolean }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (String(_url).includes("/api/user/activity-award")) {
+          const parsed = JSON.parse(String(init?.body || "{}"));
+          sentPayloads.push({ ...parsed, keepalive: init?.keepalive });
+        }
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: { totalXp: 175, level: 2, title: "Beginner", coins: 250, minutesStudied: 20 },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        );
+      })
+    );
+
+    await act(async () => {
+      for (let i = 0; i < 5; i++) {
+        useUserStore.getState().awardXp(15, "dictation");
+      }
+      await new Promise((r) => setTimeout(r, 30));
+      await flushXpTelemetryQueue(uid);
+    });
+
+    expect(sentPayloads).toHaveLength(2);
+    expect(sentPayloads[0]).toMatchObject({ xp: 50, skill: "dictation" });
+    expect(sentPayloads[1]).toMatchObject({ xp: 25, skill: "dictation" });
+    expect(localStorage.getItem(getXpQueueStorageKey(uid))).toBeNull();
+
+    // 2. Crash recovery + visibilitychange/pagehide keepalive flush from persisted localStorage
+    resetXpTelemetryQueue(uid);
+    localStorage.setItem(
+      getXpQueueStorageKey(uid),
+      JSON.stringify({ vocab: { xp: 20, minutes: 3, lastFlush: 0, retries: 0 } })
+    );
+    sentPayloads.length = 0;
+    await act(async () => {
+      hydrateAndFlushXpQueue(uid);
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(sentPayloads).toHaveLength(1);
+    expect(sentPayloads[0]).toMatchObject({ xp: 20, minutes: 3, skill: "vocab" });
+    expect(localStorage.getItem(getXpQueueStorageKey(uid))).toBeNull();
+
+    // Verify pagehide fires keepalive fetch
+    useUserStore.getState().awardXp(10, "vocab");
+    expect(localStorage.getItem(getXpQueueStorageKey(uid))).toContain('"vocab"');
+    sentPayloads.length = 0;
+    window.dispatchEvent(new Event("pagehide"));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(sentPayloads.some((p) => p.xp === 10 && p.keepalive === true)).toBe(true);
+    expect(localStorage.getItem(getXpQueueStorageKey(uid))).toBeNull();
+
+    // 3. HTTP 429 notifies warning toast and preserves chunk in localStorage for retry
+    resetXpTelemetryQueue(uid);
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -563,14 +634,25 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
         )
       )
     );
-
+    useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
     useUserStore.getState().awardXp(20, "vocab");
-    await new Promise((r) => setTimeout(r, 20));
-    expect(useUserStore.getState().user?.totalXp).toBe(100);
+    await flushXpTelemetryQueue(uid);
+    expect(localStorage.getItem(getXpQueueStorageKey(uid))).toContain('"retries":1');
     expect(
       useNotificationStore.getState().toasts.some((t) => t.type === "warning" && /quá nhanh/i.test(t.title))
     ).toBe(true);
 
+    // 4. quotaReached clears persisted queue, reverts unconfirmed XP/minutes, and displays daily limit toast
+    resetXpTelemetryQueue(uid);
+    useUserStore.setState({
+      user: {
+        ...DEFAULT_LEARNER_USER,
+        id: uid,
+        totalXp: 175,
+        minutesStudied: 20,
+      },
+      isAuthenticated: true,
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn(async () =>
@@ -588,8 +670,9 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
 
     useNotificationStore.setState({ toasts: [], notificationsEnabled: true });
     useUserStore.getState().addPracticeTime(5, "speaking");
-    await new Promise((r) => setTimeout(r, 20));
+    await flushXpTelemetryQueue(uid);
     expect(useUserStore.getState().user?.minutesStudied).toBe(20);
+    expect(localStorage.getItem(getXpQueueStorageKey(uid))).toBeNull();
     expect(
       useNotificationStore.getState().toasts.some((t) => t.type === "info" && /giới hạn/i.test(t.title))
     ).toBe(true);

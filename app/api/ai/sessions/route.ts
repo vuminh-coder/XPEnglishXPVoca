@@ -300,7 +300,7 @@ export async function POST(request: Request) {
     }
     const userId = authUserId;
 
-    if (isRateLimited(`ai_sessions_post_${userId}`, 8, 60_000)) {
+    if (isRateLimited(`ai_sessions_post_${userId}`, 12, 60_000)) {
       return NextResponse.json(
         { success: false, error: "Too many AI session sync requests. Please wait a moment." },
         { status: 429 }
@@ -330,10 +330,11 @@ export async function POST(request: Request) {
         ).length
       : 0;
     const requestedXp = Math.min(80, Math.max(0, Math.round(Number(xpEarned) || 0)));
-    // Server-derived session XP cap requires non-trivial conversation turns & elapsed duration (R7)
+    const elapsedMinutesCredit = Math.floor(cappedTimeSeconds / 60);
+    // Server-derived session XP cap requires >=1 real user turn & >=15s elapsed duration (R7)
     const serverDerivedMaxXp =
       validUserTurns > 0 && cappedTimeSeconds >= 15
-        ? Math.min(80, 15 + validUserTurns * 15)
+        ? Math.min(80, 15 + Math.max(validUserTurns, elapsedMinutesCredit) * 15)
         : 0;
     const cappedXpEarned = Math.min(requestedXp, serverDerivedMaxXp);
 

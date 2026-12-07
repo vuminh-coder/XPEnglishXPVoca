@@ -233,16 +233,17 @@ describe.runIf(RUN_DB_INTEGRATION)(
       expect(dbProfile.totalXp).toBe(50);
     });
 
-    it("R7 (Real Postgres): enforces 4/min RL, 200 XP/90m telemetry quota in ephemeral_states, and 240 XP/day AI sessions ceiling", async () => {
+    it("R7 (Real Postgres): enforces 12/min RL, 500 XP/180m telemetry quota in ephemeral_states, and 480 XP/day AI sessions ceiling", async () => {
       const { profile, cookie } = await seedRealUser({
         suffix: "r7",
         totalXp: 0,
         coins: 0,
       });
 
-      // 1. Burst 4/min on activity-award (each grants 50 XP / 30 min -> 200 XP / 90m)
-      const awardStatuses: number[] = [];
-      for (let i = 0; i < 5; i++) {
+      // 1. Send 13 requests within 1m (12/min RL + 500 XP / 180 min daily quota)
+      // Reqs 1..10 grant 50 XP / <=180m total -> Reqs 11..12 hit quotaReached (still <12 RL) -> Req 13 hits 429
+      const awardBodies: Array<{ status: number; quotaReached?: boolean }> = [];
+      for (let i = 0; i < 13; i++) {
         const res = await postActivityAward(
           new Request("http://localhost/api/user/activity-award", {
             method: "POST",
@@ -250,19 +251,23 @@ describe.runIf(RUN_DB_INTEGRATION)(
             body: JSON.stringify({ xp: 50, coins: 500, minutes: 30, skill: "vocab" }),
           })
         );
-        awardStatuses.push(res.status);
+        const json = await res.json().catch(() => null);
+        awardBodies.push({ status: res.status, quotaReached: json?.quotaReached });
       }
-      expect(awardStatuses).toEqual([200, 200, 200, 200, 429]);
+      expect(awardBodies.slice(0, 10).map((b) => b.status)).toEqual(new Array(10).fill(200));
+      expect(awardBodies[10]).toEqual({ status: 200, quotaReached: true });
+      expect(awardBodies[11]).toEqual({ status: 200, quotaReached: true });
+      expect(awardBodies[12].status).toBe(429);
 
       const afterAward = await realPrisma.profile.findUniqueOrThrow({
         where: { id: profile.id },
       });
-      expect(afterAward.totalXp).toBe(200);
-      expect(afterAward.minutesStudied).toBe(90);
-      // Level 2 crossed at 100 XP -> 1x 200 coins only
-      expect(afterAward.coins).toBe(200);
+      expect(afterAward.totalXp).toBe(500);
+      expect(afterAward.minutesStudied).toBe(180);
+      // Crossing Lv2 (100 XP -> +200), Lv3 (250 XP -> +300), Lv4 (450 XP -> +400) = 900 coins; client coins=500 ignored
+      expect(afterAward.coins).toBe(900);
 
-      // 2. Subsequent skill-practice hits shared daily ceiling (200 XP / 90m -> quotaReached: true, 0 added)
+      // 2. Subsequent skill-practice hits shared daily ceiling (500 XP / 180m -> quotaReached: true, 0 added)
       const spRes = await postSkillPractice(
         new Request("http://localhost/api/user/skill-practice", {
           method: "POST",
@@ -276,8 +281,10 @@ describe.runIf(RUN_DB_INTEGRATION)(
       expect(spJson.data.addedXp).toBe(0);
       expect(spJson.data.addedMinutes).toBe(0);
 
-      // 3. AI sessions daily ceiling (240 XP max across valid sessions; max 80 XP per session)
-      const sessIds = ["s1", "s2", "s3", "s4"].map((tag) => `it_sess_${Date.now()}_${tag}`);
+      // 3. AI sessions daily ceiling (480 XP max = 6 sessions x 80 XP, 7th hits quotaReached without hitting 12/min RL)
+      const sessIds = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"].map(
+        (tag) => `it_sess_${Date.now()}_${tag}`
+      );
       createdSessionIds.push(...sessIds);
       const validMessages = Array.from({ length: 5 }, (_, idx) => ({
         role: "user",
@@ -303,12 +310,12 @@ describe.runIf(RUN_DB_INTEGRATION)(
         expect(sessRes.status).toBe(200);
         const sessJson = await sessRes.json();
         totalAiSessionXp += Number(sessJson.xpAwarded) || 0;
-        if (sessionId === sessIds[3]) {
+        if (sessionId === sessIds[6]) {
           expect(sessJson.quotaReached).toBe(true);
           expect(sessJson.xpAwarded).toBe(0);
         }
       }
-      expect(totalAiSessionXp).toBe(240);
+      expect(totalAiSessionXp).toBe(480);
     });
   }
 );

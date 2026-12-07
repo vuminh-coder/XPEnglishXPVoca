@@ -11,11 +11,11 @@ export const VALID_TELEMETRY_SKILLS = [
 export type TelemetrySkillKey = (typeof VALID_TELEMETRY_SKILLS)[number];
 
 /** Maximum cumulative self-reported XP allowed per user per day via open telemetry routes. */
-export const MAX_DAILY_TELEMETRY_XP = 200;
+export const MAX_DAILY_TELEMETRY_XP = 500;
 /** Maximum cumulative self-reported practice minutes allowed per user per day via open telemetry routes. */
-export const MAX_DAILY_TELEMETRY_MINUTES = 90;
+export const MAX_DAILY_TELEMETRY_MINUTES = 180;
 /** Maximum cumulative XP earned per user per day from completed AI session syncs. */
-export const MAX_DAILY_AI_SESSION_XP = 240;
+export const MAX_DAILY_AI_SESSION_XP = 480;
 
 const DAILY_QUOTA_TTL_SECONDS = 24 * 60 * 60;
 

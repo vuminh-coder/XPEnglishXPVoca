@@ -14,7 +14,7 @@ import {
 /**
  * Server-Hardened Activity Telemetry Award Endpoint (R7, D9).
  * - Never mints unverified client coins (`awardedCoins = 0`; coins come from level-ups or dedicated authoritative routes).
- * - Enforces per-user burst rate limit (4/min) and daily telemetry quota (200 XP / 90 mins).
+ * - Enforces per-user burst rate limit (12/min) and daily telemetry quota (500 XP / 180 mins).
  * - Wraps profile progression, conditional level-up bonus, streak update, and DailySkillPractice in a single $transaction.
  */
 export async function POST(request: Request) {
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
       });
     }
 
-    if (isRateLimited(`activity_award_${userId}`, 4, 60_000)) {
+    if (isRateLimited(`activity_award_${userId}`, 12, 60_000)) {
       return NextResponse.json(
         { error: "Bạn đang gửi yêu cầu nhận thưởng quá nhanh. Vui lòng chờ giây lát." },
         { status: 429 }

@@ -127,7 +127,7 @@ export async function POST(request: Request) {
     const authUserId = await getAuthenticatedUserId(request);
     const userId = authUserId || "local_user";
 
-    if (userId !== "local_user" && isRateLimited(`skill_practice_${userId}`, 4, 60_000)) {
+    if (userId !== "local_user" && isRateLimited(`skill_practice_${userId}`, 12, 60_000)) {
       return NextResponse.json(
         { success: false, error: "Bạn đang đồng bộ tiến độ quá nhanh. Vui lòng chờ giây lát." },
         { status: 429 }

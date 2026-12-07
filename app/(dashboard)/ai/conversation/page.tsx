@@ -990,7 +990,7 @@ export default function AiConversationPage() {
             title: "Đã đạt giới hạn XP AI hôm nay",
             message:
               sessionJson.message ||
-              "Bạn đã đạt mức tối đa 240 XP/ngày từ các phiên hội thoại AI.",
+              "Bạn đã đạt mức tối đa 480 XP/ngày từ các phiên hội thoại AI.",
           });
         }
         if (sessionJson?.profile) {

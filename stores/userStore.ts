@@ -3,39 +3,56 @@ import { User } from "@/shared/types";
 import { useVocabularyStore } from "./vocabularyStore";
 import { addSkillPracticeMinutes, addSkillPracticeSession, SkillType } from "./skillChartStore";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
-import { calculateLevelProgression } from "@/shared/utils/xp";
-import { useNotificationStore } from "./notificationStore";
+import { calculateLevelFromXp, calculateLevelProgression } from "@/shared/utils/xp";
+import {
+  enqueueXpTelemetry,
+  hydrateAndFlushXpQueue,
+  resetXpTelemetryQueue,
+  setTelemetryFlushCallbacks,
+} from "./telemetryQueue";
 
-const TELEMETRY_TOAST_COOLDOWN_MS = 30_000;
-const telemetryLimitToastAt: Record<string, number> = {};
+let telemetryBridgeBound = false;
 
-function notifyTelemetryLimit(kind: "rate_limit" | "daily_quota", customMessage?: string) {
-  if (typeof window === "undefined") return;
-  const now = Date.now();
-  if (now - (telemetryLimitToastAt[kind] || 0) < TELEMETRY_TOAST_COOLDOWN_MS) {
-    return;
-  }
-  telemetryLimitToastAt[kind] = now;
-  const addToast = useNotificationStore.getState().addToast;
-  if (kind === "rate_limit") {
-    addToast({
-      type: "warning",
-      title: "Thao tác nhận XP quá nhanh",
-      message:
-        customMessage ||
-        "Bạn đang gửi yêu cầu nhận thưởng quá nhanh (tối đa 4 lượt/phút). Vui lòng đợi giây lát.",
-      duration: 4000,
-    });
-  } else {
-    addToast({
-      type: "info",
-      title: "Đã đạt giới hạn thưởng tự động hôm nay",
-      message:
-        customMessage ||
-        "Bạn đã đạt trần ghi nhận tự động hôm nay (200 XP / 90 phút). Tiến độ học vẫn tiếp tục bình thường.",
-      duration: 4500,
-    });
-  }
+function registerUserTelemetryBridge(getState: () => UserState) {
+  if (telemetryBridgeBound) return;
+  telemetryBridgeBound = true;
+  setTelemetryFlushCallbacks({
+    getCurrentUserId: () => getState().user?.id,
+    onSyncedStats: (data) => {
+      const current = getState().user;
+      if (!current) return;
+      const patch: Partial<User> = {};
+      if (typeof data.totalXp === "number") patch.totalXp = data.totalXp;
+      if (typeof data.level === "number") patch.level = data.level;
+      if (typeof data.title === "string") patch.title = data.title;
+      if (typeof data.coins === "number") patch.coins = data.coins;
+      if (typeof data.minutesStudied === "number") patch.minutesStudied = data.minutesStudied;
+      if (typeof data.currentStreak === "number") patch.currentStreak = data.currentStreak;
+      if (typeof data.longestStreak === "number") patch.longestStreak = data.longestStreak;
+      if (typeof data.streakFreezes === "number") patch.streakFreezes = data.streakFreezes;
+      if (Object.keys(patch).length > 0) {
+        getState().updateUserStats(patch);
+      }
+    },
+    onRevertDelta: (revertedBaseXp, revertedMinutes) => {
+      const current = getState().user;
+      if (!current) return;
+      const hasDoubleXp = Boolean(
+        current.isPremium ||
+          (current.doubleXpUntil && new Date(current.doubleXpUntil).getTime() > Date.now())
+      );
+      const effectiveXp = revertedBaseXp * (hasDoubleXp ? 2 : 1);
+      const nextXp = Math.max(0, (current.totalXp || 0) - effectiveXp);
+      const nextProg = calculateLevelFromXp(nextXp);
+      const nextMinutes = Math.max(0, (current.minutesStudied || 0) - revertedMinutes);
+      getState().updateUserStats({
+        totalXp: nextXp,
+        level: nextProg.level,
+        title: nextProg.title,
+        minutesStudied: nextMinutes,
+      });
+    },
+  });
 }
 
 interface UserState {
@@ -301,43 +318,10 @@ export const useUserStore = create<UserState>((set, get) => ({
       addSkillPracticeSession(user.id, (skill || "vocab") as any, 0, finalAmount);
     }
     
-    // Sync with server-authoritative activity award API endpoint
+    // Queue with batched client-side telemetry engine (5-10s debounce, 50 XP chunking, localStorage persistence)
     if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
-      const targetUserId = user.id;
-      fetch("/api/user/activity-award", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          xp: amount,
-          skill: skill || "vocab",
-        }),
-      })
-        .then(async (res) => {
-          const json = await res.json().catch(() => null);
-          if (get().user?.id !== targetUserId) return;
-          if (res.status === 429) {
-            get().updateUserStats(prevSnapshot);
-            notifyTelemetryLimit("rate_limit", json?.error);
-            return;
-          }
-          if (res.ok && json?.quotaReached) {
-            get().updateUserStats(prevSnapshot);
-            notifyTelemetryLimit("daily_quota", json?.message);
-            return;
-          }
-          if (res.ok && json?.success && json?.data) {
-            get().updateUserStats({
-              totalXp: json.data.totalXp,
-              level: json.data.level,
-              title: json.data.title,
-              coins: json.data.coins,
-              currentStreak: json.data.currentStreak ?? get().user?.currentStreak,
-              longestStreak: json.data.longestStreak ?? get().user?.longestStreak,
-              streakFreezes: json.data.streakFreezes ?? get().user?.streakFreezes,
-            });
-          }
-        })
-        .catch((err) => console.error("Error syncing XP to DB:", err));
+      registerUserTelemetryBridge(get);
+      enqueueXpTelemetry(user.id, skill || "vocab", amount, 0);
     }
 
     return { levelUp };
@@ -399,38 +383,8 @@ export const useUserStore = create<UserState>((set, get) => ({
     }
 
     if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
-      const targetUserId = user.id;
-      fetch("/api/user/activity-award", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          minutes: Math.round(minutes),
-          skill: englishKey,
-        }),
-      })
-        .then(async (res) => {
-          const json = await res.json().catch(() => null);
-          if (get().user?.id !== targetUserId) return;
-          if (res.status === 429) {
-            get().updateUserStats({ minutesStudied: prevMinutes });
-            notifyTelemetryLimit("rate_limit", json?.error);
-            return;
-          }
-          if (res.ok && json?.quotaReached) {
-            get().updateUserStats({ minutesStudied: prevMinutes });
-            notifyTelemetryLimit("daily_quota", json?.message);
-            return;
-          }
-          if (res.ok && json?.success && json?.data) {
-            get().updateUserStats({
-              minutesStudied: json.data.minutesStudied,
-              currentStreak: json.data.currentStreak ?? get().user?.currentStreak,
-              longestStreak: json.data.longestStreak ?? get().user?.longestStreak,
-              streakFreezes: json.data.streakFreezes ?? get().user?.streakFreezes,
-            });
-          }
-        })
-        .catch((err) => console.error("Error syncing practice time to DB:", err));
+      registerUserTelemetryBridge(get);
+      enqueueXpTelemetry(user.id, englishKey, 0, Math.round(minutes));
     }
   },
   awardCoins: (amount) => {
@@ -701,6 +655,10 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
     useVocabularyStore.getState().loadLearnedWords(mergedUser.id);
+    if (isRealAuthenticatedId(mergedUser.id)) {
+      registerUserTelemetryBridge(get);
+      hydrateAndFlushXpQueue(mergedUser.id);
+    }
     if (!isSameAccount && typeof window !== "undefined") {
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
       void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
@@ -965,6 +923,8 @@ export const useUserStore = create<UserState>((set, get) => ({
     return true;
   },
   logout: async () => {
+    const activeUid = get().user?.id;
+    resetXpTelemetryQueue(activeUid);
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
