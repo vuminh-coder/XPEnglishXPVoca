@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { extractYouTubeVideoId } from "@/features/listening/services/videoIngestionService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { sanitizeInput } from "@/infrastructure/security/validation";
@@ -196,6 +197,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("[API video-catalog/request-lesson] Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Lỗi máy chủ khi gửi yêu cầu bài học" },
       { status: 500 }
@@ -291,6 +298,12 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("[API video-catalog/request-lesson GET] Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Lỗi máy chủ khi lấy danh sách yêu cầu" },
       { status: 500 }
