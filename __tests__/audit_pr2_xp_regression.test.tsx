@@ -265,6 +265,7 @@ import {
   getXpQueueStorageKey,
   hydrateAndFlushXpQueue,
   resetXpTelemetryQueue,
+  TELEMETRY_QUEUE_TTL_MS,
 } from "@/stores/telemetryQueue";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboardOverview";
@@ -676,5 +677,65 @@ describe("PR2 XP Economy Regression — R7, D2, D3, D9, D16, D7 & Cap Notificati
     expect(
       useNotificationStore.getState().toasts.some((t) => t.type === "info" && /giới hạn/i.test(t.title))
     ).toBe(true);
+
+    // 5. TTL 24h: expired buckets (>24h) are purged while fresh & legacy buckets without updatedAt flush cleanly
+    resetXpTelemetryQueue(uid);
+    const nowTs = Date.now();
+    localStorage.setItem(
+      getXpQueueStorageKey(uid),
+      JSON.stringify({
+        dictation: {
+          xp: 35,
+          minutes: 4,
+          lastFlush: nowTs - TELEMETRY_QUEUE_TTL_MS - 120_000,
+          retries: 1,
+          updatedAt: nowTs - TELEMETRY_QUEUE_TTL_MS - 60_000,
+        },
+        speaking: {
+          xp: 15,
+          minutes: 2,
+          lastFlush: nowTs - 60_000,
+          retries: 0,
+          updatedAt: nowTs - 60_000,
+        },
+        writing: {
+          xp: 10,
+          minutes: 1,
+          lastFlush: 0,
+          retries: 0,
+        },
+      })
+    );
+    sentPayloads.length = 0;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => {
+        if (String(_url).includes("/api/user/activity-award")) {
+          const parsed = JSON.parse(String(init?.body || "{}"));
+          sentPayloads.push(parsed);
+        }
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: { totalXp: 200, level: 2, title: "Beginner", coins: 250, minutesStudied: 23 },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } }
+        );
+      })
+    );
+
+    await act(async () => {
+      hydrateAndFlushXpQueue(uid);
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(sentPayloads.some((p) => p.skill === "dictation")).toBe(false);
+    expect(sentPayloads.some((p) => p.skill === "speaking" && p.xp === 15)).toBe(true);
+    expect(sentPayloads.some((p) => p.skill === "writing" && p.xp === 10)).toBe(true);
+    expect(localStorage.getItem(getXpQueueStorageKey(uid))).toBeNull();
+
+    // Verify enqueue stamps updatedAt
+    useUserStore.getState().awardXp(12, "vocab");
+    const persistedAfterEnqueue = JSON.parse(localStorage.getItem(getXpQueueStorageKey(uid)) || "{}");
+    expect(typeof persistedAfterEnqueue.vocab?.updatedAt).toBe("number");
   });
 });

@@ -12,6 +12,7 @@ export interface XpQueueBucket {
   minutes: number;
   lastFlush: number;
   retries: number;
+  updatedAt?: number;
 }
 
 export interface TelemetryFlushCallbacks {
@@ -25,6 +26,7 @@ export const MAX_TELEMETRY_CHUNK_MINUTES = 30;
 export const TELEMETRY_DEBOUNCE_MS = 5_000;
 export const TELEMETRY_RETRY_BASE_MS = 5_000;
 export const MAX_TELEMETRY_RETRIES = 3;
+export const TELEMETRY_QUEUE_TTL_MS = 24 * 60 * 60 * 1000;
 const TELEMETRY_TOAST_COOLDOWN_MS = 30_000;
 let currentAdaptiveDebounceMs = TELEMETRY_DEBOUNCE_MS;
 
@@ -86,11 +88,36 @@ export function setTelemetryFlushCallbacks(callbacks: TelemetryFlushCallbacks): 
   registeredCallbacks = callbacks;
 }
 
+function isBucketExpired(updatedAt: unknown, now = Date.now()): boolean {
+  return (
+    typeof updatedAt === "number" &&
+    Number.isFinite(updatedAt) &&
+    updatedAt > 0 &&
+    now - updatedAt > TELEMETRY_QUEUE_TTL_MS
+  );
+}
+
 function getOrLoadUserQueue(userId: string): Map<CanonicalTelemetrySkill, XpQueueBucket> {
   const existing = queueByUser.get(userId);
-  if (existing) return existing;
+  if (existing) {
+    let expiredInMemory = false;
+    const now = Date.now();
+    for (const [skill, bucket] of existing.entries()) {
+      if (isBucketExpired(bucket.updatedAt, now)) {
+        existing.delete(skill);
+        expiredInMemory = true;
+      }
+    }
+    if (expiredInMemory) {
+      queueByUser.set(userId, existing);
+      persistUserQueue(userId);
+    }
+    return existing;
+  }
 
   const loaded = new Map<CanonicalTelemetrySkill, XpQueueBucket>();
+  let expiredOnLoad = false;
+  const now = Date.now();
   if (typeof window !== "undefined") {
     try {
       const raw = localStorage.getItem(getXpQueueStorageKey(userId));
@@ -98,6 +125,10 @@ function getOrLoadUserQueue(userId: string): Map<CanonicalTelemetrySkill, XpQueu
         const parsed = JSON.parse(raw) as Record<string, Partial<XpQueueBucket>>;
         if (parsed && typeof parsed === "object") {
           for (const [k, v] of Object.entries(parsed)) {
+            if (isBucketExpired(v?.updatedAt, now)) {
+              expiredOnLoad = true;
+              continue;
+            }
             const skill = normalizeQueueSkill(k);
             const xp = Math.max(0, Math.round(Number(v?.xp) || 0));
             const minutes = Math.max(0, Math.round(Number(v?.minutes) || 0));
@@ -107,6 +138,9 @@ function getOrLoadUserQueue(userId: string): Map<CanonicalTelemetrySkill, XpQueu
                 minutes,
                 lastFlush: Number(v?.lastFlush) || 0,
                 retries: Math.max(0, Math.round(Number(v?.retries) || 0)),
+                ...(typeof v?.updatedAt === "number" && Number.isFinite(v.updatedAt) && v.updatedAt > 0
+                  ? { updatedAt: v.updatedAt }
+                  : {}),
               });
             }
           }
@@ -117,6 +151,9 @@ function getOrLoadUserQueue(userId: string): Map<CanonicalTelemetrySkill, XpQueu
     }
   }
   queueByUser.set(userId, loaded);
+  if (expiredOnLoad) {
+    persistUserQueue(userId);
+  }
   return loaded;
 }
 
@@ -221,6 +258,7 @@ export function enqueueXpTelemetry(
     minutes: current.minutes + safeMinutes,
     lastFlush: current.lastFlush,
     retries: 0,
+    updatedAt: Date.now(),
   };
   userQueue.set(normSkill, next);
   persistUserQueue(userId);
@@ -370,7 +408,7 @@ export async function flushXpTelemetryQueue(
                 registeredCallbacks?.onRevertDelta(dropXp, dropMin);
               }
             } else {
-              userQueue.set(skill, { ...entry, retries: nextRetries });
+              userQueue.set(skill, { ...entry, retries: nextRetries, updatedAt: Date.now() });
               persistUserQueue(userId);
               const backoff = Math.min(30_000, TELEMETRY_RETRY_BASE_MS * Math.pow(2, nextRetries));
               shouldRescheduleDelay =
@@ -391,7 +429,7 @@ export async function flushXpTelemetryQueue(
                 registeredCallbacks?.onRevertDelta(dropXp, dropMin);
               }
             } else {
-              userQueue.set(skill, { ...entry, retries: nextRetries });
+              userQueue.set(skill, { ...entry, retries: nextRetries, updatedAt: Date.now() });
               persistUserQueue(userId);
               shouldRescheduleDelay =
                 shouldRescheduleDelay === null
@@ -426,6 +464,7 @@ export async function flushXpTelemetryQueue(
                 minutes: remMin,
                 lastFlush: Date.now(),
                 retries: 0,
+                updatedAt: Date.now(),
               });
             }
             currentAdaptiveDebounceMs = TELEMETRY_DEBOUNCE_MS;
@@ -446,7 +485,7 @@ export async function flushXpTelemetryQueue(
               registeredCallbacks?.onRevertDelta(dropXp, dropMin);
             }
           } else {
-            userQueue.set(skill, { ...entry, retries: nextRetries });
+            userQueue.set(skill, { ...entry, retries: nextRetries, updatedAt: Date.now() });
             persistUserQueue(userId);
             shouldRescheduleDelay =
               shouldRescheduleDelay === null
