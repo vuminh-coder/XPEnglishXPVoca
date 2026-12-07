@@ -7,7 +7,6 @@ export * from "./components/header/PremiumMetricsStrip";
 export * from "./components/plans/PremiumPlanDeck";
 export * from "./components/plans/PremiumPlanPerksSpotlight";
 export * from "./components/features/PremiumBentoShowcase";
-export * from "./components/testimonials/PremiumSuccessStories";
 export * from "./components/faq/PremiumFaqSection";
 export * from "./components/checkout/CheckoutOrderSummary";
 export * from "./components/checkout/CheckoutQrTerminal";

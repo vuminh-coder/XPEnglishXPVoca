@@ -21,11 +21,6 @@ export default function PremiumPage() {
     setActiveTab,
     selectedPlanKey,
     setSelectedPlanKey,
-    targetExam,
-    currentScore,
-    setCurrentScore,
-    estimatedProScore,
-    handleSelectExam,
     openFaqIdx,
     toggleFaq,
     orders,
@@ -40,7 +35,6 @@ export default function PremiumPage() {
       className="min-h-screen bg-canvas font-sans antialiased text-main"
       suppressHydrationWarning
     >
-      {/* Mobile-only header matching /analytics & /community (Desktop unified header eliminates double tab bars) */}
       <AppTopHeader className="lg:hidden" showGamificationStats={false}>
         <ShopSuiteNavTabs />
       </AppTopHeader>
@@ -70,13 +64,6 @@ export default function PremiumPage() {
               <PremiumPlanDeck
                 selectedPlanKey={selectedPlanKey}
                 onSelectPlan={setSelectedPlanKey}
-                targetExam={targetExam}
-                currentScore={currentScore}
-                setCurrentScore={setCurrentScore}
-                estimatedProScore={estimatedProScore}
-                onSelectExam={handleSelectExam}
-                onOpenComparisonTab={() => setActiveTab("comparison")}
-                onOpenFaqTab={() => setActiveTab("orders")}
               />
             )}
 

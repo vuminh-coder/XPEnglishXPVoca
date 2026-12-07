@@ -11,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import { PlanKey, PlanConfig } from "../../types";
+import { computePlanPricingMetrics } from "../../constants";
 
 export interface PremiumPlanPerksSpotlightProps {
   selectedPlan: PlanConfig;
@@ -21,6 +22,8 @@ export function PremiumPlanPerksSpotlight({
   selectedPlan,
   selectedPlanKey,
 }: PremiumPlanPerksSpotlightProps) {
+  const metrics = computePlanPricingMetrics(selectedPlanKey);
+
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -90,11 +93,11 @@ export function PremiumPlanPerksSpotlight({
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="text-xl sm:text-2xl font-black text-brand-text font-display">
-                  {selectedPlan.totalPriceFormatted}
+                  {metrics.totalPriceFormatted}
                 </span>
               </div>
               <div className="text-xs font-medium text-sub">
-                {selectedPlan.durationLabel}
+                {metrics.monthlyComparisonText}
               </div>
             </div>
 

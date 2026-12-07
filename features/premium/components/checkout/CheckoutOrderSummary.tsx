@@ -3,7 +3,7 @@
 import React from "react";
 import { Gift, Check } from "lucide-react";
 import { PlanKey, PlanConfig } from "../../types";
-import { PLANS } from "../../constants";
+import { PLANS, computePlanPricingMetrics } from "../../constants";
 
 export interface CheckoutOrderSummaryProps {
   selectedKey: PlanKey;
@@ -16,6 +16,8 @@ export function CheckoutOrderSummary({
   onSelectPlan,
   plan,
 }: CheckoutOrderSummaryProps) {
+  const metrics = computePlanPricingMetrics(plan.key);
+
   return (
     <div className="space-y-4">
       {/* Plan Switcher Pills (rounded-full) */}
@@ -31,7 +33,7 @@ export function CheckoutOrderSummary({
                 : "text-sub hover:text-main"
             }`}
           >
-            {k === "yearly" ? "Gói 1 Năm" : k === "monthly" ? "Gói 1 Tháng" : "Trọn Đời"}
+            {k === "yearly" ? "Gói 15 tháng" : k === "monthly" ? "Gói 1 tháng" : "Trọn Đời"}
           </button>
         ))}
       </div>
@@ -60,18 +62,18 @@ export function CheckoutOrderSummary({
           </span>
         </div>
 
-        {/* Price Breakdown */}
+        {/* Price Breakdown computed from PLANS */}
         <div className="space-y-2 text-xs font-medium">
-          {plan.originalPriceFormatted && (
+          {metrics.monthlyBaselineTotalFormatted && (
             <div className="flex justify-between text-muted-theme">
-              <span>Giá gốc niêm yết:</span>
-              <span className="line-through">{plan.originalPriceFormatted}</span>
+              <span>Nếu trả theo tháng ({metrics.durationMonths} tháng):</span>
+              <span className="line-through tabular-nums">{metrics.monthlyBaselineTotalFormatted}</span>
             </div>
           )}
-          {plan.savingsFormatted && (
+          {metrics.savingsAmountFormatted && (
             <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold">
-              <span>Ưu đãi áp dụng:</span>
-              <span>- {plan.savingsFormatted}</span>
+              <span>Tiết kiệm ({metrics.savingsPercent}%):</span>
+              <span className="tabular-nums">- {metrics.savingsAmountFormatted}</span>
             </div>
           )}
           <div className="pt-2.5 border-t border-theme flex flex-wrap justify-between items-baseline gap-2">
@@ -80,11 +82,14 @@ export function CheckoutOrderSummary({
                 Tổng thanh toán:
               </span>
               <div className="text-xs sm:text-[0.6875rem] font-semibold text-emerald-600 dark:text-emerald-400">
-                {plan.dailyCostNote}
+                {metrics.monthlyComparisonText}
+              </div>
+              <div className="text-[0.6875rem] text-sub mt-0.5">
+                {metrics.dailyCostText}
               </div>
             </div>
-            <span className="text-xl sm:text-3xl font-black text-brand-text font-display">
-              {plan.totalPriceFormatted}
+            <span className="text-xl sm:text-3xl font-black text-brand-text font-display tabular-nums">
+              {metrics.totalPriceFormatted}
             </span>
           </div>
         </div>

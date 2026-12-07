@@ -36,9 +36,9 @@ const SUPPORT_GUARANTEE_POINTS = [
 ];
 
 const ACTIVATION_STEPS = [
-  { num: "1", title: "Chọn gói cước phù hợp", desc: "Gói 1 tháng, 1 năm hoặc Trọn đời" },
-  { num: "2", title: "Quét mã VietQR Napas 24/7", desc: "Giữ đúng cú pháp XP PRO để đối soát tự động" },
-  { num: "3", title: "Mở khóa ngay trong 10–30 giây", desc: "Cập nhật đồng bộ VIP & tặng Khiên Streak tức thì" },
+  { num: "1", title: "Chọn gói cước phù hợp", desc: "Gói 1 tháng, 15 tháng hoặc Trọn đời" },
+  { num: "2", title: "Chuyển khoản theo đúng mã đơn", desc: "Giữ đúng nội dung chuyển khoản để đối chiếu giao dịch" },
+  { num: "3", title: "Kích hoạt quyền lợi hội viên", desc: "Cộng X2 XP hoạt động học tập, Khiên Streak và trang bị đi kèm" },
 ];
 
 export function PremiumFaqSection({
@@ -265,7 +265,7 @@ export function PremiumFaqSection({
           <div className="pt-5 border-t border-theme space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-sub flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>Quy trình kích hoạt tự động 24/7</span>
+              <span>Quy trình kích hoạt tài khoản</span>
             </h3>
             <ol className="space-y-2.5">
               {ACTIVATION_STEPS.map((st) => (

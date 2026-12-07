@@ -2,56 +2,52 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Bot, Check, Crown, FileText, Flame, Sparkles } from "lucide-react";
+import { ArrowRight, Award, CalendarPlus, Check, Crown, Flame, ShieldCheck } from "lucide-react";
 import { FREE_VS_PRO_COMPARISON, PLANS } from "../../constants";
 import { PlanKey } from "../../types";
-import { PremiumSuccessStories } from "../testimonials/PremiumSuccessStories";
 
 export interface PremiumBentoShowcaseProps {
   selectedPlanKey?: PlanKey;
   onSelectPlansTab?: () => void;
 }
 
-const PERKS = [
+const VERIFIED_PERKS = [
   {
-    Icon: Bot,
+    Icon: Flame,
     iconClass: "bg-brand-tint text-brand-text",
-    title: "Gia sư AI chuẩn IPA",
-    desc: "Chấm phát âm từng âm tiết, phát hiện âm nuốt và gợi ý ngữ điệu tự nhiên theo ngữ cảnh.",
-    stat: "Độ chính xác ngữ âm 98.4%",
+    title: "Nhân đôi X2 XP hoạt động học tập",
+    desc: "Tự động áp dụng hệ số 2X cho điểm XP nhận từ hoạt động học tập và bài kiểm tra đầu vào.",
+    stat: "Khác với 1X miễn phí",
     statClass: "text-brand-text",
   },
   {
-    Icon: FileText,
-    iconClass: "bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
-    title: "Lộ trình luyện đề chuyên sâu",
-    desc: "Bộ đếm thời gian thật, chấm điểm tức thì và phân tích chi tiết giúp tối ưu chiến lược làm bài.",
-    stat: "Theo dõi tiến độ chi tiết",
-    statClass: "text-rose-600 dark:text-rose-400",
-  },
-  {
-    Icon: Sparkles,
+    Icon: ShieldCheck,
     iconClass: "bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400",
-    title: "Ghi nhớ ngắt quãng SM-2",
-    desc: "Tính toán lịch ôn vàng theo từng từ bạn hay quên, đưa 215 chủ đề từ vào trí nhớ dài hạn.",
-    stat: "Lưu giữ 95% sau 6 tháng",
+    title: "Tặng sẵn Khiên bảo vệ chuỗi Streak",
+    desc: "Cộng thêm Khiên ngay khi kích hoạt gói để hệ thống tự giữ chuỗi nếu bạn nghỉ một ngày.",
+    stat: "+1 hoặc +3 Khiên",
     statClass: "text-emerald-600 dark:text-emerald-400",
   },
   {
-    Icon: Flame,
+    Icon: Award,
     iconClass: "bg-amber-500/12 text-amber-600 dark:bg-amber-500/18 dark:text-amber-400",
-    title: "Khiên Streak & Nhân đôi X2 XP",
-    desc: "Bảo vệ ngọn lửa học tập tự động khi bận rộn và tăng tốc gấp đôi điểm xếp hạng mùa giải.",
-    stat: "Bảo hộ 24/7 + X2 mọi bài học",
+    title: "Trang bị Cú Vàng và Huy hiệu PRO",
+    desc: "Tặng Mũ Cử Nhân Cú Vàng cho gói 15 tháng và Trọn đời, kèm huy hiệu PRO trên Hồ sơ.",
+    stat: "0 Vàng khi kích hoạt",
     statClass: "text-amber-600 dark:text-amber-400",
+  },
+  {
+    Icon: CalendarPlus,
+    iconClass: "bg-purple-500/12 text-purple-600 dark:bg-purple-500/18 dark:text-purple-400",
+    title: "Cộng dồn thời hạn khi gia hạn",
+    desc: "Mua thêm khi gói cũ vẫn còn hạn sẽ cộng nối tiếp từ mốc hết hạn hiện tại.",
+    stat: "Không mất ngày dư",
+    statClass: "text-purple-600 dark:text-purple-400",
   },
 ];
 
 /**
- * Tab 2 ("So sánh & Đặc quyền"):
- * - Phía trên: Bảng so sánh Miễn phí vs XP Pro (7/12) + 4 Trụ cột công nghệ (5/12).
- * - Phía dưới: Câu chuyện bứt phá của học viên (3 cột) + Thanh hành động chọn gói.
- * Phủ kín tự nhiên, không đóng khung lồng nhau và không để khoảng trống trắng bên dưới.
+ * Tab 2 ("So sánh & Đặc quyền"): chỉ liệt kê đúng quyền lợi Premium-only có thật trong mã nguồn.
  */
 export function PremiumBentoShowcase({
   selectedPlanKey = "yearly",
@@ -61,23 +57,21 @@ export function PremiumBentoShowcase({
 
   return (
     <div className="space-y-7">
-      {/* 1. Upper 12-Col Editorial Split: Free vs Pro Table (7/12) + 4 Pillars List (5/12) */}
       <section
-        aria-label="So sánh quyền lợi và đặc quyền công nghệ"
+        aria-label="So sánh quyền lợi Miễn phí và Premium"
         className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 lg:divide-x lg:divide-[var(--xp-border)] items-start"
       >
-        {/* Left (7/12): Free vs XP Pro Comparison Table */}
+        {/* Left (7/12): Free vs Premium Comparison Table */}
         <div className="lg:col-span-7 lg:pr-8 space-y-3 min-w-0">
           <div>
             <h2 className="text-base font-bold text-main font-display">
               So sánh tài khoản Miễn phí và XP Pro
             </h2>
             <p className="text-xs text-sub font-medium mt-0.5">
-              Toàn bộ khác biệt khi kích hoạt gói hội viên trên hệ thống XP English
+              Các tính năng học tập cơ bản đều mở miễn phí; bảng dưới liệt kê khác biệt thực tế của gói hội viên
             </p>
           </div>
 
-          {/* Mobile (< sm) Stacked Comparison Cards */}
           <div className="sm:hidden divide-y divide-[var(--xp-border)] border-y border-theme">
             {FREE_VS_PRO_COMPARISON.map((row) => (
               <div key={row.feature} className="py-3 space-y-2">
@@ -112,7 +106,7 @@ export function PremiumBentoShowcase({
               <thead>
                 <tr className="border-b border-theme text-[0.6875rem] uppercase tracking-wider text-sub">
                   <th scope="col" className="py-2.5 pr-4 font-bold">
-                    Tính năng
+                    Quyền lợi
                   </th>
                   <th scope="col" className="py-2.5 px-3 font-bold whitespace-nowrap">
                     Miễn phí
@@ -140,7 +134,7 @@ export function PremiumBentoShowcase({
                         {row.detail}
                       </div>
                     </th>
-                    <td className="py-3 px-3 text-sub font-medium align-top whitespace-nowrap">
+                    <td className="py-3 px-3 text-sub font-medium align-top">
                       {row.freeValue}
                     </td>
                     <td className="py-3 pl-3 font-bold text-emerald-700 dark:text-emerald-300 align-top">
@@ -156,19 +150,19 @@ export function PremiumBentoShowcase({
           </div>
         </div>
 
-        {/* Right (5/12): 4 Core Technology Pillars */}
+        {/* Right (5/12): 4 Verified Entitlement Pillars */}
         <div className="lg:col-span-5 lg:pl-8 space-y-3">
           <div>
             <h2 className="text-base font-bold text-main font-display">
-              4 Trụ cột công nghệ XP Pro
+              4 Quyền lợi thực tế khi nâng cấp
             </h2>
             <p className="text-xs text-sub font-medium mt-0.5">
-              Tối ưu tốc độ nhớ từ và độ chuẩn phát âm hàng ngày
+              Các đặc quyền chỉ có khi tài khoản đang kích hoạt gói hội viên
             </p>
           </div>
 
           <ul className="divide-y divide-[var(--xp-border)] border-y border-theme">
-            {PERKS.map(({ Icon, iconClass, title, desc, stat, statClass }) => (
+            {VERIFIED_PERKS.map(({ Icon, iconClass, title, desc, stat, statClass }) => (
               <li key={title} className="py-3.5 flex items-start gap-3">
                 <span
                   aria-hidden="true"
@@ -193,40 +187,35 @@ export function PremiumBentoShowcase({
         </div>
       </section>
 
-      {/* 2. Verified Student Testimonials + Single Primary Action Bar */}
-      <PremiumSuccessStories
-        footerSlot={
-          <div className="pt-4 border-t border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-sub font-medium">
-              Đang chọn:{" "}
-              <strong className="text-main font-bold">{activePlan.name}</strong>{" "}
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
-                ({activePlan.totalPriceFormatted})
-              </span>
-              {", hỗ trợ hoàn tiền thủ công khi phát sinh lỗi hệ thống."}
-            </div>
+      {/* Bottom Selected Plan Action Bar */}
+      <div className="pt-4 border-t border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="text-xs text-sub font-medium">
+          Đang chọn{" "}
+          <strong className="text-main font-bold">{activePlan.name}</strong>{" "}
+          <span className="text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
+            ({activePlan.totalPriceFormatted})
+          </span>
+        </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              {onSelectPlansTab && (
-                <button
-                  type="button"
-                  onClick={onSelectPlansTab}
-                  className="h-9 px-3.5 rounded-xl bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-bold transition-colors cursor-pointer"
-                >
-                  Xem bảng giá 3 gói
-                </button>
-              )}
-              <Link
-                href={`/premium/checkout?plan=${selectedPlanKey}`}
-                className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
-              >
-                <span>Kích hoạt ngay</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
-              </Link>
-            </div>
-          </div>
-        }
-      />
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onSelectPlansTab && (
+            <button
+              type="button"
+              onClick={onSelectPlansTab}
+              className="h-9 px-3.5 rounded-xl bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-bold transition-colors cursor-pointer"
+            >
+              Xem bảng giá 3 gói
+            </button>
+          )}
+          <Link
+            href={`/premium/checkout?plan=${selectedPlanKey}`}
+            className="h-9 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+          >
+            <span>Kích hoạt ngay</span>
+            <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

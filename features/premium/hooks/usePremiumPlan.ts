@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { useUserStore } from "@/stores/userStore";
-import { PlanKey, ExamType, PremiumTab, SubscriptionOrderSummary } from "../types";
+import { PlanKey, PremiumTab, SubscriptionOrderSummary } from "../types";
 import { PLANS } from "../constants";
 
 const TAB_PARAM_SET = new Set<PremiumTab>(["plans", "comparison", "orders"]);
@@ -21,10 +21,6 @@ export function usePremiumPlan() {
   const [selectedPlanKey, setSelectedPlanKey] = useState<PlanKey>("yearly");
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [activeTab, setActiveTabState] = useState<PremiumTab>(resolveTabFromUrl);
-
-  // Score simulator state
-  const [targetExam, setTargetExam] = useState<ExamType>("toeic");
-  const [currentScore, setCurrentScore] = useState<number>(600);
 
   // Live subscription order history (fetched cleanly for authenticated users)
   const [fetchedOrders, setFetchedOrders] = useState<SubscriptionOrderSummary[]>([]);
@@ -45,22 +41,25 @@ export function usePremiumPlan() {
     }
   }, []);
 
-  const loadSubscriptionOrders = useCallback(async (signal?: AbortSignal): Promise<SubscriptionOrderSummary[] | null> => {
-    try {
-      const res = await fetch("/api/subscription/checkout", { cache: "no-store", signal });
-      if (!res.ok) return null;
-      const json = await res.json();
-      if (json?.success && Array.isArray(json.orders)) {
-        return json.orders as SubscriptionOrderSummary[];
+  const loadSubscriptionOrders = useCallback(
+    async (signal?: AbortSignal): Promise<SubscriptionOrderSummary[] | null> => {
+      try {
+        const res = await fetch("/api/subscription/checkout", { cache: "no-store", signal });
+        if (!res.ok) return null;
+        const json = await res.json();
+        if (json?.success && Array.isArray(json.orders)) {
+          return json.orders as SubscriptionOrderSummary[];
+        }
+        if (json?.success && json.order) {
+          return [json.order as SubscriptionOrderSummary];
+        }
+        return [];
+      } catch {
+        return null;
       }
-      if (json?.success && json.order) {
-        return [json.order as SubscriptionOrderSummary];
-      }
-      return [];
-    } catch {
-      return null;
-    }
-  }, []);
+    },
+    []
+  );
 
   const refreshOrders = useCallback(async () => {
     if (!isAuthenticatedUser) return;
@@ -110,22 +109,6 @@ export function usePremiumPlan() {
     return PLANS[selectedPlanKey] || PLANS.yearly;
   }, [selectedPlanKey]);
 
-  const estimatedProScore = useMemo(() => {
-    if (targetExam === "toeic") {
-      return Math.min(990, currentScore + 260);
-    }
-    return Math.min(9.0, Number((currentScore + 1.5).toFixed(1)));
-  }, [targetExam, currentScore]);
-
-  const handleSelectExam = useCallback((exam: ExamType) => {
-    setTargetExam(exam);
-    if (exam === "toeic") {
-      setCurrentScore(600);
-    } else {
-      setCurrentScore(5.5);
-    }
-  }, []);
-
   const toggleFaq = useCallback((idx: number) => {
     setOpenFaqIdx((prev) => (prev === idx ? null : idx));
   }, []);
@@ -138,12 +121,6 @@ export function usePremiumPlan() {
     selectedPlanKey,
     setSelectedPlanKey,
     selectedPlan,
-    targetExam,
-    setTargetExam,
-    currentScore,
-    setCurrentScore,
-    estimatedProScore,
-    handleSelectExam,
     openFaqIdx,
     setOpenFaqIdx,
     toggleFaq,

@@ -1,91 +1,122 @@
 import { describe, it, expect } from "vitest";
-import { PLANS, SUCCESS_STORIES, FAQS } from "../features/premium/constants";
+import {
+  PLANS,
+  FAQS,
+  FREE_VS_PRO_COMPARISON,
+  computePlanPricingMetrics,
+  formatVndAmount,
+} from "../features/premium/constants";
 
 describe("Premium Feature & Subscription Logic", () => {
-  describe("PLANS Data Integrity & Pricing", () => {
+  describe("PLANS Data Integrity & Formula Pricing (A.2)", () => {
     it("should contain all three core subscription plans: yearly, monthly, lifetime", () => {
       expect(PLANS).toHaveProperty("yearly");
       expect(PLANS).toHaveProperty("monthly");
       expect(PLANS).toHaveProperty("lifetime");
     });
 
-    it("should have correct prices and savings for the yearly plan", () => {
+    it("should derive 15-month yearly pricing, per-month, per-day (456 days) and savings (44%) from computePlanPricingMetrics", () => {
       const yearly = PLANS.yearly;
+      const metrics = computePlanPricingMetrics("yearly");
+
+      expect(yearly.name).toContain("15 tháng");
+      expect(yearly.name).not.toContain("1 năm");
+      expect(yearly.durationMonths).toBe(15);
+      expect(yearly.durationDays).toBe(456);
+      expect(yearly.billingDuration).toBe("15 tháng (456 ngày)");
+
       expect(yearly.totalPriceNum).toBe(828000);
-      expect(yearly.pricePerMonthNum).toBe(69000);
-      expect(yearly.gifts.length).toBeGreaterThanOrEqual(3);
-      expect(yearly.keyHighlights.length).toBeGreaterThanOrEqual(5);
+      expect(metrics.pricePerMonthNum).toBe(55200);
+      expect(yearly.pricePerMonthNum).toBe(metrics.pricePerMonthNum);
+      expect(yearly.pricePerMonthFormatted).toBe("55.200 đ");
+
+      // 828,000 / 456 = 1,815.789 -> 1,816 đ/ngày
+      expect(metrics.pricePerDayNum).toBe(1816);
+      expect(metrics.pricePerDayFormatted).toBe("1.816 đ");
+      expect(yearly.dailyCostNote).toBe("1.816 đ mỗi ngày (tính trên 456 ngày)");
+
+      // 15 * 99,000 = 1,485,000; 1,485,000 - 828,000 = 657,000 (44%)
+      expect(metrics.monthlyBaselineTotalNum).toBe(1485000);
+      expect(yearly.originalPriceFormatted).toBe("1.485.000 đ");
+      expect(metrics.savingsAmountNum).toBe(657000);
+      expect(metrics.savingsPercent).toBe(44);
+      expect(yearly.savingsFormatted).toBe("Tiết kiệm 657.000 đ (44%)");
+      expect(metrics.monthlyComparisonText).toBe(
+        "55.200 đ mỗi tháng, so với 99.000 đ khi trả theo tháng"
+      );
     });
 
-    it("should provide flexible month-to-month access on monthly plan", () => {
+    it("should compute monthly plan daily cost across 30 days and zero savings", () => {
       const monthly = PLANS.monthly;
+      const metrics = computePlanPricingMetrics("monthly");
+
       expect(monthly.totalPriceNum).toBe(99000);
+      expect(monthly.durationMonths).toBe(1);
+      expect(monthly.durationDays).toBe(30);
       expect(monthly.pricePerMonthNum).toBe(99000);
+      expect(metrics.pricePerDayNum).toBe(3300);
+      expect(metrics.savingsAmountNum).toBe(0);
+      expect(metrics.savingsPercent).toBe(0);
       expect(monthly.badgeType).toBe("flex");
     });
 
-    it("should offer lifetime benefits and golden crown gift on lifetime plan", () => {
-      const lifetime = PLANS.lifetime;
-      expect(lifetime.totalPriceNum).toBe(1490000);
-      expect(lifetime.badgeType).toBe("vip");
-      expect(lifetime.gifts.some((g) => g.text.includes("Vương Miện Vàng"))).toBe(true);
-    });
-  });
-
-  describe("Exam Score Simulator Calculations", () => {
-    it("should correctly estimate TOEIC score improvement capped at 990", () => {
-      const calculateToeic = (score: number) => Math.min(990, score + 260);
-
-      expect(calculateToeic(600)).toBe(860);
-      expect(calculateToeic(700)).toBe(960);
-      expect(calculateToeic(800)).toBe(990); // Capped at max 990
-      expect(calculateToeic(950)).toBe(990);
-    });
-
-    it("should correctly estimate IELTS score improvement capped at 9.0", () => {
-      const calculateIelts = (score: number) => Math.min(9.0, Number((score + 1.5).toFixed(1)));
-
-      expect(calculateIelts(5.5)).toBe(7.0);
-      expect(calculateIelts(6.5)).toBe(8.0);
-      expect(calculateIelts(8.0)).toBe(9.0); // Capped at max 9.0
-      expect(calculateIelts(8.5)).toBe(9.0);
-    });
-  });
-
-  describe("Testimonials & FAQs Content", () => {
-    it("should have at least 3 success stories with ratings and quotes", () => {
-      expect(SUCCESS_STORIES.length).toBeGreaterThanOrEqual(3);
-      SUCCESS_STORIES.forEach((story) => {
-        expect(story.name).toBeTruthy();
-        expect(story.role).toBeTruthy();
-        expect(story.badge).toBeTruthy();
-        expect(story.initials).toBeTruthy();
-        expect(story.quote).toBeTruthy();
+    it("should recompute derived values dynamically when custom catalog pricing is passed", () => {
+      const custom = computePlanPricingMetrics("yearly", {
+        monthly: { key: "monthly", totalPriceNum: 100000, durationMonths: 1, durationDays: 30 },
+        yearly: { key: "yearly", totalPriceNum: 900000, durationMonths: 15, durationDays: 450 },
+        lifetime: { key: "lifetime", totalPriceNum: 1490000, durationMonths: null, durationDays: null },
       });
+
+      expect(custom.pricePerMonthNum).toBe(60000);
+      expect(custom.pricePerDayNum).toBe(2000);
+      expect(custom.monthlyBaselineTotalFormatted).toBe(formatVndAmount(1500000));
+      expect(custom.savingsAmountNum).toBe(600000);
+      expect(custom.savingsPercent).toBe(40);
     });
 
-    it("should include manual refund policy for system errors or duplicate charges in FAQs", () => {
+    it("should offer lifetime benefits and royal crown gift on lifetime plan", () => {
+      const lifetime = PLANS.lifetime;
+      const metrics = computePlanPricingMetrics("lifetime");
+
+      expect(lifetime.totalPriceNum).toBe(1490000);
+      expect(metrics.durationMonths).toBeNull();
+      expect(metrics.durationDays).toBeNull();
+      expect(lifetime.badgeType).toBe("vip");
+      expect(lifetime.gifts.some((g) => g.text.includes("Vương Miện Hoàng Gia"))).toBe(true);
+      expect(lifetime.keyHighlights.length).toBeGreaterThanOrEqual(4);
+    });
+  });
+
+  describe("Verified Entitlements & Policy FAQs (A.3 & C)", () => {
+    it("should include only real Premium-only features in comparison rows and no free or policy items", () => {
+      const serialized = JSON.stringify(FREE_VS_PRO_COMPARISON);
+      expect(FREE_VS_PRO_COMPARISON.length).toBe(5);
+      expect(serialized).toContain("Hệ số XP");
+      expect(serialized).toContain("Khiên bảo vệ chuỗi Streak");
+      expect(serialized).toContain("Mũ Cử Nhân Cú Vàng");
+      expect(serialized).toContain("Huy hiệu PRO");
+      expect(serialized).toContain("Cộng dồn thời hạn");
+
+      for (const banned of [
+        "215 chủ đề",
+        "60 chuyên đề",
+        "24 Units",
+        "Lộ trình luyện đề chuyên sâu",
+        "Lưu lịch sử đơn",
+        "Hoàn tiền thủ công khi lỗi đơn",
+        "39 đề thi",
+        "Gia sư AI 24/7",
+      ]) {
+        expect(serialized).not.toContain(banned);
+      }
+    });
+
+    it("should include manual refund policy for system errors or duplicate charges in FAQs without 7-day promise", () => {
       const refundFaq = FAQS.find((f) => f.q.includes("hoàn tiền"));
       expect(refundFaq).toBeDefined();
       expect(refundFaq?.a).toContain("lỗi hệ thống");
+      expect(refundFaq?.a).toContain("thanh toán trùng đơn");
       expect(refundFaq?.a).not.toContain("7 ngày");
-    });
-
-    it("should include VietQR automatic payment information in FAQs", () => {
-      const qrFaq = FAQS.find((f) => f.q.includes("VietQR"));
-      expect(qrFaq).toBeDefined();
-      expect(qrFaq?.a).toContain("VietQR Napas 24/7");
-    });
-  });
-
-  describe("Checkout Plans & Payment Config", () => {
-    it("should have valid billingDuration and pricing for checkout flow", () => {
-      expect(PLANS.yearly.billingDuration).toBe("12 tháng học + 3 tháng tặng kèm");
-      expect(PLANS.yearly.originalPriceFormatted).toBe("1.188.000 đ");
-      expect(PLANS.yearly.savingsFormatted).toContain("Tiết kiệm 360.000 đ");
-
-      expect(PLANS.monthly.billingDuration).toBe("30 ngày học toàn diện");
-      expect(PLANS.lifetime.billingDuration).toBe("Sở hữu vĩnh viễn trọn đời");
     });
 
     it("should generate valid VietQR transfer syntax with prefix and short ID", () => {

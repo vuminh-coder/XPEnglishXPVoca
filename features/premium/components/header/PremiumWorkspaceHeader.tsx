@@ -2,7 +2,7 @@
 
 import React, { useRef } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Crown, ReceiptText, ShoppingBag, Sparkles, Star } from "lucide-react";
+import { ArrowUpRight, Crown, ReceiptText, ShoppingBag, Sparkles } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
 import type { PlanKey, PremiumTab } from "../../types";
 
@@ -67,14 +67,9 @@ export function PremiumWorkspaceHeader({
             <h1 className="text-xl sm:text-2xl font-black text-main font-display leading-tight tracking-tight">
               Gói Hội Viên <span className="text-brand-text">XP Pro</span>
             </h1>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-sub tabular-nums">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span className="font-bold text-main">4.9/5</span>
-              <span>(12.500+ đánh giá)</span>
-            </span>
           </div>
           <p className="text-xs sm:text-sm font-medium text-sub mt-0.5 max-w-2xl leading-relaxed">
-            Nâng cấp XP Pro với Khiên bảo hộ Streak, trang bị VIP và đặc quyền nhân đôi XP thưởng học tập.
+            Đặc quyền X2 XP cho hoạt động học tập, tặng Khiên bảo hộ Streak, trang bị Cú Vàng và huy hiệu PRO.
           </p>
         </div>
 
