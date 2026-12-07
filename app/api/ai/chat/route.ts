@@ -1165,6 +1165,7 @@ CRITICAL RULES:
     const AI_DAILY_XP_CAP = 50;
     const AI_XP_PER_ASK = 10;
     let xpAwarded = 0;
+    let xpCapReached = false;
     let updatedProfileSummary: {
       totalXp: number;
       level: number;
@@ -1200,7 +1201,9 @@ CRITICAL RULES:
                 minutes: 0,
                 xpEarned: 0,
               },
-              update: {},
+              update: {
+                updatedAt: new Date(),
+              },
             });
           } else if ((existing.xpEarned || 0) >= AI_DAILY_XP_CAP) {
             return { awarded: 0, profile: null };
@@ -1276,6 +1279,7 @@ CRITICAL RULES:
           }
         }
         xpAwarded = txResult?.awarded ?? 0;
+        xpCapReached = xpAwarded === 0;
         updatedProfileSummary = txResult?.profile ?? null;
         if (xpAwarded > 0) {
           invalidateDashboardCache(userId);
@@ -1287,6 +1291,7 @@ CRITICAL RULES:
     }
 
     parsedData.xpAwarded = xpAwarded;
+    parsedData.xpCapReached = xpCapReached;
     if (updatedProfileSummary) {
       parsedData.profile = updatedProfileSummary;
     }

@@ -522,12 +522,22 @@ export async function POST(request: Request) {
       }
     }
 
+    const quotaReached = Boolean(
+      status === "COMPLETED" && !alreadyCompleted && cappedXpEarned > 0 && awardedSessionXp === 0
+    );
+
     return NextResponse.json({
       success: true,
       sessionId,
       savedAt: sessionRecord.updatedAt,
       status: sessionRecord.status,
       xpAwarded: alreadyCompleted ? 0 : awardedSessionXp,
+      quotaReached,
+      ...(quotaReached
+        ? {
+            message: `Bạn đã đạt giới hạn ${MAX_DAILY_AI_SESSION_XP} XP/ngày từ các phiên AI.`,
+          }
+        : {}),
       profile: updatedProfile,
     });
   } catch (error: any) {

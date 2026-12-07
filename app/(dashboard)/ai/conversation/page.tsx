@@ -984,6 +984,15 @@ export default function AiConversationPage() {
       });
       if (isRealUser && sessionRes.ok) {
         const sessionJson = await sessionRes.json().catch(() => null);
+        if (sessionJson?.quotaReached) {
+          addToast({
+            type: "info",
+            title: "Đã đạt giới hạn XP AI hôm nay",
+            message:
+              sessionJson.message ||
+              "Bạn đã đạt mức tối đa 240 XP/ngày từ các phiên hội thoại AI.",
+          });
+        }
         if (sessionJson?.profile) {
           useAuthStore.getState().updateUserStats({
             totalXp: sessionJson.profile.totalXp,
@@ -994,6 +1003,12 @@ export default function AiConversationPage() {
           });
           useAuthStore.getState().syncStreak(true);
         }
+      } else if (isRealUser && sessionRes.status === 429) {
+        addToast({
+          type: "warning",
+          title: "Lưu phiên quá nhanh",
+          message: "Bạn đang lưu phiên AI quá nhanh. Vui lòng chờ giây lát.",
+        });
       } else if (isRealUser) {
         awardXp(evaluation.xpAward, "speaking");
       }

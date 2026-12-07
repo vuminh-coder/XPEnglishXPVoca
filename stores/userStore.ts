@@ -4,6 +4,39 @@ import { useVocabularyStore } from "./vocabularyStore";
 import { addSkillPracticeMinutes, addSkillPracticeSession, SkillType } from "./skillChartStore";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelProgression } from "@/shared/utils/xp";
+import { useNotificationStore } from "./notificationStore";
+
+const TELEMETRY_TOAST_COOLDOWN_MS = 30_000;
+const telemetryLimitToastAt: Record<string, number> = {};
+
+function notifyTelemetryLimit(kind: "rate_limit" | "daily_quota", customMessage?: string) {
+  if (typeof window === "undefined") return;
+  const now = Date.now();
+  if (now - (telemetryLimitToastAt[kind] || 0) < TELEMETRY_TOAST_COOLDOWN_MS) {
+    return;
+  }
+  telemetryLimitToastAt[kind] = now;
+  const addToast = useNotificationStore.getState().addToast;
+  if (kind === "rate_limit") {
+    addToast({
+      type: "warning",
+      title: "Thao tác nhận XP quá nhanh",
+      message:
+        customMessage ||
+        "Bạn đang gửi yêu cầu nhận thưởng quá nhanh (tối đa 4 lượt/phút). Vui lòng đợi giây lát.",
+      duration: 4000,
+    });
+  } else {
+    addToast({
+      type: "info",
+      title: "Đã đạt giới hạn thưởng tự động hôm nay",
+      message:
+        customMessage ||
+        "Bạn đã đạt trần ghi nhận tự động hôm nay (200 XP / 90 phút). Tiến độ học vẫn tiếp tục bình thường.",
+      duration: 4500,
+    });
+  }
+}
 
 interface UserState {
   user: User | null;
@@ -210,6 +243,13 @@ export const useUserStore = create<UserState>((set, get) => ({
     const user = get().user;
     if (!user) return { levelUp: false };
 
+    const prevSnapshot = {
+      totalXp: user.totalXp || 0,
+      level: user.level || 1,
+      title: user.title,
+      coins: user.coins || 0,
+    };
+
     // Apply 2X XP multiplier for VIP Premium members or active Double XP boost
     const hasDoubleXp = Boolean(
       user.isPremium ||
@@ -217,7 +257,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     );
     const multiplier = hasDoubleXp ? 2 : 1;
     const finalAmount = amount * multiplier;
-    const newXp = (user.totalXp || 0) + finalAmount;
+    const newXp = prevSnapshot.totalXp + finalAmount;
 
     // Level up check (multi-level jump support)
     const {
@@ -263,6 +303,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     
     // Sync with server-authoritative activity award API endpoint
     if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
+      const targetUserId = user.id;
       fetch("/api/user/activity-award", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -271,9 +312,20 @@ export const useUserStore = create<UserState>((set, get) => ({
           skill: skill || "vocab",
         }),
       })
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success && json.data) {
+        .then(async (res) => {
+          const json = await res.json().catch(() => null);
+          if (get().user?.id !== targetUserId) return;
+          if (res.status === 429) {
+            get().updateUserStats(prevSnapshot);
+            notifyTelemetryLimit("rate_limit", json?.error);
+            return;
+          }
+          if (res.ok && json?.quotaReached) {
+            get().updateUserStats(prevSnapshot);
+            notifyTelemetryLimit("daily_quota", json?.message);
+            return;
+          }
+          if (res.ok && json?.success && json?.data) {
             get().updateUserStats({
               totalXp: json.data.totalXp,
               level: json.data.level,
@@ -325,7 +377,8 @@ export const useUserStore = create<UserState>((set, get) => ({
     recordSkillPractice(user.id, vnSkillName, minutes, 0);
     recordSkillPractice(user.id, englishKey as any, minutes, 0);
 
-    const newMinutes = (user.minutesStudied || 0) + Math.round(minutes);
+    const prevMinutes = user.minutesStudied || 0;
+    const newMinutes = prevMinutes + Math.round(minutes);
     const updatedUser = { ...user, minutesStudied: newMinutes };
     set({ user: updatedUser });
 
@@ -346,6 +399,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     }
 
     if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
+      const targetUserId = user.id;
       fetch("/api/user/activity-award", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -354,9 +408,20 @@ export const useUserStore = create<UserState>((set, get) => ({
           skill: englishKey,
         }),
       })
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success && json.data) {
+        .then(async (res) => {
+          const json = await res.json().catch(() => null);
+          if (get().user?.id !== targetUserId) return;
+          if (res.status === 429) {
+            get().updateUserStats({ minutesStudied: prevMinutes });
+            notifyTelemetryLimit("rate_limit", json?.error);
+            return;
+          }
+          if (res.ok && json?.quotaReached) {
+            get().updateUserStats({ minutesStudied: prevMinutes });
+            notifyTelemetryLimit("daily_quota", json?.message);
+            return;
+          }
+          if (res.ok && json?.success && json?.data) {
             get().updateUserStats({
               minutesStudied: json.data.minutesStudied,
               currentStreak: json.data.currentStreak ?? get().user?.currentStreak,
