@@ -52,7 +52,7 @@ export function AiHubSkeleton() {
               key={card}
               className="rounded-2xl bg-surface-subtle/80 dark:bg-surface/60 border border-theme p-1.5 shadow-xs"
             >
-              <div className="rounded-[13px] bg-surface border border-theme/80 p-5 sm:p-6 flex flex-col justify-between h-full space-y-4">
+              <div className="rounded-[10px] bg-surface border border-theme/80 p-5 sm:p-6 flex flex-col justify-between h-full space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <ShimmerBox className="w-12 h-12 rounded-xl" />
@@ -114,7 +114,7 @@ export function AiConversationSkeleton() {
               <div className="flex items-center gap-1.5 shrink-0">
                 <ShimmerBox className="h-8.5 w-20 rounded-lg" />
                 <ShimmerBox className="h-8.5 w-20 rounded-lg" />
-                <ShimmerBox className="h-9 w-26 rounded-xl !bg-emerald-600/35 border-b-[3px] border-emerald-800/30" />
+                <ShimmerBox className="h-9 w-26 rounded-lg !bg-emerald-600/30" />
               </div>
             </div>
 

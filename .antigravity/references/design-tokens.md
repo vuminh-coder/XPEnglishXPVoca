@@ -75,3 +75,11 @@ Thay thế file `globals.css` nguyên khối cũ (4.812 dòng), hệ thống t�
 - **Biểu Đồ Đường Bezier (Line Chart):** Nét vẽ siêu mảnh `1.3px` (`strokeWidth="1.3"`), trục Y co giãn động (`Math.max(maxVal, defaultMax)`), canvas `700x210` (Dashboard, `padLeft = 64`) & `700x254` (Analytics, `CHART_PAD_LEFT = 56`, 6 mốc Oy chia đều `44px`), nội suy tọa độ `useInterpolatedYPoints` (`320ms`).
 - **Audio Spectrum (`StudioWaveformCard`):** 95 cột (`JAGGED_ACOUSTIC_SPEECH_SPIKES_95`), phát sự kiện năng lượng mic qua CustomEvent `xp:audio-energy` -> CSS variable `--live-audio-energy` (GPU `scaleY`, 0 React re-render).
 - **Zero-CLS Skeleton (`loading.tsx`):** Khai báo biến `--xp-border: var(--color-border)` trong `tokens.css`; dùng `<ShimmerBox>`, `<ShimmerCircle>` (tự bỏ `w-10 h-10` mặc định khi truyền `w-/h-/size-`), `<ShimmerText>`, và `<AppTopHeaderSkeleton>` (`h-[50px] sm:h-14`, `pill`/`underline`, `showBack`, `hideOnSmallIndices`/`hideOnMediumIndices`) đồng bộ 1:1 qua 55+ `app/**/loading.tsx` cùng các khung trích xuất (`AiSkeletons`, `AdminSkeleton`, `ProfileSkeletons`, `CommunitySkeletonParts`, `PracticeSkeletons`, `PremiumCheckoutSkeleton`, `AdaptiveMediaSkeletons`, `ExamPrepSkeleton`, `ReviewSkeleton`); nút bấm UI chuẩn `Button.tsx` (`rounded-xl focus-visible:ring-brand`).
+
+---
+
+## 6. Sổ Theo Dõi Nợ Kỹ Thuật Màu Tĩnh (Technical Debt Register)
+
+- **Dữ liệu chủ đề từ vựng (`#8b5cf6` → ánh xạ sang token ở đợt sau, chưa sửa):**
+  - `features/vocabulary/data/topics/ChuDeDongTuHangNgay.ts:14` (`"color": "#8b5cf6"`)
+  - `features/vocabulary/data/advancedVocabularies.ts:321` (`"color": "#8b5cf6"`)

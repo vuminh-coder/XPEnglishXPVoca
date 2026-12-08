@@ -9,6 +9,8 @@ import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { lookupWordDeep } from "@/features/vocabulary/data/deepDictionary";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
+import { AiSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
+import { AI_CONVERSATION_TUTOR_BADGE } from "@/shared/constants/aiEngine";
 import {
   History,
   CheckCircle2,
@@ -154,6 +156,7 @@ export default function AiConversationPage() {
     setSelectedPastSession,
     isLoadingHistory,
     handleOpenHistoryDrawer,
+    handleDeletePastSession,
     syncActiveSessionToDb,
     markUserInteracted,
     hasUserInteractedRef,
@@ -1269,7 +1272,9 @@ export default function AiConversationPage() {
             <span>Lịch sử</span>
           </button>
         }
-      />
+      >
+        <AiSuiteNavTabs />
+      </AppTopHeader>
 
       {/* 2. BORDERLESS CHAT CANVAS + SLIM RIGHT UTILITY RAIL */}
       <div
@@ -1280,8 +1285,15 @@ export default function AiConversationPage() {
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row min-w-0 overflow-hidden">
           {/* CỘT TRÁI: BORDERLESS CHAT CANVAS */}
           <section className="flex-1 min-w-0 h-full min-h-0 flex flex-col bg-canvas relative overflow-hidden">
-            {/* Desktop Unified Studio Header */}
+            {/* Desktop Unified Suite Switcher & Studio Header */}
             <div className="hidden lg:block shrink-0">
+              <div className="flex items-center justify-between px-3 xl:px-6 py-1.5 border-b border-theme bg-canvas-subtle/60">
+                <AiSuiteNavTabs />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-brand-tint text-brand-text border border-brand-subtle">
+                  <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{AI_CONVERSATION_TUTOR_BADGE}</span>
+                </span>
+              </div>
               <AiConversationTopBar
                 currentTopic={currentTopic}
                 allTopics={aiTopics}
@@ -1294,6 +1306,9 @@ export default function AiConversationPage() {
                 currentDifficulty={effectiveDifficulty}
                 onCyclePersona={handleCyclePersona}
                 onCycleDifficulty={handleCycleDifficulty}
+                onSelectDifficulty={setSelectedDifficulty}
+                speechSpeed={speechSpeed}
+                onChangeSpeechSpeed={setSpeechSpeed}
                 soundEnabled={soundEnabled}
                 onToggleSound={() => {
                   const next = !soundEnabled;
@@ -1390,17 +1405,40 @@ export default function AiConversationPage() {
 
                   <button
                     type="button"
-                    onClick={handleFinishConversation}
-                    disabled={isFinishing}
-                    className="h-9 px-3 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center justify-center gap-1 transition-colors cursor-pointer disabled:cursor-wait shrink-0"
-                    title="Hoàn thành và xem trang đánh giá chi tiết"
+                    onClick={() => {
+                      setTopicModalIncludesTopics(false);
+                      setShowTopicModal(true);
+                    }}
+                    className="h-9 px-2 rounded-lg hover:bg-brand-tint/70 text-brand-text text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-colors cursor-pointer"
+                    title="Chỉnh tốc độ nói, độ khó và giọng AI"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />
-                    <span>{isFinishing ? "Đang chấm..." : "Chấm điểm bài nói"}</span>
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{speechSpeed === 1 ? "1.0x" : `${speechSpeed}x`}</span>
                   </button>
                 </>
               }
             />
+
+            {/* Mobile Thumb-Zone Primary Finish CTA (AGENTS.md #13) */}
+            {!isMobileKeyboardOpen && (
+              <div className="lg:hidden px-3 pt-1.5 pb-1 bg-canvas border-t border-theme flex items-center justify-between gap-2 shrink-0">
+                <span className="text-xs text-sub truncate tabular-nums">
+                  {userTurnsCount > 0
+                    ? `Đã nói ${userTurnsCount} câu · Sẵn sàng chấm điểm`
+                    : "Hãy nói ít nhất 1 câu để chấm điểm"}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleFinishConversation}
+                  disabled={isFinishing}
+                  className="h-9 px-3.5 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait shrink-0"
+                  title="Hoàn thành và xem trang đánh giá chi tiết"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />
+                  <span>{isFinishing ? "Đang chấm..." : "Chấm điểm bài nói"}</span>
+                </button>
+              </div>
+            )}
 
             <AiConversationInputDock
               inputText={inputText}
@@ -1454,6 +1492,7 @@ export default function AiConversationPage() {
         onOpenSessionResult={(sid) =>
           router.push(`/ai/conversation/result?sessionId=${encodeURIComponent(sid)}`)
         }
+        onDeletePastSession={handleDeletePastSession}
       />
 
       {/* 5. MOBILE GOALS & VOCABULARY BOTTOM SHEET / MODAL */}

@@ -86,7 +86,7 @@ export function PvPResults({
       </div>
 
       {levelUp && (
-        <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8b5cf6] dark:text-violet-400">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold text-ai-accent">
           <Award className="w-4 h-4" />
           <span>Chúc mừng! Bạn vừa lên cấp độ mới.</span>
         </div>

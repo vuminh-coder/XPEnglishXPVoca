@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
 import { AiSparkleAvatar } from "@/shared/components/ui/AiSparkleIcon";
 import { AiPersona, ConversationDifficulty, Message, Topic } from "../types";
+import { AI_CONVERSATION_PRE_START_XP_NOTICE } from "@/shared/constants/aiConversationXp";
 
 function cleanBetterPhrasingText(raw?: string): string {
   if (!raw) return "";
@@ -261,6 +262,9 @@ export function AiConversationChatStream({
               </h1>
               <p className="text-sm text-sub font-normal leading-[1.55] max-w-[60ch]">
                 {currentTopic.description}
+              </p>
+              <p className="text-xs font-medium text-brand-text pt-0.5">
+                {AI_CONVERSATION_PRE_START_XP_NOTICE}
               </p>
             </div>
           )}
