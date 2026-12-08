@@ -10,6 +10,8 @@ interface VocabularyState {
   practiceWord: (vocabId: string, isCorrect: boolean) => void;
   loadLearnedWords: (userId: string) => void;
   submitReview: (vocabId: string, quality: number) => Promise<void>;
+  invalidateVocabCache: () => void;
+  recordSavedVocabItem: (item: Partial<LearnedVocabulary> & { vocabId: string }) => void;
 }
 
 const safeFetch = async (url: string, options?: RequestInit) => {
@@ -214,7 +216,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       const updatedVocab = json.data;
       const itemIndex = list.findIndex(l => l.vocabId === vocabId);
       
-      let updatedList = [...list];
+      const updatedList = [...list];
       const existing = itemIndex !== -1 ? list[itemIndex] : {};
       const newLearnedItem = {
         ...existing,
@@ -237,5 +239,40 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
         localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
       }
     }
-  }
+  },
+  invalidateVocabCache: () => {
+    lastLoadedVocabTime = 0;
+  },
+  recordSavedVocabItem: (item) => {
+    const user = useUserStore.getState().user;
+    const userId = user?.id || "local_user";
+    const list = get().learned;
+    const normalizedId = String(item.vocabId || "").trim();
+    if (!normalizedId) return;
+
+    const existingIdx = list.findIndex((l) => l.vocabId === normalizedId);
+    const merged: LearnedVocabulary = {
+      ...(existingIdx >= 0 ? list[existingIdx] : {}),
+      ...item,
+      userId,
+      vocabId: normalizedId,
+      proficiency: item.proficiency ?? (existingIdx >= 0 ? list[existingIdx].proficiency : 0),
+      isFavorite: item.isFavorite ?? true,
+      lastPracticed: item.lastPracticed ?? (existingIdx >= 0 ? list[existingIdx].lastPracticed : new Date().toISOString()),
+      nextReview: item.nextReview ?? (existingIdx >= 0 ? list[existingIdx].nextReview : new Date(Date.now() + 86_400_000).toISOString()),
+    };
+
+    const updatedList =
+      existingIdx >= 0
+        ? list.map((l, idx) => (idx === existingIdx ? merged : l))
+        : [merged, ...list];
+
+    lastLoadedVocabTime = 0;
+    set({ learned: updatedList });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
+      } catch {}
+    }
+  },
 }));

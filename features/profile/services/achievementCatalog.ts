@@ -91,7 +91,7 @@ export function normalizeSkillKey(rawSkill: string): SkillKey | null {
   const key = rawSkill.trim().toLowerCase();
   if (key === "dictation") return "dictation";
   if (key === "shadowing") return "shadowing";
-  if (key === "speaking") return "speaking";
+  if (key === "speaking" || key === "ai_ask") return "speaking";
   if (key === "vocab" || key === "vocabulary") return "vocab";
   if (key === "writing" || key === "grammar") return "writing";
   return null;

@@ -6,6 +6,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { readPersistedSidebarCollapsed, useUiStore } from "@/stores/uiStore";
 import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/aiSessionStore";
+import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { lookupWordDeep } from "@/features/vocabulary/data/deepDictionary";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import {
@@ -38,9 +39,15 @@ import {
   useAiConversationSpeech,
   useAiConversationSession,
   evaluateConversationSession,
+  countSubstantiveConversationTurns,
+  deriveCompletedGoalIdsForTopic,
   extractConversationGrammarCorrections,
   saveConversationResultSnapshot,
   createCustomTopic,
+  buildAiFixVocabId,
+  AI_CONVERSATION_DAILY_QUOTA_TOAST_MESSAGE,
+  AI_CONVERSATION_DAILY_QUOTA_TOAST_TITLE,
+  AI_CONVERSATION_INSUFFICIENT_XP_MESSAGE,
   AiConversationTopicPicker,
   AiConversationTopBar,
   AiConversationChatStream,
@@ -202,6 +209,13 @@ export default function AiConversationPage() {
   const chatBottomRef = useRef<HTMLDivElement>(null);
   const composerInputRef = useRef<HTMLInputElement>(null);
   const topicInitSeqRef = useRef(0);
+  const topicAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      topicAbortRef.current?.abort();
+    };
+  }, []);
 
   // Speech & Visualizer Hook
   const {
@@ -291,19 +305,32 @@ export default function AiConversationPage() {
           data.activeSession &&
           Array.isArray(data.activeSession.messages) &&
           data.activeSession.messages.length > 1 &&
-          !String(data.activeSession.topicId || "").startsWith("custom_") &&
           data.activeSession.messages.some((m: any) => m.role === "user")
         ) {
           const act = data.activeSession;
+          const actMetrics = act.evaluationMetrics || {};
           const currentCount =
             useAiSessionStore.getState().conversationSession?.messages?.length || 0;
           if (act.messages.length > currentCount) {
             setMessages(act.messages);
-            if (
+            if (actMetrics.customTopic && actMetrics.customTopic.id === act.topicId) {
+              setCustomTopic(actMetrics.customTopic);
+              setSelectedTopicId(act.topicId);
+            } else if (
               act.topicId === DEFAULT_FREE_TALK_TOPIC.id ||
               (act.topicId && aiTopics.some((t) => t.id === act.topicId))
             ) {
               setSelectedTopicId(act.topicId);
+            }
+            if (
+              actMetrics.difficulty === "Beginner" ||
+              actMetrics.difficulty === "Intermediate" ||
+              actMetrics.difficulty === "Advanced"
+            ) {
+              setSelectedDifficulty(actMetrics.difficulty);
+            }
+            if (typeof actMetrics.speechSpeed === "number" && actMetrics.speechSpeed >= 0.5 && actMetrics.speechSpeed <= 1.5) {
+              setSpeechSpeed(actMetrics.speechSpeed);
             }
             if (typeof act.timeSpentSeconds === "number") {
               setElapsedTime(act.timeSpentSeconds);
@@ -318,6 +345,9 @@ export default function AiConversationPage() {
             useAiSessionStore.getState().setConversationSession({
               sessionId: act.sessionId,
               selectedTopicId: act.topicId,
+              ...(actMetrics.customTopic ? { customTopic: actMetrics.customTopic } : {}),
+              ...(actMetrics.difficulty ? { selectedDifficulty: actMetrics.difficulty } : {}),
+              ...(typeof actMetrics.speechSpeed === "number" ? { speechSpeed: actMetrics.speechSpeed } : {}),
               messages: act.messages,
               elapsedTime: act.timeSpentSeconds,
             });
@@ -325,7 +355,7 @@ export default function AiConversationPage() {
         }
       })
       .catch((err) => console.warn("[AiConversation] Active session hydration notice:", err));
-  }, [hasUserInteractedRef, setElapsedTime, setSelectedTopicId, setCustomTopic]);
+  }, [hasUserInteractedRef, setElapsedTime, setSelectedTopicId, setCustomTopic, setSelectedDifficulty, setSpeechSpeed]);
 
   // Auto scroll chat
   useEffect(() => {
@@ -356,26 +386,87 @@ export default function AiConversationPage() {
 
   const handleSaveWordToVocab = useCallback(async () => {
     if (!selectedWordData) return;
-    awardXp(5, "vocab");
-    addToast({
-      type: "success",
-      title: "Đã lưu vào Sổ tay từ vựng! 💾",
-      message: `+5 XP cho từ "${selectedWordData.word}"`,
-    });
+    const cleanWord = selectedWordData.word.trim();
+    const wordToSave = selectedWordData;
+    const isRealUser = Boolean(
+      user?.id &&
+        user.id !== "local_user" &&
+        !user.id.startsWith("local_user") &&
+        !user.id.startsWith("guest")
+    );
 
+    if (!isRealUser) {
+      addToast({
+        type: "warning",
+        title: "Đăng nhập để lưu vào Sổ tay SM-2",
+        message: `Chế độ khách chưa hỗ trợ đồng bộ từ "${cleanWord}" lên tài khoản hoặc cộng XP.`,
+      });
+      setSelectedWordData(null);
+      return;
+    }
+
+    const nowIso = new Date().toISOString();
+    const nextDayIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
     try {
-      await fetch("/api/user/vocab", {
+      const res = await fetch("/api/user/vocab", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          vocabId: selectedWordData.word.toLowerCase(),
+          vocabId: cleanWord.toLowerCase(),
+          word: cleanWord,
+          phonetic: wordToSave.ipa,
+          definition: wordToSave.example || cleanWord,
+          definitionVn: wordToSave.meaning || `Nghĩa Tiếng Việt của từ "${cleanWord}"`,
+          pos: "phrase",
+          themeId: "t_ai_conversation_saved",
           isFavorite: true,
+          proficiency: 0,
+          lastPracticed: nowIso,
+          nextReview: nextDayIso,
         }),
       });
-    } catch {}
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success && !json?.data?.isLocal) {
+        useVocabularyStore.getState().recordSavedVocabItem({
+          vocabId: json?.data?.vocabId || cleanWord.toLowerCase(),
+          word: cleanWord,
+          phonetic: wordToSave.ipa,
+          definition: wordToSave.example || cleanWord,
+          definitionVn: wordToSave.meaning,
+          themeId: "t_ai_conversation_saved",
+          isFavorite: true,
+          proficiency: json?.data?.proficiency ?? 0,
+          lastPracticed: json?.data?.lastPracticed || nowIso,
+          nextReview: json?.data?.nextReview || nextDayIso,
+        });
+        addToast({
+          type: "success",
+          title: "Đã lưu vào Sổ tay từ vựng!",
+          message: `Từ "${cleanWord}" đã được thêm vào lịch ôn tập SM-2 ngày mai.`,
+        });
+      } else if (!res.ok) {
+        addToast({
+          type: "error",
+          title: "Không thể lưu từ vựng",
+          message: json?.error || "Vui lòng đăng nhập lại hoặc thử lại sau giây lát.",
+        });
+      } else {
+        addToast({
+          type: "warning",
+          title: "Chưa đồng bộ được lên máy chủ",
+          message: `Hồ sơ chưa sẵn sàng trên DB nên từ "${cleanWord}" chưa được lưu vĩnh viễn.`,
+        });
+      }
+    } catch {
+      addToast({
+        type: "error",
+        title: "Lỗi kết nối khi lưu từ",
+        message: "Không thể kết nối tới máy chủ để lưu vào SM-2.",
+      });
+    }
 
     setSelectedWordData(null);
-  }, [selectedWordData, awardXp, addToast]);
+  }, [selectedWordData, user?.id, addToast]);
 
   const handleCyclePersona = useCallback(() => {
     const idx = AI_PERSONAS.findIndex((p) => p.id === currentPersona.id);
@@ -443,7 +534,11 @@ export default function AiConversationPage() {
         return;
       }
 
-      // Specific topic selected: ask AI to generate tailored greeting, words & opening phrases
+      // Specific topic selected: show immediate starter (avoid blank flash) while aborting stale in-flight fetches (AC-S9 + AC-UX-08)
+      topicAbortRef.current?.abort();
+      const abortController = new AbortController();
+      topicAbortRef.current = abortController;
+
       const immediateWelcome: Message[] = [
         {
           id: `welcome_${topic.id}_${Date.now()}`,
@@ -454,7 +549,7 @@ export default function AiConversationPage() {
           suggestedPhrases: topic.suggestions,
         },
       ];
-      setMessages([]);
+      setMessages(immediateWelcome);
       setCurrentSuggestions({
         words: topic.suggestedWords,
         phrases: topic.suggestions,
@@ -465,6 +560,7 @@ export default function AiConversationPage() {
         const res = await fetch("/api/ai/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: abortController.signal,
           body: JSON.stringify({
             mode: "conversation_init",
             messages: [],
@@ -538,8 +634,8 @@ export default function AiConversationPage() {
           isSessionCompleted: false,
         });
         speakText(aiWelcomeMsg.text);
-      } catch {
-        if (requestSeq !== topicInitSeqRef.current) return;
+      } catch (err: any) {
+        if (err?.name === "AbortError" || requestSeq !== topicInitSeqRef.current) return;
         setMessages(immediateWelcome);
         useAiSessionStore.getState().setConversationSession({
           sessionId: freshSessionId,
@@ -586,23 +682,11 @@ export default function AiConversationPage() {
     [handleSelectTopic, effectiveDifficulty]
   );
 
-  // Goal Tracking Engine (Combines AI semantic detection and keyword triggers)
-  const completedGoalIds = useMemo(() => {
-    const completed = new Set<string>(serverCompletedGoalIds);
-    const userTextCombined = messages
-      .filter((m) => m.role === "user")
-      .map((m) => m.text.toLowerCase())
-      .join(" ");
-
-    currentTopic.goals.forEach((goal) => {
-      const isMatched = goal.keywords.some((kw) => userTextCombined.includes(kw.toLowerCase()));
-      if (isMatched) {
-        completed.add(goal.id);
-      }
-    });
-
-    return Array.from(completed);
-  }, [messages, currentTopic.goals, serverCompletedGoalIds]);
+  // Goal Tracking Engine (Requires substantive utterances + keyword/AI goal matching)
+  const completedGoalIds = useMemo(
+    () => deriveCompletedGoalIdsForTopic(messages, currentTopic, serverCompletedGoalIds),
+    [messages, currentTopic, serverCompletedGoalIds]
+  );
 
   // Send Message (Text or Spoken)
   const handleSendMessage = useCallback(
@@ -665,36 +749,6 @@ export default function AiConversationPage() {
       syncActiveSessionToDb(updatedMessages);
       setIsAiTyping(true);
 
-      const isAuthenticatedCaller = Boolean(
-        user?.id &&
-          user.id !== "local_user" &&
-          !user.id.startsWith("local_user") &&
-          !user.id.startsWith("guest")
-      );
-      if (usedMic && isAuthenticatedCaller) {
-        void fetch("/api/ai/pronunciation", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            spokenText: messageText,
-            targetText: grammarFix?.corrected || naturalWay || messageText,
-          }),
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((pJson) => {
-            if (typeof pJson?.score === "number") {
-              setMessages((prev) => {
-                const next = prev.map((m) =>
-                  m.id === userMsgId ? { ...m, pronunciationScore: pJson.score } : m
-                );
-                syncActiveSessionToDb(next);
-                return next;
-              });
-            }
-          })
-          .catch(() => {});
-      }
-
       try {
         const res = await fetch("/api/ai/chat", {
           method: "POST",
@@ -714,6 +768,7 @@ export default function AiConversationPage() {
             personaName: currentPersona.name,
             personaTone: currentPersona.tonePrompt,
             personaAccent: currentPersona.accent,
+            sessionId,
             previousWords: currentSuggestions.words.map((w) => w.word),
           }),
         });
@@ -776,7 +831,31 @@ export default function AiConversationPage() {
             phrases: dynamicPhrases,
           });
 
-          awardXp(15, "speaking");
+          if (data.profile) {
+            if (data.xpAwarded > 0) {
+              useAuthStore.getState().updateUserStats({
+                totalXp: data.profile.totalXp,
+                level: data.profile.level,
+                title: data.profile.title,
+                coins: data.profile.coins,
+                ...(typeof data.profile.currentStreak === "number"
+                  ? { currentStreak: data.profile.currentStreak }
+                  : {}),
+                ...(typeof data.profile.longestStreak === "number"
+                  ? { longestStreak: data.profile.longestStreak }
+                  : {}),
+                ...(typeof data.profile.streakFreezes === "number"
+                  ? { streakFreezes: data.profile.streakFreezes }
+                  : {}),
+              });
+            } else if (typeof data.profile.currentStreak === "number") {
+              useAuthStore.getState().updateUserStats({
+                currentStreak: data.profile.currentStreak,
+                longestStreak: data.profile.longestStreak,
+                streakFreezes: data.profile.streakFreezes,
+              });
+            }
+          }
         }
       } catch (err) {
         console.error(err);
@@ -853,7 +932,6 @@ export default function AiConversationPage() {
       markUserInteracted,
       syncActiveSessionToDb,
       speakText,
-      awardXp,
     ]
   );
 
@@ -880,13 +958,19 @@ export default function AiConversationPage() {
     [messages]
   );
 
+  const substantiveTurnsCount = useMemo(
+    () => countSubstantiveConversationTurns(messages),
+    [messages]
+  );
+
   const completedGoalsCount = useMemo(() => {
     const rawCount = completedGoalIds.filter((id) => id.startsWith(currentTopic.id)).length;
+    if (substantiveTurnsCount === 0) return 0;
     if (currentTopic.id === DEFAULT_FREE_TALK_TOPIC.id) {
-      return Math.max(rawCount, Math.min(currentTopic.goals.length || 3, userTurnsCount));
+      return Math.max(rawCount, Math.min(currentTopic.goals.length || 3, substantiveTurnsCount));
     }
     return rawCount;
-  }, [completedGoalIds, currentTopic.id, currentTopic.goals.length, userTurnsCount]);
+  }, [completedGoalIds, currentTopic.id, currentTopic.goals.length, substantiveTurnsCount]);
 
   const sessionEvaluation = useMemo(
     () =>
@@ -982,15 +1066,49 @@ export default function AiConversationPage() {
           status: "COMPLETED",
         }),
       });
+      let verifiedEvaluation = evaluation;
+      let sessionJsonCompletedGoalIds: string[] | null = null;
+      let xpQuotaReached = false;
       if (isRealUser && sessionRes.ok) {
         const sessionJson = await sessionRes.json().catch(() => null);
-        if (sessionJson?.quotaReached) {
+        xpQuotaReached = Boolean(sessionJson?.quotaReached);
+        if (Array.isArray(sessionJson?.evaluationMetrics?.completedGoalIds)) {
+          sessionJsonCompletedGoalIds = sessionJson.evaluationMetrics.completedGoalIds;
+        }
+        if (typeof sessionJson?.overallScore === "number") {
+          verifiedEvaluation = {
+            ...evaluation,
+            overallScore: sessionJson.overallScore,
+            grade: sessionJson.grade || evaluation.grade,
+            xpAward:
+              typeof sessionJson.xpAwarded === "number"
+                ? sessionJson.xpAwarded
+                : evaluation.xpAward,
+            ...(sessionJson.evaluationMetrics
+              ? {
+                  goalsScore: sessionJson.evaluationMetrics.goalsScore ?? evaluation.goalsScore,
+                  grammarScore: sessionJson.evaluationMetrics.grammarScore ?? evaluation.grammarScore,
+                  interactionScore:
+                    sessionJson.evaluationMetrics.interactionScore ?? evaluation.interactionScore,
+                  vocabScore: sessionJson.evaluationMetrics.vocabScore ?? evaluation.vocabScore,
+                }
+              : {}),
+          };
+        }
+        if (xpQuotaReached) {
           addToast({
             type: "info",
-            title: "Đã đạt giới hạn XP AI hôm nay",
-            message:
-              sessionJson.message ||
-              "Bạn đã đạt mức tối đa 480 XP/ngày từ các phiên hội thoại AI.",
+            title: AI_CONVERSATION_DAILY_QUOTA_TOAST_TITLE,
+            message: sessionJson.message || AI_CONVERSATION_DAILY_QUOTA_TOAST_MESSAGE,
+          });
+        } else if (
+          typeof sessionJson?.xpAwarded === "number" &&
+          sessionJson.xpAwarded === 0
+        ) {
+          addToast({
+            type: "info",
+            title: "Chưa đủ điều kiện nhận XP",
+            message: AI_CONVERSATION_INSUFFICIENT_XP_MESSAGE,
           });
         }
         if (sessionJson?.profile) {
@@ -1010,16 +1128,25 @@ export default function AiConversationPage() {
           message: "Bạn đang lưu phiên AI quá nhanh. Vui lòng chờ giây lát.",
         });
       } else if (isRealUser) {
-        awardXp(evaluation.xpAward, "speaking");
+        addToast({
+          type: "error",
+          title: "Chưa thể đồng bộ kết quả lên máy chủ",
+          message: "Kết quả đã được lưu tạm trên trình duyệt, vui lòng thử lại sau.",
+        });
       }
 
-      const itemsToSync = grammarCorrections.filter((g) => g.corrected || g.betterPhrasing);
+      const itemsToSync = isRealUser
+        ? grammarCorrections.filter((g) => g.corrected || g.betterPhrasing)
+        : [];
+      let verifiedSm2SyncedCount = 0;
       if (itemsToSync.length > 0) {
-        Promise.allSettled(
-          itemsToSync.map((item, idx) => {
+        const syncResults = await Promise.allSettled(
+          itemsToSync.map(async (item) => {
             const cleanWord = (item.betterPhrasing || item.corrected || "").trim();
-            const cleanId = `ai_fix_${Date.now()}_${idx}_${cleanWord.slice(0, 15).replace(/[^a-zA-Z0-9]/g, "_").toLowerCase()}`;
-            return fetch("/api/user/vocab", {
+            const cleanId = buildAiFixVocabId(cleanWord);
+            const nowIso = new Date().toISOString();
+            const nextDayIso = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+            const res = await fetch("/api/user/vocab", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
@@ -1032,12 +1159,51 @@ export default function AiConversationPage() {
                 themeId: "t_ai_speaking_fixes",
                 isFavorite: true,
                 proficiency: 0,
-                nextReview: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+                lastPracticed: nowIso,
+                nextReview: nextDayIso,
               }),
             });
+            const json = await res.json().catch(() => null);
+            if (res.ok && json?.success && !json?.data?.isLocal) {
+              useVocabularyStore.getState().recordSavedVocabItem({
+                vocabId: json?.data?.vocabId || cleanId,
+                word: cleanWord,
+                definition: item.betterPhrasing || item.corrected,
+                definitionVn: item.explanation || "Mẫu câu đàm thoại chuẩn từ AI Tutor",
+                themeId: "t_ai_speaking_fixes",
+                isFavorite: true,
+                proficiency: 0,
+                lastPracticed: json?.data?.lastPracticed || nowIso,
+                nextReview: json?.data?.nextReview || nextDayIso,
+              });
+              return true;
+            }
+            return false;
           })
-        ).catch((e) => console.warn("[AiConversation] Error auto-syncing SM-2 fixes:", e));
+        );
+        verifiedSm2SyncedCount = syncResults.filter(
+          (r) => r.status === "fulfilled" && r.value === true
+        ).length;
+        if (verifiedSm2SyncedCount > 0) {
+          useVocabularyStore.getState().invalidateVocabCache();
+        }
       }
+
+      saveConversationResultSnapshot({
+        sessionId: targetSessionId,
+        topicId: selectedTopicId,
+        ...(customTopic && customTopic.id === selectedTopicId ? { customTopic } : {}),
+        personaId: selectedPersonaId,
+        difficulty: effectiveDifficulty,
+        speechSpeed,
+        sm2SyncedCount: verifiedSm2SyncedCount,
+        messages,
+        completedGoalIds: Array.isArray(sessionJsonCompletedGoalIds) ? sessionJsonCompletedGoalIds : completedGoalIds,
+        elapsedTime,
+        createdAt: new Date().toISOString(),
+        xpQuotaReached,
+        evaluation: verifiedEvaluation,
+      });
     } catch (err) {
       console.warn("Could not save conversation session to server:", err);
     }

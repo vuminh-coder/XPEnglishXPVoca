@@ -18,6 +18,7 @@ import {
   PastSession,
   Topic,
   extractConversationGrammarCorrections,
+  countSubstantiveConversationTurns,
   fetchConversationHistorySessions,
   formatElapsedTime,
   getConversationPersona,
@@ -168,14 +169,19 @@ function AiConversationResultContent() {
           const userTurnsCount = resolvedSnapshot.messages.filter(
             (m) => m.role === "user"
           ).length;
+          const substantiveTurnsCount = countSubstantiveConversationTurns(
+            resolvedSnapshot.messages
+          );
           const rawCompletedGoals = resolvedSnapshot.completedGoalIds.filter((id) =>
             id.startsWith(topic.id)
           ).length;
           const completedGoalsCount =
-            topic.id === "free_talk"
+            substantiveTurnsCount === 0
+              ? 0
+              : topic.id === "free_talk"
               ? Math.max(
                   rawCompletedGoals,
-                  Math.min(topic.goals.length || 3, userTurnsCount)
+                  Math.min(topic.goals.length || 3, substantiveTurnsCount)
                 )
               : rawCompletedGoals;
 

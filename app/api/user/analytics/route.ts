@@ -23,7 +23,7 @@ function normalizeSkill(rawSkill: string | undefined | null): SkillKey {
   const s = rawSkill.toLowerCase().trim();
   if (s.includes("dictation") || s.includes("nghe") || s.includes("listening")) return "dictation";
   if (s.includes("shadowing") || s.includes("nhại")) return "shadowing";
-  if (s.includes("speaking") || s.includes("nói")) return "speaking";
+  if (s.includes("speaking") || s.includes("nói") || s === "ai_ask") return "speaking";
   if (s.includes("writing") || s.includes("viết") || s.includes("grammar")) return "writing";
   return "vocab";
 }

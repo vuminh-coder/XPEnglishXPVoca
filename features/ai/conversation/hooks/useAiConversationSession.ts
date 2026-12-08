@@ -1,13 +1,15 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useUserStore } from "@/stores/userStore";
 import { useAiSessionStore, getInitialConversationSessionProbe } from "@/stores/aiSessionStore";
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
 import { normalizeConversationPersonaId } from "../data/aiPersonas";
-import { fetchConversationHistorySessions } from "../utils/evaluation";
-import type { Message, PastSession, Topic } from "../types";
+import {
+  CONV_RESULT_KEY_PREFIX,
+  fetchConversationHistorySessions,
+} from "../utils/evaluation";
+import type { ConversationDifficulty, Message, PastSession, Topic } from "../types";
 
 import {
   getScopedStorageKey,
@@ -44,9 +46,11 @@ export function useAiConversationSession() {
   const selectedTopicIdRef = useRef(selectedTopicId);
   const customTopicRef = useRef(customTopic);
   const selectedPersonaIdRef = useRef(selectedPersonaId);
+  const selectedDifficultyRef = useRef<ConversationDifficulty | null>(selectedDifficulty);
   const speechSpeedRef = useRef(speechSpeed);
   const hasUserInteractedRef = useRef(false);
-  const activeTimeRef = useRef(0);
+  const pendingDbSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingDbPayloadRef = useRef<Record<string, unknown> | null>(null);
 
   // Hydrate stored preferences & cached active session after SSR mount (0 hydration mismatch)
   /* eslint-disable react-hooks/set-state-in-effect -- Client-only localStorage/store hydration after mount */
@@ -88,7 +92,22 @@ export function useAiConversationSession() {
       } catch {}
     }
 
-    if (probe?.selectedDifficulty) setSelectedDifficulty(probe.selectedDifficulty);
+    if (probe?.selectedDifficulty) {
+      setSelectedDifficulty(probe.selectedDifficulty);
+    } else {
+      try {
+        const savedDiff = localStorage.getItem(
+          getScopedStorageKey("xp_voca_ai_conversation_difficulty", activeUid)
+        );
+        if (
+          savedDiff === "Beginner" ||
+          savedDiff === "Intermediate" ||
+          savedDiff === "Advanced"
+        ) {
+          setSelectedDifficulty(savedDiff);
+        }
+      } catch {}
+    }
     setSessionId(probe?.sessionId || buildFreshSessionId());
     if (typeof probe?.elapsedTime === "number") setElapsedTime(probe.elapsedTime);
     if (typeof probe?.isSessionCompleted === "boolean") {
@@ -125,28 +144,32 @@ export function useAiConversationSession() {
       localStorage.setItem(getScopedStorageKey("xp_voca_ai_conversation_speed"), String(speechSpeed));
     } catch {}
   }, [speechSpeed]);
+  useEffect(() => {
+    selectedDifficultyRef.current = selectedDifficulty;
+    if (!hasHydratedPrefsRef.current || !selectedDifficulty) return;
+    try {
+      localStorage.setItem(
+        getScopedStorageKey("xp_voca_ai_conversation_difficulty"),
+        selectedDifficulty
+      );
+    } catch {}
+  }, [selectedDifficulty]);
 
-  // Track active study time as speaking skill
+  // Track active study time as speaking skill (sole timer; idle-aware via useStudyTimeTracker)
   useStudyTimeTracker("speaking", {
     activeCondition: !isSessionCompleted,
   });
 
-  // Track study time timer
+  // Lightweight UI timer for elapsed seconds readout only (never double-credits study minutes)
   useEffect(() => {
     if (isSessionCompleted) return;
 
     const timer = setInterval(() => {
       setElapsedTime((prev) => prev + 1);
-      activeTimeRef.current += 1;
     }, 1000);
 
     return () => {
       clearInterval(timer);
-      if (activeTimeRef.current > 10) {
-        const mins = Math.max(1, Math.ceil(activeTimeRef.current / 60));
-        useUserStore.getState().addPracticeTime(mins, "speaking");
-        activeTimeRef.current = 0;
-      }
     };
   }, [isSessionCompleted]);
 
@@ -164,15 +187,46 @@ export function useAiConversationSession() {
     });
   }, [sessionId, selectedTopicId, customTopic, selectedPersonaId, selectedDifficulty, speechSpeed, elapsedTime, isSessionCompleted]);
 
-  // Helper to sync in-progress session to DB & LocalStorage immediately
+  const flushPendingSessionSync = useCallback((useKeepalive = false) => {
+    if (pendingDbSyncTimerRef.current) {
+      clearTimeout(pendingDbSyncTimerRef.current);
+      pendingDbSyncTimerRef.current = null;
+    }
+    const payload = pendingDbPayloadRef.current;
+    if (!payload) return;
+    pendingDbPayloadRef.current = null;
+    fetch("/api/ai/sessions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: useKeepalive,
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const handlePageHide = () => flushPendingSessionSync(true);
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      flushPendingSessionSync(true);
+    };
+  }, [flushPendingSessionSync]);
+
+  // Helper to sync in-progress session to LocalStorage immediately & DB cleanly (debounced + keepalive)
   const syncActiveSessionToDb = useCallback(
     (newMessages: Message[], newElapsed?: number) => {
       const elapsed = newElapsed ?? elapsedTimeRef.current;
-      const sid = sessionIdRef.current;
+      let sid = sessionIdRef.current;
+      if (!sid || sid === "ai_conv_init") {
+        sid = buildFreshSessionId();
+        sessionIdRef.current = sid;
+        setSessionId(sid);
+      }
       const topicId = selectedTopicIdRef.current;
       const activeCustomTopic = customTopicRef.current;
       const personaId = selectedPersonaIdRef.current;
       const currentSpeed = speechSpeedRef.current;
+      const activeDifficulty = selectedDifficultyRef.current;
 
       // Realtime RAM store sync
       useAiSessionStore.getState().setConversationSession({
@@ -180,6 +234,7 @@ export function useAiConversationSession() {
         selectedTopicId: topicId,
         customTopic: activeCustomTopic,
         selectedPersonaId: personaId,
+        selectedDifficulty: activeDifficulty,
         speechSpeed: currentSpeed,
         messages: newMessages,
         elapsedTime: elapsed,
@@ -195,6 +250,7 @@ export function useAiConversationSession() {
             topicId,
             customTopic: activeCustomTopic,
             personaId,
+            selectedDifficulty: activeDifficulty,
             speechSpeed: currentSpeed,
             messages: newMessages,
             elapsedTime: elapsed,
@@ -203,21 +259,32 @@ export function useAiConversationSession() {
         );
       } catch {}
 
-      fetch("/api/ai/sessions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sessionId: sid,
-          mode: "conversation",
-          topicId,
-          personaId,
-          messages: newMessages,
-          timeSpentSeconds: elapsed,
-          status: "IN_PROGRESS",
-        }),
-      }).catch(() => {});
+      pendingDbPayloadRef.current = {
+        sessionId: sid,
+        mode: "conversation",
+        topicId,
+        personaId,
+        difficulty: activeDifficulty || undefined,
+        evaluationMetrics: {
+          speechSpeed: currentSpeed,
+          ...(activeDifficulty ? { difficulty: activeDifficulty } : {}),
+          ...(activeCustomTopic && activeCustomTopic.id === topicId
+            ? { customTopic: activeCustomTopic }
+            : {}),
+        },
+        messages: newMessages,
+        timeSpentSeconds: elapsed,
+        status: "IN_PROGRESS",
+      };
+
+      if (pendingDbSyncTimerRef.current) {
+        clearTimeout(pendingDbSyncTimerRef.current);
+      }
+      pendingDbSyncTimerRef.current = setTimeout(() => {
+        flushPendingSessionSync(false);
+      }, 280);
     },
-    []
+    [flushPendingSessionSync]
   );
 
   // Fetch past conversation history from API / local fallback
@@ -230,6 +297,29 @@ export function useAiConversationSession() {
     }
   }, []);
 
+  const handleDeletePastSession = useCallback(async (targetSessionId: string): Promise<boolean> => {
+    const cleanId = String(targetSessionId || "").trim();
+    if (!cleanId) return false;
+    try {
+      const res = await fetch(`/api/ai/sessions?sessionId=${encodeURIComponent(cleanId)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) return false;
+    } catch {
+      return false;
+    }
+
+    try {
+      const uid = resolveActiveStorageUserId();
+      localStorage.removeItem(getScopedStorageKey(`${CONV_RESULT_KEY_PREFIX}${cleanId}`, uid));
+      localStorage.removeItem(`${CONV_RESULT_KEY_PREFIX}${cleanId}`);
+    } catch {}
+
+    setPastSessions((prev) => prev.filter((s) => s.sessionId !== cleanId));
+    setSelectedPastSession((prev) => (prev?.sessionId === cleanId ? null : prev));
+    return true;
+  }, []);
+
   const handleOpenHistoryDrawer = useCallback(() => {
     setIsHistoryDrawerOpen(true);
     fetchSessionHistory();
@@ -240,6 +330,11 @@ export function useAiConversationSession() {
   }, []);
 
   const resetSession = useCallback(() => {
+    if (pendingDbSyncTimerRef.current) {
+      clearTimeout(pendingDbSyncTimerRef.current);
+      pendingDbSyncTimerRef.current = null;
+    }
+    pendingDbPayloadRef.current = null;
     const newSid = `ai_conv_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     useAiSessionStore.getState().resetConversationSession();
     setSessionId(newSid);
@@ -277,6 +372,7 @@ export function useAiConversationSession() {
     isLoadingHistory,
     fetchSessionHistory,
     handleOpenHistoryDrawer,
+    handleDeletePastSession,
     syncActiveSessionToDb,
     markUserInteracted,
     hasUserInteractedRef,
