@@ -45,7 +45,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
   }) {
     return (
       <div
-        className={`w-full py-2 border-y border-theme flex flex-wrap items-center justify-between gap-2 text-xs font-medium select-none ${className}`}
+        className={`w-full pt-1 pb-2 border-b border-theme flex flex-wrap items-center justify-between gap-2 text-xs font-medium select-none ${className}`}
       >
         {/* Left Action Group: Bookmark, Report, Optional Merge (Flat Dashboard Toolbar Grammar) */}
         <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
@@ -113,7 +113,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
               type="button"
               onClick={() => onAdjustFontSize(-1)}
               disabled={fontSizeLevel <= 0}
-              className="min-h-[2.25rem] min-w-[2.25rem] sm:min-h-0 sm:min-w-0 px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
+              className="min-h-[2.25rem] min-w-[2.25rem] sm:min-h-[2rem] sm:min-w-[2rem] px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               title="Giảm cỡ chữ"
               aria-label="Giảm cỡ chữ"
             >
@@ -123,7 +123,7 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
               type="button"
               onClick={() => onAdjustFontSize(1)}
               disabled={fontSizeLevel >= 3}
-              className="min-h-[2.25rem] min-w-[2.25rem] sm:min-h-0 sm:min-w-0 px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors"
+              className="min-h-[2.25rem] min-w-[2.25rem] sm:min-h-[2rem] sm:min-w-[2rem] px-2 py-1 text-xs font-bold text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               title="Tăng cỡ chữ"
               aria-label="Tăng cỡ chữ"
             >
@@ -135,12 +135,14 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
           <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-main">
             <input
               type="checkbox"
+              role="switch"
+              aria-checked={autoNextSentence}
               checked={autoNextSentence}
               onChange={(e) => onToggleAutoNext(e.target.checked)}
-              className="sr-only"
+              className="sr-only peer"
             />
             <div
-              className={`w-8 h-4 rounded-full transition-colors relative ${
+              className={`w-8 h-4 rounded-full transition-colors relative peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-primary-ring)] peer-focus-visible:ring-offset-1 ${
                 autoNextSentence
                   ? "bg-brand"
                   : "bg-surface-hover border border-theme"
@@ -160,12 +162,14 @@ export const StudioSentenceToolbar: React.FC<StudioSentenceToolbarProps> = React
             <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-semibold text-main">
               <input
                 type="checkbox"
+                role="switch"
+                aria-checked={hideTranslation}
                 checked={hideTranslation}
                 onChange={(e) => onToggleHideTranslation(e.target.checked)}
-                className="sr-only"
+                className="sr-only peer"
               />
               <div
-                className={`w-8 h-4 rounded-full transition-colors relative ${
+                className={`w-8 h-4 rounded-full transition-colors relative peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-primary-ring)] peer-focus-visible:ring-offset-1 ${
                   hideTranslation
                     ? "bg-brand"
                     : "bg-surface-hover border border-theme"

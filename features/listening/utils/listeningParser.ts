@@ -243,11 +243,22 @@ export function parseListeningMarkdown(markdownText: string): ListeningLesson {
         };
       } else if (line.startsWith("::")) {
         if (currentSentence) {
-          const transClean = line
-            .replace(/^::\s*(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "")
-            .replace(/^::\s*/, "")
-            .trim();
-          currentSentence.vietnamese = transClean;
+          const ipaMatch = line.match(/^::\s*IPA\s*:\s*(.*)$/i);
+          if (ipaMatch) {
+            const rawIpa = ipaMatch[1].trim();
+            if (rawIpa) {
+              const withLeading = rawIpa.startsWith("/") ? rawIpa : `/${rawIpa}`;
+              currentSentence.ipa = withLeading.endsWith("/")
+                ? withLeading
+                : `${withLeading}/`;
+            }
+          } else {
+            const transClean = line
+              .replace(/^::\s*(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "")
+              .replace(/^::\s*/, "")
+              .trim();
+            currentSentence.vietnamese = transClean;
+          }
         }
       }
     }

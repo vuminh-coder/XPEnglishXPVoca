@@ -562,19 +562,31 @@ export function ListeningSpeakingPageContent({
   }, []);
 
   const progressDebounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const autoNextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearAutoNextTimer = useCallback(() => {
+    if (autoNextTimerRef.current) {
+      clearTimeout(autoNextTimerRef.current);
+      autoNextTimerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
       if (progressDebounceTimerRef.current) {
         clearTimeout(progressDebounceTimerRef.current);
       }
+      clearAutoNextTimer();
     };
-  }, []);
+  }, [clearAutoNextTimer]);
 
   // Preferences
   const [savedSentenceKeys, setSavedSentenceKeys] = useState<string[]>([]);
   const [fontSizeLevel, setFontSizeLevel] = useState<number>(0);
   const [autoNextSentence, setAutoNextSentence] = useState<boolean>(true);
-  const [hideTranslation, setHideTranslation] = useState<boolean>(false);
+  const [hideTranslation, setHideTranslation] = useState<boolean>(
+    practiceMode === "dictation"
+  );
+  const [showIpa, setShowIpa] = useState<boolean>(false);
   const [currentAccent, setCurrentAccent] = useState<string>("en-US");
   const [currentVolume, setCurrentVolume] = useState<number>(1.0);
   const [isShufflingRecommendations, setIsShufflingRecommendations] =
@@ -589,7 +601,16 @@ export function ListeningSpeakingPageContent({
       if (anRaw !== null) setAutoNextSentence(JSON.parse(anRaw));
 
       const htRaw = localStorage.getItem("xp_listening_hide_trans");
-      if (htRaw !== null) setHideTranslation(JSON.parse(htRaw));
+      if (htRaw !== null) {
+        setHideTranslation(JSON.parse(htRaw));
+      } else {
+        setHideTranslation(practiceMode === "dictation");
+      }
+
+      const ipaRaw = localStorage.getItem("xp_listening_show_ipa");
+      if (ipaRaw !== null) {
+        setShowIpa(JSON.parse(ipaRaw));
+      }
 
       const volRaw = localStorage.getItem("xp_listening_volume");
       if (volRaw !== null) {
@@ -599,7 +620,44 @@ export function ListeningSpeakingPageContent({
         }
       }
     } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleAutoNextChange = useCallback((val: boolean) => {
+    setAutoNextSentence(val);
+    if (!val) {
+      clearAutoNextTimer();
+    }
+    try {
+      localStorage.setItem("xp_listening_auto_next", JSON.stringify(val));
+    } catch {}
+  }, [clearAutoNextTimer]);
+
+  const handleHideTranslationChange = useCallback(
+    (updater: React.SetStateAction<boolean>) => {
+      setHideTranslation((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        try {
+          localStorage.setItem("xp_listening_hide_trans", JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleShowIpaChange = useCallback(
+    (updater: React.SetStateAction<boolean>) => {
+      setShowIpa((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        try {
+          localStorage.setItem("xp_listening_show_ipa", JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    },
+    []
+  );
 
   const handleVolumeChange = useCallback((vol: number) => {
     setCurrentVolume(vol);
@@ -687,6 +745,8 @@ export function ListeningSpeakingPageContent({
   const handlePracticeModeChange = useCallback(
     (nextMode: "dictation" | "shadowing") => {
       if (nextMode === practiceMode) return;
+      clearAutoNextTimer();
+      resetCurrentSentenceAudio();
       if (isRecording) {
         stopRecording();
       }
@@ -695,6 +755,12 @@ export function ListeningSpeakingPageContent({
       setActivePlaybackWordIndex(null);
       setPracticeMode(nextMode);
       setActivePracticeMode(nextMode);
+
+      try {
+        if (localStorage.getItem("xp_listening_hide_trans") === null) {
+          setHideTranslation(nextMode === "dictation");
+        }
+      } catch {}
 
       if (typeof window !== "undefined") {
         try {
@@ -708,7 +774,7 @@ export function ListeningSpeakingPageContent({
         } catch {}
       }
     },
-    [practiceMode, isRecording, stopRecording, setActivePracticeMode]
+    [practiceMode, clearAutoNextTimer, resetCurrentSentenceAudio, isRecording, stopRecording, setActivePracticeMode]
   );
 
   // Practice time tracker dynamically attributed to "dictation" or "shadowing"
@@ -893,7 +959,7 @@ export function ListeningSpeakingPageContent({
           const isMatchingLesson =
             cached &&
             cached.id &&
-            cached._timelineRev === "v4_20261203" &&
+            cached._timelineRev === "v5_20261206_ipa" &&
             (isSameLessonId(cached.id, queryLessonId) ||
               (canonical && isSameLessonId(cached.id, canonical)));
           if (
@@ -982,7 +1048,7 @@ export function ListeningSpeakingPageContent({
           try {
             const payloadToCache = JSON.stringify({
               ...detail,
-              _timelineRev: "v4_20261203",
+              _timelineRev: "v5_20261206_ipa",
             });
             localStorage.setItem(detailCacheKey, payloadToCache);
             localStorage.setItem(
@@ -1346,6 +1412,7 @@ export function ListeningSpeakingPageContent({
 
   // Next / Prev Sentence Navigation
   const handleNextSentence = useCallback(() => {
+    clearAutoNextTimer();
     stopTTS();
     setPlayingSentenceText(null);
     setSentencePlaybackTime(0);
@@ -1436,6 +1503,7 @@ export function ListeningSpeakingPageContent({
     addToast,
     user?.id,
     savedSentenceKeys,
+    clearAutoNextTimer,
   ]);
 
   useEffect(() => {
@@ -1444,6 +1512,7 @@ export function ListeningSpeakingPageContent({
 
   const handlePrevSentence = useCallback(() => {
     if (currentSentenceIndex > 0) {
+      clearAutoNextTimer();
       stopTTS();
       setPlayingSentenceText(null);
       setSentencePlaybackTime(0);
@@ -1451,7 +1520,7 @@ export function ListeningSpeakingPageContent({
       resetCurrentSentenceAudio();
       setCurrentSentenceIndex((prev) => prev - 1);
     }
-  }, [currentSentenceIndex, resetCurrentSentenceAudio]);
+  }, [currentSentenceIndex, clearAutoNextTimer, resetCurrentSentenceAudio]);
 
   // Dictation Sentence Completed Handler (writes strictly to dictationCompletedSentences & skill: "dictation")
   const handleDictationSentenceCompleted = useCallback(
@@ -1560,12 +1629,14 @@ export function ListeningSpeakingPageContent({
       }
 
       if (autoNextSentence && currentSentenceIndex < totalSentencesCount - 1) {
-        setTimeout(() => {
+        clearAutoNextTimer();
+        autoNextTimerRef.current = setTimeout(() => {
+          autoNextTimerRef.current = null;
           stopTTS();
           setPlayingSentenceText(null);
           setCurrentSentenceIndex((prev) => prev + 1);
           setSentencePlaybackTime(0);
-        }, 700);
+        }, 5000);
       }
     },
     [
@@ -1578,6 +1649,7 @@ export function ListeningSpeakingPageContent({
       user?.id,
       savedSentenceKeys,
       autoNextSentence,
+      clearAutoNextTimer,
       notifyRoadmapCompleted,
     ]
   );
@@ -1589,6 +1661,7 @@ export function ListeningSpeakingPageContent({
   // Select Lesson & Back to Listing
   const handleSelectLesson = useCallback(
     (lessonId: string) => {
+      clearAutoNextTimer();
       if (isRecording) stopRecording();
       stopTTS();
       setPlayingSentenceText(null);
@@ -1665,6 +1738,7 @@ export function ListeningSpeakingPageContent({
       router.push(`${targetRoute}?id=${idQuery}&mode=${practiceMode}`);
     },
     [
+      clearAutoNextTimer,
       isRecording,
       stopRecording,
       resetCurrentSentenceAudio,
@@ -1681,6 +1755,8 @@ export function ListeningSpeakingPageContent({
   );
 
   const handleBackToListing = useCallback(() => {
+    clearAutoNextTimer();
+    resetCurrentSentenceAudio();
     isLeavingStudioRef.current = true;
     if (isRecording) stopRecording();
     stopTTS();
@@ -1708,6 +1784,8 @@ export function ListeningSpeakingPageContent({
       isLeavingStudioRef.current = false;
     }, 400);
   }, [
+    clearAutoNextTimer,
+    resetCurrentSentenceAudio,
     isRecording,
     stopRecording,
     setCurrentLessonId,
@@ -1723,6 +1801,7 @@ export function ListeningSpeakingPageContent({
   // Transcript Sidebar callbacks
   const handleSelectTranscriptSentence = useCallback(
     (idx: number) => {
+      clearAutoNextTimer();
       stopTTS();
       setPlayingSentenceText(null);
       setActivePlaybackWordIndex(null);
@@ -1730,11 +1809,12 @@ export function ListeningSpeakingPageContent({
       setSentencePlaybackTime(0);
       setCurrentSentenceIndex(idx);
     },
-    [resetCurrentSentenceAudio]
+    [clearAutoNextTimer, resetCurrentSentenceAudio]
   );
 
   const handleReplayTranscriptSentence = useCallback(
     (idx: number) => {
+      clearAutoNextTimer();
       stopTTS();
       setPlayingSentenceText(null);
       setActivePlaybackWordIndex(null);
@@ -1759,6 +1839,7 @@ export function ListeningSpeakingPageContent({
       }
     },
     [
+      clearAutoNextTimer,
       resetCurrentSentenceAudio,
       currentLesson,
       mediaDisplayMode,
@@ -2239,9 +2320,11 @@ export function ListeningSpeakingPageContent({
               fontSizeLevel={fontSizeLevel}
               onAdjustFontSize={handleAdjustFontSize}
               autoNextSentence={autoNextSentence}
-              setAutoNextSentence={setAutoNextSentence}
+              setAutoNextSentence={handleAutoNextChange}
               hideTranslation={hideTranslation}
-              setHideTranslation={setHideTranslation}
+              setHideTranslation={handleHideTranslationChange}
+              showIpa={showIpa}
+              setShowIpa={handleShowIpaChange}
               elapsedTime={elapsedTime}
               onElapsedTimeTick={handleElapsedTimeTick}
               onBackToListing={handleBackToListing}
@@ -2258,6 +2341,7 @@ export function ListeningSpeakingPageContent({
               secondaryCompletedSentences={secondaryCompletedSentences}
               completedLessonIds={completedLessonIds}
               onDictationSentenceCompleted={handleDictationSentenceCompleted}
+              onDictationResetSentence={clearAutoNextTimer}
               onDictationWordMatched={handleDictationWordMatched}
               isRecording={isRecording}
               recordingTime={recordingTime}

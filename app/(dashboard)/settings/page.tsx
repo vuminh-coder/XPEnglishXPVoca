@@ -1,29 +1,25 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useAuthStore } from "@/stores/authStore";
-import { useUiStore } from "@/stores/uiStore";
-import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
-import { SettingsPageSkeleton } from "@/features/profile/components/ProfileSkeletons";
-import { ThemeVisualCardsGrid } from "@/shared/components/feedback/ThemeSelector";
 import {
-  AlertCircle,
-  Bell,
-  Clock,
+  ArrowUpRight,
   GraduationCap,
-  Loader2,
   LogOut,
-  Palette,
-  Save,
-  Shield,
-  Target,
   Trash2,
   User,
+  Volume2,
 } from "lucide-react";
+import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
-import { ProfileSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
+import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
+import { ThemeVisualCardsGrid } from "@/shared/components/feedback/ThemeSelector";
+import { formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import { TTSSettingsInlinePanel } from "@/shared/components/ui/TTSSettingsModal";
+import { getTTSSettings, type TTSMode, type TTSSettings } from "@/shared/utils/ttsEngine";
+import { ProfileWorkspaceHeader } from "@/features/profile/components/shared/ProfileWorkspaceHeader";
+import { SettingsPageSkeleton } from "@/features/profile/components/ProfileSkeletons";
 
 export interface UserSettings {
   dailyGoal: number;
@@ -31,7 +27,6 @@ export interface UserSettings {
   notifyXp: boolean;
   notifyChallenge: boolean;
   notifyStreak: boolean;
-  darkMode: boolean;
 }
 
 const DEFAULT_SETTINGS: UserSettings = {
@@ -40,8 +35,39 @@ const DEFAULT_SETTINGS: UserSettings = {
   notifyXp: true,
   notifyChallenge: true,
   notifyStreak: true,
-  darkMode: false,
 };
+
+const DEFAULT_TTS_SNAPSHOT: TTSSettings = {
+  mode: "lesson_random",
+  speed: 1.0,
+  pitchShift: true,
+  fallbackAccent: "en-US",
+};
+
+const DAILY_GOAL_OPTIONS = [
+  { value: 5, label: "5 từ" },
+  { value: 10, label: "10 từ" },
+  { value: 15, label: "15 từ" },
+  { value: 20, label: "20 từ" },
+] as const;
+
+const DAILY_MINUTE_OPTIONS = [
+  { value: 5, label: "5 phút" },
+  { value: 10, label: "10 phút" },
+  { value: 15, label: "15 phút" },
+  { value: 30, label: "30 phút" },
+  { value: 60, label: "60 phút" },
+] as const;
+
+const TTS_MODE_LABELS: Record<TTSMode, string> = {
+  lesson_random: "Ngẫu nhiên theo bài",
+  multi_speaker: "Phân vai hội thoại A/B",
+  us: "Giọng Mỹ (en-US)",
+  uk: "Giọng Anh (en-GB)",
+  au: "Giọng Úc (en-AU)",
+};
+
+const emptySubscribe = () => () => {};
 
 function getSettingsStorageKey(userId?: string | null): string {
   const uid = userId?.trim();
@@ -55,8 +81,28 @@ function getSettings(userId?: string | null): UserSettings {
     const saved =
       localStorage.getItem(key) ??
       (!userId || userId === "local_user" ? localStorage.getItem("xp_user_settings") : null);
-    if (saved) return { ...DEFAULT_SETTINGS, ...JSON.parse(saved) };
-  } catch {}
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return {
+        dailyGoal: typeof parsed.dailyGoal === "number" ? parsed.dailyGoal : DEFAULT_SETTINGS.dailyGoal,
+        dailyMinutes:
+          typeof parsed.dailyMinutes === "number"
+            ? parsed.dailyMinutes
+            : DEFAULT_SETTINGS.dailyMinutes,
+        notifyXp: typeof parsed.notifyXp === "boolean" ? parsed.notifyXp : DEFAULT_SETTINGS.notifyXp,
+        notifyChallenge:
+          typeof parsed.notifyChallenge === "boolean"
+            ? parsed.notifyChallenge
+            : DEFAULT_SETTINGS.notifyChallenge,
+        notifyStreak:
+          typeof parsed.notifyStreak === "boolean"
+            ? parsed.notifyStreak
+            : DEFAULT_SETTINGS.notifyStreak,
+      };
+    }
+  } catch {
+    // Ignore malformed local settings
+  }
   return DEFAULT_SETTINGS;
 }
 
@@ -65,43 +111,95 @@ function saveSettings(settings: UserSettings, userId?: string | null) {
   localStorage.setItem(getSettingsStorageKey(userId), JSON.stringify(settings));
 }
 
+let cachedTtsRaw: string | null = null;
+let cachedTtsSnapshot: TTSSettings = DEFAULT_TTS_SNAPSHOT;
+
+function getTtsClientSnapshot(): TTSSettings {
+  if (typeof window === "undefined") return DEFAULT_TTS_SNAPSHOT;
+  try {
+    const raw = localStorage.getItem("xp_tts_settings");
+    if (raw === cachedTtsRaw) return cachedTtsSnapshot;
+    cachedTtsRaw = raw;
+    cachedTtsSnapshot =
+      typeof getTTSSettings === "function" ? getTTSSettings() : DEFAULT_TTS_SNAPSHOT;
+    return cachedTtsSnapshot;
+  } catch {
+    return DEFAULT_TTS_SNAPSHOT;
+  }
+}
+
+function subscribeTtsSettings(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => {
+    cachedTtsRaw = null;
+    onStoreChange();
+  };
+  window.addEventListener("tts-settings-changed", handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener("tts-settings-changed", handler);
+    window.removeEventListener("storage", handler);
+  };
+}
+
 export default function SettingsPage() {
-  const { user, isAuthenticated, updateProfile, updateUserStats, logout, checkSession } = useAuthStore();
+  const { user, isAuthenticated, updateUserStats, logout, checkSession } = useAuthStore();
   const { addToast } = useNotificationStore();
-  const { resolvedTheme, setThemeMode } = useUiStore();
-  const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
-  const [fullName, setFullName] = useState("");
-  const [bio, setBio] = useState("");
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
-  const [profileError, setProfileError] = useState<string | null>(null);
-  const [isMounted, setIsMounted] = useState(false);
+  const [localOverride, setLocalOverride] = useState<Partial<UserSettings>>({});
+  const [isTtsOpen, setIsTtsOpen] = useState(false);
+
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+
+  const ttsSettings = useSyncExternalStore(
+    subscribeTtsSettings,
+    getTtsClientSnapshot,
+    () => DEFAULT_TTS_SNAPSHOT
+  );
 
   useEffect(() => {
-    setIsMounted(true);
     checkSession();
   }, [checkSession]);
 
-  useEffect(() => {
-    const localSettings = getSettings(user?.id);
-    const remotePrefs =
-      user?.preferences && typeof user.preferences === "object" ? user.preferences : {};
-    const merged: UserSettings = {
-      ...localSettings,
-      ...remotePrefs,
-      darkMode: resolvedTheme === "dark",
+  const settings = useMemo<UserSettings>(() => {
+    const localSettings = isMounted ? getSettings(user?.id) : DEFAULT_SETTINGS;
+    const rawPrefs =
+      user?.preferences && typeof user.preferences === "object"
+        ? (user.preferences as Partial<UserSettings>)
+        : {};
+    return {
+      dailyGoal:
+        localOverride.dailyGoal ??
+        (typeof rawPrefs.dailyGoal === "number" ? rawPrefs.dailyGoal : localSettings.dailyGoal),
+      dailyMinutes:
+        localOverride.dailyMinutes ??
+        (typeof rawPrefs.dailyMinutes === "number"
+          ? rawPrefs.dailyMinutes
+          : localSettings.dailyMinutes),
+      notifyXp:
+        localOverride.notifyXp ??
+        (typeof rawPrefs.notifyXp === "boolean" ? rawPrefs.notifyXp : localSettings.notifyXp),
+      notifyChallenge:
+        localOverride.notifyChallenge ??
+        (typeof rawPrefs.notifyChallenge === "boolean"
+          ? rawPrefs.notifyChallenge
+          : localSettings.notifyChallenge),
+      notifyStreak:
+        localOverride.notifyStreak ??
+        (typeof rawPrefs.notifyStreak === "boolean"
+          ? rawPrefs.notifyStreak
+          : localSettings.notifyStreak),
     };
-    setSettings(merged);
-    if (user?.id) {
-      saveSettings(merged, user.id);
-    }
-  }, [user?.id, user?.preferences, resolvedTheme]);
+  }, [isMounted, user, localOverride]);
 
   useEffect(() => {
-    if (user) {
-      setFullName(user.fullName || "");
-      setBio(user.bio || "");
+    if (isMounted && user?.id) {
+      saveSettings(settings, user.id);
     }
-  }, [user?.id, user?.fullName, user?.bio]);
+  }, [isMounted, user?.id, settings]);
 
   if (!isMounted || !user) {
     return <SettingsPageSkeleton />;
@@ -109,69 +207,36 @@ export default function SettingsPage() {
 
   const updateSetting = <K extends keyof UserSettings>(key: K, value: UserSettings[K]) => {
     const updated = { ...settings, [key]: value };
-    setSettings(updated);
+    setLocalOverride((prev) => ({ ...prev, [key]: value }));
     saveSettings(updated, user?.id);
     updateUserStats({ preferences: updated });
-    if (isAuthenticated && user?.id && !user.id.startsWith("local_user") && !user.id.startsWith("guest")) {
+    if (
+      isAuthenticated &&
+      user?.id &&
+      !user.id.startsWith("local_user") &&
+      !user.id.startsWith("guest")
+    ) {
       void fetch("/api/user/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ preferences: updated }),
       }).catch(() => {});
     }
-    if (key === "darkMode") {
-      const targetDark = Boolean(value);
-      setThemeMode(targetDark ? "dark" : "light");
-    }
-  };
-
-  const handleSaveProfile = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (isSavingProfile) return;
-
-    const cleanName = fullName.trim();
-    if (cleanName.length < 2) {
-      setProfileError("Tên hiển thị cần ít nhất 2 ký tự.");
-      return;
-    }
-
-    setProfileError(null);
-    setIsSavingProfile(true);
-    try {
-      const res = await updateProfile(cleanName, bio.trim());
-      if (!res.success) {
-        setProfileError(res.error || "Không thể cập nhật hồ sơ.");
-        addToast({
-          type: "error",
-          title: "Lưu hồ sơ thất bại",
-          message: res.error || "Vui lòng kiểm tra lại thông tin.",
-        });
-        return;
-      }
-
-      addToast({
-        type: "success",
-        title: "Đã lưu hồ sơ!",
-        message: "Thông tin tài khoản đã được cập nhật.",
-      });
-      setProfileError(null);
-    } finally {
-      setIsSavingProfile(false);
-    }
+    addToast({
+      type: "success",
+      title: "Đã lưu cài đặt",
+    });
   };
 
   const handleClearCache = () => {
     const uid = user?.id?.trim() || "local_user";
     localStorage.removeItem(`xp_daily_challenges_${uid}`);
-    localStorage.removeItem(`xp_user_settings_${uid}`);
     if (uid === "local_user") {
       localStorage.removeItem("xp_daily_challenges");
-      localStorage.removeItem("xp_user_settings");
     }
     addToast({
       type: "info",
-      title: "Đã xóa bộ nhớ tạm.",
-      message: "Dữ liệu tạm cục bộ đã được dọn dẹp.",
+      title: "Đã dọn bộ nhớ tạm",
     });
   };
 
@@ -180,300 +245,223 @@ export default function SettingsPage() {
     addToast({ type: "info", title: "Đã đăng xuất!" });
   };
 
-  const inputClass =
-    "w-full h-11 px-3.5 text-base sm:text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all";
+  const displayName = formatCleanName(user.fullName || user.username || "Học viên XP Voca");
 
   return (
     <div
-      className="min-h-screen bg-canvas pb-24 md:pb-20 font-sans antialiased text-main"
+      className="w-full min-h-screen bg-canvas pb-24 sm:pb-14 font-sans antialiased text-main"
       suppressHydrationWarning
     >
-      <AppTopHeader
-        hideMobileSearch={true}
-        mobileSubNav={
-          <div className="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto scrollbar-none">
-            <Link
-              href="/profile"
-              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
-            >
-              Hồ sơ
-            </Link>
-            <Link
-              href="/profile/achievements"
-              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
-            >
-              Thành tích
-            </Link>
-            <span className="h-9 px-3 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap">
-              Cài đặt
-            </span>
-          </div>
-        }
-        rightDesktopContent={
-          <Link
-            href="/profile"
-            className="h-8 px-3 rounded-lg text-xs font-semibold text-sub hover:text-brand-text hover:bg-surface-hover inline-flex items-center gap-1.5 transition-colors"
-          >
-            Xem hồ sơ
-          </Link>
-        }
-      >
-        <ProfileSuiteNavTabs />
-      </AppTopHeader>
+      <AppTopHeader className="lg:hidden" hideMobileSearch={true} />
 
       <PageEntranceWrapper>
-        <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
-          <div className="pb-5 border-b border-theme">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-main">
-              Cài đặt tài khoản và học tập
-            </h1>
-            <p className="text-sm text-sub mt-1">
-              Tùy chỉnh hồ sơ hiển thị, mục tiêu học mỗi ngày, thông báo và giao diện sáng hoặc tối.
-            </p>
-          </div>
+        <main className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5">
+          <ProfileWorkspaceHeader title="Cài đặt" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left Column: Profile & Study Goals */}
-            <div className="lg:col-span-7 space-y-8">
-              <section
-                aria-label="Hồ sơ cá nhân"
-                className="pb-8 border-b border-theme space-y-4"
-              >
-                <div className="flex items-center gap-2">
-                  <User className="w-4 h-4 text-brand-text" />
-                  <h2 className="text-base font-bold text-main">
-                    Thông tin hiển thị
-                  </h2>
+          {/* Unboxed Flush 7/5 Folio Desk Split */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
+            {/* LEFT COLUMN (7/12): Study Goals, Voice & Learning Path */}
+            <div className="lg:col-span-7 lg:pr-8 divide-y divide-[var(--xp-border)] min-w-0">
+              <section aria-label="Mục tiêu học tập" className="pb-6 space-y-5">
+                <h2 className="font-display text-base sm:text-lg font-bold text-main">
+                  Mục tiêu mỗi ngày
+                </h2>
+
+                <div className="space-y-2">
+                  <span className="block text-xs font-semibold text-sub">Từ vựng</span>
+                  <div
+                    role="radiogroup"
+                    aria-label="Số từ vựng mục tiêu mỗi ngày"
+                    className="grid grid-cols-2 sm:grid-cols-4 gap-2"
+                  >
+                    {DAILY_GOAL_OPTIONS.map((opt) => {
+                      const active = settings.dailyGoal === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => updateSetting("dailyGoal", opt.value)}
+                          className={`h-9 px-3 rounded-lg border text-xs sm:text-sm transition-colors cursor-pointer tabular-nums active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                            active
+                              ? "border-brand bg-brand-tint text-brand-text font-semibold"
+                              : "border-theme bg-transparent text-sub hover:text-main hover:border-theme-strong font-medium"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                {profileError && (
+                <div className="space-y-2">
+                  <span className="block text-xs font-semibold text-sub">Thời gian</span>
                   <div
-                    role="alert"
-                    className="flex items-start gap-2 rounded-xl border border-theme bg-crimson-tint px-3.5 py-2.5 text-xs font-medium text-crimson-text"
+                    role="radiogroup"
+                    aria-label="Thời gian luyện tập mỗi ngày"
+                    className="grid grid-cols-3 sm:grid-cols-5 gap-2"
                   >
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{profileError}</span>
+                    {DAILY_MINUTE_OPTIONS.map((opt) => {
+                      const active = settings.dailyMinutes === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => updateSetting("dailyMinutes", opt.value)}
+                          className={`h-9 px-3 rounded-lg border text-xs sm:text-sm transition-colors cursor-pointer tabular-nums active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                            active
+                              ? "border-brand bg-brand-tint text-brand-text font-semibold"
+                              : "border-theme bg-transparent text-sub hover:text-main hover:border-theme-strong font-medium"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                )}
-
-                <form onSubmit={handleSaveProfile} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="settings-fullname"
-                      className="block text-xs font-semibold text-sub"
-                    >
-                      Họ và tên
-                    </label>
-                    <input
-                      id="settings-fullname"
-                      type="text"
-                      className={inputClass}
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="settings-bio"
-                      className="block text-xs font-semibold text-sub"
-                    >
-                      Khẩu hiệu học tập (lưu trên trình duyệt hiện tại)
-                    </label>
-                    <textarea
-                      id="settings-bio"
-                      className="w-full p-3.5 text-sm font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all resize-none min-h-[5.5rem]"
-                      value={bio}
-                      onChange={(e) => setBio(e.target.value)}
-                      placeholder="Viết vài dòng giới thiệu về bản thân và mục tiêu học tiếng Anh..."
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSavingProfile}
-                    className="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-60 text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
-                  >
-                    {isSavingProfile ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        Đang lưu...
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-3.5 h-3.5" />
-                        Lưu hồ sơ cá nhân
-                      </>
-                    )}
-                  </button>
-                </form>
+                </div>
               </section>
 
-              <section aria-label="Mục tiêu học tập" className="space-y-4">
-                <div className="flex items-center gap-2">
-                  <Target className="w-4 h-4 text-brand-text" />
-                  <h2 className="text-base font-bold text-main">
-                    Mục tiêu học tập hàng ngày
-                  </h2>
-                </div>
+              <section
+                aria-label="Âm thanh và lộ trình học tập"
+                className="pt-5 pb-2 lg:pb-0 divide-y divide-[var(--xp-border)]"
+              >
+                <div className="pb-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Volume2 className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <h2 className="text-sm font-semibold text-main">
+                          Giọng đọc TTS
+                        </h2>
+                        <p className="text-xs text-sub tabular-nums">
+                          {TTS_MODE_LABELS[ttsSettings.mode]} · {ttsSettings.speed.toFixed(2)}x
+                        </p>
+                      </div>
+                    </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="settings-daily-goal"
-                      className="block text-xs font-semibold text-sub"
+                    <button
+                      type="button"
+                      aria-expanded={isTtsOpen}
+                      onClick={() => setIsTtsOpen((prev) => !prev)}
+                      className={`h-9 px-3.5 rounded-lg border text-xs font-semibold inline-flex items-center transition-colors cursor-pointer shrink-0 active:scale-[0.985] ${
+                        isTtsOpen
+                          ? "border-brand bg-brand-tint text-brand-text"
+                          : "border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main"
+                      }`}
                     >
-                      Số từ vựng mục tiêu
-                    </label>
-                    <select
-                      id="settings-daily-goal"
-                      className={`${inputClass} cursor-pointer`}
-                      value={settings.dailyGoal}
-                      onChange={(e) => updateSetting("dailyGoal", Number(e.target.value))}
-                    >
-                      <option value={5}>Dễ dàng (5 từ / ngày)</option>
-                      <option value={10}>Trung bình (10 từ / ngày)</option>
-                      <option value={15}>Chăm chỉ (15 từ / ngày)</option>
-                      <option value={20}>Thử thách (20 từ / ngày)</option>
-                    </select>
+                      Tùy chỉnh giọng đọc
+                    </button>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="settings-daily-minutes"
-                      className="flex items-center gap-1.5 text-xs font-semibold text-sub"
-                    >
-                      <Clock className="w-3.5 h-3.5 text-muted-theme" />
-                      Thời gian luyện tập
-                    </label>
-                    <select
-                      id="settings-daily-minutes"
-                      className={`${inputClass} cursor-pointer`}
-                      value={settings.dailyMinutes}
-                      onChange={(e) => updateSetting("dailyMinutes", Number(e.target.value))}
-                    >
-                      <option value={5}>5 phút / ngày</option>
-                      <option value={10}>10 phút / ngày</option>
-                      <option value={15}>15 phút / ngày</option>
-                      <option value={30}>30 phút / ngày</option>
-                      <option value={60}>60 phút / ngày</option>
-                    </select>
-                  </div>
+                  {isTtsOpen && (
+                    <TTSSettingsInlinePanel
+                      isOpen={isTtsOpen}
+                      onClose={() => setIsTtsOpen(false)}
+                    />
+                  )}
                 </div>
 
-                <div>
+                <div className="pt-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <GraduationCap className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
+                    <h2 className="text-sm font-semibold text-main">
+                      Lộ trình học AI
+                    </h2>
+                  </div>
+
                   <Link
                     href="/onboarding"
-                    className="inline-flex items-center gap-2 text-xs font-semibold text-brand-text hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline shrink-0"
                   >
-                    <GraduationCap className="w-4 h-4" />
-                    Làm lại bài kiểm tra đầu vào và thiết lập lộ trình AI
+                    Làm lại bài kiểm tra đầu vào
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </section>
             </div>
 
-            {/* Right Column: Notifications, Theme & Account */}
-            <div className="lg:col-span-5 space-y-8">
-              <section
-                aria-label="Cài đặt thông báo"
-                className="pb-6 border-b border-theme space-y-3"
-              >
-                <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-brand-text" />
-                  <h2 className="text-base font-bold text-main">
-                    Thông báo và nhắc nhở
-                  </h2>
-                </div>
-
-                <div className="divide-y divide-[var(--xp-border)]">
-                  {[
-                    {
-                      key: "notifyXp" as const,
-                      label: "Thông báo nhận XP",
-                      desc: "Hiển thị điểm thưởng khi hoàn thành bài học",
-                    },
-                    {
-                      key: "notifyChallenge" as const,
-                      label: "Nhiệm vụ hàng ngày",
-                      desc: "Cập nhật khi đạt cột mốc nhiệm vụ mới",
-                    },
-                    {
-                      key: "notifyStreak" as const,
-                      label: "Nhắc nhở chuỗi Streak",
-                      desc: "Cảnh báo trước khi chuỗi ngày học bị gián đoạn",
-                    },
-                  ].map((item) => (
-                    <div
-                      key={item.key}
-                      className="py-3.5 flex items-center justify-between gap-4"
-                    >
-                      <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-semibold text-main">
-                          {item.label}
-                        </div>
-                        <div className="text-xs text-sub mt-0.5">
-                          {item.desc}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={settings[item.key]}
-                        aria-label={`Bật/tắt ${item.label}`}
-                        onClick={() => updateSetting(item.key, !settings[item.key])}
-                        className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 ${
-                          settings[item.key] ? "bg-brand" : "bg-[var(--color-track)]"
-                        }`}
-                      >
-                        <span
-                          className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transition-transform ${
-                            settings[item.key] ? "translate-x-5" : "translate-x-0"
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section
-                aria-label="Giao diện"
-                className="pb-6 border-b border-theme space-y-4"
-              >
-                <div className="flex items-center gap-2">
-                  <Palette className="w-4 h-4 text-brand-text" aria-hidden="true" />
-                  <h2 className="text-base font-bold text-main">
-                    Giao diện
-                  </h2>
-                </div>
-
+            {/* RIGHT COLUMN (5/12): Theme, Notifications & Account */}
+            <div className="lg:col-span-5 mt-6 lg:mt-0 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-theme lg:pl-8 divide-y divide-[var(--xp-border)] min-w-0">
+              <section aria-label="Giao diện" className="pb-6 space-y-4">
+                <h2 className="font-display text-base sm:text-lg font-bold text-main">
+                  Giao diện
+                </h2>
                 <ThemeVisualCardsGrid />
               </section>
 
-              <section aria-label="Tài khoản và dữ liệu" className="space-y-3.5">
-                <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-sub" />
-                  <h2 className="text-base font-bold text-main">
-                    Tài khoản và bộ nhớ tạm
-                  </h2>
+              <section aria-label="Thông báo" className="py-5 divide-y divide-[var(--xp-border)]">
+                <h2 className="font-display text-base sm:text-lg font-bold text-main pb-2">
+                  Thông báo
+                </h2>
+
+                {[
+                  { key: "notifyXp" as const, label: "Thông báo nhận XP" },
+                  { key: "notifyChallenge" as const, label: "Nhiệm vụ hàng ngày" },
+                  { key: "notifyStreak" as const, label: "Nhắc nhở chuỗi Streak" },
+                ].map((item) => (
+                  <div
+                    key={item.key}
+                    className="py-3 last:pb-0 flex items-center justify-between gap-4"
+                  >
+                    <span className="text-sm font-medium text-main">{item.label}</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={settings[item.key]}
+                      aria-label={`Bật/tắt ${item.label}`}
+                      onClick={() => updateSetting(item.key, !settings[item.key])}
+                      className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                        settings[item.key] ? "bg-brand" : "bg-[var(--color-track)]"
+                      }`}
+                    >
+                      <span
+                        className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transition-transform ${
+                          settings[item.key] ? "translate-x-5" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                ))}
+              </section>
+
+              <section aria-label="Thông tin tài khoản và dữ liệu" className="pt-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-sm text-sub min-w-0">
+                    <User className="w-4 h-4 text-brand-text shrink-0" aria-hidden="true" />
+                    <span className="truncate">
+                      Tài khoản: <strong className="font-semibold text-main">{displayName}</strong>
+                    </span>
+                  </span>
+
+                  <Link
+                    href="/profile"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text hover:underline shrink-0"
+                  >
+                    Chỉnh sửa ở Hồ sơ
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={handleClearCache}
-                    className="h-10 px-4 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                    className="h-9 px-3.5 rounded-lg border border-theme bg-transparent hover:border-theme-strong hover:bg-surface-hover text-main text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-muted-theme" />
-                    Xóa bộ nhớ tạm
+                    <Trash2 className="w-3.5 h-3.5 text-sub" aria-hidden="true" />
+                    Dọn bộ nhớ tạm
                   </button>
 
                   {isAuthenticated && (
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="h-10 px-4 rounded-xl border border-theme bg-crimson-tint/70 hover:bg-crimson-tint text-crimson-text text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                      className="h-9 px-3.5 rounded-lg border border-crimson-accent/35 bg-transparent hover:bg-crimson-tint text-crimson-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                       Đăng xuất

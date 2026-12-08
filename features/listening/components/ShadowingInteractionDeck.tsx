@@ -1,15 +1,12 @@
 "use client";
 
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   Mic,
   Info,
-  Check,
-  Languages,
-  Speech,
-  Copy,
 } from "lucide-react";
+import { StudioHelperPanels } from "./StudioHelperPanels";
 import { ShadowingActionDeck } from "@/features/shadowing/components/ShadowingActionDeck";
 import { ShadowingEvaluationStrip } from "@/features/shadowing/components/ShadowingEvaluationStrip";
 import { ShadowingSentenceLoadingSkeleton } from "@/features/shadowing/components/LoadingSkeletons";
@@ -49,6 +46,8 @@ export interface ShadowingInteractionDeckProps {
   wordTokenRefs: React.MutableRefObject<(HTMLElement | null)[]>;
   hideTranslation: boolean;
   setHideTranslation: React.Dispatch<React.SetStateAction<boolean>>;
+  showIpa?: boolean;
+  setShowIpa?: React.Dispatch<React.SetStateAction<boolean>>;
   autoNextSentence: boolean;
   onWordClick: (word: string) => void;
   onSpeakWord?: (word: string) => void;
@@ -82,6 +81,8 @@ function ShadowingInteractionDeckComponent({
   wordTokenRefs,
   hideTranslation,
   setHideTranslation,
+  showIpa,
+  setShowIpa,
   autoNextSentence,
   onWordClick,
   onSpeakWord,
@@ -116,6 +117,12 @@ function ShadowingInteractionDeckComponent({
       : typeof aiAnalysisResult?.overallScore === "number"
         ? aiAnalysisResult.overallScore
         : undefined;
+  const hasEvaluationStrip =
+    activeSentenceScore !== undefined && !isAnalyzing && !isRecording;
+  const handleReset = React.useCallback(() => {
+    resetShadowingScrollToStart("auto");
+    onResetCurrentSentence();
+  }, [resetShadowingScrollToStart, onResetCurrentSentence]);
 
   const handlePracticeWord = React.useCallback(
     (word: string) => {
@@ -125,33 +132,15 @@ function ShadowingInteractionDeckComponent({
     [onSpeakWord, onWordClick]
   );
 
-  const [activeHelperTab, setActiveHelperTab] = React.useState<"translation" | "ipa">(() => {
-    if (typeof window === "undefined") return "translation";
-    try {
-      const saved = localStorage.getItem("xp_shadowing_helper_tab");
-      if (saved === "ipa" || saved === "translation") return saved;
-    } catch {}
-    return "translation";
-  });
-  const [copiedHelperText, setCopiedHelperText] = React.useState(false);
-
-  const handleSelectHelperTab = React.useCallback((tab: "translation" | "ipa") => {
-    setActiveHelperTab(tab);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("xp_shadowing_helper_tab", tab);
-      } catch {}
+  const [internalShowIpa, setInternalShowIpa] = React.useState(false);
+  const effectiveShowIpa = showIpa !== undefined ? showIpa : internalShowIpa;
+  const handleToggleShowIpa = React.useCallback(() => {
+    if (setShowIpa) {
+      setShowIpa((prev) => !prev);
+    } else {
+      setInternalShowIpa((prev) => !prev);
     }
-  }, []);
-
-  const handleCopyHelperText = React.useCallback((text: string) => {
-    if (!text) return;
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedHelperText(true);
-      setTimeout(() => setCopiedHelperText(false), 1500);
-    }
-  }, []);
+  }, [setShowIpa]);
 
   const tokenSizeClass = React.useMemo(() => {
     if (fontSizeLevel === 1) {
@@ -200,8 +189,8 @@ function ShadowingInteractionDeckComponent({
         </div>
       </div>
 
-      {/* Words Container Card */}
-      <div className="px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl bg-canvas-subtle border border-theme overflow-hidden">
+      {/* Words Strip (Unboxed baseline stage with single crisp bottom border) */}
+      <div className="border-b border-theme bg-transparent overflow-hidden">
         <div
           ref={wordTrackContainerRef}
           lang="en"
@@ -211,7 +200,7 @@ function ShadowingInteractionDeckComponent({
             msOverflowStyle: "none",
             ...shadowingEdgeMaskStyle,
           }}
-          className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-1.5 px-1.5 w-full min-w-0 touch-pan-x"
+          className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-2 px-0.5 w-full min-w-0 touch-pan-x"
         >
           {currentSentence.text
             .trim()
@@ -293,7 +282,7 @@ function ShadowingInteractionDeckComponent({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => onWordClick(word)}
-                  className={`${tokenSizeClass} rounded-lg font-sans transition-colors cursor-pointer select-none font-bold tracking-tight shrink-0 flex items-center justify-center ${
+                  className={`${tokenSizeClass} rounded-xl font-sans transition-colors cursor-pointer select-none font-bold tracking-tight shrink-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                     wordState === "perfect"
                       ? "bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500"
                       : wordState === "good"
@@ -325,118 +314,27 @@ function ShadowingInteractionDeckComponent({
         setIsPlayingUserAudio={setIsPlayingUserAudio}
         userAudioPlayerRef={userAudioPlayerRef}
         hasHelperContent={Boolean(effectiveTranslation || effectiveIpa)}
+        hasTranslation={Boolean(effectiveTranslation)}
+        hasIpa={Boolean(effectiveIpa)}
         hideTranslation={hideTranslation}
         onToggleHideTranslation={() => setHideTranslation((prev) => !prev)}
+        showIpa={effectiveShowIpa}
+        onToggleShowIpa={handleToggleShowIpa}
         canReset={Boolean(userAudioUrl || activeSentenceScore !== undefined)}
+        hideReset={hasEvaluationStrip}
         onStartRecording={onStartRecording}
         onStopRecording={onStopRecording}
         onToggleSampleAudio={onPlaySampleAudio}
-        onResetSentence={() => {
-          resetShadowingScrollToStart("auto");
-          onResetCurrentSentence();
-        }}
+        onResetSentence={handleReset}
       />
 
-      {/* Dual-Tab Unboxed Helper Accordion (Bản dịch / Phiên âm IPA) */}
-      <AnimatePresence>
-        {!hideTranslation && (effectiveTranslation || effectiveIpa) && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, y: -4 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -4 }}
-            className="pt-2.5 mt-1 border-t border-theme space-y-2.5 overflow-hidden"
-          >
-            {effectiveTranslation && effectiveIpa && (
-              <div className="flex items-center justify-between gap-2 border-b border-theme">
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectHelperTab("translation")}
-                    className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
-                      activeHelperTab === "translation"
-                        ? "border-brand text-brand-text font-bold"
-                        : "border-transparent text-sub hover:text-main font-semibold"
-                    }`}
-                  >
-                    <Languages className="w-3.5 h-3.5 shrink-0" />
-                    <span>Bản dịch</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectHelperTab("ipa")}
-                    className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
-                      activeHelperTab === "ipa"
-                        ? "border-brand text-brand-text font-bold"
-                        : "border-transparent text-sub hover:text-main font-semibold"
-                    }`}
-                  >
-                    <Speech className="w-3.5 h-3.5 shrink-0" />
-                    <span>Phiên âm IPA</span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const textToCopy =
-                      activeHelperTab === "ipa"
-                        ? effectiveIpa.startsWith("/")
-                          ? effectiveIpa
-                          : `/${effectiveIpa}/`
-                        : effectiveTranslation
-                            .replace(
-                              /^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i,
-                              ""
-                            )
-                            .trim();
-                    handleCopyHelperText(textToCopy);
-                  }}
-                  className="pb-2 text-muted-theme hover:text-brand-text transition-colors text-xs flex items-center gap-1 cursor-pointer"
-                  title="Sao chép nội dung"
-                >
-                  {copiedHelperText ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 text-[0.6875rem] font-bold flex items-center gap-1">
-                      <Check className="w-3 h-3 stroke-[2.5]" /> Đã chép
-                    </span>
-                  ) : (
-                    <span className="text-[0.6875rem] font-semibold flex items-center gap-1">
-                      <Copy className="w-3 h-3" /> Sao chép
-                    </span>
-                  )}
-                </button>
-              </div>
-            )}
-
-            {((activeHelperTab === "translation" && effectiveTranslation) ||
-              (!effectiveIpa && effectiveTranslation)) && (
-              <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[0.8125rem] text-main font-medium leading-relaxed break-words">
-                {effectiveTranslation
-                  .replace(
-                    /^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i,
-                    ""
-                  )
-                  .trim()}
-              </div>
-            )}
-
-            {((activeHelperTab === "ipa" && effectiveIpa) ||
-              (!effectiveTranslation && effectiveIpa)) && (
-              <div className="flex items-start gap-2.5 text-xs sm:text-sm py-0">
-                <div className="flex items-center gap-1 font-bold text-brand-text shrink-0 mt-0.5">
-                  <Speech className="w-3.5 h-3.5 shrink-0 text-brand-text" />
-                  <span>IPA:</span>
-                </div>
-                <p className="font-mono font-bold tracking-wide text-main leading-snug text-xs sm:text-[0.84375rem] selection:bg-brand-tint select-all">
-                  {effectiveIpa.startsWith("/")
-                    ? effectiveIpa
-                    : `/${effectiveIpa}/`}
-                </p>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Independent IPA & Vietnamese Translation Helper Panels */}
+      <StudioHelperPanels
+        translation={effectiveTranslation}
+        ipa={effectiveIpa}
+        showTranslation={!hideTranslation}
+        showIpa={effectiveShowIpa}
+      />
 
       {/* Pronunciation Evaluation & AI Coaching Strip */}
       <ShadowingEvaluationStrip
@@ -446,6 +344,7 @@ function ShadowingInteractionDeckComponent({
         aiAnalysisResult={aiAnalysisResult}
         autoNextSentence={autoNextSentence}
         onRetryRecord={onStartRecording}
+        onResetSentence={handleReset}
         onPracticeWord={handlePracticeWord}
       />
 

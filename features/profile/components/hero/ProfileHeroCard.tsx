@@ -2,11 +2,12 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Crown, Flame, Pencil, Sparkles, Target } from "lucide-react";
+import { ArrowUpRight, Crown, Pencil, Sparkles, Target } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
 import { UserAvatar } from "@/shared/components/feedback/UserAvatar";
 import type { User } from "@/shared/types";
 import type { ProfileStudyGoalSummary } from "../../types";
+import { AvatarEmblemIcon, getAvatarEmblemMeta } from "../shared/AvatarEmblemIcon";
 
 interface ProfileHeroCardProps {
   user: User | null;
@@ -19,13 +20,14 @@ interface ProfileHeroCardProps {
   equippedCosmeticName?: string | null;
   equippedCosmeticEmoji?: string | null;
   studyGoal?: ProfileStudyGoalSummary | null;
+  isEditing?: boolean;
   onEditClick: () => void;
 }
 
 const FRAME_BORDER_STYLES: Record<string, string> = {
-  gold_frame: "ring-2 ring-amber-400 border-amber-300",
-  cyber_frame: "ring-2 ring-cyan-400 border-cyan-300",
-  royal_frame: "ring-2 ring-[var(--color-primary)] border-brand-subtle",
+  gold_frame: "ring-2 ring-amber-accent border-amber-accent/60",
+  cyber_frame: "ring-2 ring-brand border-brand-subtle",
+  royal_frame: "ring-2 ring-brand border-brand-subtle",
 };
 
 function getDisplayName(rawName?: string, fallbackUsername?: string): string {
@@ -49,6 +51,7 @@ export function ProfileHeroCard({
   equippedHat,
   equippedCosmeticName,
   studyGoal,
+  isEditing = false,
   onEditClick,
 }: ProfileHeroCardProps) {
   const displayName = getDisplayName(user?.fullName, user?.username);
@@ -58,7 +61,7 @@ export function ProfileHeroCard({
   const activeEmoji = selectedEmoji || user?.avatarEmoji || "";
   const frameClass = user?.activeAvatarFrame
     ? FRAME_BORDER_STYLES[user.activeAvatarFrame] || "ring-2 ring-[var(--color-primary-ring)] border-brand-subtle"
-    : "border-brand-subtle";
+    : "border-theme";
 
   const [loadedUrl, setLoadedUrl] = useState<string | null>(null);
   const [erroredUrl, setErroredUrl] = useState<string | null>(null);
@@ -72,24 +75,21 @@ export function ProfileHeroCard({
     }
   }, [avatarPhotoUrl]);
 
+  const activeCosmeticLabel = equippedCosmeticName || (equippedHat ? "Mũ Cử Nhân Cú Vàng" : null);
+
   return (
-    <section
-      aria-label="Tổng quan hồ sơ cá nhân"
-      className="pb-6 border-b border-theme"
-    >
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        {/* Left: Avatar & Identity */}
-        <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
+    <section aria-label="Tổng quan hồ sơ cá nhân" className="py-1">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-8">
+        {/* Left Block (Inside Vertical Divider |): Avatar, Identity (no @handle), and Right-Corner Edit CTA */}
+        <div className="flex items-start justify-between gap-4 min-w-0 flex-1">
+          <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
           <div
-            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-brand-tint border flex items-center justify-center overflow-hidden shrink-0 ${frameClass}`}
+            className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand-tint border flex items-center justify-center overflow-hidden shrink-0 ${frameClass}`}
           >
             {avatarPhotoUrl && !hasPhotoError ? (
               <>
                 {!isPhotoReady && (
-                  <ShimmerBox
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-[14px]"
-                  />
+                  <ShimmerBox aria-hidden="true" className="absolute inset-0 rounded-full" />
                 )}
                 <img
                   ref={imgRef}
@@ -98,96 +98,71 @@ export function ProfileHeroCard({
                   referrerPolicy="no-referrer"
                   onLoad={() => setLoadedUrl(avatarPhotoUrl)}
                   onError={() => setErroredUrl(avatarPhotoUrl)}
-                  className={`w-full h-full object-cover rounded-[14px] transition-opacity duration-200 ${
+                  className={`w-full h-full object-cover rounded-full transition-opacity duration-200 ${
                     isPhotoReady ? "opacity-100" : "opacity-0"
                   }`}
                 />
               </>
             ) : activeEmoji ? (
-              <span className="text-4xl select-none" aria-hidden="true">
-                {activeEmoji}
-              </span>
+              getAvatarEmblemMeta(activeEmoji) ? (
+                <AvatarEmblemIcon
+                  emoji={activeEmoji}
+                  className="w-7 h-7 sm:w-8 sm:h-8 text-brand-text"
+                />
+              ) : (
+                <span className="text-2xl sm:text-3xl select-none" aria-hidden="true">
+                  {activeEmoji}
+                </span>
+              )
             ) : (
               <UserAvatar
                 name={displayName}
                 size="w-full h-full"
-                className="rounded-2xl border-0 text-3xl"
+                className="border-0 text-xl sm:text-2xl"
               />
             )}
           </div>
 
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <h1 className="text-xl min-[375px]:text-2xl sm:text-3xl font-bold tracking-tight text-main break-words">
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0">
+              <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-main break-words leading-snug">
                 {displayName}
-              </h1>
+              </h2>
               {user?.isPremium && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 shrink-0">
-                  <Crown className="w-3 h-3" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-tint text-amber-text shrink-0">
+                  <Crown className="w-3.5 h-3.5" aria-hidden="true" />
                   PRO
                 </span>
               )}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm">
-              {user?.username && (
-                <span className="font-medium text-sub">
-                  @{user.username}
+              {activeCosmeticLabel && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-brand-tint text-brand-text shrink-0">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  {activeCosmeticLabel}
                 </span>
               )}
-              <span className="text-muted-theme">·</span>
-              <span className="font-semibold text-brand-text">
-                Cấp {level} · {userTitle}
-              </span>
-              <span className="text-muted-theme">·</span>
-              <span className="inline-flex items-center gap-1 font-medium text-amber-600 dark:text-amber-400">
-                <Flame className="w-3.5 h-3.5" />
-                {user?.currentStreak ?? 0} ngày streak
-              </span>
-              {(equippedCosmeticName || equippedHat) && (
-                <>
-                  <span className="text-muted-theme">·</span>
-                  <span className="inline-flex items-center gap-1 font-medium text-sub">
-                    <Sparkles className="w-3.5 h-3.5 text-brand-text" />
-                    {equippedCosmeticName || "Mũ Cử Nhân Cú Vàng"}
-                  </span>
-                </>
-              )}
             </div>
 
-            {/* Mobile-only uncrushed edit action */}
-            <div className="sm:hidden pt-1">
-              <button
-                type="button"
-                onClick={onEditClick}
-                aria-label="Chỉnh sửa hồ sơ"
-                className="min-h-[2.25rem] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand hover:text-brand-text transition-colors cursor-pointer"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Chỉnh sửa hồ sơ
-              </button>
-            </div>
+            {user?.bio && (
+              <p className="text-sm text-sub line-clamp-1 max-w-2xl">{user.bio}</p>
+            )}
 
-            <p className="text-sm text-sub line-clamp-2">
-              {user?.bio || "Học tiếng Anh đều đặn mỗi ngày cùng XP English."}
-            </p>
-
-            {/* Study Goal & Onboarding Sync */}
-            <div className="pt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
               {studyGoal ? (
                 <>
                   <span className="inline-flex items-center gap-1.5 text-sub font-medium">
-                    <Target className="w-3.5 h-3.5 text-brand-text" />
-                    Lộ trình: <strong className="text-main">{studyGoal.targetExam}</strong>
-                    {studyGoal.targetScore ? ` (Mục tiêu ${studyGoal.targetScore})` : ""}
-                    {` · ${studyGoal.dailyMinutesTarget} phút/ngày`}
+                    <Target className="w-3.5 h-3.5 text-brand-text shrink-0" aria-hidden="true" />
+                    <span>
+                      Lộ trình: <strong className="text-main">{studyGoal.targetExam}</strong>
+                      {studyGoal.targetScore ? ` (${studyGoal.targetScore})` : ""}
+                      {` · ${studyGoal.dailyMinutesTarget} phút/ngày`}
+                    </span>
                   </span>
                   <Link
                     href="/onboarding"
                     className="inline-flex items-center gap-0.5 font-semibold text-brand-text hover:underline"
                   >
                     Điều chỉnh
-                    <ArrowUpRight className="w-3 h-3" />
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </Link>
                 </>
               ) : (
@@ -195,22 +170,38 @@ export function ProfileHeroCard({
                   href="/onboarding"
                   className="inline-flex items-center gap-1 font-semibold text-brand-text hover:underline"
                 >
-                  <Target className="w-3.5 h-3.5" />
-                  Thiết lập mục tiêu học tập cá nhân
-                  <ArrowUpRight className="w-3 h-3" />
+                  <Target className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Thiết lập mục tiêu học tập
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
               )}
             </div>
           </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onEditClick}
+            aria-label="Chỉnh sửa hồ sơ"
+            aria-expanded={isEditing}
+            className={`h-9 px-3 sm:px-3.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+              isEditing
+                ? "border-brand bg-brand-tint text-brand-text"
+                : "border-theme bg-transparent text-main hover:border-theme-strong hover:bg-surface-hover"
+            }`}
+          >
+            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Chỉnh sửa</span>
+          </button>
         </div>
 
-        {/* Right: Clean Linear XP Level Progress */}
-        <div className="lg:w-72 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-theme lg:pl-6 space-y-2">
+        {/* Right Block (After Vertical Divider |): Flat Hairline-Separated XP Progress */}
+        <div className="lg:w-72 pt-3 lg:pt-0 border-t lg:border-t-0 lg:border-l border-theme lg:pl-6 space-y-1.5 shrink-0">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-sub">
-              Tiến độ Cấp {level + 1}
+            <span className="text-xs font-semibold text-main">
+              Cấp {level} · {userTitle}
             </span>
-            <span className="text-sm font-bold text-main tabular-nums">
+            <span className="text-sm font-bold text-brand-text tabular-nums">
               {totalXp.toLocaleString()} XP
             </span>
           </div>
@@ -221,7 +212,7 @@ export function ProfileHeroCard({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(xpProgress.percent)}
-            className="w-full h-2 rounded-full bg-canvas-subtle overflow-hidden"
+            className="w-full h-1.5 rounded-full bg-canvas-subtle overflow-hidden"
           >
             <div
               className="h-full rounded-full bg-brand transition-[width] duration-300"

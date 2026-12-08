@@ -22,33 +22,43 @@ tags: ["Café", "Breakfast", "Food", "Beginner"]
 # TRANSCRIPT
 [00:00.00] [[Barista]] Good morning! Welcome to Sunrise Bakery. {Good:0, morning:400, Welcome:800, to:1200, Sunrise:1400, Bakery:1900}
 :: Việt: Chào buổi sáng! Chào mừng quý khách đến với tiệm bánh Sunrise.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ! ˈwelkəm tuː ˈsʌnˌraɪz ˈbeɪkəri./
 
 [00:03.50] [[Customer]] Hello! I would like a cup of hot black coffee and a fresh butter croissant, please. {Hello:0, I:400, would:600, like:800, a:1000, cup:1200, of:1400, hot:1600, black:1900, coffee:2300, and:2800, a:3000, fresh:3200, butter:3600, croissant:4100, please:4800}
 :: Việt: Xin chào! Cho tôi một ly cà phê đen nóng và một chiếc bánh sừng bò bơ tươi nhé.
+:: IPA: /həˈloʊ! aɪ wʊd laɪk ə kʌp ʌv hɑːt blæk ˈkɑːfi ənd ə freʃ ˈbʌtər ˌkwɑːˈsɑːnt, pliːz./
 
 [00:09.50] [[Barista]] Certainly! Would you like that for here or to go? {Certainly:0, Would:700, you:900, like:1100, that:1300, for:1600, here:1800, or:2100, to:2300, go:2500}
 :: Việt: Dạ chắc chắn rồi! Quý khách dùng ở đây hay mang đi ạ?
+:: IPA: /ˈsɜːrtənli! wʊd juː laɪk ðæt fɔːr hiːr ɔːr tuː ɡoʊ?/
 
 [00:13.20] [[Customer]] To go, please. Also, could I have a little honey on the side? {To:0, go:300, please:600, Also:1200, could:1600, I:1800, have:2000, a:2200, little:2400, honey:2700, on:3100, the:3300, side:3500}
 :: Việt: Cho tôi mang đi nhé. Ngoài ra, cho tôi xin thêm một chút mật ong riêng được không?
+:: IPA: /tuː ɡoʊ, pliːz. ˈɔːlsoʊ, kʊd aɪ hæv ə ˈlɪtəl ˈhʌni ɑːn ðə saɪd?/
 
 [00:18.00] [[Barista]] Of course. That will be five dollars and fifty cents in total. {Of:0, course:300, That:800, will:1100, be:1300, five:1500, dollars:1900, and:2400, fifty:2600, cents:3100, in:3600, total:3800}
 :: Việt: Vâng được chứ ạ. Tổng cộng của quý khách hết 5 đô la và 50 xu.
+:: IPA: /ʌv kɔːrs. ðæt wɪl biː faɪv ˈdɑːlərz ənd ˈfɪfti sents ɪn ˈtoʊtəl./
 
 [00:23.00] [[Customer]] Here is my card. Thank you very much! {Here:0, is:300, my:500, card:700, Thank:1200, you:1500, very:1700, much:2000}
 :: Việt: Thẻ của tôi đây. Cảm ơn bạn rất nhiều!
+:: IPA: /hiːr ɪz maɪ kɑːrd. θæŋk juː ˈveri mʌtʃ!/
 
 [00:27.00] [[Barista]] You can insert your card into the chip reader right here. {You:0, can:300, insert:600, your:1100, card:1300, into:1700, the:2000, chip:2200, reader:2600, right:3100, here:3400}
 :: Việt: Bạn có thể cắm thẻ vào đầu đọc chip ngay tại đây.
+:: IPA: /juː kæn ˌɪnˈsɜːrt jɔːr kɑːrd ˈɪntu ðə tʃɪp ˈriːdər raɪt hiːr./
 
 [00:31.50] [[Barista]] Perfect, the payment went through. Here is your receipt and order number twelve. {Perfect:0, the:700, payment:900, went:1400, through:1700, Here:2200, is:2500, your:2700, receipt:2900, and:3400, order:3600, number:4000, twelve:4400}
 :: Việt: Hoàn tất rồi, thanh toán đã thành công. Đây là hóa đơn và số thứ tự mười hai của bạn.
+:: IPA: /pərˈfekt, ðə ˈpeɪmənt went θruː. hiːr ɪz jɔːr rɪˈsiːt ənd ˈɔːrdər ˈnʌmbər twelv./
 
 [00:37.00] [[Customer]] Thank you! Where should I wait to pick up my fresh coffee and pastry? {Thank:0, you:300, Where:800, should:1100, I:1300, wait:1500, to:1800, pick:2000, up:2300, my:2500, fresh:2800, coffee:3200, and:3600, pastry:3900}
 :: Việt: Cảm ơn bạn! Tôi nên đứng đợi lấy cà phê nóng và bánh ngọt ở đâu?
+:: IPA: /θæŋk juː! wer ʃʊd aɪ weɪt tuː pɪk ʌp maɪ freʃ ˈkɑːfi ənd ˈpeɪstri?/
 
 [00:42.50] [[Barista]] Please wait by the pickup counter on the left; the barista will call your number in two minutes. {Please:0, wait:400, by:700, the:900, pickup:1100, counter:1600, on:2100, the:2300, left:2500, the:3100, barista:3300, will:3900, call:4100, your:4400, number:4600, in:5100, two:5300, minutes:5600}
 :: Việt: Xin vui lòng chờ cạnh quầy nhận đồ bên tay trái; nhân viên pha chế sẽ gọi số của bạn sau hai phút nữa.
+:: IPA: /pliːz weɪt baɪ ðə ˈpɪˌkʌp ˈkaʊntər ɑːn ðə left; ðə bɑːˈriːstə wɪl kɔːl jɔːr ˈnʌmbər ɪn tuː ˈmɪnəts./
 
 # QUIZ
 Q1: What breakfast items did the customer order?
@@ -100,33 +110,43 @@ tags: ["Directions", "Street", "Travel", "Beginner"]
 # TRANSCRIPT
 [00:00.00] [[Traveler]] Excuse me, could you tell me where the nearest central library is? {Excuse:0, me:400, could:800, you:1000, tell:1200, me:1400, where:1600, the:1900, nearest:2100, central:2600, library:3100, is:3700}
 :: Việt: Xin lỗi, bạn có thể chỉ giúp tôi thư viện trung tâm gần nhất ở đâu không?
+:: IPA: /ɪkˈskjuːs miː, kʊd juː tel miː wer ðə ˈnɪrəst ˈsentrəl ˈlaɪbreˌriː ɪz?/
 
 [00:05.00] [[Local]] Yes, of course! Walk straight down this street for two blocks until you reach the traffic light. {Yes:0, of:300, course:600, Walk:1100, straight:1400, down:1800, this:2100, street:2400, for:2800, two:3000, blocks:3300, until:3800, you:4200, reach:4400, the:4800, traffic:5000, light:5500}
 :: Việt: Vâng, tất nhiên rồi! Bạn cứ đi thẳng con phố này qua hai dãy nhà cho đến khi gặp đèn giao thông.
+:: IPA: /jes, ʌv kɔːrs! wɔːk streɪt daʊn ðɪs striːt fɔːr tuː blɑːks ənˈtɪl juː riːtʃ ðə ˈtræfɪk laɪt./
 
 [00:11.80] [[Local]] At the traffic light, turn right onto Elm Street. {At:0, the:300, traffic:500, light:1000, turn:1400, right:1700, onto:2100, Elm:2500, Street:2800}
 :: Việt: Tại cột đèn giao thông, bạn hãy rẽ phải vào đường Elm nhé.
+:: IPA: /æt ðə ˈtræfɪk laɪt, tɜːrn raɪt ˈɑːntu elm striːt./
 
 [00:15.50] [[Local]] The library is a large stone building on your left, right opposite the post office. {The:0, library:300, is:800, a:1000, large:1200, stone:1600, building:2000, on:2500, your:2700, left:2900, right:3400, opposite:3700, the:4300, post:4500, office:4800}
 :: Việt: Thư viện là một tòa nhà lớn bằng đá ở bên tay trái bạn, nằm ngay đối diện bưu điện.
+:: IPA: /ðə ˈlaɪbreˌriː ɪz ə lɑːrdʒ stoʊn ˈbɪldɪŋ ɑːn jɔːr left, raɪt ˈɑːpəzət ðə poʊst ˈɔːfɪs./
 
 [00:21.50] [[Traveler]] That sounds very easy to find. How long does it take to walk there? {That:0, sounds:400, very:800, easy:1100, to:1500, find:1700, How:2200, long:2500, does:2800, it:3000, take:3200, to:3500, walk:3700, there:4100}
 :: Việt: Nghe có vẻ rất dễ tìm. Đi bộ đến đó mất bao lâu vậy bạn?
+:: IPA: /ðæt saʊndz ˈveri ˈiːzi tuː faɪnd. haʊ lɔːŋ dʌz ɪt teɪk tuː wɔːk ðer?/
 
 [00:26.50] [[Local]] It takes only about five minutes. Have a wonderful day! {It:0, takes:300, only:700, about:1000, five:1400, minutes:1800, Have:2400, a:2600, wonderful:2800, day:3400}
 :: Việt: Chỉ mất khoảng năm phút thôi. Chúc bạn một ngày tốt lành!
+:: IPA: /ɪt teɪks ˈoʊnli əˈbaʊt faɪv ˈmɪnəts. hæv ə ˈwʌndərfəl deɪ!/
 
 [00:31.00] [[Traveler]] Thank you so much! Is there a public park or garden nearby where I can sit and read? {Thank:0, you:300, so:600, much:800, Is:1300, there:1500, a:1700, public:1900, park:2400, or:2700, garden:2900, nearby:3400, where:3900, I:4200, can:4400, sit:4700, and:5000, read:5200}
 :: Việt: Cảm ơn bạn rất nhiều! Gần đó có công viên hay hoa viên công cộng nào để tôi có thể ngồi đọc sách không?
+:: IPA: /θæŋk juː soʊ mʌtʃ! ɪz ðer ə ˈpʌblɪk pɑːrk ɔːr ˈɡɑːrdən ˈnɪrˈbaɪ wer aɪ kæn sɪt ənd riːd?/
 
 [00:37.00] [[Local]] Yes, Central Rose Park is located right behind the library courtyard. {Yes:0, Central:600, Rose:1100, Park:1500, is:1900, located:2100, right:2600, behind:2900, the:3400, library:3600, courtyard:4100}
 :: Việt: Có chứ, Công viên Central Rose nằm ngay sau khoảng sân của thư viện đấy.
+:: IPA: /jes, ˈsentrəl roʊz pɑːrk ɪz ˈloʊˌkeɪtəd raɪt bɪˈhaɪnd ðə ˈlaɪbreˌriː ˈkɔːrˌtjɑːrd./
 
 [00:42.50] [[Traveler]] That is wonderful to know. Are bicycles allowed inside the park grounds? {That:0, is:300, wonderful:600, to:1100, know:1300, Are:1800, bicycles:2100, allowed:2700, inside:3200, the:3600, park:3800, grounds:4300}
 :: Việt: Thật tuyệt khi biết điều đó. Xe đạp có được phép đi vào trong khuôn viên công viên không bạn?
+:: IPA: /ðæt ɪz ˈwʌndərfəl tuː noʊ. ɑːr ˈbaɪsɪkəlz əˈlaʊd ˌɪnˈsaɪd ðə pɑːrk ɡraʊndz?/
 
 [00:48.00] [[Local]] Yes, there is a paved bike path along the lake, but you must ride slowly. {Yes:0, there:500, is:700, a:900, paved:1100, bike:1500, path:1800, along:2200, the:2600, lake:2800, but:3300, you:3600, must:3800, ride:4100, slowly:4400}
 :: Việt: Có, có một lối đi trải nhựa dành cho xe đạp dọc bờ hồ, nhưng bạn phải đi chậm nhé.
+:: IPA: /jes, ðer ɪz ə peɪvd baɪk pæθ əˈlɔːŋ ðə leɪk, bʌt juː mʌst raɪd ˈsloʊli./
 
 # QUIZ
 Q1: Where does the traveler want to go initially?
@@ -178,33 +198,43 @@ tags: ["Hotel", "Reception", "Travel", "Beginner"]
 # TRANSCRIPT
 [00:00.00] [[Receptionist]] Good afternoon, sir. Welcome to the Royal Garden Hotel. {Good:0, afternoon:400, sir:1000, Welcome:1400, to:1800, the:2000, Royal:2200, Garden:2600, Hotel:3100}
 :: Việt: Kính chào quý khách. Chào mừng quý khách đến với Khách sạn Royal Garden.
+:: IPA: /ɡʊd ˌæftərˈnuːn, sɜːr. ˈwelkəm tuː ðə ˈrɔɪəl ˈɡɑːrdən hoʊˈtel./
 
 [00:04.20] [[Mr. Miller]] Hello! I have a room reservation under the name David Miller. {Hello:0, I:500, have:700, a:900, room:1100, reservation:1400, under:2200, the:2500, name:2700, David:3000, Miller:3400}
 :: Việt: Xin chào! Tôi có một phòng đã đặt trước dưới tên David Miller.
+:: IPA: /həˈloʊ! aɪ hæv ə ruːm ˌrezərˈveɪʃən ˈʌndər ðə neɪm ˈdeɪvɪd ˈmɪlər./
 
 [00:08.50] [[Receptionist]] Yes, Mr. Miller, we have you booked in a deluxe double room for three nights. {Yes:0, Mr:400, Miller:700, we:1200, have:1400, you:1600, booked:1800, in:2200, a:2400, deluxe:2600, double:3100, room:3500, for:3900, three:4100, nights:4500}
 :: Việt: Vâng thưa ông Miller, chúng tôi đã xếp cho ông một phòng đôi cao cấp trong ba đêm.
+:: IPA: /jes, ˈmɪstər. ˈmɪlər, wiː hæv juː bʊkt ɪn ə dəˈlʌks ˈdʌbəl ruːm fɔːr θriː naɪts./
 
 [00:14.00] [[Receptionist]] Here are your keycards for room 408 on the fourth floor. {Here:0, are:300, your:500, keycards:700, for:1300, room:1500, four-zero-eight:1800, on:2700, the:2900, fourth:3100, floor:3500}
 :: Việt: Đây là thẻ phòng của ông cho phòng 408 ở tầng bốn ạ.
+:: IPA: /hiːr ɑːr jɔːr ˈkiːˌkɑːrdz fɔːr ruːm fɔːr oʊ eɪt ɑːn ðə fɔːrθ flɔːr./
 
 [00:18.50] [[Receptionist]] The elevators are just past the lounge on your right. {The:0, elevators:300, are:900, just:1100, past:1400, the:1700, lounge:1900, on:2400, your:2600, right:2800}
 :: Việt: Thang máy ở ngay qua khỏi sảnh chờ phía bên tay phải của ông.
+:: IPA: /ði ˈeləˌveɪtərz ɑːr dʒʌst pæst ðə laʊndʒ ɑːn jɔːr raɪt./
 
 [00:22.50] [[Receptionist]] Breakfast is served from seven to ten in the morning on the ground floor. {Breakfast:0, is:600, served:800, from:1300, seven:1600, to:2000, ten:2200, in:2600, the:2800, morning:3000, on:3500, the:3700, ground:3900, floor:4300}
 :: Việt: Bữa sáng được phục vụ từ bảy đến mười giờ sáng tại tầng trệt.
+:: IPA: /ˈbrekfəst ɪz sɜːrvd frʌm ˈsevən tuː ten ɪn ðə ˈmɔːrnɪŋ ɑːn ðə ɡraʊnd flɔːr./
 
 [00:28.00] [[Mr. Miller]] Thank you very much. Is high-speed wireless internet included with the room? {Thank:0, you:300, very:500, much:800, Is:1300, high-speed:1600, wireless:2200, internet:2700, included:3300, with:3800, the:4000, room:4200}
 :: Việt: Cảm ơn bạn rất nhiều. Phòng có bao gồm mạng internet không dây tốc độ cao không?
+:: IPA: /θæŋk juː ˈveri mʌtʃ. ɪz ˈhaɪˌspiːd ˈwaɪrlɪs ˈɪntərˌnet ˌɪnˈkluːdəd wɪð ðə ruːm?/
 
 [00:33.50] [[Receptionist]] Yes, complimentary Wi-Fi is available everywhere; the password is printed on your keycard sleeve. {Yes:0, complimentary:600, Wi-Fi:1500, is:2000, available:2200, everywhere:2800, the:3500, password:3800, is:4300, printed:4500, on:5000, your:5200, keycard:5400, sleeve:6000}
 :: Việt: Vâng, Wi-Fi miễn phí có ở khắp nơi; mật khẩu được in ngay trên bao đựng thẻ từ của quý khách.
+:: IPA: /jes, ˌkɑːmpləˈmentəri ˈwaɪˌfaɪ ɪz əˈveɪləbəl ˈevriˌwer; ðə ˈpæˌswɜːrd ɪz ˈprɪntɪd ɑːn jɔːr ˈkiːˌkɑːrd sliːv./
 
 [00:40.00] [[Mr. Miller]] Excellent. Could you also arrange a wake-up call for six-thirty tomorrow morning? {Excellent:0, Could:800, you:1000, also:1200, arrange:1500, a:1800, wake-up:2000, call:2400, for:2700, six-thirty:3000, tomorrow:3600, morning:4100}
 :: Việt: Tuyệt vời. Bạn có thể sắp xếp một cuộc gọi báo thức lúc 6 giờ 30 sáng mai giúp tôi được không?
+:: IPA: /ˈeksələnt. kʊd juː ˈɔːlsoʊ ərˈeɪndʒ ə ˈweɪˌkʌp kɔːl fɔːr sɪks ˈθɜːrˌdiː təˈmɑːˌroʊ ˈmɔːrnɪŋ?/
 
 [00:46.50] [[Receptionist]] Absolutely, Mr. Miller, I have scheduled your wake-up call; enjoy your pleasant stay with us! {Absolutely:0, Mr:800, Miller:1100, I:1600, have:1800, scheduled:2000, your:2400, wake-up:2600, call:3000, enjoy:3400, your:3800, pleasant:4000, stay:4500, with:4800, us:5100}
 :: Việt: Chắc chắn rồi, thưa ông Miller, tôi đã lên lịch cuộc gọi báo thức cho ông; chúc ông có một kỳ nghỉ thật dễ chịu!
+:: IPA: /ˌæbsəˈluːtli, ˈmɪstər. ˈmɪlər, aɪ hæv ˈskedʒʊld jɔːr ˈweɪˌkʌp kɔːl; ˌenˈdʒɔɪ jɔːr ˈplezənt steɪ wɪð ʌs!/
 
 # QUIZ
 Q1: How long is Mr. David Miller scheduled to stay at the hotel?
@@ -256,33 +286,43 @@ tags: ["Shopping", "Grocery", "Vegetables", "Beginner"]
 # TRANSCRIPT
 [00:00.00] [[Customer]] Hi there! Could you help me find the fresh organic tomatoes? {Hi:0, there:300, Could:800, you:1000, help:1200, me:1400, find:1600, the:1900, fresh:2100, organic:2500, tomatoes:3100}
 :: Việt: Xin chào! Bạn có thể giúp tôi tìm chỗ để cà chua hữu cơ tươi được không?
+:: IPA: /haɪ ðer! kʊd juː help miː faɪnd ðə freʃ ɔːrˈɡænɪk təˈmeɪtoʊz?/
 
 [00:04.20] [[Store Clerk]] Sure thing! They are in the produce section right in aisle two. {Sure:0, thing:300, They:800, are:1000, in:1200, the:1400, produce:1600, section:2100, right:2600, in:2800, aisle:3000, two:3400}
 :: Việt: Chắc chắn rồi! Chúng ở khu vực rau củ quả ngay tại lối đi số hai nhé.
+:: IPA: /ʃʊr θɪŋ! ðeɪ ɑːr ɪn ðə prəˈduːs ˈsekʃən raɪt ɪn aɪl tuː./
 
 [00:08.50] [[Customer]] Are there any special discounts on vegetables today? {Are:0, there:300, any:500, special:800, discounts:1300, on:1800, vegetables:2000, today:2600}
 :: Việt: Hôm nay có chương trình giảm giá đặc biệt nào cho rau củ không bạn?
+:: IPA: /ɑːr ðer ˈeni ˈspeʃəl dɪˈskaʊnts ɑːn ˈvedʒtəbəlz təˈdeɪ?/
 
 [00:12.00] [[Store Clerk]] Yes! If you buy two cartons of strawberries, you get one free. {Yes:0, If:600, you:800, buy:1000, two:1200, cartons:1500, of:2000, strawberries:2200, you:2900, get:3100, one:3300, free:3600}
 :: Việt: Có chứ! Nếu bạn mua hai hộp dâu tây, bạn sẽ được tặng một hộp miễn phí đấy.
+:: IPA: /jes! ɪf juː baɪ tuː ˈkɑːrtənz ʌv ˈstrɔːˌberiz, juː ɡet wʌn friː./
 
 [00:16.80] [[Customer]] That is a fantastic deal! I will take some right away. {That:0, is:300, a:500, fantastic:700, deal:1300, I:1700, will:1900, take:2100, some:2400, right:2700, away:3000}
 :: Việt: Ưu đãi tuyệt vời quá! Tôi sẽ lấy ngay bây giờ.
+:: IPA: /ðæt ɪz ə fænˈtæstɪk diːl! aɪ wɪl teɪk sʌm raɪt əˈweɪ./
 
 [00:20.50] [[Store Clerk]] Wonderful! The checkout counters are straight ahead when you are ready. {Wonderful:0, The:800, checkout:1000, counters:1500, are:2000, straight:2200, ahead:2600, when:3000, you:3200, are:3400, ready:3600}
 :: Việt: Tuyệt vời! Các quầy thanh toán ở ngay phía trước khi bạn sẵn sàng tính tiền nhé.
+:: IPA: /ˈwʌndərfəl! ðə ˈtʃeˌkaʊt ˈkaʊntərz ɑːr streɪt əˈhed wen juː ɑːr ˈredi./
 
 [00:25.50] [[Customer]] Excuse me, do you also supply reusable canvas shopping bags here? {Excuse:0, me:400, do:700, you:900, also:1100, supply:1400, reusable:2000, canvas:2600, shopping:3100, bags:3600, here:4100}
 :: Việt: Xin lỗi, ở đây các bạn có bán túi vải mua sắm tái sử dụng không?
+:: IPA: /ɪkˈskjuːs miː, duː juː ˈɔːlsoʊ səˈplaɪ riˈuːzəbəl ˈkænvəs ˈʃɑːpɪŋ bæɡz hiːr?/
 
 [00:30.80] [[Store Clerk]] Yes, eco-friendly shopping bags are hanging by register three for two dollars each. {Yes:0, eco-friendly:500, shopping:1300, bags:1700, are:2000, hanging:2200, by:2700, register:2900, three:3400, for:3800, two:4100, dollars:4400, each:4900}
 :: Việt: Có ạ, những chiếc túi thân thiện với môi trường được treo cạnh quầy thu ngân số ba với giá hai đô la mỗi chiếc.
+:: IPA: /jes, ˈiːkoʊ ˈfrendli ˈʃɑːpɪŋ bæɡz ɑːr ˈhæŋɪŋ baɪ ˈredʒɪstər θriː fɔːr tuː ˈdɑːlərz iːtʃ./
 
 [00:36.50] [[Customer]] Great, do the registers accept contactless mobile payment like Apple Pay? {Great:0, do:600, the:800, registers:1000, accept:1600, contactless:2100, mobile:2800, payment:3300, like:3800, Apple:4100, Pay:4500}
 :: Việt: Tuyệt, các quầy thu ngân có chấp nhận thanh toán không tiếp xúc trên điện thoại như Apple Pay không?
+:: IPA: /ɡreɪt, duː ðə ˈredʒəstərz ækˈsept ˈkɑːntæktˌles ˈmoʊbəl ˈpeɪmənt laɪk ˈæpəl peɪ?/
 
 [00:42.00] [[Store Clerk]] Yes, all registers accept mobile wallets, credit cards, and cash. {Yes:0, all:500, registers:800, accept:1400, mobile:1900, wallets:2300, credit:2800, cards:3200, and:3700, cash:4000}
 :: Việt: Vâng, tất cả các quầy đều chấp nhận ví điện tử di động, thẻ tín dụng và tiền mặt.
+:: IPA: /jes, ɔːl ˈredʒəstərz ækˈsept ˈmoʊbəl ˈwɔːləts, ˈkredət kɑːrdz, ənd kæʃ./
 
 # QUIZ
 Q1: Where can the shopper locate the fresh organic tomatoes?
@@ -334,33 +374,43 @@ tags: ["Doctor", "Healthcare", "Appointment", "Beginner"]
 # TRANSCRIPT
 [00:00.00] [[Receptionist]] Good morning, City Health Clinic. How may I help you today? {Good:0, morning:400, City:800, Health:1100, Clinic:1400, How:1900, may:2100, I:2300, help:2500, you:2700, today:2900}
 :: Việt: Xin chào, Phòng khám Sức khỏe Thành phố. Tôi có thể giúp gì cho bạn hôm nay?
+:: IPA: /ɡʊd ˈmɔːrnɪŋ, ˈsɪti helθ ˈklɪnɪk. haʊ meɪ aɪ help juː təˈdeɪ?/
 
 [00:04.20] [[Patient]] Hello, I would like to schedule a routine health check-up with Dr. Watson. {Hello:0, I:500, would:700, like:900, to:1100, schedule:1300, a:1700, routine:1900, health:2300, check-up:2600, with:3200, Dr:3400, Watson:3700}
 :: Việt: Xin chào, tôi muốn đặt lịch khám sức khỏe định kỳ với Bác sĩ Watson.
+:: IPA: /həˈloʊ, aɪ wʊd laɪk tuː ˈskedʒʊl ə ruˈtiːn helθ ˈtʃeˌkʌp wɪð ˈdɑːktər. ˈwɑːtsən./
 
 [00:09.00] [[Receptionist]] Dr. Watson has an open slot this Thursday at ten o'clock in the morning. {Dr:0, Watson:300, has:700, an:900, open:1100, slot:1400, this:1800, Thursday:2100, at:2600, ten:2800, o'clock:3100, in:3600, the:3800, morning:4000}
 :: Việt: Bác sĩ Watson có một khung giờ trống vào Thứ Năm tuần này lúc mười giờ sáng.
+:: IPA: /ˈdɑːktər. ˈwɑːtsən hæz æn ˈoʊpən slɑːt ðɪs ˈθɜːrzˌdeɪ æt ten əˈklɑːk ɪn ðə ˈmɔːrnɪŋ./
 
 [00:14.20] [[Patient]] That time works perfectly for me. What documents should I bring? {That:0, time:300, works:600, perfectly:1000, for:1500, me:1700, What:2100, documents:2400, should:2900, I:3100, bring:3300}
 :: Việt: Giờ đó hoàn toàn phù hợp với tôi. Tôi nên mang theo những giấy tờ gì ạ?
+:: IPA: /ðæt taɪm wɜːrks ˈpɜːrfəktli fɔːr miː. wʌt ˈdɑːkjəmənts ʃʊd aɪ brɪŋ?/
 
 [00:18.50] [[Receptionist]] Please remember to bring your photo ID and your health insurance card. {Please:0, remember:400, to:800, bring:1000, your:1300, photo:1500, ID:1900, and:2300, your:2500, health:2700, insurance:3000, card:3600}
 :: Việt: Bạn vui lòng nhớ mang theo căn cước công dân có ảnh và thẻ bảo hiểm y tế nhé.
+:: IPA: /pliːz rɪˈmembər tuː brɪŋ jɔːr ˈfoʊˌtoʊ ɪd ənd jɔːr helθ ˌɪnˈʃʊrəns kɑːrd./
 
 [00:23.20] [[Patient]] Understood. Thank you very much for your helpful guidance! {Understood:0, Thank:800, you:1000, very:1200, much:1400, for:1700, your:1900, helpful:2100, guidance:2600}
 :: Việt: Tôi hiểu rồi. Cảm ơn bạn rất nhiều vì sự hướng dẫn tận tình!
+:: IPA: /ˌʌndərˈstʊd. θæŋk juː ˈveri mʌtʃ fɔːr jɔːr ˈhelpfəl ˈɡaɪdəns!/
 
 [00:28.00] [[Patient]] Do I need to fast before the appointment for any routine blood work? {Do:0, I:200, need:400, to:600, fast:800, before:1200, the:1500, appointment:1800, for:2400, any:2600, routine:2900, blood:3400, work:3800}
 :: Việt: Tôi có cần phải nhịn ăn trước buổi hẹn để xét nghiệm máu định kỳ không?
+:: IPA: /duː aɪ niːd tuː fæst bɪˈfɔːr ði əˈpɔɪntmənt fɔːr ˈeni ruˈtiːn blʌd wɜːrk?/
 
 [00:33.20] [[Receptionist]] Yes, please refrain from eating solid food for eight hours prior to your visit; drinking water is fine. {Yes:0, please:500, refrain:900, from:1300, eating:1600, solid:2000, food:2400, for:2800, eight:3100, hours:3400, prior:3900, to:4200, your:4400, visit:4700, drinking:5300, water:5700, is:6100, fine:6400}
 :: Việt: Vâng, xin vui lòng không ăn thức ăn đặc trong tám tiếng trước buổi khám; uống nước lọc thì được ạ.
+:: IPA: /jes, pliːz rɪˈfreɪn frʌm ˈiːtɪŋ ˈsɑːləd fuːd fɔːr eɪt ˈaʊərz ˈpraɪər tuː jɔːr ˈvɪzɪt; ˈdrɪŋkɪŋ ˈwɔːtər ɪz faɪn./
 
 [00:40.00] [[Patient]] Got it. Where can patients park their vehicles at the medical center? {Got:0, it:300, Where:800, can:1100, patients:1400, park:1900, their:2200, vehicles:2500, at:3000, the:3200, medical:3400, center:3900}
 :: Việt: Tôi hiểu rồi. Bệnh nhân có thể đỗ xe ở đâu tại trung tâm y tế?
+:: IPA: /ɡɑːt ɪt. wer kæn ˈpeɪʃənts pɑːrk ðer ˈviːhɪkəlz æt ðə ˈmedəkəl ˈsentər?/
 
 [00:45.50] [[Receptionist]] Free patient parking is available directly behind building B off Maple Avenue. {Free:0, patient:400, parking:800, is:1300, available:1500, directly:2000, behind:2500, building:3000, B:3500, off:3900, Maple:4200, Avenue:4700}
 :: Việt: Khu đỗ xe miễn phí cho bệnh nhân nằm ngay sau tòa nhà B trên Đại lộ Maple.
+:: IPA: /friː ˈpeɪʃənt ˈpɑːrkɪŋ ɪz əˈveɪləbəl dərˈektli bɪˈhaɪnd ˈbɪldɪŋ biː ɔːf ˈmeɪpəl ˈævəˌnuː./
 
 # QUIZ
 Q1: Which healthcare professional is the patient scheduling an appointment with?
@@ -414,33 +464,43 @@ tags: ["AI", "Technology", "Ethics", "Advanced", "C1"]
 # TRANSCRIPT
 [00:00.00] Rapid proliferation of generative intelligence demands unprecedented scrutiny over algorithmic accountability. {Rapid:0, proliferation:400, of:1200, generative:1400, intelligence:2000, demands:2700, unprecedented:3200, scrutiny:4000, over:4600, algorithmic:4900, accountability:5700}
 :: Việt: Sự phát triển bùng nổ của trí tuệ nhân tạo tạo sinh đòi hỏi sự giám sát chưa từng có đối với trách nhiệm giải trình thuật toán.
+:: IPA: /ˈræpəd ˌproʊlɪfərˈeɪʃən ʌv ˈdʒenərətɪv ˌɪnˈtelədʒəns dɪˈmændz ənˈpresɪˌdentɪd ˈskruːtəni ˈoʊvər ˈælɡərˌɪðəmɪk əˈkaʊntəˌbɪlɪti./
 
 [00:06.80] When autonomous neural architectures generate mission-critical decisions, interpretability cannot remain an afterthought. {When:0, autonomous:400, neural:1100, architectures:1500, generate:2300, mission-critical:2800, decisions:3700, interpretability:4400, cannot:5500, remain:5900, an:6300, afterthought:6500}
 :: Việt: Khi các kiến trúc nơ-ron tự chủ đưa ra những quyết định mang tính sống còn, khả năng diễn giải không thể chỉ là yếu tố xem xét sau cùng.
+:: IPA: /wen ɔːˈtɑːnəməs ˈnʊrəl ˈɑːrkəˌtektʃərz ˈdʒenərˌeɪt ˈmɪʃən ˈkrɪtɪkəl dɪˈsɪʒənz, ɪnˌtɜːrprətəˈbɪləti ˈkænɑːt rɪˈmeɪn æn ˈæftərˌθɑːt./
 
 [00:14.20] Regulatory compliance frameworks must establish verifiable guardrails against latent biases and hallucinations. {Regulatory:0, compliance:700, frameworks:1300, must:2000, establish:2300, verifiable:2900, guardrails:3600, against:4300, latent:4800, biases:5300, and:5800, hallucinations:6000}
 :: Việt: Các khung pháp lý tuân thủ phải thiết lập các rào chắn có thể kiểm chứng được nhằm chống lại các định kiến tiềm ẩn và hiện tượng ảo giác.
+:: IPA: /ˈreɡjələˌtɔːri kəmˈplaɪəns ˈfreɪmˌwɜːrks mʌst ɪˈstæblɪʃ ˈverəˌfaɪəbəl ˈɡɑːrˌdreɪlz əˈɡenst ˈleɪtənt ˈbaɪəsɪz ənd həˌluːsəˈneɪʃənz./
 
 [00:21.50] Comprehensive empirical evaluation demonstrates that continuous adversarial auditing significantly reinforces robust alignment. {Comprehensive:0, empirical:800, evaluation:1400, demonstrates:2100, that:2900, continuous:3100, adversarial:3700, auditing:4500, significantly:5100, reinforces:5900, robust:6500, alignment:7000}
 :: Việt: Đánh giá thực nghiệm toàn diện chứng minh rằng việc kiểm toán đối kháng liên tục giúp củng cố đáng kể sự tương thích vững chắc.
+:: IPA: /ˌkɑːmpriˈhensɪv ˌemˈpɪrɪkəl ɪˌvæljuˈeɪʃən ˈdemənˌstreɪts ðæt kənˈtɪnjuəs ˌædvərˈseriəl ˈɑːdətɪŋ sɪɡˈnɪfɪkəntli ˌriːɪnˈfɔːrsɪz roʊˈbʌst əˈlaɪnmənt./
 
 [00:29.50] Multi-stakeholder consortiums must proactively formalize ethical standards before frontier models surpass oversight capacities. {Multi-stakeholder:0, consortiums:1000, must:1900, proactively:2200, formalize:2900, ethical:3500, standards:4000, before:4600, frontier:5000, models:5500, surpass:6000, oversight:6500, capacities:7200}
 :: Việt: Các liên minh đa bên cần chủ động chuẩn hóa các quy chuẩn đạo đức trước khi các mô hình tiên phong vượt quá năng lực giám sát.
+:: IPA: /ˈmʌlti ˈsteɪkˌhoʊldər kənˈsɔːrʃəmz mʌst ˌproʊˈæktɪvˌliː ˈfɔːrməˌlaɪz ˈeθɪkəl ˈstændərdz bɪˈfɔːr frənˈtɪr ˈmɑːdəlz sərˈpæs ˈoʊvərˌsaɪt kəˈpæsətiz./
 
 [00:37.00] Open-source transparency initiatives empower independent researchers to audit model weights and benchmark latent risks. {Open-source:0, transparency:900, initiatives:1700, empower:2400, independent:3000, researchers:3700, to:4400, audit:4600, model:5100, weights:5500, and:5900, benchmark:6200, latent:6900, risks:7400}
 :: Việt: Các sáng kiến minh bạch nguồn mở trao quyền cho các nhà nghiên cứu độc lập kiểm toán trọng số mô hình và đánh giá các rủi ro tiềm ẩn.
+:: IPA: /ˈoʊpənˌsɔːrs trænˈsperənsi ˌɪˈnɪʃətɪvz ɪmˈpaʊər ˌɪndɪˈpendənt ˈriːsərtʃərz tuː ˈɔːdɪt ˈmɑːdəl weɪts ənd ˈbentʃˌmɑːrk ˈleɪtənt rɪsks./
 
 [00:44.80] Without standardized lineage tracking for training corpora, proprietary architectures remain opaque black-box systems. {Without:0, standardized:500, lineage:1300, tracking:1800, for:2300, training:2500, corpora:3100, proprietary:3700, architectures:4400, remain:5200, opaque:5700, black-box:6300, systems:7000}
 :: Việt: Nếu thiếu cơ chế theo dõi nguồn gốc chuẩn hóa cho kho ngữ liệu huấn luyện, các kiến trúc độc quyền sẽ mãi là những hệ thống hộp đen mờ ám.
+:: IPA: /wɪˈθaʊt ˈstændərˌdaɪzd ˈlɪniədʒ ˈtrækɪŋ fɔːr ˈtreɪnɪŋ ˈkɔːrpərə, prəˈpraɪəˌteri ˈɑːrkəˌtektʃərz rɪˈmeɪn oʊˈpeɪk blæk bɑːks ˈsɪstəmz./
 
 [00:52.50] International regulatory bodies are converging on mandatory red-teaming protocols prior to commercial deployment. {International:0, regulatory:800, bodies:1500, are:2000, converging:2200, on:2900, mandatory:3100, red-teaming:3800, protocols:4500, prior:5200, to:5600, commercial:5800, deployment:6500}
 :: Việt: Các cơ quan quản lý quốc tế đang đồng thuận về các quy trình kiểm thử tấn công giả lập bắt buộc trước khi triển khai thương mại.
+:: IPA: /ˌɪntərˈnæʃənəl ˈreɡjələˌtɔːri ˈbɑːdiz ɑːr kənˈvɜːrdʒɪŋ ɑːn ˈmændəˌtɔːri red ˈtiːmɪŋ ˈproʊtəˌkɔːlz ˈpraɪər tuː kəˈmɜːrʃəl dɪˈplɔɪmənt./
 
 [01:00.20] Engineers and policy ethicists must collaborate closely to ensure automated agents strictly adhere to human core values. {Engineers:0, and:700, policy:900, ethicists:1400, must:2100, collaborate:2400, closely:3100, to:3600, ensure:3800, automated:4300, agents:4900, strictly:5400, adhere:5900, to:6400, human:6600, core:7100, values:7500}
 :: Việt: Các kỹ sư và chuyên gia đạo đức chính sách phải hợp tác chặt chẽ để đảm bảo các tác tử tự động tuân thủ nghiêm ngặt các giá trị cốt lõi của con người.
+:: IPA: /ˈendʒəˈnɪrz ənd ˈpɑːləsi ˈeθɪsɪsts mʌst kəˈlæbərˌeɪt ˈkloʊsli tuː enˈʃʊr ˈɔːtəˌmeɪtɪd ˈeɪdʒənts ˈstrɪktli ədˈhɪr tuː ˈhjuːmən kɔːr ˈvæljuz./
 
 [01:08.50] Ultimately, responsible artificial intelligence development balances relentless technical innovation with societal welfare safeguards. {Ultimately:0, responsible:900, artificial:1700, intelligence:2300, development:3000, balances:3800, relentless:4400, technical:5100, innovation:5700, with:6400, societal:6700, welfare:7300, safeguards:7800}
 :: Việt: Suy cho cùng, việc phát triển trí tuệ nhân tạo có trách nhiệm phải cân bằng giữa sự đổi mới công nghệ không ngừng và các lá chắn bảo vệ phúc lợi xã hội.
+:: IPA: /ˈʌltəmətli, riˈspɑːnsəbəl ˌɑːrtəˈfɪʃəl ˌɪnˈtelədʒəns dɪˈveləpmənt ˈbælənsəz rɪˈlentlɪs ˈteknɪkəl ˌɪnəˈveɪʃən wɪð səˈsaɪɪtəl ˈwelˌfer ˈseɪfˌɡɑːrdz./
 
 # QUIZ
 Q1: What does the speaker argue about neural architecture interpretability?
@@ -492,33 +552,43 @@ tags: ["Finance", "Economics", "Monetary Policy", "Advanced", "C1"]
 # TRANSCRIPT
 [00:00.00] Persistent inflationary pressures have prompted central monetary authorities to execute quantitative tightening measures. {Persistent:0, inflationary:700, pressures:1600, have:2200, prompted:2400, central:2900, monetary:3400, authorities:4000, to:4700, execute:4900, quantitative:5500, tightening:6300, measures:6900}
 :: Việt: Áp lực lạm phát kéo dài đã thôi thúc các cơ quan điều hành tiền tệ trung ương thực thi các biện pháp thắt chặt định lượng.
+:: IPA: /pərˈsɪstənt ˌɪnˈfleɪʃəˌneri ˈpreʃərz hæv ˈprɑːmptɪd ˈsentrəl ˈmɑːnəˌteri əˈθɔːrətiz tuː ˈeksəˌkjuːt ˈkwɑːntɪˌteɪtɪv ˈtaɪtənɪŋ ˈmeʒərz./
 
 [00:07.80] Aggressive interest rate hikes intend to compress aggregate consumer demand and stabilize foreign exchange volatilities. {Aggressive:0, interest:700, rate:1200, hikes:1500, intend:2000, to:2400, compress:2600, aggregate:3200, consumer:3800, demand:4400, and:4900, stabilize:5100, foreign:5700, exchange:6200, volatilities:6800}
 :: Việt: Các đợt tăng lãi suất quyết liệt nhằm mục đích kiềm chế tổng cầu tiêu dùng và ổn định biến động tỷ giá ngoại hối.
+:: IPA: /əˈɡresɪv ˈɪntrəst reɪt haɪks ˌɪnˈtend tuː ˈkɑːmpres ˈæɡrəɡət kənˈsuːmər dɪˈmænd ənd ˈsteɪbəˌlaɪz ˈfɔːrən ɪksˈtʃeɪndʒ ˌvɑːləˈtɪlɪtiz./
 
 [00:15.50] However, excessively synchronized global contraction risks precipitating capital flight from emerging sovereign debt markets. {However:0, excessively:600, synchronized:1400, global:2200, contraction:2700, risks:3500, precipitating:3900, capital:4700, flight:5200, from:5600, emerging:5800, sovereign:6300, debt:6900, markets:7200}
 :: Việt: Tuy nhiên, việc đồng loạt thắt chặt tiền tệ trên quy mô toàn cầu tiềm ẩn nguy cơ kích hoạt làn sóng tháo chạy vốn khỏi các thị trường nợ công mới nổi.
+:: IPA: /ˌhaʊˈevər, ɪkˈsesɪvli ˈsɪŋkrəˌnaɪzd ˈɡloʊbəl kənˈtrækʃən rɪsks prɪˈsɪpəˌteɪtɪŋ ˈkæpətəl flaɪt frʌm ɪˈmɜːrdʒɪŋ ˈsɑːvrən det ˈmɑːrkəts./
 
 [00:23.50] Commercial banking institutions are proactively fortifying liquidity reserves to withstand deteriorating credit quality. {Commercial:0, banking:700, institutions:1200, are:2000, proactively:2200, fortifying:2900, liquidity:3600, reserves:4200, to:4800, withstand:5000, deteriorating:5600, credit:6400, quality:6900}
 :: Việt: Các định chế ngân hàng thương mại đang chủ động gia cố nguồn dự trữ thanh khoản để chống chịu trước sự suy giảm chất lượng tín dụng.
+:: IPA: /kəˈmɜːrʃəl ˈbæŋkɪŋ ˌɪnstɪˈtuːʃənz ɑːr ˌproʊˈæktɪvˌliː ˈfɔːrtɪˌfaɪɪŋ lɪˈkwɪdəti rɪˈzɜːrvz tuː wɪθˈstænd dɪˈtɪriərˌeɪtɪŋ ˈkredət ˈkwɑːləti./
 
 [00:31.20] Fiscal policymakers must coordinate judiciously with monetary governors to avert prolonged economic stagnation. {Fiscal:0, policymakers:600, must:1400, coordinate:1700, judiciously:2400, with:3100, monetary:3300, governors:3900, to:4500, avert:4700, prolonged:5200, economic:5800, stagnation:6400}
 :: Việt: Các nhà hoạch định chính sách tài khóa cần phối hợp thận trọng với các thống đốc tiền tệ để ngăn chặn suy thoái kinh tế kéo dài.
+:: IPA: /ˈfɪskəl ˈpɑːləsiˌmeɪkərz mʌst koʊˈɔːrdənət dʒuˈdɪʃɪsli wɪð ˈmɑːnəˌteri ˈɡʌvərnərz tuː əˈvɜːrt prəˈlɔːŋd ˌekəˈnɑːmɪk stæɡˈneɪʃən./
 
 [00:39.00] Sovereign bond yield curves have inverted, signaling deep apprehensions about impending recessionary headwinds. {Sovereign:0, bond:700, yield:1100, curves:1500, have:2000, inverted:2300, signaling:3000, deep:3600, apprehensions:4000, about:4800, impending:5300, recessionary:6000, headwinds:6800}
 :: Việt: Đường cong lợi suất trái phiếu chính phủ đã đảo ngược, báo hiệu những lo ngại sâu sắc về các cơn gió ngược suy thoái sắp tới.
+:: IPA: /ˈsɑːvrən bɑːnd jiːld kɜːrvz hæv ˌɪnˈvɜːrtɪd, ˈsɪɡnəlɪŋ diːp ˌæprɪˈhenʃənz əˈbaʊt ˌɪmˈpendɪŋ riˈseʃəˌneri ˈheˌdwɪndz./
 
 [00:46.80] Institutional asset managers are recalibrating portfolio allocations toward defensive fixed-income instruments. {Institutional:0, asset:900, managers:1300, are:1900, recalibrating:2100, portfolio:2900, allocations:3500, toward:4200, defensive:4600, fixed-income:5300, instruments:6200}
 :: Việt: Các nhà quản lý tài sản tổ chức đang tái cơ cấu phân bổ danh mục đầu tư sang các công cụ thu nhập cố định mang tính phòng thủ.
+:: IPA: /ˌɪnstɪˈtuːʃənəl ˈæˌset ˈmænədʒərz ɑːr ˌriːˈkælɪbreɪtɪŋ pɔːrtˈfoʊliˌoʊ ˌæləˈkeɪʃənz təˈwɔːrd dɪˈfensɪv fɪkst ˈɪnˌkʌm ˈɪnstrəmənts./
 
 [00:54.50] Currency depreciations against the benchmark reserve asset exacerbate imported inflation for developing trade partners. {Currency:0, depreciations:600, against:1400, the:1800, benchmark:2000, reserve:2600, asset:3100, exacerbate:3600, imported:4300, inflation:4800, for:5400, developing:5700, trade:6300, partners:6700}
 :: Việt: Đồng nội tệ mất giá so với tài sản dự trữ chuẩn làm trầm trọng thêm tình trạng lạm phát nhập khẩu đối với các đối tác thương mại đang phát triển.
+:: IPA: /ˈkɜːrənsi dɪˌpriːʃiˈeɪʃənz əˈɡenst ðə ˈbentʃˌmɑːrk rɪˈzɜːrv ˈæˌset ɪɡˈzæsərˌbeɪt ˌɪmˈpɔːrtɪd ˌɪnˈfleɪʃən fɔːr dɪˈveləpɪŋ treɪd ˈpɑːrtnərz./
 
 [01:02.20] Financial stability oversight councils are vigilantly monitoring systemic vulnerabilities across non-bank shadow lenders. {Financial:0, stability:600, oversight:1200, councils:1700, are:2200, vigilantly:2500, monitoring:3200, systemic:3800, vulnerabilities:4400, across:5200, non-bank:5600, shadow:6300, lenders:6800}
 :: Việt: Các hội đồng giám sát ổn định tài chính đang cảnh giác theo dõi các lỗ hổng mang tính hệ thống trong các tổ chức tín dụng đen phi ngân hàng.
+:: IPA: /fəˈnænʃəl stəˈbɪlɪti ˈoʊvərˌsaɪt ˈkaʊnsəlz ɑːr ˈvɪdʒɪləntli ˈmɑːnətərɪŋ sɪˈstemɪk ˌvʌlnərəˈbɪlɪtiz əˈkrɔːs ˈnɑːnˈbæŋk ˈʃæˌdoʊ ˈlendərz./
 
 [01:10.00] Achieving a resilient soft landing demands delicate calibration between inflation containment and sustainable employment growth. {Achieving:0, a:600, resilient:800, soft:1400, landing:1800, demands:2400, delicate:3000, calibration:3600, between:4300, inflation:4800, containment:5400, and:6200, sustainable:6400, employment:7100, growth:7800}
 :: Việt: Để đạt được cú hạ cánh mềm vững chắc đòi hỏi sự cân chỉnh tinh tế giữa việc kiềm chế lạm phát và duy trì tăng trưởng việc làm bền vững.
+:: IPA: /əˈtʃiːvɪŋ ə rɪˈzɪljənt sɑːft ˈlændɪŋ dɪˈmændz ˈdeləkət ˌkælɪˈbreɪʃən bɪˈtwiːn ˌɪnˈfleɪʃən kənˈteɪnmənt ənd səˈsteɪnəbəl emˈplɔɪmənt ɡroʊθ./
 
 # QUIZ
 Q1: What is the main objective of central banks implementing aggressive interest rate hikes?

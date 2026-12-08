@@ -22,8 +22,24 @@ vi.mock("next/link", () => ({
 
 vi.mock("framer-motion", () => ({
   motion: {
-    div: ({ children, ...rest }: any) => <div {...rest}>{children}</div>,
-    span: ({ children, ...rest }: any) => <span {...rest}>{children}</span>,
+    div: ({ children, initial, animate, exit, transition, ...rest }: any) => {
+      void initial;
+      void animate;
+      void exit;
+      void transition;
+      return <div {...rest}>{children}</div>;
+    },
+    span: ({ children, layoutId, transition, ...rest }: any) => {
+      void layoutId;
+      void transition;
+      return <span {...rest}>{children}</span>;
+    },
+    button: ({ children, whileTap, whileHover, transition, ...rest }: any) => {
+      void whileTap;
+      void whileHover;
+      void transition;
+      return <button {...rest}>{children}</button>;
+    },
   },
   AnimatePresence: ({ children }: any) => <>{children}</>,
 }));
@@ -233,6 +249,7 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     render(<ProfilePage />);
 
     expect(await screen.findByRole("heading", { name: "Trần An" })).toBeInTheDocument();
+    expect(screen.queryByText("@an_learner")).not.toBeInTheDocument();
     expect(screen.getByText(/TOEIC/)).toBeInTheDocument();
     expect(screen.getByText(/42\/50 từ/)).toBeInTheDocument();
     expect(screen.queryByText("25p")).not.toBeInTheDocument();
@@ -242,7 +259,7 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     expect(screen.queryByText(/Master Scholar/)).not.toBeInTheDocument();
   });
 
-  it("surfaces server 409 username conflict error inside edit form without fake success toast", async () => {
+  it("opens ProfileEditDrawer inline without a floating modal, surfaces server 409 username conflict error, and closes on ESC", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       if (url.includes("/api/auth/me")) {
@@ -271,7 +288,11 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     render(<ProfilePage />);
     await screen.findByRole("heading", { name: "Trần An" });
 
-    fireEvent.click(screen.getAllByRole("button", { name: /Chỉnh sửa/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /Chỉnh sửa hồ sơ/i }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Chỉnh sửa thông tin hồ sơ" })
+    ).toBeInTheDocument();
     const usernameInput = screen.getByLabelText(/Username định danh/i);
     fireEvent.change(usernameInput, { target: { value: "taken_user" } });
     fireEvent.click(screen.getByRole("button", { name: /Lưu thay đổi/i }));
@@ -279,6 +300,11 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Tên đăng nhập đã được sử dụng!");
     expect(useUserStore.getState().user?.username).toBe("an_learner");
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(
+      screen.queryByRole("region", { name: "Chỉnh sửa thông tin hồ sơ" })
+    ).not.toBeInTheDocument();
   });
 
   it("equips an owned cosmetic via POST /api/shop/equip", async () => {
@@ -348,7 +374,7 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
 
     render(<AchievementsPage />);
     expect(
-      await screen.findByRole("heading", { name: "Bộ sưu tập Thành tích" })
+      await screen.findByRole("heading", { name: "Thành tích" })
     ).toBeInTheDocument();
     expect(screen.getByText("Bước Chân Đầu Tiên")).toBeInTheDocument();
     expect(screen.getByText("Kho Tàng Từ Vựng")).toBeInTheDocument();
@@ -416,7 +442,8 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
     });
   });
 
-  it("renders unboxed /settings page and surfaces inline validation when saving short fullName", async () => {
+  it("renders streamlined /settings page with segmented study goals, TTS modal trigger, and safe cache clear", async () => {
+    localStorage.setItem("xp_daily_challenges_user_ui_1", JSON.stringify([{ id: "q1" }]));
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes("/api/auth/me")) {
@@ -431,14 +458,43 @@ describe("Profile & Achievements Unboxed Editorial UI", () => {
 
     render(<SettingsPage />);
     expect(
-      await screen.findByRole("heading", { name: "Cài đặt tài khoản và học tập" })
+      await screen.findByRole("heading", { name: "Cài đặt" })
     ).toBeInTheDocument();
 
-    const nameInput = screen.getByLabelText("Họ và tên");
-    fireEvent.change(nameInput, { target: { value: "A" } });
-    fireEvent.click(screen.getByRole("button", { name: /Lưu hồ sơ cá nhân/i }));
+    // Account summary avoids duplicate @handle & delegates editing back to /profile
+    expect(screen.queryByText("@an_learner")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Chỉnh sửa ở Hồ sơ/i })).toHaveAttribute(
+      "href",
+      "/profile"
+    );
 
-    const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Tên hiển thị cần ít nhất 2 ký tự.");
+    // Segmented daily goal pills persist cleanly
+    fireEvent.click(screen.getByRole("radio", { name: "15 từ" }));
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith(
+        "/api/user/profile",
+        expect.objectContaining({
+          method: "POST",
+          body: expect.stringContaining('"dailyGoal":15'),
+        })
+      );
+    });
+
+    // Inline TTS panel opens in-place inside Settings without a floating dialog
+    fireEvent.click(screen.getByRole("button", { name: /Tùy chỉnh giọng đọc/i }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(
+      await screen.findByRole("region", { name: "Cài đặt giọng đọc" })
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(
+      screen.queryByRole("region", { name: "Cài đặt giọng đọc" })
+    ).not.toBeInTheDocument();
+
+    // Safe cache clear removes daily challenges cache while preserving xp_user_settings_*
+    fireEvent.click(screen.getByRole("button", { name: /Dọn bộ nhớ tạm/i }));
+    expect(localStorage.getItem("xp_daily_challenges_user_ui_1")).toBeNull();
+    expect(localStorage.getItem("xp_user_settings_user_ui_1")).not.toBeNull();
   });
 });

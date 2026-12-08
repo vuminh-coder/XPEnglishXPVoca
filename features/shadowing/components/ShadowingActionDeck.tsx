@@ -2,12 +2,12 @@
 
 import React, { useEffect, useRef } from "react";
 import {
-  Eye,
-  EyeOff,
   Headphones,
+  Languages,
   Mic,
   Pause,
   RotateCcw,
+  Speech,
   Volume2,
 } from "lucide-react";
 
@@ -19,10 +19,15 @@ export interface ShadowingActionDeckProps {
   isPlayingUserAudio: boolean;
   setIsPlayingUserAudio: (playing: boolean) => void;
   userAudioPlayerRef: React.RefObject<HTMLAudioElement | null>;
-  hasHelperContent: boolean;
+  hasHelperContent?: boolean;
+  hasTranslation?: boolean;
+  hasIpa?: boolean;
   hideTranslation: boolean;
   onToggleHideTranslation: () => void;
+  showIpa?: boolean;
+  onToggleShowIpa?: () => void;
   canReset: boolean;
+  hideReset?: boolean;
   onStartRecording: () => void;
   onStopRecording: () => void;
   onToggleSampleAudio: () => void;
@@ -99,10 +104,15 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
     isPlayingUserAudio,
     setIsPlayingUserAudio,
     userAudioPlayerRef,
-    hasHelperContent,
+    hasHelperContent = false,
+    hasTranslation,
+    hasIpa = false,
     hideTranslation,
     onToggleHideTranslation,
+    showIpa = false,
+    onToggleShowIpa,
     canReset,
+    hideReset = false,
     onStartRecording,
     onStopRecording,
     onToggleSampleAudio,
@@ -231,28 +241,41 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
 
         {/* Tier 3 (Borderless Ghost Right Utilities — Zero Visual Clutter) */}
         <div className="flex items-center justify-end gap-1 ml-auto">
-          {hasHelperContent && (
+          {(hasTranslation ?? hasHelperContent) && (
             <button
               type="button"
               aria-pressed={!hideTranslation}
               onClick={onToggleHideTranslation}
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+              title={!hideTranslation ? "Ẩn bản dịch tiếng Việt" : "Hiện bản dịch tiếng Việt"}
+              className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                !hideTranslation
+                  ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
+                  : "text-sub hover:text-main hover:bg-surface-hover"
+              }`}
             >
-              {!hideTranslation ? (
-                <>
-                  <EyeOff className="w-3.5 h-3.5 shrink-0" />
-                  <span>Ẩn gợi ý</span>
-                </>
-              ) : (
-                <>
-                  <Eye className="w-3.5 h-3.5 shrink-0" />
-                  <span>Dịch · IPA</span>
-                </>
-              )}
+              <Languages className="w-3.5 h-3.5 shrink-0" />
+              <span>{!hideTranslation ? "Ẩn dịch" : "Hiện dịch"}</span>
             </button>
           )}
 
-          {canReset && !isRecording && (
+          {hasIpa && onToggleShowIpa && (
+            <button
+              type="button"
+              aria-pressed={showIpa}
+              onClick={onToggleShowIpa}
+              title={showIpa ? "Ẩn phiên âm IPA" : "Xem phiên âm IPA của câu"}
+              className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                showIpa
+                  ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
+                  : "text-sub hover:text-main hover:bg-surface-hover"
+              }`}
+            >
+              <Speech className="w-3.5 h-3.5 shrink-0" />
+              <span>{showIpa ? "Ẩn IPA" : "Xem IPA"}</span>
+            </button>
+          )}
+
+          {canReset && !hideReset && !isRecording && (
             <button
               type="button"
               onClick={onResetSentence}

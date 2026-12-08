@@ -68,6 +68,8 @@ export interface UnifiedListeningSpeakingStudioProps {
   setAutoNextSentence: (val: boolean) => void;
   hideTranslation: boolean;
   setHideTranslation: React.Dispatch<React.SetStateAction<boolean>>;
+  showIpa?: boolean;
+  setShowIpa?: React.Dispatch<React.SetStateAction<boolean>>;
   elapsedTime: number;
   onElapsedTimeTick: (sec: number) => void;
   onBackToListing: () => void;
@@ -89,6 +91,7 @@ export interface UnifiedListeningSpeakingStudioProps {
     matchedCount: number;
     totalCount: number;
   }) => void;
+  onDictationResetSentence?: () => void;
   onDictationWordMatched: (word: string) => void;
   // Shadowing recorder props
   isRecording: boolean;
@@ -166,6 +169,8 @@ function UnifiedListeningSpeakingStudioComponent({
   setAutoNextSentence,
   hideTranslation,
   setHideTranslation,
+  showIpa,
+  setShowIpa,
   elapsedTime,
   onElapsedTimeTick,
   onBackToListing,
@@ -182,6 +187,7 @@ function UnifiedListeningSpeakingStudioComponent({
   secondaryCompletedSentences,
   completedLessonIds,
   onDictationSentenceCompleted,
+  onDictationResetSentence,
   onDictationWordMatched,
   isRecording,
   recordingTime,
@@ -270,8 +276,6 @@ function UnifiedListeningSpeakingStudioComponent({
         currentMode={practiceMode}
         onModeChange={onPracticeModeChange}
         lessonQueryId={rawIdParam || selectedLessonId || "1"}
-        isBookmarked={isCurrentSentenceBookmarked}
-        onToggleBookmark={onToggleBookmark}
         accent={currentAccent}
         onAccentChange={onAccentChange}
         showAccentSwitcher={!isVideoLesson || mediaDisplayMode === "audio"}
@@ -372,6 +376,7 @@ function UnifiedListeningSpeakingStudioComponent({
                 repeatKey="Space"
                 recordKey="W"
                 recordLabel={isShadowing ? "thu/dừng" : "để viết"}
+                showNextHint={isShadowing}
               />
 
               {/* 3.3 SENTENCE UTILITY TOOLBAR (+1 Merge unlocked for both Dictation & Shadowing) */}
@@ -418,9 +423,17 @@ function UnifiedListeningSpeakingStudioComponent({
                     onToggleTranslation={() =>
                       setHideTranslation((prev) => !prev)
                     }
+                    showIpa={showIpa}
+                    onToggleIpa={
+                      setShowIpa ? () => setShowIpa((prev) => !prev) : undefined
+                    }
                     onWordClick={onWordClick}
                     onWordMatched={onDictationWordMatched}
                     onSentenceCompleted={onDictationSentenceCompleted}
+                    onNextSentence={onNextSentence}
+                    onResetSentence={onDictationResetSentence}
+                    isLastSentence={currentSentenceIndex >= totalSentencesCount - 1}
+                    autoNextSentence={autoNextSentence}
                     onPlayAudio={onTogglePlayCurrentSentence}
                     sentenceXpReward={20}
                     customProperNouns={
@@ -453,6 +466,8 @@ function UnifiedListeningSpeakingStudioComponent({
                   wordTokenRefs={wordTokenRefs}
                   hideTranslation={hideTranslation}
                   setHideTranslation={setHideTranslation}
+                  showIpa={showIpa}
+                  setShowIpa={setShowIpa}
                   autoNextSentence={autoNextSentence}
                   onWordClick={onWordClick}
                   onSpeakWord={onSpeakWord}

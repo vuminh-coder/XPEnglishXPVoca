@@ -27,6 +27,7 @@ export interface ShadowingEvaluationStripProps {
   aiAnalysisResult?: ShadowingEvaluationData | null;
   autoNextSentence?: boolean;
   onRetryRecord: () => void;
+  onResetSentence?: () => void;
   onPracticeWord: (word: string) => void;
 }
 
@@ -49,6 +50,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
     aiAnalysisResult,
     autoNextSentence = true,
     onRetryRecord,
+    onResetSentence,
     onPracticeWord,
   }) {
     const weakWordSummary = useMemo(() => {
@@ -147,7 +149,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                   </span>
                   {" · "}
                   {autoNextSentence
-                    ? "Tự động chuyển câu tiếp theo"
+                    ? "Tự động chuyển câu sau 5s"
                     : "Bấm Enter sang câu tiếp theo"}
                 </span>
               ) : resolvedScore === 0 ? (
@@ -176,7 +178,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                     </React.Fragment>
                   ))}
                   {weakWordSummary.remainingCount > 0 && (
-                    <span className="text-[0.6875rem] font-medium text-muted-theme tabular-nums">
+                    <span className="text-xs font-medium text-muted-theme tabular-nums">
                       (+{weakWordSummary.remainingCount})
                     </span>
                   )}
@@ -188,16 +190,29 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
               )}
             </div>
 
-            {/* Right Clean Pill Action (Matching AudioSectionHeader Đổi bài pill, zero inner keycap boxes) */}
-            {resolvedScore < 80 && (
+            {/* Right Clean Pill Action (Thu lại when < 80, Làm lại when >= 80) */}
+            {resolvedScore < 80 ? (
               <button
                 type="button"
                 onClick={onRetryRecord}
-                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto"
+                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <RotateCcw className="w-3 h-3 text-brand-text" />
                 <span>Thu lại</span>
               </button>
+            ) : (
+              onResetSentence && (
+                <button
+                  type="button"
+                  onClick={onResetSentence}
+                  aria-label="Làm lại câu này"
+                  title="Xóa bản thu & làm lại câu này"
+                  className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                >
+                  <RotateCcw className="w-3 h-3 text-brand-text" />
+                  <span>Làm lại</span>
+                </button>
+              )
             )}
           </motion.div>
         )}

@@ -330,5 +330,66 @@ describe("Dictation Sequential Checking, Space/W Shortcuts & Visual Near-Miss Fe
       expect(firstLetterBtn).toBeDisabled();
       expect(revealWordBtn).toBeDisabled();
     });
+
+    it("enforces Hướng A proper-noun non-spoiler reveal, keeps Kiểm tra/Câu tiếp removed, shows 5s auto-next & single Làm lại, and advances on Enter", () => {
+      const onNextSentence = vi.fn();
+      const onResetSentence = vi.fn();
+
+      render(
+        <DictationWorkspace
+          sentenceText="Good morning! Welcome to Sunrise Bakery."
+          sentenceId={202}
+          translation="Chào buổi sáng! Chào mừng quý khách đến với tiệm bánh Sunrise."
+          autoNextSentence={true}
+          onNextSentence={onNextSentence}
+          onResetSentence={onResetSentence}
+        />
+      );
+
+      // 1. Proper nouns are NOT exposed at word 0 (zero spoiler)
+      expect(screen.queryByRole("button", { name: "Sunrise" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Bakery" })).not.toBeInTheDocument();
+      expect(screen.getByText("2 tên riêng")).toBeInTheDocument();
+
+      // 2. Honest independent toggle buttons: when no IPA exists, Xem IPA is hidden (zero fabricated IPA); Hiện dịch -> Ẩn dịch
+      const toggleTransBtn = screen.getByRole("button", { name: /Hiện dịch/i });
+      expect(toggleTransBtn).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Dịch · IPA/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Xem IPA/i })).not.toBeInTheDocument();
+      fireEvent.click(toggleTransBtn);
+      expect(screen.getByRole("button", { name: /Ẩn dịch/i })).toBeInTheDocument();
+
+      // 3. No Kiểm tra or Câu tiếp buttons on the Action Deck; Enter handles submission cleanly
+      expect(screen.queryByRole("button", { name: /^Kiểm tra$/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Câu tiếp$/i })).not.toBeInTheDocument();
+
+      const input = screen.getByRole("textbox") as HTMLInputElement;
+      fireEvent.change(input, { target: { value: "Good morning Welcome to" } });
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(input.value).toBe("");
+
+      // 4. Contextual proper noun "Sunrise" appears only now that cursor reached word #5 ("Bakery" still hidden!)
+      const sunriseChip = screen.getByRole("button", { name: "Sunrise" });
+      expect(screen.queryByRole("button", { name: "Bakery" })).not.toBeInTheDocument();
+      fireEvent.click(sunriseChip);
+      expect(input.value).toBe("Sunrise");
+      fireEvent.keyDown(input, { key: "Enter" });
+
+      // 5. Next proper noun "Bakery" appears only after "Sunrise" is matched
+      const bakeryChip = screen.getByRole("button", { name: "Bakery" });
+      fireEvent.click(bakeryChip);
+      fireEvent.keyDown(input, { key: "Enter" });
+
+      // 6. On completion: shows 5s auto-next indicator, single Làm lại button (cancels timer), and Enter advances
+      expect(screen.getByText(/Tự động chuyển câu sau 5s/i)).toBeInTheDocument();
+      const resetButtons = screen.getAllByRole("button", { name: /Làm lại/i });
+      expect(resetButtons).toHaveLength(1);
+
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(onNextSentence).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(resetButtons[0]);
+      expect(onResetSentence).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -225,11 +225,11 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         </AnimatePresence>
       </div>
 
-      {/* Responsive Wrapped Underline Tabs (All 5 skills fit cleanly without clipping at 1280px or 375px) */}
+      {/* Evenly Distributed Underline Tabs (5 equal columns on tablet/desktop, full-width wrap on narrow mobile) */}
       <div
         role="tablist"
         aria-label="Chọn kỹ năng luyện tập"
-        className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1 border-b border-theme select-none"
+        className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:grid sm:grid-cols-5 sm:gap-1 border-b border-theme select-none"
       >
         {SKILL_TAB_CONFIGS.map((tab, tabIdx) => {
           const isActive = activeSkillTab === tab.id;
@@ -257,7 +257,7 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   nextBtn?.focus();
                 }
               }}
-              className={`relative pb-2 pt-1 text-xs transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap border-b-2 -mb-px ${
+              className={`relative pb-2.5 pt-1.5 px-1 sm:px-2 sm:w-full text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded-t-md ${
                 isActive
                   ? "border-brand text-brand-text font-semibold"
                   : "border-transparent text-sub hover:text-main font-medium"

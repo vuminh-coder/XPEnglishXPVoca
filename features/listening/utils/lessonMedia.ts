@@ -129,6 +129,8 @@ export function buildEffectiveSentence<
     endTime?: number;
     duration?: number;
     ipa?: string;
+    ipaUs?: string;
+    ipaUk?: string;
     vietnamese?: string;
     translation?: string;
   },
@@ -140,10 +142,13 @@ export function buildEffectiveSentence<
   const combinedVn = `${sentence.vietnamese || sentence.translation || ""} ${
     nextSentence.vietnamese || nextSentence.translation || ""
   }`.trim();
+  const sIpa = (sentence.ipa || sentence.ipaUs || sentence.ipaUk || "").trim();
+  const nIpa = (nextSentence.ipa || nextSentence.ipaUs || nextSentence.ipaUk || "").trim();
+  const stripSlashes = (val: string) => val.replace(/^\/+|\/+$/g, "").trim();
   const combinedIpa =
-    sentence.ipa && nextSentence.ipa
-      ? `${sentence.ipa} ${nextSentence.ipa}`
-      : sentence.ipa || nextSentence.ipa;
+    sIpa && nIpa
+      ? `/${stripSlashes(sIpa)} ${stripSlashes(nIpa)}/`
+      : sIpa || nIpa || undefined;
   const start = sentence.startTime ?? 0;
   const combinedEndTime = nextSentence.endTime || (sentence.endTime ?? start) + 3;
   const sWords = (sentence as any).wordTimings;

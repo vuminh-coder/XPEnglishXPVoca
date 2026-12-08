@@ -11,6 +11,7 @@ export interface StudioSentenceMetaBarProps {
   repeatKey?: "Ctrl" | "Space" | string;
   recordKey?: string;
   recordLabel?: string;
+  showNextHint?: boolean;
   className?: string;
   rightExtra?: React.ReactNode;
 }
@@ -30,6 +31,7 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
     repeatKey = "Ctrl",
     recordKey,
     recordLabel = "thu/dừng",
+    showNextHint = true,
     className = "",
     rightExtra,
   }) {
@@ -65,11 +67,11 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
               <>
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 {scoreText.startsWith("Đã đạt") ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-sans bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-sans bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
                     <span>{scoreText}</span>
                   </span>
                 ) : scoreText.startsWith("Chưa đạt") ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.6875rem] font-bold font-sans bg-rose-500/12 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-sans bg-rose-500/12 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25">
                     <span>{scoreText}</span>
                   </span>
                 ) : (
@@ -83,7 +85,7 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
         </div>
 
         {/* Right: Clean Inline Keyboard Shortcut Hints & Extra Actions */}
-        <div className="flex items-center gap-2.5 text-[0.71875rem] font-sans">
+        <div className="flex items-center gap-2.5 text-xs font-sans">
           {recordKey && (
             <>
               <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
@@ -92,27 +94,33 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
                 </kbd>
                 <span>{recordLabel}</span>
               </span>
-              <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
+              {(showNextHint || repeatKey) && (
+                <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
+              )}
             </>
           )}
 
-          <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-            <kbd className="font-sans font-bold text-slate-700 dark:text-slate-200">
-              Enter
-            </kbd>
-            <span>câu tiếp</span>
-          </span>
-
-          {repeatKey && (
+          {showNextHint && (
             <>
-              <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
               <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
                 <kbd className="font-sans font-bold text-slate-700 dark:text-slate-200">
-                  {repeatKey}
+                  Enter
                 </kbd>
-                <span>{repeatKey === "Space" ? "phát/dừng" : "nghe lại"}</span>
+                <span>câu tiếp</span>
               </span>
+              {repeatKey && (
+                <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
+              )}
             </>
+          )}
+
+          {repeatKey && (
+            <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
+              <kbd className="font-sans font-bold text-slate-700 dark:text-slate-200">
+                {repeatKey}
+              </kbd>
+              <span>{repeatKey === "Space" ? "phát/dừng" : "nghe lại"}</span>
+            </span>
           )}
 
           {rightExtra}

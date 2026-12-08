@@ -95,7 +95,7 @@ describe("Shadowing & Dictation Media System Integration Suite", () => {
       expect(effective?.translation).toBe(
         "Hôm nay bạn thế nào? Tôi cảm thấy rất tuyệt, cảm ơn bạn."
       );
-      expect(effective?.ipa).toBe("/haʊ ɑːr juː ˈduːɪŋ/ /aɪ æm ˈfiːlɪŋ/");
+      expect(effective?.ipa).toBe("/haʊ ɑːr juː ˈduːɪŋ aɪ æm ˈfiːlɪŋ/");
       expect(effective?.startTime).toBe(0);
       expect(effective?.endTime).toBe(7.8);
       expect(effective?.duration).toBe(7.8);

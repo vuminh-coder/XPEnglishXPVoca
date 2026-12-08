@@ -172,9 +172,14 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
   it("1. Idle State: deduplicates translation switch, hides orphan reset icon, and keeps pills free of inner <kbd> boxes", () => {
     render(<ShadowingStudioWorkspace {...createBaseProps()} />);
 
-    // Duplicate "Ẩn dịch" checkbox in StudioSentenceToolbar is removed in Shadowing
-    expect(screen.queryByText("Ẩn dịch")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Ẩn gợi ý/i })).toBeInTheDocument();
+    // Duplicate "Ẩn dịch" checkbox in StudioSentenceToolbar is removed in Shadowing; separate Hiện/Ẩn dịch & Xem IPA buttons sit on Action Deck
+    expect(screen.queryByRole("checkbox", { name: /Ẩn dịch/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ẩn dịch/i })).toBeInTheDocument();
+    const xemIpaBtn = screen.getByRole("button", { name: /Xem IPA/i });
+    expect(xemIpaBtn).toBeInTheDocument();
+    fireEvent.click(xemIpaBtn);
+    expect(screen.getByRole("button", { name: /Ẩn IPA/i })).toBeInTheDocument();
+    expect(screen.getByTestId("studio-ipa-panel")).toHaveTextContent(/\/ɡʊd ˈmɔːrnɪŋ æt ðə ˈbeɪkəri\//);
 
     // Orphan reset button is hidden before recording/scoring
     expect(screen.queryByRole("button", { name: /Làm lại câu này/i })).not.toBeInTheDocument();
@@ -316,6 +321,8 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
     expect(screen.getByText(/Đạt chuẩn phát âm/i)).toBeInTheDocument();
     expect(screen.getByText("+15 XP")).toBeInTheDocument();
     expect(screen.getByText("✓ 88/100")).toBeInTheDocument();
+    expect(screen.getByText(/Tự động chuyển câu sau 5s/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Làm lại/i })).toHaveLength(1);
   });
 
   it("6. Zero-Speech (0 điểm) State: keeps word tokens neutral white and renders calm guidance instead of red wall", () => {

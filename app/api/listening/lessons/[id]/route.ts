@@ -22,7 +22,7 @@ export async function GET(
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
 
-    const cacheKey = `listening_lesson_detail_v6:${id}:${userId || "guest"}`;
+    const cacheKey = `listening_lesson_detail_v7:${id}:${userId || "guest"}`;
     const cached = memoryCache.get<any>(cacheKey);
     const canonicalId = resolveCanonicalLessonId(id);
     if (cached && (isSameLessonId(cached.id, id) || (canonicalId && isSameLessonId(cached.id, canonicalId)))) {
@@ -398,7 +398,7 @@ export async function GET(
     // Cache the resolved lesson data for 5 minutes (300 seconds)
     memoryCache.set(cacheKey, lessonData, 300);
     if (lessonData.id && lessonData.id !== id) {
-      memoryCache.set(`listening_lesson_detail:${lessonData.id}:${userId || "guest"}`, lessonData, 300);
+      memoryCache.set(`listening_lesson_detail_v7:${lessonData.id}:${userId || "guest"}`, lessonData, 300);
     }
 
     return NextResponse.json({

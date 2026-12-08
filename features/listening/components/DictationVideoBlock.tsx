@@ -163,6 +163,7 @@ export const DictationVideoBlock: React.FC<DictationVideoBlockProps> = React.mem
             repeatKey={repeatKey}
             recordKey={recordKey}
             recordLabel={recordLabel}
+            showNextHint={false}
             rightExtra={metaRightExtra}
           />
         )}

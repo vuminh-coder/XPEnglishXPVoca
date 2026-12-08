@@ -24,21 +24,27 @@ tags: ["Office", "Relocation", "TOEIC"]
 # TRANSCRIPT
 [00:00.00] Attention all employees. {Attention:0, all:400, employees:850}
 :: Việt: Xin chú ý, toàn thể nhân viên.
+:: IPA: /əˈtenʃən ɔːl emˈplɔɪiz./
 
 [00:02.50] Due to the upcoming renovation of the third floor, all staff members working there will be temporarily relocated to the second floor. {Due:0, to:300, the:500, upcoming:750, renovation:1400, of:2100, the:2350, third:2650, floor:3100, all:3800, staff:4150, members:4500, working:5000, there:5500, will:5800, be:6100, temporarily:6400, relocated:7500, to:8300, the:8500, second:8800, floor:9300}
 :: Việt: Do đợt tu sửa sắp tới ở tầng ba, toàn bộ nhân viên làm việc tại đây sẽ tạm thời di dời xuống tầng hai.
+:: IPA: /duː tuː ði ˈʌpˌkʌmɪŋ ˌrenəˈveɪʃən ʌv ðə θɜːrd flɔːr, ɔːl stæf ˈmembərz ˈwɜːrkɪŋ ðer wɪl biː ˌtempərˈerəli ˌriːˈloʊkeɪtɪd tuː ðə ˈsekənd flɔːr./
 
 [00:13.00] Please make sure to pack your personal belongings by Friday afternoon. {Please:0, make:400, sure:700, to:1000, pack:1200, your:1600, personal:1900, belongings:2600, by:3400, Friday:3700, afternoon:4300}
 :: Việt: Xin hãy đảm bảo đóng gói các đồ dùng cá nhân trước chiều Thứ Sáu.
+:: IPA: /pliːz meɪk ʃʊr tuː pæk jɔːr ˈpɜːrsɪnəl bɪˈlɔːŋɪŋz baɪ ˈfraɪdi ˌæftərˈnuːn./
 
 [00:19.00] The renovation is expected to take approximately three weeks. {The:0, renovation:300, is:1000, expected:1300, to:1800, take:2000, approximately:2400, three:3400, weeks:3800}
 :: Việt: Quá trình tu sửa dự kiến sẽ kéo dài khoảng ba tuần.
+:: IPA: /ðə ˌrenəˈveɪʃən ɪz ɪkˈspektəd tuː teɪk əˈprɑːksəmətli θriː wiːks./
 
 [00:24.00] During this time, the elevators on the east side of the building will be out of service. {During:0, this:400, time:750, the:1200, elevators:1500, on:2300, the:2500, east:2800, side:3350, of:3700, the:3900, building:4200, will:4800, be:5050, out:5300, of:5550, service:5800}
 :: Việt: Trong suốt thời gian này, các thang máy ở phía đông tòa nhà sẽ tạm ngừng hoạt động.
+:: IPA: /ˈdʊrɪŋ ðɪs taɪm, ði ˈeləˌveɪtərz ɑːn ði iːst saɪd ʌv ðə ˈbɪldɪŋ wɪl biː aʊt ʌv ˈsɜːrvəs./
 
 [00:32.00] We apologize for any inconvenience. {We:0, apologize:400, for:1000, any:1300, inconvenience:1600}
 :: Việt: Chúng tôi vô cùng xin lỗi vì sự bất tiện này.
+:: IPA: /wiː əˈpɑːləˌdʒaɪz fɔːr ˈeni ˌɪnkənˈviːnjəns./
 
 # QUIZ
 Q1: What is happening on the third floor?
@@ -81,21 +87,27 @@ tags: ["Flight", "Airport", "Captain"]
 # TRANSCRIPT
 [00:00.00] Good morning, passengers. This is your captain speaking. {Good:0, morning:300, passengers:800, This:1500, is:1800, your:2000, captain:2300, speaking:2900}
 :: Việt: Kính chào quý hành khách. Tôi là cơ trưởng chuyến bay xin gửi lời chào đến quý vị.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ, ˈpæsəndʒərz. ðɪs ɪz jɔːr ˈkæptən ˈspiːkɪŋ./
 
 [00:04.50] We are currently cruising at an altitude of thirty-five thousand feet. {We:0, are:250, currently:500, cruising:1000, at:1600, an:1800, altitude:2000, of:2600, thirty-five:2900, thousand:3600, feet:4000}
 :: Việt: Hiện tại chúng ta đang bay ở độ cao ổn định ba mươi lăm nghìn feet.
+:: IPA: /wiː ɑːr ˈkɜːrəntli ˈkruːzɪŋ æt æn ˈæltəˌtuːd ʌv ˈθɜːrdiˌfaɪv ˈθaʊzənd fiːt./
 
 [00:10.50] Our estimated arrival time in Tokyo is two fifteen local time. {Our:0, estimated:300, arrival:900, time:1400, in:1700, Tokyo:1950, is:2500, two:2800, fifteen:3300, local:3900, time:4400}
 :: Việt: Thời gian hạ cánh dự kiến của chúng ta ở Tokyo là hai giờ mười lăm phút theo giờ địa phương.
+:: IPA: /ˈaʊər ˈestəˌmeɪtəd ərˈaɪvəl taɪm ɪn ˈtoʊkiˌoʊ ɪz tuː fɪfˈtiːn ˈloʊkəl taɪm./
 
 [00:17.00] The weather at our destination is partly cloudy with a temperature of twenty-two degrees. {The:0, weather:300, at:700, our:950, destination:1200, is:1950, partly:2200, cloudy:2700, with:3200, a:3400, temperature:3650, of:4300, twenty-two:4550, degrees:5300}
 :: Việt: Thời tiết tại điểm đến đang nhiều mây rải rác với nhiệt độ hai mươi hai độ C.
+:: IPA: /ðə ˈweðər æt ˈaʊər ˌdestəˈneɪʃən ɪz ˈpɑːrtli ˈklaʊdi wɪð ə ˈtemprətʃər ʌv ˈtwentiˌtuː dɪˈɡriːz./
 
 [00:24.00] We will begin our descent in approximately one hour. {We:0, will:300, begin:550, our:950, descent:1200, in:1750, approximately:2000, one:3000, hour:3450}
 :: Việt: Chúng ta sẽ bắt đầu giảm độ cao để hạ cánh trong khoảng một giờ nữa.
+:: IPA: /wiː wɪl bɪˈɡɪn ˈaʊər dɪˈsent ɪn əˈprɑːksəmətli wʌn ˈaʊər./
 
 [00:29.00] Please remain seated with your seatbelts fastened. {Please:0, remain:350, seated:850, with:1350, your:1550, seatbelts:1800, fastened:2450}
 :: Việt: Xin vui lòng giữ nguyên vị trí ngồi và thắt chặt dây an toàn.
+:: IPA: /pliːz rɪˈmeɪn ˈsiːtɪd wɪð jɔːr ˈsiːtˌbelts ˈfæsənd./
 
 # QUIZ
 Q1: Where is the flight heading?
@@ -138,18 +150,23 @@ tags: ["Store", "Deals", "Groceries"]
 # TRANSCRIPT
 [00:00.00] Welcome to GreenMart! This weekend only, we are offering a special deal. {Welcome:0, to:400, GreenMart:700, This:1500, weekend:2000, only:2600, we:3100, are:3300, offering:3550, a:4000, special:4200, deal:4750}
 :: Việt: Chào mừng quý khách đến với GreenMart! Chỉ trong cuối tuần này, chúng tôi mang tới một ưu đãi đặc biệt.
+:: IPA: /ˈwelkəm tuː ˈɡriːnmɑːrt! ðɪs ˈwiːˌkend ˈoʊnli, wiː ɑːr ˈɔːfərɪŋ ə ˈspeʃəl diːl./
 
 [00:06.00] Enjoy a buy one get one free offer on all organic vegetables. {Enjoy:0, a:300, buy:500, one:800, get:1150, one:1400, free:1700, offer:2100, on:2500, all:2750, organic:3100, vegetables:3800}
 :: Việt: Tận hưởng ưu đãi mua một tặng một đối với tất cả các loại rau củ hữu cơ.
+:: IPA: /ˌenˈdʒɔɪ ə baɪ wʌn ɡet wʌn friː ˈɔːfər ɑːn ɔːl ɔːrˈɡænɪk ˈvedʒtəbəlz./
 
 [00:11.50] Additionally, loyalty members receive an extra fifteen percent discount on dairy. {Additionally:0, loyalty:900, members:1550, receive:2000, an:2400, extra:2600, fifteen:3100, percent:3700, discount:4200, on:4800, dairy:5100}
 :: Việt: Ngoài ra, các thành viên thân thiết sẽ được giảm giá thêm mười lăm phần trăm cho các sản phẩm sữa.
+:: IPA: /əˈdɪʃəˌnʌli, ˈlɔɪəlti ˈmembərz rəˈsiːv æn ˈekstrə fɪfˈtiːn pərˈsent dɪˈskaʊnt ɑːn ˈderi./
 
 [00:18.00] Don't forget to check out our new bakery section for freshly baked bread. {Don't:0, forget:250, to:600, check:800, out:1100, our:1300, new:1500, bakery:1800, section:2300, for:2800, freshly:3050, baked:3600, bread:4000}
 :: Việt: Đừng quên ghé thăm khu quầy bánh mới để thưởng thức những ổ bánh mì mới ra lò.
+:: IPA: /doʊnt fərˈɡet tuː tʃek aʊt ˈaʊər nuː ˈbeɪkəri ˈsekʃən fɔːr ˈfreʃli beɪkt bred./
 
 [00:23.00] We look forward to serving you this weekend. {We:0, look:250, forward:500, to:900, serving:1100, you:1500, this:1700, weekend:2000}
 :: Việt: Chúng tôi rất mong được phục vụ quý khách trong cuối tuần này.
+:: IPA: /wiː lʊk ˈfɔːrwərd tuː ˈsɜːrvɪŋ juː ðɪs ˈwiːˌkend./
 
 # QUIZ
 Q1: What is the special deal on organic vegetables?
@@ -192,15 +209,19 @@ tags: ["Business", "Marketing", "Strategy"]
 # TRANSCRIPT
 [00:00.00] Good morning, team. We have a lot to cover regarding our Q3 marketing strategy.
 :: Việt: Chào buổi sáng cả đội. Chúng ta có rất nhiều việc cần giải quyết liên quan đến chiến lược marketing Quý 3.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ, tiːm. wiː hæv ə lɑːt tuː ˈkʌvər rɪˈɡɑːrdɪŋ ˈaʊər kjuː θriː ˈmɑːrkətɪŋ ˈstrætədʒi./
 
 [00:04.20] Our recent campaign saw a fifteen percent increase in engagement across all platforms.
 :: Việt: Chiến dịch gần đây của chúng ta đã ghi nhận mức tăng 15% về lượng tương tác trên tất cả các nền tảng.
+:: IPA: /ˈaʊər ˈriːsənt kæmˈpeɪn sɔː ə fɪfˈtiːn pərˈsent ˌɪnˈkriːs ɪn enˈɡeɪdʒmənt əˈkrɔːs ɔːl ˈplætˌfɔːrmz./
 
 [00:09.50] However, we need to address the feedback regarding our customer response times.
 :: Việt: Tuy nhiên, chúng ta cần xử lý các phản hồi liên quan đến thời gian phản hồi khách hàng.
+:: IPA: /ˌhaʊˈevər, wiː niːd tuː ˈæˌdres ðə ˈfiːdˌbæk rɪˈɡɑːrdɪŋ ˈaʊər ˈkʌstəmər rɪˈspɑːns taɪmz./
 
 [00:14.30] Let's brainstorm ways to improve our efficiency before the next quarterly review.
 :: Việt: Hãy cùng thảo luận các cách để cải thiện hiệu suất làm việc trước kỳ đánh giá quý tiếp theo.
+:: IPA: /lets ˈbreɪnˌstɔːrm weɪz tuː ˌɪmˈpruːv ˈaʊər ɪˈfɪʃənsi bɪˈfɔːr ðə nekst ˈkwɔːrtərli ˌriːˈvjuː./
 
 # QUIZ
 Q1: What saw a 15% increase recently?
@@ -245,15 +266,19 @@ tags: ["Business", "Product Launch", "Feedback"]
 # TRANSCRIPT
 [00:00.00] Welcome everyone. Today I'd like to review the results from our recent product launch.
 :: Việt: Chào mừng mọi người. Hôm nay tôi muốn điểm lại các kết quả từ đợt ra mắt sản phẩm gần đây của chúng ta.
+:: IPA: /ˈwelkəm ˈevriˌwʌn. təˈdeɪ aɪd laɪk tuː ˌriːˈvjuː ðə rɪˈzʌlts frʌm ˈaʊər ˈriːsənt ˈprɑːdəkt lɔːntʃ./
 
 [00:04.50] Overall, initial sales exceeded our expectations by twenty percent in the first week.
 :: Việt: Nhìn chung, doanh số ban đầu đã vượt kỳ vọng của chúng ta 20% trong tuần đầu tiên.
+:: IPA: /ˈoʊvərˌɔːl, ˌɪˈnɪʃəl seɪlz ɪkˈsiːdəd ˈaʊər ˌekspekˈteɪʃənz baɪ ˈtwenti pərˈsent ɪn ðə fɜːrst wiːk./
 
 [00:09.80] However, several customers reported minor bugs in the user interface during setup.
 :: Việt: Tuy nhiên, một số khách hàng đã báo cáo các lỗi nhỏ ở giao diện người dùng trong quá trình cài đặt.
+:: IPA: /ˌhaʊˈevər, ˈsevrəl ˈkʌstəmərz ˌriːˈpɔːrtɪd ˈmaɪnər bʌɡz ɪn ðə ˈjuːzər ˈɪntərˌfeɪs ˈdʊrɪŋ ˈseˌtʌp./
 
 [00:15.20] Our technical team is currently preparing a software update to resolve these issues promptly.
 :: Việt: Đội ngũ kỹ thuật của chúng ta hiện đang chuẩn bị một bản cập nhật phần mềm để xử lý dứt điểm các vấn đề này nhanh chóng.
+:: IPA: /ˈaʊər ˈteknɪkəl tiːm ɪz ˈkɜːrəntli priˈperɪŋ ə ˈsɔːfˌtwer əpˈdeɪt tuː riˈzɑːlv ðiːz ˈɪʃuz ˈprɑːmptli./
 
 # QUIZ
 Q1: How did the initial sales perform compared to expectations?
@@ -296,15 +321,19 @@ tags: ["Business", "Customer Support", "IT"]
 # TRANSCRIPT
 [00:00.00] Good afternoon team, I have an important update regarding our support ticketing system.
 :: Việt: Chào buổi chiều cả đội, tôi có một cập nhật quan trọng liên quan đến hệ thống quản lý yêu cầu hỗ trợ của chúng ta.
+:: IPA: /ɡʊd ˌæftərˈnuːn tiːm, aɪ hæv æn ˌɪmˈpɔːrtənt əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər səˈpɔːrt ˈtɪkətɪŋ ˈsɪstəm./
 
 [00:04.80] We are launching our new online support portal next Monday morning.
 :: Việt: Chúng ta sẽ chính thức ra mắt cổng hỗ trợ trực tuyến mới vào sáng Thứ Hai tuần tới.
+:: IPA: /wiː ɑːr ˈlɔːntʃɪŋ ˈaʊər nuː ˈɔːnˌlaɪn səˈpɔːrt ˈpɔːrtəl nekst ˈmʌndi ˈmɔːrnɪŋ./
 
 [00:09.50] All representatives must attend a mandatory thirty-minute training session tomorrow.
 :: Việt: Tất cả đại diện chăm sóc khách hàng phải tham gia một buổi đào tạo bắt buộc kéo dài 30 phút vào ngày mai.
+:: IPA: /ɔːl ˌreprəˈzentətɪvz mʌst əˈtend ə ˈmændəˌtɔːri ˈθɜːrˌdiː ˈmɪnət ˈtreɪnɪŋ ˈseʃən təˈmɑːˌroʊ./
 
 [00:15.10] This will ensure everyone knows how to navigate the updated database efficiently.
 :: Việt: Điều này sẽ đảm bảo mọi người đều biết cách thao tác trên cơ sở dữ liệu mới cập nhật một cách hiệu quả.
+:: IPA: /ðɪs wɪl enˈʃʊr ˈevriˌwʌn noʊz haʊ tuː ˈnævəˌɡeɪt ði əpˈdeɪtɪd ˈdeɪtəˌbeɪs ɪˈfɪʃəntli./
 
 # QUIZ
 Q1: When will the new support portal be launched?
@@ -347,15 +376,19 @@ tags: ["Business", "HR", "Event"]
 # TRANSCRIPT
 [00:00.00] Attention team, I am excited to announce the location for our annual company retreat.
 :: Việt: Xin chú ý cả đội, tôi rất vui mừng được thông báo địa điểm cho chuyến nghỉ dưỡng hàng năm của công ty chúng ta.
+:: IPA: /əˈtenʃən tiːm, aɪ ˌeɪ ˈem ɪkˈsaɪtəd tuː əˈnaʊns ðə loʊˈkeɪʃən fɔːr ˈaʊər ˈænjuəl ˈkʌmpəˌniː riˈtriːt./
 
 [00:04.90] This year, we will be staying at the Grand Beach Resort in Danang for three days.
 :: Việt: Năm nay, chúng ta sẽ ở tại Grand Beach Resort ở Đà Nẵng trong vòng ba ngày.
+:: IPA: /ðɪs jɪr, wiː wɪl biː ˈsteɪɪŋ æt ðə ɡrænd biːtʃ rɪˈzɔːrt ɪn dɑːˈnæŋ fɔːr θriː deɪz./
 
 [00:09.80] The event is scheduled for the second week of September to promote team building.
 :: Việt: Sự kiện được lên lịch vào tuần thứ hai của tháng 9 nhằm thúc đẩy tinh thần đoàn kết đồng đội.
+:: IPA: /ði ɪˈvent ɪz ˈskedʒʊld fɔːr ðə ˈsekənd wiːk ʌv sepˈtembər tuː prəˈmoʊt tiːm ˈbɪldɪŋ./
 
 [00:15.30] Human Resources will send out the detailed itinerary and flight details by Friday.
 :: Việt: Phòng Nhân sự sẽ gửi lịch trình chi tiết và thông tin chuyến bay trước Thứ Sáu.
+:: IPA: /ˈhjuːmən ˈriːsɔːrsɪz wɪl send aʊt ðə dɪˈteɪld aɪˈtɪnərˌeri ənd flaɪt dɪˈteɪlz baɪ ˈfraɪdi./
 
 # QUIZ
 Q1: Where will the annual retreat take place this year?
@@ -398,15 +431,19 @@ tags: ["Finance", "Business", "Policy"]
 # TRANSCRIPT
 [00:00.00] Good morning everyone, I have a quick update regarding our department's quarterly budget.
 :: Việt: Chào buổi sáng mọi người, tôi có thông tin cập nhật nhanh liên quan đến ngân sách quý của phòng ban chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, aɪ hæv ə kwɪk əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər dɪˈpɑːrtmənts ˈkwɔːrtərli ˈbʌdʒɪt./
 
 [00:04.60] Due to increased operational costs, we are revising our business travel reimbursement policy.
 :: Việt: Do chi phí vận hành tăng lên, chúng ta đang sửa đổi chính sách hoàn trả chi phí công tác.
+:: IPA: /duː tuː ˌɪnˈkriːst ˌɑːpərˈeɪʃənəl kɑːsts, wiː ɑːr rɪˈvaɪzɪŋ ˈaʊər ˈbɪznəs ˈtrævəl ˌriːɪmˈbɜːrsmənt ˈpɑːləsi./
 
 [00:09.90] Starting next month, all expense receipts must be submitted within five business days.
 :: Việt: Bắt đầu từ tháng tới, tất cả hóa đơn chi tiêu phải được nộp trong vòng năm ngày làm việc.
+:: IPA: /ˈstɑːrtɪŋ nekst mʌnθ, ɔːl ɪkˈspens rɪˈsiːts mʌst biː səbˈmɪtɪd wɪˈðɪn faɪv ˈbɪznəs deɪz./
 
 [00:15.30] Late submissions will require approval from the regional finance director before processing.
 :: Việt: Các trường hợp nộp trễ sẽ cần sự phê duyệt từ Giám đốc Tài chính khu vực trước khi được xử lý.
+:: IPA: /leɪt səbˈmɪʃənz wɪl ˌriːˈkwaɪər əˈpruːvəl frʌm ðə ˈriːdʒənəl fəˈnæns dərˈektər bɪˈfɔːr ˈprɑːsesɪŋ./
 
 # QUIZ
 Q1: Why is the reimbursement policy being revised?
@@ -449,15 +486,19 @@ tags: ["IT", "Security", "Policy"]
 # TRANSCRIPT
 [00:00.00] Attention all employees, this is an important message from the IT department.
 :: Việt: Xin chú ý tới tất cả nhân viên, đây là thông báo quan trọng từ bộ phận CNTT.
+:: IPA: /əˈtenʃən ɔːl emˈplɔɪiz, ðɪs ɪz æn ˌɪmˈpɔːrtənt ˈmesədʒ frʌm ði ɪt dɪˈpɑːrtmənt./
 
 [00:04.30] To enhance our network security, all passwords must be updated by the end of this week.
 :: Việt: Để tăng cường bảo mật mạng, tất cả mật khẩu phải được cập nhật trước cuối tuần này.
+:: IPA: /tuː enˈhæns ˈaʊər ˈneˌtwɜːrk sɪˈkjʊrəti, ɔːl ˈpæˌswɜːrdz mʌst biː əpˈdeɪtɪd baɪ ði end ʌv ðɪs wiːk./
 
 [00:09.50] Your new password must contain at least eight characters, including numbers and symbols.
 :: Việt: Mật khẩu mới của bạn phải chứa ít nhất tám ký tự, bao gồm chữ số và ký tự đặc biệt.
+:: IPA: /jɔːr nuː ˈpæˌswɜːrd mʌst kənˈteɪn æt liːst eɪt ˈkærəktərz, ˌɪnˈkluːdɪŋ ˈnʌmbərz ənd ˈsɪmbəlz./
 
 [00:14.80] Failure to update your account in time will result in a temporary lockout on Monday.
 :: Việt: Việc không cập nhật tài khoản đúng hạn sẽ dẫn đến việc bị khóa tài khoản tạm thời vào Thứ Hai.
+:: IPA: /ˈfeɪljər tuː əpˈdeɪt jɔːr əˈkaʊnt ɪn taɪm wɪl rɪˈzʌlt ɪn ə ˈtempərˌeri ˈlɑːˌkaʊt ɑːn ˈmʌndi./
 
 # QUIZ
 Q1: What is the main purpose of updating passwords?
@@ -500,15 +541,19 @@ tags: ["Logistics", "Supply Chain", "Business"]
 # TRANSCRIPT
 [00:00.00] Good afternoon team, I want to inform you about a delay with our incoming material shipment.
 :: Việt: Chào buổi chiều cả đội, tôi muốn thông báo tới các bạn về sự chậm trễ của lô nguyên vật liệu đang chuyển đến.
+:: IPA: /ɡʊd ˌæftərˈnuːn tiːm, aɪ wɑːnt tuː ˌɪnˈfɔːrm juː əˈbaʊt ə dɪˈleɪ wɪð ˈaʊər ˈɪnˌkʌmɪŋ məˈtɪriəl ˈʃɪpmənt./
 
 [00:04.70] Due to unexpected severe weather at the port, the delivery will be delayed by three days.
 :: Việt: Do thời tiết xấu đột xuất tại cảng, việc giao hàng sẽ bị chậm trễ ba ngày.
+:: IPA: /duː tuː ˌʌnɪkˈspektɪd səˈvɪr ˈweðər æt ðə pɔːrt, ðə dɪˈlɪvəri wɪl biː dɪˈleɪd baɪ θriː deɪz./
 
 [00:09.90] We are currently adjusting our production schedule to prioritize existing inventory.
 :: Việt: Chúng ta hiện đang điều chỉnh lịch trình sản xuất để ưu tiên lượng hàng tồn kho hiện có.
+:: IPA: /wiː ɑːr ˈkɜːrəntli əˈdʒʌstɪŋ ˈaʊər prəˈdʌkʃən ˈskedʒʊl tuː praɪˈɔːrəˌtaɪz ɪɡˈzɪstɪŋ ˌɪnvənˈtɔːri./
 
 [00:15.10] Please notify your respective client representatives if any order fulfillments are affected.
 :: Việt: Vui lòng thông báo cho đại diện khách hàng tương ứng nếu việc hoàn thành đơn hàng bị ảnh hưởng.
+:: IPA: /pliːz ˈnoʊtəˌfaɪ jɔːr rɪˈspektɪv ˈklaɪənt ˌreprəˈzentətɪvz ɪf ˈeni ˈɔːrdər fʊlˈfɪlmənts ɑːr əˈfektɪd./
 
 # QUIZ
 Q1: What is causing the delivery delay?
@@ -551,15 +596,19 @@ tags: ["Sales", "Business", "Performance"]
 # TRANSCRIPT
 [00:00.00] Welcome everyone to our quarterly sales review. I have some encouraging news to share.
 :: Việt: Chào mừng mọi người đến với buổi đánh giá doanh số hàng quý. Tôi có một vài tin tức rất đáng phấn khởi muốn chia sẻ.
+:: IPA: /ˈwelkəm ˈevriˌwʌn tuː ˈaʊər ˈkwɔːrtərli seɪlz ˌriːˈvjuː. aɪ hæv sʌm enˈkɜːrɪdʒɪŋ nuːz tuː ʃer./
 
 [00:04.90] Overall revenue has increased by twelve percent compared to the previous quarter.
 :: Việt: Tổng doanh thu đã tăng 12% so với quý trước.
+:: IPA: /ˈoʊvərˌɔːl ˈrevəˌnuː hæz ˌɪnˈkriːst baɪ twelv pərˈsent kəmˈperd tuː ðə ˈpriːviəs ˈkwɔːrtər./
 
 [00:09.60] The Northern region was our top performer, mostly driven by the new product line expansion.
 :: Việt: Khu vực phía Bắc là nơi đạt kết quả tốt nhất, phần lớn nhờ vào việc mở rộng dòng sản phẩm mới.
+:: IPA: /ðə ˈnɔːrðərn ˈriːdʒən wɑːz ˈaʊər tɑːp pərˈfɔːrmər, ˈmoʊstli ˈdrɪvən baɪ ðə nuː ˈprɑːdəkt laɪn ɪkˈspænʃən./
 
 [00:15.20] Next month, we plan to roll out similar marketing strategies in the Southern region.
 :: Việt: Tháng tới, chúng ta dự định sẽ triển khai các chiến lược marketing tương tự tại khu vực phía Nam.
+:: IPA: /nekst mʌnθ, wiː plæn tuː roʊl aʊt ˈsɪmələr ˈmɑːrkətɪŋ ˈstrætədʒiz ɪn ðə ˈsʌðərn ˈriːdʒən./
 
 # QUIZ
 Q1: By what percentage did total revenue increase compared to last quarter?
@@ -602,15 +651,19 @@ tags: ["Maintenance", "Facility", "Notice"]
 # TRANSCRIPT
 [00:00.00] Attention all staff, please be advised of scheduled maintenance work this Saturday.
 :: Việt: Xin chú ý toàn thể nhân viên, xin lưu ý về công việc bảo trì theo kế hoạch vào Thứ Bảy tuần này.
+:: IPA: /əˈtenʃən ɔːl stæf, pliːz biː ædˈvaɪzd ʌv ˈskedʒʊld ˈmeɪntənəns wɜːrk ðɪs ˈsætərdi./
 
 [00:04.50] The central air conditioning unit on the fourth floor will be serviced from 9 AM to 2 PM.
 :: Việt: Hệ thống điều hòa trung tâm tại tầng 4 sẽ được bảo dưỡng từ 9 giờ sáng đến 2 giờ chiều.
+:: IPA: /ðə ˈsentrəl er kənˈdɪʃənɪŋ ˈjuːnət ɑːn ðə fɔːrθ flɔːr wɪl biː ˈsɜːrvɪst frʌm naɪn ˌeɪ ˈem tuː tuː ˌpiː ˈem./
 
 [00:09.80] During this window, temperatures in the office may rise higher than usual.
 :: Việt: Trong khoảng thời gian này, nhiệt độ trong văn phòng có thể tăng cao hơn bình thường.
+:: IPA: /ˈdʊrɪŋ ðɪs ˈwɪndoʊ, ˈtemprətʃərz ɪn ði ˈɔːfɪs meɪ raɪz ˈhaɪər ðæn ˈjuːʒəwəl./
 
 [00:14.70] We encourage employees working overtime to use the designated quiet spaces on the third floor.
 :: Việt: Chúng tôi khuyến khích những nhân viên làm tăng ca sử dụng các không gian yên tĩnh đã chỉ định tại tầng ba.
+:: IPA: /wiː enˈkɜːrɪdʒ emˈplɔɪiz ˈwɜːrkɪŋ ˈoʊvərˌtaɪm tuː juːs ðə ˈdezɪɡˌneɪtɪd ˈkwaɪət ˈspeɪsəz ɑːn ðə θɜːrd flɔːr./
 
 # QUIZ
 Q1: When will the maintenance work take place?
@@ -653,15 +706,19 @@ tags: ["HR", "Onboarding", "Training"]
 # TRANSCRIPT
 [00:00.00] Good morning everyone, welcome to the official orientation session for our new team members.
 :: Việt: Chào buổi sáng mọi người, chào mừng các bạn đến với buổi hội nhập chính thức dành cho các thành viên mới.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, ˈwelkəm tuː ði əˈfɪʃəl ˌɔːrienˈteɪʃən ˈseʃən fɔːr ˈaʊər nuː tiːm ˈmembərz./
 
 [00:04.80] Before we begin, please make sure you have filled out all the required HR compliance forms.
 :: Việt: Trước khi bắt đầu, vui lòng đảm bảo bạn đã điền đầy đủ tất cả các biểu mẫu tuân thủ nhân sự theo yêu cầu.
+:: IPA: /bɪˈfɔːr wiː bɪˈɡɪn, pliːz meɪk ʃʊr juː hæv fɪld aʊt ɔːl ðə riˈkwaɪərd ˈeɪˈtʃɑːr kəmˈplaɪəns fɔːrmz./
 
 [00:09.90] This afternoon, each of you will be paired with a senior mentor from your department.
 :: Việt: Chiều nay, mỗi người trong số các bạn sẽ được ghép cặp với một người hướng dẫn cấp cao từ phòng ban của mình.
+:: IPA: /ðɪs ˌæftərˈnuːn, iːtʃ ʌv juː wɪl biː perd wɪð ə ˈsiːnjər ˈmenˌtɔːr frʌm jɔːr dɪˈpɑːrtmənt./
 
 [00:15.10] They will assist you with setting up your workstation and accessing the internal software systems.
 :: Việt: Họ sẽ hỗ trợ bạn thiết lập vị trí làm việc và truy cập vào các hệ thống phần mềm nội bộ.
+:: IPA: /ðeɪ wɪl əˈsɪst juː wɪð ˈsetɪŋ ʌp jɔːr ˈwɜːrkˌsteɪʃən ənd ˈækˌsesɪŋ ði ˌɪnˈtɜːrnəl ˈsɔːfˌtwer ˈsɪstəmz./
 
 # QUIZ
 Q1: What must new employees do before the orientation session begins?
@@ -704,15 +761,19 @@ tags: ["Finance", "Business", "Earnings"]
 # TRANSCRIPT
 [00:00.00] Good morning shareholders, I am pleased to present our financial performance for the third quarter.
 :: Việt: Chào buổi sáng các cổ đông, tôi rất hân hạnh được trình bày kết quả tài chính của chúng ta trong quý ba.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈʃerˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː prɪˈzent ˈaʊər fəˈnænʃəl pərˈfɔːrməns fɔːr ðə θɜːrd ˈkwɔːrtər./
 
 [00:04.90] Total net revenue reached forty million dollars, representing a fourteen percent increase year-over-year.
 :: Việt: Tổng doanh thu thuần đạt 40 triệu đô la, đại diện cho mức tăng 14% so với cùng kỳ năm ngoái.
+:: IPA: /ˈtoʊtəl net ˈrevəˌnuː riːtʃt ˈfɔːrti ˈmɪljən ˈdɑːlərz, ˌreprɪˈzentɪŋ ə ˈfɔːrˈtiːn pərˈsent ˌɪnˈkriːs jɪr ˈoʊvər jɪr./
 
 [00:10.10] This growth was primarily driven by strong demand for our cloud subscription services.
 :: Việt: Sự tăng trưởng này chủ yếu được thúc đẩy bởi nhu cầu mạnh mẽ đối với các dịch vụ đăng ký điện toán đám mây.
+:: IPA: /ðɪs ɡroʊθ wɑːz praɪˈmerəli ˈdrɪvən baɪ strɔːŋ dɪˈmænd fɔːr ˈaʊər klaʊd səbˈskrɪpʃən ˈsɜːrvəsəz./
 
 [00:15.30] Detailed financial breakdowns will be available on our investor relations website this afternoon.
 :: Việt: Báo cáo tài chính chi tiết sẽ có trên trang web quan hệ cổ đông của chúng tôi vào chiều nay.
+:: IPA: /dɪˈteɪld fəˈnænʃəl ˈbreɪkˌdaʊnz wɪl biː əˈveɪləbəl ɑːn ˈaʊər ˌɪnˈvestər riˈleɪʃənz ˈwebˌsaɪt ðɪs ˌæftərˈnuːn./
 
 # QUIZ
 Q1: What was the company's net revenue for the third quarter?
@@ -755,15 +816,19 @@ tags: ["IT", "Maintenance", "Announcement"]
 # TRANSCRIPT
 [00:00.00] Attention all staff, please note that routine network maintenance is scheduled for tonight.
 :: Việt: Xin chú ý toàn thể nhân viên, xin lưu ý rằng việc bảo trì mạng định kỳ được lên lịch vào tối nay.
+:: IPA: /əˈtenʃən ɔːl stæf, pliːz noʊt ðæt ruˈtiːn ˈneˌtwɜːrk ˈmeɪntənəns ɪz ˈskedʒʊld fɔːr təˈnaɪt./
 
 [00:04.70] Starting at ten PM, our primary servers will experience temporary downtime for security updates.
 :: Việt: Bắt đầu từ 10 giờ tối, các máy chủ chính của chúng ta sẽ tạm dừng hoạt động để cập nhật bảo mật.
+:: IPA: /ˈstɑːrtɪŋ æt ten ˌpiː ˈem, ˈaʊər ˈpraɪˌmeri ˈsɜːrvərz wɪl ɪkˈspɪriəns ˈtempərˌeri ˈdaʊnˌtaɪm fɔːr sɪˈkjʊrəti əpˈdeɪts./
 
 [00:10.00] All internal databases and email services will be unavailable until six AM tomorrow morning.
 :: Việt: Tất cả cơ sở dữ liệu nội bộ và dịch vụ email sẽ không thể truy cập cho đến 6 giờ sáng mai.
+:: IPA: /ɔːl ˌɪnˈtɜːrnəl ˈdeɪtəˌbeɪsɪz ənd iˈmeɪl ˈsɜːrvəsəz wɪl biː ˌʌnəˈveɪləbəl ənˈtɪl sɪks ˌeɪ ˈem təˈmɑːˌroʊ ˈmɔːrnɪŋ./
 
 [00:15.20] We strongly encourage everyone to save their active work and log off before leaving today.
 :: Việt: Chúng tôi rất khuyến khích mọi người lưu lại công việc đang làm và đăng xuất trước khi ra về hôm nay.
+:: IPA: /wiː ˈstrɔːŋli enˈkɜːrɪdʒ ˈevriˌwʌn tuː seɪv ðer ˈæktɪv wɜːrk ənd lɔːɡ ɔːf bɪˈfɔːr ˈliːvɪŋ təˈdeɪ./
 
 # QUIZ
 Q1: What time will the system downtime begin tonight?
@@ -806,15 +871,19 @@ tags: ["Product", "Sustainability", "Marketing"]
 # TRANSCRIPT
 [00:00.00] Good morning team, I want to share an exciting update on our flagship product line redesign.
 :: Việt: Chào buổi sáng cả đội, tôi muốn chia sẻ một cập nhật thú vị về việc thiết kế lại dòng sản phẩm chủ lực của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ tiːm, aɪ wɑːnt tuː ʃer æn ɪkˈsaɪtɪŋ əpˈdeɪt ɑːn ˈaʊər ˈflæɡˌʃɪp ˈprɑːdəkt laɪn ˌriːdɪˈzaɪn./
 
 [00:04.80] Starting next month, all consumer goods will be shipped in one hundred percent recyclable packaging.
 :: Việt: Bắt đầu từ tháng tới, tất cả hàng tiêu dùng sẽ được vận chuyển trong bao bì có thể tái chế 100%.
+:: IPA: /ˈstɑːrtɪŋ nekst mʌnθ, ɔːl kənˈsuːmər ɡʊdz wɪl biː ʃɪpt ɪn wʌn ˈhʌndrəd pərˈsent riˈsaɪkləbəl ˈpækɪdʒɪŋ./
 
 [00:09.90] This eco-friendly transition is expected to reduce our overall plastic waste by thirty percent this year.
 :: Việt: Sự chuyển đổi thân thiện với môi trường này dự kiến sẽ giảm 30% tổng lượng rác thải nhựa của chúng ta trong năm nay.
+:: IPA: /ðɪs ˈiːkoʊ ˈfrendli trænˈzɪʃən ɪz ɪkˈspektəd tuː rəˈduːs ˈaʊər ˈoʊvərˌɔːl ˈplæstɪk weɪst baɪ ˈθɜːrˌdiː pərˈsent ðɪs jɪr./
 
 [00:15.30] A press release highlighting our sustainability efforts will be issued to the media on Friday.
 :: Việt: Thông cáo báo chí nổi bật về những nỗ lực phát triển bền vững của chúng ta sẽ được phát hành tới truyền thông vào Thứ Sáu.
+:: IPA: /ə pres riˈliːs ˈhaɪˌlaɪtɪŋ ˈaʊər səˌsteɪnəˈbɪlɪti ˈefərts wɪl biː ˈɪʃud tuː ðə ˈmiːdiə ɑːn ˈfraɪdi./
 
 # QUIZ
 Q1: What change will be made to the product packaging starting next month?
@@ -857,15 +926,19 @@ tags: ["HR", "Wellness", "Benefits"]
 # TRANSCRIPT
 [00:00.00] Attention all staff, I am thrilled to introduce our new corporate wellness initiative for this year.
 :: Việt: Xin chú ý toàn thể nhân viên, tôi rất vui mừng được giới thiệu chương trình sức khỏe doanh nghiệp mới của chúng ta trong năm nay.
+:: IPA: /əˈtenʃən ɔːl stæf, aɪ ˌeɪ ˈem θrɪld tuː ˌɪntrəˈduːs ˈaʊər nuː ˈkɔːrpərət ˈwelnəs ˌɪˈnɪʃətɪv fɔːr ðɪs jɪr./
 
 [00:04.90] Starting next month, the company will offer a fifty percent subsidy on local fitness center memberships.
 :: Việt: Bắt đầu từ tháng tới, công ty sẽ hỗ trợ 50% chi phí đăng ký hội viên tại các trung tâm thể hình địa phương.
+:: IPA: /ˈstɑːrtɪŋ nekst mʌnθ, ðə ˈkʌmpəˌniː wɪl ˈɔːfər ə ˈfɪfti pərˈsent ˈsʌbsɪdi ɑːn ˈloʊkəl ˈfɪtnəs ˈsentər ˈmembərˌʃɪps./
 
 [00:10.10] All full-time employees who have completed their probationary period are eligible to participate.
 :: Việt: Tất cả nhân viên chính thức đã hoàn thành thời gian thử việc đều đủ điều kiện tham gia.
+:: IPA: /ɔːl ˈfʊlˌtaɪm emˈplɔɪiz huː hæv kəmˈpliːtəd ðer proʊˈbeɪʃəˌneˌriː ˈpɪriəd ɑːr ˈelədʒəbəl tuː pɑːrˈtɪsəˌpeɪt./
 
 [00:15.20] Please submit your application form through the HR portal before the end of the month.
 :: Việt: Vui lòng nộp mẫu đơn đăng ký của bạn thông qua cổng thông tin HR trước cuối tháng.
+:: IPA: /pliːz səbˈmɪt jɔːr ˌæpləˈkeɪʃən fɔːrm θruː ði ˈeɪˈtʃɑːr ˈpɔːrtəl bɪˈfɔːr ði end ʌv ðə mʌnθ./
 
 # QUIZ
 Q1: What benefit is the company offering starting next month?
@@ -908,15 +981,19 @@ tags: ["Office", "Relocation", "Announcement"]
 # TRANSCRIPT
 [00:00.00] Good morning everyone, as you know, our official relocation to the new office building is next week.
 :: Việt: Chào buổi sáng mọi người, như các bạn đã biết, việc chính thức chuyển sang tòa nhà văn phòng mới sẽ diễn ra vào tuần tới.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, æz juː noʊ, ˈaʊər əˈfɪʃəl ˌriːˈloʊˈkeɪʃən tuː ðə nuː ˈɔːfɪs ˈbɪldɪŋ ɪz nekst wiːk./
 
 [00:05.10] Professional movers will arrive this Friday at five PM to transport all packed crates and furniture.
 :: Việt: Đơn vị vận chuyển chuyên nghiệp sẽ đến vào 5 giờ chiều Thứ Sáu tuần này để vận chuyển tất cả các thùng hàng đã đóng gói và đồ nội thất.
+:: IPA: /prəˈfeʃənəl ˈmuːvərz wɪl ərˈaɪv ðɪs ˈfraɪdi æt faɪv ˌpiː ˈem tuː trænˈspɔːrt ɔːl pækt kreɪts ənd ˈfɜːrnɪtʃər./
 
 [00:10.40] Please ensure all personal items are securely boxed and labeled with your name and department code.
 :: Việt: Vui lòng đảm bảo tất cả đồ dùng cá nhân được đóng hộp an toàn và dán nhãn ghi rõ tên cũng như mã phòng ban của bạn.
+:: IPA: /pliːz enˈʃʊr ɔːl ˈpɜːrsɪnəl ˈaɪtəmz ɑːr sɪˈkjʊrli bɑːkst ənd ˈleɪbəld wɪð jɔːr neɪm ənd dɪˈpɑːrtmənt koʊd./
 
 [00:15.80] Unlabeled boxes will be placed in the main storage area and may experience delays in delivery.
 :: Việt: Các thùng hàng không dán nhãn sẽ được đưa vào khu vực lưu trữ chính và có thể bị chậm trễ trong việc bàn giao.
+:: IPA: /ənˈleɪbəld ˈbɑːksəz wɪl biː pleɪst ɪn ðə meɪn ˈstɔːrədʒ ˈeriə ənd meɪ ɪkˈspɪriəns dɪˈleɪz ɪn dɪˈlɪvəri./
 
 # QUIZ
 Q1: When will the professional movers arrive?
@@ -959,15 +1036,19 @@ tags: ["Office", "Meeting", "Reservation"]
 # TRANSCRIPT
 [00:00.00] Hi Sarah, I'm calling about our upcoming presentation with the delegates from overseas tomorrow.
 :: Việt: Chào Sarah, tôi gọi điện về buổi thuyết trình sắp tới với các đại biểu từ nước ngoài vào ngày mai.
+:: IPA: /haɪ ˈserə, aɪm ˈkɔːlɪŋ əˈbaʊt ˈaʊər ˈʌpˌkʌmɪŋ ˌprezənˈteɪʃən wɪð ðə ˈdeləˌɡeɪts frʌm ˈoʊvərˈsiːz təˈmɑːˌroʊ./
 
 [00:04.80] Due to a double-booking issue, Conference Room B is no longer available at two o'clock.
 :: Việt: Do sự cố trùng lịch đặt phòng, Phòng họp B không còn trống vào lúc hai giờ nữa.
+:: IPA: /duː tuː ə ˈdʌbəl ˈbʊkɪŋ ˈɪʃu, ˈkɑːnfərəns ruːm biː ɪz noʊ ˈlɔːŋɡər əˈveɪləbəl æt tuː əˈklɑːk./
 
 [00:09.90] I have rescheduled our session to Conference Room A on the fifth floor for the same time.
 :: Việt: Tôi đã chuyển lịch buổi họp của chúng ta sang Phòng họp A ở tầng 5 vào cùng khung giờ đó.
+:: IPA: /aɪ hæv riˈskedʒuld ˈaʊər ˈseʃən tuː ˈkɑːnfərəns ruːm ə ɑːn ðə fɪfθ flɔːr fɔːr ðə seɪm taɪm./
 
 [00:15.10] Could you please update the calendar invite and inform the rest of the team right away?
 :: Việt: Bạn có thể cập nhật lời mời trên lịch và thông báo cho phần còn lại của đội ngay lập tức được không?
+:: IPA: /kʊd juː pliːz əpˈdeɪt ðə ˈkæləndər ˌɪnˈvaɪt ənd ˌɪnˈfɔːrm ðə rest ʌv ðə tiːm raɪt əˈweɪ?/
 
 # QUIZ
 Q1: Why is Conference Room B no longer available at 2 PM?
@@ -1010,15 +1091,19 @@ tags: ["HR", "Management", "Recognition"]
 # TRANSCRIPT
 [00:00.00] Good afternoon everyone, I want to take a moment to discuss our upcoming performance review cycle.
 :: Việt: Chào buổi chiều mọi người, tôi muốn dành ít phút để thảo luận về chu kỳ đánh giá hiệu suất sắp tới của chúng ta.
+:: IPA: /ɡʊd ˌæftərˈnuːn ˈevriˌwʌn, aɪ wɑːnt tuː teɪk ə ˈmoʊmənt tuː dɪˈskʌs ˈaʊər ˈʌpˌkʌmɪŋ pərˈfɔːrməns ˌriːˈvjuː ˈsaɪkəl./
 
 [00:05.10] Starting next week, managers will schedule individual evaluation meetings with all team members.
 :: Việt: Bắt đầu từ tuần tới, các quản lý sẽ lên lịch các buổi họp đánh giá cá nhân với tất cả các thành viên trong đội.
+:: IPA: /ˈstɑːrtɪŋ nekst wiːk, ˈmænədʒərz wɪl ˈskedʒʊl ˌɪndəˈvɪdʒəwəl ɪˌvæljuˈeɪʃən ˈmiːtɪŋz wɪð ɔːl tiːm ˈmembərz./
 
 [00:10.50] In addition, we will announce the recipients of this quarter's Employee Recognition Award on Friday.
 :: Việt: Ngoài ra, chúng tôi sẽ công bố những người nhận Giải thưởng Ghi nhận Nhân viên của quý này vào Thứ Sáu.
+:: IPA: /ɪn əˈdɪʃən, wiː wɪl əˈnaʊns ðə rɪˈsɪpiənts ʌv ðɪs ˈkwɔːrtərz emˈplɔɪi ˌrekəɡˈnɪʃən əˈwɔːrd ɑːn ˈfraɪdi./
 
 [00:15.90] Recipients will receive a certificate of excellence alongside a performance bonus in their next paycheck.
 :: Việt: Những người nhận giải sẽ nhận được chứng nhận xuất sắc cùng với một khoản tiền thưởng hiệu suất trong kỳ lương tiếp theo.
+:: IPA: /rɪˈsɪpiənts wɪl rəˈsiːv ə sərˈtɪfɪkət ʌv ˈeksələns əˈlɔːŋˈsaɪd ə pərˈfɔːrməns ˈboʊnəs ɪn ðer nekst ˈpeɪˌtʃek./
 
 # QUIZ
 Q1: What will managers begin doing next week?
@@ -1061,15 +1146,19 @@ tags: ["IT", "Training", "Software"]
 # TRANSCRIPT
 [00:00.00] Good morning team, as announced earlier, we are about to upgrade our primary project management software.
 :: Việt: Chào buổi sáng cả đội, như đã thông báo trước đó, chúng ta sắp sửa nâng cấp phần mềm quản lý dự án chính của mình.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ tiːm, æz əˈnaʊnst ˈɜːrliər, wiː ɑːr əˈbaʊt tuː əpˈɡreɪd ˈaʊər ˈpraɪˌmeri ˈprɑːdʒekt ˈmænədʒmənt ˈsɔːfˌtwer./
 
 [00:05.10] The full data migration process is scheduled to take place this coming Saturday from midnight.
 :: Việt: Toàn bộ quá trình chuyển đổi dữ liệu được lên lịch diễn ra vào nửa đêm Thứ Bảy tuần này.
+:: IPA: /ðə fʊl ˈdeɪtə maɪˈɡreɪʃən ˈprɑːˌses ɪz ˈskedʒʊld tuː teɪk pleɪs ðɪs ˈkʌmɪŋ ˈsætərdi frʌm ˈmɪdˌnaɪt./
 
 [00:10.30] Mandatory training webinars will be held next Monday to help everyone get familiar with the new interface.
 :: Việt: Các buổi hội thảo đào tạo trực tuyến bắt buộc sẽ được tổ chức vào Thứ Hai tuần tới để giúp mọi người làm quen với giao diện mới.
+:: IPA: /ˈmændəˌtɔːri ˈtreɪnɪŋ ˈwebəˌnɑːrz wɪl biː held nekst ˈmʌndi tuː help ˈevriˌwʌn ɡet fəˈmɪljər wɪð ðə nuː ˈɪntərˌfeɪs./
 
 [00:15.80] Links to join the sessions and quick-start user guides are now available on the staff portal.
 :: Việt: Đường liên kết tham gia các buổi học và tài liệu hướng dẫn sử dụng nhanh hiện đã có trên cổng thông tin nhân viên.
+:: IPA: /lɪŋks tuː dʒɔɪn ðə ˈseʃənz ənd kwɪk stɑːrt ˈjuːzər ɡaɪdz ɑːr naʊ əˈveɪləbəl ɑːn ðə stæf ˈpɔːrtəl./
 
 # QUIZ
 Q1: When will the data migration process occur?
@@ -1112,15 +1201,19 @@ tags: ["Marketing", "Retail", "Customer Service"]
 # TRANSCRIPT
 [00:00.00] Attention valued customers, we are excited to launch our upgraded VIP loyalty rewards program today.
 :: Việt: Xin chú ý tới quý khách hàng thân thiết, chúng tôi rất vui mừng ra mắt chương trình ưu đãi thành viên VIP nâng cấp vào hôm nay.
+:: IPA: /əˈtenʃən ˈvæljud ˈkʌstəmərz, wiː ɑːr ɪkˈsaɪtəd tuː lɔːntʃ ˈaʊər əpˈɡreɪdɪd ˌviːˌaɪˈpiː ˈlɔɪəlti rɪˈwɔːrdz ˈproʊˌɡræm təˈdeɪ./
 
 [00:05.20] Under the new system, every purchase earns you points that can be redeemed for instant discount vouchers.
 :: Việt: Theo hệ thống mới, mỗi đơn hàng sẽ giúp quý khách tích điểm để quy đổi thành các phiếu giảm giá trực tiếp.
+:: IPA: /ˈʌndər ðə nuː ˈsɪstəm, ˈevəri ˈpɜːrtʃəs ɜːrnz juː pɔɪnts ðæt kæn biː rɪˈdiːmd fɔːr ˈɪnstənt dɪˈskaʊnt ˈvaʊtʃərz./
 
 [00:10.60] Members who reach the Platinum tier will also enjoy free express shipping on all online orders.
 :: Việt: Các thành viên đạt hạng Platinum cũng sẽ được hưởng dịch vụ giao hàng hỏa tốc miễn phí cho mọi đơn hàng trực tuyến.
+:: IPA: /ˈmembərz huː riːtʃ ðə ˈplætnəm tiːr wɪl ˈɔːlsoʊ ˌenˈdʒɔɪ friː ɪkˈspres ˈʃɪpɪŋ ɑːn ɔːl ˈɔːnˌlaɪn ˈɔːrdərz./
 
 [00:15.90] Download our official mobile app now to check your points balance and explore exclusive member rewards.
 :: Việt: Tải ngay ứng dụng di động chính thức của chúng tôi để kiểm tra số dư điểm và khám phá các phần thưởng dành riêng cho thành viên.
+:: IPA: /ˈdaʊnˌloʊd ˈaʊər əˈfɪʃəl ˈmoʊbəl æp naʊ tuː tʃek jɔːr pɔɪnts ˈbæləns ənd ɪkˈsplɔːr ɪkˈskluːsɪv ˈmembər rɪˈwɔːrdz./
 
 # QUIZ
 Q1: What can earned points be redeemed for under the new system?
@@ -1163,15 +1256,19 @@ tags: ["Marketing", "Social Media", "Business"]
 # TRANSCRIPT
 [00:00.00] Good morning everyone, today I want to highlight the results of our recent social media campaign.
 :: Việt: Chào buổi sáng mọi người, hôm nay tôi muốn điểm qua kết quả của chiến dịch truyền thông xã hội gần đây của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈevriˌwʌn, təˈdeɪ aɪ wɑːnt tuː ˈhaɪˌlaɪt ðə rɪˈzʌlts ʌv ˈaʊər ˈriːsənt ˈsoʊʃəl ˈmiːdiə kæmˈpeɪn./
 
 [00:05.10] By focusing on short video content, we successfully increased our brand engagement by forty percent.
 :: Việt: Bằng cách tập trung vào nội dung video ngắn, chúng ta đã tăng mức độ tương tác thương hiệu lên 40% một cách thành công.
+:: IPA: /baɪ ˈfoʊkəsɪŋ ɑːn ʃɔːrt ˈvɪdioʊ ˈkɑːntent, wiː səkˈsesfəli ˌɪnˈkriːst ˈaʊər brænd enˈɡeɪdʒmənt baɪ ˈfɔːrti pərˈsent./
 
 [00:10.50] Furthermore, our targeted ad strategy helped us reach over fifty thousand new potential clients this month.
 :: Việt: Hơn nữa, chiến lược quảng cáo nhắm mục tiêu đã giúp chúng ta tiếp cận hơn 50.000 khách hàng tiềm năng mới trong tháng này.
+:: IPA: /ˈfɜːrðərˌmɔːr, ˈaʊər ˈtɑːrɡətɪd æd ˈstrætədʒi helpt ʌs riːtʃ ˈoʊvər ˈfɪfti ˈθaʊzənd nuː pəˈtenʃəl ˈklaɪənts ðɪs mʌnθ./
 
 [00:15.90] We will double our video production budget next quarter to sustain this rapid digital growth.
 :: Việt: Chúng ta sẽ gấp đôi ngân sách sản xuất video vào quý tới để duy trì sự tăng trưởng kỹ thuật số nhanh chóng này.
+:: IPA: /wiː wɪl ˈdʌbəl ˈaʊər ˈvɪdioʊ prəˈdʌkʃən ˈbʌdʒɪt nekst ˈkwɔːrtər tuː səˈsteɪn ðɪs ˈræpəd ˈdɪdʒətəl ɡroʊθ./
 
 # QUIZ
 Q1: What type of content helped increase brand engagement by 40%?
@@ -1214,15 +1311,19 @@ tags: ["Technology", "DevOps", "Cloud", "TOEIC"]
 # TRANSCRIPT
 [00:00.00] Good morning engineers, our cloud infrastructure team has completed the upgrade to our automated CI/CD deployment pipeline. {Good:0, morning:300, engineers:600, our:1100, cloud:1400, infrastructure:1800, team:2600, has:2900, completed:3100, the:3700, upgrade:3900, to:4500, our:4700, automated:5000, continuous:5600, deployment:6200, pipeline:6800}
 :: Việt: Chào buổi sáng các kỹ sư, đội ngũ cơ sở hạ tầng đám mây của chúng ta đã hoàn tất việc nâng cấp quy trình triển khai tự động CI/CD.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈendʒəˈnɪrz, ˈaʊər klaʊd ˌɪnfrəˈstrʌktʃər tiːm hæz kəmˈpliːtəd ði əpˈɡreɪd tuː ˈaʊər ˈɔːtəˌmeɪtɪd ˌsiː ˈaɪ ˌsiːˈdiː dɪˈplɔɪmənt ˈpaɪˌplaɪn./
 
 [00:08.50] Initial benchmark testing demonstrates that build execution times have been reduced by thirty-five percent. {Initial:0, benchmark:500, testing:1100, demonstrates:1700, that:2500, build:2700, execution:3100, times:3800, have:4200, been:4400, reduced:4600, by:5200, thirty:5400, five:5700, percent:6100}
 :: Việt: Thử nghiệm tiêu chuẩn ban đầu chứng minh rằng thời gian thực thi bản dựng đã giảm ba mươi lăm phần trăm.
+:: IPA: /ˌɪˈnɪʃəl ˈbentʃˌmɑːrk ˈtestɪŋ ˈdemənˌstreɪts ðæt bɪld ˌeksəˈkjuːʃən taɪmz hæv bɪn rəˈduːst baɪ ˈθɜːrdiˌfaɪv pərˈsent./
 
 [00:16.80] All software development squads must migrate their repository configurations to the new cluster before Thursday evening. {All:0, software:400, development:900, squads:1600, must:2200, migrate:2600, their:3100, repository:3400, configurations:4200, to:5200, the:5400, new:5650, cluster:6000, before:6600, Thursday:7100, evening:7700}
 :: Việt: Tất cả các nhóm phát triển phần mềm phải di chuyển cấu hình kho lưu trữ sang cụm máy chủ mới trước tối Thứ Năm.
+:: IPA: /ɔːl ˈsɔːfˌtwer dɪˈveləpmənt skwɑːdz mʌst ˈmaɪˌɡreɪt ðer riˈpɑːzəˌtɔːri kənˌfɪɡjərˈeɪʃənz tuː ðə nuː ˈklʌstər bɪˈfɔːr ˈθɜːrzˌdeɪ ˈiːvnɪŋ./
 
 [00:26.50] Senior DevOps leads will hold daily virtual office hours to assist any teams encountering staging deployment issues. {Senior:0, DevOps:500, leads:1100, will:1600, hold:1800, daily:2200, virtual:2700, office:3200, hours:3700, to:4200, assist:4500, any:5000, teams:5300, encountering:5800, staging:6600, deployment:7200, issues:7800}
 :: Việt: Các trưởng nhóm DevOps cấp cao sẽ mở giờ trực tuyến hàng ngày để hỗ trợ mọi đội ngũ gặp sự cố triển khai thử nghiệm.
+:: IPA: /ˈsiːnjər ˈdevˌɑːps liːdz wɪl hoʊld ˈdeɪli ˈvɜːrtʃuəl ˈɔːfɪs ˈaʊərz tuː əˈsɪst ˈeni tiːmz enˈkaʊntərɪŋ ˈsteɪdʒɪŋ dɪˈplɔɪmənt ˈɪʃuz./
 
 # QUIZ
 Q1: What major improvement was observed after upgrading the deployment pipeline?
@@ -1265,15 +1366,19 @@ tags: ["IT", "Cloud", "Security"]
 # TRANSCRIPT
 [00:00.00] Good morning dev team, I am pleased to update you on our cloud infrastructure migration progress.
 :: Việt: Chào buổi sáng đội phát triển, tôi rất vui được cập nhật cho các bạn về tiến độ di dời hạ tầng đám mây của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ dev tiːm, aɪ ˌeɪ ˈem pliːzd tuː əpˈdeɪt juː ɑːn ˈaʊər klaʊd ˌɪnfrəˈstrʌktʃər maɪˈɡreɪʃən ˈprɑːˌɡres./
 
 [00:04.90] Over seventy percent of our legacy database services have been successfully transferred to AWS.
 :: Việt: Hơn 70% các dịch vụ cơ sở dữ liệu cũ của chúng ta đã được chuyển sang AWS thành công.
+:: IPA: /ˈoʊvər ˈsevənti pərˈsent ʌv ˈaʊər ˈleɡəsi ˈdeɪtəˌbeɪs ˈsɜːrvəsəz hæv bɪn səkˈsesfəli trænˈsfɜːrd tuː ˌeɪ dʌbəljuː ˈes./
 
 [00:10.20] In addition, end-to-end encryption protocols have been activated to secure all user data in transit.
 :: Việt: Ngoài ra, các giao thức mã hóa đầu-cuối đã được kích hoạt để bảo vệ toàn bộ dữ liệu người dùng đang truyền tải.
+:: IPA: /ɪn əˈdɪʃən, end tuː end enˈkrɪpʃən ˈproʊtəˌkɔːlz hæv bɪn ˈæktəˌveɪtɪd tuː sɪˈkjʊr ɔːl ˈjuːzər ˈdeɪtə ɪn ˈtrænzɪt./
 
 [00:15.60] We expect the entire migration process to finish by midnight without interrupting active services.
 :: Việt: Chúng tôi dự kiến toàn bộ quá trình di dời sẽ hoàn tất trước nửa đêm mà không làm gián đoạn các dịch vụ đang hoạt động.
+:: IPA: /wiː ɪkˈspekt ði ɪnˈtaɪər maɪˈɡreɪʃən ˈprɑːˌses tuː ˈfɪnɪʃ baɪ ˈmɪdˌnaɪt wɪˈθaʊt ˌɪntərˈʌptɪŋ ˈæktɪv ˈsɜːrvəsəz./
 
 # QUIZ
 Q1: What percentage of legacy database services has been transferred to AWS?
@@ -1316,15 +1421,19 @@ tags: ["IT", "Software Development", "Agile"]
 # TRANSCRIPT
 [00:00.00] Hi everyone, welcome to our bi-weekly sprint review meeting for version two point four.
 :: Việt: Chào mọi người, chào mừng đến với buổi họp đánh giá sprint hai tuần một lần cho phiên bản 2.4.
+:: IPA: /haɪ ˈevriˌwʌn, ˈwelkəm tuː ˈaʊər baɪˈwiːkli sprɪnt ˌriːˈvjuː ˈmiːtɪŋ fɔːr ˈvɜːrʒən tuː pɔɪnt fɔːr./
 
 [00:05.10] Our engineering team has completed all user stories and resolved twelve critical bug fixes this sprint.
 :: Việt: Đội ngũ kỹ sư của chúng ta đã hoàn thành tất cả user story và xử lý xong 12 lỗi nghiêm trọng trong sprint này.
+:: IPA: /ˈaʊər ˈendʒəˈnɪrɪŋ tiːm hæz kəmˈpliːtəd ɔːl ˈjuːzər ˈstɔːriz ənd riˈzɑːlvd twelv ˈkrɪtɪkəl bʌɡ ˈfɪksɪz ðɪs sprɪnt./
 
 [00:10.50] Code freeze will begin tomorrow at 5 PM, followed by automated staging tests over the weekend.
 :: Việt: Việc đóng băng mã nguồn (code freeze) sẽ bắt đầu vào 5 giờ chiều mai, tiếp theo là các bài kiểm tra tự động trên môi trường staging vào cuối tuần.
+:: IPA: /koʊd friːz wɪl bɪˈɡɪn təˈmɑːˌroʊ æt faɪv ˌpiː ˈem, ˈfɑːloʊd baɪ ˈɔːtəˌmeɪtɪd ˈsteɪdʒɪŋ tests ˈoʊvər ðə ˈwiːˌkend./
 
 [00:16.00] If all tests pass, the final production deployment will take place early Monday morning.
 :: Việt: Nếu tất cả bài kiểm tra đều vượt qua, việc triển khai lên môi trường thực tế (production) sẽ diễn ra vào sáng sớm Thứ Hai.
+:: IPA: /ɪf ɔːl tests pæs, ðə ˈfaɪnəl prəˈdʌkʃən dɪˈplɔɪmənt wɪl teɪk pleɪs ˈɜːrli ˈmʌndi ˈmɔːrnɪŋ./
 
 # QUIZ
 Q1: When will code freeze begin?
@@ -1367,15 +1476,19 @@ tags: ["IT", "Data", "Analytics"]
 # TRANSCRIPT
 [00:00.00] Hello team, I'd like to demonstrate the new features of our internal customer analytics platform.
 :: Việt: Xin chào cả đội, tôi muốn demo các tính năng mới của nền tảng phân tích khách hàng nội bộ của chúng ta.
+:: IPA: /həˈloʊ tiːm, aɪd laɪk tuː ˈdemənˌstreɪt ðə nuː ˈfiːtʃərz ʌv ˈaʊər ˌɪnˈtɜːrnəl ˈkʌstəmər ˌænəˈlɪtɪks ˈplætˌfɔːrm./
 
 [00:05.00] The updated dashboard now aggregates real-time purchasing data across all online channels.
 :: Việt: Bảng điều khiển mới cập nhật hiện gom dữ liệu mua sắm theo thời gian thực từ tất cả các kênh trực tuyến.
+:: IPA: /ði əpˈdeɪtɪd ˈdæʃˌbɔːrd naʊ ˈæɡrəɡɪts ˈriːlˌtaɪm ˈpɜːrtʃəsɪŋ ˈdeɪtə əˈkrɔːs ɔːl ˈɔːnˌlaɪn ˈtʃænəlz./
 
 [00:10.30] Furthermore, we integrated a predictive machine learning model to identify potential customer churn early.
 :: Việt: Hơn nữa, chúng tôi đã tích hợp một mô hình máy học dự báo để phát hiện sớm nguy cơ khách hàng ngừng sử dụng dịch vụ.
+:: IPA: /ˈfɜːrðərˌmɔːr, wiː ˈɪntəˌɡreɪtəd ə prɪˈdɪktɪv məˈʃiːn ˈlɜːrnɪŋ ˈmɑːdəl tuː aɪˈdentəˌfaɪ pəˈtenʃəl ˈkʌstəmər tʃɜːrn ˈɜːrli./
 
 [00:15.70] A comprehensive user guide has been uploaded to the shared engineering folder for reference.
 :: Việt: Tài liệu hướng dẫn sử dụng toàn diện đã được tải lên thư mục kỹ thuật dùng chung để mọi người tham khảo.
+:: IPA: /ə ˌkɑːmpriˈhensɪv ˈjuːzər ɡaɪd hæz bɪn ˈʌˌploʊdɪd tuː ðə ʃerd ˈendʒəˈnɪrɪŋ ˈfoʊldər fɔːr ˈrefərəns./
 
 # QUIZ
 Q1: What does the updated dashboard aggregate in real time?
@@ -1418,15 +1531,19 @@ tags: ["IT", "Security", "Training"]
 # TRANSCRIPT
 [00:00.00] Attention all employees, this is an urgent security reminder regarding recent email phishing attempts.
 :: Việt: Xin chú ý tới tất cả nhân viên, đây là nhắc nhở bảo mật khẩn cấp liên quan đến các cuộc tấn công lừa đảo qua email gần đây.
+:: IPA: /əˈtenʃən ɔːl emˈplɔɪiz, ðɪs ɪz æn ˈɜːrdʒənt sɪˈkjʊrəti riˈmaɪndər rɪˈɡɑːrdɪŋ ˈriːsənt iˈmeɪl ˈfɪʃɪŋ əˈtempts./
 
 [00:05.30] Several fake messages pretending to be from bank representatives have been detected in our network.
 :: Việt: Một số tin nhắn giả mạo danh nghĩa đại diện ngân hàng đã được phát hiện trong hệ thống mạng của chúng ta.
+:: IPA: /ˈsevrəl feɪk ˈmesədʒəz priˈtendɪŋ tuː biː frʌm bæŋk ˌreprəˈzentətɪvz hæv bɪn dɪˈtektəd ɪn ˈaʊər ˈneˌtwɜːrk./
 
 [00:10.80] Never click on unverified links or open external attachments from unknown senders.
 :: Việt: Tuyệt đối không nhấp vào các liên kết chưa xác minh hoặc mở tệp đính kèm bên ngoài từ những người gửi không rõ danh tính.
+:: IPA: /ˈnevər klɪk ɑːn ənˈverɪˌfaɪd lɪŋks ɔːr ˈoʊpən ɪkˈstɜːrnəl əˈtætʃmənts frʌm ənˈnoʊn ˈsendərz./
 
 [00:15.90] If you receive a suspicious email, please forward it to the security desk using the Report button immediately.
 :: Việt: Nếu bạn nhận được email nghi ngờ, vui lòng chuyển tiếp ngay cho bộ phận bảo mật bằng nút "Report" (Báo cáo).
+:: IPA: /ɪf juː rəˈsiːv ə səˈspɪʃəs iˈmeɪl, pliːz ˈfɔːrwərd ɪt tuː ðə sɪˈkjʊrəti desk ˈjuːzɪŋ ðə riˈpɔːrt ˈbʌtən ˌɪˈmiːˌdiːətli./
 
 # QUIZ
 Q1: What threat has recently been detected in the company network?
@@ -1469,15 +1586,19 @@ tags: ["IT", "Software Development", "API"]
 # TRANSCRIPT
 [00:00.00] Hello engineers, I want to share the performance results of our new API Gateway integration.
 :: Việt: Xin chào các kỹ sư, tôi muốn chia sẻ kết quả hiệu năng của việc tích hợp API Gateway mới của chúng ta.
+:: IPA: /həˈloʊ ˈendʒəˈnɪrz, aɪ wɑːnt tuː ʃer ðə pərˈfɔːrməns rɪˈzʌlts ʌv ˈaʊər nuː ˌeɪˌpiːˈaɪ ˈɡeɪˌtweɪ ˌɪntəˈɡreɪʃən./
 
 [00:05.20] Thanks to the updated routing architecture, average request latency has dropped by forty percent.
 :: Việt: Nhờ kiến trúc định tuyến được cập nhật, độ trễ yêu cầu trung bình đã giảm 40%.
+:: IPA: /θæŋks tuː ði əpˈdeɪtɪd ˈraʊtɪŋ ˈɑːrkəˌtektʃər, ˈævərɪdʒ rɪˈkwest ˈleɪtənsi hæz drɑːpt baɪ ˈfɔːrti pərˈsent./
 
 [00:10.60] We also upgraded our OAuth authentication tokens to enhance security across all third-party endpoints.
 :: Việt: Chúng tôi cũng đã nâng cấp các mã xác thực OAuth để tăng cường bảo mật trên tất cả các đầu cuối (endpoint) bên thứ ba.
+:: IPA: /wiː ˈɔːlsoʊ əpˈɡreɪdɪd ˈaʊər ˈoʊˌɔːθ ɔːˌθentəˈkeɪʃən ˈtoʊkənz tuː enˈhæns sɪˈkjʊrəti əˈkrɔːs ɔːl θɜːrd ˈpɑːrti ˈendˌpɔɪnts./
 
 [00:16.00] Developers can access the updated API documentation and code samples on our internal Wiki today.
 :: Việt: Các nhà phát triển có thể truy cập tài liệu API cập nhật và mã mẫu trên trang Wiki nội bộ của chúng ta ngay hôm nay.
+:: IPA: /dɪˈveləpərz kæn ˈækˌses ði əpˈdeɪtɪd ˌeɪˌpiːˈaɪ ˌdɑːkjəmenˈteɪʃən ənd koʊd ˈsæmpəlz ɑːn ˈaʊər ˌɪnˈtɜːrnəl ˈwɪˌkiː təˈdeɪ./
 
 # QUIZ
 Q1: By how much did the average request latency drop after the upgrade?
@@ -1520,15 +1641,19 @@ tags: ["Hospitality", "Tourism", "Customer Service"]
 # TRANSCRIPT
 [00:00.00] Good morning Mr. Miller, I am calling to confirm your reservation at the Ocean View Resort.
 :: Việt: Chào buổi sáng ông Miller, tôi gọi điện để xác nhận thông tin đặt phòng của ông tại Ocean View Resort.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmɪstər. ˈmɪlər, aɪ ˌeɪ ˈem ˈkɔːlɪŋ tuː kənˈfɜːrm jɔːr ˌrezərˈveɪʃən æt ði ˈoʊʃən vjuː rɪˈzɔːrt./
 
 [00:05.10] Your deluxe suite is booked for three nights starting this Thursday, including complimentary breakfast.
 :: Việt: Phòng suite cao cấp của ông đã được đặt trong ba đêm bắt đầu từ Thứ Năm tuần này, bao gồm cả bữa sáng miễn phí.
+:: IPA: /jɔːr dəˈlʌks swiːt ɪz bʊkt fɔːr θriː naɪts ˈstɑːrtɪŋ ðɪs ˈθɜːrzˌdeɪ, ˌɪnˈkluːdɪŋ ˌkɑːmpləˈmentəri ˈbrekfəst./
 
 [00:10.50] Please note that our airport shuttle bus departs from Terminal 2 every thirty minutes.
 :: Việt: Xin lưu ý rằng xe đưa đón sân bay của chúng tôi khởi hành từ Nhà ga 2 mỗi 30 phút một chuyến.
+:: IPA: /pliːz noʊt ðæt ˈaʊər ˈerˌpɔːrt ˈʃʌtəl bʌs dɪˈpɑːrts frʌm ˈtɜːrmənəl tuː ˈevəri ˈθɜːrˌdiː ˈmɪnəts./
 
 [00:15.80] Should you require any special room arrangements, please notify our front desk team prior to arrival.
 :: Việt: Nếu ông cần bất kỳ sự sắp xếp phòng đặc biệt nào, vui lòng thông báo cho đội ngũ lễ tân của chúng tôi trước khi đến.
+:: IPA: /ʃʊd juː ˌriːˈkwaɪər ˈeni ˈspeʃəl ruːm ərˈeɪndʒmənts, pliːz ˈnoʊtəˌfaɪ ˈaʊər frʌnt desk tiːm ˈpraɪər tuː ərˈaɪvəl./
 
 # QUIZ
 Q1: What is included with Mr. Miller's reservation?
@@ -1571,15 +1696,19 @@ tags: ["Retail", "Sales", "Event"]
 # TRANSCRIPT
 [00:00.00] Attention shoppers, welcome to the grand opening of our flagship electronics store in the city center!
 :: Việt: Xin chú ý quý khách hàng, chào mừng quý khách đến với lễ khai trương cửa hàng thiết bị điện tử chủ lực của chúng tôi tại trung tâm thành phố!
+:: IPA: /əˈtenʃən ˈʃɑːpərz, ˈwelkəm tuː ðə ɡrænd ˈoʊpənɪŋ ʌv ˈaʊər ˈflæɡˌʃɪp ˌɪˌlekˈtrɑːnɪks stɔːr ɪn ðə ˈsɪti ˈsentər!/
 
 [00:05.20] To celebrate our opening, all home appliances are discounted by twenty percent today only.
 :: Việt: Để chào mừng ngày khai trương, tất cả các thiết bị gia dụng đều được giảm giá 20% duy nhất trong hôm nay.
+:: IPA: /tuː ˈseləˌbreɪt ˈaʊər ˈoʊpənɪŋ, ɔːl hoʊm əˈplaɪənsəz ɑːr ˈdɪˌskaʊntɪd baɪ ˈtwenti pərˈsent təˈdeɪ ˈoʊnli./
 
 [00:10.40] In addition, the first fifty customers at the checkout counter will receive a complimentary gift bag.
 :: Việt: Ngoài ra, 50 khách hàng đầu tiên tại quầy thanh toán sẽ nhận được một túi quà tặng miễn phí.
+:: IPA: /ɪn əˈdɪʃən, ðə fɜːrst ˈfɪfti ˈkʌstəmərz æt ðə ˈtʃeˌkaʊt ˈkaʊntər wɪl rəˈsiːv ə ˌkɑːmpləˈmentəri ɡɪft bæɡ./
 
 [00:15.70] Don't forget to sign up for our free loyalty membership to earn points on future purchases.
 :: Việt: Đừng quên đăng ký tài khoản thành viên thân thiết miễn phí để tích điểm cho các lần mua sắm trong tương lai.
+:: IPA: /doʊnt fərˈɡet tuː saɪn ʌp fɔːr ˈaʊər friː ˈlɔɪəlti ˈmembərˌʃɪp tuː ɜːrn pɔɪnts ɑːn ˈfjuːtʃər ˈpɜːrtʃəsəz./
 
 # QUIZ
 Q1: What discount is offered on home appliances today?
@@ -1622,15 +1751,19 @@ tags: ["HR", "Recruitment", "Interview"]
 # TRANSCRIPT
 [00:00.00] Hello David, thank you for applying for the Senior Graphic Designer position at our agency.
 :: Việt: Xin chào David, cảm ơn bạn đã ứng tuyển vào vị trí Thiết kế Đồ họa Cao cấp tại công ty chúng tôi.
+:: IPA: /həˈloʊ ˈdeɪvɪd, θæŋk juː fɔːr əˈplaɪɪŋ fɔːr ðə ˈsiːnjər ˈɡræfɪk dɪˈzaɪnər pəˈzɪʃən æt ˈaʊər ˈeɪdʒənsi./
 
 [00:05.10] We were very impressed with your background and would like to invite you for a virtual interview.
 :: Việt: Chúng tôi rất ấn tượng với hồ sơ của bạn và muốn mời bạn tham gia một buổi phỏng vấn trực tuyến.
+:: IPA: /wiː wɜːr ˈveri ˌɪmˈprest wɪð jɔːr ˈbækˌɡraʊnd ənd wʊd laɪk tuː ˌɪnˈvaɪt juː fɔːr ə ˈvɜːrtʃuəl ˈɪntərˌvjuː./
 
 [00:10.50] The interview is scheduled for next Wednesday at 10 AM via our online video conferencing link.
 :: Việt: Buổi phỏng vấn được lên lịch vào 10 giờ sáng Thứ Tư tuần tới thông qua liên kết họp video trực tuyến của chúng tôi.
+:: IPA: /ði ˈɪntərˌvjuː ɪz ˈskedʒʊld fɔːr nekst ˈwenzdi æt ten ˌeɪ ˈem ˈvaɪə ˈaʊər ˈɔːnˌlaɪn ˈvɪdioʊ ˈkɑːnfrənsɪŋ lɪŋk./
 
 [00:15.90] Please reply to this email by tomorrow evening to confirm your availability and submit your updated portfolio.
 :: Việt: Vui lòng phản hồi email này trước chiều tối mai để xác nhận lịch tham gia và gửi kèm portfolio cập nhật của bạn.
+:: IPA: /pliːz rɪˈplaɪ tuː ðɪs iˈmeɪl baɪ təˈmɑːˌroʊ ˈiːvnɪŋ tuː kənˈfɜːrm jɔːr əˌveɪləˈbɪləti ənd səbˈmɪt jɔːr əpˈdeɪtɪd pɔːrtˈfoʊliˌoʊ./
 
 # QUIZ
 Q1: What position did David apply for?
@@ -1673,15 +1806,19 @@ tags: ["Real Estate", "Business", "Property"]
 # TRANSCRIPT
 [00:00.00] Hello Ms. Jenkins, this is Mark from City Realty regarding the commercial space on Fifth Avenue.
 :: Việt: Xin chào bà Jenkins, đây là Mark từ City Realty liên quan đến mặt bằng thương mại trên Đại lộ Số 5.
+:: IPA: /həˈloʊ mɪz. ˈdʒeŋkənz, ðɪs ɪz mɑːrk frʌm ˈsɪti ˈriːəlˌtiː rɪˈɡɑːrdɪŋ ðə kəˈmɜːrʃəl speɪs ɑːn fɪfθ ˈævəˌnuː./
 
 [00:05.20] The office space spans approximately two thousand square feet and features three private meeting rooms.
 :: Việt: Văn phòng có diện tích khoảng 2.000 feet vuông và có sẵn ba phòng họp riêng.
+:: IPA: /ði ˈɔːfɪs speɪs spænz əˈprɑːksəmətli tuː ˈθaʊzənd skwer fiːt ənd ˈfiːtʃərz θriː ˈpraɪvət ˈmiːtɪŋ ruːmz./
 
 [00:10.60] The monthly rent includes high-speed internet access and daily janitorial cleaning services.
 :: Việt: Tiền thuê hàng tháng đã bao gồm internet tốc độ cao và dịch vụ vệ sinh dọn dẹp hàng ngày.
+:: IPA: /ðə ˈmʌnθli rent ˌɪnˈkluːdz ˈhaɪˌspiːd ˈɪntərˌnet ˈækˌses ənd ˈdeɪli ˌdʒænɪˈtɔːriəl ˈkliːnɪŋ ˈsɜːrvəsəz./
 
 [00:15.90] Let me know if you would like to arrange a site walkthrough with the property owner this Friday.
 :: Việt: Hãy cho tôi biết nếu bà muốn sắp xếp một buổi đi tham quan thực tế cùng chủ sở hữu tòa nhà vào Thứ Sáu này.
+:: IPA: /let miː noʊ ɪf juː wʊd laɪk tuː ərˈeɪndʒ ə saɪt ˈwɔːkθraʊ wɪð ðə ˈprɑːpərti ˈoʊnər ðɪs ˈfraɪdi./
 
 # QUIZ
 Q1: What is included in the monthly rent?
@@ -1724,15 +1861,19 @@ tags: ["Event", "Conference", "Business"]
 # TRANSCRIPT
 [00:00.00] Good morning attendees, welcome to the opening day of the Global Tech Leadership Summit.
 :: Việt: Chào buổi sáng các tham dự viên, chào mừng đến với ngày khai mạc Hội nghị Khai phóng Lãnh đạo Công nghệ Toàn cầu.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ əˈtenˈdiːz, ˈwelkəm tuː ði ˈoʊpənɪŋ deɪ ʌv ðə ˈɡloʊbəl tek ˈliːdərˌʃɪp ˈsʌmət./
 
 [00:05.20] Please remember to collect your identification badge at the registration desk in the main lobby.
 :: Việt: Xin lưu ý nhận thẻ đeo nhận diện của bạn tại quầy đăng ký ở sảnh chính.
+:: IPA: /pliːz rɪˈmembər tuː kəˈlekt jɔːr aɪˌdentəfəˈkeɪʃən bædʒ æt ðə ˌredʒɪˈstreɪʃən desk ɪn ðə meɪn ˈlɑːbi./
 
 [00:10.50] Our keynote speech on AI innovation will begin promptly at nine AM in the central auditorium.
 :: Việt: Bài phát biểu chủ đạo của chúng ta về đổi mới AI sẽ bắt đầu đúng 9 giờ sáng tại khán phòng trung tâm.
+:: IPA: /ˈaʊər ˈkiːˌnoʊt spiːtʃ ɑːn aɪ ˌɪnəˈveɪʃən wɪl bɪˈɡɪn ˈprɑːmptli æt naɪn ˌeɪ ˈem ɪn ðə ˈsentrəl ˌɔːdəˈtɔːriəm./
 
 [00:15.90] Complementary refreshments and networking sessions will follow immediately after the speech in Hall B.
 :: Việt: Đồ ăn nhẹ miễn phí và các phiên kết nối giao lưu sẽ diễn ra ngay sau bài phát biểu tại Hội trường B.
+:: IPA: /ˌkɑːmpləˈmentri rəˈfreʃmənts ənd ˈneˌtwɜːrkɪŋ ˈseʃənz wɪl ˈfɑːloʊ ˌɪˈmiːˌdiːətli ˈæftər ðə spiːtʃ ɪn hɔːl biː./
 
 # QUIZ
 Q1: Where should attendees collect their identification badges?
@@ -1775,15 +1916,19 @@ tags: ["Customs", "Trade", "Logistics"]
 # TRANSCRIPT
 [00:00.00] Good morning Mr. Vance, this is Clara from Apex Customs Brokerage regarding your inbound cargo container.
 :: Việt: Chào buổi sáng ông Vance, đây là Clara từ Công ty Khai thuê Hải quan Apex liên quan đến thùng hàng nhập khẩu của ông.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmɪstər. væns, ðɪs ɪz ˈklærə frʌm ˈeɪˌpeks ˈkʌstəmz ˈbroʊkərɪdʒ rɪˈɡɑːrdɪŋ jɔːr ˌɪnˈbaʊnd ˈkɑːrˌɡoʊ kənˈteɪnər./
 
 [00:05.20] Your shipment from South Korea is currently held up at the port pending customs clearance inspection.
 :: Việt: Lô hàng của ông từ Hàn Quốc hiện đang bị giữ lại tại cảng để chờ kiểm tra thông quan hải quan.
+:: IPA: /jɔːr ˈʃɪpmənt frʌm saʊθ ˌkɔːˈriːə ɪz ˈkɜːrəntli held ʌp æt ðə pɔːrt ˈpendɪŋ ˈkʌstəmz ˈklɪrəns ˌɪnˈspekʃən./
 
 [00:10.50] Customs officials require an updated Certificate of Origin to verify the applicable tariff rates.
 :: Việt: Cán bộ hải quan yêu cầu Giấy chứng nhận xuất xứ (C/O) cập nhật để xác minh mức thuế suất áp dụng.
+:: IPA: /ˈkʌstəmz əˈfɪʃəlz ˌriːˈkwaɪər æn əpˈdeɪtɪd sərˈtɪfɪkət ʌv ˈɔːrədʒən tuː ˈverəˌfaɪ ði ˈæpləkəbəl ˈterəf reɪts./
 
 [00:15.90] Please email the signed document to our office today so we can release the goods without penalty.
 :: Việt: Vui lòng gửi email tài liệu đã ký cho văn phòng chúng tôi trong hôm nay để chúng tôi có thể giải phóng hàng mà không bị phạt.
+:: IPA: /pliːz iˈmeɪl ðə saɪnd ˈdɑːkjəment tuː ˈaʊər ˈɔːfɪs təˈdeɪ soʊ wiː kæn riˈliːs ðə ɡʊdz wɪˈθaʊt ˈpenəlti./
 
 # QUIZ
 Q1: Why is the cargo container currently held up at the port?
@@ -1826,15 +1971,19 @@ tags: ["Logistics", "Trade", "Shipping"]
 # TRANSCRIPT
 [00:00.00] Hello Jason, I am reviewing the draft shipping documents for our upcoming export to Germany.
 :: Việt: Chào Jason, tôi đang rà soát bản thảo chứng từ vận chuyển cho lô hàng xuất khẩu sắp tới sang Đức.
+:: IPA: /həˈloʊ ˈdʒeɪsən, aɪ ˌeɪ ˈem riˈvjuːɪŋ ðə dræft ˈʃɪpɪŋ ˈdɑːkjəmənts fɔːr ˈaʊər ˈʌpˌkʌmɪŋ ˈekspɔːrt tuː ˈdʒɜːrməni./
 
 [00:05.10] I noticed a discrepancy in the weight listed on the draft bill of lading compared to our packing list.
 :: Việt: Tôi nhận thấy có sự sai lệch về trọng lượng ghi trên vận đơn bản thảo so với phiếu đóng gói (packing list) của chúng ta.
+:: IPA: /aɪ ˈnoʊtəst ə dɪˈskrepənsi ɪn ðə weɪt ˈlɪstəd ɑːn ðə dræft bɪl ʌv ˈleɪdɪŋ kəmˈperd tuː ˈaʊər ˈpækɪŋ lɪst./
 
 [00:10.40] The bill of lading states twelve metric tons, whereas our actual net weight is fourteen metric tons.
 :: Việt: Vận đơn ghi 12 tấn, trong khi trọng lượng tịnh thực tế của chúng ta là 14 tấn.
+:: IPA: /ðə bɪl ʌv ˈleɪdɪŋ steɪts twelv ˈmetrɪk tʌnz, weˈræz ˈaʊər ˈæktʃəwəl net weɪt ɪz ˈfɔːrˈtiːn ˈmetrɪk tʌnz./
 
 [00:15.80] Please contact the freight forwarder immediately to correct this error before the vessel departs on Friday.
 :: Việt: Vui lòng liên hệ với bên giao nhận vận tải ngay lập tức để sửa lỗi này trước khi tàu khởi hành vào Thứ Sáu.
+:: IPA: /pliːz ˈkɑːnˌtækt ðə freɪt ˈfɔːrwərdər ˌɪˈmiːˌdiːətli tuː kərˈekt ðɪs ˈerər bɪˈfɔːr ðə ˈvesəl dɪˈpɑːrts ɑːn ˈfraɪdi./
 
 # QUIZ
 Q1: What discrepancy was found in the draft shipping documents?
@@ -1877,15 +2026,19 @@ tags: ["Trade", "Incoterms", "Contract"]
 # TRANSCRIPT
 [00:00.00] Good afternoon team, I want to update you on the contract negotiations with our distributor in Japan.
 :: Việt: Chào buổi chiều cả đội, tôi muốn cập nhật về cuộc đàm phán hợp đồng với nhà phân phối của chúng ta tại Nhật Bản.
+:: IPA: /ɡʊd ˌæftərˈnuːn tiːm, aɪ wɑːnt tuː əpˈdeɪt juː ɑːn ðə ˈkɑːnˌtrækt nəˌɡoʊʃiˈeɪʃənz wɪð ˈaʊər dɪˈstrɪbjətər ɪn dʒəˈpæn./
 
 [00:05.20] They originally requested FOB terms, meaning they would handle ocean freight and marine insurance arrangements.
 :: Việt: Ban đầu họ yêu cầu điều khoản FOB, nghĩa là họ sẽ tự thu xếp vận tải đường biển và bảo hiểm hàng hải.
+:: IPA: /ðeɪ ərˈɪdʒənəli rɪˈkwestɪd fɔːb tɜːrmz, ˈmiːnɪŋ ðeɪ wʊd ˈhændəl ˈoʊʃən freɪt ənd mərˈiːn ˌɪnˈʃʊrəns ərˈeɪndʒmənts./
 
 [00:10.60] However, we agreed to switch to CIF terms so that our logistics team can maintain control over shipping schedules.
 :: Việt: Tuy nhiên, chúng ta đã đồng ý chuyển sang điều khoản CIF để đội ngũ logistics của chúng ta có thể kiểm soát lịch trình vận chuyển.
+:: IPA: /ˌhaʊˈevər, wiː əˈɡriːd tuː swɪtʃ tuː ˌsiː aɪ ˈef tɜːrmz soʊ ðæt ˈaʊər ləˈdʒɪstɪks tiːm kæn meɪnˈteɪn kənˈtroʊl ˈoʊvər ˈʃɪpɪŋ ˈskedʒʊlz./
 
 [00:16.00] We will include the insurance premium and ocean freight costs directly into the final commercial invoice.
 :: Việt: Chúng ta sẽ tính phí bảo hiểm và cước phí vận tải biển trực tiếp vào hóa đơn thương mại cuối cùng.
+:: IPA: /wiː wɪl ˌɪnˈkluːd ði ˌɪnˈʃʊrəns ˈpriːmiəm ənd ˈoʊʃən freɪt kɑːsts dərˈektli ˈɪntu ðə ˈfaɪnəl kəˈmɜːrʃəl ˈɪnvɔɪs./
 
 # QUIZ
 Q1: What Incoterms did the Japanese distributor originally request?
@@ -1928,15 +2081,19 @@ tags: ["Shipping", "Logistics", "Port"]
 # TRANSCRIPT
 [00:00.00] Attention all regional clients, this is an official advisory notice from Pacific Cargo Lines.
 :: Việt: Xin chú ý toàn thể khách hàng trong khu vực, đây là thông báo tư vấn chính thức từ hãng tàu Pacific Cargo Lines.
+:: IPA: /əˈtenʃən ɔːl ˈriːdʒənəl ˈklaɪənts, ðɪs ɪz æn əˈfɪʃəl ædˈvaɪzəri ˈnoʊtəs frʌm pəˈsɪfɪk ˈkɑːrˌɡoʊ laɪnz./
 
 [00:05.10] Due to severe port congestion at the West Coast terminal, vessel wait times have increased significantly.
 :: Việt: Do tình trạng ùn tắc nghiêm trọng tại cảng bờ Tây, thời gian chờ của tàu đã tăng lên đáng kể.
+:: IPA: /duː tuː səˈvɪr pɔːrt kənˈdʒestʃən æt ðə west koʊst ˈtɜːrmənəl, ˈvesəl weɪt taɪmz hæv ˌɪnˈkriːst sɪɡˈnɪfɪkəntli./
 
 [00:10.40] Consequently, a temporary congestion surcharge of two hundred dollars per container will take effect on August 1st.
 :: Việt: Do đó, khoản phụ phí ùn tắc tạm thời là 200 đô la cho mỗi container sẽ có hiệu lực từ ngày 1 tháng 8.
+:: IPA: /ˈkɑːnsəkwəntli, ə ˈtempərˌeri kənˈdʒestʃən sərˈtʃɑːrdʒ ʌv tuː ˈhʌndrəd ˈdɑːlərz pɜːr kənˈteɪnər wɪl teɪk ɪˈfekt ɑːn ˈɑːɡəst fɜːrst./
 
 [00:15.80] We encourage shippers to reroute urgent shipments through alternative ports on the Gulf Coast.
 :: Việt: Chúng tôi khuyến khích các chủ hàng chuyển hướng các lô hàng gấp qua các cảng thay thế ở Vùng vịnh.
+:: IPA: /wiː enˈkɜːrɪdʒ ˈʃɪpərz tuː riˈruːt ˈɜːrdʒənt ˈʃɪpmənts θruː ɔːlˈtɜːrnətɪv pɔːrts ɑːn ðə ɡʌlf koʊst./
 
 # QUIZ
 Q1: What is causing increased vessel wait times on the West Coast?
@@ -1979,15 +2136,19 @@ tags: ["Finance", "Trade", "Banking"]
 # TRANSCRIPT
 [00:00.00] Good morning Ms. Chen, I am calling from International Trade Operations regarding your irrevocable Letter of Credit.
 :: Việt: Chào buổi sáng bà Chen, tôi gọi từ Bộ phận Nghiệp vụ Thương mại Quốc tế liên quan đến Thư tín dụng không thể hủy ngang của bà.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ mɪz. tʃen, aɪ ˌeɪ ˈem ˈkɔːlɪŋ frʌm ˌɪntərˈnæʃənəl treɪd ˌɑːpərˈeɪʃənz rɪˈɡɑːrdɪŋ jɔːr ˌɪˈrevəkəbəl ˈletər ʌv ˈkredət./
 
 [00:05.30] We received the shipping documents submitted by your seller, but our audit revealed two minor discrepancies.
 :: Việt: Chúng tôi đã nhận được bộ chứng từ vận chuyển do bên bán của bà nộp, nhưng kiểm toán của chúng tôi phát hiện hai điểm sai lệch nhỏ.
+:: IPA: /wiː rəˈsiːvd ðə ˈʃɪpɪŋ ˈdɑːkjəmənts səbˈmɪtɪd baɪ jɔːr ˈselər, bʌt ˈaʊər ˈɔːdɪt rɪˈviːld tuː ˈmaɪnər dɪˈskrepənsiz./
 
 [00:10.70] Specifically, the bill of lading shipment date is two days past the latest shipment date specified in the L/C.
 :: Việt: Cụ thể, ngày xếp hàng trên vận đơn trễ hai ngày so với ngày xếp hàng muộn nhất được quy định trong L/C.
+:: IPA: /spəˈsɪfɪkli, ðə bɪl ʌv ˈleɪdɪŋ ˈʃɪpmənt deɪt ɪz tuː deɪz pæst ðə ˈleɪtəst ˈʃɪpmənt deɪt ˈspesəˌfaɪd ɪn ðə el siː./
 
 [00:16.10] To process the payment, we require an official waiver authorization from your company by 3 PM today.
 :: Việt: Để tiến hành thanh toán, chúng tôi cần văn bản xác nhận chấp nhận sai lệch chính thức từ công ty bà trước 3 giờ chiều nay.
+:: IPA: /tuː ˈprɑːˌses ðə ˈpeɪmənt, wiː ˌriːˈkwaɪər æn əˈfɪʃəl ˈweɪvər ˌɔːθərəˈzeɪʃən frʌm jɔːr ˈkʌmpəˌniː baɪ θriː ˌpiː ˈem təˈdeɪ./
 
 # QUIZ
 Q1: What issue did the bank's audit reveal in the submitted documents?
@@ -2030,15 +2191,19 @@ tags: ["Banking", "Finance", "Credit"]
 # TRANSCRIPT
 [00:00.00] Good morning Mr. Harrison, this is Corporate Lending Services following up on your commercial loan request.
 :: Việt: Chào buổi sáng ông Harrison, đây là Bộ phận Dịch vụ Cho vay Doanh nghiệp theo dõi yêu cầu vay thương mại của ông.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmɪstər. ˈherɪsən, ðɪs ɪz ˈkɔːrpərət ˈlendɪŋ ˈsɜːrvəsəz ˈfɑːloʊɪŋ ʌp ɑːn jɔːr kəˈmɜːrʃəl loʊn rɪˈkwest./
 
 [00:05.20] Our underwriting committee has reviewed your business expansion plan and preliminary financial statements.
 :: Việt: Ủy ban thẩm định của chúng tôi đã xem xét kế hoạch mở rộng kinh doanh và báo cáo tài chính sơ bộ của ông.
+:: IPA: /ˈaʊər ˈʌndərˈraɪtɪŋ kəˈmɪti hæz riˈvjuːd jɔːr ˈbɪznəs ɪkˈspænʃən plæn ənd prɪˈlɪməˌneri fəˈnænʃəl ˈsteɪtmənts./
 
 [00:10.60] While your cash flow projections look strong, final approval is subject to an independent appraisal of the collateral.
 :: Việt: Mặc dù dự báo dòng tiền của ông rất khả quan, việc phê duyệt cuối cùng vẫn phụ thuộc vào kết quả thẩm định tài sản thế chấp độc lập.
+:: IPA: /waɪl jɔːr kæʃ floʊ prəˈdʒekʃənz lʊk strɔːŋ, ˈfaɪnəl əˈpruːvəl ɪz səbˈdʒekt tuː æn ˌɪndɪˈpendənt əˈpreɪzəl ʌv ðə kəˈlætərəl./
 
 [00:16.00] Please submit the property title deeds to our branch office by Thursday to complete the credit assessment.
 :: Việt: Vui lòng nộp giấy chứng nhận quyền sở hữu tài sản cho văn phòng chi nhánh của chúng tôi trước Thứ Năm để hoàn tất đánh giá tín dụng.
+:: IPA: /pliːz səbˈmɪt ðə ˈprɑːpərti ˈtaɪtəl diːdz tuː ˈaʊər bræntʃ ˈɔːfɪs baɪ ˈθɜːrzˌdeɪ tuː kəmˈpliːt ðə ˈkredət əˈsesmənt./
 
 # QUIZ
 Q1: What is final approval of the loan subject to?
@@ -2081,15 +2246,19 @@ tags: ["Investment", "Corporate Finance", "Stocks"]
 # TRANSCRIPT
 [00:00.00] Welcome shareholders, I am pleased to present the strategic highlights from our Q2 financial results webcast.
 :: Việt: Chào mừng quý cổ đông, tôi rất hân hạnh được trình bày các điểm sáng chiến lược từ buổi phát trực tuyến kết quả tài chính Quý 2.
+:: IPA: /ˈwelkəm ˈʃerˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː prɪˈzent ðə strəˈtiːdʒɪk ˈhaɪˌlaɪts frʌm ˈaʊər kjuː tuː fəˈnænʃəl rɪˈzʌlts ˈwebˌkæst./
 
 [00:05.30] Driven by strong profit margins, the board of directors has declared a cash dividend of fifty cents per share.
 :: Việt: Nhờ tỷ suất lợi nhuận đạt mức cao, Hội đồng quản trị đã tuyên bố chia cổ tức bằng tiền mặt 50 cent cho mỗi cổ phiếu.
+:: IPA: /ˈdrɪvən baɪ strɔːŋ ˈprɑːfət ˈmɑːrdʒənz, ðə bɔːrd ʌv dərˈektərz hæz dɪˈklerd ə kæʃ ˈdɪvɪˌdend ʌv ˈfɪfti sents pɜːr ʃer./
 
 [00:10.80] This payout represents a ten percent increase compared to the dividend distributed during the previous quarter.
 :: Việt: Khoản chi trả này đại diện cho mức tăng 10% so với đợt cổ tức được phân phối trong quý trước.
+:: IPA: /ðɪs ˈpeɪˌaʊt ˌreprɪˈzents ə ten pərˈsent ˌɪnˈkriːs kəmˈperd tuː ðə ˈdɪvɪˌdend dɪˈstrɪbjətəd ˈdʊrɪŋ ðə ˈpriːviəs ˈkwɔːrtər./
 
 [00:16.10] The dividend will be payable on August 20th to all shareholders registered as of the record date of August 5th.
 :: Việt: Cổ tức sẽ được thanh toán vào ngày 20 tháng 8 cho tất cả cổ đông đăng ký tính đến ngày chốt danh sách là ngày 5 tháng 8.
+:: IPA: /ðə ˈdɪvɪˌdend wɪl biː ˈpeɪəbəl ɑːn ˈɑːɡəst ˈtwentiəθ tuː ɔːl ˈʃerˌhoʊldərz ˈredʒɪstərd æz ʌv ðə rəˈkɔːrd deɪt ʌv ˈɑːɡəst fɪfθ./
 
 # QUIZ
 Q1: How much is the declared cash dividend per share?
@@ -2132,15 +2301,19 @@ tags: ["Investment", "Wealth", "Portfolio"]
 # TRANSCRIPT
 [00:00.00] Hello Ms. Gable, thank you for coming in today for your annual portfolio review session.
 :: Việt: Xin chào bà Gable, cảm ơn bà đã đến tham dự buổi đánh giá danh mục đầu tư hàng năm hôm nay.
+:: IPA: /həˈloʊ mɪz. ˈɡeɪbəl, θæŋk juː fɔːr ˈkʌmɪŋ ɪn təˈdeɪ fɔːr jɔːr ˈænjuəl pɔːrtˈfoʊliˌoʊ ˌriːˈvjuː ˈseʃən./
 
 [00:05.10] Given recent interest rate adjustments, I recommend rebalancing your current mutual fund holdings.
 :: Việt: Dựa trên những điều chỉnh lãi suất gần đây, tôi đề xuất tái cơ cấu các khoản nắm giữ quỹ tương hỗ hiện tại của bà.
+:: IPA: /ˈɡɪvən ˈriːsənt ˈɪntrəst reɪt əˈdʒʌstmənts, aɪ ˌrekəˈmend riˈbælənsɪŋ jɔːr ˈkɜːrənt ˈmjuːtʃuəl fʌnd ˈhoʊldɪŋz./
 
 [00:10.50] Shifting fifteen percent of your capital from growth equities into fixed-income bonds will reduce overall portfolio volatility.
 :: Việt: Việc chuyển 15% vốn từ cổ phiếu tăng trưởng sang trái phiếu có thu nhập cố định sẽ giúp giảm biến động tổng thể của danh mục.
+:: IPA: /ˈʃɪftɪŋ fɪfˈtiːn pərˈsent ʌv jɔːr ˈkæpətəl frʌm ɡroʊθ ˈekwətiz ˈɪntu fɪkst ˈɪnˌkʌm bɑːndz wɪl rəˈduːs ˈoʊvərˌɔːl pɔːrtˈfoʊliˌoʊ ˌvɑːləˈtɪləti./
 
 [00:15.90] This strategy ensures steady dividend yield while preserving your principal investment over the long term.
 :: Việt: Chiến lược này đảm bảo tỷ suất cổ tức ổn định trong khi bảo toàn vốn đầu tư ban đầu của bà trong dài hạn.
+:: IPA: /ðɪs ˈstrætədʒi enˈʃʊrz ˈstedi ˈdɪvɪˌdend jiːld waɪl prəˈzɜːrvɪŋ jɔːr ˈprɪnsəpəl ˌɪnˈvestmənt ˈoʊvər ðə lɔːŋ tɜːrm./
 
 # QUIZ
 Q1: What recommendation does the advisor make regarding Ms. Gable's portfolio?
@@ -2183,15 +2356,19 @@ tags: ["Investment", "Startup", "Finance"]
 # TRANSCRIPT
 [00:00.00] Good morning investors, I am thrilled to announce the successful closing of our Series B funding round.
 :: Việt: Chào buổi sáng các nhà đầu tư, tôi rất vui mừng thông báo việc đóng thành công vòng gọi vốn Series B của chúng tôi.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˌɪnˈvestərz, aɪ ˌeɪ ˈem θrɪld tuː əˈnaʊns ðə səkˈsesfəl ˈkloʊzɪŋ ʌv ˈaʊər ˈsɪriz biː ˈfʌndɪŋ raʊnd./
 
 [00:05.20] We raised twenty-five million dollars led by Horizon Venture Partners at a pre-money valuation of eighty million.
 :: Việt: Chúng tôi đã huy động được 25 triệu đô la do Horizon Venture Partners dẫn đầu với mức định giá trước khi gọi vốn là 80 triệu.
+:: IPA: /wiː reɪzd ˈtwentiˌfaɪv ˈmɪljən ˈdɑːlərz led baɪ hərˈaɪzən ˈventʃər ˈpɑːrtnərz æt ə priː ˈmʌni væljuˈeɪʃən ʌv ˈeɪti ˈmɪljən./
 
 [00:10.70] This capital injection will primarily fund research and development for our autonomous software algorithms.
 :: Việt: Nguồn vốn bơm bổ sung này sẽ chủ yếu tài trợ cho việc nghiên cứu và phát triển các thuật toán phần mềm tự hành của chúng tôi.
+:: IPA: /ðɪs ˈkæpətəl ˌɪnˈdʒekʃən wɪl praɪˈmerəli fʌnd riˈsɜːrtʃ ənd dɪˈveləpmənt fɔːr ˈaʊər ɔːˈtɑːnəməs ˈsɔːfˌtwer ˈælɡərˌɪðəmz./
 
 [00:16.00] We also plan to expand our sales presence across the European market over the next eighteen months.
 :: Việt: Chúng tôi cũng dự định mở rộng sự hiện diện bán hàng trên khắp thị trường Châu Âu trong 18 tháng tới.
+:: IPA: /wiː ˈɔːlsoʊ plæn tuː ɪkˈspænd ˈaʊər seɪlz ˈprezəns əˈkrɔːs ðə ˌjʊrəˈpiːən ˈmɑːrkət ˈoʊvər ðə nekst eɪˈtiːn mʌnθs./
 
 # QUIZ
 Q1: How much capital was raised in the Series B funding round?
@@ -2234,15 +2411,19 @@ tags: ["Corporate Finance", "M&A", "Audit"]
 # TRANSCRIPT
 [00:00.00] Hello executive team, this is an update regarding the ongoing financial due diligence for Project Titan.
 :: Việt: Xin chào ban điều hành, đây là bản cập nhật liên quan đến quá trình thẩm định tài chính đang diễn ra cho Dự án Titan.
+:: IPA: /həˈloʊ ɪɡˈzekjətɪv tiːm, ðɪs ɪz æn əpˈdeɪt rɪˈɡɑːrdɪŋ ði ˈɑːnˌɡoʊɪŋ fəˈnænʃəl duː ˈdɪlədʒəns fɔːr ˈprɑːdʒekt ˈtaɪtən./
 
 [00:05.30] Our audit team completed the review of the target firm's balance sheets and historical tax filings.
 :: Việt: Đội ngũ kiểm toán của chúng tôi đã hoàn thành việc xem xét bảng cân đối kế toán và hồ sơ kê khai thuế lịch sử của công ty mục tiêu.
+:: IPA: /ˈaʊər ˈɔːdɪt tiːm kəmˈpliːtəd ðə ˌriːˈvjuː ʌv ðə ˈtɑːrɡət fɜːrmz ˈbæləns ʃiːts ənd hɪˈstɔːrɪkəl tæks ˈfaɪlɪŋz./
 
 [00:10.70] While overall revenue growth is verified, we uncovered two million dollars in undisclosed contingent liabilities.
 :: Việt: Trong khi mức tăng trưởng doanh thu tổng thể đã được xác minh, chúng tôi phát hiện 2 triệu đô la các khoản nợ tiềm tàng chưa được tiết lộ.
+:: IPA: /waɪl ˈoʊvərˌɔːl ˈrevəˌnuː ɡroʊθ ɪz ˈverəˌfaɪd, wiː ənˈkʌvərd tuː ˈmɪljən ˈdɑːlərz ɪn ˌʌndɪˈskloʊzd kənˈtɪndʒənt ˌlaɪəˈbɪlətiz./
 
 [00:16.10] We strongly advise renegotiating the final purchase price or including an indemnity clause in the definitive agreement.
 :: Việt: Chúng tôi khuyến nghị khẩn thiết nên đàm phán lại giá mua cuối cùng hoặc đưa điều khoản bồi thường vào hợp đồng chính thức.
+:: IPA: /wiː ˈstrɔːŋli ædˈvaɪz ˌriːnɪˈɡoʊʃiˌeɪtɪŋ ðə ˈfaɪnəl ˈpɜːrtʃəs praɪs ɔːr ˌɪnˈkluːdɪŋ æn ˌɪnˈdemnəti klɔːz ɪn ðə dɪˈfɪnɪtɪv əˈɡriːmənt./
 
 # QUIZ
 Q1: What did the audit team uncover during due diligence?
@@ -2285,15 +2466,19 @@ tags: ["Healthcare", "Pharma", "Research"]
 # TRANSCRIPT
 [00:00.00] Good morning research team, I have a significant milestone to report regarding our new cardiovascular medication.
 :: Việt: Chào buổi sáng đội ngũ nghiên cứu, tôi có một cột mốc quan trọng cần báo cáo liên quan đến loại thuốc tim mạch mới của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ riˈsɜːrtʃ tiːm, aɪ hæv ə səɡˈnɪfɪkənt ˈmaɪlˌstoʊn tuː riˈpɔːrt rɪˈɡɑːrdɪŋ ˈaʊər nuː ˌkɑːrdioʊˈvæskjələr ˌmedəˈkeɪʃən./
 
 [00:05.30] Phase three clinical trials have officially concluded with a ninety-two percent efficacy rate among participants.
 :: Việt: Các cuộc thử nghiệm lâm sàng Giai đoạn 3 đã chính thức kết thúc với tỷ lệ hiệu quả 92% trong số những người tham gia.
+:: IPA: /feɪz θriː ˈklɪnəkəl ˈtraɪəlz hæv əˈfɪʃəli kənˈkluːdəd wɪð ə ˈnaɪnti tuː pərˈsent ˈefɪˌkæsi reɪt əˈmʌŋ pɑːrˈtɪsəpənts./
 
 [00:10.80] Our regulatory affairs team is currently assembling the documentation for health authority approval next month.
 :: Việt: Đội ngũ phụ trách pháp lý của chúng ta hiện đang hoàn thiện bộ hồ sơ để xin phê duyệt từ cơ quan y tế vào tháng tới.
+:: IPA: /ˈaʊər ˈreɡjələˌtɔːri əˈferz tiːm ɪz ˈkɜːrəntli əˈsembəlɪŋ ðə ˌdɑːkjəmenˈteɪʃən fɔːr helθ əˈθɔːrəti əˈpruːvəl nekst mʌnθ./
 
 [00:16.10] Pending authorization, commercial manufacturing is scheduled to commence at our main facility in November.
 :: Việt: Trong lúc chờ cấp phép, việc sản xuất thương mại được lên lịch bắt đầu tại nhà máy chính của chúng ta vào tháng 11.
+:: IPA: /ˈpendɪŋ ˌɔːθərəˈzeɪʃən, kəˈmɜːrʃəl ˌmænjəˈfæktʃərɪŋ ɪz ˈskedʒʊld tuː kəˈmens æt ˈaʊər meɪn fəˈsɪlɪti ɪn noʊˈvembər./
 
 # QUIZ
 Q1: What efficacy rate was achieved in the Phase 3 clinical trials?
@@ -2336,15 +2521,19 @@ tags: ["Real Estate", "Business", "Lease"]
 # TRANSCRIPT
 [00:00.00] Hello Mr. Zhao, I am following up on your inquiry about leasing the sixth floor of Commerce Tower.
 :: Việt: Xin chào ông Zhao, tôi gọi điện theo dõi yêu cầu của ông về việc thuê tầng 6 của Tòa nhà Commerce Tower.
+:: IPA: /həˈloʊ ˈmɪstər. ʒaʊ, aɪ ˌeɪ ˈem ˈfɑːloʊɪŋ ʌp ɑːn jɔːr ˌɪnˈkwaɪˌriː əˈbaʊt ˈliːsɪŋ ðə sɪksθ flɔːr ʌv ˈkɑːmərs ˈtaʊər./
 
 [00:05.20] The property owner has reviewed your proposed counter-offer regarding the monthly rental rate per square foot.
 :: Việt: Chủ sở hữu bất động sản đã xem xét đề xuất thương lượng lại của ông về giá thuê hàng tháng trên mỗi foot vuông.
+:: IPA: /ðə ˈprɑːpərti ˈoʊnər hæz riˈvjuːd jɔːr prəˈpoʊzd ˈkaʊntər ˈɔːfər rɪˈɡɑːrdɪŋ ðə ˈmʌnθli ˈrentəl reɪt pɜːr skwer fʊt./
 
 [00:10.60] They agreed to lower the base rent by five percent if you commit to a minimum three-year lease term.
 :: Việt: Họ đã đồng ý giảm 5% giá thuê cơ bản nếu ông cam kết thời hạn hợp đồng tối thiểu 3 năm.
+:: IPA: /ðeɪ əˈɡriːd tuː ˈloʊər ðə beɪs rent baɪ faɪv pərˈsent ɪf juː kəˈmɪt tuː ə ˈmɪnəməm ˈθriːˌjɪr liːs tɜːrm./
 
 [00:15.90] I will send the revised lease draft to your legal counsel this afternoon for final review before signing.
 :: Việt: Tôi sẽ gửi bản thảo hợp đồng thuê đã chỉnh sửa cho cố vấn pháp lý của ông vào chiều nay để rà soát lần cuối trước khi ký.
+:: IPA: /aɪ wɪl send ðə rɪˈvaɪzd liːs dræft tuː jɔːr ˈliːɡəl ˈkaʊnsəl ðɪs ˌæftərˈnuːn fɔːr ˈfaɪnəl ˌriːˈvjuː bɪˈfɔːr ˈsaɪnɪŋ./
 
 # QUIZ
 Q1: What condition did the landlord set to lower the base rent by 5%?
@@ -2387,15 +2576,19 @@ tags: ["Manufacturing", "Quality", "Operations"]
 # TRANSCRIPT
 [00:00.00] Attention plant supervisors, this is a report from the quality assurance team regarding Production Line B.
 :: Việt: Xin chú ý các giám sát nhà máy, đây là báo cáo từ đội ngũ đảm bảo chất lượng liên quan đến Dây chuyền Sản xuất B.
+:: IPA: /əˈtenʃən plænt ˌsuːpərˈvaɪzərz, ðɪs ɪz ə riˈpɔːrt frʌm ðə ˈkwɑːləti əˈʃʊrəns tiːm rɪˈɡɑːrdɪŋ prəˈdʌkʃən laɪn biː./
 
 [00:05.30] During our morning audit, we detected a slight increase in the component defect rate above our acceptable threshold.
 :: Việt: Trong buổi kiểm tra sáng nay, chúng tôi đã phát hiện tỷ lệ lỗi linh kiện tăng nhẹ vượt quá ngưỡng cho phép.
+:: IPA: /ˈdʊrɪŋ ˈaʊər ˈmɔːrnɪŋ ˈɔːdɪt, wiː dɪˈtektəd ə slaɪt ˌɪnˈkriːs ɪn ðə kəmˈpoʊnənt ˈdiːfekt reɪt əˈbʌv ˈaʊər ækˈseptəbəl ˈθreˌʃoʊld./
 
 [00:10.80] Preliminary investigation indicates that robotic arm number three requires recalibration to restore precision alignment.
 :: Việt: Điều tra sơ bộ chỉ ra rằng cánh tay robot số 3 cần được hiệu chỉnh lại để khôi phục độ căn chỉnh chính xác.
+:: IPA: /prɪˈlɪməˌneri ˌɪnˌvestəˈɡeɪʃən ˈɪndɪˌkeɪts ðæt ˌroʊˈbɑːtɪk ɑːrm ˈnʌmbər θriː riˈkwaɪərz ˌriːˌkælɪˈbreɪʃən tuː rɪˈstɔːr priˈsɪʒən əˈlaɪnmənt./
 
 [00:16.10] Line B will be paused for two hours starting at 1 PM to allow technicians to complete the service.
 :: Việt: Dây chuyền B sẽ tạm dừng trong 2 tiếng bắt đầu từ 1 giờ chiều để các kỹ thuật viên hoàn tất việc bảo trì.
+:: IPA: /laɪn biː wɪl biː pɔːzd fɔːr tuː ˈaʊərz ˈstɑːrtɪŋ æt wʌn ˌpiː ˈem tuː əˈlaʊ tekˈnɪʃənz tuː kəmˈpliːt ðə ˈsɜːrvəs./
 
 # QUIZ
 Q1: What problem was detected during the morning audit on Production Line B?
@@ -2438,15 +2631,19 @@ tags: ["Aviation", "Travel", "Customer Service"]
 # TRANSCRIPT
 [00:00.00] Attention passengers on Skylink Flight 402 bound for Chicago, we have an important gate update.
 :: Việt: Xin chú ý các hành khách trên chuyến bay Skylink 402 đi Chicago, chúng tôi có thông báo cập nhật quan trọng tại cửa khởi hành.
+:: IPA: /əˈtenʃən ˈpæsəndʒərz ɑːn ˈskaɪlɪŋk flaɪt fɔːr oʊ tuː baʊnd fɔːr ʃəˈkɑːˌɡoʊ, wiː hæv æn ˌɪmˈpɔːrtənt ɡeɪt əpˈdeɪt./
 
 [00:05.30] Due to severe thunderstorms along our flight path, Flight 402 has been canceled for safety reasons.
 :: Việt: Do dông bão nghiêm trọng dọc theo đường bay, Chuyến bay 402 đã bị hủy vì lý do an toàn.
+:: IPA: /duː tuː səˈvɪr ˈθʌndərˌstɔːrmz əˈlɔːŋ ˈaʊər flaɪt pæθ, flaɪt fɔːr oʊ tuː hæz bɪn ˈkænsəld fɔːr ˈseɪfti ˈriːzənz./
 
 [00:10.70] All passengers are entitled to be rebooked on tomorrow morning's departure at no additional charge.
 :: Việt: Tất cả hành khách đều có quyền được đặt lại vé sang chuyến bay sáng mai mà không tốn thêm phí.
+:: IPA: /ɔːl ˈpæsəndʒərz ɑːr enˈtaɪtəld tuː biː riˈbʊkt ɑːn təˈmɑːˌroʊ ˈmɔːrnɪŋz dɪˈpɑːrtʃər æt noʊ əˈdɪʃənəl tʃɑːrdʒ./
 
 [00:16.00] Please proceed to Service Desk B to collect your hotel accommodation vouchers and revised boarding passes.
 :: Việt: Vui lòng di chuyển đến Quầy Dịch vụ B để nhận phiếu phòng khách sạn và thẻ lên máy bay đã được điều chỉnh.
+:: IPA: /pliːz prəˈsiːd tuː ˈsɜːrvəs desk biː tuː kəˈlekt jɔːr hoʊˈtel əˌkɑːməˈdeɪʃən ˈvaʊtʃərz ənd rɪˈvaɪzd ˈbɔːrdɪŋ ˈpæsəz./
 
 # QUIZ
 Q1: Why was Skylink Flight 402 canceled?
@@ -2489,15 +2686,19 @@ tags: ["E-Commerce", "Logistics", "Retail"]
 # TRANSCRIPT
 [00:00.00] Good morning operations team, I want to review our performance metrics for the holiday shopping weekend.
 :: Việt: Chào buổi sáng đội ngũ vận hành, tôi muốn điểm qua các chỉ số hiệu suất trong cuối tuần mua sắm lễ hội vừa qua.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˌɑːpərˈeɪʃənz tiːm, aɪ wɑːnt tuː ˌriːˈvjuː ˈaʊər pərˈfɔːrməns ˈmetrɪks fɔːr ðə ˈhɑːləˌdeɪ ˈʃɑːpɪŋ ˈwiːˌkend./
 
 [00:05.20] Thanks to our automated sorting system, our regional fulfillment centers processed over fifty thousand orders.
 :: Việt: Nhờ hệ thống phân loại tự động, các trung tâm xử lý đơn hàng theo khu vực của chúng ta đã xử lý hơn 50.000 đơn hàng.
+:: IPA: /θæŋks tuː ˈaʊər ˈɔːtəˌmeɪtɪd ˈsɔːrtɪŋ ˈsɪstəm, ˈaʊər ˈriːdʒənəl fʊlˈfɪlmənt ˈsentərz ˈprɑːsest ˈoʊvər ˈfɪfti ˈθaʊzənd ˈɔːrdərz./
 
 [00:10.60] Furthermore, ninety-five percent of express delivery orders were dispatched within three hours of customer checkout.
 :: Việt: Hơn nữa, 95% các đơn hàng giao tận nơi hỏa tốc đã được xuất kho trong vòng 3 tiếng kể từ khi khách hàng thanh toán.
+:: IPA: /ˈfɜːrðərˌmɔːr, ˈnaɪnti faɪv pərˈsent ʌv ɪkˈspres dɪˈlɪvəri ˈɔːrdərz wɜːr dɪˈspætʃt wɪˈðɪn θriː ˈaʊərz ʌv ˈkʌstəmər ˈtʃeˌkaʊt./
 
 [00:16.00] We will maintain these extra operational shifts through the end of December to handle high order volumes.
 :: Việt: Chúng ta sẽ duy trì các ca làm việc tăng cường này cho đến hết tháng 12 để xử lý lượng đơn hàng lớn.
+:: IPA: /wiː wɪl meɪnˈteɪn ðiːz ˈekstrə ˌɑːpərˈeɪʃənəl ʃɪfts θruː ði end ʌv dɪˈsembər tuː ˈhændəl haɪ ˈɔːrdər ˈvɑːljumz./
 
 # QUIZ
 Q1: How many orders were processed by regional fulfillment centers over the weekend?
@@ -2540,15 +2741,19 @@ tags: ["Media", "PR", "Communications"]
 # TRANSCRIPT
 [00:00.00] Good afternoon members of the press, thank you for attending this emergency briefing today.
 :: Việt: Chào buổi chiều các nhà báo, cảm ơn quý vị đã đến tham dự buổi họp báo khẩn cấp hôm nay.
+:: IPA: /ɡʊd ˌæftərˈnuːn ˈmembərz ʌv ðə pres, θæŋk juː fɔːr əˈtendɪŋ ðɪs ɪˈmɜːrdʒənsi ˈbriːfɪŋ təˈdeɪ./
 
 [00:05.20] Our company has released an official press statement regarding the temporary service disruption experienced yesterday.
 :: Việt: Công ty chúng tôi đã phát hành một thông cáo báo chí chính thức liên quan đến sự gián đoạn dịch vụ tạm thời xảy ra vào ngày hôm qua.
+:: IPA: /ˈaʊər ˈkʌmpəˌniː hæz riˈliːst æn əˈfɪʃəl pres ˈsteɪtmənt rɪˈɡɑːrdɪŋ ðə ˈtempərˌeri ˈsɜːrvəs dɪsˈrʌpʃən ɪkˈspɪriənst ˈjestərˌdeɪ./
 
 [00:10.70] Our technical teams have fully restored all network operations and implemented secondary security safeguards.
 :: Việt: Đội ngũ kỹ thuật của chúng tôi đã khôi phục hoàn toàn mọi hoạt động mạng và triển khai các lớp bảo vệ an ninh thứ cấp.
+:: IPA: /ˈaʊər ˈteknɪkəl tiːmz hæv ˈfʊli rɪˈstɔːrd ɔːl ˈneˌtwɜːrk ˌɑːpərˈeɪʃənz ənd ˈɪmpləˌmentəd ˈsekənˌderi sɪˈkjʊrəti ˈseɪfˌɡɑːrdz./
 
 [00:16.10] Our corporate spokesperson will now open the floor to answer questions from accredited journalists.
 :: Việt: Người phát ngôn doanh nghiệp của chúng tôi bây giờ sẽ dành thời gian để trả lời câu hỏi từ các nhà báo được cấp phép.
+:: IPA: /ˈaʊər ˈkɔːrpərət ˈspoʊkspərsən wɪl naʊ ˈoʊpən ðə flɔːr tuː ˈænsər ˈkwestʃənz frʌm əˈkredɪtɪd ˈdʒɜːrnələsts./
 
 # QUIZ
 Q1: What is the main purpose of the emergency briefing?
@@ -2591,15 +2796,19 @@ tags: ["Energy", "Environment", "Sustainability"]
 # TRANSCRIPT
 [00:00.00] Good morning colleagues, I am excited to announce our new green energy initiative for the manufacturing plant.
 :: Việt: Chào buổi sáng các đồng nghiệp, tôi rất vui mừng được thông báo về sáng kiến năng lượng xanh mới cho nhà máy sản xuất của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈkɑːliɡz, aɪ ˌeɪ ˈem ɪkˈsaɪtəd tuː əˈnaʊns ˈaʊər nuː ɡriːn ˈenərdʒi ˌɪˈnɪʃətɪv fɔːr ðə ˌmænjəˈfæktʃərɪŋ plænt./
 
 [00:05.30] Next month, we will begin installing commercial solar panels across the entire rooftop of Facility A.
 :: Việt: Tháng tới, chúng ta sẽ bắt đầu lắp đặt các tấm pin năng lượng mặt trời thương mại trên toàn bộ mái nhà của Cơ sở A.
+:: IPA: /nekst mʌnθ, wiː wɪl bɪˈɡɪn ˌɪnˈstɔːlɪŋ kəˈmɜːrʃəl ˈsoʊlər ˈpænəlz əˈkrɔːs ði ɪnˈtaɪər ˈruːfˌtɑːp ʌv fəˈsɪlɪti ə./
 
 [00:10.80] This renewable system is expected to generate thirty percent of our daily electricity requirements.
 :: Việt: Hệ thống năng lượng tái tạo này dự kiến sẽ tạo ra 30% nhu cầu điện hàng ngày của chúng ta.
+:: IPA: /ðɪs riˈnuːəbəl ˈsɪstəm ɪz ɪkˈspektəd tuː ˈdʒenərˌeɪt ˈθɜːrˌdiː pərˈsent ʌv ˈaʊər ˈdeɪli ɪˌlekˈtrɪsəti rɪˈkwaɪrmənts./
 
 [00:16.00] By reducing our dependence on traditional power grids, we will lower carbon emissions and operational costs.
 :: Việt: Bằng cách giảm sự phụ thuộc vào lưới điện truyền thống, chúng ta sẽ giảm lượng khí thải carbon và chi phí vận hành.
+:: IPA: /baɪ rəˈduːsɪŋ ˈaʊər dɪˈpendəns ɑːn trəˈdɪʃənəl ˈpaʊər ɡrɪdz, wiː wɪl ˈloʊər ˈkɑːrbən ɪˈmɪʃənz ənd ˌɑːpərˈeɪʃənəl kɑːsts./
 
 # QUIZ
 Q1: Where will the commercial solar panels be installed next month?
@@ -2642,15 +2851,19 @@ tags: ["Insurance", "Finance", "Business"]
 # TRANSCRIPT
 [00:00.00] Hello Mr. Gallagher, this is Brenda from Commercial Claims Insurance following up on claim number 408.
 :: Việt: Xin chào ông Gallagher, đây là Brenda từ Công ty Bảo hiểm Bồi thường Thương mại theo dõi hồ sơ bồi thường số 408.
+:: IPA: /həˈloʊ ˈmɪstər. ˈɡæləɡər, ðɪs ɪz ˈbrendə frʌm kəˈmɜːrʃəl kleɪmz ˌɪnˈʃʊrəns ˈfɑːloʊɪŋ ʌp ɑːn kleɪm ˈnʌmbər fɔːr oʊ eɪt./
 
 [00:05.20] Our field adjuster has completed the assessment of the water damage at your warehouse location.
 :: Việt: Giám định viên hiện trường của chúng tôi đã hoàn thành việc đánh giá thiệt hại do nước tại khu vực kho hàng của ông.
+:: IPA: /ˈaʊər fiːld əˈdʒʌstər hæz kəmˈpliːtəd ði əˈsesmənt ʌv ðə ˈwɔːtər ˈdæmədʒ æt jɔːr ˈwerˌhaʊs loʊˈkeɪʃən./
 
 [00:10.70] The total approved repair cost is forty-five thousand dollars, minus your five-hundred-dollar deductible.
 :: Việt: Tổng chi phí sửa chữa được phê duyệt là 45.000 đô la, trừ đi 500 đô la mức miễn thường của ông.
+:: IPA: /ðə ˈtoʊtəl əˈpruːvd rɪˈper kɑːst ɪz ˈfɔːrtiˌfaɪv ˈθaʊzənd ˈdɑːlərz, ˈmaɪnəs jɔːr faɪv ˈhʌndrəd ˈdɑːlər dɪˈdʌktəbəl./
 
 [00:16.10] A reimbursement check will be mailed to your business address within three business days.
 :: Việt: Séc hoàn trả chi phí sẽ được gửi qua bưu điện đến địa chỉ kinh doanh của ông trong vòng 3 ngày làm việc.
+:: IPA: /ə ˌriːɪmˈbɜːrsmənt tʃek wɪl biː meɪld tuː jɔːr ˈbɪznəs ˈæˌdres wɪˈðɪn θriː ˈbɪznəs deɪz./
 
 # QUIZ
 Q1: What caused the damage at Mr. Gallagher's warehouse?
@@ -2693,15 +2906,19 @@ tags: ["Logistics", "Warehouse", "Automation"]
 # TRANSCRIPT
 [00:00.00] Good morning warehouse staff, please pay attention to this brief update regarding our inventory management system.
 :: Việt: Chào buổi sáng nhân viên kho, vui lòng chú ý đến bản cập nhật ngắn này liên quan đến hệ thống quản lý kho của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈwerˌhaʊs stæf, pliːz peɪ əˈtenʃən tuː ðɪs briːf əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər ˌɪnvənˈtɔːri ˈmænədʒmənt ˈsɪstəm./
 
 [00:05.20] Starting next Monday, we are transitioning to a fully automated barcode scanning system in Sector 4.
 :: Việt: Bắt đầu từ Thứ Hai tuần tới, chúng ta sẽ chuyển sang hệ thống quét mã vạch tự động hoàn toàn tại Khu vực 4.
+:: IPA: /ˈstɑːrtɪŋ nekst ˈmʌndi, wiː ɑːr trænˈzɪʃənɪŋ tuː ə ˈfʊli ˈɔːtəˌmeɪtɪd ˈbɑːrkoʊd ˈskænɪŋ ˈsɪstəm ɪn ˈsektər fɔːr./
 
 [00:10.70] All incoming pallets will be scanned automatically upon entry to update inventory levels instantly.
 :: Việt: Tất cả các kiện hàng pallet nhập kho sẽ được quét tự động ngay khi vào cửa để cập nhật số lượng tồn kho tức thì.
+:: IPA: /ɔːl ˈɪnˌkʌmɪŋ ˈpæləts wɪl biː skænd ˌɔːtəˈmætɪkli əˈpɑːn ˈentri tuː əpˈdeɪt ˌɪnvənˈtɔːri ˈlevəlz ˈɪnstəntli./
 
 [00:16.00] Brief hands-on training sessions will be conducted during your regular shifts over the next two days.
 :: Việt: Các buổi đào tạo thực hành ngắn sẽ được tổ chức trong các ca làm việc thường lệ của các bạn trong 2 ngày tới.
+:: IPA: /briːf ˌhænˈzɔːn ˈtreɪnɪŋ ˈseʃənz wɪl biː kənˈdʌktəd ˈdʊrɪŋ jɔːr ˈreɡjələr ʃɪfts ˈoʊvər ðə nekst tuː deɪz./
 
 # QUIZ
 Q1: What system is being introduced in Sector 4 next Monday?
@@ -2744,15 +2961,19 @@ tags: ["Agritech", "Agriculture", "Technology"]
 # TRANSCRIPT
 [00:00.00] Welcome everyone to our demonstration of the Smart Farm Precision Irrigation System.
 :: Việt: Chào mừng mọi người đến với buổi trình diễn Hệ thống Tưới tiêu Chính xác Nông nghiệp Thông minh của chúng tôi.
+:: IPA: /ˈwelkəm ˈevriˌwʌn tuː ˈaʊər ˌdemənˈstreɪʃən ʌv ðə smɑːrt fɑːrm priˈsɪʒən ˌɪrəˈɡeɪʃən ˈsɪstəm./
 
 [00:05.20] Soil moisture sensors embedded throughout the field analyze ground conditions every fifteen minutes.
 :: Việt: Các cảm biến độ ẩm đất được gắn khắp cánh đồng sẽ phân tích điều kiện lòng đất mỗi 15 phút một lần.
+:: IPA: /sɔɪl ˈmɔɪstʃər ˈsensərz emˈbedɪd θruˈaʊt ðə fiːld ˈænəˌlaɪz ɡraʊnd kənˈdɪʃənz ˈevəri fɪfˈtiːn ˈmɪnəts./
 
 [00:10.60] When moisture levels drop below optimum thresholds, the system triggers targeted drip irrigation automatically.
 :: Việt: Khi mức độ ẩm giảm xuống dưới ngưỡng tối ưu, hệ thống sẽ tự động kích hoạt tưới nhỏ giọt theo mục tiêu.
+:: IPA: /wen ˈmɔɪstʃər ˈlevəlz drɑːp bɪˈloʊ ˈɑːptəməm ˈθreˌʃoʊldz, ðə ˈsɪstəm ˈtrɪɡərz ˈtɑːrɡətɪd drɪp ˌɪrəˈɡeɪʃən ˌɔːtəˈmætɪkli./
 
 [00:16.10] This smart technology reduces water consumption by thirty-five percent while improving crop yield.
 :: Việt: Công nghệ thông minh này giúp giảm 35% lượng nước tiêu thụ đồng thời nâng cao năng suất cây trồng.
+:: IPA: /ðɪs smɑːrt tekˈnɑːlədʒi rəˈduːsəz ˈwɔːtər kənˈsʌmpʃən baɪ ˈθɜːrdiˌfaɪv pərˈsent waɪl ˌɪmˈpruːvɪŋ krɑːp jiːld./
 
 # QUIZ
 Q1: How often do the soil moisture sensors analyze ground conditions?
@@ -2795,15 +3016,19 @@ tags: ["Insurance", "Health", "Benefits"]
 # TRANSCRIPT
 [00:00.00] Hello Ms. Vance, this is Apex Mutual Insurance calling regarding your annual health coverage renewal.
 :: Việt: Xin chào bà Vance, đây là Bảo hiểm Apex Mutual gọi điện liên quan đến việc gia hạn hợp đồng bảo hiểm sức khỏe hàng năm của bà.
+:: IPA: /həˈloʊ mɪz. væns, ðɪs ɪz ˈeɪˌpeks ˈmjuːtʃuəl ˌɪnˈʃʊrəns ˈkɔːlɪŋ rɪˈɡɑːrdɪŋ jɔːr ˈænjuəl helθ ˈkʌvərədʒ rɪˈnuːəl./
 
 [00:05.20] Your current group health policy is set to expire at the end of next month on November 30th.
 :: Việt: Hợp đồng bảo hiểm sức khỏe nhóm hiện tại của bà dự kiến sẽ hết hạn vào cuối tháng tới, ngày 30 tháng 11.
+:: IPA: /jɔːr ˈkɜːrənt ɡruːp helθ ˈpɑːləsi ɪz set tuː ɪkˈspaɪr æt ði end ʌv nekst mʌnθ ɑːn noʊˈvembər ˈθɜːrtiəθ./
 
 [00:10.60] By completing your online health assessment before Friday, you can unlock a ten percent discount on your premium.
 :: Việt: Bằng cách hoàn thành đánh giá sức khỏe trực tuyến trước Thứ Sáu, bà có thể nhận được mức giảm giá 10% cho phí bảo hiểm của mình.
+:: IPA: /baɪ kəmˈpliːtɪŋ jɔːr ˈɔːnˌlaɪn helθ əˈsesmənt bɪˈfɔːr ˈfraɪdi, juː kæn ənˈlɑːk ə ten pərˈsent dɪˈskaʊnt ɑːn jɔːr ˈpriːmiəm./
 
 [00:15.90] Please log into your member portal or contact your account representative to finalize your renewal terms.
 :: Việt: Vui lòng đăng nhập vào cổng thông tin hội viên hoặc liên hệ với đại diện tài khoản của bà để hoàn tất các điều khoản gia hạn.
+:: IPA: /pliːz lɔːɡ ˈɪntu jɔːr ˈmembər ˈpɔːrtəl ɔːr ˈkɑːnˌtækt jɔːr əˈkaʊnt ˌreprəˈzentətɪv tuː ˈfaɪnəˌlaɪz jɔːr rɪˈnuːəl tɜːrmz./
 
 # QUIZ
 Q1: When is Ms. Vance's current health policy set to expire?
@@ -2846,15 +3071,19 @@ tags: ["Transport", "Logistics", "Rail"]
 # TRANSCRIPT
 [00:00.00] Attention shipping clients, this is an update from Trans-Continental Freight Services regarding Train 801.
 :: Việt: Xin chú ý các khách hàng gửi hàng, đây là thông báo cập nhật từ Dịch vụ Vận tải Hàng hóa Xuyên lục địa liên quan đến Chuyến tàu 801.
+:: IPA: /əˈtenʃən ˈʃɪpɪŋ ˈklaɪənts, ðɪs ɪz æn əpˈdeɪt frʌm trænz ˌkɑːntəˈnentəl freɪt ˈsɜːrvəsəz rɪˈɡɑːrdɪŋ treɪn eɪt oʊ wʌn./
 
 [00:05.30] Freight Train 801 carrying your industrial cargo is scheduled to depart from the Chicago yard tomorrow at 6 AM.
 :: Việt: Tàu chở hàng 801 mang hàng hóa công nghiệp của quý vị được lên lịch khởi hành từ ga Chicago vào 6 giờ sáng mai.
+:: IPA: /freɪt treɪn eɪt oʊ wʌn ˈkæriɪŋ jɔːr ˌɪnˈdʌstriəl ˈkɑːrˌɡoʊ ɪz ˈskedʒʊld tuː dɪˈpɑːrt frʌm ðə ʃəˈkɑːˌɡoʊ jɑːrd təˈmɑːˌroʊ æt sɪks ˌeɪ ˈem./
 
 [00:10.70] Due to track upgrades in the Midwest region, total transit time to the West Coast will be extended by twelve hours.
 :: Việt: Do việc nâng cấp đường sắt tại khu vực Trung Tây, tổng thời gian di chuyển đến Bờ Tây sẽ kéo dài thêm 12 tiếng.
+:: IPA: /duː tuː træk əpˈɡreɪdz ɪn ðə ˌmɪˈdwest ˈriːdʒən, ˈtoʊtəl ˈtrænzɪt taɪm tuː ðə west koʊst wɪl biː ɪkˈstendəd baɪ twelv ˈaʊərz./
 
 [00:16.00] Live GPS tracking links for all registered containers are now accessible through our online portal.
 :: Việt: Đường liên kết theo dõi GPS trực tiếp cho tất cả các container đã đăng ký hiện có thể truy cập qua cổng thông tin trực tuyến của chúng tôi.
+:: IPA: /laɪv ˈɡiːpiˈes ˈtrækɪŋ lɪŋks fɔːr ɔːl ˈredʒɪstərd kənˈteɪnərz ɑːr naʊ ækˈsesəbəl θruː ˈaʊər ˈɔːnˌlaɪn ˈpɔːrtəl./
 
 # QUIZ
 Q1: Where will Freight Train 801 depart from tomorrow at 6 AM?
@@ -2897,15 +3126,19 @@ tags: ["Supply Chain", "Global", "Compliance"]
 # TRANSCRIPT
 [00:00.00] Good morning management team, I would like to review our global supply chain sustainability goals for next year.
 :: Việt: Chào buổi sáng ban quản lý, tôi muốn điểm qua các mục tiêu phát triển bền vững chuỗi cung ứng toàn cầu cho năm tới.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmænədʒmənt tiːm, aɪ wʊd laɪk tuː ˌriːˈvjuː ˈaʊər ˈɡloʊbəl səˈplaɪ tʃeɪn səˌsteɪnəˈbɪlɪti ɡoʊlz fɔːr nekst jɪr./
 
 [00:05.20] Starting in January, all overseas manufacturing vendors will undergo mandatory third-party labor and safety audits.
 :: Việt: Bắt đầu từ tháng 1, tất cả các nhà cung ứng sản xuất tại nước ngoài sẽ phải trải qua các cuộc kiểm tra lao động và an toàn bắt buộc từ bên thứ ba.
+:: IPA: /ˈstɑːrtɪŋ ɪn ˈdʒænjuˌeri, ɔːl ˈoʊvərˈsiːz ˌmænjəˈfæktʃərɪŋ ˈvendərz wɪl ˌʌndərˈɡoʊ ˈmændəˌtɔːri θɜːrd ˈpɑːrti ˈleɪbər ənd ˈseɪfti ˈɑːdəts./
 
 [00:10.70] Vendors who fail to meet our compliance benchmarks within sixty days will have their contracts suspended immediately.
 :: Việt: Các nhà cung ứng không đạt chuẩn tuân thủ của chúng ta trong vòng 60 ngày sẽ bị đình chỉ hợp đồng ngay lập tức.
+:: IPA: /ˈvendərz huː feɪl tuː miːt ˈaʊər kəmˈplaɪəns ˈbentʃˌmɑːrks wɪˈðɪn ˈsɪksti deɪz wɪl hæv ðer ˈkɑːnˌtrækts səˈspendɪd ˌɪˈmiːˌdiːətli./
 
 [00:16.10] Our regional procurement managers will conduct informational webinars next week to assist vendors with preparation.
 :: Việt: Các quản lý cung ứng khu vực của chúng ta sẽ tổ chức các buổi hội thảo trực tuyến hướng dẫn vào tuần tới để hỗ trợ các nhà cung ứng chuẩn bị.
+:: IPA: /ˈaʊər ˈriːdʒənəl proʊˈkjʊrmənt ˈmænədʒərz wɪl ˈkɑːndəkt ˌɪnfərˈmeɪʃənəl ˈwebəˌnɑːrz nekst wiːk tuː əˈsɪst ˈvendərz wɪð ˌprepərˈeɪʃən./
 
 # QUIZ
 Q1: What mandatory requirement will overseas vendors undergo starting in January?
@@ -2948,15 +3181,19 @@ tags: ["Telecom", "Technology", "Infrastructure"]
 # TRANSCRIPT
 [00:00.00] Good afternoon shareholders, I am pleased to share an update on our regional telecommunications network upgrade.
 :: Việt: Chào buổi chiều các cổ đông, tôi rất hân hạnh được chia sẻ thông tin cập nhật về việc nâng cấp mạng viễn thông khu vực của chúng ta.
+:: IPA: /ɡʊd ˌæftərˈnuːn ˈʃerˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː ʃer æn əpˈdeɪt ɑːn ˈaʊər ˈriːdʒənəl ˌteləkəˌmjuːnəˈkeɪʃənz ˈneˌtwɜːrk əpˈɡreɪd./
 
 [00:05.30] Over the past quarter, our engineering team installed two hundred new 5G cellular towers across the metro area.
 :: Việt: Trong quý qua, đội ngũ kỹ thuật của chúng tôi đã lắp đặt 200 trạm phát sóng 5G mới trên khắp khu vực đô thị.
+:: IPA: /ˈoʊvər ðə pæst ˈkwɔːrtər, ˈaʊər ˈendʒəˈnɪrɪŋ tiːm ˌɪnˈstɔːld tuː ˈhʌndrəd nuː faɪv dʒiː ˈseljələr ˈtaʊərz əˈkrɔːs ðə ˈmeˌtroʊ ˈeriə./
 
 [00:10.80] This infrastructure expansion has expanded high-speed mobile data coverage to an additional three hundred thousand residents.
 :: Việt: Việc mở rộng hạ tầng này đã mở rộng vùng phủ sóng dữ liệu di động tốc độ cao tới thêm 300.000 người dân.
+:: IPA: /ðɪs ˌɪnfrəˈstrʌktʃər ɪkˈspænʃən hæz ɪkˈspændəd ˈhaɪˌspiːd ˈmoʊbəl ˈdeɪtə ˈkʌvərədʒ tuː æn əˈdɪʃənəl θriː ˈhʌndrəd ˈθaʊzənd ˈrezɪdənts./
 
 [00:16.10] Next month, we will begin upgrading our backbone fiber optic cables to support growing enterprise bandwidth demands.
 :: Việt: Tháng tới, chúng tôi sẽ bắt đầu nâng cấp hệ thống cáp quang trục chính để đáp ứng nhu cầu băng thông doanh nghiệp đang gia tăng.
+:: IPA: /nekst mʌnθ, wiː wɪl bɪˈɡɪn əpˈɡreɪdɪŋ ˈaʊər ˈbækˌboʊn ˈfaɪbər ˈɑːptɪk ˈkeɪbəlz tuː səˈpɔːrt ˈɡroʊɪŋ ˈentərˌpraɪz ˈbændwɪdθ dɪˈmændz./
 
 # QUIZ
 Q1: How many new 5G cellular towers were installed over the past quarter?
@@ -2999,15 +3236,19 @@ tags: ["Commodities", "Trade", "Agriculture"]
 # TRANSCRIPT
 [00:00.00] Hello commodity traders, here is your daily market report on international agricultural grain futures.
 :: Việt: Xin chào các nhà giao dịch hàng hóa, đây là bản tin thị trường hàng ngày về hợp đồng tương lai nông sản quốc tế.
+:: IPA: /həˈloʊ kəˈmɑːdəti ˈtreɪdərz, hiːr ɪz jɔːr ˈdeɪli ˈmɑːrkət riˈpɔːrt ɑːn ˌɪntərˈnæʃənəl ˌæɡrəˈkʌltʃərəl ɡreɪn ˈfjuːtʃərz./
 
 [00:05.20] Wheat prices surged by eight percent this morning following news of unexpected drought conditions in South America.
 :: Việt: Giá lúa mì đã tăng vọt 8% vào sáng nay sau tin tức về tình trạng hạn hán bất ngờ tại Nam Mỹ.
+:: IPA: /wiːt ˈpraɪsəz sɜːrdʒd baɪ eɪt pərˈsent ðɪs ˈmɔːrnɪŋ ˈfɑːloʊɪŋ nuːz ʌv ˌʌnɪkˈspektɪd draʊt kənˈdɪʃənz ɪn saʊθ əˈmerəkə./
 
 [00:10.70] In response, major exporting nations have introduced seasonal export quotas to stabilize domestic food supplies.
 :: Việt: Để ứng phó, các quốc gia xuất khẩu lớn đã áp dụng hạn ngạch xuất khẩu theo mùa nhằm ổn định nguồn cung thực phẩm trong nước.
+:: IPA: /ɪn rɪˈspɑːns, ˈmeɪdʒər ɪkˈspɔːrtɪŋ ˈneɪʃənz hæv ˌɪntrəˈduːst ˈsiːzənəl ˈekspɔːrt ˈkwoʊtəz tuː ˈsteɪbəˌlaɪz dəˈmestɪk fuːd səˈplaɪz./
 
 [00:16.10] Analysts predict that grain price volatility will remain high until official harvest projections are released next Tuesday.
 :: Việt: Các nhà phân tích dự báo sự biến động giá ngũ cốc sẽ tiếp tục ở mức cao cho đến khi báo cáo dự báo thu hoạch chính thức được công bố vào Thứ Ba tuần tới.
+:: IPA: /ˈænəlɪsts prɪˈdɪkt ðæt ɡreɪn praɪs ˌvɑːləˈtɪləti wɪl rɪˈmeɪn haɪ ənˈtɪl əˈfɪʃəl ˈhɑːrvəst prəˈdʒekʃənz ɑːr riˈliːst nekst ˈtuːzdi./
 
 # QUIZ
 Q1: By how much did wheat prices surge this morning?
@@ -3050,15 +3291,19 @@ tags: ["Retail", "Supermarket", "Logistics"]
 # TRANSCRIPT
 [00:00.00] Attention all floor supervisors, here is a quick operational update regarding our fresh produce section.
 :: Việt: Xin chú ý toàn thể các giám sát ca, đây là thông báo cập nhật vận hành nhanh liên quan đến khu vực thực phẩm tươi sống.
+:: IPA: /əˈtenʃən ɔːl flɔːr ˌsuːpərˈvaɪzərz, hiːr ɪz ə kwɪk ˌɑːpərˈeɪʃənəl əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər freʃ prəˈduːs ˈsekʃən./
 
 [00:05.20] To minimize waste of perishable items, we are implementing an automated inventory replenishment system starting today.
 :: Việt: Để giảm thiểu hao hụt các mặt hàng dễ hư hỏng, chúng ta sẽ triển khai hệ thống bổ sung hàng hóa tự động bắt đầu từ hôm nay.
+:: IPA: /tuː ˈmɪnəˌmaɪz weɪst ʌv ˈperɪʃəbəl ˈaɪtəmz, wiː ɑːr ˈɪmpləˌmentɪŋ æn ˈɔːtəˌmeɪtɪd ˌɪnvənˈtɔːri rɪˈplenɪʃmənt ˈsɪstəm ˈstɑːrtɪŋ təˈdeɪ./
 
 [00:10.70] Floor staff must scan item barcodes whenever restocking display shelves to ensure accuracy in central stock counts.
 :: Việt: Nhân viên gian hàng phải quét mã vạch sản phẩm mỗi khi chất thêm hàng lên kệ trưng bày để đảm bảo độ chính xác của số lượng tồn kho trung tâm.
+:: IPA: /flɔːr stæf mʌst skæn ˈaɪtəm ˈbɑːrkoʊdz weˈnevər riˈstɑːkɪŋ dɪˈspleɪ ʃelvz tuː enˈʃʊr ˈækjərəsi ɪn ˈsentrəl stɑːk kaʊnts./
 
 [00:16.10] Mandatory fifteen-minute training sessions on the new handheld scanners will take place in the breakroom at 2 PM.
 :: Việt: Các buổi đào tạo 15 phút bắt buộc về máy quét cầm tay mới sẽ diễn ra tại phòng nghỉ vào lúc 2 giờ chiều.
+:: IPA: /ˈmændəˌtɔːri fɪfˈtiːn ˈmɪnət ˈtreɪnɪŋ ˈseʃənz ɑːn ðə nuː ˈhændˈheld ˈskænərz wɪl teɪk pleɪs ɪn ðə ˈbreɪkˌruːm æt tuː ˌpiː ˈem./
 
 # QUIZ
 Q1: Why is the supermarket implementing an automated replenishment system?
@@ -3101,15 +3346,19 @@ tags: ["Safety", "Manufacturing", "Compliance"]
 # TRANSCRIPT
 [00:00.00] Attention all plant personnel, this is an urgent announcement from the Environment and Safety Department.
 :: Việt: Xin chú ý toàn thể nhân viên nhà máy, đây là thông báo khẩn cấp từ Bộ phận Môi trường và An toàn Lao động.
+:: IPA: /əˈtenʃən ɔːl plænt ˌpɜːrsəˈnel, ðɪs ɪz æn ˈɜːrdʒənt əˈnaʊnsmənt frʌm ði ɪnˈvaɪrənmənt ənd ˈseɪfti dɪˈpɑːrtmənt./
 
 [00:05.30] Following an unannounced safety inspection, all workers are reminded that high-visibility vests and steel-toe boots are mandatory.
 :: Việt: Sau một buổi kiểm tra an toàn đột xuất, tất cả công nhân được nhắc nhở rằng áo phản quang và giày bảo hộ mũi thép là bắt buộc.
+:: IPA: /ˈfɑːloʊɪŋ æn ˌʌnəˈnaʊnst ˈseɪfti ˌɪnˈspekʃən, ɔːl ˈwɜːrkərz ɑːr riˈmaɪndɪd ðæt haɪ ˌvɪzəˈbɪlɪti vests ənd stiːl toʊ buːts ɑːr ˈmændəˌtɔːri./
 
 [00:10.80] These regulations apply everywhere inside the active loading dock and machinery manufacturing zones without exception.
 :: Việt: Các quy định này áp dụng tại mọi nơi bên trong khu vực bốc dỡ hàng và khu vực sản xuất máy móc mà không có ngoại lệ.
+:: IPA: /ðiːz ˌreɡjəˈleɪʃənz əˈplaɪ ˈevriˌwer ˌɪnˈsaɪd ði ˈæktɪv ˈloʊdɪŋ dɑːk ənd məˈʃiːnəri ˌmænjəˈfæktʃərɪŋ zoʊnz wɪˈθaʊt ɪkˈsepʃən./
 
 [00:16.00] Anyone found without required protective gear will be temporarily suspended from the floor pending safety review.
 :: Việt: Bất kỳ ai bị phát hiện không mang thiết bị bảo hộ theo quy định sẽ bị tạm thời đình chỉ làm việc để chờ xem xét an toàn.
+:: IPA: /ˈeniˌwʌn faʊnd wɪˈθaʊt riˈkwaɪərd prəˈtektɪv ɡɪr wɪl biː ˌtempərˈerəli səˈspendɪd frʌm ðə flɔːr ˈpendɪŋ ˈseɪfti ˌriːˈvjuː./
 
 # QUIZ
 Q1: What prompted this safety announcement?
@@ -3152,15 +3401,19 @@ tags: ["Automotive", "EV", "Manufacturing"]
 # TRANSCRIPT
 [00:00.00] Good morning engineers, I am pleased to share a major milestone achieved at our electric vehicle battery plant.
 :: Việt: Chào buổi sáng các kỹ sư, tôi rất vui mừng được chia sẻ một cột mốc quan trọng đạt được tại nhà máy sản xuất pin xe điện của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈendʒəˈnɪrz, aɪ ˌeɪ ˈem pliːzd tuː ʃer ə ˈmeɪdʒər ˈmaɪlˌstoʊn əˈtʃiːvd æt ˈaʊər ɪˈlektrɪk ˈviːhɪkəl ˈbætəri plænt./
 
 [00:05.30] By integrating advanced robotic assembly cells, we have increased our daily lithium-ion pack throughput by twenty-five percent.
 :: Việt: Bằng cách tích hợp các ô lắp ráp robot tiên tiến, chúng ta đã tăng năng suất bộ pin lithium-ion hàng ngày lên 25%.
+:: IPA: /baɪ ˈɪntəˌɡreɪtɪŋ ədˈvænst ˌroʊˈbɑːtɪk əˈsembli selz, wiː hæv ˌɪnˈkriːst ˈaʊər ˈdeɪli ˈlɪθiəm ˈaɪən pæk ˈθruːˌpʊt baɪ ˈtwentiˌfaɪv pərˈsent./
 
 [00:10.80] Furthermore, our defect testing failure rate dropped to an all-time low of point zero two percent this quarter.
 :: Việt: Hơn nữa, tỷ lệ lỗi trong kiểm tra sản phẩm của chúng ta đã giảm xuống mức thấp kỷ lục là 0,02% trong quý này.
+:: IPA: /ˈfɜːrðərˌmɔːr, ˈaʊər ˈdiːfekt ˈtestɪŋ ˈfeɪljər reɪt drɑːpt tuː æn ˌɔːlˈtaɪm loʊ ʌv pɔɪnt ˈzɪroʊ tuː pərˈsent ðɪs ˈkwɔːrtər./
 
 [00:16.10] We will launch a second production shift starting next month to fulfill contract orders for two major automotive manufacturers.
 :: Việt: Chúng ta sẽ triển khai ca sản xuất thứ hai bắt đầu từ tháng tới để hoàn tất các đơn đặt hàng theo hợp đồng cho hai nhà sản xuất ô tô lớn.
+:: IPA: /wiː wɪl lɔːntʃ ə ˈsekənd prəˈdʌkʃən ʃɪft ˈstɑːrtɪŋ nekst mʌnθ tuː fʊlˈfɪl ˈkɑːnˌtrækt ˈɔːrdərz fɔːr tuː ˈmeɪdʒər ˌɔːtəˈmoʊtɪv ˌmænjəˈfæktʃərərz./
 
 # QUIZ
 Q1: By what percentage did daily battery pack throughput increase?
@@ -3203,15 +3456,19 @@ tags: ["Hospitality", "Tourism", "Maritime"]
 # TRANSCRIPT
 [00:00.00] Good morning valued guests, this is your Cruise Director with an important announcement regarding our sailing itinerary.
 :: Việt: Chào buổi sáng quý khách hàng thân thiết, đây là Giám đốc Chuyến hải trình với thông báo quan trọng liên quan đến lịch trình di chuyển của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈvæljud ɡests, ðɪs ɪz jɔːr kruːz dərˈektər wɪð æn ˌɪmˈpɔːrtənt əˈnaʊnsmənt rɪˈɡɑːrdɪŋ ˈaʊər ˈseɪlɪŋ aɪˈtɪnərˌeri./
 
 [00:05.30] Due to unfavorable weather conditions in the region, our planned stop at St. Thomas tomorrow has been canceled for safety.
 :: Việt: Do điều kiện thời tiết không thuận lợi trong khu vực, điểm dừng chân dự kiến tại St. Thomas vào ngày mai đã bị hủy vì lý do an toàn.
+:: IPA: /duː tuː ˌʌnˈfeɪvərəbəl ˈweðər kənˈdɪʃənz ɪn ðə ˈriːdʒən, ˈaʊər plænd stɑːp æt seɪnt. ˈtɑːməs təˈmɑːˌroʊ hæz bɪn ˈkænsəld fɔːr ˈseɪfti./
 
 [00:10.80] Instead, we will spend an extended day at sea before arriving at our final port of call in San Juan on Friday.
 :: Việt: Thay vào đó, chúng ta sẽ dành thêm một ngày trên biển trước khi đến cảng dừng chân cuối cùng ở San Juan vào Thứ Sáu.
+:: IPA: /ˌɪnˈsted, wiː wɪl spend æn ɪkˈstendəd deɪ æt siː bɪˈfɔːr ərˈaɪvɪŋ æt ˈaʊər ˈfaɪnəl pɔːrt ʌv kɔːl ɪn sæn wɑːn ɑːn ˈfraɪdi./
 
 [00:16.10] All pre-booked shore excursion fees for St. Thomas will be automatically credited to your onboard accounts today.
 :: Việt: Tất cả chi phí chuyến tham quan bờ biển đã đặt trước cho St. Thomas sẽ được tự động hoàn lại vào tài khoản trên tàu của quý vị trong hôm nay.
+:: IPA: /ɔːl priː bʊkt ʃɔːr ɪkˈskɜːrʒən fiːz fɔːr seɪnt. ˈtɑːməs wɪl biː ˌɔːtəˈmætɪkli ˈkredətəd tuː jɔːr ˈɑːnˌbɔːrd əˈkaʊnts təˈdeɪ./
 
 # QUIZ
 Q1: Why was the planned stop at St. Thomas canceled?
@@ -3254,15 +3511,19 @@ tags: ["Customer Service", "Retail", "Refund"]
 # TRANSCRIPT
 [00:00.00] Hello Ms. Adams, this is Eric from Client Support following up on ticket number 8902 regarding your order.
 :: Việt: Xin chào bà Adams, đây là Eric từ Bộ phận Hỗ trợ Khách hàng theo dõi mã yêu cầu số 8902 liên quan đến đơn hàng của bà.
+:: IPA: /həˈloʊ mɪz. ˈædəmz, ðɪs ɪz ˈerɪk frʌm ˈklaɪənt səˈpɔːrt ˈfɑːloʊɪŋ ʌp ɑːn ˈtɪkət ˈnʌmbər eɪt naɪn oʊ tuː rɪˈɡɑːrdɪŋ jɔːr ˈɔːrdər./
 
 [00:05.20] We sincerely apologize for the shipping discrepancy where an incorrect item size was delivered to your address last week.
 :: Việt: Chúng tôi chân thành xin lỗi vì sự sai sót trong vận chuyển khi một sản phẩm sai kích thước đã được giao đến địa chỉ của bà tuần trước.
+:: IPA: /wiː sɪnˈsɪrli əˈpɑːləˌdʒaɪz fɔːr ðə ˈʃɪpɪŋ dɪˈskrepənsi wer æn ˌɪnkərˈekt ˈaɪtəm saɪz wɑːz dɪˈlɪvərd tuː jɔːr ˈæˌdres læst wiːk./
 
 [00:10.70] A replacement item in the correct size has been dispatched today via express courier at no additional cost.
 :: Việt: Sản phẩm thay thế đúng kích thước đã được gửi đi hôm nay qua dịch vụ chuyển phát nhanh mà không tốn thêm bất kỳ chi phí nào.
+:: IPA: /ə rɪˈpleɪsmənt ˈaɪtəm ɪn ðə kərˈekt saɪz hæz bɪn dɪˈspætʃt təˈdeɪ ˈvaɪə ɪkˈspres ˈkɜːriər æt noʊ əˈdɪʃənəl kɑːst./
 
 [00:16.10] In addition, we have issued a twenty-dollar store voucher to your online account for future purchases.
 :: Việt: Ngoài ra, chúng tôi đã phát hành một phiếu giảm giá 20 đô la vào tài khoản trực tuyến của bà cho các lần mua sắm trong tương lai.
+:: IPA: /ɪn əˈdɪʃən, wiː hæv ˈɪʃud ə ˈtwenti ˈdɑːlər stɔːr ˈvaʊtʃər tuː jɔːr ˈɔːnˌlaɪn əˈkaʊnt fɔːr ˈfjuːtʃər ˈpɜːrtʃəsəz./
 
 # QUIZ
 Q1: What problem did Ms. Adams experience with her order?
@@ -3305,15 +3566,19 @@ tags: ["Real Estate", "Residential", "Mortgage"]
 # TRANSCRIPT
 [00:00.00] Good morning prospective buyers, welcome to the open house showcase for Mapleside Estates.
 :: Việt: Chào buổi sáng các người mua tiềm năng, chào mừng đến với buổi tham quan căn hộ mẫu tại Mapleside Estates.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ prəˈspektɪv ˈbaɪərz, ˈwelkəm tuː ði ˈoʊpən haʊs ˈʃoʊˌkeɪs fɔːr ˈmeɪpəlsaɪd ɪˈsteɪts./
 
 [00:05.30] This newly constructed two-story home features four spacious bedrooms, energy-efficient appliances, and a private backyard.
 :: Việt: Căn nhà hai tầng mới xây này có bốn phòng ngủ rộng rãi, các thiết bị tiết kiệm năng lượng và sân sau riêng tư.
+:: IPA: /ðɪs ˈnuːli kənˈstrʌktəd tuː ˈstɔːri hoʊm ˈfiːtʃərz fɔːr ˈspeɪʃəs ˈbeˌdruːmz, ˈenərdʒi ɪˈfɪʃənt əˈplaɪənsəz, ənd ə ˈpraɪvət ˈbæˌkjɑːrd./
 
 [00:10.80] Our preferred lending partners are stationed in the living room today to offer free mortgage consultations.
 :: Việt: Các đối tác cho vay ưu tiên của chúng tôi đang có mặt tại phòng khách hôm nay để tư vấn khoản vay thế chấp miễn phí.
+:: IPA: /ˈaʊər prəˈfɜːrd ˈlendɪŋ ˈpɑːrtnərz ɑːr ˈsteɪʃənd ɪn ðə ˈlɪvɪŋ ruːm təˈdeɪ tuː ˈɔːfər friː ˈmɔːrɡədʒ ˌkɑːnsəlˈteɪʃənz./
 
 [00:16.10] If you submit a purchase offer before 5 PM today, the developer will cover all closing costs.
 :: Việt: Nếu quý vị nộp đề nghị mua trước 5 giờ chiều nay, nhà phát triển sẽ chi trả toàn bộ chi phí hoàn tất thủ tục.
+:: IPA: /ɪf juː səbˈmɪt ə ˈpɜːrtʃəs ˈɔːfər bɪˈfɔːr faɪv ˌpiː ˈem təˈdeɪ, ðə dɪˈveləpər wɪl ˈkʌvər ɔːl ˈkloʊzɪŋ kɑːsts./
 
 # QUIZ
 Q1: What feature is highlighted about the Mapleside Estates property?
@@ -3356,15 +3621,19 @@ tags: ["Aviation", "Logistics", "Freight"]
 # TRANSCRIPT
 [00:00.00] Hello logistics team, this is an operational update regarding Express Flight 704 to London.
 :: Việt: Xin chào đội ngũ logistics, đây là bản cập nhật vận hành liên quan đến Chuyến bay Chuyển phát nhanh 704 đi Luân Đôn.
+:: IPA: /həˈloʊ ləˈdʒɪstɪks tiːm, ðɪs ɪz æn ˌɑːpərˈeɪʃənəl əpˈdeɪt rɪˈɡɑːrdɪŋ ɪkˈspres flaɪt ˈsevən oʊ fɔːr tuː ˈlʌndən./
 
 [00:05.30] All temperature-controlled pharmaceutical containers have passed pre-flight safety audits and are loaded into the cargo hold.
 :: Việt: Tất cả các container dược phẩm kiểm soát nhiệt độ đã vượt qua kiểm tra an toàn trước chuyến bay và đã được đưa vào khoang hàng.
+:: IPA: /ɔːl ˈtemprətʃər kənˈtroʊld ˌfɑːrməˈsuːtɪkəl kənˈteɪnərz hæv pæst priː flaɪt ˈseɪfti ˈɑːdəts ənd ɑːr ˈloʊdɪd ˈɪntu ðə ˈkɑːrˌɡoʊ hoʊld./
 
 [00:10.80] Internal storage temperatures will be monitored continuously via automated satellite telemetry throughout the eight-hour flight.
 :: Việt: Nhiệt độ bảo quản bên trong sẽ được giám sát liên tục qua đo đạc từ xa bằng vệ tinh tự động trong suốt chuyến bay kéo dài 8 tiếng.
+:: IPA: /ˌɪnˈtɜːrnəl ˈstɔːrədʒ ˈtemprətʃərz wɪl biː ˈmɑːnətərd kənˈtɪnjuəsli ˈvaɪə ˈɔːtəˌmeɪtɪd ˈsætəˌlaɪt təˈlemətri θruˈaʊt ðə eɪt ˈaʊər flaɪt./
 
 [00:16.10] Ground handling teams at Heathrow Airport have been notified to clear the cargo immediately upon arrival.
 :: Việt: Đội ngũ xử lý mặt đất tại Sân bay Heathrow đã được thông báo để giải phóng hàng hóa ngay khi máy bay đáp xuống.
+:: IPA: /ɡraʊnd ˈhændlɪŋ tiːmz æt ˈhiːθroʊ ˈerˌpɔːrt hæv bɪn ˈnoʊtəˌfaɪd tuː klɪr ðə ˈkɑːrˌɡoʊ ˌɪˈmiːˌdiːətli əˈpɑːn ərˈaɪvəl./
 
 # QUIZ
 Q1: What type of cargo is being transported on Flight 704?
@@ -3407,15 +3676,19 @@ tags: ["Construction", "Project Management", "Safety"]
 # TRANSCRIPT
 [00:00.00] Attention all site supervisors, here is our weekly progress and safety brief for the Plaza Tower construction site.
 :: Việt: Xin chú ý tất cả các giám sát công trường, đây là điểm tin tiến độ và an toàn hàng tuần cho công trường xây dựng Tòa nhà Plaza.
+:: IPA: /əˈtenʃən ɔːl saɪt ˌsuːpərˈvaɪzərz, hiːr ɪz ˈaʊər ˈwiːkli ˈprɑːˌɡres ənd ˈseɪfti briːf fɔːr ðə ˈplɑːzə ˈtaʊər kənˈstrʌkʃən saɪt./
 
 [00:05.30] Structural steel framing for floors ten through fifteen was finished yesterday, keeping us two days ahead of schedule.
 :: Việt: Việc lắp dựng khung thép kết cấu cho các tầng từ 10 đến 15 đã hoàn tất vào ngày hôm qua, giúp chúng ta vượt tiến độ 2 ngày.
+:: IPA: /ˈstrʌktʃərəl stiːl ˈfreɪmɪŋ fɔːr flɔːrz ten θruː fɪfˈtiːn wɑːz ˈfɪnɪʃt ˈjestərˌdeɪ, ˈkiːpɪŋ ʌs tuː deɪz əˈhed ʌv ˈskedʒʊl./
 
 [00:10.80] However, due to high forecasted wind speeds tomorrow, all crane operations and scaffolding assembly will be suspended.
 :: Việt: Tuy nhiên, do dự báo tốc độ gió cao vào ngày mai, tất cả các hoạt động cẩu hàng và lắp dựng giàn giáo sẽ bị tạm dừng.
+:: IPA: /ˌhaʊˈevər, duː tuː haɪ ˈfɔːrˌkæstɪd waɪnd spiːdz təˈmɑːˌroʊ, ɔːl kreɪn ˌɑːpərˈeɪʃənz ənd ˈskæfəldɪŋ əˈsembli wɪl biː səˈspendɪd./
 
 [00:16.10] Please ensure ground crew focus on indoor concrete pouring and interior electrical wiring instead.
 :: Việt: Vui lòng đảm bảo đội ngũ dưới mặt đất tập trung vào việc đổ bê tông trong nhà và đi dây điện nội thất thay thế.
+:: IPA: /pliːz enˈʃʊr ɡraʊnd kruː ˈfoʊkəs ɑːn ˈɪnˌdɔːr kənˈkriːt ˈpɔːrɪŋ ənd ˌɪnˈtɪriər ɪˈlektrɪkəl ˈwaɪrɪŋ ˌɪnˈsted./
 
 # QUIZ
 Q1: What is the current status of the Plaza Tower project timeline?
@@ -3458,15 +3731,19 @@ tags: ["Restaurant", "Hospitality", "Food Safety"]
 # TRANSCRIPT
 [00:00.00] Good afternoon kitchen staff, I want to briefly go over the launch of our new autumn dinner menu starting tonight.
 :: Việt: Chào buổi chiều nhân viên bếp, tôi muốn điểm qua nhanh việc ra mắt thực đơn tối mùa thu mới của chúng ta bắt đầu từ tối nay.
+:: IPA: /ɡʊd ˌæftərˈnuːn ˈkɪtʃən stæf, aɪ wɑːnt tuː ˈbriːfli ɡoʊ ˈoʊvər ðə lɔːntʃ ʌv ˈaʊər nuː ˈɔːtəm ˈdɪnər ˈmenju ˈstɑːrtɪŋ təˈnaɪt./
 
 [00:05.30] We have introduced five seasonal seafood dishes, all prepared using organic ingredients from local suppliers.
 :: Việt: Chúng ta đã đưa vào 5 món hải sản theo mùa, tất cả đều được chế biến từ các nguyên liệu hữu cơ từ các nhà cung cấp địa phương.
+:: IPA: /wiː hæv ˌɪntrəˈduːst faɪv ˈsiːzənəl ˈsiːˌfuːd ˈdɪʃəz, ɔːl priˈperd ˈjuːzɪŋ ɔːrˈɡænɪk ˌɪnˈɡriːdiənts frʌm ˈloʊkəl səˈplaɪərz./
 
 [00:10.80] To accommodate guests with dietary restrictions, clear allergen labels have been added to our printed menus.
 :: Việt: Để đáp ứng những khách hàng có chế độ ăn kiêng đặc biệt, các nhãn cảnh báo chất gây dị ứng rõ ràng đã được thêm vào thực đơn in.
+:: IPA: /tuː əˈkɑːməˌdeɪt ɡests wɪð ˈdaɪəˌteri riˈstrɪkʃənz, klɪr ˈælərdʒən ˈleɪbəlz hæv bɪn ˈædəd tuː ˈaʊər ˈprɪntɪd ˈmenjuz./
 
 [00:16.10] Please remember that color-coded prep stations must be used strictly to avoid raw ingredient cross-contamination.
 :: Việt: Xin nhớ rằng các trạm sơ chế phân màu phải được sử dụng nghiêm ngặt để tránh nhiễm khuẩn chéo nguyên liệu sống.
+:: IPA: /pliːz rɪˈmembər ðæt ˈkʌlər ˈkoʊdɪd prep ˈsteɪʃənz mʌst biː juːzd ˈstrɪktli tuː əˈvɔɪd rɑː ˌɪnˈɡriːdiənt krɔːs kənˌtæməˈneɪʃən./
 
 # QUIZ
 Q1: How many new seasonal seafood dishes are being introduced tonight?
@@ -3509,15 +3786,19 @@ tags: ["Risk Management", "Business", "Management"]
 # TRANSCRIPT
 [00:00.00] Good morning executive committee, I am presenting our annual enterprise risk management review for this year.
 :: Việt: Chào buổi sáng ủy ban điều hành, tôi xin trình bày bản đánh giá quản lý rủi ro doanh nghiệp hàng năm của chúng ta cho năm nay.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ɪɡˈzekjətɪv kəˈmɪti, aɪ ˌeɪ ˈem prɪˈzentɪŋ ˈaʊər ˈænjuəl ˈentərˌpraɪz rɪsk ˈmænədʒmənt ˌriːˈvjuː fɔːr ðɪs jɪr./
 
 [00:05.30] Recent simulation tests confirmed that our offsite data backup systems can restore full operational capability within fifteen minutes.
 :: Việt: Các bài kiểm tra mô phỏng gần đây đã xác nhận rằng hệ thống sao lưu dữ liệu bên ngoài của chúng ta có thể khôi phục hoàn toàn khả năng vận hành trong vòng 15 phút.
+:: IPA: /ˈriːsənt ˌsɪmjəˈleɪʃən tests kənˈfɜːrmd ðæt ˈaʊər ˈɔːfˌsaɪt ˈdeɪtə ˈbæˌkʌp ˈsɪstəmz kæn rɪˈstɔːr fʊl ˌɑːpərˈeɪʃənəl ˌkeɪpəˈbɪləti wɪˈðɪn fɪfˈtiːn ˈmɪnəts./
 
 [00:10.80] To further strengthen business continuity, we are updating our emergency response protocols across all regional branch offices.
 :: Việt: Để tăng cường hơn nữa tính liên tục trong kinh doanh, chúng tôi đang cập nhật các quy trình ứng phó khẩn cấp trên tất cả các văn phòng chi nhánh khu vực.
+:: IPA: /tuː ˈfɜːrðər ˈstreŋθən ˈbɪznəs ˌkɑːntəˈnuːəti, wiː ɑːr əpˈdeɪtɪŋ ˈaʊər ɪˈmɜːrdʒənsi rɪˈspɑːns ˈproʊtəˌkɔːlz əˈkrɔːs ɔːl ˈriːdʒənəl bræntʃ ˈɔːfəsəz./
 
 [00:16.10] Department heads must submit their updated risk mitigation checklists to my office by Friday afternoon.
 :: Việt: Trưởng các bộ phận phải nộp danh mục kiểm tra giảm thiểu rủi ro đã cập nhật cho văn phòng tôi trước chiều Thứ Sáu.
+:: IPA: /dɪˈpɑːrtmənt hedz mʌst səbˈmɪt ðer əpˈdeɪtɪd rɪsk ˌmɪtɪˈɡeɪʃən ˈtʃeˌklɪsts tuː maɪ ˈɔːfɪs baɪ ˈfraɪdi ˌæftərˈnuːn./
 
 # QUIZ
 Q1: How quickly can offsite backup systems restore full operational capability?
@@ -3560,15 +3841,19 @@ tags: ["Retail", "Fashion", "Merchandising"]
 # TRANSCRIPT
 [00:00.00] Attention all store managers, this is a briefing on the upcoming release of our winter apparel collection.
 :: Việt: Xin chú ý toàn thể các quản lý cửa hàng, đây là buổi phổ biến thông tin về đợt ra mắt bộ sưu tập trang phục mùa đông sắp tới.
+:: IPA: /əˈtenʃən ɔːl stɔːr ˈmænədʒərz, ðɪs ɪz ə ˈbriːfɪŋ ɑːn ði ˈʌpˌkʌmɪŋ riˈliːs ʌv ˈaʊər ˈwɪntər əˈpærəl kəˈlekʃən./
 
 [00:05.30] Shipments of the new jacket line will arrive at regional retail outlets by Wednesday afternoon.
 :: Việt: Các chuyến hàng thuộc dòng áo khoác mới sẽ đến các đại lý bán lẻ trong khu vực trước chiều Thứ Tư.
+:: IPA: /ˈʃɪpmənts ʌv ðə nuː ˈdʒækət laɪn wɪl ərˈaɪv æt ˈriːdʒənəl ˈriːˌteɪl ˈaʊtˌlets baɪ ˈwenzdi ˌæftərˈnuːn./
 
 [00:10.80] All front display windows must be updated according to the new visual merchandising guide before doors open on Thursday.
 :: Việt: Tất cả các cửa kính trưng bày phía trước phải được cập nhật theo hướng dẫn trưng bày hình ảnh mới trước khi mở cửa vào Thứ Năm.
+:: IPA: /ɔːl frʌnt dɪˈspleɪ ˈwɪndoʊz mʌst biː əpˈdeɪtɪd əˈkɔːrdɪŋ tuː ðə nuː ˈvɪʒəwəl ˈmɜːrtʃənˌdaɪzɪŋ ɡaɪd bɪˈfɔːr dɔːrz ˈoʊpən ɑːn ˈθɜːrzˌdeɪ./
 
 [00:16.10] Promotional discount signs should remain hidden in storage until the official campaign launches on Friday morning.
 :: Việt: Biển quảng cáo giảm giá nên được cất giấu trong kho cho đến khi chiến dịch chính thức bắt đầu vào sáng Thứ Sáu.
+:: IPA: /prəˈmoʊʃənəl dɪˈskaʊnt saɪnz ʃʊd rɪˈmeɪn ˈhɪdən ɪn ˈstɔːrədʒ ənˈtɪl ði əˈfɪʃəl kæmˈpeɪn ˈlɔːntʃəz ɑːn ˈfraɪdi ˈmɔːrnɪŋ./
 
 # QUIZ
 Q1: When will shipments of the new jacket line arrive at retail outlets?
@@ -3611,15 +3896,19 @@ tags: ["Logistics", "Courier", "Transportation"]
 # TRANSCRIPT
 [00:00.00] Good morning dispatch team, I want to go over our new same-day delivery service protocols.
 :: Việt: Chào buổi sáng đội ngũ điều phối, tôi muốn điểm qua các quy trình dịch vụ giao hàng trong ngày mới của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ dɪˈspætʃ tiːm, aɪ wɑːnt tuː ɡoʊ ˈoʊvər ˈaʊər nuː seɪm deɪ dɪˈlɪvəri ˈsɜːrvəs ˈproʊtəˌkɔːlz./
 
 [00:05.30] Our mobile app now dynamically optimizes delivery routes based on real-time city traffic data.
 :: Việt: Ứng dụng di động của chúng ta giờ đây tự động tối ưu hóa các tuyến đường giao hàng dựa trên dữ liệu giao thông thành phố theo thời gian thực.
+:: IPA: /ˈaʊər ˈmoʊbəl æp naʊ daɪˈnæmɪˌkliː ˈɑːptɪmaɪzɪz dɪˈlɪvəri ruːts beɪst ɑːn ˈriːlˌtaɪm ˈsɪti ˈtræfɪk ˈdeɪtə./
 
 [00:10.80] Drivers are required to obtain digital customer signatures on their handheld tablets for every completed package delivery.
 :: Việt: Lái xe được yêu cầu phải thu thập chữ ký số của khách hàng trên máy tính bảng cầm tay cho mỗi đơn hàng đã hoàn thành.
+:: IPA: /ˈdraɪvərz ɑːr riˈkwaɪərd tuː əbˈteɪn ˈdɪdʒətəl ˈkʌstəmər ˈsɪɡnətʃərz ɑːn ðer ˈhændˈheld ˈtæbləts fɔːr ˈevəri kəmˈpliːtəd ˈpækədʒ dɪˈlɪvəri./
 
 [00:16.10] Any packages that cannot be delivered after two attempts must be returned to the main depot by 7 PM.
 :: Việt: Bất kỳ kiện hàng nào không thể giao sau hai lần thử phải được đưa trở lại kho chính trước 7 giờ tối.
+:: IPA: /ˈeni ˈpækədʒəz ðæt ˈkænɑːt biː dɪˈlɪvərd ˈæftər tuː əˈtempts mʌst biː rɪˈtɜːrnd tuː ðə meɪn ˈdiːpoʊ baɪ ˈsevən ˌpiː ˈem./
 
 # QUIZ
 Q1: How does the new mobile app optimize delivery routes?
@@ -3662,15 +3951,19 @@ tags: ["Finance", "Accounting", "Tax"]
 # TRANSCRIPT
 [00:00.00] Hello finance staff, this is an important reminder regarding our upcoming fiscal year-end tax filings.
 :: Việt: Xin chào nhân viên tài chính, đây là nhắc nhở quan trọng liên quan đến việc kê khai thuế cuối năm tài chính sắp tới của chúng ta.
+:: IPA: /həˈloʊ fəˈnæns stæf, ðɪs ɪz æn ˌɪmˈpɔːrtənt riˈmaɪndər rɪˈɡɑːrdɪŋ ˈaʊər ˈʌpˌkʌmɪŋ ˈfɪskəl jɪr end tæks ˈfaɪlɪŋz./
 
 [00:05.30] All department expense reports along with itemized original receipts must be submitted to accounting by October 15th.
 :: Việt: Tất cả báo cáo chi phí của các phòng ban cùng với hóa đơn gốc chi tiết phải được nộp cho bộ phận kế toán trước ngày 15 tháng 10.
+:: IPA: /ɔːl dɪˈpɑːrtmənt ɪkˈspens rɪˈpɔːrts əˈlɔːŋ wɪð ˈaɪtəˌmaɪzd ərˈɪdʒənəl rɪˈsiːts mʌst biː səbˈmɪtɪd tuː əˈkaʊntɪŋ baɪ ɑːkˈtoʊbər fɪfˈtiːnθ./
 
 [00:10.80] Late submissions will not be eligible for corporate tax deductions and may result in internal budget cuts.
 :: Việt: Các khoản nộp trễ sẽ không đủ điều kiện được khấu trừ thuế doanh nghiệp và có thể dẫn đến việc bị cắt giảm ngân sách nội bộ.
+:: IPA: /leɪt səbˈmɪʃənz wɪl nɑːt biː ˈelədʒəbəl fɔːr ˈkɔːrpərət tæks dɪˈdʌkʃənz ənd meɪ rɪˈzʌlt ɪn ˌɪnˈtɜːrnəl ˈbʌdʒɪt kʌts./
 
 [00:16.10] Please schedule a review session with your assigned accountant if you have questions about expense eligibility.
 :: Việt: Vui lòng lên lịch một buổi làm việc với kế toán viên được phân công nếu bạn có thắc mắc về tính hợp lệ của chi phí.
+:: IPA: /pliːz ˈskedʒʊl ə ˌriːˈvjuː ˈseʃən wɪð jɔːr əˈsaɪnd əˈkaʊntənt ɪf juː hæv ˈkwestʃənz əˈbaʊt ɪkˈspens ˌelɪdʒəˈbɪlɪti./
 
 # QUIZ
 Q1: What is the deadline for submitting department expense reports?
@@ -3713,15 +4006,19 @@ tags: ["HR", "Training", "Development"]
 # TRANSCRIPT
 [00:00.00] Good morning team, I am excited to announce our new executive leadership upskilling program for junior managers.
 :: Việt: Chào buổi sáng cả đội, tôi rất vui mừng được thông báo về chương trình nâng cao kỹ năng lãnh đạo điều hành mới dành cho các quản lý cấp trung.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ tiːm, aɪ ˌeɪ ˈem ɪkˈsaɪtəd tuː əˈnaʊns ˈaʊər nuː ɪɡˈzekjətɪv ˈliːdərˌʃɪp ʌpˈskɪlɪŋ ˈproʊˌɡræm fɔːr ˈdʒuːnjər ˈmænədʒərz./
 
 [00:05.30] The four-week online curriculum covers strategic decision-making, financial forecasting, and team conflict resolution.
 :: Việt: Chương trình học trực tuyến 4 tuần bao gồm ra quyết định chiến lược, dự báo tài chính và giải quyết xung đột trong đội ngũ.
+:: IPA: /ðə fɔːr wiːk ˈɔːnˌlaɪn kərˈɪkjələm ˈkʌvərz strəˈtiːdʒɪk dɪˈsɪʒənˌmeɪkɪŋ, fəˈnænʃəl ˈfɔːrˌkæstɪŋ, ənd tiːm ˈkɑːnflɪkt ˌrezəˈluːʃən./
 
 [00:10.80] Employees who complete all interactive modules will earn a recognized professional management certificate.
 :: Việt: Những nhân viên hoàn thành tất cả các học phần tương tác sẽ nhận được chứng chỉ quản lý chuyên nghiệp được công nhận.
+:: IPA: /emˈplɔɪiz huː kəmˈpliːt ɔːl ˌɪntərˈæktɪv ˈmɑːdʒulz wɪl ɜːrn ə ˈrekəɡˌnaɪzd prəˈfeʃənəl ˈmænədʒmənt sərˈtɪfɪkət./
 
 [00:16.10] Registration opens tomorrow on the employee intranet, with only thirty seats available for the first cohort.
 :: Việt: Cổng đăng ký sẽ mở vào ngày mai trên mạng nội bộ nhân viên, chỉ có 30 chỗ trống cho khóa học đầu tiên.
+:: IPA: /ˌredʒɪˈstreɪʃən ˈoʊpənz təˈmɑːˌroʊ ɑːn ði emˈplɔɪi ˈɪntrənet, wɪð ˈoʊnli ˈθɜːrˌdiː siːts əˈveɪləbəl fɔːr ðə fɜːrst ˈkoʊhɔːrt./
 
 # QUIZ
 Q1: How long is the new leadership upskilling program?
@@ -3764,15 +4061,19 @@ tags: ["Facility", "Maintenance", "Office"]
 # TRANSCRIPT
 [00:00.00] Attention all office tenants, this is an announcement from the Facilities Management Office regarding Building B.
 :: Việt: Xin chú ý toàn thể các đơn vị thuê văn phòng, đây là thông báo từ Văn phòng Quản lý Cơ sở Hạ tầng liên quan đến Tòa nhà B.
+:: IPA: /əˈtenʃən ɔːl ˈɔːfɪs ˈtenənts, ðɪs ɪz æn əˈnaʊnsmənt frʌm ðə fəˈsɪlətiz ˈmænədʒmənt ˈɔːfɪs rɪˈɡɑːrdɪŋ ˈbɪldɪŋ biː./
 
 [00:05.30] Routine maintenance and air filter replacement for the central HVAC system is scheduled for this Saturday.
 :: Việt: Việc bảo trì định kỳ và thay thế bộ lọc không khí cho hệ thống HVAC trung tâm được lên lịch vào Thứ Bảy tuần này.
+:: IPA: /ruˈtiːn ˈmeɪntənəns ənd er ˈfɪltər rɪˈpleɪsmənt fɔːr ðə ˈsentrəl ˌeɪtʃ viː eɪ ˈsiː ˈsɪstəm ɪz ˈskedʒʊld fɔːr ðɪs ˈsætərdi./
 
 [00:10.80] Air conditioning and heating services will be temporarily shut off between 8 AM and 2 PM during servicing.
 :: Việt: Dịch vụ điều hòa và sưởi ấm sẽ tạm thời bị ngắt trong khoảng từ 8 giờ sáng đến 2 giờ chiều trong quá trình bảo trì.
+:: IPA: /er kənˈdɪʃənɪŋ ənd ˈhiːtɪŋ ˈsɜːrvəsəz wɪl biː ˌtempərˈerəli ʃʌt ɔːf bɪˈtwiːn eɪt ˌeɪ ˈem ənd tuː ˌpiː ˈem ˈdʊrɪŋ ˈsɜːrvɪsɪŋ./
 
 [00:16.10] We apologize for any inconvenience and encourage staff working on Saturday to adjust their attire accordingly.
 :: Việt: Chúng tôi xin lỗi vì bất kỳ sự bất tiện nào và khuyến khích nhân viên làm việc vào Thứ Bảy điều chỉnh trang phục phù hợp.
+:: IPA: /wiː əˈpɑːləˌdʒaɪz fɔːr ˈeni ˌɪnkənˈviːnjəns ənd enˈkɜːrɪdʒ stæf ˈwɜːrkɪŋ ɑːn ˈsætərdi tuː əˈdʒʌst ðer əˈtaɪər əˈkɔːrdɪŋli./
 
 # QUIZ
 Q1: When will the central HVAC maintenance take place?
@@ -3815,15 +4116,19 @@ tags: ["Aviation", "Passenger Services", "Airport"]
 # TRANSCRIPT
 [00:00.00] Attention passengers on Horizon Airways Flight 308 to Tokyo, we are ready to begin boarding at Gate 15.
 :: Việt: Xin chú ý các hành khách trên Chuyến bay 308 của Horizon Airways đi Tokyo, chúng tôi đã sẵn sàng bắt đầu cho lên máy bay tại Cửa 15.
+:: IPA: /əˈtenʃən ˈpæsəndʒərz ɑːn hərˈaɪzən ˈerˌweɪz flaɪt θriː oʊ eɪt tuː ˈtoʊkiˌoʊ, wiː ɑːr ˈredi tuː bɪˈɡɪn ˈbɔːrdɪŋ æt ɡeɪt fɪfˈtiːn./
 
 [00:05.30] We now invite first-class passengers and active loyalty club members to proceed to the priority lane.
 :: Việt: Bây giờ chúng tôi mời các hành khách hạng nhất và hội viên câu lạc bộ khách hàng thân thiết di chuyển đến làn ưu tiên.
+:: IPA: /wiː naʊ ˌɪnˈvaɪt ˌfɜːrstˈklæs ˈpæsəndʒərz ənd ˈæktɪv ˈlɔɪəlti klʌb ˈmembərz tuː prəˈsiːd tuː ðə praɪˈɔːrəti leɪn./
 
 [00:10.80] Please have your passport and digital boarding pass open on your smartphone to ensure a smooth boarding process.
 :: Việt: Vui lòng mở sẵn hộ chiếu và thẻ lên máy bay điện tử trên điện thoại thông minh của quý vị để đảm bảo quá trình lên máy bay diễn ra suôn sẻ.
+:: IPA: /pliːz hæv jɔːr ˈpæˌspɔːrt ənd ˈdɪdʒətəl ˈbɔːrdɪŋ pæs ˈoʊpən ɑːn jɔːr ˈsmɑːrtˌfoʊn tuː enˈʃʊr ə smuːð ˈbɔːrdɪŋ ˈprɑːˌses./
 
 [00:16.10] Passengers requiring special assistance or traveling with young children may also board at this time.
 :: Việt: Hành khách cần sự trợ giúp đặc biệt hoặc đi cùng trẻ nhỏ cũng có thể lên máy bay vào lúc này.
+:: IPA: /ˈpæsəndʒərz riˈkwaɪərɪŋ ˈspeʃəl əˈsɪstəns ɔːr ˈtrævəlɪŋ wɪð jʌŋ ˈtʃɪldrən meɪ ˈɔːlsoʊ bɔːrd æt ðɪs taɪm./
 
 # QUIZ
 Q1: Which flight is preparing for boarding at Gate 15?
@@ -3866,15 +4171,19 @@ tags: ["UI/UX", "Software", "Product Design"]
 # TRANSCRIPT
 [00:00.00] Good morning product team, I want to share the user testing feedback from our mobile app redesign sprint.
 :: Việt: Chào buổi sáng đội ngũ sản phẩm, tôi muốn chia sẻ phản hồi kiểm thử người dùng từ chu kỳ thiết kế lại ứng dụng di động của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈprɑːdəkt tiːm, aɪ wɑːnt tuː ʃer ðə ˈjuːzər ˈtestɪŋ ˈfiːdˌbæk frʌm ˈaʊər ˈmoʊbəl æp ˌriːdɪˈzaɪn sprɪnt./
 
 [00:05.30] Eighty-five percent of test participants praised the new streamlined checkout flow and enlarged font sizes.
 :: Việt: 85% người tham gia kiểm thử đã khen ngợi quy trình thanh toán mới được tinh gọn và kích thước phông chữ được phóng to.
+:: IPA: /ˈeɪti faɪv pərˈsent ʌv test pɑːrˈtɪsəpənts preɪzd ðə nuː ˈstriːmˌlaɪnd ˈtʃeˌkaʊt floʊ ənd ˌenˈlɑːrdʒd fɑːnt ˈsaɪzəz./
 
 [00:10.80] However, we need to improve screen contrast ratios to comply fully with mobile accessibility guidelines.
 :: Việt: Tuy nhiên, chúng ta cần cải thiện tỷ lệ tương phản màn hình để tuân thủ hoàn toàn các hướng dẫn về khả năng truy cập ứng dụng di động.
+:: IPA: /ˌhaʊˈevər, wiː niːd tuː ˌɪmˈpruːv skriːn ˈkɑːntræst ˈreɪʃiˌoʊz tuː kəmˈplaɪ ˈfʊli wɪð ˈmoʊbəl ˌæksesəˈbɪlɪti ˈɡaɪdˌlaɪnz./
 
 [00:16.10] The UI team will update the interactive wireframes and share them on Figma by tomorrow afternoon.
 :: Việt: Đội ngũ UI sẽ cập nhật các bản phác thảo giao diện tương tác và chia sẻ chúng trên Figma trước chiều mai.
+:: IPA: /ðə ˈjuːˈaɪ tiːm wɪl əpˈdeɪt ði ˌɪntərˈæktɪv ˈwaɪərˌfreɪmz ənd ʃer ðem ɑːn ˈfɪɡmə baɪ təˈmɑːˌroʊ ˌæftərˈnuːn./
 
 # QUIZ
 Q1: What percentage of test participants praised the new checkout flow and font sizes?
@@ -3917,15 +4226,19 @@ tags: ["Hospitality", "Revenue", "Management"]
 # TRANSCRIPT
 [00:00.00] Good afternoon executive committee, here is our revenue management report for the third quarter.
 :: Việt: Chào buổi chiều ban điều hành, đây là báo cáo quản lý doanh thu của chúng ta trong quý 3.
+:: IPA: /ɡʊd ˌæftərˈnuːn ɪɡˈzekjətɪv kəˈmɪti, hiːr ɪz ˈaʊər ˈrevəˌnuː ˈmænədʒmənt riˈpɔːrt fɔːr ðə θɜːrd ˈkwɔːrtər./
 
 [00:05.30] By implementing automated dynamic pricing algorithms, our average daily room rate increased by fourteen percent.
 :: Việt: Nhờ triển khai các thuật toán định giá linh hoạt tự động, giá phòng trung bình hàng ngày của chúng ta đã tăng 14%.
+:: IPA: /baɪ ˈɪmpləˌmentɪŋ ˈɔːtəˌmeɪtɪd daɪˈnæmɪk ˈpraɪsɪŋ ˈælɡərˌɪðəmz, ˈaʊər ˈævərɪdʒ ˈdeɪli ruːm reɪt ˌɪnˈkriːst baɪ ˈfɔːrˈtiːn pərˈsent./
 
 [00:10.80] Furthermore, overall hotel occupancy maintained an impressive ninety-one percent throughout the summer season.
 :: Việt: Hơn nữa, tỷ lệ lấp đầy phòng tổng thể của khách sạn đã duy trì ở mức ấn tượng 91% trong suốt mùa hè.
+:: IPA: /ˈfɜːrðərˌmɔːr, ˈoʊvərˌɔːl hoʊˈtel ˈɑːkjəpənsi meɪnˈteɪnd æn ˌɪmˈpresɪv ˈnaɪnti wʌn pərˈsent θruˈaʊt ðə ˈsʌmər ˈsiːzən./
 
 [00:16.10] We will adjust our autumn pricing strategy next week to capture corporate travel bookings for upcoming conferences.
 :: Việt: Chúng ta sẽ điều chỉnh chiến lược giá mùa thu vào tuần tới để thu hút các đơn đặt phòng du lịch công tác cho các hội nghị sắp tới.
+:: IPA: /wiː wɪl əˈdʒʌst ˈaʊər ˈɔːtəm ˈpraɪsɪŋ ˈstrætədʒi nekst wiːk tuː ˈkæptʃər ˈkɔːrpərət ˈtrævəl ˈbʊkɪŋz fɔːr ˈʌpˌkʌmɪŋ ˈkɑːnfərənsəz./
 
 # QUIZ
 Q1: By what percentage did the average daily room rate increase in Q3?
@@ -3968,15 +4281,19 @@ tags: ["E-Commerce", "Fintech", "Security"]
 # TRANSCRIPT
 [00:00.00] Hello e-commerce development team, I have an important update regarding our online payment processing infrastructure.
 :: Việt: Xin chào đội ngũ phát triển thương mại điện tử, tôi có một thông báo cập nhật quan trọng liên quan đến hạ tầng xử lý thanh toán trực tuyến của chúng ta.
+:: IPA: /həˈloʊ ˈiːˈkɑːmərs dɪˈveləpmənt tiːm, aɪ hæv æn ˌɪmˈpɔːrtənt əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər ˈɔːnˌlaɪn ˈpeɪmənt ˈprɑːsesɪŋ ˌɪnfrəˈstrʌktʃər./
 
 [00:05.30] We have successfully integrated a new AI-driven fraud detection tool into our main checkout payment gateway.
 :: Việt: Chúng ta đã tích hợp thành công một công cụ phát hiện gian lận dựa trên AI mới vào cổng thanh toán khi đặt hàng chính.
+:: IPA: /wiː hæv səkˈsesfəli ˈɪntəˌɡreɪtəd ə nuː aɪ ˈdrɪvən frɔːd dɪˈtekʃən tuːl ˈɪntu ˈaʊər meɪn ˈtʃeˌkaʊt ˈpeɪmənt ˈɡeɪˌtweɪ./
 
 [00:10.80] This system analyzes buyer location and card authorization patterns in real time to block fraudulent transactions.
 :: Việt: Hệ thống này phân tích vị trí người mua và các mẫu xác thực thẻ theo thời gian thực để ngăn chặn các giao dịch gian lận.
+:: IPA: /ðɪs ˈsɪstəm ˈænəˌlaɪzɪz ˈbaɪər loʊˈkeɪʃən ənd kɑːrd ˌɔːθərəˈzeɪʃən ˈpætərnz ɪn riːl taɪm tuː blɑːk ˈfrɔːdʒələnt trænˈzækʃənz./
 
 [00:16.10] Initial benchmark testing indicates that chargeback dispute rates will drop by over forty percent this month.
 :: Việt: Kiểm thử đánh giá ban đầu chỉ ra rằng tỷ lệ tranh chấp hoàn tiền sẽ giảm hơn 40% trong tháng này.
+:: IPA: /ˌɪˈnɪʃəl ˈbentʃˌmɑːrk ˈtestɪŋ ˈɪndɪˌkeɪts ðæt ˈtʃɑːrdʒˌbæk dɪˈspjuːt reɪts wɪl drɑːp baɪ ˈoʊvər ˈfɔːrti pərˈsent ðɪs mʌnθ./
 
 # QUIZ
 Q1: What new tool was integrated into the checkout payment gateway?
@@ -4019,15 +4336,19 @@ tags: ["Branding", "PR", "Marketing"]
 # TRANSCRIPT
 [00:00.00] Good morning marketing staff, today marks the official launch of our global corporate rebranding initiative.
 :: Việt: Chào buổi sáng nhân viên marketing, hôm nay đánh dấu ngày ra mắt chính thức chiến dịch tái định vị thương hiệu doanh nghiệp toàn cầu của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈmɑːrkətɪŋ stæf, təˈdeɪ mɑːrks ði əˈfɪʃəl lɔːntʃ ʌv ˈaʊər ˈɡloʊbəl ˈkɔːrpərət ˌriːˈbrændɪŋ ˌɪˈnɪʃətɪv./
 
 [00:05.30] Our updated logo, vibrant color palette, and modern brand guidelines are now live on our media portal.
 :: Việt: Logo đã cập nhật, bảng màu rực rỡ và các hướng dẫn thương hiệu hiện đại của chúng ta hiện đã trực tuyến trên cổng thông tin truyền thông.
+:: IPA: /ˈaʊər əpˈdeɪtɪd ˈloʊɡoʊ, ˈvaɪbrənt ˈkʌlər ˈpælət, ənd ˈmɑːdərn brænd ˈɡaɪdˌlaɪnz ɑːr naʊ laɪv ɑːn ˈaʊər ˈmiːdiə ˈpɔːrtəl./
 
 [00:10.80] All regional marketing teams must replace legacy templates and digital assets with the new versions immediately.
 :: Việt: Tất cả các đội ngũ marketing khu vực phải thay thế các mẫu cũ và tài sản kỹ thuật số bằng các phiên bản mới ngay lập tức.
+:: IPA: /ɔːl ˈriːdʒənəl ˈmɑːrkətɪŋ tiːmz mʌst ˌriːˈpleɪs ˈleɡəsi ˈtempləts ənd ˈdɪdʒətəl ˈæˌsets wɪð ðə nuː ˈvɜːrʒənz ˌɪˈmiːˌdiːətli./
 
 [00:16.10] An official press release and digital media kit will be distributed to major industry news outlets at 10 AM.
 :: Việt: Thông cáo báo chí chính thức và bộ tài liệu truyền thông kỹ thuật số sẽ được gửi tới các cơ quan tin tức ngành lớn vào lúc 10 giờ sáng.
+:: IPA: /æn əˈfɪʃəl pres riˈliːs ənd ˈdɪdʒətəl ˈmiːdiə kɪt wɪl biː dɪˈstrɪbjətəd tuː ˈmeɪdʒər ˈɪndəstri nuːz ˈaʊtˌlets æt ten ˌeɪ ˈem./
 
 # QUIZ
 Q1: What major initiative is officially launching today?
@@ -4070,15 +4391,19 @@ tags: ["Real Estate", "Commercial", "Facility"]
 # TRANSCRIPT
 [00:00.00] Good morning tenants, I am pleased to share an important update regarding our commercial property development.
 :: Việt: Chào buổi sáng các đơn vị thuê, tôi rất vui mừng được chia sẻ một thông báo cập nhật quan trọng liên quan đến việc phát triển bất động sản thương mại của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈtenənts, aɪ ˌeɪ ˈem pliːzd tuː ʃer æn ˌɪmˈpɔːrtənt əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər kəˈmɜːrʃəl ˈprɑːpərti dɪˈveləpmənt./
 
 [00:05.30] Construction on the new West Wing expansion is progressing smoothly and remains on schedule for completion in November.
 :: Việt: Việc xây dựng khu mở rộng Cánh Tây mới đang diễn ra thuận lợi và vẫn đúng tiến độ để hoàn thành vào tháng 11.
+:: IPA: /kənˈstrʌkʃən ɑːn ðə nuː west wɪŋ ɪkˈspænʃən ɪz prəˈɡresɪŋ ˈsmuːðli ənd rɪˈmeɪnz ɑːn ˈskedʒʊl fɔːr kəmˈpliːʃən ɪn noʊˈvembər./
 
 [00:10.80] To support increased tenant capacity, a two-story underground parking garage will open next month.
 :: Việt: Để hỗ trợ sức chứa tăng thêm của người thuê, một bãi đỗ xe ngầm hai tầng sẽ mở cửa vào tháng tới.
+:: IPA: /tuː səˈpɔːrt ˌɪnˈkriːst ˈtenənt kəˈpæsəti, ə tuː ˈstɔːri ˈʌndərɡraʊnd ˈpɑːrkɪŋ ɡərˈɑːʒ wɪl ˈoʊpən nekst mʌnθ./
 
 [00:16.10] Registered business occupants can request monthly parking passes at the building management office starting Monday.
 :: Việt: Các doanh nghiệp đã đăng ký thuê có thể yêu cầu thẻ đỗ xe theo tháng tại văn phòng quản lý tòa nhà bắt đầu từ Thứ Hai.
+:: IPA: /ˈredʒɪstərd ˈbɪznəs ˈɑːkjəpənts kæn rɪˈkwest ˈmʌnθli ˈpɑːrkɪŋ ˈpæsəz æt ðə ˈbɪldɪŋ ˈmænədʒmənt ˈɔːfɪs ˈstɑːrtɪŋ ˈmʌndi./
 
 # QUIZ
 Q1: When is the West Wing expansion scheduled for completion?
@@ -4121,15 +4446,19 @@ tags: ["Maritime", "Logistics", "Port"]
 # TRANSCRIPT
 [00:00.00] Attention terminal workers, this is a safety announcement from the Port Authority Operations Center.
 :: Việt: Xin chú ý toàn thể công nhân bến cảng, đây là thông báo an toàn từ Trung tâm Vận hành Cảng vụ.
+:: IPA: /əˈtenʃən ˈtɜːrmənəl ˈwɜːrkərz, ðɪs ɪz ə ˈseɪfti əˈnaʊnsmənt frʌm ðə pɔːrt əˈθɔːrəti ˌɑːpərˈeɪʃənz ˈsentər./
 
 [00:05.30] Heavy ocean fog has significantly reduced visibility across the main shipping channel and container berths.
 :: Việt: Sương mù biển dày đặc đã làm giảm đáng kể tầm nhìn trên toàn bộ luồng hàng hải chính và các bến container.
+:: IPA: /ˈhevi ˈoʊʃən fɑːɡ hæz sɪɡˈnɪfɪkəntli rəˈduːst ˌvɪzəˈbɪlɪti əˈkrɔːs ðə meɪn ˈʃɪpɪŋ ˈtʃænəl ənd kənˈteɪnər bɜːrθs./
 
 [00:10.80] Consequently, all automated gantry crane operations are temporarily suspended until environmental conditions improve.
 :: Việt: Do đó, tất cả các hoạt động cẩu giàn tự động sẽ tạm thời bị đình chỉ cho đến khi điều kiện môi trường cải thiện.
+:: IPA: /ˈkɑːnsəkwəntli, ɔːl ˈɔːtəˌmeɪtɪd ˈɡæntri kreɪn ˌɑːpərˈeɪʃənz ɑːr ˌtempərˈerəli səˈspendɪd ənˈtɪl ɪnˌvaɪrənˈmentəl kənˈdɪʃənz ˌɪmˈpruːv./
 
 [00:16.10] Truck drivers waiting for container loading are instructed to remain parked in Holding Area B.
 :: Việt: Các lái xe tải đang chờ bốc xếp container được chỉ dẫn tiếp tục đỗ tại Khu vực Chờ B.
+:: IPA: /trʌk ˈdraɪvərz ˈweɪtɪŋ fɔːr kənˈteɪnər ˈloʊdɪŋ ɑːr ˌɪnˈstrʌktəd tuː rɪˈmeɪn pɑːrkt ɪn ˈhoʊldɪŋ ˈeriə biː./
 
 # QUIZ
 Q1: What condition caused the suspension of port crane operations?
@@ -4172,15 +4501,19 @@ tags: ["IT", "Project Management", "Software"]
 # TRANSCRIPT
 [00:00.00] Good afternoon employees, this is an important technical alert from the IT Infrastructure Department.
 :: Việt: Chào buổi chiều toàn thể nhân viên, đây là thông báo kỹ thuật quan trọng từ Bộ phận Hạ tầng CNTT.
+:: IPA: /ɡʊd ˌæftərˈnuːn emˈplɔɪiz, ðɪs ɪz æn ˌɪmˈpɔːrtənt ˈteknɪkəl əˈlɜːrt frʌm ði ɪt ˌɪnfrəˈstrʌktʃər dɪˈpɑːrtmənt./
 
 [00:05.30] Our scheduled cloud database migration is set to take place this Saturday from 10 PM until 2 AM.
 :: Việt: Việc di dời cơ sở dữ liệu đám mây theo kế hoạch của chúng ta dự kiến diễn ra vào Thứ Bảy tuần này từ 10 giờ đêm đến 2 giờ sáng.
+:: IPA: /ˈaʊər ˈskedʒʊld klaʊd ˈdeɪtəˌbeɪs maɪˈɡreɪʃən ɪz set tuː teɪk pleɪs ðɪs ˈsætərdi frʌm ten ˌpiː ˈem ənˈtɪl tuː ˌeɪ ˈem./
 
 [00:10.80] During this four-hour downtime window, internal email and customer database applications will be completely inaccessible.
 :: Việt: Trong khung thời gian ngừng hoạt động kéo dài 4 tiếng này, email nội bộ và các ứng dụng cơ sở dữ liệu khách hàng sẽ hoàn toàn không thể truy cập.
+:: IPA: /ˈdʊrɪŋ ðɪs fɔːr ˈaʊər ˈdaʊnˌtaɪm ˈwɪndoʊ, ˌɪnˈtɜːrnəl iˈmeɪl ənd ˈkʌstəmər ˈdeɪtəˌbeɪs ˌæpləˈkeɪʃənz wɪl biː kəmˈpliːtli ˌɪnəkˈsesəbəl./
 
 [00:16.10] All staff are strongly advised to log out of their workstations and save all active files before leaving on Friday.
 :: Việt: Tất cả nhân viên được khuyến nghị nên đăng xuất khỏi máy làm việc và lưu tất cả các tệp đang mở trước khi ra về vào Thứ Sáu.
+:: IPA: /ɔːl stæf ɑːr ˈstrɔːŋli ædˈvaɪzd tuː lɔːɡ aʊt ʌv ðer ˈwɜːrkˌsteɪʃənz ənd seɪv ɔːl ˈæktɪv faɪlz bɪˈfɔːr ˈliːvɪŋ ɑːn ˈfraɪdi./
 
 # QUIZ
 Q1: When will the cloud database migration take place?
@@ -4223,15 +4556,19 @@ tags: ["Banking", "Finance", "Credit"]
 # TRANSCRIPT
 [00:00.00] Hello Mr. Sterling, this is Evelyn from Commercial Banking Relationship Services following up on your account.
 :: Việt: Xin chào ông Sterling, đây là Evelyn từ Bộ phận Dịch vụ Quan hệ Khách hàng Doanh nghiệp gọi điện theo dõi tài khoản của ông.
+:: IPA: /həˈloʊ ˈmɪstər. ˈstɜːrlɪŋ, ðɪs ɪz ˈevələn frʌm kəˈmɜːrʃəl ˈbæŋkɪŋ riˈleɪʃənˌʃɪp ˈsɜːrvəsəz ˈfɑːloʊɪŋ ʌp ɑːn jɔːr əˈkaʊnt./
 
 [00:05.30] I am pleased to inform you that our credit committee has approved the annual renewal of your ten-million-dollar line of credit.
 :: Việt: Tôi rất vui được thông báo với ông rằng ủy ban tín dụng của chúng tôi đã phê duyệt việc gia hạn hàng năm cho hạn mức tín dụng 10 triệu đô la của ông.
+:: IPA: /aɪ ˌeɪ ˈem pliːzd tuː ˌɪnˈfɔːrm juː ðæt ˈaʊər ˈkredət kəˈmɪti hæz əˈpruːvd ði ˈænjuəl rɪˈnuːəl ʌv jɔːr ten ˈmɪljən ˈdɑːlər laɪn ʌv ˈkredət./
 
 [00:10.80] Based on your company's strong credit score, we lowered your floating interest rate by twenty-five basis points.
 :: Việt: Dựa trên điểm tín dụng tốt của công ty ông, chúng tôi đã giảm lãi suất thả nổi của ông xuống 25 điểm cơ bản.
+:: IPA: /beɪst ɑːn jɔːr ˈkʌmpəniz strɔːŋ ˈkredət skɔːr, wiː ˈloʊərd jɔːr ˈfloʊtɪŋ ˈɪntrəst reɪt baɪ ˈtwentiˌfaɪv ˈbeɪsəs pɔɪnts./
 
 [00:16.10] Please sign the attached credit renewal agreement and return it to our central office before the end of the month.
 :: Việt: Vui lòng ký hợp đồng gia hạn tín dụng đính kèm và gửi lại cho văn phòng trung tâm của chúng tôi trước cuối tháng.
+:: IPA: /pliːz saɪn ði əˈtætʃt ˈkredət rɪˈnuːəl əˈɡriːmənt ənd rɪˈtɜːrn ɪt tuː ˈaʊər ˈsentrəl ˈɔːfɪs bɪˈfɔːr ði end ʌv ðə mʌnθ./
 
 # QUIZ
 Q1: What news did Evelyn share regarding Mr. Sterling's corporate account?
@@ -4274,15 +4611,19 @@ tags: ["Hospitality", "Event", "MICE"]
 # TRANSCRIPT
 [00:00.00] Good morning event staff, here is our operational brief for the International Tech Summit opening today.
 :: Việt: Chào buổi sáng nhân viên sự kiện, đây là điểm tin vận hành cho buổi khai mạc Hội nghị Tượng đỉnh Công nghệ Quốc tế hôm nay.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ɪˈvent stæf, hiːr ɪz ˈaʊər ˌɑːpərˈeɪʃənəl briːf fɔːr ði ˌɪntərˈnæʃənəl tek ˈsʌmət ˈoʊpənɪŋ təˈdeɪ./
 
 [00:05.30] We are expecting over eight hundred delegates in the Grand Ballroom for the morning opening ceremony at 9 AM.
 :: Việt: Chúng ta đang đón tiếp hơn 800 đại biểu tại Phòng đại tiệc cho lễ khai mạc buổi sáng vào lúc 9 giờ sáng.
+:: IPA: /wiː ɑːr ɪkˈspektɪŋ ˈoʊvər eɪt ˈhʌndrəd ˈdeləˌɡeɪts ɪn ðə ɡrænd ˈbɔːlˌruːm fɔːr ðə ˈmɔːrnɪŋ ˈoʊpənɪŋ ˈserəˌmoʊni æt naɪn ˌeɪ ˈem./
 
 [00:10.80] Following the keynote address, a catered buffet lunch will be served in the adjoining Exhibition Hall from noon.
 :: Việt: Sau bài phát biểu chính, tiệc buffet phục vụ tận nơi sẽ được cung cấp tại Nhà Triển lãm kế bên bắt đầu từ giữa trưa.
+:: IPA: /ˈfɑːloʊɪŋ ðə ˈkiːˌnoʊt ˈæˌdres, ə ˈkeɪtərd ˈbʌfət lʌntʃ wɪl biː sɜːrvd ɪn ði əˈdʒɔɪnɪŋ ˌeksəˈbɪʃən hɔːl frʌm nuːn./
 
 [00:16.10] Banqueting staff must ensure all coffee refresh stations are fully restocked during the 10:30 AM mid-morning break.
 :: Việt: Nhân viên tiệc phải đảm bảo tất cả các trạm cà phê phục vụ lại được nạp đầy hoàn toàn trong giờ nghỉ giải lao giữa buổi sáng lúc 10:30.
+:: IPA: /ˈbæŋkwətɪŋ stæf mʌst enˈʃʊr ɔːl ˈkɑːfi rɪˈfreʃ ˈsteɪʃənz ɑːr ˈfʊli riˈstɑːkt ˈdʊrɪŋ ðə ten ˈθɜːrˌdiː ˌeɪ ˈem mɪd ˈmɔːrnɪŋ breɪk./
 
 # QUIZ
 Q1: How many delegates are expected for the opening ceremony in the Grand Ballroom?
@@ -4325,15 +4666,19 @@ tags: ["Aviation", "Maintenance", "Safety"]
 # TRANSCRIPT
 [00:00.00] Good morning hangar mechanics, here is our briefing on the routine servicing for Boeing Flight 602.
 :: Việt: Chào buổi sáng các thợ máy nhà hầm, đây là điểm tin về việc bảo dưỡng định kỳ cho Chuyến bay Boeing 602.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈhæŋər məˈkænɪks, hiːr ɪz ˈaʊər ˈbriːfɪŋ ɑːn ðə ruˈtiːn ˈsɜːrvɪsɪŋ fɔːr ˈboʊɪŋ flaɪt sɪks oʊ tuː./
 
 [00:05.30] Our avionics team completed the radar sensor check, and all flight control systems are functioning normally.
 :: Việt: Đội ngũ điện tử hàng không của chúng ta đã hoàn thành việc kiểm tra cảm biến ra-đa và tất cả các hệ thống điều khiển bay đều hoạt động bình thường.
+:: IPA: /ˈaʊər ˌeɪviˈɑːnɪks tiːm kəmˈpliːtəd ðə ˈreɪˌdɑːr ˈsensər tʃek, ənd ɔːl flaɪt kənˈtroʊl ˈsɪstəmz ɑːr ˈfʌŋkʃənɪŋ ˈnɔːrməli./
 
 [00:10.80] However, we detected a minor hydraulic fluid leak near engine number two that requires immediate seal replacement.
 :: Việt: Tuy nhiên, chúng tôi đã phát hiện một điểm rò rỉ dầu thủy lực nhỏ gần động cơ số 2 cần phải thay vòng đệm ngay lập tức.
+:: IPA: /ˌhaʊˈevər, wiː dɪˈtektəd ə ˈmaɪnər haɪˈdrɔːlɪk ˈfluːəd liːk nɪr ˈendʒən ˈnʌmbər tuː ðæt riˈkwaɪərz ˌɪˈmiːˌdiːət siːl rɪˈpleɪsmənt./
 
 [00:16.10] Final flight clearance will be granted once technicians complete pressure testing by 3 PM.
 :: Việt: Cấp phép bay cuối cùng sẽ được trao sau khi các kỹ thuật viên hoàn tất việc kiểm tra áp suất trước 3 giờ chiều.
+:: IPA: /ˈfaɪnəl flaɪt ˈklɪrəns wɪl biː ˈɡræntəd wʌns tekˈnɪʃənz kəmˈpliːt ˈpreʃər ˈtestɪŋ baɪ θriː ˌpiː ˈem./
 
 # QUIZ
 Q1: What system was completed and verified as functioning normally?
@@ -4376,15 +4721,19 @@ tags: ["Media", "Production", "Entertainment"]
 # TRANSCRIPT
 [00:00.00] Attention production crew, here is our filming schedule update for scene twelve at City Hall Park.
 :: Việt: Xin chú ý toàn thể đoàn làm phim, đây là bản cập nhật lịch quay cho cảnh số 12 tại Công viên Tòa thị chính.
+:: IPA: /əˈtenʃən prəˈdʌkʃən kruː, hiːr ɪz ˈaʊər ˈfɪlmɪŋ ˈskedʒʊl əpˈdeɪt fɔːr siːn twelv æt ˈsɪti hɔːl pɑːrk./
 
 [00:05.30] City officials have officially granted our municipal filming permits for Thursday and Friday morning.
 :: Việt: Các quan chức thành phố đã chính thức cấp giấy phép quay phim của thành phố cho sáng Thứ Năm và Thứ Sáu.
+:: IPA: /ˈsɪti əˈfɪʃəlz hæv əˈfɪʃəli ˈɡræntəd ˈaʊər mjuˈnɪsəpəl ˈfɪlmɪŋ ˈpɜːrmɪts fɔːr ˈθɜːrzˌdeɪ ənd ˈfraɪdi ˈmɔːrnɪŋ./
 
 [00:10.80] To take advantage of natural morning lighting, all camera setups and sound equipment must be ready by 6 AM.
 :: Việt: Để tận dụng ánh sáng tự nhiên buổi sáng, tất cả việc lắp đặt máy ảnh và thiết bị âm thanh phải sẵn sàng trước 6 giờ sáng.
+:: IPA: /tuː teɪk ædˈvæntɪdʒ ʌv ˈnætʃərəl ˈmɔːrnɪŋ ˈlaɪtɪŋ, ɔːl ˈkæmərə ˈseˌtʌps ənd saʊnd ɪˈkwɪpmənt mʌst biː ˈredi baɪ sɪks ˌeɪ ˈem./
 
 [00:16.10] Catering trucks will provide hot breakfast for the cast and crew near the north park entrance starting at 5:15 AM.
 :: Việt: Xe phục vụ ăn uống sẽ cung cấp bữa sáng nóng cho diễn viên và đoàn phim gần lối vào phía bắc công viên bắt đầu từ 5:15 sáng.
+:: IPA: /ˈkeɪtərɪŋ trʌks wɪl prəˈvaɪd hɑːt ˈbrekfəst fɔːr ðə kæst ənd kruː nɪr ðə nɔːrθ pɑːrk ˈentrəns ˈstɑːrtɪŋ æt faɪv fɪfˈtiːn ˌeɪ ˈem./
 
 # QUIZ
 Q1: On which days were municipal filming permits granted for City Hall Park?
@@ -4427,15 +4776,19 @@ tags: ["Banking", "Finance", "Risk Management"]
 # TRANSCRIPT
 [00:00.00] Good morning underwriting committee, I want to review the credit risk assessment for the Apex Logistics loan application.
 :: Việt: Chào buổi sáng ủy ban thẩm định, tôi muốn xem xét bản đánh giá rủi ro tín dụng cho đơn xin vay của Apex Logistics.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈʌndərˈraɪtɪŋ kəˈmɪti, aɪ wɑːnt tuː ˌriːˈvjuː ðə ˈkredət rɪsk əˈsesmənt fɔːr ði ˈeɪˌpeks ləˈdʒɪstɪks loʊn ˌæpləˈkeɪʃən./
 
 [00:05.30] Our financial audit confirmed that the borrower possesses strong liquidity and healthy debt coverage ratios.
 :: Việt: Kiểm toán tài chính của chúng tôi xác nhận rằng bên vay sở hữu tính thanh khoản mạnh và tỷ lệ đảm bảo nợ lành mạnh.
+:: IPA: /ˈaʊər fəˈnænʃəl ˈɔːdɪt kənˈfɜːrmd ðæt ðə ˈbɑːroʊər pəˈzesəz strɔːŋ lɪˈkwɪdəti ənd ˈhelθi det ˈkʌvərədʒ ˈreɪʃiˌoʊz./
 
 [00:10.80] However, due to recent market fluctuations, we recommend capping the total revolving credit limit at five million dollars.
 :: Việt: Tuy nhiên, do những biến động thị trường gần đây, chúng tôi đề xuất khống chế hạn mức tín dụng quay vòng tổng thể ở mức 5 triệu đô la.
+:: IPA: /ˌhaʊˈevər, duː tuː ˈriːsənt ˈmɑːrkət ˌflʌktʃuˈeɪʃənz, wiː ˌrekəˈmend ˈkæpɪŋ ðə ˈtoʊtəl riˈvɑːlvɪŋ ˈkredət ˈlɪmət æt faɪv ˈmɪljən ˈdɑːlərz./
 
 [00:16.10] Final loan disbursement is conditional upon receiving an updated real estate appraisal for their main warehouse property.
 :: Việt: Việc giải ngân khoản vay cuối cùng phụ thuộc vào việc nhận được bản thẩm định bất động sản cập nhật cho tài sản kho chính của họ.
+:: IPA: /ˈfaɪnəl loʊn dɪsˈbɜːrsmənt ɪz kənˈdɪʃənəl əˈpɑːn rəˈsiːvɪŋ æn əpˈdeɪtɪd riːl ɪˈsteɪt əˈpreɪzəl fɔːr ðer meɪn ˈwerˌhaʊs ˈprɑːpərti./
 
 # QUIZ
 Q1: What cap is recommended for Apex Logistics' revolving credit limit?
@@ -4478,15 +4831,19 @@ tags: ["Energy", "Renewable", "Engineering"]
 # TRANSCRIPT
 [00:00.00] Good afternoon stakeholders, I am pleased to report on Phase Two of our offshore wind farm installation project.
 :: Việt: Chào buổi chiều các bên liên quan, tôi rất vui mừng được báo cáo về Giai đoạn 2 của dự án lắp đặt trang trại điện gió ngoài khơi của chúng ta.
+:: IPA: /ɡʊd ˌæftərˈnuːn ˈsteɪkˌhoʊldərz, aɪ ˌeɪ ˈem pliːzd tuː riˈpɔːrt ɑːn feɪz tuː ʌv ˈaʊər ˈɔːfˈʃɔːr waɪnd fɑːrm ˌɪnstəˈleɪʃən ˈprɑːdʒekt./
 
 [00:05.30] Mechanics successfully erected fifteen new heavy-duty wind turbines off the northern coastline this past month.
 :: Việt: Các thợ cơ khí đã dựng thành công 15 tua-bin gió hạng nặng mới ngoài khơi bờ biển phía bắc trong tháng qua.
+:: IPA: /məˈkænɪks səkˈsesfəli ɪˈrektəd fɪfˈtiːn nuː ˈhevi ˈduːti waɪnd ˈtɜːrbaɪnz ɔːf ðə ˈnɔːrðərn ˈkoʊstˌlaɪn ðɪs pæst mʌnθ./
 
 [00:10.80] Once high-voltage undersea cables are connected, these turbines will boost our total renewable grid output by thirty percent.
 :: Việt: Sau khi các đường cáp ngầm dưới biển cao thế được kết nối, các tua-bin này sẽ tăng tổng sản lượng điện tái tạo hòa lưới của chúng ta lên 30%.
+:: IPA: /wʌns haɪ ˈvoʊltədʒ ˌʌndərˈsiː ˈkeɪbəlz ɑːr kəˈnektɪd, ðiːz ˈtɜːrbaɪnz wɪl buːst ˈaʊər ˈtoʊtəl riˈnuːəbəl ɡrɪd ˈaʊtˌpʊt baɪ ˈθɜːrˌdiː pərˈsent./
 
 [00:16.10] Full commercial operation and energy distribution are scheduled to begin officially on October 1st.
 :: Việt: Hoạt động thương mại toàn diện và phân phối năng lượng được lên lịch bắt đầu chính thức vào ngày 1 tháng 10.
+:: IPA: /fʊl kəˈmɜːrʃəl ˌɑːpərˈeɪʃən ənd ˈenərdʒi ˌdɪstrəˈbjuːʃən ɑːr ˈskedʒʊld tuː bɪˈɡɪn əˈfɪʃəli ɑːn ɑːkˈtoʊbər fɜːrst./
 
 # QUIZ
 Q1: How many new wind turbines were erected off the northern coastline?
@@ -4529,15 +4886,19 @@ tags: ["Pharma", "Logistics", "Cold Chain"]
 # TRANSCRIPT
 [00:00.00] Attention warehouse logistics operators, here is an urgent reminder regarding our pharmaceutical cold chain transport shipments.
 :: Việt: Xin chú ý các nhà vận hành logistics kho hàng, đây là nhắc nhở khẩn cấp liên quan đến các chuyến hàng vận chuyển chuỗi cung ứng lạnh dược phẩm của chúng ta.
+:: IPA: /əˈtenʃən ˈwerˌhaʊs ləˈdʒɪstɪks ˈɑːpərˌeɪtərz, hiːr ɪz æn ˈɜːrdʒənt riˈmaɪndər rɪˈɡɑːrdɪŋ ˈaʊər ˌfɑːrməˈsuːtɪkəl koʊld tʃeɪn trænˈspɔːrt ˈʃɪpmənts./
 
 [00:05.30] All temperature-sensitive vaccine shipments must be stored strictly between two and eight degrees Celsius throughout transit.
 :: Việt: Tất cả các chuyến hàng vắc-xin nhạy cảm với nhiệt độ phải được bảo quản nghiêm ngặt từ 2 đến 8 độ C trong suốt quá trình vận chuyển.
+:: IPA: /ɔːl ˈtemprətʃər ˈsensətɪv ˌvækˈsiːn ˈʃɪpmənts mʌst biː stɔːrd ˈstrɪktli bɪˈtwiːn tuː ənd eɪt dɪˈɡriːz ˈselsiəs θruˈaʊt ˈtrænzɪt./
 
 [00:10.80] Refrigerated transport trucks are now fitted with automated IoT sensors that log temperature data every five minutes.
 :: Việt: Xe tải vận chuyển làm lạnh hiện đã được trang bị cảm biến IoT tự động ghi lại dữ liệu nhiệt độ mỗi 5 phút một lần.
+:: IPA: /rɪˈfrɪdʒərˌeɪtɪd trænˈspɔːrt trʌks ɑːr naʊ ˈfɪtəd wɪð ˈɔːtəˌmeɪtɪd ˌaɪ oʊ ˈtiː ˈsensərz ðæt lɔːɡ ˈtemprətʃər ˈdeɪtə ˈevəri faɪv ˈmɪnəts./
 
 [00:16.10] Any shipments showing a temperature deviation exceeding fifteen minutes will be flagged for immediate laboratory inspection.
 :: Việt: Bất kỳ chuyến hàng nào có độ lệch nhiệt độ vượt quá 15 phút sẽ bị đánh dấu để kiểm tra phòng thí nghiệm ngay lập tức.
+:: IPA: /ˈeni ˈʃɪpmənts ˈʃoʊɪŋ ə ˈtemprətʃər ˌdiːviˈeɪʃən ɪkˈsiːdɪŋ fɪfˈtiːn ˈmɪnəts wɪl biː flæɡd fɔːr ˌɪˈmiːˌdiːət ˈlæbrəˌtɔːri ˌɪnˈspekʃən./
 
 # QUIZ
 Q1: What is the required temperature range for the vaccine shipments during transit?
@@ -4580,15 +4941,19 @@ tags: ["Legal", "Intellectual Property", "Patent"]
 # TRANSCRIPT
 [00:00.00] Good morning executive board, I have an important update regarding our international intellectual property portfolio.
 :: Việt: Chào buổi sáng ban điều hành, tôi có một thông báo cập nhật quan trọng liên quan đến danh mục sở hữu trí tuệ quốc tế của chúng ta.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ɪɡˈzekjətɪv bɔːrd, aɪ hæv æn ˌɪmˈpɔːrtənt əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər ˌɪntərˈnæʃənəl ˌɪntəˈlektʃuəl ˈprɑːpərti pɔːrtˈfoʊliˌoʊ./
 
 [00:05.30] Our patent application for the core autonomous driving algorithm was officially approved by the Patent Office yesterday.
 :: Việt: Đơn xin cấp bằng sáng chế của chúng ta cho thuật toán lái xe tự động cốt lõi đã được Cơ quan Bằng sáng chế chính thức phê duyệt vào ngày hôm qua.
+:: IPA: /ˈaʊər ˈpætənt ˌæpləˈkeɪʃən fɔːr ðə kɔːr ɔːˈtɑːnəməs ˈdraɪvɪŋ ˈælɡərˌɪðəm wɑːz əˈfɪʃəli əˈpruːvd baɪ ðə ˈpætənt ˈɔːfɪs ˈjestərˌdeɪ./
 
 [00:10.80] This global patent protection secures our proprietary technology across twenty-five member countries for twenty years.
 :: Việt: Việc bảo hộ bằng sáng chế toàn cầu này đảm bảo công nghệ độc quyền của chúng ta trên 25 quốc gia thành viên trong 20 năm.
+:: IPA: /ðɪs ˈɡloʊbəl ˈpætənt prəˈtekʃən sɪˈkjʊrz ˈaʊər prəˈpraɪəˌteri tekˈnɑːlədʒi əˈkrɔːs ˈtwentiˌfaɪv ˈmembər ˈkʌntriz fɔːr ˈtwenti jɪrz./
 
 [00:16.10] Our legal team will now finalize European trademark registrations for our updated product logo next week.
 :: Việt: Đội ngũ pháp lý của chúng ta bây giờ sẽ hoàn tất việc đăng ký nhãn hiệu Châu Âu cho logo sản phẩm đã cập nhật vào tuần tới.
+:: IPA: /ˈaʊər ˈliːɡəl tiːm wɪl naʊ ˈfaɪnəˌlaɪz ˌjʊrəˈpiːən ˈtreɪdˌmɑːrk ˌredʒɪˈstreɪʃənz fɔːr ˈaʊər əpˈdeɪtɪd ˈprɑːdəkt ˈloʊɡoʊ nekst wiːk./
 
 # QUIZ
 Q1: What patent application was officially approved yesterday?
@@ -4631,15 +4996,19 @@ tags: ["E-Commerce", "Customs", "Trade"]
 # TRANSCRIPT
 [00:00.00] Attention international operations team, here is a briefing on our cross-border retail shipping integration.
 :: Việt: Xin chú ý đội ngũ vận hành quốc tế, đây là buổi phổ biến thông tin về việc tích hợp vận chuyển bán lẻ xuyên biên giới của chúng ta.
+:: IPA: /əˈtenʃən ˌɪntərˈnæʃənəl ˌɑːpərˈeɪʃənz tiːm, hiːr ɪz ə ˈbriːfɪŋ ɑːn ˈaʊər krɔːs ˈbɔːrdər ˈriːˌteɪl ˈʃɪpɪŋ ˌɪntəˈɡreɪʃən./
 
 [00:05.30] We have updated our online checkout engine to calculate real-time foreign customs duties and import taxes automatically.
 :: Việt: Chúng ta đã cập nhật công cụ thanh toán trực tuyến để tự động tính toán thuế hải quan và thuế nhập khẩu nước ngoài theo thời gian thực.
+:: IPA: /wiː hæv əpˈdeɪtɪd ˈaʊər ˈɔːnˌlaɪn ˈtʃeˌkaʊt ˈendʒən tuː ˈkælkjəˌleɪt ˈriːlˌtaɪm ˈfɔːrən ˈkʌstəmz ˈduːtiz ənd ˌɪmˈpɔːrt ˈtæksəz ˌɔːtəˈmætɪkli./
 
 [00:10.80] Customers can now choose Delivered Duty Paid options, eliminating unexpected tax collection fees upon package arrival.
 :: Việt: Khách hàng giờ đây có thể chọn tùy chọn "Đã trả thuế khi giao hàng", loại bỏ các khoản phí thu thuế bất ngờ khi kiện hàng đến nơi.
+:: IPA: /ˈkʌstəmərz kæn naʊ tʃuːz dɪˈlɪvərd ˈduːti peɪd ˈɑːpʃənz, ɪˈlɪməˌneɪtɪŋ ˌʌnɪkˈspektɪd tæks kəˈlekʃən fiːz əˈpɑːn ˈpækədʒ ərˈaɪvəl./
 
 [00:16.10] This automated clearance feature is expected to reduce overseas package return rates by thirty-five percent.
 :: Việt: Tính năng thông quan tự động này dự kiến sẽ giảm tỷ lệ trả lại hàng từ nước ngoài 35%.
+:: IPA: /ðɪs ˈɔːtəˌmeɪtɪd ˈklɪrəns ˈfiːtʃər ɪz ɪkˈspektəd tuː rəˈduːs ˈoʊvərˈsiːz ˈpækədʒ rɪˈtɜːrn reɪts baɪ ˈθɜːrdiˌfaɪv pərˈsent./
 
 # QUIZ
 Q1: What enhancement was added to the online checkout engine?
@@ -4682,15 +5051,19 @@ tags: ["Energy", "Safety", "Nuclear"]
 # TRANSCRIPT
 [00:00.00] Attention all plant personnel, this is a safety announcement from the Health Physics and Safety Office.
 :: Việt: Xin chú ý toàn thể nhân viên nhà máy, đây là thông báo an toàn từ Văn phòng An toàn Bức xạ Y tế.
+:: IPA: /əˈtenʃən ɔːl plænt ˌpɜːrsəˈnel, ðɪs ɪz ə ˈseɪfti əˈnaʊnsmənt frʌm ðə helθ ˈfɪzɪks ənd ˈseɪfti ˈɔːfɪs./
 
 [00:05.30] Annual containment vessel integrity testing and radiation sensor calibrations were successfully completed this morning.
 :: Việt: Việc kiểm tra tính toàn vẹn của vỏ bọc an toàn và hiệu chuẩn cảm biến bức xạ hàng năm đã hoàn thành thành công vào sáng nay.
+:: IPA: /ˈænjuəl kənˈteɪnmənt ˈvesəl ˌɪnˈteɡrəti ˈtestɪŋ ənd ˌreɪdiˈeɪʃən ˈsensər ˌkælɪˈbreɪʃənz wɜːr səkˈsesfəli kəmˈpliːtəd ðɪs ˈmɔːrnɪŋ./
 
 [00:10.80] All environmental radiation readings across Reactors 1 and 2 remain well below federal safety thresholds.
 :: Việt: Tất cả các chỉ số bức xạ môi trường tại Lò phản ứng 1 và 2 đều nằm dưới mức ngưỡng an toàn của liên bang.
+:: IPA: /ɔːl ɪnˌvaɪrənˈmentəl ˌreɪdiˈeɪʃən ˈriːdɪŋz əˈkrɔːs riˈæktərz wʌn ənd tuː rɪˈmeɪn wel bɪˈloʊ ˈfedərəl ˈseɪfti ˈθreˌʃoʊldz./
 
 [00:16.10] Technicians entering Reactor Building B are reminded to scan their electronic dosimeter badges at the airlock exit.
 :: Việt: Các kỹ thuật viên đi vào Nhà lò phản ứng B được nhắc nhở quét thẻ đo liều lượng bức xạ điện tử tại cửa xả khí.
+:: IPA: /tekˈnɪʃənz ˈentərɪŋ riˈæktər ˈbɪldɪŋ biː ɑːr riˈmaɪndɪd tuː skæn ðer ˌɪˌlekˈtrɑːnɪk doʊˈsɪmɪtər ˈbædʒɪz æt ði ˈerˌlɔːk ˈeɡzɪt./
 
 # QUIZ
 Q1: What testing was successfully completed this morning?
@@ -4733,15 +5106,19 @@ tags: ["EdTech", "Education", "Software"]
 # TRANSCRIPT
 [00:00.00] Hello instructional designers, I want to highlight the performance results of our upgraded learning platform.
 :: Việt: Xin chào các nhà thiết kế chương trình học, tôi muốn điểm qua kết quả hiệu năng của nền tảng học tập nâng cấp của chúng ta.
+:: IPA: /həˈloʊ ˌɪnˈstrʌkʃənəl dɪˈzaɪnərz, aɪ wɑːnt tuː ˈhaɪˌlaɪt ðə pərˈfɔːrməns rɪˈzʌlts ʌv ˈaʊər əpˈɡreɪdɪd ˈlɜːrnɪŋ ˈplætˌfɔːrm./
 
 [00:05.30] Following the integration of interactive video modules, overall student course completion rates rose by twenty-two percent.
 :: Việt: Sau khi tích hợp các học phần video tương tác, tỷ lệ hoàn thành khóa học tổng thể của học viên đã tăng 22%.
+:: IPA: /ˈfɑːloʊɪŋ ði ˌɪntəˈɡreɪʃən ʌv ˌɪntərˈæktɪv ˈvɪdioʊ ˈmɑːdʒulz, ˈoʊvərˌɔːl ˈstuːdənt kɔːrs kəmˈpliːʃən reɪts roʊz baɪ ˈtwentiˌtuː pərˈsent./
 
 [00:10.80] Furthermore, our new AI dashboard allows instructors to identify struggling students early and send automated study reminders.
 :: Việt: Hơn nữa, bảng điều khiển AI mới của chúng ta cho phép các giảng viên phát hiện sớm học viên gặp khó khăn và gửi nhắc nhở học tập tự động.
+:: IPA: /ˈfɜːrðərˌmɔːr, ˈaʊər nuː aɪ ˈdæʃˌbɔːrd əˈlaʊz ˌɪnˈstrʌktərz tuː aɪˈdentəˌfaɪ ˈstrʌɡəlɪŋ ˈstuːdənts ˈɜːrli ənd send ˈɔːtəˌmeɪtɪd ˈstʌdi riˈmaɪndərz./
 
 [00:16.10] We will deploy the new mobile offline learning feature across all iOS and Android devices by the end of July.
 :: Việt: Chúng ta sẽ triển khai tính năng học ngoại tuyến trên di động mới trên tất cả thiết bị iOS và Android trước cuối tháng 7.
+:: IPA: /wiː wɪl dɪˈplɔɪ ðə nuː ˈmoʊbəl ˈɔːˌflaɪn ˈlɜːrnɪŋ ˈfiːtʃər əˈkrɔːs ɔːl ˈiːoʊs ənd ˈænˌdrɔɪd dɪˈvaɪsəz baɪ ði end ʌv ˌdʒuːˈlaɪ./
 
 # QUIZ
 Q1: By how much did student course completion rates increase after integrating video modules?
@@ -4784,15 +5161,19 @@ tags: ["Food Safety", "Supply Chain", "Logistics"]
 # TRANSCRIPT
 [00:00.00] Attention retail operations partners, here is an update on our farm-to-table food safety tracking initiative.
 :: Việt: Xin chú ý các đối tác vận hành bán lẻ, đây là thông báo cập nhật về sáng kiến theo dõi an toàn thực phẩm từ trang trại đến bàn ăn của chúng ta.
+:: IPA: /əˈtenʃən ˈriːˌteɪl ˌɑːpərˈeɪʃənz ˈpɑːrtnərz, hiːr ɪz æn əpˈdeɪt ɑːn ˈaʊər fɑːrm tuː ˈteɪbəl fuːd ˈseɪfti ˈtrækɪŋ ˌɪˈnɪʃətɪv./
 
 [00:05.30] All fresh organic produce containers leaving our distribution centers now display a unique tracking QR code.
 :: Việt: Tất cả các thùng nông sản hữu cơ tươi xuất kho khỏi các trung tâm phân phối của chúng ta giờ đây đều hiển thị một mã QR truy xuất độc nhất.
+:: IPA: /ɔːl freʃ ɔːrˈɡænɪk prəˈduːs kənˈteɪnərz ˈliːvɪŋ ˈaʊər ˌdɪstrəˈbjuːʃən ˈsentərz naʊ dɪˈspleɪ ə juˈniːk ˈtrækɪŋ ˌkjuː ˈɑːr koʊd./
 
 [00:10.80] Consumers can scan the code with their smartphones to view origin farm details, harvest dates, and temperature logs.
 :: Việt: Người tiêu dùng có thể quét mã bằng điện thoại thông minh để xem chi tiết trang trại xuất xứ, ngày thu hoạch và nhật ký nhiệt độ.
+:: IPA: /kənˈsuːmərz kæn skæn ðə koʊd wɪð ðer ˈsmɑːrtˌfoʊnz tuː vjuː ˈɔːrədʒən fɑːrm dɪˈteɪlz, ˈhɑːrvəst deɪts, ənd ˈtemprətʃər lɔːɡz./
 
 [00:16.10] This digital traceability system has reduced inventory verification times at receiving docks by forty percent.
 :: Việt: Hệ thống truy xuất nguồn gốc kỹ thuật số này đã giảm 40% thời gian xác minh hàng tồn kho tại các cầu cảng tiếp nhận.
+:: IPA: /ðɪs ˈdɪdʒətəl ˌtreɪsəˈbɪlɪti ˈsɪstəm hæz rəˈduːst ˌɪnvənˈtɔːri ˌverəfəˈkeɪʃən taɪmz æt rəˈsiːvɪŋ dɑːks baɪ ˈfɔːrti pərˈsent./
 
 # QUIZ
 Q1: What information can consumers view by scanning the QR code on fresh produce containers?
@@ -4835,15 +5216,19 @@ tags: ["Hospitality", "Real Estate", "Tourism"]
 # TRANSCRIPT
 [00:00.00] Good morning travel partners, I am thrilled to present our newest luxury property, the Azure Beach Resort.
 :: Việt: Chào buổi sáng các đối tác du lịch, tôi rất vui mừng được giới thiệu bất động sản nghỉ dưỡng cao cấp mới nhất của chúng tôi, Azure Beach Resort.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈtrævəl ˈpɑːrtnərz, aɪ ˌeɪ ˈem θrɪld tuː prɪˈzent ˈaʊər ˈnuːəst ˈlʌɡʒəri ˈprɑːpərti, ði ˈæʒər biːtʃ rɪˈzɔːrt./
 
 [00:05.30] Situated on fifty acres of coastline, the resort features sixty private villas, an infinity pool, and a world-class spa.
 :: Việt: Nằm trên 50 mẫu Anh bờ biển, khu nghỉ dưỡng có 60 biệt thự riêng tư, một hồ bơi vô cực và một spa đẳng cấp thế giới.
+:: IPA: /ˈsɪtʃuˌeɪtɪd ɑːn ˈfɪfti ˈeɪkərz ʌv ˈkoʊstˌlaɪn, ðə rɪˈzɔːrt ˈfiːtʃərz ˈsɪksti ˈpraɪvət ˈvɪləz, æn ˌɪnˈfɪnɪti puːl, ənd ə ˈwɜːrldˌklæs spɑː./
 
 [00:10.80] Our official grand opening celebration is scheduled for November 15th, followed by full operational booking access.
 :: Việt: Lễ khai trương chính thức của chúng tôi được lên lịch vào ngày 15 tháng 11, tiếp theo là việc mở cổng đặt phòng vận hành toàn diện.
+:: IPA: /ˈaʊər əˈfɪʃəl ɡrænd ˈoʊpənɪŋ ˌseləˈbreɪʃən ɪz ˈskedʒʊld fɔːr noʊˈvembər fɪfˈtiːnθ, ˈfɑːloʊd baɪ fʊl ˌɑːpərˈeɪʃənəl ˈbʊkɪŋ ˈækˌses./
 
 [00:16.10] Travel agents who register guest bookings before October 30th will receive an additional five percent commission bonus.
 :: Việt: Các đại lý du lịch đăng ký đặt phòng cho khách trước ngày 30 tháng 10 sẽ nhận được thêm 5% tiền thưởng hoa hồng.
+:: IPA: /ˈtrævəl ˈeɪdʒənts huː ˈredʒɪstər ɡest ˈbʊkɪŋz bɪˈfɔːr ɑːkˈtoʊbər ˈθɜːrtiəθ wɪl rəˈsiːv æn əˈdɪʃənəl faɪv pərˈsent kəˈmɪʃən ˈboʊnəs./
 
 # QUIZ
 Q1: How many private villas does the Azure Beach Resort feature?
@@ -4886,15 +5271,19 @@ tags: ["Agritech", "Agriculture", "IoT"]
 # TRANSCRIPT
 [00:00.00] Hello agricultural tech representatives, welcome to our demonstration of the Smart Farm Livestock Collar.
 :: Việt: Xin chào các đại diện công nghệ nông nghiệp, chào mừng đến với buổi trình diễn Vòng đeo cổ Gia súc Thông minh của chúng tôi.
+:: IPA: /həˈloʊ ˌæɡrəˈkʌltʃərəl tek ˌreprəˈzentətɪvz, ˈwelkəm tuː ˈaʊər ˌdemənˈstreɪʃən ʌv ðə smɑːrt fɑːrm ˈlaɪvˌstɑːk ˈkɑːlər./
 
 [00:05.30] Each waterproof collar contains biometric sensors that monitor cattle body temperature and movement activity every ten minutes.
 :: Việt: Mỗi vòng đeo cổ chống nước đều chứa các cảm biến sinh trắc học để theo dõi nhiệt độ cơ thể và hoạt động di chuyển của gia súc mỗi 10 phút một lần.
+:: IPA: /iːtʃ ˈwɔːtərˌpruːf ˈkɑːlər kənˈteɪnz ˌbaɪəˈmetrək ˈsensərz ðæt ˈmɑːnətər ˈkætəl ˈbɑːdi ˈtemprətʃər ənd ˈmuːvmənt ækˈtɪvəti ˈevəri ten ˈmɪnəts./
 
 [00:10.80] If an animal shows early signs of illness or stress, an automated alert is transmitted directly to the farmer's smartphone.
 :: Việt: Nếu một con vật có dấu hiệu bị bệnh hoặc căng thẳng sớm, một cảnh báo tự động sẽ được truyền trực tiếp đến điện thoại thông minh của người nông dân.
+:: IPA: /ɪf æn ˈænəməl ʃoʊz ˈɜːrli saɪnz ʌv ˈɪlnəs ɔːr stres, æn ˈɔːtəˌmeɪtɪd əˈlɜːrt ɪz trænˈsmɪtɪd dərˈektli tuː ðə ˈfɑːrmərz ˈsmɑːrtˌfoʊn./
 
 [00:16.10] Field tests demonstrated that early health intervention reduced herd medical treatment costs by thirty percent.
 :: Việt: Các đợt kiểm thử thực địa đã chứng minh rằng việc can thiệp sức khỏe sớm đã làm giảm 30% chi phí điều trị y tế cho toàn đàn.
+:: IPA: /fiːld tests ˈdemənˌstreɪtɪd ðæt ˈɜːrli helθ ˌɪntərˈvenʃən rəˈduːst hɜːrd ˈmedəkəl ˈtriːtmənt kɑːsts baɪ ˈθɜːrˌdiː pərˈsent./
 
 # QUIZ
 Q1: How often do the smart collar biometric sensors log animal body temperature and activity?
@@ -4937,15 +5326,19 @@ tags: ["Insurance", "Safety", "Real Estate"]
 # TRANSCRIPT
 [00:00.00] Attention commercial building owners, this is an advisory notice from National Fire and Property Insurance.
 :: Việt: Xin chú ý các chủ tòa nhà thương mại, đây là thông báo tư vấn từ Bảo hiểm Tài sản và Cháy nổ Quốc gia.
+:: IPA: /əˈtenʃən kəˈmɜːrʃəl ˈbɪldɪŋ ˈoʊnərz, ðɪs ɪz æn ædˈvaɪzəri ˈnoʊtəs frʌm ˈnæʃənəl ˈfaɪər ənd ˈprɑːpərti ˌɪnˈʃʊrəns./
 
 [00:05.30] Annual fire safety audits for all insured industrial properties will begin across the metro region next Monday.
 :: Việt: Các cuộc kiểm tra an toàn cháy nổ hàng năm cho tất cả các bất động sản công nghiệp được bảo hiểm sẽ bắt đầu trên toàn khu vực đô thị vào Thứ Hai tuần tới.
+:: IPA: /ˈænjuəl ˈfaɪər ˈseɪfti ˈɑːdəts fɔːr ɔːl ˌɪnˈʃʊrd ˌɪnˈdʌstriəl ˈprɑːpərtiz wɪl bɪˈɡɪn əˈkrɔːs ðə ˈmeˌtroʊ ˈriːdʒən nekst ˈmʌndi./
 
 [00:10.80] Inspectors will verify the operational readiness of automated water sprinklers, smoke detectors, and emergency exit doors.
 :: Việt: Các giám định viên sẽ xác minh trạng thái sẵn sàng vận hành của hệ thống phun nước tự động, máy báo khói và các cửa thoát hiểm khẩn cấp.
+:: IPA: /ˌɪnˈspektərz wɪl ˈverəˌfaɪ ði ˌɑːpərˈeɪʃənəl ˈredinəs ʌv ˈɔːtəˌmeɪtɪd ˈwɔːtər ˈsprɪŋklərz, smoʊk dɪˈtektərz, ənd ɪˈmɜːrdʒənsi ˈeɡzɪt dɔːrz./
 
 [00:16.10] Policyholders who pass the audit without compliance violations will receive a ten percent credit on their annual premium.
 :: Việt: Các chủ hợp đồng vượt qua kỳ kiểm tra mà không vi phạm tuân thủ sẽ nhận được khoản tín dụng 10% trên phí bảo hiểm hàng năm của họ.
+:: IPA: /ˈpɑːləsiˌhoʊldərz huː pæs ði ˈɔːdɪt wɪˈθaʊt kəmˈplaɪəns vaɪəˈleɪʃənz wɪl rəˈsiːv ə ten pərˈsent ˈkredət ɑːn ðer ˈænjuəl ˈpriːmiəm./
 
 # QUIZ
 Q1: What will fire safety inspectors verify during the annual audit?
@@ -4988,15 +5381,19 @@ tags: ["Aviation", "Airport", "Operations"]
 # TRANSCRIPT
 [00:00.00] Attention airport passengers and airline personnel, this is an operational announcement from Terminal Administration.
 :: Việt: Xin chú ý các hành khách tại sân bay và nhân viên hãng hàng không, đây là thông báo vận hành từ Ban Quản lý Nhà ga.
+:: IPA: /əˈtenʃən ˈerˌpɔːrt ˈpæsəndʒərz ənd ˈerˌlaɪn ˌpɜːrsəˈnel, ðɪs ɪz æn ˌɑːpərˈeɪʃənəl əˈnaʊnsmənt frʌm ˈtɜːrmənəl ædˌmɪnɪˈstreɪʃən./
 
 [00:05.30] Runway 2 North will be temporarily closed for scheduled asphalt resurfacing starting midnight tonight until 5 AM tomorrow.
 :: Việt: Đường băng 2 Phía Bắc sẽ tạm thời đóng cửa để trải lại mặt đường nhựa theo kế hoạch bắt đầu từ nửa đêm nay cho đến 5 giờ sáng mai.
+:: IPA: /ˈrʌnˌweɪ tuː nɔːrθ wɪl biː ˌtempərˈerəli kloʊzd fɔːr ˈskedʒʊld ˈæˌsfɔːlt riˈsɜːrfəsɪŋ ˈstɑːrtɪŋ ˈmɪdˌnaɪt təˈnaɪt ənˈtɪl faɪv ˌeɪ ˈem təˈmɑːˌroʊ./
 
 [00:10.80] During this maintenance window, all departing and arriving flights will be rerouted through Runway 1 South.
 :: Việt: Trong khung thời gian bảo trì này, tất cả các chuyến bay cất cánh và hạ cánh sẽ được chuyển hướng qua Đường băng 1 Phía Nam.
+:: IPA: /ˈdʊrɪŋ ðɪs ˈmeɪntənəns ˈwɪndoʊ, ɔːl dɪˈpɑːrtɪŋ ənd ərˈaɪvɪŋ flaɪts wɪl biː riˈruːtɪd θruː ˈrʌnˌweɪ wʌn saʊθ./
 
 [00:16.10] Passengers should check flight information display screens frequently for potential gate reassignment notices.
 :: Việt: Hành khách nên kiểm tra màn hình hiển thị thông tin chuyến bay thường xuyên để biết các thông báo phân công lại cửa khởi hành nếu có.
+:: IPA: /ˈpæsəndʒərz ʃʊd tʃek flaɪt ˌɪnfərˈmeɪʃən dɪˈspleɪ skriːnz ˈfriːkwəntli fɔːr pəˈtenʃəl ɡeɪt riəˈsaɪnmənt ˈnoʊtəsəz./
 
 # QUIZ
 Q1: When will Runway 2 North be closed for resurfacing?
@@ -5039,15 +5436,19 @@ tags: ["Software", "Gaming", "Beta Testing"]
 # TRANSCRIPT
 [00:00.00] Hello gaming community, I am thrilled to announce an exciting update regarding our upcoming multiplayer title, Cyber Realm.
 :: Việt: Xin chào cộng đồng game thủ, tôi rất vui mừng được thông báo một thông tin cập nhật thú vị liên quan đến tựa game nhiều người chơi sắp tới của chúng tôi, Cyber Realm.
+:: IPA: /həˈloʊ ˈɡeɪmɪŋ kəˈmjuːnəti, aɪ ˌeɪ ˈem θrɪld tuː əˈnaʊns æn ɪkˈsaɪtɪŋ əpˈdeɪt rɪˈɡɑːrdɪŋ ˈaʊər ˈʌpˌkʌmɪŋ ˈmʌltiˌpleɪər ˈtaɪtəl, ˈsaɪbər relm./
 
 [00:05.30] Registration for our closed beta testing phase is now officially open on our community web portal starting today.
 :: Việt: Việc đăng ký cho giai đoạn thử nghiệm closed beta của chúng tôi hiện đã chính thức mở trên cổng thông tin điện tử cộng đồng bắt đầu từ hôm nay.
+:: IPA: /ˌredʒɪˈstreɪʃən fɔːr ˈaʊər kloʊzd ˈbeɪtə ˈtestɪŋ feɪz ɪz naʊ əˈfɪʃəli ˈoʊpən ɑːn ˈaʊər kəˈmjuːnəti web ˈpɔːrtəl ˈstɑːrtɪŋ təˈdeɪ./
 
 [00:10.80] Ten thousand selected testers will be granted early access next Friday to help us stress-test our multiplayer server capacity.
 :: Việt: 10.000 người thử nghiệm được chọn sẽ được trao quyền truy cập sớm vào Thứ Sáu tuần tới để giúp chúng tôi kiểm tra sức chịu tải của máy chủ nhiều người chơi.
+:: IPA: /ten ˈθaʊzənd səˈlektɪd ˈtestərz wɪl biː ˈɡræntəd ˈɜːrli ˈækˌses nekst ˈfraɪdi tuː help ʌs stres test ˈaʊər ˈmʌltiˌpleɪər ˈsɜːrvər kəˈpæsəti./
 
 [00:16.10] Testers who submit detailed bug reports will earn an exclusive in-game cosmetic item upon official release.
 :: Việt: Những người thử nghiệm gửi báo cáo lỗi chi tiết sẽ nhận được một vật phẩm trang trí độc quyền trong game khi ra mắt chính thức.
+:: IPA: /ˈtestərz huː səbˈmɪt dɪˈteɪld bʌɡ rɪˈpɔːrts wɪl ɜːrn æn ɪkˈskluːsɪv ɪn ɡeɪm kɑːzˈmetɪk ˈaɪtəm əˈpɑːn əˈfɪʃəl riˈliːs./
 
 # QUIZ
 Q1: How many selected testers will be granted early access to closed beta testing next Friday?
@@ -5090,15 +5491,19 @@ tags: ["Retail", "Electronics", "Warranty"]
 # TRANSCRIPT
 [00:00.00] Attention shoppers, welcome to the customer service counter at Megatech Electronics.
 :: Việt: Xin chú ý quý khách hàng, chào mừng quý vị đến với quầy dịch vụ khách hàng tại Megatech Electronics.
+:: IPA: /əˈtenʃən ˈʃɑːpərz, ˈwelkəm tuː ðə ˈkʌstəmər ˈsɜːrvəs ˈkaʊntər æt ˈmeɡətek ˌɪˌlekˈtrɑːnɪks./
 
 [00:05.30] We are pleased to introduce our updated extended warranty protection plan for all home appliances and laptops.
 :: Việt: Chúng tôi rất vui mừng giới thiệu chương trình bảo vệ bảo hành mở rộng đã được cập nhật cho tất cả các thiết bị gia dụng và máy tính xách tay.
+:: IPA: /wiː ɑːr pliːzd tuː ˌɪntrəˈduːs ˈaʊər əpˈdeɪtɪd ɪkˈstendəd ˈwɔːrənti prəˈtekʃən plæn fɔːr ɔːl hoʊm əˈplaɪənsəz ənd ˈlæpˌtɑːps./
 
 [00:10.80] Customers who sign up for the three-year plan will receive free annual hardware checkups and priority repair service.
 :: Việt: Khách hàng đăng ký gói 3 năm sẽ nhận được các đợt kiểm tra phần cứng hàng năm miễn phí và dịch vụ sửa chữa ưu tiên.
+:: IPA: /ˈkʌstəmərz huː saɪn ʌp fɔːr ðə ˈθriːˌjɪr plæn wɪl rəˈsiːv friː ˈænjuəl ˈhɑːrˌdwer ˈtʃeˌkʌps ənd praɪˈɔːrəti rɪˈper ˈsɜːrvəs./
 
 [00:16.10] If a defective product cannot be fixed within forty-eight hours, an immediate store replacement will be provided.
 :: Việt: Nếu một sản phẩm bị lỗi không thể sửa chữa trong vòng 48 giờ, một sản phẩm thay thế tại cửa hàng sẽ được cung cấp ngay lập tức.
+:: IPA: /ɪf ə dɪˈfektɪv ˈprɑːdəkt ˈkænɑːt biː fɪkst wɪˈðɪn ˈfɔːrti eɪt ˈaʊərz, æn ˌɪˈmiːˌdiːət stɔːr rɪˈpleɪsmənt wɪl biː prəˈvaɪdɪd./
 
 # QUIZ
 Q1: What benefit is offered to customers who sign up for the three-year extended warranty plan?
@@ -5141,15 +5546,19 @@ tags: ["Agriculture", "Organic", "Certification"]
 # TRANSCRIPT
 [00:00.00] Good morning regional growers, this is an announcement from the Department of Organic Standards and Compliance.
 :: Việt: Chào buổi sáng các người trồng trọt trong khu vực, đây là thông báo từ Cục Tiêu chuẩn và Tuân thủ Hữu cơ.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈriːdʒənəl ˈɡroʊərz, ðɪs ɪz æn əˈnaʊnsmənt frʌm ðə dɪˈpɑːrtmənt ʌv ɔːrˈɡænɪk ˈstændərdz ənd kəmˈplaɪəns./
 
 [00:05.30] Annual soil and crop inspections for farms applying for organic renewal will take place throughout next month.
 :: Việt: Các cuộc kiểm tra đất và cây trồng hàng năm cho các trang trại nộp đơn xin gia hạn chứng nhận hữu cơ sẽ diễn ra trong suốt tháng tới.
+:: IPA: /ˈænjuəl sɔɪl ənd krɑːp ˌɪnˈspekʃənz fɔːr fɑːrmz əˈplaɪɪŋ fɔːr ɔːrˈɡænɪk rɪˈnuːəl wɪl teɪk pleɪs θruˈaʊt nekst mʌnθ./
 
 [00:10.80] Certified inspectors will verify that all crop fields have remained completely free of prohibited synthetic chemicals for three years.
 :: Việt: Các thanh tra viên được chứng nhận sẽ xác minh rằng tất cả các cánh đồng trồng trọt đã hoàn toàn không sử dụng hóa chất tổng hợp bị cấm trong ba năm.
+:: IPA: /ˈsɜːrtəˌfaɪd ˌɪnˈspektərz wɪl ˈverəˌfaɪ ðæt ɔːl krɑːp fiːldz hæv rɪˈmeɪnd kəmˈpliːtli friː ʌv proʊˈhɪbətəd sɪnˈθetɪk ˈkemɪkəlz fɔːr θriː jɪrz./
 
 [00:16.10] Growers who pass the inspection audit will receive their official organic certificate renewal before October 31st.
 :: Việt: Những người trồng trọt vượt qua kỳ kiểm tra sẽ nhận được giấy gia hạn chứng nhận hữu cơ chính thức trước ngày 31 tháng 10.
+:: IPA: /ˈɡroʊərz huː pæs ði ˌɪnˈspekʃən ˈɔːdɪt wɪl rəˈsiːv ðer əˈfɪʃəl ɔːrˈɡænɪk sərˈtɪfɪkət rɪˈnuːəl bɪˈfɔːr ɑːkˈtoʊbər ˈθɜːrˌdiː fɜːrst./
 
 # QUIZ
 Q1: For how many years must crop fields remain free of synthetic chemicals to qualify for organic renewal?
@@ -5192,15 +5601,19 @@ tags: ["Logistics", "Transport", "Freight"]
 # TRANSCRIPT
 [00:00.00] Attention shipping clients, this is an update from Pacific Rail and Intermodal Logistics Services.
 :: Việt: Xin chú ý các khách hàng gửi hàng, đây là thông báo cập nhật từ Dịch vụ Logistics Đa phương thức và Đường sắt Thái Bình Dương.
+:: IPA: /əˈtenʃən ˈʃɪpɪŋ ˈklaɪənts, ðɪs ɪz æn əpˈdeɪt frʌm pəˈsɪfɪk reɪl ənd ˌɪntərˈmoʊdəl ləˈdʒɪstɪks ˈsɜːrvəsəz./
 
 [00:05.30] Our expanded intermodal transfer terminal at Berth 5 is now fully operational for sea-to-rail cargo transfers.
 :: Việt: Bến trung chuyển đa phương thức mở rộng của chúng tôi tại Bến 5 hiện đã đi vào hoạt động hoàn toàn cho việc chuyển giao hàng hóa từ đường biển sang đường sắt.
+:: IPA: /ˈaʊər ɪkˈspændəd ˌɪntərˈmoʊdəl trænˈsfɜːr ˈtɜːrmənəl æt bɜːrθ faɪv ɪz naʊ ˈfʊli ˌɑːpərˈeɪʃənəl fɔːr siː tuː reɪl ˈkɑːrˌɡoʊ trænˈsfɜːrz./
 
 [00:10.80] Automated gantry cranes now transfer shipping containers directly from cargo vessels onto freight trains in under ninety minutes.
 :: Việt: Cần cẩu giàn tự động giờ đây chuyển các container hàng trực tiếp từ tàu chở hàng lên tàu hỏa chở hàng trong chưa đầy 90 phút.
+:: IPA: /ˈɔːtəˌmeɪtɪd ˈɡæntri kreɪnz naʊ trænˈsfɜːr ˈʃɪpɪŋ kənˈteɪnərz dərˈektli frʌm ˈkɑːrˌɡoʊ ˈvesəlz ˈɑːntu freɪt treɪnz ɪn ˈʌndər ˈnaɪnti ˈmɪnəts./
 
 [00:16.10] This seamless intermodal route cuts total transit time to inland distribution hubs by two full business days.
 :: Việt: Tuyến đường đa phương thức liền mạch này giúp cắt giảm tổng thời gian di chuyển đến các trung tâm phân phối nội địa đi hai ngày làm việc trọn vẹn.
+:: IPA: /ðɪs ˈsiːmləs ˌɪntərˈmoʊdəl ruːt kʌts ˈtoʊtəl ˈtrænzɪt taɪm tuː ˈɪnˌlænd ˌdɪstrəˈbjuːʃən hʌbz baɪ tuː fʊl ˈbɪznəs deɪz./
 
 # QUIZ
 Q1: How quickly can automated gantry cranes transfer containers from ships to freight trains at Berth 5?
@@ -5243,15 +5656,19 @@ tags: ["Legal", "Corporate", "Contract"]
 # TRANSCRIPT
 [00:00.00] Good morning department managers, this is a legal compliance reminder regarding corporate partnership contracts.
 :: Việt: Chào buổi sáng các quản lý phòng ban, đây là nhắc nhở tuân thủ pháp lý liên quan đến các hợp đồng đối tác doanh nghiệp.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ dɪˈpɑːrtmənt ˈmænədʒərz, ðɪs ɪz ə ˈliːɡəl kəmˈplaɪəns riˈmaɪndər rɪˈɡɑːrdɪŋ ˈkɔːrpərət ˈpɑːrtnərˌʃɪp ˈkɑːnˌtrækts./
 
 [00:05.30] All third-party vendors and external consultants must execute a standard mutual Nondisclosure Agreement before receiving proprietary project data.
 :: Việt: Tất cả các nhà cung cấp bên thứ ba và cố vấn bên ngoài phải ký một Thỏa thuận Bảo mật Thông tin song phương tiêu chuẩn trước khi nhận dữ liệu dự án độc quyền.
+:: IPA: /ɔːl θɜːrd ˈpɑːrti ˈvendərz ənd ɪkˈstɜːrnəl kənˈsʌltənts mʌst ˈeksəˌkjuːt ə ˈstændərd ˈmjuːtʃuəl ˌnɑːndɪsˈkloʊʒər əˈɡriːmənt bɪˈfɔːr rəˈsiːvɪŋ prəˈpraɪəˌteri ˈprɑːdʒekt ˈdeɪtə./
 
 [00:10.80] Standard approved NDA templates are readily downloadable from the internal corporate legal portal.
 :: Việt: Các mẫu NDA tiêu chuẩn đã được phê duyệt có thể dễ dàng tải xuống từ cổng thông tin pháp lý doanh nghiệp nội bộ.
+:: IPA: /ˈstændərd əˈpruːvd ˌen diː ˈeɪ ˈtempləts ɑːr ˈredəli ˌdaʊnˈloʊdəbəl frʌm ði ˌɪnˈtɜːrnəl ˈkɔːrpərət ˈliːɡəl ˈpɔːrtəl./
 
 [00:16.10] Any customized contract modifications must be submitted to our legal counsel team at least three business days prior to signing.
 :: Việt: Bất kỳ sự sửa đổi hợp đồng tùy chỉnh nào cũng phải được nộp cho đội ngũ cố vấn pháp lý của chúng tôi ít nhất ba ngày làm việc trước khi ký.
+:: IPA: /ˈeni ˈkʌstəˌmaɪzd ˈkɑːnˌtrækt ˌmɑːdəfəˈkeɪʃənz mʌst biː səbˈmɪtɪd tuː ˈaʊər ˈliːɡəl ˈkaʊnsəl tiːm æt liːst θriː ˈbɪznəs deɪz ˈpraɪər tuː ˈsaɪnɪŋ./
 
 # QUIZ
 Q1: What document must third-party vendors sign before receiving proprietary project data?
@@ -5294,15 +5711,19 @@ tags: ["Hospitality", "Hotel", "Housekeeping"]
 # TRANSCRIPT
 [00:00.00] Good morning housekeeping staff, here is our operational brief for today's high-occupancy checkout schedule.
 :: Việt: Chào buổi sáng nhân viên buồng phòng, đây là điểm tin vận hành cho lịch trả phòng mật độ cao ngày hôm nay.
+:: IPA: /ɡʊd ˈmɔːrnɪŋ ˈhaʊˌskiːpɪŋ stæf, hiːr ɪz ˈaʊər ˌɑːpərˈeɪʃənəl briːf fɔːr təˈdeɪz haɪ ˈɑːkjəpənsi ˈtʃeˌkaʊt ˈskedʒʊl./
 
 [00:05.30] We have over one hundred and fifty guest checkouts scheduled, and all rooms must be sanitized and restocked before 2 PM check-in.
 :: Việt: Chúng ta có hơn 150 lượt trả phòng được lên lịch, và tất cả các phòng phải được khử trùng và bổ sung đồ dùng trước giờ nhận phòng 2 giờ chiều.
+:: IPA: /wiː hæv ˈoʊvər wʌn ˈhʌndrəd ənd ˈfɪfti ɡest ˈtʃeˌkaʊts ˈskedʒʊld, ənd ɔːl ruːmz mʌst biː ˈsænɪˌtaɪzd ənd riˈstɑːkt bɪˈfɔːr tuː ˌpiː ˈem tʃek ɪn./
 
 [00:10.80] Floor supervisors will conduct random quality inspections across all floors to ensure international cleanliness standards.
 :: Việt: Các giám sát viên tầng sẽ tiến hành kiểm tra chất lượng ngẫu nhiên trên tất cả các tầng để đảm bảo các tiêu chuẩn vệ sinh quốc tế.
+:: IPA: /flɔːr ˌsuːpərˈvaɪzərz wɪl ˈkɑːndəkt ˈrændəm ˈkwɑːləti ˌɪnˈspekʃənz əˈkrɔːs ɔːl flɔːrz tuː enˈʃʊr ˌɪntərˈnæʃənəl ˈklenlinɪs ˈstændərdz./
 
 [00:16.10] Housekeeping attendants who achieve a top rating this week will receive a fifty dollar performance voucher.
 :: Việt: Nhân viên buồng phòng đạt được đánh giá hàng đầu trong tuần này sẽ nhận được một phiếu quà tặng hiệu năng 50 đô la.
+:: IPA: /ˈhaʊˌskiːpɪŋ əˈtendənts huː əˈtʃiːv ə tɑːp ˈreɪtɪŋ ðɪs wiːk wɪl rəˈsiːv ə ˈfɪfti ˈdɑːlər pərˈfɔːrməns ˈvaʊtʃər./
 
 # QUIZ
 Q1: By what time must all guest rooms be sanitized and restocked for check-in?

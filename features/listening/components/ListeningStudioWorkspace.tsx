@@ -58,6 +58,8 @@ export interface ListeningStudioWorkspaceProps {
   setAutoNextSentence: (v: boolean) => void;
   hideTranslation: boolean;
   setHideTranslation: (v: boolean) => void;
+  showIpa?: boolean;
+  setShowIpa?: React.Dispatch<React.SetStateAction<boolean>>;
   completedSentences: Record<number, boolean>;
   completedLessonIds: string[];
   isLoadingLessonDetail: boolean;
@@ -112,6 +114,8 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
   setAutoNextSentence,
   hideTranslation,
   setHideTranslation,
+  showIpa,
+  setShowIpa,
   completedSentences,
   completedLessonIds,
   isLoadingLessonDetail,
@@ -170,8 +174,6 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
         level={currentLesson?.level || "All Levels"}
         currentMode="listening"
         lessonQueryId={rawIdParam || selectedLessonId || "36"}
-        isBookmarked={isCurrentSentenceBookmarked}
-        onToggleBookmark={onToggleBookmark}
         accent={currentAccent}
         onAccentChange={onAccentChange}
         showAccentSwitcher={!isVideoLesson}
@@ -304,9 +306,16 @@ export const ListeningStudioWorkspace: React.FC<ListeningStudioWorkspaceProps> =
                   fontSizeLevel={fontSizeLevel}
                   hideTranslation={hideTranslation}
                   onToggleTranslation={() => setHideTranslation(!hideTranslation)}
+                  showIpa={showIpa}
+                  onToggleIpa={
+                    setShowIpa ? () => setShowIpa((prev) => !prev) : undefined
+                  }
                   onWordClick={onWordClick}
                   onWordMatched={onWordMatched}
                   onSentenceCompleted={onSentenceCompleted}
+                  onNextSentence={onNextSentenceInStudio}
+                  isLastSentence={currentSentenceIndex >= totalSentencesCount - 1}
+                  autoNextSentence={autoNextSentence}
                   onPlayAudio={onTogglePlayCurrentSentence}
                   customProperNouns={(currentSentence as any)?.properNouns || EMPTY_PROPER_NOUNS}
                 />
