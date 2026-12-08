@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { sendPasswordResetEmail } from "@/infrastructure/email/authMailer";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
@@ -90,6 +91,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("Forgot Password API Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json({ success: false, error: DB_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
     return NextResponse.json(
       { success: false, error: "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau." },
       { status: 500 }

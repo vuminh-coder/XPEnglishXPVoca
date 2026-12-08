@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { verifyAuthToken } from "@/infrastructure/auth/jwt";
 import {
   clearAuthSessionCookies,
   issueAuthSessionToken,
-  resolvePasswordSignature,
+  isSessionTokenValidForProfile,
   SESSION_COOKIE_NAME,
   setAuthSessionCookie,
 } from "@/infrastructure/auth/sessionHelpers";
@@ -40,10 +41,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    if (
-      !profile ||
-      (payload.pwdSig && payload.pwdSig !== resolvePasswordSignature(profile.passwordHash))
-    ) {
+    if (!profile || !isSessionTokenValidForProfile(payload, profile)) {
       const res = NextResponse.json(
         { success: false, error: "Phiên đăng nhập đã bị thu hồi." },
         { status: 401 }
@@ -62,6 +60,12 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error) {
     console.error("Auth Refresh Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Không thể làm mới phiên đăng nhập." },
       { status: 500 }

@@ -10,6 +10,7 @@ import {
 import { resolveNextUnifiedStreak } from "@/infrastructure/services/streakService";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 
 export const dynamic = "force-dynamic";
 
@@ -276,6 +277,9 @@ export async function POST(request: Request) {
       data: result,
     });
   } catch (error: any) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json({ error: DB_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
     if (error?.code === "P2002") {
       return NextResponse.json({
         success: true,

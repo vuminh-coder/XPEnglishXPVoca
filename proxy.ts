@@ -144,6 +144,9 @@ export async function proxy(request: NextRequest) {
     const loginUrl = new URL("/login", request.url);
     const redirectTarget = pathname + search;
     loginUrl.searchParams.set("redirect", redirectTarget);
+    if (rawSessionToken) {
+      loginUrl.searchParams.set("reason", "session_expired");
+    }
     const redirectResponse = NextResponse.redirect(loginUrl);
     if (rawSessionToken) {
       redirectResponse.cookies.delete("xp_voca_session");

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import {
   extractYouTubeVideoId,
   cleanSubtitleLine,
@@ -373,6 +373,29 @@ describe("Phase 1: Video Catalog & Ingestion Engine Deep Test Suite", { timeout:
   // 12. API Integration: /api/video-catalog/request-lesson
   // ==========================================================================
   describe("12. Live Route Handler: /api/video-catalog/request-lesson", () => {
+    beforeAll(async () => {
+      try {
+        const { prisma } = await import("@/infrastructure/database/prisma");
+        await prisma.profile.upsert({
+          where: { id: "test_video_user" },
+          update: { passwordHash: null, role: "USER" },
+          create: { id: "test_video_user", role: "USER" },
+        });
+      } catch {
+        // Offline environments without Postgres will fail live DB assertions below
+      }
+    });
+
+    afterAll(async () => {
+      try {
+        const { prisma } = await import("@/infrastructure/database/prisma");
+        await prisma.lessonRequest.deleteMany({ where: { userId: "test_video_user" } });
+        await prisma.profile.deleteMany({ where: { id: "test_video_user" } });
+      } catch {
+        // Ignore cleanup failures when DB is unreachable
+      }
+    });
+
     it("should reject unauthenticated submission with status 401", async () => {
       const { POST: postRequest } = await import("@/app/api/video-catalog/request-lesson/route");
       const req = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
@@ -387,8 +410,8 @@ describe("Phase 1: Video Catalog & Ingestion Engine Deep Test Suite", { timeout:
 
     it("should reject submission with invalid URL (status 400)", async () => {
       const { POST: postRequest } = await import("@/app/api/video-catalog/request-lesson/route");
-      const { signAuthToken } = await import("@/infrastructure/auth/jwt");
-      const token = signAuthToken({ userId: "test_video_user", role: "USER" });
+      const { issueAuthSessionToken } = await import("@/infrastructure/auth/sessionHelpers");
+      const token = issueAuthSessionToken({ id: "test_video_user", role: "USER", passwordHash: null });
 
       const req = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
         method: "POST",
@@ -408,8 +431,8 @@ describe("Phase 1: Video Catalog & Ingestion Engine Deep Test Suite", { timeout:
 
     it("should detect already existing video in database", async () => {
       const { POST: postRequest } = await import("@/app/api/video-catalog/request-lesson/route");
-      const { signAuthToken } = await import("@/infrastructure/auth/jwt");
-      const token = signAuthToken({ userId: "test_video_user", role: "USER" });
+      const { issueAuthSessionToken } = await import("@/infrastructure/auth/sessionHelpers");
+      const token = issueAuthSessionToken({ id: "test_video_user", role: "USER", passwordHash: null });
 
       const req = new Request("http://localhost:3000/api/video-catalog/request-lesson", {
         method: "POST",
@@ -431,8 +454,8 @@ describe("Phase 1: Video Catalog & Ingestion Engine Deep Test Suite", { timeout:
     it("should successfully create, deduplicate, and list requests", async () => {
       const { POST: postRequest, GET: getRequests } = await import("@/app/api/video-catalog/request-lesson/route");
       const { prisma } = await import("@/infrastructure/database/prisma");
-      const { signAuthToken } = await import("@/infrastructure/auth/jwt");
-      const token = signAuthToken({ userId: "test_video_user", role: "USER" });
+      const { issueAuthSessionToken } = await import("@/infrastructure/auth/sessionHelpers");
+      const token = issueAuthSessionToken({ id: "test_video_user", role: "USER", passwordHash: null });
 
       // ID YouTube giả lập 11 ký tự duy nhất cho mỗi lần chạy (khớp /^[a-zA-Z0-9_-]{11}$/)
       const uniqueTs = Date.now().toString(36).slice(-4).padStart(4, "0");

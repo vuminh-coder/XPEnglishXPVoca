@@ -2,6 +2,7 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { resolveApiErrorStatus } from "@/infrastructure/database/dbErrors";
 import {
   getLocalDateString,
   getAppStartOfToday,
@@ -427,7 +428,7 @@ export async function GET(request: Request) {
   } catch (error: unknown) {
     return NextResponse.json(
       { success: false, error: safeApiErrorMessage(error, "Không thể tải tổng quan bảng điều khiển.") },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }
