@@ -21,9 +21,9 @@ export function ShimmerBox({
   return (
     <div
       style={style}
-      className={`relative overflow-hidden bg-slate-200/80 dark:bg-slate-800/80 ${
+      className={`relative overflow-hidden bg-surface-hover ${
         hasCustomRounding ? "" : "rounded-lg"
-      } before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/40 dark:before:via-white/10 before:to-transparent ${className}`}
+      } before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-surface/40 before:to-transparent ${className}`}
     />
   );
 }
@@ -308,7 +308,7 @@ function StudioTopBarSkeleton({
         {isVideo && (
           <>
             <div className="hidden sm:flex items-center gap-1.5 px-2">
-              <ShimmerBox className="w-3.5 h-3.5 rounded-full bg-purple-500/25" />
+              <ShimmerBox className="w-3.5 h-3.5 rounded-full bg-brand-tint" />
               <ShimmerBox className="h-4 w-20 rounded" />
             </div>
             <div className="inline-flex items-center gap-3.5 border-l border-theme pl-3 self-stretch">
@@ -395,7 +395,7 @@ export function ListeningStudioSkeleton() {
 
             <div className="w-full flex justify-center items-center py-0.5">
               <div className="relative w-full max-w-lg sm:max-w-xl lg:max-w-2xl h-16 sm:h-18 lg:h-20 flex items-center justify-center px-1 bg-transparent overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent -translate-x-full animate-shimmer pointer-events-none z-20" />
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-surface/30 to-transparent -translate-x-full animate-shimmer pointer-events-none z-20" />
                 <div className="relative z-10 w-full flex items-center justify-center gap-[1.2px] sm:gap-[1.6px] lg:gap-[1.8px] h-full">
                   {JAGGED_ACOUSTIC_SPEECH_SPIKES_95.map((amp, i) => (
                     <div
@@ -604,12 +604,12 @@ export function VideoStudioSkeleton() {
         <div className="lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-canvas">
           {/* 16:9 Cinema Viewport */}
           <div className="relative w-full pb-3 border-b border-theme select-none flex flex-col justify-between gap-2.5">
-            <div className="relative w-full rounded-2xl bg-slate-950 p-1.5 sm:p-2 border border-theme flex items-center justify-center overflow-hidden">
+            <div className="relative w-full rounded-2xl bg-[var(--neutral-950)] p-1.5 sm:p-2 border border-theme flex items-center justify-center overflow-hidden">
               <div
                 style={{ width: "min(100%, calc(clamp(215px, 34vh, 340px) * 16 / 9))" }}
-                className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-black flex items-center justify-center shrink-0"
+                className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-[var(--neutral-950)] flex items-center justify-center shrink-0"
               >
-                <ShimmerCircle className="w-14 h-14 sm:w-16 sm:h-16 bg-brand/60 ring-2 ring-white/20" />
+                <ShimmerCircle className="w-14 h-14 sm:w-16 sm:h-16 bg-brand/60 ring-2 ring-[var(--color-primary-contrast)]/20" />
               </div>
             </div>
 
@@ -801,12 +801,12 @@ export function VideoComprehensionStudioSkeleton() {
         <div className="lg:col-span-8 min-w-0 px-4 sm:px-6 py-3 lg:py-4 space-y-3 overflow-y-auto hide-scrollbar bg-canvas">
           {/* Cinema Video Viewport */}
           <div className="relative w-full pb-3 border-b border-theme select-none flex flex-col justify-between gap-2.5">
-            <div className="relative w-full rounded-2xl bg-slate-950 p-1.5 sm:p-2 border border-theme flex items-center justify-center overflow-hidden">
+            <div className="relative w-full rounded-2xl bg-[var(--neutral-950)] p-1.5 sm:p-2 border border-theme flex items-center justify-center overflow-hidden">
               <div
                 style={{ width: "min(100%, calc(clamp(220px, 38vh, 380px) * 16 / 9))" }}
-                className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-black flex items-center justify-center shrink-0"
+                className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-[var(--neutral-950)] flex items-center justify-center shrink-0"
               >
-                <ShimmerCircle className="w-14 h-14 sm:w-16 sm:h-16 bg-brand/60 ring-2 ring-white/20" />
+                <ShimmerCircle className="w-14 h-14 sm:w-16 sm:h-16 bg-brand/60 ring-2 ring-[var(--color-primary-contrast)]/20" />
               </div>
             </div>
 

@@ -275,7 +275,7 @@ describe("Unified Luyện Nghe – Nói (Dictation + Shadowing) Architecture", (
     expect(screen.getByRole("button", { name: "A1-A2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "B1-B2" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "C1-C2" })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Sắp xếp bài audio/i)).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /Sắp xếp bài audio/i })).toBeInTheDocument();
 
     // Video-style toolbar Row 2: Single-row horizontal scroll topic tabs + solid brand active tab
     const topicTablist = screen.getByRole("tablist", {
@@ -286,7 +286,7 @@ describe("Unified Luyện Nghe – Nói (Dictation + Shadowing) Architecture", (
     expect(topicTablist.className).not.toContain("flex-wrap");
     const topicButtons = Array.from(topicTablist.querySelectorAll("button"));
     expect(topicButtons[0].className).toContain("bg-brand");
-    expect(topicButtons[0].className).toContain("text-white");
+    expect(topicButtons[0].className).toContain("text-[var(--color-primary-contrast)]");
     const completedTab = screen.getByRole("button", { name: /Đã hoàn thành/i });
     expect(completedTab.className).not.toContain("border-theme");
 

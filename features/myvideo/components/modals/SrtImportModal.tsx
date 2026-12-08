@@ -11,7 +11,6 @@ import {
   X,
   Video,
   Sparkles,
-  Loader2,
 } from "lucide-react";
 import { parseSrtContent, validateSrtContent } from "@/features/listening/services/srtParser";
 import { SubtitleSentence, YouTubeVideoItem } from "@/stores/videoStore";
@@ -516,7 +515,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 className="min-h-[2.25rem] h-9 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
                 {isAligningTranscript ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span className="w-3.5 h-3.5 rounded-full bg-[var(--color-primary-contrast)]/75 animate-pulse shrink-0" />
                 ) : (
                   <Sparkles className="w-4 h-4" />
                 )}

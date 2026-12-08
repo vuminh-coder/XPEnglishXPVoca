@@ -892,7 +892,7 @@ export function DictationWorkspace({
           <div className="flex items-center gap-1.5 text-sub text-xs font-medium flex-wrap">
             <Info className="w-3.5 h-3.5 text-muted-theme shrink-0" />
             <span>Nhấn ô để mở từ</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+            <span aria-hidden="true" className="text-muted-theme/50">
               ·
             </span>
             <span className="font-sans font-semibold tabular-nums text-main">
@@ -900,7 +900,7 @@ export function DictationWorkspace({
             </span>
             {remainingProperNounCount > 0 && !activeProperNoun && (
               <>
-                <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                <span aria-hidden="true" className="text-muted-theme/50">
                   ·
                 </span>
                 <span className="text-xs font-medium text-muted-theme tabular-nums">
@@ -917,7 +917,7 @@ export function DictationWorkspace({
                 type="button"
                 onClick={() => handleInsertProperNoun(activeProperNoun)}
                 title={`Nhấp để điền tên riêng "${activeProperNoun}" vào ô chính tả`}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-white font-bold text-xs transition-colors cursor-pointer select-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-[var(--color-primary-contrast)] font-bold text-xs transition-colors cursor-pointer select-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 {activeProperNoun}
               </button>
@@ -930,11 +930,11 @@ export function DictationWorkspace({
           data-testid="dictation-word-box"
           className={`border-b transition-colors duration-200 overflow-hidden ${
             inputStatus === "near-miss"
-              ? "border-b-2 border-amber-400/90 dark:border-amber-500/80 bg-amber-50/35 dark:bg-amber-950/20"
+              ? "border-b-2 border-amber-accent bg-amber-tint/45"
               : inputStatus === "correct"
-              ? "border-b-2 border-emerald-400/85 dark:border-emerald-500/75 bg-emerald-50/30 dark:bg-emerald-950/15"
+              ? "border-b-2 border-emerald-accent bg-emerald-tint/45"
               : inputStatus === "shake"
-              ? "border-b-2 border-rose-300/90 dark:border-rose-500/80 bg-rose-50/35 dark:bg-rose-950/20"
+              ? "border-b-2 border-crimson-accent bg-crimson-tint/45"
               : "border-theme bg-transparent"
           }`}
         >
@@ -1018,17 +1018,17 @@ export function DictationWorkspace({
                         isSolved ? "font-sans tracking-normal" : "font-mono tracking-[0.18em]"
                       } rounded-xl transition-colors cursor-pointer select-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                         isMatched
-                          ? "bg-emerald-600 text-white font-bold border border-emerald-600 border-b-2 border-b-emerald-700/80 shadow-2xs"
+                          ? "bg-emerald-accent text-[var(--text-inverse)] font-bold border border-emerald-accent border-b-2 border-b-[var(--color-success-lip)] shadow-2xs"
                           : isRevealed
                           ? token.isProperNoun
                             ? "bg-brand-tint/85 text-brand-text font-bold border border-brand-subtle"
                             : "bg-surface-hover text-main font-semibold border border-theme"
                           : isFirstLetter
-                          ? "bg-amber-50/90 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold border-2 border-amber-500/90"
+                          ? "bg-amber-tint text-amber-text font-bold border-2 border-amber-accent"
                           : isActiveToken
                           ? inputStatus === "near-miss"
-                            ? "bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-300 font-extrabold border-2 border-amber-500 shadow-[0_2px_8px_-2px_rgba(245,158,11,0.25)]"
-                            : "bg-brand-tint text-brand-text font-extrabold border-2 border-brand shadow-[0_2px_8px_-2px_rgba(0,89,187,0.2)]"
+                            ? "bg-amber-tint text-amber-text font-extrabold border-2 border-amber-accent shadow-2xs"
+                            : "bg-brand-tint text-brand-text font-extrabold border-2 border-brand shadow-2xs"
                           : token.isProperNoun
                           ? "bg-surface border border-dashed border-theme-strong/75 text-sub font-semibold hover:border-brand/50 hover:text-main"
                           : "bg-surface border border-theme border-b-2 border-b-[var(--color-border-strong)]/40 text-muted-theme font-semibold shadow-2xs hover:border-theme-strong hover:text-main"
@@ -1150,11 +1150,11 @@ export function DictationWorkspace({
                 inputValue ? "pr-10" : "pr-4"
               } py-2.5 sm:py-3 rounded-xl font-medium transition-all outline-none bg-surface-input border ${
                 inputStatus === "correct"
-                  ? "border-2 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/15"
+                  ? "border-2 border-emerald-accent bg-emerald-tint/45 text-emerald-text ring-2 ring-[var(--color-success)]/20"
                   : inputStatus === "near-miss"
-                  ? "border-2 border-amber-500 bg-amber-50/45 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 ring-2 ring-amber-500/20"
+                  ? "border-2 border-amber-accent bg-amber-tint/45 text-amber-text ring-2 ring-[var(--color-warning)]/20"
                   : inputStatus === "shake"
-                  ? "border-2 border-rose-500 bg-rose-50/40 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 ring-2 ring-rose-500/15"
+                  ? "border-2 border-crimson-accent bg-crimson-tint/45 text-crimson-text ring-2 ring-[var(--color-danger)]/20"
                   : focusPulse
                   ? "border-2 border-brand ring-2 ring-[var(--color-primary-ring)] text-main"
                   : "border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)]"
@@ -1172,7 +1172,7 @@ export function DictationWorkspace({
                   }
                   inputRef.current?.focus();
                 }}
-                className="absolute right-1.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer"
+                className="absolute right-1.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center text-muted-theme hover:text-main transition-colors cursor-pointer"
                 title="Xóa nội dung"
                 aria-label="Xóa nội dung"
               >
@@ -1188,8 +1188,8 @@ export function DictationWorkspace({
               aria-live="polite"
               className={`mt-1 px-0.5 text-xs font-medium ${
                 inlineHint.type === "near-miss"
-                  ? "text-amber-700 dark:text-amber-300"
-                  : "text-rose-600 dark:text-rose-400"
+                  ? "text-amber-text"
+                  : "text-crimson-text"
               }`}
             >
               {inlineHint.text}
@@ -1203,7 +1203,7 @@ export function DictationWorkspace({
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium"
+                className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-text font-medium"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>{equivalenceNote}</span>
@@ -1221,9 +1221,9 @@ export function DictationWorkspace({
               disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleHintFirstLetter}
               title="Gợi ý chữ cái đầu tiên của từ đang làm (Alt+H)"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-text shrink-0" />
               <span>Xem chữ đầu</span>
             </button>
 
@@ -1233,7 +1233,7 @@ export function DictationWorkspace({
               disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleRevealNextWord}
               title="Mở toàn bộ từ đang làm và chuyển sang từ kế tiếp (Alt+R)"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
               <Eye className="w-3.5 h-3.5 text-sub shrink-0" />
               <span>Xem từ</span>
@@ -1254,7 +1254,7 @@ export function DictationWorkspace({
                   }
                 }}
                 title={showTranslation ? "Ẩn bản dịch tiếng Việt" : "Hiện bản dịch tiếng Việt"}
-                className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                   showTranslation
                     ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
                     : "text-sub hover:text-main hover:bg-surface-hover"
@@ -1277,7 +1277,7 @@ export function DictationWorkspace({
                   }
                 }}
                 title={isIpaVisible ? "Ẩn phiên âm IPA" : "Xem phiên âm IPA của câu"}
-                className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                   isIpaVisible
                     ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
                     : "text-sub hover:text-main hover:bg-surface-hover"
@@ -1293,7 +1293,7 @@ export function DictationWorkspace({
                 type="button"
                 onClick={handleRevealAll}
                 title="Hiện tất cả đáp án câu này (không cộng XP · Alt+A)"
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <ListChecks className="w-3.5 h-3.5 shrink-0" />
                 <span>Hiện tất cả</span>
@@ -1306,7 +1306,7 @@ export function DictationWorkspace({
                 onClick={handleResetSentence}
                 title="Xóa nháp & làm lại câu này"
                 aria-label="Làm lại câu này"
-                className="h-9 w-9 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="h-11 w-11 sm:h-9 sm:w-9 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -1327,6 +1327,8 @@ export function DictationWorkspace({
         {isCompleted && (
           <motion.div
             key="dictation-completed-strip"
+            role="status"
+            aria-live="polite"
             initial={{ opacity: 0, y: 2 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -1337,7 +1339,7 @@ export function DictationWorkspace({
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold font-sans tabular-nums border shrink-0 ${
                   isXpEligibleSentence
-                    ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30"
+                    ? "bg-emerald-tint text-emerald-text border-emerald-accent/30"
                     : "bg-surface-hover text-sub border-theme"
                 }`}
               >
@@ -1363,7 +1365,7 @@ export function DictationWorkspace({
 
               <span className="text-sub font-medium flex items-center gap-2 flex-wrap">
                 {isXpEligibleSentence ? (
-                  <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                  <span className="font-bold text-amber-text tabular-nums">
                     +{sentenceXpReward} XP
                   </span>
                 ) : (
@@ -1388,7 +1390,7 @@ export function DictationWorkspace({
               onClick={handleResetSentence}
               aria-label="Làm lại câu này"
               title="Xóa nháp & làm lại câu này"
-              className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+              className="inline-flex items-center gap-1.5 h-11 sm:h-7 px-3.5 sm:px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
             >
               <RotateCcw className="w-3 h-3 text-brand-text" />
               <span>Làm lại</span>

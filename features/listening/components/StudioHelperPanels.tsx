@@ -77,10 +77,11 @@ export const StudioHelperPanels: React.FC<StudioHelperPanelsProps> = React.memo(
       <AnimatePresence>
         {hasAnyVisible && (
           <motion.div
-            initial={{ opacity: 0, height: 0, y: -4 }}
-            animate={{ opacity: 1, height: "auto", y: 0 }}
-            exit={{ opacity: 0, height: 0, y: -4 }}
-            className={`pt-2.5 mt-1 border-t border-theme space-y-2.5 overflow-hidden ${className}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14, ease: "easeOut" }}
+            className={`pt-2.5 mt-1 border-t border-theme space-y-2.5 ${className}`}
           >
             {visibleIpa && (
               <div
@@ -105,10 +106,10 @@ export const StudioHelperPanels: React.FC<StudioHelperPanelsProps> = React.memo(
                   onClick={handleCopyIpa}
                   title="Sao chép phiên âm IPA"
                   aria-label="Sao chép phiên âm IPA"
-                  className="shrink-0 mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-muted-theme hover:text-brand-text transition-colors cursor-pointer"
+                  className="shrink-0 mt-0.5 min-h-[2.75rem] sm:min-h-0 px-2 sm:px-0 inline-flex items-center gap-1 text-xs font-semibold text-muted-theme hover:text-brand-text transition-colors cursor-pointer"
                 >
                   {copiedIpa ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-bold inline-flex items-center gap-1">
+                    <span className="text-emerald-text font-bold inline-flex items-center gap-1">
                       <Check className="w-3 h-3 stroke-[2.5]" />
                       <span>Đã chép</span>
                     </span>

@@ -142,7 +142,7 @@ describe("Dictation Sequential Checking, Space/W Shortcuts & Visual Near-Miss Fe
 
       expect(onWordMatched).not.toHaveBeenCalled();
       expect(input.value).toBe("carefully");
-      expect(screen.getByTestId("dictation-word-box").className).toContain("border-rose-300");
+      expect(screen.getByTestId("dictation-word-box").className).toContain("border-crimson-accent");
 
       // Now enter word #1 ("First") cleanly via Enter
       fireEvent.change(input, { target: { value: "First" } });
@@ -157,7 +157,7 @@ describe("Dictation Sequential Checking, Space/W Shortcuts & Visual Near-Miss Fe
       expect(onWordMatched).toHaveBeenCalledTimes(2);
       // Remaining unmatched part stays ready in input targeting word #3
       expect(input.value).toBe("carefully");
-      expect(screen.getByTestId("dictation-word-box").className).toContain("border-rose-300");
+      expect(screen.getByTestId("dictation-word-box").className).toContain("border-crimson-accent");
 
       // Complete #3 and #4 cleanly
       fireEvent.change(input, { target: { value: "very carefully" } });
@@ -188,8 +188,8 @@ describe("Dictation Sequential Checking, Space/W Shortcuts & Visual Near-Miss Fe
 
       expect(onWordMatched).not.toHaveBeenCalled();
       expect(input.value).toBe("unforseen");
-      expect(input.className).toContain("border-amber-500");
-      expect(wordBox.className).toContain("border-amber-400");
+      expect(input.className).toContain("border-amber-accent");
+      expect(wordBox.className).toContain("border-amber-accent");
       expect(screen.queryByTestId("near-miss-feedback")).toBeNull();
       expect(screen.queryByTestId("order-feedback")).toBeNull();
 

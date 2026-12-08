@@ -78,17 +78,17 @@ const LiveMicVisualizer: React.FC = React.memo(function LiveMicVisualizer() {
     >
       <span
         ref={bar0Ref}
-        className="w-[2.5px] h-3 rounded-full bg-white transition-transform duration-75 origin-center"
+        className="w-[2.5px] h-3 rounded-full bg-current transition-transform duration-75 origin-center"
         style={{ transform: "scaleY(0.45)" }}
       />
       <span
         ref={bar1Ref}
-        className="w-[2.5px] h-3.5 rounded-full bg-white transition-transform duration-75 origin-center"
+        className="w-[2.5px] h-3.5 rounded-full bg-current transition-transform duration-75 origin-center"
         style={{ transform: "scaleY(0.75)" }}
       />
       <span
         ref={bar2Ref}
-        className="w-[2.5px] h-3 rounded-full bg-white transition-transform duration-75 origin-center"
+        className="w-[2.5px] h-3 rounded-full bg-current transition-transform duration-75 origin-center"
         style={{ transform: "scaleY(0.42)" }}
       />
     </span>
@@ -158,7 +158,7 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
               onClick={onStartRecording}
               aria-label="Thu âm & Chấm điểm (Phím W)"
               title="Bắt đầu thu âm & chấm điểm AI (Phím W)"
-              className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-full text-xs font-bold text-white bg-brand hover:bg-brand-hover transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-2 h-11 sm:h-9 px-4 rounded-full text-xs font-bold text-[var(--color-primary-contrast)] bg-brand hover:bg-brand-hover transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] flex-1 sm:flex-initial"
             >
               <Mic className="w-3.5 h-3.5 shrink-0 stroke-[2.2]" />
               <span>Thu âm</span>
@@ -169,11 +169,11 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
               onClick={onStopRecording}
               aria-label={`Dừng thu (${recordingTime}s) (Phím W)`}
               title="Dừng thu âm & chấm điểm (Phím W)"
-              className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-full text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-2 h-11 sm:h-9 px-4 rounded-full text-xs font-bold text-[var(--text-inverse)] bg-crimson-accent hover:bg-[var(--color-danger-hover)] transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-danger)]/40 flex-1 sm:flex-initial"
             >
               <LiveMicVisualizer />
               <span>Dừng thu</span>
-              <span aria-hidden="true" className="text-white/60 font-normal">
+              <span aria-hidden="true" className="opacity-70 font-normal">
                 ·
               </span>
               <span className="font-sans font-bold tabular-nums min-w-[2.6ch] text-left">
@@ -193,7 +193,7 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
                 : "Nghe câu mẫu (Phím Space)"
             }
             title="Phát / Tạm dừng câu mẫu (Phím Space)"
-            className={`inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial ${
+            className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial ${
               isPlayingSample
                 ? "bg-brand-tint text-brand-text font-bold"
                 : "bg-surface-hover border border-theme text-main hover:bg-surface"
@@ -223,9 +223,9 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
                   ? "Tạm dừng bản thu của bạn"
                   : "Nghe lại bản thu giọng nói của bạn"
               }
-              className={`inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] flex-1 sm:flex-initial ${
+              className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] flex-1 sm:flex-initial ${
                 isPlayingUserAudio
-                  ? "bg-emerald-500/14 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold"
+                  ? "bg-emerald-tint text-emerald-text font-bold"
                   : "bg-surface-hover border border-theme text-main hover:bg-surface"
               }`}
             >
@@ -247,7 +247,7 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
               aria-pressed={!hideTranslation}
               onClick={onToggleHideTranslation}
               title={!hideTranslation ? "Ẩn bản dịch tiếng Việt" : "Hiện bản dịch tiếng Việt"}
-              className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+              className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 !hideTranslation
                   ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
                   : "text-sub hover:text-main hover:bg-surface-hover"
@@ -264,7 +264,7 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
               aria-pressed={showIpa}
               onClick={onToggleShowIpa}
               title={showIpa ? "Ẩn phiên âm IPA" : "Xem phiên âm IPA của câu"}
-              className={`inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+              className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                 showIpa
                   ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
                   : "text-sub hover:text-main hover:bg-surface-hover"
@@ -281,7 +281,7 @@ export const ShadowingActionDeck: React.FC<ShadowingActionDeckProps> = React.mem
               onClick={onResetSentence}
               title="Xóa bản thu & làm lại câu này"
               aria-label="Làm lại câu này"
-              className="h-9 w-9 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+              className="h-11 w-11 sm:h-9 sm:w-9 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>

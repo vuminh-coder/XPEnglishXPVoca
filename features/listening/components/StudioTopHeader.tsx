@@ -105,26 +105,26 @@ export function StudioTopHeader({
           </span>
         )}
 
-        <h2
+        <h1
           className="text-sm sm:text-base lg:text-[0.9375rem] font-bold font-display text-main truncate min-w-0 max-w-[7.1875rem] min-[380px]:max-w-[11.25rem] sm:max-w-none"
           title={title}
         >
           {title}
-        </h2>
+        </h1>
 
         {onToggleBookmark && (
           <button
             type="button"
             onClick={onToggleBookmark}
-            className="p-1.5 rounded-xl text-muted-theme hover:text-amber-500 hover:bg-surface-hover transition-colors shrink-0 cursor-pointer hidden sm:inline-flex"
+            className="p-1.5 rounded-xl text-muted-theme hover:text-amber-text hover:bg-surface-hover transition-colors shrink-0 cursor-pointer hidden sm:inline-flex"
             title={isBookmarked ? "Bỏ lưu câu" : "Lưu câu yêu thích"}
             aria-label={isBookmarked ? "Bỏ lưu câu" : "Lưu câu yêu thích"}
           >
             <Star
               className={`w-4 h-4 ${
                 isBookmarked
-                  ? "text-amber-500 fill-amber-500"
-                  : "hover:stroke-amber-500"
+                  ? "text-amber-text fill-current"
+                  : ""
               }`}
             />
           </button>
@@ -277,7 +277,7 @@ export function StudioTopHeader({
         typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+            className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-xs"
             onClick={(e) => {
               if (e.target === e.currentTarget) {
                 setShowKeyboardModal(false);
@@ -343,7 +343,7 @@ export function StudioTopHeader({
               <button
                 type="button"
                 onClick={() => setShowKeyboardModal(false)}
-                className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs transition-colors cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs transition-colors cursor-pointer"
               >
                 Đã hiểu & Đóng
               </button>

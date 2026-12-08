@@ -62,7 +62,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md overflow-y-auto"
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-md overflow-y-auto"
         onClick={onClose}
       >
         <motion.div
@@ -71,24 +71,24 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
           transition={{ duration: 0.22, ease: "easeOut" }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-5xl rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200/90 dark:border-slate-800 shadow-2xl p-4 sm:p-7 space-y-5 sm:space-y-6 select-none font-sans max-h-[90dvh] overflow-y-auto"
+          className="w-full max-w-5xl rounded-2xl bg-surface text-main border border-theme shadow-2xl p-4 sm:p-7 space-y-5 sm:space-y-6 select-none font-sans max-h-[90dvh] overflow-y-auto"
         >
         {/* Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-theme">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-tint text-emerald-text border border-emerald-accent/30 flex items-center justify-center shrink-0 shadow-2xs">
               <FileCode className="w-6 h-6 stroke-[2]" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base sm:text-lg font-bold font-display tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-base sm:text-lg font-bold font-display tracking-tight text-main">
                   Báo Cáo & Xuất Phụ Đề Song Ngữ
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-800/60 text-[0.65625rem] font-mono font-bold flex items-center gap-1 shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-md bg-emerald-tint text-emerald-text border border-emerald-accent/30 text-[0.65625rem] font-mono font-bold flex items-center gap-1 shadow-2xs">
                   <Sparkles className="w-3 h-3" /> VERIFIED 100%
                 </span>
               </div>
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+              <p className="text-xs font-medium text-sub truncate mt-0.5">
                 Video: {videoTitle || "YouTube Subtitle Target"}
               </p>
             </div>
@@ -106,9 +106,9 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file JSON!", message: "File JSON đã được tải về máy thành công." });
               }}
-              className="h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/60 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
-              <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Download className="w-3.5 h-3.5 text-emerald-text" />
               <span>.JSON</span>
             </button>
             <button
@@ -121,7 +121,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file SRT!", message: "File SRT Song Ngữ đã tải về máy." });
               }}
-              className="h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/60 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
               <Download className="w-3.5 h-3.5 text-brand-text" />
               <span>.SRT</span>
@@ -136,15 +136,15 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file WEBVTT!", message: "File WEBVTT Song Ngữ đã tải về máy." });
               }}
-              className="h-8.5 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/60 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
-              <Download className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <Download className="w-3.5 h-3.5 text-amber-text" />
               <span>.VTT</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="h-8.5 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="h-9 px-3.5 sm:px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <X className="w-4 h-4" />
               <span>Quay Lại (ESC)</span>
@@ -154,8 +154,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 
         {/* Section A: 4 Double-Bezel Metric Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between shadow-2xs">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
+          <div className="p-4 rounded-2xl bg-canvas-subtle border border-theme flex flex-col justify-between shadow-2xs">
+            <div className="flex items-center justify-between text-sub text-xs font-bold">
               <span>Tổng thời lượng</span>
               <div className="w-7 h-7 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center">
                 <Clock className="w-4 h-4" />
@@ -165,63 +165,63 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
               <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-brand-text">
                 {activeSubtitleResult.stats.totalDurationStr}
               </span>
-              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Chuẩn ISO/LRC</span>
+              <span className="text-[0.65625rem] text-muted-theme block mt-1 font-mono">Chuẩn ISO/LRC</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between shadow-2xs">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
+          <div className="p-4 rounded-2xl bg-canvas-subtle border border-theme flex flex-col justify-between shadow-2xs">
+            <div className="flex items-center justify-between text-sub text-xs font-bold">
               <span>Tổng số câu EN/VN</span>
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-emerald-tint text-emerald-text flex items-center justify-center">
                 <Layers className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-emerald-600 dark:text-emerald-400">
-                {activeSubtitleResult.stats.totalEnglishSentences} <span className="text-xs font-bold text-slate-400">câu</span>
+              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-emerald-text">
+                {activeSubtitleResult.stats.totalEnglishSentences} <span className="text-xs font-bold text-muted-theme">câu</span>
               </span>
-              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Phân đoạn tự nhiên</span>
+              <span className="text-[0.65625rem] text-muted-theme block mt-1 font-mono">Phân đoạn tự nhiên</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between shadow-2xs">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
+          <div className="p-4 rounded-2xl bg-canvas-subtle border border-theme flex flex-col justify-between shadow-2xs">
+            <div className="flex items-center justify-between text-sub text-xs font-bold">
               <span>Tổng từ Tiếng Anh</span>
-              <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-amber-tint text-amber-text flex items-center justify-center">
                 <FileText className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-600 dark:text-amber-400">
-                {activeSubtitleResult.stats.totalEnglishWords} <span className="text-xs font-bold text-slate-400">từ</span>
+              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-text">
+                {activeSubtitleResult.stats.totalEnglishWords} <span className="text-xs font-bold text-muted-theme">từ</span>
               </span>
-              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Kho từ vựng trích xuất</span>
+              <span className="text-[0.65625rem] text-muted-theme block mt-1 font-mono">Kho từ vựng trích xuất</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between shadow-2xs">
-            <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-bold">
+          <div className="p-4 rounded-2xl bg-canvas-subtle border border-theme flex flex-col justify-between shadow-2xs">
+            <div className="flex items-center justify-between text-sub text-xs font-bold">
               <span>Tỷ lệ dịch chuẩn</span>
-              <div className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-purple-600 dark:text-purple-400">
+              <span className="text-xl sm:text-2xl font-black font-mono tracking-tight text-brand-text">
                 {activeSubtitleResult.stats.translationSuccessRate}
               </span>
-              <span className="text-[0.65625rem] text-slate-400 dark:text-slate-500 block mt-1 font-mono">Google Server Neural API</span>
+              <span className="text-[0.65625rem] text-muted-theme block mt-1 font-mono">Google Server Neural API</span>
             </div>
           </div>
         </div>
 
         {/* Technical Audit Badge Notice */}
-        <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 font-sans text-xs flex items-center justify-between shadow-2xs">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span><strong>BÁO CÁO KIỂM THỬ KỸ THUẬT:</strong> {activeSubtitleResult.errorReport[0]}</span>
+        <div className="p-3.5 rounded-xl bg-emerald-tint border border-emerald-accent/30 text-emerald-text font-sans text-xs flex items-center justify-between gap-3 flex-wrap shadow-2xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 text-emerald-text shrink-0" />
+            <span className="break-words"><strong>BÁO CÁO KIỂM THỬ KỸ THUẬT:</strong> {activeSubtitleResult.errorReport[0]}</span>
           </div>
-          <span className="text-[0.625rem] text-emerald-700 dark:text-emerald-400 font-mono uppercase font-bold tracking-wider hidden sm:inline-block">
+          <span className="text-[0.625rem] text-emerald-text font-mono uppercase font-bold tracking-wider hidden sm:inline-block shrink-0">
             ZERO OVERLAP CHECKED
           </span>
         </div>
@@ -282,7 +282,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 
             {/* Font Size Adjuster Toolbar */}
             <div className="p-1 rounded-xl bg-canvas-subtle border border-theme flex flex-wrap items-center gap-1 self-start md:self-auto max-w-full">
-              <span className="text-xs sm:text-[0.6875rem] font-bold text-slate-500 dark:text-slate-400 px-2 uppercase font-mono">
+              <span className="text-xs sm:text-[0.6875rem] font-bold text-sub px-2 uppercase font-mono">
                 Cỡ chữ:
               </span>
               <button
@@ -290,8 +290,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 onClick={() => setExportFontSize("sm")}
                 className={`h-7 px-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                   exportFontSize === "sm"
-                    ? "bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 12px
@@ -301,8 +301,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 onClick={() => setExportFontSize("base")}
                 className={`h-7 px-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                   exportFontSize === "base"
-                    ? "bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 14.5px (Chuẩn)
@@ -312,8 +312,8 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 onClick={() => setExportFontSize("lg")}
                 className={`h-7 px-2.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer ${
                   exportFontSize === "lg"
-                    ? "bg-white dark:bg-slate-900 text-purple-600 dark:text-purple-400 shadow-2xs"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                    ? "bg-surface text-brand-text shadow-2xs"
+                    : "text-sub hover:text-main"
                 }`}
               >
                 17px (Lớn)
@@ -323,27 +323,27 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 
           {/* 1. SRT Tab View */}
           {(exportActiveTab === "srt" || exportActiveTab === "all") && (
-            <div className="space-y-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 sm:p-5">
+            <div className="space-y-2.5 rounded-2xl border border-theme bg-canvas-subtle p-4 sm:p-5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-brand-text" />
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-display">
+                <div className="flex items-center gap-2 min-w-0">
+                  <FileText className="w-4 h-4 text-brand-text shrink-0" />
+                  <span className="text-xs font-bold text-main font-display">
                     NỘI DUNG FILE .SRT SONG NGỮ (SUBRIP FORMAT)
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[0.65625rem] font-mono font-bold border border-brand-subtle">
                     {activeSubtitleResult.stats.totalEnglishSentences} CÂU
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(activeSubtitleResult.srtBilingual);
                       addToast({ type: "success", title: "Đã copy SRT!", message: "Nội dung SRT đã lưu vào clipboard." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
                   >
-                    <Copy className="w-3.5 h-3.5 text-slate-400" />
+                    <Copy className="w-3.5 h-3.5 text-muted-theme" />
                     <span>Copy SRT</span>
                   </button>
                   <button
@@ -356,7 +356,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       );
                       addToast({ type: "success", title: "Đã tải SRT!", message: "Tải file .srt về máy thành công." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải .SRT</span>
@@ -364,7 +364,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 </div>
               </div>
               <pre
-                className={`p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-sky-300 font-mono max-h-96 overflow-y-auto border border-slate-200/80 dark:border-slate-800 shadow-inner whitespace-pre-wrap selection:bg-blue-500/20 selection:text-blue-900 dark:selection:text-sky-100 ${
+                className={`p-4 sm:p-5 rounded-xl bg-surface text-main font-mono max-h-96 overflow-y-auto border border-theme shadow-inner whitespace-pre-wrap break-words ${
                   exportFontSize === "sm"
                     ? "text-xs leading-relaxed"
                     : exportFontSize === "lg"
@@ -379,27 +379,27 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 
           {/* 2. WebVTT Tab View */}
           {(exportActiveTab === "webvtt" || exportActiveTab === "all") && (
-            <div className="space-y-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 sm:p-5">
+            <div className="space-y-2.5 rounded-2xl border border-theme bg-canvas-subtle p-4 sm:p-5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
-                  <Globe className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-display">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Globe className="w-4 h-4 text-amber-text shrink-0" />
+                  <span className="text-xs font-bold text-main font-display">
                     NỘI DUNG FILE .VTT SONG NGỮ (WEB VIDEO TEXT TRACKS)
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-[0.65625rem] font-mono font-bold border border-amber-200/60 dark:border-amber-900/40">
+                  <span className="px-2 py-0.5 rounded-md bg-amber-tint text-amber-text text-[0.65625rem] font-mono font-bold border border-amber-accent/30">
                     HTML5 TRACK
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(activeSubtitleResult.webvttBilingual);
                       addToast({ type: "success", title: "Đã copy WEBVTT!", message: "Nội dung WEBVTT đã lưu vào clipboard." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
                   >
-                    <Copy className="w-3.5 h-3.5 text-slate-400" />
+                    <Copy className="w-3.5 h-3.5 text-muted-theme" />
                     <span>Copy WEBVTT</span>
                   </button>
                   <button
@@ -412,7 +412,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       );
                       addToast({ type: "success", title: "Đã tải WEBVTT!", message: "Tải file .vtt về máy thành công." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md shadow-amber-600/20 transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-xl bg-amber-accent hover:opacity-90 text-[var(--text-inverse)] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải .VTT</span>
@@ -420,7 +420,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 </div>
               </div>
               <pre
-                className={`p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-950 text-slate-800 dark:text-amber-300 font-mono max-h-96 overflow-y-auto border border-slate-200/80 dark:border-slate-800 shadow-inner whitespace-pre-wrap selection:bg-amber-500/20 selection:text-amber-900 dark:selection:text-amber-100 ${
+                className={`p-4 sm:p-5 rounded-xl bg-surface text-amber-text font-mono max-h-96 overflow-y-auto border border-theme shadow-inner whitespace-pre-wrap break-words ${
                   exportFontSize === "sm"
                     ? "text-xs leading-relaxed"
                     : exportFontSize === "lg"
@@ -435,27 +435,27 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 
           {/* 3. JSON Tab View */}
           {(exportActiveTab === "json" || exportActiveTab === "all") && (
-            <div className="space-y-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 p-4 sm:p-5">
+            <div className="space-y-2.5 rounded-2xl border border-theme bg-canvas-subtle p-4 sm:p-5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2">
-                  <Code2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-display">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Code2 className="w-4 h-4 text-emerald-text shrink-0" />
+                  <span className="text-xs font-bold text-main font-display">
                     DỮ LIỆU .JSON CẤU TRÚC (MỐC MILI-GIÂY CHÍNH XÁC)
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[0.65625rem] font-mono font-bold border border-emerald-200/60 dark:border-emerald-900/40">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-tint text-emerald-text text-[0.65625rem] font-mono font-bold border border-emerald-accent/30">
                     PARSED OBJECTS
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={() => {
                       navigator.clipboard.writeText(JSON.stringify(activeSubtitleResult.json, null, 2));
                       addToast({ type: "success", title: "Đã copy JSON!", message: "Dữ liệu JSON đã lưu vào clipboard." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-xl bg-surface hover:bg-surface-hover border border-theme text-xs font-bold text-main flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-95"
                   >
-                    <Copy className="w-3.5 h-3.5 text-slate-400" />
+                    <Copy className="w-3.5 h-3.5 text-muted-theme" />
                     <span>Copy JSON</span>
                   </button>
                   <button
@@ -468,7 +468,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                       );
                       addToast({ type: "success", title: "Đã tải JSON!", message: "Tải file .json về máy thành công." });
                     }}
-                    className="h-8 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md shadow-emerald-600/20 transition-all active:scale-95"
+                    className="h-8 px-3.5 rounded-xl bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--text-inverse)] text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-md transition-all active:scale-95"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Tải .JSON</span>
@@ -476,7 +476,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 </div>
               </div>
               <pre
-                className={`p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-950 text-emerald-800 dark:text-emerald-300 font-mono max-h-96 overflow-y-auto overflow-x-auto border border-slate-200/80 dark:border-slate-800 shadow-inner selection:bg-emerald-500/20 selection:text-emerald-900 dark:selection:text-emerald-200 ${
+                className={`p-4 sm:p-5 rounded-xl bg-surface text-emerald-text font-mono max-h-96 overflow-y-auto border border-theme shadow-inner whitespace-pre-wrap break-words ${
                   exportFontSize === "sm"
                     ? "text-xs leading-relaxed"
                     : exportFontSize === "lg"

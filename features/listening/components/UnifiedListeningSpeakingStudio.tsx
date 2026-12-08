@@ -285,13 +285,13 @@ function UnifiedListeningSpeakingStudioComponent({
             {isVideoLesson && currentLesson?.id && (
               <Link
                 href={`/study/listening-speaking/video/comprehension/${currentLesson.id}`}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[0.8125rem] font-bold text-main hover:bg-violet-500/10 transition-colors active:scale-95 whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[0.8125rem] font-bold text-main hover:bg-brand-tint transition-colors active:scale-95 whitespace-nowrap"
                 title="Làm bài trắc nghiệm đọc hiểu AI • +40 XP"
               >
-                <Sparkles className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-brand-text shrink-0" />
                 <span>
                   Đọc hiểu{" "}
-                  <span className="text-violet-600 dark:text-violet-400 font-black">
+                  <span className="text-brand-text font-black">
                     AI
                   </span>
                 </span>

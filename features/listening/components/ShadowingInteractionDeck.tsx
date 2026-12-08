@@ -176,8 +176,8 @@ function ShadowingInteractionDeckComponent({
       <div className="flex items-center justify-between text-xs text-sub px-0.5">
         <div className="flex items-center gap-1.5 font-medium">
           {isRecording ? (
-            <span className="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-bold animate-pulse">
-              <Mic className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+            <span className="inline-flex items-center gap-1.5 text-crimson-text font-bold animate-pulse">
+              <Mic className="w-3.5 h-3.5 text-crimson-accent shrink-0" />
               Đang nhận diện giọng nói trực tiếp trên câu...
             </span>
           ) : (
@@ -284,11 +284,11 @@ function ShadowingInteractionDeckComponent({
                   onClick={() => onWordClick(word)}
                   className={`${tokenSizeClass} rounded-xl font-sans transition-colors cursor-pointer select-none font-bold tracking-tight shrink-0 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                     wordState === "perfect"
-                      ? "bg-emerald-500/10 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500"
+                      ? "bg-emerald-tint text-emerald-text border border-emerald-accent"
                       : wordState === "good"
-                        ? "bg-amber-500/10 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-400"
+                        ? "bg-amber-tint text-amber-text border border-amber-accent"
                         : wordState === "needs_work"
-                          ? "bg-rose-500/10 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-400"
+                          ? "bg-crimson-tint text-crimson-text border border-crimson-accent"
                           : wordState === "active"
                             ? "bg-brand-tint text-brand-text font-extrabold border-2 border-brand scale-105 animate-pulse"
                             : wordState === "playback"

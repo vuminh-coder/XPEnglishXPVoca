@@ -1207,22 +1207,35 @@ export function SidebarSkeleton({
   );
 }
 
-export default function Sidebar() {
+export default function Sidebar({
+  forceInitialCollapsed = false,
+}: {
+  forceInitialCollapsed?: boolean;
+}) {
   const [mounted, setMounted] = React.useState(false);
   const { user, hasCheckedSession, logout } = useAuthStore();
   const { sidebarCollapsed, sidebarOpen, setSidebarCollapsed } = useUiStore();
   const isSessionLoading = !user && !hasCheckedSession;
 
   React.useEffect(() => {
-    const persisted = readPersistedSidebarCollapsed();
-    if (persisted !== null) {
-      setSidebarCollapsed(persisted, false);
+    if (forceInitialCollapsed) {
+      setSidebarCollapsed(true, false);
+    } else {
+      const persisted = readPersistedSidebarCollapsed();
+      if (persisted !== null) {
+        setSidebarCollapsed(persisted, false);
+      }
     }
     setMounted(true);
-  }, [setSidebarCollapsed]);
+  }, [forceInitialCollapsed, setSidebarCollapsed]);
 
   if (!mounted) {
-    return <SidebarSkeleton collapsed={sidebarCollapsed} open={sidebarOpen} />;
+    return (
+      <SidebarSkeleton
+        collapsed={forceInitialCollapsed || sidebarCollapsed}
+        open={sidebarOpen}
+      />
+    );
   }
 
   const currentUser = user || {

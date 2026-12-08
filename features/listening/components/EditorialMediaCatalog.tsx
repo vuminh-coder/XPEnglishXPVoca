@@ -139,7 +139,7 @@ export function EditorialMediaTile({
             ) : (
               isCompleted && (
                 <span
-                  className="ml-auto inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0"
+                  className="ml-auto inline-flex items-center gap-0.5 text-emerald-text font-semibold shrink-0"
                   title="Đã hoàn thành"
                 >
                   <Check className="w-3.5 h-3.5 stroke-[2.5]" />

@@ -124,7 +124,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/60 backdrop-blur-sm"
+        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-sm"
         onClick={(e) => {
           if (e.target === e.currentTarget) onClose();
         }}
@@ -143,7 +143,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-theme bg-canvas-subtle">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 flex items-center justify-center text-purple-600 dark:text-purple-400">
+              <div className="w-8 h-8 rounded-xl bg-brand-tint border border-brand-subtle flex items-center justify-center text-brand-text">
                 <HelpCircle className="w-4 h-4" />
               </div>
               <div className="truncate max-w-[17.5rem]">
@@ -153,8 +153,8 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                 >
                   Đọc Hiểu Video: {lessonTitle}
                 </h3>
-                <span className="text-[0.6875rem] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 text-amber-500" />
+                <span className="text-[0.6875rem] text-amber-text font-semibold flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-amber-text" />
                   <span>Thưởng +25 XP khi hoàn thành</span>
                 </span>
               </div>
@@ -199,11 +199,11 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
               </div>
             ) : error ? (
               <div className="py-12 text-center text-sub text-xs">
-                <p className="text-rose-500 font-medium mb-3">{error}</p>
+                <p className="text-crimson-text font-medium mb-3">{error}</p>
                 <button
                   type="button"
                   onClick={fetchQuiz}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-white transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] transition-colors cursor-pointer"
                 >
                   Thử lại
                 </button>
@@ -215,7 +215,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                 animate={{ opacity: 1, scale: 1 }}
                 className="py-6 text-center space-y-4"
               >
-                <div className="w-16 h-16 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mx-auto text-emerald-500 shadow-md">
+                <div className="w-16 h-16 rounded-full bg-emerald-tint border border-emerald-accent/30 flex items-center justify-center mx-auto text-emerald-text shadow-md">
                   <Award className="w-8 h-8" />
                 </div>
                 <div>
@@ -227,8 +227,8 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                   </p>
                 </div>
 
-                <div className="p-4 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 inline-flex items-center gap-2 text-amber-700 dark:text-amber-400 font-bold text-sm">
-                  <Sparkles className="w-4.5 h-4.5 text-amber-500" />
+                <div className="p-4 rounded-xl bg-amber-tint border border-amber-accent/30 inline-flex items-center gap-2 text-amber-text font-bold text-sm">
+                  <Sparkles className="w-4.5 h-4.5 text-amber-text" />
                   <span>+{summaryResult.xpEarned} XP Thưởng Đã Cộng Vào Hồ Sơ</span>
                 </div>
 
@@ -249,7 +249,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-white shadow-sm transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] shadow-sm transition-all cursor-pointer"
                   >
                     Đóng
                   </button>
@@ -296,10 +296,10 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                     if (isAnswerSubmitted) {
                       if (isCorrectAnswer) {
                         optionStyle =
-                          "border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold";
+                          "border-emerald-accent bg-emerald-tint text-emerald-text font-semibold";
                       } else if (isPicked && !isCorrectAnswer) {
                         optionStyle =
-                          "border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300";
+                          "border-crimson-accent bg-crimson-tint text-crimson-text";
                       } else {
                         optionStyle = "border-theme opacity-60";
                       }
@@ -321,10 +321,10 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                         </span>
                         <span className="flex-1">{option}</span>
                         {isAnswerSubmitted && isCorrectAnswer && (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0 mt-0.5" />
                         )}
                         {isAnswerSubmitted && isPicked && !isCorrectAnswer && (
-                          <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                          <XCircle className="w-4 h-4 text-crimson-text shrink-0 mt-0.5" />
                         )}
                       </button>
                     );
@@ -352,7 +352,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                       type="button"
                       disabled={!isSelected}
                       onClick={handleCheckAnswer}
-                      className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-white shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                       Kiểm Tra Đáp Án
                     </button>
@@ -360,7 +360,7 @@ export const VideoComprehensionQuizModal: React.FC<VideoComprehensionQuizModalPr
                     <button
                       type="button"
                       onClick={handleNextQuestion}
-                      className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-white shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
                     >
                       <span>
                         {currentQuestionIndex < (quizData?.questions.length || 0) - 1

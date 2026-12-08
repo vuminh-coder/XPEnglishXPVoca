@@ -51,13 +51,13 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
 
           {typeof scoreValue === "number" ? (
             <>
-              <span className="text-slate-300 dark:text-slate-700">·</span>
+              <span className="text-muted-theme/50">·</span>
               {scoreValue >= 80 ? (
-                <span className="font-sans font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+                <span className="font-sans font-bold tabular-nums text-emerald-text">
                   ✓ {scoreValue}/100
                 </span>
               ) : (
-                <span className="font-sans font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                <span className="font-sans font-semibold tabular-nums text-sub">
                   {scoreValue}/100
                 </span>
               )}
@@ -65,17 +65,17 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
           ) : (
             scoreText && (
               <>
-                <span className="text-slate-300 dark:text-slate-700">·</span>
+                <span className="text-muted-theme/50">·</span>
                 {scoreText.startsWith("Đã đạt") ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-sans bg-emerald-500/12 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-sans bg-emerald-tint text-emerald-text border border-emerald-accent/30">
                     <span>{scoreText}</span>
                   </span>
                 ) : scoreText.startsWith("Chưa đạt") ? (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-sans bg-rose-500/12 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold font-sans bg-crimson-tint text-crimson-text border border-crimson-accent/30">
                     <span>{scoreText}</span>
                   </span>
                 ) : (
-                  <span className="text-slate-700 dark:text-slate-200 font-bold font-sans">
+                  <span className="text-main font-bold font-sans">
                     {scoreText}
                   </span>
                 )}
@@ -88,35 +88,35 @@ export const StudioSentenceMetaBar: React.FC<StudioSentenceMetaBarProps> = React
         <div className="flex items-center gap-2.5 text-xs font-sans">
           {recordKey && (
             <>
-              <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                <kbd className="font-sans font-bold text-slate-700 dark:text-slate-200">
+              <span className="hidden sm:inline-flex items-center gap-1 text-sub">
+                <kbd className="font-sans font-bold text-main">
                   {recordKey}
                 </kbd>
                 <span>{recordLabel}</span>
               </span>
               {(showNextHint || repeatKey) && (
-                <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
+                <span className="hidden sm:inline text-muted-theme/50">·</span>
               )}
             </>
           )}
 
           {showNextHint && (
             <>
-              <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                <kbd className="font-sans font-bold text-slate-700 dark:text-slate-200">
+              <span className="hidden sm:inline-flex items-center gap-1 text-sub">
+                <kbd className="font-sans font-bold text-main">
                   Enter
                 </kbd>
                 <span>câu tiếp</span>
               </span>
               {repeatKey && (
-                <span className="hidden sm:inline text-slate-300 dark:text-slate-700">·</span>
+                <span className="hidden sm:inline text-muted-theme/50">·</span>
               )}
             </>
           )}
 
           {repeatKey && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-              <kbd className="font-sans font-bold text-slate-700 dark:text-slate-200">
+            <span className="hidden sm:inline-flex items-center gap-1 text-sub">
+              <kbd className="font-sans font-bold text-main">
                 {repeatKey}
               </kbd>
               <span>{repeatKey === "Space" ? "phát/dừng" : "nghe lại"}</span>

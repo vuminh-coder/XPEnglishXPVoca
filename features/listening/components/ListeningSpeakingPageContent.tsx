@@ -2294,12 +2294,12 @@ export function ListeningSpeakingPageContent({
     if (!currentLesson && !isLoadingLessonDetail && !isLoadingLessons) {
       return (
         <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center select-none font-sans">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4 text-2xl font-bold">
+          <div className="w-16 h-16 rounded-2xl bg-amber-tint text-amber-text flex items-center justify-center mb-4 text-2xl font-bold">
             !
           </div>
-          <h2 className="text-xl font-bold text-main mb-2">
+          <h1 className="text-xl font-bold text-main mb-2">
             Không tìm thấy bài học yêu cầu
-          </h2>
+          </h1>
           <p className="text-sm text-sub max-w-md mb-6">
             Mã bài học không tồn tại trong hệ thống hoặc đang được cập nhật. Vui
             lòng chọn bài học khác từ kho Luyện Nghe – Nói.
@@ -2307,7 +2307,7 @@ export function ListeningSpeakingPageContent({
           <button
             type="button"
             onClick={handleBackToListing}
-            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-sm transition-colors cursor-pointer"
           >
             Quay lại kho Luyện Nghe – Nói
           </button>

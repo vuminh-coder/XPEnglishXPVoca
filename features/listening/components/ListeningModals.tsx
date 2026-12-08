@@ -110,7 +110,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-xs"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -129,7 +129,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
           >
             <div className="flex items-center justify-between border-b border-theme pb-3">
               <div className="flex items-center gap-2 text-main font-bold text-sm sm:text-base font-display">
-                <Flag className="w-4 h-4 text-rose-500" />
+                <Flag className="w-4 h-4 text-crimson-accent" />
                 <span id="sentence-report-modal-title">
                   Báo Cáo Lỗi Câu #{sentenceIndex + 1}
                 </span>
@@ -194,7 +194,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold transition-colors active:scale-95 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-crimson-accent hover:bg-[var(--color-danger-hover)] disabled:opacity-60 disabled:cursor-not-allowed text-[var(--text-inverse)] font-bold transition-colors active:scale-95 cursor-pointer"
                 >
                   {isSubmitting ? "Đang gửi..." : "Gửi Báo Cáo"}
                 </button>

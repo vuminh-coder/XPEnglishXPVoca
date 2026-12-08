@@ -8,13 +8,13 @@ import {
   X,
   Headphones,
   Mic,
-  SlidersHorizontal,
   Play,
   MessagesSquare,
   Compass,
   Briefcase,
   Cpu,
   Target,
+  SlidersHorizontal,
 } from "lucide-react";
 import { LessonCoverImage } from "@/shared/components/feedback/LessonCoverImage";
 import { formatLevelBadge } from "./InteractiveTranscriptSidebar";
@@ -358,6 +358,7 @@ export function UnifiedListeningSpeakingHub({
   const setSortBy = useAudioCatalogStore((s) => s.setAudioSortBy);
 
   const [isSwitchingTopic, setIsSwitchingTopic] = useState(false);
+  const [showAllFilteredResults, setShowAllFilteredResults] = useState(false);
   const [mainHubMode, setMainHubMode] = useState<"standard" | "video_catalog">(
     "standard"
   );
@@ -377,6 +378,7 @@ export function UnifiedListeningSpeakingHub({
       if (topicSlug === selectedTopic) return;
       setIsSwitchingTopic(true);
       setSelectedTopic(topicSlug);
+      setShowAllFilteredResults(false);
       setTimeout(() => {
         setIsSwitchingTopic(false);
       }, 150);
@@ -389,6 +391,7 @@ export function UnifiedListeningSpeakingHub({
     setSelectedLevel("Tất cả");
     setListingSearch("");
     setSortBy("popular");
+    setShowAllFilteredResults(false);
   }, [setSelectedTopic, setSelectedLevel, setListingSearch, setSortBy]);
 
   const completedIdSet = useMemo(
@@ -658,6 +661,9 @@ export function UnifiedListeningSpeakingHub({
               {/* ROW 1: Spacious Search + CEFR Level + Sort */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
                 <div className="relative flex-1 md:max-w-md min-w-0">
+                  <label htmlFor="listening-speaking-search-input" className="sr-only">
+                    Tìm kiếm bài luyện nghe nói audio
+                  </label>
                   <Search className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="listening-speaking-search-input"
@@ -706,27 +712,33 @@ export function UnifiedListeningSpeakingHub({
                     })}
                   </div>
 
-                  {/* Clean Sort Selector */}
-                  <div className="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-theme bg-surface text-xs text-sub shrink-0">
-                    <SlidersHorizontal className="w-3.5 h-3.5 text-muted-theme shrink-0" />
-                    <select
-                      aria-label="Sắp xếp bài audio"
-                      value={sortBy}
-                      onChange={(e) =>
-                        setSortBy(e.target.value as AudioSortOption)
-                      }
-                      className="bg-transparent font-semibold text-xs text-main focus:outline-none cursor-pointer pr-1"
-                    >
-                      {AUDIO_SORT_OPTIONS.map((opt) => (
-                        <option
+                  {/* Rule #14: Direct Segmented Sort Pills (3 options -> no native dropdown) */}
+                  <div
+                    role="group"
+                    aria-label="Sắp xếp bài audio"
+                    className="inline-flex items-center gap-0.5 bg-canvas-subtle p-1 rounded-xl border border-theme shrink-0"
+                  >
+                    {AUDIO_SORT_OPTIONS.map((opt) => {
+                      const isActive = sortBy === opt.id;
+                      return (
+                        <button
                           key={opt.id}
-                          value={opt.id}
-                          className="bg-[var(--color-surface)] text-[var(--color-text-primary)]"
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => {
+                            setSortBy(opt.id);
+                            setShowAllFilteredResults(false);
+                          }}
+                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                            isActive
+                              ? "bg-surface text-brand-text shadow-2xs"
+                              : "text-sub hover:text-main"
+                          }`}
                         >
                           {opt.label}
-                        </option>
-                      ))}
-                    </select>
+                        </button>
+                      );
+                    })}
                   </div>
 
                   {hasActiveFilters && (
@@ -752,7 +764,7 @@ export function UnifiedListeningSpeakingHub({
                   onClick={() => handleSelectTopic("all")}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                     selectedTopic === "all"
-                      ? "bg-brand text-white"
+                      ? "bg-brand text-[var(--color-primary-contrast)]"
                       : "text-sub hover:bg-surface-hover hover:text-main"
                   }`}
                 >
@@ -760,7 +772,7 @@ export function UnifiedListeningSpeakingHub({
                   <span
                     className={`font-mono text-[0.6875rem] tabular-nums ${
                       selectedTopic === "all"
-                        ? "text-white/80"
+                        ? "opacity-80"
                         : "text-muted-theme"
                     }`}
                   >
@@ -778,21 +790,21 @@ export function UnifiedListeningSpeakingHub({
                       onClick={() => handleSelectTopic(topic.slug)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                         isActive
-                          ? "bg-brand text-white font-bold"
+                          ? "bg-brand text-[var(--color-primary-contrast)] font-bold"
                           : "text-sub hover:bg-surface-hover hover:text-main"
                       }`}
                     >
                       <TopicIcon
                         className={`w-3.5 h-3.5 shrink-0 ${
-                          isActive ? "text-white" : "text-muted-theme"
+                          isActive ? "text-[var(--color-primary-contrast)]" : "text-muted-theme"
                         }`}
                       />
                       <span>{topic.name}</span>
                       <span
                         className={`font-mono text-[0.6875rem] tabular-nums ${
                           isActive
-                            ? "text-white/80"
-                            : "text-slate-400 dark:text-slate-500"
+                            ? "opacity-80"
+                            : "text-muted-theme"
                         }`}
                       >
                         {topic.count}
@@ -806,23 +818,23 @@ export function UnifiedListeningSpeakingHub({
                   onClick={() => handleSelectTopic("completed")}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                     selectedTopic === "completed"
-                      ? "bg-brand text-white font-bold"
+                      ? "bg-brand text-[var(--color-primary-contrast)] font-bold"
                       : "text-sub hover:bg-surface-hover hover:text-main"
                   }`}
                 >
                   <CheckCircle2
                     className={`w-3.5 h-3.5 shrink-0 ${
                       selectedTopic === "completed"
-                        ? "text-white"
-                        : "text-emerald-600 dark:text-emerald-400"
+                        ? "text-[var(--color-primary-contrast)]"
+                        : "text-emerald-text"
                     }`}
                   />
                   <span>Đã hoàn thành</span>
                   <span
                     className={`font-mono text-[0.6875rem] tabular-nums ${
                       selectedTopic === "completed"
-                        ? "text-white/80"
-                        : "text-slate-400 dark:text-slate-500"
+                        ? "opacity-80"
+                        : "text-muted-theme"
                     }`}
                   >
                     {completedLessonsCount}
@@ -922,7 +934,7 @@ export function UnifiedListeningSpeakingHub({
                   className="py-16 px-4 text-center rounded-2xl border border-theme bg-surface space-y-3"
                 >
                   {selectedTopic === "completed" ? (
-                    <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto opacity-50" />
+                    <CheckCircle2 className="w-8 h-8 text-emerald-accent mx-auto opacity-50" />
                   ) : (
                     <Headphones className="w-8 h-8 text-muted-theme mx-auto opacity-50" />
                   )}
@@ -943,7 +955,7 @@ export function UnifiedListeningSpeakingHub({
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold transition-colors cursor-pointer"
                   >
                     Xem toàn bộ bài học
                   </button>
@@ -963,14 +975,17 @@ export function UnifiedListeningSpeakingHub({
                       <h2 className="text-base sm:text-lg font-bold text-main tracking-tight truncate">
                         {activeFilteredTitle}
                       </h2>
-                      <span className="text-xs font-mono font-semibold text-slate-400 tabular-nums shrink-0">
+                      <span className="text-xs font-mono font-semibold text-muted-theme tabular-nums shrink-0">
                         ({filteredLessons.length})
                       </span>
                     </div>
                   </div>
 
                   <div className={EDITORIAL_GRID_5_CLASS}>
-                    {filteredLessons.map((lesson) => (
+                    {(showAllFilteredResults
+                      ? filteredLessons
+                      : filteredLessons.slice(0, EDITORIAL_PAGE_SIZE * 2)
+                    ).map((lesson) => (
                       <HubLessonCardItem
                         key={lesson.id}
                         lesson={lesson}
@@ -981,6 +996,19 @@ export function UnifiedListeningSpeakingHub({
                       />
                     ))}
                   </div>
+                  {filteredLessons.length > EDITORIAL_PAGE_SIZE * 2 && (
+                    <div className="flex justify-center pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAllFilteredResults((prev) => !prev)}
+                        className="min-h-[2.75rem] sm:min-h-0 px-4 py-2 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-xs font-bold text-brand-text transition-colors cursor-pointer"
+                      >
+                        {showAllFilteredResults
+                          ? "Thu gọn danh sách"
+                          : `Xem thêm (${filteredLessons.length - EDITORIAL_PAGE_SIZE * 2} bài)`}
+                      </button>
+                    </div>
+                  )}
                 </motion.section>
               )}
             </AnimatePresence>
@@ -1021,7 +1049,7 @@ function HubLessonCardItem({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-slate-950/0 lg:group-hover:bg-slate-950/20 transition-colors duration-200 flex items-center justify-center"
+            className="pointer-events-none absolute inset-0 bg-[var(--neutral-950)]/0 lg:group-hover:bg-[var(--neutral-950)]/20 transition-colors duration-200 flex items-center justify-center"
           >
             <div className="w-10 h-10 rounded-full bg-surface/95 text-brand-text shadow-md flex items-center justify-center opacity-0 scale-90 lg:group-hover:opacity-100 lg:group-hover:scale-100 transition-all duration-200">
               <HoverActionIcon

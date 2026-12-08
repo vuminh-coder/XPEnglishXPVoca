@@ -242,8 +242,8 @@ function StudioWaveformCardComponent({
     <div
       className={`${
         compact
-          ? "pt-1 pb-2 border-b border-slate-200/75 dark:border-slate-800/80 space-y-1.5 font-sans"
-          : "pt-1.5 pb-3 border-b border-slate-200/75 dark:border-slate-800/80 space-y-2 font-sans"
+          ? "pt-1 pb-2 border-b border-theme space-y-1.5 font-sans"
+          : "pt-1.5 pb-3 border-b border-theme space-y-2 font-sans"
       } ${className}`}
     >
       {/* 1. TOP HEADER: Unboxed Status Indicator + Volume Slider & Digital Timer */}
@@ -253,10 +253,10 @@ function StudioWaveformCardComponent({
           <div
             className={`w-2 h-2 rounded-full transition-colors duration-300 ${
               isPlaying
-                ? "bg-emerald-500 animate-pulse"
+                ? "bg-emerald-accent animate-pulse"
                 : isRecording
-                ? "bg-rose-500 animate-pulse"
-                : "bg-slate-300 dark:bg-slate-600"
+                ? "bg-crimson-accent animate-pulse"
+                : "bg-theme-strong"
             }`}
           />
           <button
@@ -297,11 +297,11 @@ function StudioWaveformCardComponent({
 
         {/* Unboxed Digital Timer & Total Duration */}
         <div className="flex items-center gap-1 font-mono text-xs sm:text-[0.8125rem] tabular-nums">
-          <span className="font-extrabold text-slate-900 dark:text-white">
+          <span className="font-extrabold text-main">
             {formatTime(playbackTime)}
           </span>
-          <span className="text-slate-300 dark:text-slate-600 font-bold">/</span>
-          <span className="font-semibold text-slate-500 dark:text-slate-400">
+          <span className="text-muted-theme/50 font-bold">/</span>
+          <span className="font-semibold text-sub">
             {formatTime(effectiveDuration)}
           </span>
         </div>
@@ -377,7 +377,7 @@ function StudioWaveformCardComponent({
                   }}
                   className={`w-[2px] sm:w-[2.4px] lg:w-[2.8px] rounded-full shrink-0 transition-colors duration-150 ${
                     isRecording
-                      ? "bg-rose-500 dark:bg-rose-400 shadow-[0_0_8px_rgba(244,63,94,0.5)]"
+                      ? "bg-crimson-accent shadow-[0_0_8px_var(--color-danger)]"
                       : isPlayed
                       ? "bg-[var(--color-primary)] shadow-[0_0_4px_var(--color-primary-ring)]"
                       : "bg-[var(--color-track)] hover:bg-[var(--color-text-secondary)]"
@@ -452,7 +452,7 @@ function StudioWaveformCardComponent({
             onClick={onTogglePlay}
             className={`${
               compact ? "w-10 h-10 sm:w-11 sm:h-11" : "w-11 h-11 sm:w-12 sm:h-12"
-            } rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] focus-visible:ring-offset-2`}
+            } rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] focus-visible:ring-offset-2`}
             title={isPlaying ? "Tạm dừng phát câu (Space)" : "Phát âm thanh câu (Space)"}
             aria-label={isPlaying ? "Tạm dừng âm thanh" : "Phát âm thanh câu"}
           >

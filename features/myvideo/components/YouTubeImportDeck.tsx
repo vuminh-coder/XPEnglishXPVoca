@@ -3,7 +3,6 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   Link as LinkIcon,
   X,
-  Loader2,
   Plus,
   HelpCircle,
   ChevronDown,
@@ -424,7 +423,7 @@ export function YouTubeImportDeck({
               >
                 {isImporting ? (
                   <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span className="w-3 h-3 rounded-full bg-[var(--color-primary-contrast)]/80 animate-pulse shrink-0" />
                     <span>Đang tải...</span>
                   </>
                 ) : (
