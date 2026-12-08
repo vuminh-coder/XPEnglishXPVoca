@@ -13,6 +13,7 @@ import { AUTH_CHROME_COPY, AUTH_SHARED_LABELS } from "@/features/auth/components
 import {
   buildOAuthStartUrl,
   mapOAuthErrorMessage,
+  mapSessionReasonMessage,
   sanitizeClientRedirectPath,
   useClientLocationSearch,
 } from "@/features/auth/lib/authHelpers";
@@ -168,10 +169,12 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [currentLang, setCurrentLang] = useState<AuthLang>("vi");
   const [dismissedOAuthError, setDismissedOAuthError] = useState(false);
+  const [dismissedSessionReason, setDismissedSessionReason] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const locationSearch = useClientLocationSearch();
   const urlParams = new URLSearchParams(locationSearch);
   const oauthErrorCode = dismissedOAuthError ? null : urlParams.get("error");
+  const sessionReasonCode = dismissedSessionReason ? null : urlParams.get("reason");
   const explicitRedirect = sanitizeClientRedirectPath(urlParams.get("redirect"), "") || null;
   const redirectTarget = sanitizeClientRedirectPath(explicitRedirect, "/dashboard");
 
@@ -189,11 +192,15 @@ export default function LoginPage() {
   const t = LOGIN_FORM_COPY[currentLang];
   const shared = AUTH_SHARED_LABELS[currentLang];
   const activeErrorMessage = errorMsg || mapOAuthErrorMessage(oauthErrorCode, currentLang);
+  const activeSessionReasonMessage = activeErrorMessage
+    ? ""
+    : mapSessionReasonMessage(sessionReasonCode, currentLang);
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
     setDismissedOAuthError(true);
+    setDismissedSessionReason(true);
 
     if (!emailOrUsername.trim()) {
       setErrorMsg(t.errors.emptyIdentity);
@@ -261,23 +268,28 @@ export default function LoginPage() {
         </p>
       </div>
 
-      {/* Error Banner */}
-      {activeErrorMessage && (
+      {/* Error or Session Expiry Notice Banner */}
+      {(activeErrorMessage || activeSessionReasonMessage) && (
         <div
           role="alert"
-          className="mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/50 flex items-center justify-between gap-2 text-xs font-bold text-rose-600 dark:text-rose-400 animate-in fade-in slide-in-from-top-1"
+          className={`mb-4 p-3 rounded-xl border flex items-center justify-between gap-2 text-xs font-bold animate-in fade-in slide-in-from-top-1 ${
+            activeErrorMessage
+              ? "bg-rose-50 dark:bg-rose-950/40 border-rose-200/80 dark:border-rose-900/50 text-rose-600 dark:text-rose-400"
+              : "bg-amber-50 dark:bg-amber-950/40 border-amber-200/80 dark:border-amber-900/50 text-amber-700 dark:text-amber-300"
+          }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{activeErrorMessage}</span>
+            <span>{activeErrorMessage || activeSessionReasonMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => {
               setErrorMsg("");
               setDismissedOAuthError(true);
+              setDismissedSessionReason(true);
             }}
-            className="p-1 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors cursor-pointer shrink-0"
+            className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
             aria-label={shared.dismissErrorAria}
           >
             <X className="w-3.5 h-3.5" />

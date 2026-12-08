@@ -15,6 +15,28 @@ export function resolvePasswordSignature(passwordHash: string | null | undefined
   return crypto.createHash("sha256").update(passwordHash).digest("hex").slice(0, 16);
 }
 
+/**
+ * Verifies session JWT password signature against live Profile.passwordHash:
+ * - Rejects tokens carrying a stale pwdSig after password reset/change (R8).
+ * - Rejects legacy/partial tokens missing pwdSig whenever account has a password (SEC-03).
+ */
+export function isSessionTokenValidForProfile(
+  payload: { pwdSig?: string | null } | null | undefined,
+  profile: { passwordHash?: string | null } | null | undefined
+): boolean {
+  if (!payload || !profile) {
+    return false;
+  }
+  const hasPassword = Boolean(typeof profile.passwordHash === "string" && profile.passwordHash.trim());
+  if (hasPassword && !payload.pwdSig) {
+    return false;
+  }
+  if (payload.pwdSig && payload.pwdSig !== resolvePasswordSignature(profile.passwordHash)) {
+    return false;
+  }
+  return true;
+}
+
 function isWildcardHostname(hostname: string): boolean {
   const normalized = hostname.replace(/^\[|\]$/g, "").trim().toLowerCase();
   return normalized === "" || normalized === "0.0.0.0" || normalized === "::";

@@ -4,6 +4,7 @@ import { getLocalDateString, getAppStartOfToday } from "@/shared/utils/dateUtils
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import { NextResponse } from "next/server";
+import { resolveApiErrorStatus } from "@/infrastructure/database/dbErrors";
 
 export const dynamic = "force-dynamic";
 
@@ -280,7 +281,7 @@ export async function POST(request: Request) {
   } catch (error: unknown) {
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Không thể nhận thưởng nhiệm vụ lúc này.") },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }

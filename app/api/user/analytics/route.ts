@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import {
   ROLLING_30D_BUCKET_RANGES,
@@ -423,6 +424,12 @@ export async function GET(request: Request) {
     );
   } catch (error: any) {
     console.error("Error in GET /api/user/analytics:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       {
         success: true,

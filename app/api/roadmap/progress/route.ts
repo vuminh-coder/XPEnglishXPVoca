@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,12 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("GET /api/roadmap/progress error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Failed to load roadmap progress" },
       { status: 500 }
@@ -167,6 +174,12 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("POST /api/roadmap/progress error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Failed to save roadmap progress" },
       { status: 500 }

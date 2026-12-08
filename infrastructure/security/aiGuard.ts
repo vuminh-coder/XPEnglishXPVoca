@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { getTrustedClientIp } from "@/infrastructure/security/validation";
 
@@ -27,7 +28,17 @@ export async function requireAuthenticatedAiCaller(
   limit: number,
   windowMs = 60_000
 ): Promise<{ userId: string } | { errorResponse: NextResponse }> {
-  const userId = await getAuthenticatedUserId(req);
+  let userId: string | null = null;
+  try {
+    userId = await getAuthenticatedUserId(req);
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return {
+        errorResponse: NextResponse.json({ error: DB_UNAVAILABLE_MESSAGE }, { status: 503 }),
+      };
+    }
+    throw error;
+  }
   if (!userId) {
     return {
       errorResponse: NextResponse.json(
@@ -60,7 +71,18 @@ export async function checkConversationalAiRateLimit(
   guestLimit = 10,
   windowMs = 60_000
 ): Promise<{ authenticatedId: string | null; rateLimitedResponse?: NextResponse }> {
-  const authenticatedId = await getAuthenticatedUserId(req);
+  let authenticatedId: string | null = null;
+  try {
+    authenticatedId = await getAuthenticatedUserId(req);
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return {
+        authenticatedId: null,
+        rateLimitedResponse: NextResponse.json({ error: DB_UNAVAILABLE_MESSAGE }, { status: 503 }),
+      };
+    }
+    throw error;
+  }
   const clientIp = getTrustedClientIp(req);
   const rateLimitKey = authenticatedId ? `${prefix}_user_${authenticatedId}` : `${prefix}_guest_${clientIp}`;
   const limit = authenticatedId ? authLimit : guestLimit;

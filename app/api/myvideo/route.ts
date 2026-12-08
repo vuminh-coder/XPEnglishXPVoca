@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { getTrustedClientIp, sanitizeInput } from "@/infrastructure/security/validation";
@@ -64,7 +65,15 @@ function mapDbVideoToClient(row: any) {
  * GET /api/myvideo — Load authenticated user's persisted MyVideo library
  */
 export async function GET(request: Request) {
-  const userId = await getAuthenticatedUserId(request);
+  let userId: string | null = null;
+  try {
+    userId = await getAuthenticatedUserId(request);
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json({ success: false, videos: [], dbUnavailable: true }, { status: 503 });
+    }
+    throw error;
+  }
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -118,7 +127,15 @@ export async function GET(request: Request) {
  * POST /api/myvideo — Save or upsert a YouTube video + subtitles into PostgreSQL
  */
 export async function POST(request: Request) {
-  const userId = await getAuthenticatedUserId(request);
+  let userId: string | null = null;
+  try {
+    userId = await getAuthenticatedUserId(request);
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json({ error: DB_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
+    throw error;
+  }
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -217,7 +234,15 @@ export async function POST(request: Request) {
  * PATCH /api/myvideo — Partial update of progress, lastSubIndex, favorite, subtitles, or AI studySet
  */
 export async function PATCH(request: Request) {
-  const userId = await getAuthenticatedUserId(request);
+  let userId: string | null = null;
+  try {
+    userId = await getAuthenticatedUserId(request);
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json({ error: DB_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
+    throw error;
+  }
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -310,7 +335,15 @@ export async function PATCH(request: Request) {
  * DELETE /api/myvideo?videoId=... — Remove saved video for authenticated user
  */
 export async function DELETE(request: Request) {
-  const userId = await getAuthenticatedUserId(request);
+  let userId: string | null = null;
+  try {
+    userId = await getAuthenticatedUserId(request);
+  } catch (error) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json({ error: DB_UNAVAILABLE_MESSAGE }, { status: 503 });
+    }
+    throw error;
+  }
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
