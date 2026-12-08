@@ -3,7 +3,15 @@ import { batchSaveFlashcardsToNotebook } from "@/features/myvideo/services/video
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useUserStore } from "@/stores/userStore";
 import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { mockStudySetAuth } = vi.hoisted(() => ({
+  mockStudySetAuth: { userId: "auth_study_user_1" as string | null },
+}));
+
+vi.mock("@/infrastructure/auth/auth", () => ({
+  getAuthenticatedUserId: vi.fn(async () => mockStudySetAuth.userId),
+}));
 
 // Mock localStorage for Vitest node environment
 class LocalStorageMock {
@@ -33,6 +41,7 @@ const mockStorage = new LocalStorageMock();
 describe("YouTube AI Study Set Generator (Flashcards & Quiz Engine)", () => {
   beforeEach(() => {
     // Reset stores and storage
+    mockStudySetAuth.userId = "auth_study_user_1";
     mockStorage.clear();
     useVocabularyStore.setState({ learned: [] });
     useUserStore.setState({
@@ -47,6 +56,19 @@ describe("YouTube AI Study Set Generator (Flashcards & Quiz Engine)", () => {
   });
 
   describe("API Route: POST /api/youtube/study-set", () => {
+    it("should return 401 for unauthenticated guest callers (LS-16)", async () => {
+      mockStudySetAuth.userId = null;
+      const req = new NextRequest("http://localhost:3000/api/youtube/study-set", {
+        method: "POST",
+        body: JSON.stringify({
+          videoId: "test_vid_123",
+          subtitles: [{ textEn: "Hello world", startTime: 0 }],
+        }),
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(401);
+    });
+
     it("should return 400 when videoId or subtitles are missing", async () => {
       const req = new NextRequest("http://localhost:3000/api/youtube/study-set", {
         method: "POST",

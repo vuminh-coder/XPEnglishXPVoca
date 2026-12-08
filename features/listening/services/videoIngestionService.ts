@@ -1,4 +1,5 @@
 import { prisma } from "@/infrastructure/database/prisma";
+import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import { extractYouTubeCaptionsOnServer } from "@/features/listening/services/youtubeTrackExtractor";
 import { cleanSubtitleText, normalizeSubtitlePipeline, NormalizedCue } from "@/features/listening/services/subtitleNormalizer";
 
@@ -24,6 +25,7 @@ export interface IngestOptions {
   customDescription?: string;
   cefrLevel?: string;
   submittedByUserId?: string;
+  callerRole?: string;
   preferredLang?: string;
   preExtractedSegments?: PreExtractedSegmentInput[];
 }
@@ -71,6 +73,14 @@ export class VideoCaptionsNotFoundError extends Error {
   }
 }
 
+export class VideoOverwriteForbiddenError extends Error {
+  code = "FORBIDDEN_OVERWRITE";
+  constructor(message: string) {
+    super(message);
+    this.name = "VideoOverwriteForbiddenError";
+  }
+}
+
 /**
  * Core Video Ingestion Pipeline:
  * Extracts captions in-process (never loopback HTTP), or uses client-provided pre-extracted/SRT/transcript segments,
@@ -84,6 +94,7 @@ export async function ingestYouTubeVideo(options: IngestOptions) {
     customTitle,
     customDescription,
     submittedByUserId,
+    callerRole,
     preferredLang,
     preExtractedSegments,
   } = options;
@@ -91,6 +102,27 @@ export async function ingestYouTubeVideo(options: IngestOptions) {
 
   if (!videoId) {
     throw new Error(`URL YouTube không hợp lệ: "${youtubeUrl}"`);
+  }
+
+  // Prevent overwriting curated system catalog lessons by non-admin callers
+  const isCuratedCatalogEntry = Boolean(findVideoLessonByKey(videoId));
+  const isAdminCaller = String(callerRole || "").toUpperCase() === "ADMIN";
+  const existingEarly = await prisma.videoLesson.findFirst({
+    where: { externalId: videoId },
+    include: { segments: { select: { id: true } } },
+  });
+
+  if (existingEarly) {
+    const isOwner = Boolean(
+      submittedByUserId &&
+        existingEarly.submittedByUserId &&
+        existingEarly.submittedByUserId === submittedByUserId
+    );
+    if (!isAdminCaller && (isCuratedCatalogEntry || !isOwner)) {
+      throw new VideoOverwriteForbiddenError(
+        "Video này đã thuộc kho hệ thống hoặc do người dùng khác đóng góp. Bạn không có quyền ghi đè."
+      );
+    }
   }
 
   // 1. Resolve VideoCategory if specified
@@ -118,8 +150,8 @@ export async function ingestYouTubeVideo(options: IngestOptions) {
   const rawVnItems: { startTime: number; endTime?: number; textVn: string }[] = [];
 
   if (Array.isArray(preExtractedSegments) && preExtractedSegments.length > 0) {
-    for (const seg of preExtractedSegments) {
-      const textEn = cleanSubtitleText(seg.textEn || seg.english || seg.text || "");
+    for (const seg of preExtractedSegments.slice(0, 400)) {
+      const textEn = cleanSubtitleText(seg.textEn || seg.english || seg.text || "").slice(0, 1000);
       if (!textEn) continue;
 
       const startRaw = seg.startTime ?? seg.startSeconds ?? 0;
@@ -211,10 +243,7 @@ export async function ingestYouTubeVideo(options: IngestOptions) {
   const calculatedCefr = options.cefrLevel || estimateCefrLevel(sampleCombinedText, wpm);
 
   // Check if lesson with this externalId already exists
-  const existing = await prisma.videoLesson.findFirst({
-    where: { externalId: videoId },
-    include: { segments: { select: { id: true } } },
-  });
+  const existing = existingEarly;
 
   if (existing) {
     const shouldReplaceSegments =

@@ -1,19 +1,37 @@
 import { NextResponse } from "next/server";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
-    const body = await request.json();
-    const { lessonId, content } = body;
-
-    // Notes are private user data. Never accept an identity supplied in the body.
-    if (!userId) {
+    // Authenticate strictly before parsing request body to prevent pre-auth JSON DoS
+    if (!userId || !isAuthenticatedUserId(userId)) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
-    if (typeof lessonId !== "string" || !lessonId) {
+    if (await isDistributedRateLimited(`listening_notes_${userId}`, 20, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Bạn thao tác quá nhanh. Vui lòng chờ giây lát." },
+        { status: 429 }
+      );
+    }
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ success: false, error: "Invalid JSON payload" }, { status: 400 });
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ success: false, error: "Invalid note payload" }, { status: 400 });
+    }
+
+    const { lessonId, content } = body as { lessonId?: unknown; content?: unknown };
+
+    if (typeof lessonId !== "string" || !lessonId.trim() || lessonId.trim().length > 200) {
       return NextResponse.json(
         { success: false, error: "Thiếu userId hoặc lessonId" },
         { status: 400 }

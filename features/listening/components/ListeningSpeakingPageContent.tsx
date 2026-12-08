@@ -1246,20 +1246,85 @@ export function ListeningSpeakingPageContent({
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState<string>("spelling");
   const [reportDescription, setReportDescription] = useState<string>("");
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
 
   const handleSubmitReport = useCallback(
-    (e: React.FormEvent) => {
+    async (e: React.FormEvent, reasonOverride?: string, descriptionOverride?: string) => {
       e.preventDefault();
-      setShowReportModal(false);
-      setReportDescription("");
-      addToast({
-        type: "success",
-        title: "Đã gửi phản ánh thành công!",
-        message:
-          "Cảm ơn bạn đã đóng góp! Ban biên tập sẽ kiểm tra và cập nhật câu trong 24h.",
-      });
+      if (isSubmittingReport) return;
+
+      const submittedReason = (reasonOverride ?? reportReason ?? "spelling").trim();
+      const submittedDescription = (descriptionOverride ?? reportDescription ?? "").trim();
+      const targetLessonId = currentLesson?.id || rawIdParam || "";
+
+      if (!targetLessonId) {
+        addToast({
+          type: "error",
+          title: "Không xác định được bài học",
+          message: "Vui lòng tải lại trang rồi thử gửi báo cáo.",
+        });
+        return;
+      }
+
+      setIsSubmittingReport(true);
+      try {
+        const res = await fetch("/api/listening/reports", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lessonId: targetLessonId,
+            sentenceIndex: currentSentenceIndex,
+            reason: submittedReason,
+            description: submittedDescription,
+          }),
+        });
+        const json = await res.json().catch(() => null);
+
+        if (res.status === 401) {
+          addToast({
+            type: "warning",
+            title: "Cần đăng nhập để gửi báo cáo",
+            message: "Vui lòng đăng nhập tài khoản để gửi phản ánh lỗi câu tới hệ thống.",
+          });
+          return;
+        }
+
+        if (!res.ok || !json?.success) {
+          addToast({
+            type: "error",
+            title: "Gửi báo cáo thất bại",
+            message: json?.error || "Hệ thống đang bận, vui lòng thử lại sau.",
+          });
+          return;
+        }
+
+        setShowReportModal(false);
+        setReportDescription("");
+        addToast({
+          type: "success",
+          title: "Đã gửi phản ánh thành công!",
+          message:
+            "Cảm ơn bạn đã đóng góp! Ban biên tập sẽ kiểm tra và cập nhật câu trong 24h.",
+        });
+      } catch {
+        addToast({
+          type: "error",
+          title: "Lỗi kết nối",
+          message: "Không thể gửi phản ánh lúc này. Vui lòng thử lại sau.",
+        });
+      } finally {
+        setIsSubmittingReport(false);
+      }
     },
-    [addToast]
+    [
+      isSubmittingReport,
+      reportReason,
+      reportDescription,
+      currentLesson?.id,
+      rawIdParam,
+      currentSentenceIndex,
+      addToast,
+    ]
   );
 
   const handleAdjustFontSize = useCallback(
@@ -2400,6 +2465,7 @@ export function ListeningSpeakingPageContent({
         onDescriptionChange={setReportDescription}
         onSubmit={handleSubmitReport}
         onClose={() => setShowReportModal(false)}
+        isSubmitting={isSubmittingReport}
       />
     </div>
   );

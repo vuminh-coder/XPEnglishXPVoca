@@ -72,8 +72,7 @@ export async function proxy(request: NextRequest) {
 
   // ─── 1. PAYLOAD SIZE VALIDATION (APIs; webhook handles its own stricter 64KB single-read limit) ───
   if (pathname.startsWith("/api/") && !isPaymentWebhookRoute) {
-    const isMediaUploadRoute =
-      pathname.startsWith("/api/listening/notes") || pathname.startsWith("/api/user/profile");
+    const isMediaUploadRoute = pathname.startsWith("/api/user/profile");
     const maxAllowedSize = isMediaUploadRoute ? MAX_MEDIA_PAYLOAD_SIZE : MAX_GENERAL_PAYLOAD_SIZE;
     const contentLength = request.headers.get("content-length");
 

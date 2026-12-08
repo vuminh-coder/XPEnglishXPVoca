@@ -57,8 +57,9 @@ export interface SentenceReportModalProps {
   onReasonChange?: (val: string) => void;
   reportDescription?: string;
   onDescriptionChange?: (val: string) => void;
-  onSubmit: (e: React.FormEvent, reason?: string, description?: string) => void;
+  onSubmit: (e: React.FormEvent, reason?: string, description?: string) => void | Promise<void>;
   onClose: () => void;
+  isSubmitting?: boolean;
 }
 
 export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
@@ -70,6 +71,7 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
   onDescriptionChange,
   onSubmit,
   onClose,
+  isSubmitting = false,
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
   useDialogA11y({ isOpen, onClose, containerRef: modalRef });
@@ -191,9 +193,10 @@ export const SentenceReportModal: React.FC<SentenceReportModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition-colors active:scale-95 cursor-pointer"
+                  disabled={isSubmitting}
+                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold transition-colors active:scale-95 cursor-pointer"
                 >
-                  Gửi Báo Cáo
+                  {isSubmitting ? "Đang gửi..." : "Gửi Báo Cáo"}
                 </button>
               </div>
             </form>

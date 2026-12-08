@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { getTrustedClientIp } from "@/infrastructure/security/validation";
 
 /**
@@ -48,7 +48,7 @@ export async function requireAuthenticatedAiCaller(
     };
   }
 
-  if (isRateLimited(`${rateKeyPrefix}_user_${userId}`, limit, windowMs)) {
+  if (await isDistributedRateLimited(`${rateKeyPrefix}_user_${userId}`, limit, windowMs)) {
     return {
       errorResponse: NextResponse.json(
         { error: "Too many requests. Please slow down." },
@@ -87,7 +87,7 @@ export async function checkConversationalAiRateLimit(
   const rateLimitKey = authenticatedId ? `${prefix}_user_${authenticatedId}` : `${prefix}_guest_${clientIp}`;
   const limit = authenticatedId ? authLimit : guestLimit;
 
-  if (isRateLimited(rateLimitKey, limit, windowMs)) {
+  if (await isDistributedRateLimited(rateLimitKey, limit, windowMs)) {
     return {
       authenticatedId,
       rateLimitedResponse: NextResponse.json(

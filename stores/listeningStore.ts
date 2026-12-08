@@ -2,8 +2,6 @@
 import { persist } from "zustand/middleware";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { ListeningLesson } from "@/features/listening/utils/listeningParser";
-import { useAuthStore } from "./authStore";
-import { recordSkillPractice } from "./userStore";
 
 export interface WordScore {
   word: string;
@@ -59,15 +57,6 @@ export const useListeningStore = create<ListeningStore>()(
       setCurrentLessonId: (id) => set({ currentLessonId: id }),
 
       markLessonCompleted: (id) => {
-        const user = useAuthStore.getState().user;
-        const mode = get().activeMode;
-        const practiceMode = get().activePracticeMode;
-        const skillName =
-          practiceMode === "shadowing" || mode === "shadow" || mode === "repeat"
-            ? "Shadowing"
-            : "Dictation";
-        recordSkillPractice(user?.id, skillName, 3, 25);
-
         set((state) => ({
           completedLessonIds: state.completedLessonIds.includes(id)
             ? state.completedLessonIds

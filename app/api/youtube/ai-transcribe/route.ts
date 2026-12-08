@@ -8,15 +8,14 @@ export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
   try {
-    const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
-    const guard = await checkConversationalAiRateLimit(
+    const { requireAuthenticatedAiCaller } = await import("@/infrastructure/security/aiGuard");
+    const guard = await requireAuthenticatedAiCaller(
       req,
       "youtube_ai_transcribe",
       15,
-      5,
       60_000
     );
-    if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+    if ("errorResponse" in guard) return guard.errorResponse;
 
     const body = await req.json();
     const { videoId: rawVideoId, videoTitle, authorName, rawTranscript } = body || {};
@@ -71,13 +70,13 @@ export async function POST(req: NextRequest) {
       );
     }
     console.error("[API AI Transcribe Error]:", error);
-    const { safeApiErrorMessage } = await import("@/infrastructure/security/validation");
+    const { safeApiErrorMessage, resolveApiErrorStatus } = await import("@/infrastructure/database/prisma");
     return NextResponse.json(
       {
         success: false,
         error: safeApiErrorMessage(error, "Không thể căn chỉnh phụ đề cho transcript này."),
       },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }

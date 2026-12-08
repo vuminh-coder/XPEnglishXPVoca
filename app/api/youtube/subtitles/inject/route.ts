@@ -46,12 +46,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const allowAiRefinement = Boolean(
+      guard.authenticatedId || process.env.ALLOW_GUEST_YOUTUBE_AI_REFINE === "true"
+    );
     const sentences = await extractSubtitlesFromTrackUrl(
       trackBaseUrl,
       targetLang,
       isBilingual,
       videoId,
-      videoTitle
+      videoTitle,
+      { allowAiRefinement }
     );
 
     return NextResponse.json({
@@ -61,12 +65,13 @@ export async function POST(request: NextRequest) {
       totalCount: sentences.length,
     });
   } catch (error: unknown) {
+    const { resolveApiErrorStatus, safeApiErrorMessage } = await import("@/infrastructure/database/prisma");
     return NextResponse.json(
       {
         success: false,
         error: safeApiErrorMessage(error, "Lỗi hệ thống khi trích xuất và nạp phụ đề."),
       },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }

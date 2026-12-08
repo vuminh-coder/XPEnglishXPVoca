@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
@@ -10,6 +12,23 @@ import { EXTENDED_SHADOWING_LESSONS } from "@/features/shadowing/data/extendedSh
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { isAuthenticatedUserId, resolveCanonicalLessonId } from "@/features/listening/utils/lessonIdHelper";
 
+const MAX_DAILY_LISTENING_XP = 600;
+const MAX_DAILY_LISTENING_MINUTES = 180;
+const MAX_MINUTES_PER_REQUEST = 30;
+const LOCK_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const DAILY_CAP_TTL_MS = 2 * 24 * 60 * 60 * 1000;
+
+interface LessonXpLockState {
+  awardedSentences: number[];
+  completionBonusAwarded: boolean;
+  maxTimeSpent: number;
+}
+
+interface DailyListeningCapState {
+  xp: number;
+  minutes: number;
+}
+
 export async function POST(request: Request) {
   try {
     // Progress changes XP and personal records; the request body must not choose
@@ -17,6 +36,16 @@ export async function POST(request: Request) {
     const userId = await getAuthenticatedUserId(request);
     if (!userId || !isAuthenticatedUserId(userId)) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (
+      isRateLimited(`listening_progress_${userId}`, 25, 60_000) ||
+      (await isDistributedRateLimited(`listening_progress_${userId}`, 25, 60_000))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Bạn đang đồng bộ tiến độ quá nhanh. Vui lòng thử lại sau giây lát." },
+        { status: 429 }
+      );
     }
 
     let body: any;
@@ -43,8 +72,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const safeSkill =
-      typeof skill === "string" && skill.trim() ? skill.trim().slice(0, 50) : "dictation";
+    const rawSkillNormalized =
+      typeof skill === "string" && skill.trim().toLowerCase().includes("shadow")
+        ? "shadowing"
+        : "dictation";
+    const safeSkill = rawSkillNormalized;
 
     if (
       (body.status !== undefined &&
@@ -218,6 +250,11 @@ export async function POST(request: Request) {
           }
         }
 
+        // Acquire per-user row lock on Profile inside real PostgreSQL transactions to prevent concurrent burst races
+        if (typeof (tx as any).$queryRaw === "function") {
+          await (tx as any).$queryRaw`SELECT id FROM "profiles" WHERE id = ${userId} FOR UPDATE`;
+        }
+
         // Fetch previous progress to calculate session delta and preserve dual-mode sentence progress
         const prevProgress = await tx.listeningProgress.findFirst({
           where: {
@@ -234,10 +271,64 @@ export async function POST(request: Request) {
           },
         });
 
+        const skillBucket = safeSkill === "shadowing" ? "shadowing" : "dictation";
+        const xpLockKey = `listening_xp_lock:${userId}:${targetLessonId}:${skillBucket}`;
+        const timeLockKey = `listening_time_lock:${userId}:${targetLessonId}`;
+        const dailyCapKey = `listening_daily_cap:${userId}:${todayStr}`;
+
+        const hasEphemeralTx = Boolean((tx as any).ephemeralState?.findUnique);
+        const [rawXpLock, rawTimeLock, rawDailyCap] = hasEphemeralTx
+          ? await Promise.all([
+              tx.ephemeralState.findUnique({ where: { key: xpLockKey }, select: { valueJson: true } }),
+              tx.ephemeralState.findUnique({ where: { key: timeLockKey }, select: { valueJson: true } }),
+              tx.ephemeralState.findUnique({ where: { key: dailyCapKey }, select: { valueJson: true } }),
+            ])
+          : [null, null, null];
+
+        let lockState: LessonXpLockState = {
+          awardedSentences: [],
+          completionBonusAwarded: false,
+          maxTimeSpent: 0,
+        };
+        if (rawXpLock?.valueJson) {
+          try {
+            const parsed = JSON.parse(rawXpLock.valueJson);
+            lockState = {
+              awardedSentences: Array.isArray(parsed.awardedSentences)
+                ? parsed.awardedSentences.filter((n: unknown) => typeof n === "number" && Number.isInteger(n) && n >= 0)
+                : [],
+              completionBonusAwarded: Boolean(parsed.completionBonusAwarded),
+              maxTimeSpent: Math.max(0, Number(parsed.maxTimeSpent) || 0),
+            };
+          } catch {}
+        }
+        if (rawTimeLock?.valueJson) {
+          try {
+            const parsedTime = JSON.parse(rawTimeLock.valueJson);
+            lockState.maxTimeSpent = Math.max(lockState.maxTimeSpent, Number(parsedTime.maxTimeSpent) || 0);
+          } catch {}
+        }
+
+        let dailyCapState: DailyListeningCapState = { xp: 0, minutes: 0 };
+        if (rawDailyCap?.valueJson) {
+          try {
+            const parsedDaily = JSON.parse(rawDailyCap.valueJson);
+            dailyCapState = {
+              xp: Math.max(0, Number(parsedDaily.xp) || 0),
+              minutes: Math.max(0, Number(parsedDaily.minutes) || 0),
+            };
+          } catch {}
+        }
+
         const prevTime = prevProgress?.timeSpent || 0;
+        const authoritativeBaselineTime = Math.max(prevTime, lockState.maxTimeSpent);
         const updatedTime = hasTimeSpent ? Math.max(prevTime, safeTimeSpent) : prevTime;
-        const deltaSeconds = hasTimeSpent ? Math.max(0, updatedTime - prevTime) : 0;
-        const dynamicAddedMinutes = Math.floor(deltaSeconds / 60);
+        const deltaSeconds = hasTimeSpent ? Math.max(0, updatedTime - authoritativeBaselineTime) : 0;
+        const uncappedAddedMinutes = Math.min(MAX_MINUTES_PER_REQUEST, Math.floor(deltaSeconds / 60));
+        const dynamicAddedMinutes = Math.min(
+          uncappedAddedMinutes,
+          Math.max(0, MAX_DAILY_LISTENING_MINUTES - dailyCapState.minutes)
+        );
 
         const prevScoresObj =
           prevProgress?.inlineAiScores &&
@@ -246,7 +337,41 @@ export async function POST(request: Request) {
             ? { ...(prevProgress.inlineAiScores as Record<string, any>) }
             : {};
 
-        const isShadowingSkill = safeSkill.toLowerCase().includes("shadow");
+        const isShadowingSkill = safeSkill === "shadowing";
+        const prevSkillDone: number[] = Array.isArray(
+          isShadowingSkill ? prevScoresObj.__shadowingDone : prevScoresObj.__dictationDone
+        )
+          ? (isShadowingSkill ? prevScoresObj.__shadowingDone : prevScoresObj.__dictationDone).filter(
+              (n: unknown) => typeof n === "number" && Number.isInteger(n) && n >= 0
+            )
+          : [];
+
+        const alreadyAwardedSet = new Set<number>([...prevSkillDone, ...lockState.awardedSentences]);
+        const incomingIndices: number[] = Array.isArray(body.completedSentences)
+          ? Array.from(
+              new Set(
+                body.completedSentences.filter(
+                  (n: unknown): n is number =>
+                    typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 10_000
+                )
+              )
+            )
+          : [];
+
+        const newlyCompletedIndices = incomingIndices.filter((idx) => !alreadyAwardedSet.has(idx));
+        const perSentenceRate = isShadowingSkill ? 15 : 20;
+        const sentenceXpBudget = newlyCompletedIndices.length * perSentenceRate;
+        const isEligibleCompletionBonus =
+          body.status === "COMPLETED" &&
+          !lockState.completionBonusAwarded &&
+          (newlyCompletedIndices.length > 0 || incomingIndices.length > 0 || prevSkillDone.length > 0);
+        const completionXpBudget = isEligibleCompletionBonus ? 50 : 0;
+        const authoritativeMaxXp = Math.min(100, sentenceXpBudget + completionXpBudget);
+        const boundedRequestedXp = Math.min(safeXpEarned, authoritativeMaxXp);
+        const grantedListeningXp = Math.min(
+          boundedRequestedXp,
+          Math.max(0, MAX_DAILY_LISTENING_XP - dailyCapState.xp)
+        );
 
         if (
           body.inlineAiScores !== undefined &&
@@ -335,14 +460,69 @@ export async function POST(request: Request) {
           } catch {}
         }
 
-        // 2. Award XP and update profile metrics for real authenticated users
+        // 2. Award XP and update profile metrics for real authenticated users (server-authoritative & replay-locked)
         if (isAuthenticatedUserId(userId)) {
+          if (hasEphemeralTx && (grantedListeningXp > 0 || newlyCompletedIndices.length > 0 || isEligibleCompletionBonus || deltaSeconds > 0)) {
+            const nextAwardedSentences = Array.from(
+              new Set([...lockState.awardedSentences, ...newlyCompletedIndices])
+            );
+            const nextLockState: LessonXpLockState = {
+              awardedSentences: nextAwardedSentences,
+              completionBonusAwarded: lockState.completionBonusAwarded || (isEligibleCompletionBonus && grantedListeningXp > 0),
+              maxTimeSpent: Math.max(lockState.maxTimeSpent, updatedTime),
+            };
+            const lockExpiresAt = new Date(Date.now() + LOCK_TTL_MS);
+            const dailyExpiresAt = new Date(Date.now() + DAILY_CAP_TTL_MS);
+
+            await tx.ephemeralState.upsert({
+              where: { key: xpLockKey },
+              update: { valueJson: JSON.stringify(nextLockState), expiresAt: lockExpiresAt },
+              create: { key: xpLockKey, valueJson: JSON.stringify(nextLockState), expiresAt: lockExpiresAt },
+            });
+
+            if (nextLockState.maxTimeSpent > lockState.maxTimeSpent) {
+              await tx.ephemeralState.upsert({
+                where: { key: timeLockKey },
+                update: {
+                  valueJson: JSON.stringify({ maxTimeSpent: nextLockState.maxTimeSpent }),
+                  expiresAt: lockExpiresAt,
+                },
+                create: {
+                  key: timeLockKey,
+                  valueJson: JSON.stringify({ maxTimeSpent: nextLockState.maxTimeSpent }),
+                  expiresAt: lockExpiresAt,
+                },
+              });
+            }
+
+            if (grantedListeningXp > 0 || dynamicAddedMinutes > 0) {
+              await tx.ephemeralState.upsert({
+                where: { key: dailyCapKey },
+                update: {
+                  valueJson: JSON.stringify({
+                    xp: dailyCapState.xp + grantedListeningXp,
+                    minutes: dailyCapState.minutes + dynamicAddedMinutes,
+                  }),
+                  expiresAt: dailyExpiresAt,
+                },
+                create: {
+                  key: dailyCapKey,
+                  valueJson: JSON.stringify({
+                    xp: dailyCapState.xp + grantedListeningXp,
+                    minutes: dailyCapState.minutes + dynamicAddedMinutes,
+                  }),
+                  expiresAt: dailyExpiresAt,
+                },
+              });
+            }
+          }
+
           // Update Profile
-          if (safeXpEarned > 0 || dynamicAddedMinutes > 0) {
+          if (grantedListeningXp > 0 || dynamicAddedMinutes > 0) {
             await tx.profile.update({
               where: { id: userId },
               data: {
-                ...(safeXpEarned > 0 ? { totalXp: { increment: safeXpEarned } } : {}),
+                ...(grantedListeningXp > 0 ? { totalXp: { increment: grantedListeningXp } } : {}),
                 ...(dynamicAddedMinutes > 0 ? { minutesStudied: { increment: dynamicAddedMinutes } } : {}),
                 updatedAt: new Date(),
               },
@@ -350,7 +530,7 @@ export async function POST(request: Request) {
           }
 
           // Upsert DailySkillPractice for "dictation" or "shadowing"
-          if (dynamicAddedMinutes > 0 || safeXpEarned > 0) {
+          if (dynamicAddedMinutes > 0 || grantedListeningXp > 0) {
             await tx.dailySkillPractice.upsert({
               where: {
                 userId_skill_date: {
@@ -361,7 +541,7 @@ export async function POST(request: Request) {
               },
               update: {
                 ...(dynamicAddedMinutes > 0 ? { minutes: { increment: dynamicAddedMinutes } } : {}),
-                ...(safeXpEarned > 0 ? { xpEarned: { increment: safeXpEarned } } : {}),
+                ...(grantedListeningXp > 0 ? { xpEarned: { increment: grantedListeningXp } } : {}),
                 updatedAt: new Date(),
               },
               create: {
@@ -369,13 +549,13 @@ export async function POST(request: Request) {
                 skill: safeSkill,
                 date: todayStr,
                 minutes: Math.max(1, dynamicAddedMinutes),
-                xpEarned: safeXpEarned,
+                xpEarned: grantedListeningXp,
               },
             });
           }
         }
 
-        return { ...progress, targetLessonId };
+        return { ...progress, targetLessonId, awardedXp: grantedListeningXp, addedMinutes: dynamicAddedMinutes };
     });
 
     if (isAuthenticatedUserId(userId)) {
@@ -411,6 +591,16 @@ export async function DELETE(request: Request) {
     const userId = await getAuthenticatedUserId(request);
     if (!userId || !isAuthenticatedUserId(userId)) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    if (
+      isRateLimited(`listening_progress_del_${userId}`, 15, 60_000) ||
+      (await isDistributedRateLimited(`listening_progress_del_${userId}`, 15, 60_000))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Bạn thao tác đặt lại tiến độ quá nhanh. Vui lòng thử lại sau." },
+        { status: 429 }
+      );
     }
 
     let bodyLessonId: string | null = null;
