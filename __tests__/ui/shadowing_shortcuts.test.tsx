@@ -77,7 +77,8 @@ vi.mock("framer-motion", () => {
 });
 
 import { StudioTopHeader } from "@/features/listening/components/StudioTopHeader";
-import { ShadowingStudioWorkspace } from "@/features/shadowing/components/ShadowingStudioWorkspace";
+import { StudioSentenceMetaBar } from "@/features/listening/components/StudioSentenceMetaBar";
+import { ShadowingInteractionDeck } from "@/features/listening/components/ShadowingInteractionDeck";
 import { ListeningSpeakingPageContent } from "@/features/listening/components/ListeningSpeakingPageContent";
 import { useUiStore } from "@/stores/uiStore";
 
@@ -116,57 +117,46 @@ describe("Shadowing Studio Keyboard Shortcuts (Space = Play/Pause, W = Record/St
     const stopRecording = vi.fn();
 
     const baseProps = {
-      currentLesson: mockLessonAudio,
-      rawIdParam: "listen_a1_01",
-      selectedLessonId: "listen_a1_01",
+      currentLessonId: "listen_a1_01",
+      currentSentence: mockLessonAudio.transcript[0],
       currentSentenceIndex: 0,
-      totalSentencesCount: 2,
-      sentencePlaybackTime: 0,
-      setSentencePlaybackTime: vi.fn(),
-      playingSentenceText: null,
-      playbackSpeed: 1,
-      setPlaybackSpeed: vi.fn(),
+      fontSizeLevel: 0,
       isRecording: false,
       recordingTime: 0,
+      playingSentenceText: null,
       userAudioUrl: null,
       isPlayingUserAudio: false,
       setIsPlayingUserAudio: vi.fn(),
       userAudioPlayerRef: { current: null },
       isAnalyzing: false,
       aiAnalysisResult: null,
-      liveRecognizedWords: [],
       activePlaybackWordIndex: null,
       wordTrackContainerRef: { current: null },
       wordTokenRefs: { current: [] },
-      mobileStudioTab: "practice" as const,
-      setMobileStudioTab: vi.fn(),
-      isCurrentSentenceBookmarked: false,
-      handleToggleBookmark: vi.fn(),
-      handleBackToListing: vi.fn(),
-      onOpenReportModal: vi.fn(),
-      fontSizeLevel: 0,
-      handleAdjustFontSize: vi.fn(),
-      autoNextSentence: false,
-      setAutoNextSentence: vi.fn(),
       hideTranslation: false,
       setHideTranslation: vi.fn(),
-      handleWordClick: vi.fn(),
-      handlePlaySampleAudio: vi.fn(),
-      handlePrevSentence: vi.fn(),
-      handleNextSentence: vi.fn(),
-      startRecording,
-      stopRecording,
-      handleResetCurrentSentence: vi.fn(),
-      completedSentences: {},
-      onSelectTranscriptSentence: vi.fn(),
-      onReplayTranscriptSentence: vi.fn(),
-      onResetProgress: vi.fn(),
-      recommendedLessons: [],
-      onSelectLesson: vi.fn(),
-      onShuffleRecommendations: vi.fn(),
+      autoNextSentence: false,
+      onWordClick: vi.fn(),
+      onPlaySampleAudio: vi.fn(),
+      onStartRecording: startRecording,
+      onStopRecording: stopRecording,
+      onResetCurrentSentence: vi.fn(),
     };
 
-    const { rerender } = render(<ShadowingStudioWorkspace {...baseProps} />);
+    const { rerender } = render(
+      <>
+        <StudioSentenceMetaBar
+          currentSentenceIndex={0}
+          totalSentencesCount={2}
+          wordCount={3}
+          repeatKey="Space"
+          recordKey="W"
+          recordLabel="thu/dừng"
+          showNextHint={true}
+        />
+        <ShadowingInteractionDeck {...baseProps} />
+      </>
+    );
     const recBtn = screen.getByRole("button", { name: /Thu âm & Chấm điểm/i });
     expect(recBtn).toHaveAttribute("title", expect.stringContaining("W"));
     expect(recBtn.textContent).not.toContain("Alt+S");
@@ -177,7 +167,20 @@ describe("Shadowing Studio Keyboard Shortcuts (Space = Play/Pause, W = Record/St
     const sampleBtn = screen.getByRole("button", { name: /Nghe câu mẫu/i });
     expect(sampleBtn).toHaveAttribute("title", expect.stringContaining("Space"));
 
-    rerender(<ShadowingStudioWorkspace {...baseProps} isRecording={true} recordingTime={3} />);
+    rerender(
+      <>
+        <StudioSentenceMetaBar
+          currentSentenceIndex={0}
+          totalSentencesCount={2}
+          wordCount={3}
+          repeatKey="Space"
+          recordKey="W"
+          recordLabel="thu/dừng"
+          showNextHint={true}
+        />
+        <ShadowingInteractionDeck {...baseProps} isRecording={true} recordingTime={3} />
+      </>
+    );
     const stopBtn = screen.getByRole("button", { name: /Dừng thu/i });
     expect(stopBtn).toHaveAttribute("title", expect.stringContaining("W"));
   });

@@ -135,6 +135,22 @@ describe("LS Stage 8 PR-P1 UI Logic & Sync Regression", () => {
     ],
   };
 
+  const sixSentenceLesson = {
+    id: "six_sentence_lesson",
+    title: "Airport Boarding Six",
+    level: "A2",
+    category: "Travel",
+    accent: "en-US",
+    transcript: [
+      { id: "s6_1", text: "One alpha.", translation: "Một.", vietnamese: "Một.", startTime: 0, endTime: 2 },
+      { id: "s6_2", text: "Two bravo.", translation: "Hai.", vietnamese: "Hai.", startTime: 2, endTime: 4 },
+      { id: "s6_3", text: "Three charlie.", translation: "Ba.", vietnamese: "Ba.", startTime: 4, endTime: 6 },
+      { id: "s6_4", text: "Four delta.", translation: "Bốn.", vietnamese: "Bốn.", startTime: 6, endTime: 8 },
+      { id: "s6_5", text: "Five echo.", translation: "Năm.", vietnamese: "Năm.", startTime: 8, endTime: 10 },
+      { id: "s6_6", text: "Six foxtrot.", translation: "Sáu.", vietnamese: "Sáu.", startTime: 10, endTime: 12 },
+    ],
+  };
+
   let progressPosts: Array<Record<string, unknown>> = [];
 
   beforeEach(() => {
@@ -190,6 +206,12 @@ describe("LS Stage 8 PR-P1 UI Logic & Sync Regression", () => {
       "fetch",
       vi.fn().mockImplementation((input: RequestInfo | URL, init?: RequestInit) => {
         const url = String(input);
+        if (url.includes("/api/listening/lessons/six_sentence_lesson")) {
+          return Promise.resolve({
+            ok: true,
+            json: async () => ({ success: true, data: sixSentenceLesson }),
+          });
+        }
         if (url.includes("/api/listening/lessons/listen_p1_custom_01")) {
           return Promise.resolve({
             ok: true,
@@ -199,7 +221,7 @@ describe("LS Stage 8 PR-P1 UI Logic & Sync Regression", () => {
         if (url.includes("/api/listening/lessons")) {
           return Promise.resolve({
             ok: true,
-            json: async () => ({ success: true, data: [twoSentenceLesson] }),
+            json: async () => ({ success: true, data: [twoSentenceLesson, sixSentenceLesson] }),
           });
         }
         if (url.includes("/api/listening/progress") && init?.method === "POST") {
@@ -316,6 +338,95 @@ describe("LS Stage 8 PR-P1 UI Logic & Sync Regression", () => {
     expect(progressPosts.some((b) => b.xpEarned === 50)).toBe(false);
   });
 
+  it("LS-14: 6-sentence partial completion (1/6) awards 0 XP and blocks +50 XP / Roadmap COMPLETED", async () => {
+    p1UiMocks.searchParams = new URLSearchParams("id=six_sentence_lesson&mode=dictation&unit=2&theme=travel");
+    render(
+      <ListeningSpeakingPageContent
+        basePath="/study/listening-speaking/audio"
+        initialMode="audio"
+      />
+    );
+
+    const firstInput = await screen.findByPlaceholderText("Điền câu đã nghe...");
+    fireEvent.change(firstInput, { target: { value: "One alpha" } });
+    fireEvent.keyDown(firstInput, { key: "Enter" });
+    await waitFor(() => {
+      expect(useNotificationStore.getState().toasts.some((t) => t.title.includes("Hoàn thành câu"))).toBe(true);
+    });
+
+    const xpBeforeFinish = useUserStore.getState().user?.totalXp;
+
+    for (let idx = 2; idx <= 5; idx += 1) {
+      fireEvent.click(screen.getAllByRole("button", { name: "Câu tiếp theo" })[0]);
+      await waitFor(() => {
+        expect(screen.getByText(new RegExp(`Câu ${idx}/6`, "i"))).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByRole("button", { name: /Hiện tất cả/i }));
+    }
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Câu tiếp theo" })[0]);
+    await waitFor(() => {
+      expect(screen.getByText(/Câu 6\/6/i)).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Hiện tất cả/i }));
+    fireEvent.keyDown(screen.getByPlaceholderText("Điền câu đã nghe..."), { key: "Enter" });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Đã kết thúc lượt luyện Dictation/i)).toBeInTheDocument();
+    });
+    expect(screen.getByText("1/6")).toBeInTheDocument();
+    expect(screen.getByText("0 XP")).toBeInTheDocument();
+    expect(screen.queryByText("+50 XP")).not.toBeInTheDocument();
+    expect(useUserStore.getState().user?.totalXp).toBe(xpBeforeFinish);
+    expect(p1UiMocks.syncRoadmapCalls).toHaveLength(0);
+    expect(progressPosts.some((b) => b.xpEarned === 50)).toBe(false);
+  });
+
+  it("LS-14: genuine 6/6 completion awards +50 XP bonus and syncs Roadmap LISTENING COMPLETED", async () => {
+    p1UiMocks.searchParams = new URLSearchParams("id=six_sentence_lesson&mode=dictation&unit=2&theme=travel");
+    render(
+      <ListeningSpeakingPageContent
+        basePath="/study/listening-speaking/audio"
+        initialMode="audio"
+      />
+    );
+
+    const typedLines = ["One alpha", "Two bravo", "Three charlie", "Four delta", "Five echo", "Six foxtrot"];
+    for (let i = 0; i < typedLines.length; i += 1) {
+      await waitFor(() => {
+        expect(screen.getByText(new RegExp(`Câu ${i + 1}/6`, "i"))).toBeInTheDocument();
+      });
+      const box = screen.getByPlaceholderText("Điền câu đã nghe...");
+      fireEvent.change(box, { target: { value: typedLines[i] } });
+      fireEvent.keyDown(box, { key: "Enter" });
+
+      if (i < typedLines.length - 1) {
+        fireEvent.click(screen.getAllByRole("button", { name: "Câu tiếp theo" })[0]);
+      } else {
+        await waitFor(() => {
+          if (!screen.queryByText(/Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!/i)) {
+            const boxStillHere = screen.queryByPlaceholderText("Điền câu đã nghe...");
+            if (boxStillHere) {
+              fireEvent.keyDown(boxStillHere, { key: "Enter" });
+            }
+          }
+          expect(screen.getByText(/Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!/i)).toBeInTheDocument();
+        });
+      }
+    }
+
+    expect(screen.getByText("6/6")).toBeInTheDocument();
+    expect(screen.getByText("+50 XP")).toBeInTheDocument();
+    expect(progressPosts.some((b) => b.status === "COMPLETED" && b.xpEarned === 50)).toBe(true);
+    expect(p1UiMocks.syncRoadmapCalls).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          skillType: "LISTENING",
+        }),
+      ])
+    );
+  });
+
   it("LS-14: locks Roadmap LISTENING skill so switching to Shadowing tab does not complete SPEAKING", async () => {
     p1UiMocks.searchParams = new URLSearchParams("id=listen_p1_custom_01&mode=dictation&unit=2&theme=travel");
     render(
@@ -363,6 +474,9 @@ describe("LS Stage 8 PR-P1 UI Logic & Sync Regression", () => {
 
     // Stub MediaRecorder + SpeechRecognition + getUserMedia minimally
     let latestRec: any = null;
+    const setLatestRec = (inst: unknown) => {
+      latestRec = inst;
+    };
     class MockSpeechRecognition {
       continuous = false;
       interimResults = false;
@@ -370,7 +484,7 @@ describe("LS Stage 8 PR-P1 UI Logic & Sync Regression", () => {
       onresult: ((e: any) => void) | null = null;
       onerror: (() => void) | null = null;
       start() {
-        latestRec = this;
+        setLatestRec(this);
       }
       stop() {}
     }

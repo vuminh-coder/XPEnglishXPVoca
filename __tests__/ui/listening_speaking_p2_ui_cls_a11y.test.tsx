@@ -358,7 +358,16 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
     expect(helperContainer.innerHTML).not.toContain("height: 0");
   });
 
-  it("LS-20: DashboardLayout sets studio-workspace-active & studio-sidebar-collapsed synchronously on initial render (0 CLS) & positions Toast cleanly", () => {
+  it("LS-20: DashboardLayout sets studio-workspace-active & studio-sidebar-collapsed synchronously on initial render (0 CLS), locks CSS transition, & positions Toast cleanly", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const mainCss = fs.readFileSync(
+      path.resolve(__dirname, "../../app/styles/layout/main-content.css"),
+      "utf8"
+    );
+    expect(mainCss).toContain(".main-content.studio-workspace-active");
+    expect(mainCss).toContain("transition: none !important;");
+
     const { container } = render(
       <DashboardLayout>
         <div data-testid="studio-child">Active Studio</div>

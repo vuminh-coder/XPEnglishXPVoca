@@ -9,7 +9,8 @@ import {
   ShadowingAudioStudioSkeleton,
   ShadowingSentenceLoadingSkeleton,
   TranscriptSentencesSkeleton as ShadowingTranscriptSentencesSkeleton,
-  ShadowingListingView,
+  ShadowingActionDeck,
+  ShadowingEvaluationStrip,
   ShadowingAudioSuspenseFallback,
   ShadowingVideoSuspenseFallback,
   ShadowingSuspenseFallback,
@@ -105,9 +106,10 @@ describe("Shadowing & Dictation Dual Branch Routing & Skeleton Parity Suite", ()
     expect(React.isValidElement(shadowingVideoEl)).toBe(true);
   });
 
-  it("exports ShadowingPageContent and ShadowingListingView components", () => {
+  it("exports ShadowingPageContent, ShadowingActionDeck, and ShadowingEvaluationStrip components", () => {
     expect(typeof ShadowingPageContent).toBe("function");
-    expect(typeof ShadowingListingView).toBe("function");
+    expect(ShadowingActionDeck).toBeTruthy();
+    expect(ShadowingEvaluationStrip).toBeTruthy();
   });
 
   it("verifies Shadowing root redirector rules for audio vs video lessons", () => {

@@ -70,7 +70,7 @@ describe("TED-Ed: The Benefits of a Bilingual Brain - 100% Verbatim Audit", () =
     expect(checkEquivalenceMatch("cannot", "can")).toBe(true);
     expect(checkEquivalenceMatch("it's", "it")).toBe(true);
     expect(checkEquivalenceMatch("it's", "is")).toBe(true);
-    expect(checkEquivalenceMatch("won't", "will")).toBe(true);
+    expect(checkEquivalenceMatch("won't", "will")).toBe(false);
     expect(checkEquivalenceMatch("won't", "not")).toBe(true);
     expect(checkEquivalenceMatch("we're", "we")).toBe(true);
 

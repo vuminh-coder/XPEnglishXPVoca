@@ -76,7 +76,8 @@ vi.mock("framer-motion", () => {
   };
 });
 
-import { ShadowingStudioWorkspace } from "@/features/shadowing/components/ShadowingStudioWorkspace";
+import { StudioSentenceMetaBar } from "@/features/listening/components/StudioSentenceMetaBar";
+import { ShadowingInteractionDeck } from "@/features/listening/components/ShadowingInteractionDeck";
 import { useUiStore } from "@/stores/uiStore";
 
 describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
@@ -99,57 +100,54 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
 
   function createBaseProps(overrides: Record<string, unknown> = {}) {
     return {
-      currentLesson: mockLesson,
-      rawIdParam: "54",
-      selectedLessonId: "54",
+      currentLessonId: "54",
+      currentSentence: mockLesson.transcript[0],
       currentSentenceIndex: 0,
-      totalSentencesCount: 1,
-      sentencePlaybackTime: 0,
-      setSentencePlaybackTime: vi.fn(),
-      playingSentenceText: null,
-      playbackSpeed: 1,
-      setPlaybackSpeed: vi.fn(),
+      fontSizeLevel: 0,
       isRecording: false,
       recordingTime: 0,
+      playingSentenceText: null,
       userAudioUrl: null,
       isPlayingUserAudio: false,
       setIsPlayingUserAudio: vi.fn(),
       userAudioPlayerRef: { current: null },
       isAnalyzing: false,
-      aiAnalysisResult: null,
-      liveRecognizedWords: [],
+      sentenceScores: undefined as { [idx: number]: number } | undefined,
+      aiAnalysisResult: null as any,
       activePlaybackWordIndex: null,
       wordTrackContainerRef: { current: null },
       wordTokenRefs: { current: [] },
-      mobileStudioTab: "practice" as const,
-      setMobileStudioTab: vi.fn(),
-      isCurrentSentenceBookmarked: false,
-      handleToggleBookmark: vi.fn(),
-      handleBackToListing: vi.fn(),
-      onOpenReportModal: vi.fn(),
-      fontSizeLevel: 0,
-      handleAdjustFontSize: vi.fn(),
       autoNextSentence: true,
-      setAutoNextSentence: vi.fn(),
       hideTranslation: false,
       setHideTranslation: vi.fn(),
-      handleWordClick: vi.fn(),
-      handlePlaySampleAudio: vi.fn(),
-      handlePrevSentence: vi.fn(),
-      handleNextSentence: vi.fn(),
-      startRecording: vi.fn(),
-      stopRecording: vi.fn(),
-      handleResetCurrentSentence: vi.fn(),
-      completedSentences: {},
-      onSelectTranscriptSentence: vi.fn(),
-      onReplayTranscriptSentence: vi.fn(),
-      onResetProgress: vi.fn(),
-      recommendedLessons: [],
-      onSelectLesson: vi.fn(),
-      onShuffleRecommendations: vi.fn(),
+      onWordClick: vi.fn(),
+      onPlaySampleAudio: vi.fn(),
+      onStartRecording: vi.fn(),
+      onStopRecording: vi.fn(),
+      onResetCurrentSentence: vi.fn(),
       onSpeakWord: vi.fn(),
       ...overrides,
     };
+  }
+
+  function StudioHarness({ overrides = {} }: { overrides?: Record<string, unknown> }) {
+    const props = createBaseProps(overrides);
+    const activeScore = props.sentenceScores?.[0];
+    return (
+      <>
+        <StudioSentenceMetaBar
+          currentSentenceIndex={0}
+          totalSentencesCount={1}
+          wordCount={5}
+          scoreValue={activeScore}
+          repeatKey="Space"
+          recordKey="W"
+          recordLabel="thu/dừng"
+          showNextHint={true}
+        />
+        <ShadowingInteractionDeck {...props} />
+      </>
+    );
   }
 
   beforeEach(() => {
@@ -170,7 +168,7 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
   });
 
   it("1. Idle State: deduplicates translation switch, hides orphan reset icon, and keeps pills free of inner <kbd> boxes", () => {
-    render(<ShadowingStudioWorkspace {...createBaseProps()} />);
+    render(<StudioHarness />);
 
     // Duplicate "Ẩn dịch" checkbox in StudioSentenceToolbar is removed in Shadowing; separate Hiện/Ẩn dịch & Xem IPA buttons sit on Action Deck
     expect(screen.queryByRole("checkbox", { name: /Ẩn dịch/i })).not.toBeInTheDocument();
@@ -194,7 +192,7 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
   });
 
   it("2. Recording State: removes washed-out button animate-pulse, formats tabular 0:04 timer, and disables sample audio", () => {
-    render(<ShadowingStudioWorkspace {...createBaseProps({ isRecording: true, recordingTime: 4 })} />);
+    render(<StudioHarness overrides={{ isRecording: true, recordingTime: 4 }} />);
 
     const stopBtn = screen.getByRole("button", { name: /Dừng thu/i });
     expect(stopBtn.className).not.toContain("animate-pulse");
@@ -220,13 +218,13 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
     const audioRef = React.createRef<HTMLAudioElement>();
 
     const { rerender } = render(
-      <ShadowingStudioWorkspace
-        {...createBaseProps({
+      <StudioHarness
+        overrides={{
           userAudioUrl: "blob:http://localhost:3001/rec-1",
           isPlayingUserAudio: false,
           setIsPlayingUserAudio,
           userAudioPlayerRef: audioRef,
-        })}
+        }}
       />
     );
 
@@ -242,13 +240,13 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
     expect(setIsPlayingUserAudio).toHaveBeenCalledWith(true);
 
     rerender(
-      <ShadowingStudioWorkspace
-        {...createBaseProps({
+      <StudioHarness
+        overrides={{
           userAudioUrl: "blob:http://localhost:3001/rec-1",
           isPlayingUserAudio: true,
           setIsPlayingUserAudio,
           userAudioPlayerRef: audioRef,
-        })}
+        }}
       />
     );
 
@@ -260,7 +258,7 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
   });
 
   it("4. Analyzing State: renders Skeleton Shimmer instead of classic animate-spin spinner (Rule #1)", () => {
-    render(<ShadowingStudioWorkspace {...createBaseProps({ isAnalyzing: true })} />);
+    render(<StudioHarness overrides={{ isAnalyzing: true }} />);
 
     const skeletonStatus = screen.getByRole("status", { name: /AI đang chấm điểm phát âm/i });
     expect(skeletonStatus).toBeInTheDocument();
@@ -270,11 +268,11 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
 
   it("5. Evaluation Strip: replaces rose wall & solid red retry button with neutral coaching strip and clickable weak-word chips", () => {
     const onSpeakWord = vi.fn();
-    const handleWordClick = vi.fn();
+    const onWordClick = vi.fn();
 
     const { rerender, container } = render(
-      <ShadowingStudioWorkspace
-        {...createBaseProps({
+      <StudioHarness
+        overrides={{
           sentenceScores: { 0: 34 },
           aiAnalysisResult: {
             overallScore: 34,
@@ -286,8 +284,8 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
             ],
           },
           onSpeakWord,
-          handleWordClick,
-        })}
+          onWordClick,
+        }}
       />
     );
 
@@ -300,12 +298,12 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
     const weakWordChip = screen.getByRole("button", { name: /^bakery$/i });
     fireEvent.click(weakWordChip);
     expect(onSpeakWord).toHaveBeenCalledWith("bakery");
-    expect(handleWordClick).toHaveBeenCalledWith("bakery");
+    expect(onWordClick).toHaveBeenCalledWith("bakery");
 
     // Passing score >= 80
     rerender(
-      <ShadowingStudioWorkspace
-        {...createBaseProps({
+      <StudioHarness
+        overrides={{
           sentenceScores: { 0: 88 },
           aiAnalysisResult: {
             overallScore: 88,
@@ -313,7 +311,7 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
             fluencyScore: 86,
             wordAccuracy: [],
           },
-        })}
+        }}
       />
     );
 
@@ -327,8 +325,8 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
 
   it("6. Zero-Speech (0 điểm) State: keeps word tokens neutral white and renders calm guidance instead of red wall", () => {
     render(
-      <ShadowingStudioWorkspace
-        {...createBaseProps({
+      <StudioHarness
+        overrides={{
           sentenceScores: { 0: 0 },
           aiAnalysisResult: {
             overallScore: 0,
@@ -340,7 +338,7 @@ describe("Shadowing Studio UI Streamlining & 60-30-10 Polish", () => {
               { word: "bakery.", status: "needs_work" },
             ],
           },
-        })}
+        }}
       />
     );
 

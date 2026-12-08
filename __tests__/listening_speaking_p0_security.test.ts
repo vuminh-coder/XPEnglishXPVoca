@@ -176,6 +176,25 @@ vi.mock("@/features/listening/services/aiSubtitleRefiner", () => ({
   refineUnpunctuatedAsrSubtitles: mockRefineFn,
 }));
 
+vi.mock("@/features/myvideo/services/videoAiTranscribeService", () => ({
+  RawTranscriptRequiredError: class RawTranscriptRequiredError extends Error {
+    code = "RAW_TRANSCRIPT_REQUIRED";
+  },
+  generateAiSubtitlesForVideo: vi.fn(async ({ rawTranscript }: { rawTranscript?: string }) => [
+    {
+      id: 1,
+      start: "00:00:00,500",
+      end: "00:00:02,500",
+      duration: 2,
+      english: rawTranscript || "Hello world transcript line",
+      vietnamese: "Xin chao the gioi",
+      dictationWord: "Hello",
+      startSeconds: 0.5,
+      isAiGenerated: true,
+    },
+  ]),
+}));
+
 vi.mock("@/features/listening/services/youtubeTrackExtractor", async (importOriginal) => {
   const orig = await importOriginal<any>();
   return {
@@ -191,7 +210,6 @@ vi.mock("@/features/listening/services/youtubeTrackExtractor", async (importOrig
 import { memoryRateLimiter } from "@/infrastructure/security/rateLimiter";
 import { proxy } from "@/proxy";
 import { POST as postProgress, DELETE as deleteProgress } from "@/app/api/listening/progress/route";
-import { POST as postNotes } from "@/app/api/listening/notes/route";
 import { POST as postReports } from "@/app/api/listening/reports/route";
 import { POST as postLessons } from "@/app/api/listening/lessons/route";
 import { GET as getVideoCatalogById } from "@/app/api/video-catalog/lessons/[id]/route";
@@ -232,6 +250,8 @@ describe("PR-P0 Security Hardening Regression Suite (LS-10, LS-12, LS-15, LS-16,
     memoryRateLimiter.reset(`rl:youtube_subtitles_download_guest_127.0.0.1`);
     memoryRateLimiter.reset(`rl:youtube_subtitles_inject_guest_127.0.0.1`);
     memoryRateLimiter.reset(`rl:video_view_dedup_127.0.0.1_vid_owner_other`);
+    memoryRateLimiter.reset(`rl:youtube_ai_transcribe_user_user_ls_p0_1`);
+    memoryRateLimiter.reset(`rl:youtube_study_set_user_user_ls_p0_1`);
   });
 
   afterEach(() => {
@@ -317,9 +337,9 @@ describe("PR-P0 Security Hardening Regression Suite (LS-10, LS-12, LS-15, LS-16,
     expect(useUserStore.getState().user?.totalXp).toBe(500);
   });
 
-  it("LS-12: POST /api/listening/reports fails closed with HTTP 503 when DB is down (never fake 200)", async () => {
+  it("LS-12: POST /api/listening/reports fails closed with HTTP 503 when DB is down (never fake 200) and returns 200 with persistence when DB is up", async () => {
     mockMemStore.dbDown = true;
-    const res = await postReports(
+    const resDown = await postReports(
       new NextRequest("http://localhost:3000/api/listening/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -331,7 +351,30 @@ describe("PR-P0 Security Hardening Regression Suite (LS-10, LS-12, LS-15, LS-16,
         }),
       })
     );
-    expect(res.status).toBe(503);
+    expect(resDown.status).toBe(503);
+    const downBody = await resDown.json();
+    expect(downBody.success).toBe(false);
+    expect(mockMemStore.ephemeral.size).toBe(0);
+
+    // Authenticated + healthy DB succeeds (200) and persists record to EphemeralState
+    mockMemStore.dbDown = false;
+    mockAuthState.userId = "user_ls_p0_1";
+    const resUp = await postReports(
+      new NextRequest("http://localhost:3000/api/listening/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: "listen_a1_001",
+          sentenceIndex: 0,
+          reason: "spelling",
+          description: "Typo here",
+        }),
+      })
+    );
+    expect(resUp.status).toBe(200);
+    const upBody = await resUp.json();
+    expect(upBody.success).toBe(true);
+    expect(mockMemStore.ephemeral.size).toBe(1);
   });
 
   it("LS-15: blocks non-owner / non-admin overwrite of curated video lessons with 403", async () => {
@@ -404,11 +447,54 @@ describe("PR-P0 Security Hardening Regression Suite (LS-10, LS-12, LS-15, LS-16,
     }
     expect(statuses.slice(0, 5).every((s) => s !== 429)).toBe(true);
     expect(statuses.slice(5)).toEqual([429, 429]);
+
+    // Authenticated caller succeeds (200 OK) on both ai-transcribe & study-set
+    const prevGeminiKey = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+    try {
+      mockAuthState.userId = "user_ls_p0_1";
+      memoryRateLimiter.reset("rl:youtube_ai_transcribe_user_user_ls_p0_1");
+      memoryRateLimiter.reset("rl:youtube_study_set_user_user_ls_p0_1");
+
+      const transcribeAuth = await postAiTranscribe(
+        new NextRequest("http://localhost:3000/api/youtube/ai-transcribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            videoId: "9bZkp7q19f0",
+            rawTranscript: "Hello world transcript line",
+          }),
+        })
+      );
+      expect(transcribeAuth.status).toBe(200);
+      const transcribeJson = await transcribeAuth.json();
+      expect(transcribeJson.success).toBe(true);
+      expect(transcribeJson.hasCaptions).toBe(true);
+
+      const studySetAuth = await postStudySet(
+        new NextRequest("http://localhost:3000/api/youtube/study-set", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            videoId: "9bZkp7q19f0",
+            videoTitle: "Authenticated Video",
+            subtitles: [{ textEn: "Communication strengthens teamwork in offices", startTime: 0 }],
+          }),
+        })
+      );
+      expect(studySetAuth.status).toBe(200);
+      const studySetJson = await studySetAuth.json();
+      expect(studySetJson.flashcards?.length ?? studySetJson.studySet?.flashcards?.length ?? 0).toBeGreaterThan(0);
+    } finally {
+      if (prevGeminiKey !== undefined) {
+        process.env.GEMINI_API_KEY = prevGeminiKey;
+      }
+    }
   });
 
-  it("LS-17: rejects /api/listening/notes >1MB at proxy and checks 401 before parsing malformed JSON", async () => {
+  it("LS-17: rejects /api/listening/reports >1MB at proxy and checks 401 before parsing malformed JSON", async () => {
     const bigRes = await proxy(
-      new NextRequest("http://localhost:3000/api/listening/notes", {
+      new NextRequest("http://localhost:3000/api/listening/reports", {
         method: "POST",
         headers: { "content-length": String(2 * 1024 * 1024) },
       })
@@ -416,8 +502,8 @@ describe("PR-P0 Security Hardening Regression Suite (LS-10, LS-12, LS-15, LS-16,
     expect(bigRes.status).toBe(413);
 
     mockAuthState.userId = null;
-    const unauthMalformed = await postNotes(
-      new NextRequest("http://localhost:3000/api/listening/notes", {
+    const unauthMalformed = await postReports(
+      new NextRequest("http://localhost:3000/api/listening/reports", {
         method: "POST",
         body: "{broken-json",
       })

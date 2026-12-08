@@ -61,10 +61,6 @@ export async function GET(
                   where: { userId },
                   take: 1,
                 },
-                notes: {
-                  where: { userId },
-                  take: 1,
-                },
               }
             : undefined,
         });
@@ -78,10 +74,6 @@ export async function GET(
               include: userId
                 ? {
                     progresses: {
-                      where: { userId },
-                      take: 1,
-                    },
-                    notes: {
                       where: { userId },
                       take: 1,
                     },
@@ -116,10 +108,6 @@ export async function GET(
                         where: { userId },
                         take: 1,
                       },
-                      notes: {
-                        where: { userId },
-                        take: 1,
-                      },
                     }
                   : undefined,
               });
@@ -149,31 +137,17 @@ export async function GET(
 
           if (videoLesson) {
             let userProgress: any = null;
-            let userNote: any = null;
 
             if (userId) {
-              const [p, n] = await Promise.all([
-                prisma.listeningProgress.findFirst({
-                  where: {
-                    userId,
-                    OR: [
-                      { lessonId: videoLesson.id },
-                      { lessonId: id },
-                    ],
-                  },
-                }),
-                prisma.listeningNote.findFirst({
-                  where: {
-                    userId,
-                    OR: [
-                      { lessonId: videoLesson.id },
-                      { lessonId: id },
-                    ],
-                  },
-                }),
-              ]);
-              userProgress = p;
-              userNote = n;
+              userProgress = await prisma.listeningProgress.findFirst({
+                where: {
+                  userId,
+                  OR: [
+                    { lessonId: videoLesson.id },
+                    { lessonId: id },
+                  ],
+                },
+              });
             }
 
             const curatedMatch = findVideoLessonByKey(videoLesson.id) || findVideoLessonByKey(videoLesson.externalId);
@@ -230,7 +204,6 @@ export async function GET(
                     lastPracticedAt: userProgress.lastPracticedAt,
                   }
                 : null,
-              userNote: userNote?.content || "",
               videoMetadata: {
                 sourceType: videoLesson.sourceType,
                 externalId: videoLesson.externalId,
@@ -249,7 +222,6 @@ export async function GET(
       if (!lesson) return null;
 
       const userProgress = (lesson as any).progresses?.[0] || null;
-      const userNote = (lesson as any).notes?.[0] || null;
 
       const transcriptArray = curatedAudioMatch?.transcript || (Array.isArray(lesson.transcript) ? lesson.transcript : []);
       const totalSentences = transcriptArray.length;
@@ -276,7 +248,6 @@ export async function GET(
               lastPracticedAt: userProgress.lastPracticedAt,
             }
           : null,
-        userNote: userNote?.content || "",
       };
     }, "Fetch Single Listening Lesson");
 
@@ -346,20 +317,13 @@ export async function GET(
 
       if (mockLesson) {
         let userProgress: any = null;
-        let userNote = "";
 
         if (userId && userId !== "guest_user" && userId !== "guest-user") {
           try {
-            const [p, n] = await Promise.all([
-              prisma.listeningProgress.findUnique({
-                where: { userId_lessonId: { userId, lessonId: mockLesson.id } },
-              }),
-              prisma.listeningNote.findUnique({
-                where: { userId_lessonId: { userId, lessonId: mockLesson.id } },
-              }),
-            ]);
+            const p = await prisma.listeningProgress.findUnique({
+              where: { userId_lessonId: { userId, lessonId: mockLesson.id } },
+            });
             if (p) userProgress = p;
-            if (n) userNote = n.content || "";
           } catch (err) {
             if (isDatabaseUnavailableError(err)) throw err;
           }
@@ -387,7 +351,6 @@ export async function GET(
                 lastPracticedAt: userProgress.lastPracticedAt,
               }
             : null,
-          userNote,
         };
       }
     }

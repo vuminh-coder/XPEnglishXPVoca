@@ -68,8 +68,8 @@ export interface DictationVideoBlockProps {
 }
 
 /**
- * DictationVideoBlock: 100% High-Fidelity Video Block extracted directly from
- * Dictation Studio (`ListeningStudioWorkspace`). Packages the Cinema YouTube Video
+ * DictationVideoBlock: High-Fidelity Video Block used in Video Comprehension &
+ * Unified Listening-Speaking Studio (`UnifiedListeningSpeakingStudio`). Packages the Cinema YouTube Video
  * Player (`StudioMediaPlayerContainer`), the Sentence Metadata Bar (`StudioSentenceMetaBar`),
  * and the Utility Toolbar (`StudioSentenceToolbar`) into a unified, reusable studio unit.
  */

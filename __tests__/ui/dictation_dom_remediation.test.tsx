@@ -131,19 +131,15 @@ import {
   StudioMobileTabBar,
   StudyMediaHubTabs,
   SentenceReportModal,
-  VideoRequestModal,
   VideoCatalogBrowseView,
-  ListeningListingView,
   DictationWorkspace,
   StudioWaveformCard,
-  ListeningCompletionScreen,
   ListeningListingSkeleton,
   VideoListingSkeleton,
   VideoComprehensionStudioSkeleton,
   InteractiveTranscriptSidebar,
   VideoComprehensionStudioView,
 } from "@/features/listening";
-import { VideoYouTubeImportModal } from "@/features/listening/components/VideoYouTubeImportModal";
 import { VideoComprehensionQuizModal } from "@/features/listening/components/VideoComprehensionQuizModal";
 import {
   DictationAudioSuspenseFallback,
@@ -395,7 +391,7 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
   });
 
   // =========================================================================
-  // 3. Modals: SentenceReportModal, VideoRequestModal, VideoYouTubeImportModal, VideoComprehensionQuizModal
+  // 3. Modals: SentenceReportModal, VideoComprehensionQuizModal
   // =========================================================================
   describe("Modals Accessibility, Persistence & Metadata", () => {
     it("SentenceReportModal binds htmlFor/id, exposes close aria-label, and invokes submit", () => {
@@ -426,108 +422,6 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
       expect(onSubmit).toHaveBeenCalledTimes(1);
     });
 
-    it("VideoRequestModal renders numeric votesCount with zero NaN/undefined and accessible close button", async () => {
-      globalThis.fetch = vi.fn(async () => {
-        return new Response(
-          JSON.stringify({
-            success: true,
-            requests: [
-              {
-                id: "req_1",
-                youtubeUrl: "https://www.youtube.com/watch?v=9bZkp7q19f0",
-                topicCategory: "ted-ed",
-                notes: "Great talk",
-                status: "PENDING",
-                votesCount: 7,
-                hasVoted: false,
-                createdAt: "2026-02-01T00:00:00.000Z",
-              },
-            ],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        );
-      }) as unknown as typeof fetch;
-
-      render(<VideoRequestModal isOpen={true} onClose={vi.fn()} />);
-
-      const closeBtn = screen.getByRole("button", { name: /Đóng/i });
-      expect(closeBtn).toHaveAttribute("aria-label");
-
-      fireEvent.click(screen.getByRole("button", { name: /Cộng đồng|Danh sách|Yêu cầu/i }));
-
-      await waitFor(() => {
-        expect(screen.getByText("Great talk")).toBeInTheDocument();
-      });
-      expect(screen.getByText("7")).toBeInTheDocument();
-      expect(document.body.textContent).not.toContain("NaN");
-      expect(document.body.textContent).not.toContain("undefined");
-    });
-
-    it("VideoYouTubeImportModal submits via POST /api/video-catalog/ingest with accurate metadata", async () => {
-      const fetchMock = vi.fn<(...args: any[]) => Promise<Response>>(async () => {
-        return new Response(
-          JSON.stringify({
-            success: true,
-            lesson: {
-              id: "ingested_vid_1",
-              title: "Imported Talk Title",
-              externalId: "AS47hWRO0bw",
-              thumbnailUrl: "https://img.youtube.com/vi/AS47hWRO0bw/hqdefault.jpg",
-              durationFormatted: "01:00",
-              cefrLevel: "B2",
-            },
-            segmentCount: 2,
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } }
-        );
-      });
-      globalThis.fetch = fetchMock as unknown as typeof fetch;
-      const onImportedLesson = vi.fn();
-
-      render(
-        <VideoYouTubeImportModal
-          isOpen={true}
-          onClose={vi.fn()}
-          onImportedLesson={onImportedLesson}
-        />
-      );
-
-      // Switch to SRT tab and enter valid YouTube URL + 2 SRT cues
-      fireEvent.click(screen.getByRole("button", { name: /Nhập \.SRT \/ \.VTT/i }));
-      const urlInput = screen.getByLabelText(/Đường dẫn Video YouTube/i);
-      fireEvent.change(urlInput, {
-        target: { value: "https://www.youtube.com/watch?v=AS47hWRO0bw" },
-      });
-
-      const srtTextarea = screen.getByPlaceholderText(/1\s+00:00:01|00:00/i);
-      fireEvent.change(srtTextarea, {
-        target: {
-          value:
-            "1\n00:00:01,000 --> 00:00:04,000\nFirst sentence here.\n\n2\n00:00:04,500 --> 00:00:08,000\nSecond sentence here.",
-        },
-      });
-
-      fireEvent.click(screen.getByRole("button", { name: /Đọc tệp \.SRT \/ \.VTT/i }));
-
-      await waitFor(() => {
-        expect(
-          screen.getByRole("button", { name: /Lưu & Luyện tập ngay/i })
-        ).toBeInTheDocument();
-      });
-
-      fireEvent.click(screen.getByRole("button", { name: /Lưu & Luyện tập ngay/i }));
-
-      await waitFor(() => {
-        expect(fetchMock).toHaveBeenCalled();
-      });
-      const ingestCall = fetchMock.mock.calls.find(
-        (c) =>
-          String(c[0]).includes("/api/listening/lessons") ||
-          String(c[0]).includes("/api/video-catalog/ingest")
-      );
-      expect(ingestCall).toBeDefined();
-    });
-
     it("VideoComprehensionQuizModal displays +25 XP and close button aria-label", async () => {
       render(
         <VideoComprehensionQuizModal
@@ -545,9 +439,9 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
   });
 
   // =========================================================================
-  // 4. VideoCatalogBrowseView & ListeningListingView (HTML5, WCAG, Mobile, Images)
+  // 4. VideoCatalogBrowseView (HTML5, WCAG, Mobile, Images)
   // =========================================================================
-  describe("VideoCatalogBrowseView & ListeningListingView", () => {
+  describe("VideoCatalogBrowseView", () => {
     it("VideoCatalogBrowseView has 0 nested a>button, 0 empty img src, keyboard-accessible cards, hasFullData mov_*, and mobile CEFR/search", () => {
       const { container } = render(<VideoCatalogBrowseView practiceMode="dictation" />);
 
@@ -569,67 +463,6 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
       const cardHeading = screen.getAllByText(/500 Days of Summer/i)[0];
       const interactiveParent = cardHeading.closest("a, button");
       expect(interactiveParent).not.toBeNull();
-    });
-
-    it("ListeningListingView has 0 nested a>button, keyboard-accessible lesson cards, and mobile Tạo bài AI trigger", () => {
-      const sampleLessons = [
-        {
-          id: "listen_001",
-          title: "Morning Routine Audio",
-          category: "Daily Life",
-          level: "A1",
-          duration: "2 min",
-          transcript: [{ id: 1, text: "Good morning." }],
-        },
-      ];
-
-      const { container } = render(
-        <ListeningListingView
-          lessonsList={sampleLessons}
-          selectedLessonId={null}
-          onSelectLesson={vi.fn()}
-          completedLessonIds={[]}
-          listingSearch=""
-          setListingSearch={vi.fn()}
-          showCreateForm={false}
-          setShowCreateForm={vi.fn()}
-          createModeTab="text"
-          setCreateModeTab={vi.fn()}
-          youtubeUrl=""
-          setYoutubeUrl={vi.fn()}
-          newTitle=""
-          setNewTitle={vi.fn()}
-          newThumbnail=""
-          setNewThumbnail={vi.fn()}
-          newText=""
-          setNewText={vi.fn()}
-          newAccent="en-US"
-          setNewAccent={vi.fn()}
-          newLevel="B1"
-          setNewLevel={vi.fn()}
-          isExtractingYoutube={false}
-          isCreatingLesson={false}
-          handleCreateArticle={vi.fn(async () => {})}
-          handleShuffleBasic={vi.fn()}
-          handleShuffleAdvanced={vi.fn()}
-          isShufflingBasic={false}
-          isShufflingAdvanced={false}
-          displayedBasicLessons={sampleLessons}
-          displayedAdvancedLessons={[]}
-          activeHubMode="audio"
-          basePath="/study/dictation/audio"
-        />
-      );
-
-      expect(container.querySelectorAll("a button").length).toBe(0);
-
-      // Mobile Tạo bài AI button must exist (via rightMobileContent or mobile trigger)
-      const createAiButtons = screen.getAllByRole("button", { name: /Tạo bài/i });
-      expect(createAiButtons.length).toBeGreaterThanOrEqual(1);
-
-      // Lesson card must be a semantic <button> or <Link> (not un-semantic <div onClick>)
-      const lessonCardHeading = screen.getByText("Morning Routine Audio");
-      expect(lessonCardHeading.closest("a, button")).not.toBeNull();
     });
   });
 
@@ -801,61 +634,7 @@ describe("Dictation DOM, Accessibility, Skeleton & Hydration Remediation Tests (
   });
 
   // =========================================================================
-  // 8. ListeningCompletionScreen (+25 XP, Shadowing Route, Video Recs, WCAG)
-  // =========================================================================
-  describe("ListeningCompletionScreen", () => {
-    it("displays +25 XP comprehension CTA, /study/shadowing/video link, video recommendations, and keyboard-accessible cards", () => {
-      const videoLessons = [
-        {
-          id: "mov_rom_08",
-          title: "500 Days of Summer",
-          level: "B2",
-          category: "Romance",
-          duration: "10:24",
-          audioUrl: "https://www.youtube.com/watch?v=AS47hWRO0bw",
-          transcript: [{ id: 1, text: "Hello." }],
-          videoMetadata: { externalId: "AS47hWRO0bw" },
-        },
-        {
-          id: "mov_ins_01",
-          title: "Dead Poets Society",
-          level: "B2",
-          category: "Inspirational",
-          duration: "04:10",
-          audioUrl: "https://www.youtube.com/watch?v=vi0Lbjs5ECI",
-          transcript: [{ id: 1, text: "Carpe diem." }],
-          videoMetadata: { externalId: "vi0Lbjs5ECI" },
-        },
-      ] as any[];
-
-      const { container } = render(
-        <ListeningCompletionScreen
-          currentLesson={videoLessons[0]}
-          lessonsList={videoLessons}
-          totalSentencesCount={10}
-          elapsedTime={120}
-          onRestart={vi.fn()}
-          onSelectLesson={vi.fn()}
-          onBackToListing={vi.fn()}
-          formatElapsedTime={(s) => `${s}s`}
-          formatLevelBadge={(l) => l || "B2"}
-        />
-      );
-
-      expect(screen.getByText(/\+25 XP/i)).toBeInTheDocument();
-      expect(screen.queryByText(/\+40 XP/i)).not.toBeInTheDocument();
-
-      const shadowingLink = screen.getByRole("link", { name: /Luyện Shadowing AI/i });
-      expect(shadowingLink).toHaveAttribute("href", "/study/shadowing/video?id=mov_rom_08");
-
-      const recHeading = screen.getByText("Dead Poets Society");
-      expect(recHeading.closest("a, button")).not.toBeNull();
-      expect(container.querySelectorAll("a button").length).toBe(0);
-    });
-  });
-
-  // =========================================================================
-  // 9. VideoComprehensionStudioView & InteractiveTranscriptSidebar
+  // 8. VideoComprehensionStudioView & InteractiveTranscriptSidebar
   // =========================================================================
   describe("VideoComprehensionStudioView & InteractiveTranscriptSidebar", () => {
     it("InteractiveTranscriptSidebar displays real segment count and keyboard-accessible recommendation cards", () => {

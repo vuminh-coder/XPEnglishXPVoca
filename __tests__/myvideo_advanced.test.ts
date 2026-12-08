@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
+vi.mock("@/infrastructure/auth/auth", () => ({
+  getAuthenticatedUserId: async () => "user_myvideo_test",
+}));
 import { GET as tracksGet } from "@/app/api/youtube/subtitles/tracks/route";
 import { GET as proxyGet } from "@/app/api/youtube/subtitles/proxy/route";
 import { GET as captionsGet } from "@/app/api/youtube/captions/route";
