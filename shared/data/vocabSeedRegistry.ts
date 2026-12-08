@@ -51,9 +51,23 @@ function ensureIndexes() {
   }
 }
 
+const EXTRA_AI_THEME_META: Record<string, SeedThemeMeta> = {
+  t_ai_conversation_saved: {
+    name: "AI Conversation Vocabulary",
+    nameVn: "Từ vựng Hội thoại AI",
+    icon: "💬",
+  },
+  t_ai_speaking_fixes: {
+    name: "AI Speaking Corrections",
+    nameVn: "Mẫu câu AI chỉnh sửa",
+    icon: "✨",
+  },
+};
+
 export function getSeedThemeMeta(themeId: string): SeedThemeMeta {
   return (
-    themeMetaMap[themeId] || {
+    themeMetaMap[themeId] ||
+    EXTRA_AI_THEME_META[themeId] || {
       name: "General English",
       nameVn: "Tiếng Anh Tổng Quát",
       icon: "📚",

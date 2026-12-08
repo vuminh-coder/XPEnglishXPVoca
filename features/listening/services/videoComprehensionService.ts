@@ -2,6 +2,7 @@ import { prisma } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import type { VideoQuizQuestion, VideoQuizData } from "@/features/listening/data/types";
+import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
 
 export type { VideoQuizQuestion, VideoQuizData };
 
@@ -263,7 +264,7 @@ Strict JSON format:
   ]
 }`;
 
-    const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const modelsToTry = GEMINI_MODELS;
     for (const modelName of modelsToTry) {
       try {
         const response = await fetch(

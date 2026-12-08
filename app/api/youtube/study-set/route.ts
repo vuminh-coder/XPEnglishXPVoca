@@ -4,6 +4,7 @@ import type {
   GeneratedQuiz,
   VideoStudySetResponse,
 } from "@/shared/types";
+import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
 
 export type { GeneratedFlashcard, GeneratedQuiz, VideoStudySetResponse };
 
@@ -260,7 +261,7 @@ ${transcriptText}
 
 Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
 
-      const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      const modelsToTry = GEMINI_MODELS;
 
       for (const modelName of modelsToTry) {
         try {

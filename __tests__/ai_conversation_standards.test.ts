@@ -40,6 +40,7 @@ vi.mock("@/infrastructure/cache/dashboardCache", () => ({
 
 // Route Handlers
 import { GET as getSessions, POST as postSession } from "@/app/api/ai/sessions/route";
+import { recordConversationFirstGenuineTurn } from "@/infrastructure/security/aiSessionTimer";
 import { POST as postChat } from "@/app/api/ai/chat/route";
 
 describe("AI Conversation Studio Performance Standards & Architecture", () => {
@@ -53,11 +54,14 @@ describe("AI Conversation Studio Performance Standards & Architecture", () => {
     it("should invalidate dashboard and analytics cache upon COMPLETED conversation session", async () => {
       const userId = "conv_user_001";
       mockAuth.userId = userId;
+      await recordConversationFirstGenuineTurn(userId, "conv_done_888", Date.now() - 120_000);
 
       mockPrisma.$transaction.mockImplementationOnce(async (txFn: any) => {
-        await txFn({
+        return await txFn({
           dailySkillPractice: mockPrisma.dailySkillPractice,
           profile: mockPrisma.profile,
+          $queryRawUnsafe: vi.fn().mockResolvedValueOnce([{ id: "conv_done_888" }]),
+          $executeRawUnsafe: vi.fn().mockResolvedValue(1),
         });
       });
 
@@ -66,8 +70,14 @@ describe("AI Conversation Studio Performance Standards & Architecture", () => {
         mode: "conversation",
         topicId: "at1",
         messages: [
-          { id: "1", role: "ai", text: "Welcome to our restaurant!" },
-          { id: "2", role: "user", text: "I'd like to order a fresh salad, please." },
+          { id: "1", role: "ai", text: "Welcome to our restaurant! Ready to order?" },
+          { id: "2", role: "user", text: "Hello, I would like to order a fresh garden salad, please." },
+          { id: "3", role: "ai", text: "Great choice! Anything to drink with your meal?" },
+          { id: "4", role: "user", text: "Could I also get a cold glass of sparkling water with lemon?" },
+          { id: "5", role: "ai", text: "Of course! How is everything tasting so far?" },
+          { id: "6", role: "user", text: "Everything tastes delicious, especially the dressing and fresh vegetables." },
+          { id: "7", role: "ai", text: "Glad you enjoyed it! Would you like anything else?" },
+          { id: "8", role: "user", text: "Everything is great. Could I get the bill and pay by card please?" },
         ],
         overallScore: 95,
         grade: "S",
@@ -105,7 +115,7 @@ describe("AI Conversation Studio Performance Standards & Architecture", () => {
           create: expect.objectContaining({
             userId,
             skill: "speaking",
-            minutes: 4,
+            minutes: 0,
             xpEarned: 45,
           }),
         })
@@ -115,7 +125,6 @@ describe("AI Conversation Studio Performance Standards & Architecture", () => {
         expect.objectContaining({
           where: { id: userId },
           data: {
-            minutesStudied: { increment: 4 },
             totalXp: { increment: 45 },
           },
         })

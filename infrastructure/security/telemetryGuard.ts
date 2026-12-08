@@ -1,4 +1,8 @@
 import { sharedStore } from "@/infrastructure/cache/sharedStore";
+import { prisma } from "@/infrastructure/database/prisma";
+import { MAX_DAILY_AI_SESSION_XP } from "@/shared/constants/aiConversationXp";
+
+export { MAX_DAILY_AI_SESSION_XP };
 
 export const VALID_TELEMETRY_SKILLS = [
   "dictation",
@@ -14,8 +18,6 @@ export type TelemetrySkillKey = (typeof VALID_TELEMETRY_SKILLS)[number];
 export const MAX_DAILY_TELEMETRY_XP = 500;
 /** Maximum cumulative self-reported practice minutes allowed per user per day via open telemetry routes. */
 export const MAX_DAILY_TELEMETRY_MINUTES = 180;
-/** Maximum cumulative XP earned per user per day from completed AI session syncs. */
-export const MAX_DAILY_AI_SESSION_XP = 480;
 
 const DAILY_QUOTA_TTL_SECONDS = 24 * 60 * 60;
 
@@ -99,12 +101,52 @@ export async function consumeDailyCounterQuota(
   userId: string,
   dateStr: string,
   requestedAmount: number,
-  maxDailyAmount: number
+  maxDailyAmount: number,
+  txDb?: { ephemeralState?: typeof prisma.ephemeralState }
 ): Promise<number> {
   const safeReq = Math.max(0, Math.round(requestedAmount));
   if (safeReq === 0) return 0;
 
   const key = `${keyPrefix}:${userId}:${dateStr}`;
+  const hasUpstash = Boolean(
+    process.env.UPSTASH_REDIS_REST_URL?.trim() &&
+      process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
+  );
+
+  // When running inside a Postgres transaction without Upstash, keep EphemeralState
+  // read/write inside `txDb` so a mid-transaction rollback reverts quota too.
+  if (
+    !hasUpstash &&
+    txDb?.ephemeralState &&
+    typeof txDb.ephemeralState.findUnique === "function" &&
+    typeof txDb.ephemeralState.upsert === "function"
+  ) {
+    const record = await txDb.ephemeralState.findUnique({
+      where: { key },
+      select: { valueJson: true, expiresAt: true },
+    });
+    let used = 0;
+    if (record && record.expiresAt.getTime() > Date.now()) {
+      try {
+        const parsed = JSON.parse(record.valueJson) as { total?: number };
+        used = Math.max(0, Number(parsed?.total) || 0);
+      } catch {
+        used = 0;
+      }
+    }
+    const remaining = Math.max(0, maxDailyAmount - used);
+    const granted = Math.min(safeReq, remaining);
+    if (granted > 0) {
+      const expiresAt = new Date(Date.now() + DAILY_QUOTA_TTL_SECONDS * 1000);
+      await txDb.ephemeralState.upsert({
+        where: { key },
+        update: { valueJson: JSON.stringify({ total: used + granted }), expiresAt },
+        create: { key, valueJson: JSON.stringify({ total: used + granted }), expiresAt },
+      });
+    }
+    return granted;
+  }
+
   const current = (await sharedStore.get<{ total: number }>(key).catch(() => null)) || { total: 0 };
   const used = Math.max(0, Number(current.total) || 0);
   const remaining = Math.max(0, maxDailyAmount - used);

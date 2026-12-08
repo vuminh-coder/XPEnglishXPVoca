@@ -113,9 +113,11 @@ export interface ConversationResultSnapshot {
   personaId: string;
   difficulty: ConversationDifficulty;
   speechSpeed?: number;
+  sm2SyncedCount?: number;
   messages: Message[];
   completedGoalIds: string[];
   elapsedTime: number;
   createdAt: string;
+  xpQuotaReached?: boolean;
   evaluation: SessionEvaluation;
 }

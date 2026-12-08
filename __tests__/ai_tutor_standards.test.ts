@@ -55,9 +55,11 @@ describe("AI Tutor & Practice Sessions Performance Standards", () => {
       mockAuth.userId = userId;
 
       mockPrisma.$transaction.mockImplementationOnce(async (txFn: any) => {
-        await txFn({
+        return await txFn({
           dailySkillPractice: mockPrisma.dailySkillPractice,
           profile: mockPrisma.profile,
+          $queryRawUnsafe: vi.fn().mockResolvedValueOnce([{ id: "session_done_123" }]),
+          $executeRawUnsafe: vi.fn().mockResolvedValue(1),
         });
       });
 
@@ -90,8 +92,7 @@ describe("AI Tutor & Practice Sessions Performance Standards", () => {
         expect.objectContaining({
           where: { id: userId },
           data: {
-            minutesStudied: { increment: 3 },
-            totalXp: { increment: 60 },
+            totalXp: { increment: 30 },
           },
         })
       );

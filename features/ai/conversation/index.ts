@@ -14,3 +14,4 @@ export * from "./components/AiConversationScoreCard";
 export * from "./components/AiConversationShareModal";
 export * from "./components/AiConversationHistoryDrawer";
 export * from "./components/WordLookupModal";
+export * from "@/shared/constants/aiConversationXp";

@@ -41,6 +41,8 @@ const mockPrisma = vi.hoisted(() => {
     matchHistory: {
       create: vi.fn(),
     },
+    $queryRawUnsafe: vi.fn(),
+    $executeRawUnsafe: vi.fn(),
   };
 
   return {
@@ -314,9 +316,11 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
   });
 
   describe("T04: Server-Authoritative XP, Duration Guards & Shop Anti-Duplicate", () => {
-    it("caps AI session XP to 80 and syncs profile level progression once on first COMPLETED save", async () => {
+    it("caps AI session XP to 45 and syncs profile level progression once on first COMPLETED save", async () => {
       mockPrisma.$executeRawUnsafe.mockResolvedValue(1);
       mockPrisma.$queryRawUnsafe.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+      mockPrisma.tx.$executeRawUnsafe.mockResolvedValue(1);
+      mockPrisma.tx.$queryRawUnsafe.mockResolvedValueOnce([{ id: "ai_conv_t04_01" }]);
       mockPrisma.tx.dailySkillPractice.upsert.mockResolvedValue({});
       mockPrisma.tx.profile.findUnique.mockResolvedValue({
         totalXp: 120,
@@ -329,6 +333,9 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
         title: "Học Viên",
       });
 
+      const { recordConversationFirstGenuineTurn } = await import("@/infrastructure/security/aiSessionTimer");
+      await recordConversationFirstGenuineTurn(mockAuthState.userId, "ai_conv_t04_01", Date.now() - 180_000);
+
       const req = new Request("http://localhost/api/ai/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -337,7 +344,13 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
           mode: "conversation",
           topicId: "free_talk",
           personaId: "alex",
-          messages: [{ id: "m1", role: "user", text: "Hello Alex!" }],
+          messages: [
+            { id: "m1", role: "user", text: "Hello Alex, my favorite hobby is reading science books every evening." },
+            { id: "m2", role: "user", text: "I also enjoy running around the lake because it boosts my energy." },
+            { id: "m3", role: "user", text: "On weekends I usually visit local museums with my college friends." },
+            { id: "m4", role: "user", text: "What outdoor hobbies do you usually recommend for improving English fluency?" },
+            { id: "m5", role: "user", text: "That sounds wonderful, thank you for sharing practical learning advice today!" },
+          ],
           timeSpentSeconds: 99999,
           xpEarned: 5000,
           status: "COMPLETED",
@@ -349,7 +362,7 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
 
       expect(res.status).toBe(200);
       expect(json.success).toBe(true);
-      expect(json.xpAwarded).toBe(80);
+      expect(json.xpAwarded).toBe(45);
       expect(json.profile).toEqual({
         totalXp: 200,
         level: 2,
@@ -358,8 +371,7 @@ describe("Remediation Standards Verification Suite (T02, T03, T04, T09)", () => 
       expect(mockPrisma.tx.profile.update).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            totalXp: { increment: 80 },
-            minutesStudied: { increment: 60 },
+            totalXp: { increment: 45 },
           }),
         })
       );

@@ -35,7 +35,7 @@ export const DEFAULT_FREE_TALK_TOPIC: Topic = {
       id: "free_talk_g1",
       name: "Mở đầu câu chuyện theo ý thích",
       nameEn: "Start a topic freely",
-      keywords: ["hobby", "like", "love", "enjoy", "today", "work", "study", "movie", "music", "food", "travel", "want", "think", "hello", "hi"],
+      keywords: ["hobby", "like", "love", "enjoy", "today", "work", "study", "movie", "music", "food", "travel", "want", "think", "prefer", "usually"],
     },
     {
       id: "free_talk_g2",

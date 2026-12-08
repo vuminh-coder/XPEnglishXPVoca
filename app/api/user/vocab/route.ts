@@ -4,6 +4,7 @@ import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { ensureVocabularyExists } from "@/infrastructure/database/vocabHelper";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
 
 export async function GET(request: Request) {
   try {
@@ -122,12 +123,37 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if (isRateLimited(`user_vocab_post_${userId}`, 15, 30_000)) {
+      return NextResponse.json(
+        { error: "Too many requests. Please slow down." },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { vocabId, proficiency, isFavorite, lastPracticed, nextReview } = body;
 
-    if (!vocabId) {
-      return NextResponse.json({ error: "Missing vocabId" }, { status: 400 });
+    if (typeof vocabId !== "string" || !vocabId.trim() || vocabId.trim().length > 120) {
+      return NextResponse.json({ error: "Invalid or missing vocabId" }, { status: 400 });
     }
+
+    const parseOptionalIsoDate = (rawVal: unknown): Date | null | "invalid" => {
+      if (rawVal === undefined || rawVal === null || rawVal === "") return null;
+      if (typeof rawVal !== "string" && typeof rawVal !== "number") return "invalid";
+      const parsed = new Date(rawVal);
+      return Number.isNaN(parsed.getTime()) ? "invalid" : parsed;
+    };
+
+    const parsedLastPracticed = parseOptionalIsoDate(lastPracticed);
+    if (parsedLastPracticed === "invalid") {
+      return NextResponse.json({ error: "Invalid lastPracticed date format" }, { status: 400 });
+    }
+    const parsedNextReview = parseOptionalIsoDate(nextReview);
+    if (parsedNextReview === "invalid") {
+      return NextResponse.json({ error: "Invalid nextReview date format" }, { status: 400 });
+    }
+
+    const safeVocabId = vocabId.trim();
 
     const isLocalUser =
       userId === "guest_user" ||
@@ -144,11 +170,11 @@ export async function POST(request: Request) {
         success: true,
         data: {
           userId,
-          vocabId,
+          vocabId: safeVocabId,
           proficiency: clampedProficiency ?? 0,
           isFavorite: Boolean(isFavorite),
-          lastPracticed: lastPracticed || new Date().toISOString(),
-          nextReview: nextReview || null,
+          lastPracticed: parsedLastPracticed ? parsedLastPracticed.toISOString() : new Date().toISOString(),
+          nextReview: parsedNextReview ? parsedNextReview.toISOString() : null,
           isLocal: true,
         },
       });
@@ -164,26 +190,32 @@ export async function POST(request: Request) {
         success: true,
         data: {
           userId,
-          vocabId,
+          vocabId: safeVocabId,
           proficiency: proficiency ?? 0,
           isFavorite: Boolean(isFavorite),
-          lastPracticed: lastPracticed || new Date().toISOString(),
-          nextReview: nextReview || null,
+          lastPracticed: parsedLastPracticed ? parsedLastPracticed.toISOString() : new Date().toISOString(),
+          nextReview: parsedNextReview ? parsedNextReview.toISOString() : null,
           isLocal: true,
         },
       });
     }
 
-    const targetVocab = await ensureVocabularyExists(vocabId, {
-      word: body.word,
-      phonetic: body.phonetic,
-      definition: body.definition,
-      definitionVn: body.definitionVn,
-      pos: body.pos,
-      themeId: body.themeId,
-      examples: body.examples,
-      synonyms: body.synonyms,
-      antonyms: body.antonyms,
+    const targetVocab = await ensureVocabularyExists(safeVocabId, {
+      word: typeof body.word === "string" ? body.word.trim().slice(0, 120) : undefined,
+      phonetic: typeof body.phonetic === "string" ? body.phonetic.trim().slice(0, 80) : undefined,
+      definition: typeof body.definition === "string" ? body.definition.trim().slice(0, 500) : undefined,
+      definitionVn: typeof body.definitionVn === "string" ? body.definitionVn.trim().slice(0, 500) : undefined,
+      pos: typeof body.pos === "string" ? body.pos.trim().slice(0, 40) : undefined,
+      themeId: typeof body.themeId === "string" ? body.themeId.trim().slice(0, 80) : undefined,
+      examples: Array.isArray(body.examples)
+        ? body.examples.slice(0, 5).map((e: unknown) => String(e).slice(0, 300))
+        : undefined,
+      synonyms: Array.isArray(body.synonyms)
+        ? body.synonyms.slice(0, 6).map((s: unknown) => String(s).slice(0, 60))
+        : undefined,
+      antonyms: Array.isArray(body.antonyms)
+        ? body.antonyms.slice(0, 6).map((a: unknown) => String(a).slice(0, 60))
+        : undefined,
     });
 
     if (!targetVocab) {
@@ -191,11 +223,11 @@ export async function POST(request: Request) {
         success: true,
         data: {
           userId,
-          vocabId,
+          vocabId: safeVocabId,
           proficiency: proficiency ?? 0,
           isFavorite: Boolean(isFavorite),
-          lastPracticed: lastPracticed || new Date().toISOString(),
-          nextReview: nextReview || null,
+          lastPracticed: parsedLastPracticed ? parsedLastPracticed.toISOString() : new Date().toISOString(),
+          nextReview: parsedNextReview ? parsedNextReview.toISOString() : null,
           isLocal: true,
         },
       });
@@ -211,16 +243,16 @@ export async function POST(request: Request) {
       update: {
         proficiency: clampedProficiency,
         isFavorite: isFavorite !== undefined ? isFavorite : undefined,
-        lastPracticed: lastPracticed ? new Date(lastPracticed) : undefined,
-        nextReview: nextReview ? new Date(nextReview) : undefined,
+        lastPracticed: parsedLastPracticed ?? undefined,
+        nextReview: parsedNextReview ?? undefined,
       },
       create: {
         userId: userId,
         vocabId: targetVocab.id,
         proficiency: clampedProficiency ?? 0,
         isFavorite: isFavorite !== undefined ? isFavorite : false,
-        lastPracticed: lastPracticed ? new Date(lastPracticed) : null,
-        nextReview: nextReview ? new Date(nextReview) : null,
+        lastPracticed: parsedLastPracticed,
+        nextReview: parsedNextReview,
       },
       select: {
         userId: true,

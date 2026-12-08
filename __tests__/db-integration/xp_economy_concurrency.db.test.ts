@@ -7,6 +7,11 @@ import { POST as postActivityAward } from "@/app/api/user/activity-award/route";
 import { POST as postSkillPractice } from "@/app/api/user/skill-practice/route";
 import { POST as postAiChat } from "@/app/api/ai/chat/route";
 import { POST as postAiSessions } from "@/app/api/ai/sessions/route";
+import { recordConversationFirstGenuineTurn } from "@/infrastructure/security/aiSessionTimer";
+import {
+  MAX_AI_CONVERSATION_SESSION_XP,
+  MAX_DAILY_AI_SESSION_XP,
+} from "@/shared/constants/aiConversationXp";
 import { calculateLevelFromXp } from "@/shared/utils/xp";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 
@@ -281,18 +286,26 @@ describe.runIf(RUN_DB_INTEGRATION)(
       expect(spJson.data.addedXp).toBe(0);
       expect(spJson.data.addedMinutes).toBe(0);
 
-      // 3. AI sessions daily ceiling (480 XP max = 6 sessions x 80 XP, 7th hits quotaReached without hitting 12/min RL)
+      // 3. AI sessions daily ceiling (240 XP max: 5 sessions x 45 XP = 225, 6th = 15 XP -> 240, 7th = 0 XP quotaReached)
+      expect(MAX_DAILY_AI_SESSION_XP).toBe(240);
+      expect(MAX_AI_CONVERSATION_SESSION_XP).toBe(45);
       const sessIds = ["s1", "s2", "s3", "s4", "s5", "s6", "s7"].map(
         (tag) => `it_sess_${Date.now()}_${tag}`
       );
       createdSessionIds.push(...sessIds);
-      const validMessages = Array.from({ length: 5 }, (_, idx) => ({
-        role: "user",
-        text: `Turn ${idx + 1} speaking sentence long enough`,
-      }));
+      const validMessages = [
+        { role: "user", text: "Hello Alex, my favorite hobby is reading science books every evening." },
+        { role: "user", text: "I also enjoy jogging around the peaceful park because it keeps me energetic." },
+        { role: "user", text: "On weekends I usually visit local museums and cook delicious meals." },
+        { role: "user", text: "What hobbies do you recommend for improving spoken English fluency?" },
+        { role: "user", text: "That sounds wonderful, thank you for sharing helpful advice today!" },
+      ];
 
       let totalAiSessionXp = 0;
-      for (const sessionId of sessIds) {
+      for (let i = 0; i < sessIds.length; i++) {
+        const sessionId = sessIds[i];
+        createdEphemeralKeys.push(`ai_conv_first_turn:${profile.id}:${sessionId}`);
+        await recordConversationFirstGenuineTurn(profile.id, sessionId, Date.now() - 25_000);
         const sessRes = await postAiSessions(
           new Request("http://localhost/api/ai/sessions", {
             method: "POST",
@@ -300,6 +313,7 @@ describe.runIf(RUN_DB_INTEGRATION)(
             body: JSON.stringify({
               sessionId,
               mode: "conversation",
+              topicId: "free_talk",
               messages: validMessages,
               timeSpentSeconds: 180,
               xpEarned: 80,
@@ -310,12 +324,16 @@ describe.runIf(RUN_DB_INTEGRATION)(
         expect(sessRes.status).toBe(200);
         const sessJson = await sessRes.json();
         totalAiSessionXp += Number(sessJson.xpAwarded) || 0;
-        if (sessionId === sessIds[6]) {
+        if (i < 5) {
+          expect(sessJson.xpAwarded).toBe(45);
+        } else if (i === 5) {
+          expect(sessJson.xpAwarded).toBe(15);
+        } else {
           expect(sessJson.quotaReached).toBe(true);
           expect(sessJson.xpAwarded).toBe(0);
         }
       }
-      expect(totalAiSessionXp).toBe(480);
+      expect(totalAiSessionXp).toBe(240);
     });
   }
 );
