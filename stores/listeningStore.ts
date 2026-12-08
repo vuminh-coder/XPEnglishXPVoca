@@ -28,6 +28,7 @@ export interface SpeakingAttempt {
 }
 
 interface ListeningStore {
+  ownerUserId: string | null;
   currentLessonId: string;
   completedLessonIds: string[];
   completedRoleplayGoalIds: string[];
@@ -35,6 +36,7 @@ interface ListeningStore {
   activeMode: "dictation" | "sentence" | "paragraph" | "shadow" | "repeat";
   activePracticeMode: "dictation" | "shadowing";
   
+  syncOwnerUser: (userId?: string | null) => void;
   setCurrentLessonId: (id: string) => void;
   markLessonCompleted: (id: string) => void;
   markGoalCompleted: (goalId: string) => void;
@@ -47,12 +49,30 @@ interface ListeningStore {
 export const useListeningStore = create<ListeningStore>()(
   persist(
     (set, get) => ({
+      ownerUserId: null,
       currentLessonId: (Array.isArray(MOCK_LESSONS_DATA) && MOCK_LESSONS_DATA[0]?.id) || "listen_001",
       completedLessonIds: [],
       completedRoleplayGoalIds: [],
       userAttempts: [],
       activeMode: "dictation",
       activePracticeMode: "dictation",
+
+      syncOwnerUser: (userId) => {
+        const nextOwner = userId || null;
+        const currentOwner = get().ownerUserId;
+        if (currentOwner === nextOwner) return;
+        // Clear per-account session caches when switching accounts to prevent cross-account leakage (LS-09)
+        if (currentOwner !== null && nextOwner !== currentOwner) {
+          set({
+            ownerUserId: nextOwner,
+            completedLessonIds: [],
+            completedRoleplayGoalIds: [],
+            userAttempts: [],
+          });
+          return;
+        }
+        set({ ownerUserId: nextOwner });
+      },
 
       setCurrentLessonId: (id) => set({ currentLessonId: id }),
 

@@ -370,18 +370,23 @@ export function evaluateShadowingSpeech(params: {
   const stressScore = Math.round(pronunciationScore * 0.7 + fluencyScore * 0.3);
   const intonationScore = Math.round(pronunciationScore * 0.6 + completenessScore * 0.4);
 
-  const overallScore = Math.min(
+  const rawOverallScore = Math.min(
     100,
     Math.max(
       10,
       Math.round(
-        pronunciationScore * 0.45 +
-          fluencyScore * 0.25 +
-          completenessScore * 0.2 +
+        pronunciationScore * 0.4 +
+          completenessScore * 0.3 +
+          fluencyScore * 0.2 +
           intonationScore * 0.1
       )
     )
   );
+  // Require at least 85% completeness to pass (>= 80) so omitting key content words cannot clear threshold
+  const overallScore =
+    scoredWordCount > 0 && matchedCount < scoredWordCount && completenessScore < 85
+      ? Math.min(rawOverallScore, 79)
+      : rawOverallScore;
 
   let feedback = "Phát âm khá tốt! Tiếp tục phát huy.";
   if (overallScore >= 90) {

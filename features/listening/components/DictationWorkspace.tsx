@@ -21,6 +21,7 @@ import { useSmartHorizontalWordTrack } from "@/shared/hooks/useSmartHorizontalWo
 import {
   analyzeNearMissFeedback,
   checkEquivalenceMatch,
+  isEligibleForDictationXp,
   playSyntheticAudioFeedback,
   loadSentenceDraft,
   saveSentenceDraft,
@@ -870,6 +871,7 @@ export function DictationWorkspace({
     (t) => t.status === "matched" || t.status === "revealed"
   ).length;
   const matchedCount = tokens.filter((t) => t.status === "matched").length;
+  const isXpEligibleSentence = isEligibleForDictationXp(matchedCount, tokens.length);
   const activeToken = activeUnsolvedIndex >= 0 ? tokens[activeUnsolvedIndex] : null;
   const activeProperNoun =
     activeToken?.isProperNoun && !isCompleted ? activeToken.clean : null;
@@ -1334,12 +1336,12 @@ export function DictationWorkspace({
             <div className="flex items-center gap-2 flex-wrap min-w-0 text-xs">
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold font-sans tabular-nums border shrink-0 ${
-                  matchedCount > 0
+                  isXpEligibleSentence
                     ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30"
                     : "bg-surface-hover text-sub border-theme"
                 }`}
               >
-                {matchedCount > 0 && <Check className="w-3 h-3 stroke-[2.6]" />}
+                {isXpEligibleSentence && <Check className="w-3 h-3 stroke-[2.6]" />}
                 <span>
                   {matchedCount === tokens.length
                     ? `${matchedCount}/${tokens.length} từ`
@@ -1352,23 +1354,27 @@ export function DictationWorkspace({
               <span className="font-bold text-main">
                 {matchedCount === tokens.length
                   ? "Hoàn thành chính xác"
-                  : matchedCount > 0
+                  : isXpEligibleSentence
                     ? "Hoàn thành câu"
-                    : "Đã mở toàn bộ đáp án"}
+                    : matchedCount > 0
+                      ? "Chưa đủ ngưỡng nhận XP"
+                      : "Đã mở toàn bộ đáp án"}
               </span>
 
               <span className="text-sub font-medium flex items-center gap-2 flex-wrap">
-                {matchedCount > 0 ? (
+                {isXpEligibleSentence ? (
                   <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
                     +{sentenceXpReward} XP
                   </span>
                 ) : (
                   <span className="font-semibold text-sub tabular-nums">
-                    0 XP (không cộng khi xem đáp án)
+                    {matchedCount > 0
+                      ? "0 XP (cần tự gõ ≥ 50% từ)"
+                      : "0 XP (không cộng khi xem đáp án)"}
                   </span>
                 )}
                 <span>
-                  {matchedCount > 0 && autoNextSentence && !isLastSentence
+                  {isXpEligibleSentence && autoNextSentence && !isLastSentence
                     ? "Tự động chuyển câu sau 5s"
                     : isLastSentence
                       ? "Bấm Enter để hoàn thành bài"

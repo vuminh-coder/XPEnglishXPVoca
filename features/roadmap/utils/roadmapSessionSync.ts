@@ -180,25 +180,35 @@ export function syncRoadmapSessionProgress({
   const userId = useAuthStore.getState().user?.id;
   const initialLocalProgress = readRoadmapProgressFromLocal(userId);
 
-  // Find step in CURATED_ROADMAP_STEPS matching unit, theme, or lessonId and skillType
-  let step = CURATED_ROADMAP_STEPS.find((s) => {
-    if (s.skillType !== skillType) return false;
-    if (unitNumber && s.unitNumber === unitNumber) {
-      return true;
-    }
-    if (themeId && s.practicePath.includes(`theme=${themeId}`)) {
-      return true;
-    }
-    if (
+  // Find step in CURATED_ROADMAP_STEPS: prefer exact lessonId match before generic unitNumber/themeId fallback
+  const matchesSkill = (s: (typeof CURATED_ROADMAP_STEPS)[number]) => s.skillType === skillType;
+  const matchesLessonId = (s: (typeof CURATED_ROADMAP_STEPS)[number]) =>
+    Boolean(
       lessonId &&
-      (s.practicePath.includes(`id=${lessonId}`) ||
-        s.practicePath.includes(`/${lessonId}?`) ||
-        s.practicePath.endsWith(`/${lessonId}`))
-    ) {
-      return true;
-    }
-    return false;
-  });
+        (s.practicePath.includes(`id=${lessonId}`) ||
+          s.practicePath.includes(`/${lessonId}?`) ||
+          s.practicePath.endsWith(`/${lessonId}`))
+    );
+
+  let step =
+    (lessonId
+      ? CURATED_ROADMAP_STEPS.find(
+          (s) =>
+            matchesSkill(s) &&
+            matchesLessonId(s) &&
+            (!unitNumber || s.unitNumber === unitNumber)
+        )
+      : undefined) ||
+    CURATED_ROADMAP_STEPS.find((s) => {
+      if (!matchesSkill(s)) return false;
+      if (unitNumber && s.unitNumber === unitNumber) {
+        return true;
+      }
+      if (themeId && s.practicePath.includes(`theme=${themeId}`)) {
+        return true;
+      }
+      return matchesLessonId(s);
+    });
 
   // Fallback for direct navigation without URL params: find the first incomplete step matching skillType
   if (!step && !unitNumber && !themeId && !lessonId) {

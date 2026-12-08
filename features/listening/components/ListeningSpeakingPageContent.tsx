@@ -34,6 +34,7 @@ import {
   isSameLessonId,
   isAuthenticatedUserId,
 } from "@/features/listening/utils/lessonIdHelper";
+import { isEligibleForDictationXp } from "@/features/listening/utils/dictationEngine";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import {
   resolveLessonMedia,
@@ -242,6 +243,10 @@ function isExplicitVideoLessonId(id?: string | null): boolean {
   );
 }
 
+function getScopedListeningPrefKey(baseKey: string, userId?: string | null): string {
+  return isAuthenticatedUserId(userId) ? `${baseKey}:${userId}` : baseKey;
+}
+
 export interface ListeningSpeakingPageContentProps {
   basePath?: string;
   initialMode?: "audio" | "video";
@@ -277,7 +282,31 @@ export function ListeningSpeakingPageContent({
   );
   const setCurrentLessonId = useListeningStore((s) => s.setCurrentLessonId);
   const markLessonCompleted = useListeningStore((s) => s.markLessonCompleted);
+  const syncListeningOwnerUser = useListeningStore((s) => s.syncOwnerUser);
   const completedLessonIds = useListeningStore((s) => s.completedLessonIds);
+
+  useEffect(() => {
+    syncListeningOwnerUser(user?.id ?? null);
+  }, [user?.id, syncListeningOwnerUser]);
+
+  const roadmapSessionKey = `${rawIdParam ?? ""}|${roadmapCtx.unitNumber ?? ""}|${roadmapCtx.themeId ?? ""}`;
+  const lastRoadmapSessionKeyRef = useRef<string>(roadmapSessionKey);
+  const lockedRoadmapSkillRef = useRef<"LISTENING" | "SPEAKING">(
+    modeParam === "shadowing" || defaultPracticeMode === "shadowing"
+      ? "SPEAKING"
+      : "LISTENING"
+  );
+
+  useEffect(() => {
+    if (lastRoadmapSessionKeyRef.current !== roadmapSessionKey) {
+      lastRoadmapSessionKeyRef.current = roadmapSessionKey;
+      const urlMode = searchParams.get("mode");
+      lockedRoadmapSkillRef.current =
+        urlMode === "shadowing" || defaultPracticeMode === "shadowing"
+          ? "SPEAKING"
+          : "LISTENING";
+    }
+  }, [roadmapSessionKey, searchParams, defaultPracticeMode]);
 
   const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
   const setHideBottomNav = useUiStore((s) => s.setHideBottomNav);
@@ -594,34 +623,39 @@ export function ListeningSpeakingPageContent({
 
   useEffect(() => {
     try {
-      const fsRaw = localStorage.getItem("xp_listening_font_size");
-      if (fsRaw) setFontSizeLevel(parseInt(fsRaw, 10));
+      const uid = user?.id;
+      const fsRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_font_size", uid));
+      if (fsRaw) {
+        setFontSizeLevel(parseInt(fsRaw, 10));
+      } else {
+        setFontSizeLevel(0);
+      }
 
-      const anRaw = localStorage.getItem("xp_listening_auto_next");
-      if (anRaw !== null) setAutoNextSentence(JSON.parse(anRaw));
+      const anRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_auto_next", uid));
+      setAutoNextSentence(anRaw !== null ? JSON.parse(anRaw) : true);
 
-      const htRaw = localStorage.getItem("xp_listening_hide_trans");
+      const htRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_hide_trans", uid));
       if (htRaw !== null) {
         setHideTranslation(JSON.parse(htRaw));
       } else {
         setHideTranslation(practiceMode === "dictation");
       }
 
-      const ipaRaw = localStorage.getItem("xp_listening_show_ipa");
-      if (ipaRaw !== null) {
-        setShowIpa(JSON.parse(ipaRaw));
-      }
+      const ipaRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_show_ipa", uid));
+      setShowIpa(ipaRaw !== null ? JSON.parse(ipaRaw) : false);
 
-      const volRaw = localStorage.getItem("xp_listening_volume");
+      const volRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_volume", uid));
       if (volRaw !== null) {
         const parsed = parseFloat(volRaw);
         if (Number.isFinite(parsed)) {
           setCurrentVolume(Math.max(0, Math.min(1, parsed)));
         }
+      } else {
+        setCurrentVolume(1.0);
       }
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user?.id]);
 
   const handleAutoNextChange = useCallback((val: boolean) => {
     setAutoNextSentence(val);
@@ -629,21 +663,27 @@ export function ListeningSpeakingPageContent({
       clearAutoNextTimer();
     }
     try {
-      localStorage.setItem("xp_listening_auto_next", JSON.stringify(val));
+      localStorage.setItem(
+        getScopedListeningPrefKey("xp_listening_auto_next", user?.id),
+        JSON.stringify(val)
+      );
     } catch {}
-  }, [clearAutoNextTimer]);
+  }, [clearAutoNextTimer, user?.id]);
 
   const handleHideTranslationChange = useCallback(
     (updater: React.SetStateAction<boolean>) => {
       setHideTranslation((prev) => {
         const next = typeof updater === "function" ? updater(prev) : updater;
         try {
-          localStorage.setItem("xp_listening_hide_trans", JSON.stringify(next));
+          localStorage.setItem(
+            getScopedListeningPrefKey("xp_listening_hide_trans", user?.id),
+            JSON.stringify(next)
+          );
         } catch {}
         return next;
       });
     },
-    []
+    [user?.id]
   );
 
   const handleShowIpaChange = useCallback(
@@ -651,20 +691,26 @@ export function ListeningSpeakingPageContent({
       setShowIpa((prev) => {
         const next = typeof updater === "function" ? updater(prev) : updater;
         try {
-          localStorage.setItem("xp_listening_show_ipa", JSON.stringify(next));
+          localStorage.setItem(
+            getScopedListeningPrefKey("xp_listening_show_ipa", user?.id),
+            JSON.stringify(next)
+          );
         } catch {}
         return next;
       });
     },
-    []
+    [user?.id]
   );
 
   const handleVolumeChange = useCallback((vol: number) => {
     setCurrentVolume(vol);
     try {
-      localStorage.setItem("xp_listening_volume", String(vol));
+      localStorage.setItem(
+        getScopedListeningPrefKey("xp_listening_volume", user?.id),
+        String(vol)
+      );
     } catch {}
-  }, []);
+  }, [user?.id]);
 
   /* eslint-disable react-hooks/set-state-in-effect -- Sync accent from current lesson */
   useEffect(() => {
@@ -757,7 +803,7 @@ export function ListeningSpeakingPageContent({
       setActivePracticeMode(nextMode);
 
       try {
-        if (localStorage.getItem("xp_listening_hide_trans") === null) {
+        if (localStorage.getItem(getScopedListeningPrefKey("xp_listening_hide_trans", user?.id)) === null) {
           setHideTranslation(nextMode === "dictation");
         }
       } catch {}
@@ -774,7 +820,7 @@ export function ListeningSpeakingPageContent({
         } catch {}
       }
     },
-    [practiceMode, clearAutoNextTimer, resetCurrentSentenceAudio, isRecording, stopRecording, setActivePracticeMode]
+    [practiceMode, clearAutoNextTimer, resetCurrentSentenceAudio, isRecording, stopRecording, setActivePracticeMode, user?.id]
   );
 
   // Practice time tracker dynamically attributed to "dictation" or "shadowing"
@@ -1206,10 +1252,9 @@ export function ListeningSpeakingPageContent({
       addToast({ type: "info", title: "Đã bỏ lưu câu khỏi sổ tay!" });
     } else {
       nextKeys = [...savedSentenceKeys, currentSentenceKey];
-      awardXp(5, practiceMode);
       addToast({
         type: "success",
-        title: "Đã lưu câu vào sổ tay luyện tập! (+5 XP)",
+        title: "Đã lưu câu vào sổ tay luyện tập!",
         message: currentSentence?.text
           ? `"${currentSentence.text.slice(0, 45)}..."`
           : "Đã lưu câu thành công!",
@@ -1236,7 +1281,6 @@ export function ListeningSpeakingPageContent({
     savedSentenceKeys,
     currentSentenceKey,
     addToast,
-    awardXp,
     practiceMode,
     currentSentence?.text,
     currentLesson,
@@ -1333,7 +1377,10 @@ export function ListeningSpeakingPageContent({
       if (nextLevel === fontSizeLevel) return;
       setFontSizeLevel(nextLevel);
       try {
-        localStorage.setItem("xp_listening_font_size", String(nextLevel));
+        localStorage.setItem(
+          getScopedListeningPrefKey("xp_listening_font_size", user?.id),
+          String(nextLevel)
+        );
       } catch {}
       const labels = [
         "Tiêu chuẩn (14px)",
@@ -1343,7 +1390,7 @@ export function ListeningSpeakingPageContent({
       ];
       addToast({ type: "info", title: `Cỡ chữ: ${labels[nextLevel]}` });
     },
-    [fontSizeLevel, addToast]
+    [fontSizeLevel, addToast, user?.id]
   );
 
   // Audio Playback & TTS + YouTube synchronous gesture ref
@@ -1457,22 +1504,27 @@ export function ListeningSpeakingPageContent({
     }
   }, [currentSentence, currentSentenceIndex, handleSpeakSentence, addToast]);
 
-  // Roadmap Completion Helper
+  // Roadmap Completion Helper (locked to initial Roadmap step skill so cross-tab switching never pollutes LISTENING <-> SPEAKING)
   const notifyRoadmapCompleted = useCallback(
     (lessonId: string | null | undefined, mode: "dictation" | "shadowing") => {
       if (lessonId) {
         markLessonCompleted(lessonId);
       }
+      const modeSkill: "LISTENING" | "SPEAKING" =
+        mode === "shadowing" ? "SPEAKING" : "LISTENING";
+      if (roadmapCtx.isFromRoadmap && lockedRoadmapSkillRef.current !== modeSkill) {
+        return;
+      }
       syncRoadmapSessionProgress({
         themeId: roadmapCtx.themeId,
         unitNumber: roadmapCtx.unitNumber,
         lessonId: lessonId || rawIdParam || undefined,
-        skillType: mode === "shadowing" ? "SPEAKING" : "LISTENING",
+        skillType: roadmapCtx.isFromRoadmap ? lockedRoadmapSkillRef.current : modeSkill,
         completedPart: 1,
         totalParts: 1,
       });
     },
-    [markLessonCompleted, roadmapCtx.themeId, roadmapCtx.unitNumber, rawIdParam]
+    [markLessonCompleted, roadmapCtx.isFromRoadmap, roadmapCtx.themeId, roadmapCtx.unitNumber, rawIdParam]
   );
 
   // Next / Prev Sentence Navigation
@@ -1520,18 +1572,28 @@ export function ListeningSpeakingPageContent({
         return;
       }
 
+      const completionBonusXp = isFullLessonCompleted ? 50 : 0;
       if (isFullLessonCompleted) {
         notifyRoadmapCompleted(currentLesson?.id, practiceMode);
+        awardXp(50, practiceMode);
+        addToast({
+          type: "success",
+          title:
+            practiceMode === "shadowing"
+              ? "Hoàn thành bài Shadowing!"
+              : "Hoàn thành bài Dictation!",
+          message: "Chúc mừng bạn đã hoàn thành bài học! +50 XP thưởng.",
+        });
+      } else {
+        addToast({
+          type: "info",
+          title:
+            practiceMode === "shadowing"
+              ? "Đã kết thúc lượt luyện Shadowing"
+              : "Đã kết thúc lượt luyện Dictation",
+          message: `Bạn đã luyện ${practicedIndices.length}/${totalSentencesCount} câu. Hoàn thành toàn bộ bài để nhận thưởng +50 XP.`,
+        });
       }
-      awardXp(50, practiceMode);
-      addToast({
-        type: "success",
-        title:
-          practiceMode === "shadowing"
-            ? "Hoàn thành bài Shadowing!"
-            : "Hoàn thành bài Dictation!",
-        message: "Chúc mừng bạn đã hoàn thành bài học! +50 XP thưởng.",
-      });
 
       if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
         if (progressDebounceTimerRef.current) {
@@ -1548,7 +1610,7 @@ export function ListeningSpeakingPageContent({
             completedSentences: practicedIndices,
             bookmarkedSentences: savedSentenceKeys,
             timeSpent: Math.max(5, elapsedTimeRef.current),
-            xpEarned: 50,
+            xpEarned: completionBonusXp,
             skill: practiceMode,
           }),
         }).catch(() => {});
@@ -1602,12 +1664,21 @@ export function ListeningSpeakingPageContent({
         }));
       }
 
-      // If learner revealed all words without typing any word (matched === 0), do NOT award XP or mark mastered
+      // If learner revealed all words without typing any word (matched === 0) or < 50% typed (LS-05), do NOT award XP or mark mastered
       if (matched <= 0) {
         addToast({
           type: "info",
           title: "Đã mở đáp án câu",
           message: "Không cộng XP khi xem toàn bộ đáp án.",
+        });
+        return;
+      }
+
+      if (!isEligibleForDictationXp(matched, total)) {
+        addToast({
+          type: "info",
+          title: "Chưa đủ ngưỡng nhận XP",
+          message: `Bạn mới tự gõ đúng ${matched}/${total} từ (< 50%), nên chưa tính hoàn thành & chưa cộng +20 XP.`,
         });
         return;
       }
@@ -2306,7 +2377,11 @@ export function ListeningSpeakingPageContent({
               lessonsList={lessonsList}
               totalSentencesCount={totalSentencesCount}
               completedCount={actualCompletedCount}
-              xpEarned={actualCompletedCount > 0 ? 50 : 0}
+              xpEarned={
+                totalSentencesCount > 0 && actualCompletedCount >= totalSentencesCount
+                  ? 50
+                  : 0
+              }
               elapsedTime={elapsedTime}
               accuracy={calculatedAccuracy}
               onRestart={() => {

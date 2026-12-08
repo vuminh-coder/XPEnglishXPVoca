@@ -5,7 +5,9 @@ import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
+import { getListeningLessonDetailCacheKey } from "@/features/listening/utils/lessonCacheKey";
 import { resolveCanonicalLessonId, isSameLessonId } from "@/features/listening/utils/lessonIdHelper";
+import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 
 export async function GET(
   request: Request,
@@ -22,7 +24,7 @@ export async function GET(
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
 
-    const cacheKey = `listening_lesson_detail_v7:${id}:${userId || "guest"}`;
+    const cacheKey = getListeningLessonDetailCacheKey(id, userId);
     const cached = memoryCache.get<any>(cacheKey);
     const canonicalId = resolveCanonicalLessonId(id);
     if (cached && (isSameLessonId(cached.id, id) || (canonicalId && isSameLessonId(cached.id, canonicalId)))) {
@@ -358,7 +360,9 @@ export async function GET(
             ]);
             if (p) userProgress = p;
             if (n) userNote = n.content || "";
-          } catch {}
+          } catch (err) {
+            if (isDatabaseUnavailableError(err)) throw err;
+          }
         }
 
         const transcriptArray = Array.isArray(mockLesson.transcript) ? mockLesson.transcript : [];
@@ -398,7 +402,7 @@ export async function GET(
     // Cache the resolved lesson data for 5 minutes (300 seconds)
     memoryCache.set(cacheKey, lessonData, 300);
     if (lessonData.id && lessonData.id !== id) {
-      memoryCache.set(`listening_lesson_detail_v7:${lessonData.id}:${userId || "guest"}`, lessonData, 300);
+      memoryCache.set(getListeningLessonDetailCacheKey(lessonData.id, userId), lessonData, 300);
     }
 
     return NextResponse.json({

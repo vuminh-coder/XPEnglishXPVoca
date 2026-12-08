@@ -69,7 +69,10 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
   const isShadowing = practiceMode === "shadowing";
   const resolvedCompletedCount =
     completedCount !== undefined ? completedCount : totalSentencesCount;
-  const resolvedXpEarned = xpEarned !== undefined ? xpEarned : 50;
+  const isFullyCompleted =
+    totalSentencesCount > 0 && resolvedCompletedCount >= totalSentencesCount;
+  const resolvedXpEarned =
+    xpEarned !== undefined ? xpEarned : isFullyCompleted ? 50 : 0;
   const hasAccuracyValue = typeof accuracy === "number" && Number.isFinite(accuracy);
   const hasAiComprehension = Boolean(
     currentLesson?.videoMetadata ||
@@ -125,18 +128,26 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
             ? isShadowing
               ? "Đã kết thúc lượt xem Shadowing"
               : "Đã kết thúc lượt xem Dictation"
-            : isShadowing
-              ? "Chúc Mừng! Bạn Đã Hoàn Thành Bài Shadowing!"
-              : "Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!"}
+            : !isFullyCompleted
+              ? isShadowing
+                ? "Đã kết thúc lượt luyện Shadowing"
+                : "Đã kết thúc lượt luyện Dictation"
+              : isShadowing
+                ? "Chúc Mừng! Bạn Đã Hoàn Thành Bài Shadowing!"
+                : "Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!"}
         </h3>
         <p className="text-xs sm:text-sm font-medium text-sub mt-1 max-w-md">
           {resolvedCompletedCount === 0
             ? isShadowing
               ? "Bạn chưa thu âm câu nào trong bài này. Hãy chọn làm lại để bắt đầu ghi điểm."
               : "Bạn chưa tự gõ câu nào trong bài này. Hãy chọn làm lại để tích lũy XP."
-            : isShadowing
-              ? `Bạn đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu theo ngữ điệu tự nhiên.`
-              : `Bạn đã tự nghe và hoàn thành ${resolvedCompletedCount}/${totalSentencesCount} câu trong bài học này.`}
+            : !isFullyCompleted
+              ? isShadowing
+                ? `Bạn đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu. Hoàn thành toàn bộ bài để nhận thưởng +50 XP.`
+                : `Bạn đã tự nghe và hoàn thành ${resolvedCompletedCount}/${totalSentencesCount} câu. Hoàn thành toàn bộ bài để nhận thưởng +50 XP.`
+              : isShadowing
+                ? `Bạn đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu theo ngữ điệu tự nhiên.`
+                : `Bạn đã tự nghe và hoàn thành ${resolvedCompletedCount}/${totalSentencesCount} câu trong bài học này.`}
         </p>
 
         {/* 4 Editorial Metrics */}

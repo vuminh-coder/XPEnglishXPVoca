@@ -11,6 +11,7 @@ import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { EXTENDED_SHADOWING_LESSONS } from "@/features/shadowing/data/extendedShadowingData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { isAuthenticatedUserId, resolveCanonicalLessonId } from "@/features/listening/utils/lessonIdHelper";
+import { invalidateListeningLessonCaches } from "@/features/listening/utils/lessonCacheKey";
 
 const MAX_DAILY_LISTENING_XP = 600;
 const MAX_DAILY_LISTENING_MINUTES = 180;
@@ -265,6 +266,7 @@ export async function POST(request: Request) {
             ],
           },
           select: {
+            status: true,
             timeSpent: true,
             completedSentences: true,
             inlineAiScores: true,
@@ -414,7 +416,13 @@ export async function POST(request: Request) {
         const updateData: Prisma.ListeningProgressUpdateInput = {
           lastPracticedAt: new Date(),
         };
-        if (body.status !== undefined) updateData.status = body.status;
+        if (body.status !== undefined) {
+          // Never downgrade an already COMPLETED lesson back to IN_PROGRESS
+          updateData.status =
+            prevProgress?.status === "COMPLETED" && body.status === "IN_PROGRESS"
+              ? "COMPLETED"
+              : body.status;
+        }
         if (nextCompletedUnion !== undefined) {
           updateData.completedSentences = nextCompletedUnion as Prisma.InputJsonValue;
         }
@@ -562,15 +570,9 @@ export async function POST(request: Request) {
       invalidateDashboardCache(userId);
     }
 
-    // Invalidate detail cache for both input lessonId and canonical targetLessonId
+    // Invalidate unified v7+ detail and list caches for both input and canonical IDs
     const resolvedId = String((result as any)?.targetLessonId || lessonId);
-    const escapedLessonId = lessonId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const escapedResolvedId = resolvedId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    memoryCache.delete(`listening_lesson_detail:${lessonId}:${userId}`);
-    memoryCache.delete(`listening_lesson_detail:${resolvedId}:${userId}`);
-    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${escapedLessonId}`));
-    memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${escapedResolvedId}`));
-    memoryCache.invalidatePattern(/listening_lessons/);
+    invalidateListeningLessonCaches(memoryCache, [lessonId, resolvedId]);
 
     return NextResponse.json({
       success: true,
@@ -661,12 +663,7 @@ export async function DELETE(request: Request) {
       },
     });
 
-    for (const idToClear of lessonIdsToDelete) {
-      memoryCache.delete(`listening_lesson_detail:${idToClear}:${userId}`);
-      const escaped = idToClear.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      memoryCache.invalidatePattern(new RegExp(`listening_lesson_detail:${escaped}`));
-    }
-    memoryCache.invalidatePattern(/listening_lessons/);
+    invalidateListeningLessonCaches(memoryCache, lessonIdsToDelete);
     invalidateDashboardCache(userId);
 
     return NextResponse.json({

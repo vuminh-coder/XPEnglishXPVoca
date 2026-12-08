@@ -345,6 +345,35 @@ export function checkEquivalenceMatch(input: string, target: string): boolean {
 
   if (cIn === cTarget) return true;
 
+  // Guard polarity inversions: affirmative auxiliary verbs must never match negative contractions (e.g. "will" != "won't")
+  const NEGATIVE_CONTRACTION_POS_GUARD: Record<string, Set<string>> = {
+    wont: new Set(["will"]),
+    "won't": new Set(["will"]),
+    didnt: new Set(["did"]),
+    "didn't": new Set(["did"]),
+    isnt: new Set(["is"]),
+    "isn't": new Set(["is"]),
+    arent: new Set(["are"]),
+    "aren't": new Set(["are"]),
+    wasnt: new Set(["was"]),
+    "wasn't": new Set(["was"]),
+    werent: new Set(["were"]),
+    "weren't": new Set(["were"]),
+    havent: new Set(["have"]),
+    "haven't": new Set(["have"]),
+    hasnt: new Set(["has"]),
+    "hasn't": new Set(["has"]),
+    hadnt: new Set(["had"]),
+    "hadn't": new Set(["had"]),
+  };
+
+  if (
+    NEGATIVE_CONTRACTION_POS_GUARD[cIn]?.has(cTarget) ||
+    NEGATIVE_CONTRACTION_POS_GUARD[cTarget]?.has(cIn)
+  ) {
+    return false;
+  }
+
   // Check map
   const mapped = EQUIVALENCE_MAP[cIn] || EQUIVALENCE_MAP[normIn];
   if (mapped && (mapped.includes(cTarget) || mapped.includes(normTarget))) return true;

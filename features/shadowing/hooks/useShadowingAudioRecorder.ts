@@ -143,8 +143,13 @@ export function useShadowingAudioRecorder({
     };
   }, [clearAutoAdvanceTimer]);
 
-  // Sync initial sentence scores from DB when lesson loads (ignoring internal __dictationDone / __shadowingDone metadata)
+  // Sync initial sentence scores & clear pending timers when lesson loads
   useEffect(() => {
+    clearAutoAdvanceTimer();
+    if (progressDebounceTimerRef.current) {
+      clearTimeout(progressDebounceTimerRef.current);
+      progressDebounceTimerRef.current = null;
+    }
     const rawScores = currentLesson?.userProgress?.inlineAiScores;
     if (rawScores && typeof rawScores === "object" && !Array.isArray(rawScores)) {
       const numericScores: { [idx: number]: number } = {};
@@ -159,7 +164,7 @@ export function useShadowingAudioRecorder({
     } else {
       setSentenceScores({});
     }
-  }, [currentLesson?.id]);
+  }, [currentLesson?.id, clearAutoAdvanceTimer]);
 
   // Clean up timers & AudioContext on unmount
   useEffect(() => {
@@ -372,14 +377,16 @@ export function useShadowingAudioRecorder({
         if (overall >= 80) {
           const nextCompleted = { ...completedSentences, [currentSentenceIndex]: true };
           setCompletedSentences(nextCompleted);
+          const completedIndicesAll = Object.keys(nextCompleted)
+            .filter((k) => nextCompleted[Number(k)])
+            .map(Number);
+          const isLessonFullyMastered =
+            totalSentencesCount > 0 && completedIndicesAll.length >= totalSentencesCount;
 
           // Save progress to PostgreSQL Neon (skip guests / local_user to avoid 401)
           if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
-            const completedIndices = Object.keys(nextCompleted)
-              .filter((k) => nextCompleted[Number(k)])
-              .map(Number);
-            const isAllDone =
-              totalSentencesCount > 0 && completedIndices.length >= totalSentencesCount;
+            const completedIndices = completedIndicesAll;
+            const isAllDone = isLessonFullyMastered;
 
             try {
               if (isAllDone) {
@@ -434,18 +441,21 @@ export function useShadowingAudioRecorder({
           addToast({
             type: "success",
             title: `Đã đạt - ${overall} điểm (+15 XP)`,
-            message: autoNextSentence
-              ? `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Tự động chuyển câu sau 5s...`
-              : `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Bấm Enter để sang câu tiếp theo.`,
+            message: isLessonFullyMastered
+              ? `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Đang tổng kết bài học...`
+              : autoNextSentence
+                ? `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Tự động chuyển câu sau 5s...`
+                : `Chúc mừng bạn đã đạt chuẩn phát âm (${overall} điểm)! Bấm Enter để sang câu tiếp theo.`,
           });
 
-          // Tự động chuyển câu sau ~5s khi đạt chuẩn (>= 80) và đang bật Tự động tiếp
-          if (autoNextSentence && onAutoAdvance) {
+          // Tự động chuyển câu khi bật Tự động tiếp, HOẶC tự động tổng kết khi vừa hoàn thành 100% câu cuối (LS-14)
+          if ((autoNextSentence || isLessonFullyMastered) && onAutoAdvance) {
             clearAutoAdvanceTimer();
+            const delayMs = isLessonFullyMastered ? 1200 : 5000;
             autoAdvanceTimerRef.current = setTimeout(() => {
               autoAdvanceTimerRef.current = null;
               onAutoAdvance();
-            }, 5000);
+            }, delayMs);
           }
         } else {
           // Chưa đạt (< 80): Giữ nguyên câu đó
