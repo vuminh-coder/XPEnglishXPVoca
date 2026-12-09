@@ -7,7 +7,11 @@ import {
   SkillAnalyticsCard,
   SKILL_THEMES,
 } from "@/features/analytics";
-import { getRollingMonthList, ROLLING_30D_TODAY_INDEX } from "@/features/analytics/utils/months";
+import {
+  getRollingMonthList,
+  ROLLING_30D_TODAY_INDEX,
+  createZeroMilestoneSeries,
+} from "@/features/analytics/utils/months";
 import { get30DaySkillAnalytics } from "@/stores/skillChartStore";
 
 import { BarChart3, Trophy, Flame, BookmarkCheck, Clock, Target } from "lucide-react";
@@ -95,7 +99,10 @@ export default function AnalyticsLoading() {
             modeFilter="Dictation"
             setModeFilter={() => {}}
             currentTheme={SKILL_THEMES.Dictation}
-            activeSkillData={{ minutes: [0, 0, 0, 0, 0, 0, 0, 0], xp: [0, 0, 0, 0, 0, 0, 0, 0] }}
+            activeSkillData={{
+              minutes: createZeroMilestoneSeries(dates.length),
+              xp: createZeroMilestoneSeries(dates.length),
+            }}
             dates={dates}
             selectedDayIndex={ROLLING_30D_TODAY_INDEX}
             setSelectedDayIndex={() => {}}

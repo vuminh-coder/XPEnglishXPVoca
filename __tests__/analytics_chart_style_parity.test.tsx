@@ -12,10 +12,15 @@ import { PodiumTop3Card } from "@/features/analytics/components/leaderboard/Podi
 import { LeaderboardListView } from "@/features/analytics/components/leaderboard/LeaderboardListView";
 import { SKILL_THEMES } from "@/features/analytics/constants";
 import {
+  CHART_HEIGHT,
   CHART_Y_COORDS,
+  DASHBOARD_CHART_HEIGHT,
+  DASHBOARD_CHART_Y_COORDS,
   buildSmoothChartPaths,
   useInterpolatedYPoints,
 } from "@/features/analytics/utils/chartGeometry";
+import { DashboardSkillChartCard } from "@/features/dashboard/components/DashboardSkillChartCard";
+import DashboardLoading from "@/app/(dashboard)/dashboard/loading";
 
 class MockResizeObserver {
   observe() {}
@@ -47,20 +52,20 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
     expect(result.current).toEqual([204, 150, 90]);
   });
 
-  it("2. HighDpiWaveformChart renders Dashboard header, 5 quarter-step gridlines, single-channel axis buttons, and toggle-back Today", () => {
+  it("2. HighDpiWaveformChart renders Dashboard header, 5 quarter-step gridlines, 7 single-channel axis buttons, and toggle-back Today", () => {
     const onSelectDayIndex = vi.fn();
-    const dates = ["6/11", "10/11", "14/11", "18/11", "22/11", "26/11", "30/11", "Hôm nay"];
+    const dates = ["13/11", "18/11", "23/11", "28/11", "3/12", "8/12", "Hôm nay"];
     const { container } = render(
       <HighDpiWaveformChart
         title="Thời lượng luyện tập"
-        values={[10, 25, 0, 45, 30, 12, 5, 20]}
+        values={[10, 25, 0, 45, 30, 12, 20]}
         chartType="MINUTES"
         themeColor="var(--color-primary-text)"
         darkThemeColor="var(--color-primary-text)"
         gradientId="testMinutesGrad"
         unit="phút"
         dates={dates}
-        selectedDayIndex={7}
+        selectedDayIndex={6}
         onSelectDayIndex={onSelectDayIndex}
       />
     );
@@ -71,8 +76,13 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
     });
     expect(container.querySelectorAll("svg line").length).toBe(6); // 5 gridlines + 1 vertical guide line
 
+    // 7 milestone columns matching Dashboard parity
+    const axisGrid = container.querySelector(".grid-cols-7");
+    expect(axisGrid).toBeTruthy();
+    expect(axisGrid?.querySelectorAll("button").length).toBe(7);
+
     // Dashboard-style totals & peak readout without middots
-    expect(screen.getByText("147 phút")).toBeTruthy();
+    expect(screen.getByText("142 phút")).toBeTruthy();
     expect(screen.getAllByText("45m").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("20 phút")).toBeTruthy();
     expect(container.textContent).not.toContain("·");
@@ -80,7 +90,7 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
     // No duplicate interactive role="button" on SVG <rect> overlays
     expect(container.querySelectorAll('svg rect[role="button"]').length).toBe(0);
 
-    // Keyboard ArrowLeft from Today navigates to previous historical milestone
+    // Keyboard ArrowLeft from Today navigates to previous historical milestone (index 5)
     const todayBtn = screen.getByRole("button", { name: "Hôm nay" });
     expect(todayBtn.className).toContain("font-sans");
     expect(todayBtn.className).not.toContain("font-mono");
@@ -88,7 +98,7 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
     expect(todayBtn.className).toContain("border-[var(--color-warning)]");
 
     fireEvent.keyDown(todayBtn, { key: "ArrowLeft" });
-    expect(onSelectDayIndex).toHaveBeenCalledWith(6);
+    expect(onSelectDayIndex).toHaveBeenCalledWith(5);
 
     fireEvent.click(todayBtn);
     expect(onSelectDayIndex).toHaveBeenCalledWith(null);
@@ -96,7 +106,7 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
 
   it("3. SkillAnalyticsCard uses CSS variable theme tokens, ArrowRight/ArrowLeft tab navigation, and Sentence case CTA", () => {
     const setModeFilter = vi.fn();
-    const dates = ["6/11", "10/11", "14/11", "18/11", "22/11", "26/11", "30/11", "Hôm nay"];
+    const dates = ["13/11", "18/11", "23/11", "28/11", "3/12", "8/12", "Hôm nay"];
 
     Object.values(SKILL_THEMES).forEach((theme) => {
       expect(theme.color.startsWith("var(--color-")).toBe(true);
@@ -110,11 +120,11 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
         setModeFilter={setModeFilter}
         currentTheme={SKILL_THEMES.Dictation}
         activeSkillData={{
-          minutes: [0, 15, 30, 0, 20, 10, 5, 12],
-          xp: [0, 40, 80, 0, 50, 25, 10, 30],
+          minutes: [0, 15, 30, 0, 20, 10, 12],
+          xp: [0, 40, 80, 0, 50, 25, 30],
         }}
         dates={dates}
-        selectedDayIndex={7}
+        selectedDayIndex={6}
         setSelectedDayIndex={vi.fn()}
       />
     );
@@ -143,11 +153,11 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
         setModeFilter={setModeFilter}
         currentTheme={SKILL_THEMES["Từ vựng"]}
         activeSkillData={{
-          minutes: [0, 15, 30, 0, 20, 10, 5, 12],
-          xp: [0, 40, 80, 0, 50, 25, 10, 30],
+          minutes: [0, 15, 30, 0, 20, 10, 12],
+          xp: [0, 40, 80, 0, 50, 25, 30],
         }}
         dates={dates}
-        selectedDayIndex={7}
+        selectedDayIndex={6}
         setSelectedDayIndex={vi.fn()}
       />
     );
@@ -157,7 +167,7 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
     );
   });
 
-  it("4. WaveformChartSkeleton mirrors Dashboard 5-step gridlines", () => {
+  it("4. WaveformChartSkeleton mirrors Dashboard 5-step gridlines and 7-column axis", () => {
     const { container } = render(
       <WaveformChartSkeleton
         title="Thời lượng luyện tập"
@@ -166,6 +176,8 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
       />
     );
     expect(container.querySelectorAll("svg line").length).toBe(5);
+    expect(container.querySelector(".grid-cols-7")).toBeTruthy();
+    expect(container.querySelectorAll(".grid-cols-7 > div").length).toBe(7);
     expect(screen.getByText("60m")).toBeTruthy();
     expect(screen.getByText("0m")).toBeTruthy();
   });
@@ -249,5 +261,66 @@ describe("Analytics Charts — Dashboard Style Parity Suite", () => {
     expect(screen.getByText("#1")).toBeTruthy();
     expect(screen.queryByText("TOP 1")).toBeNull();
     expect(screen.getByText("Chưa có thêm học viên trong tuần này")).toBeTruthy();
+  });
+
+  it("7. DashboardSkillChartCard & DashboardLoading adopt Analytics UI/UX parity with expanded 252px height while preserving data logic", () => {
+    expect(DASHBOARD_CHART_HEIGHT).toBe(252);
+    expect(DASHBOARD_CHART_HEIGHT).toBeGreaterThan(CHART_HEIGHT);
+    expect(DASHBOARD_CHART_Y_COORDS).toEqual([40, 89, 138, 187, 236]);
+
+    const onSelectDayDate = vi.fn();
+    const weekData = [
+      { day: "2 Th12", isoDate: "2026-12-02", minutes: 15, isToday: false, isFuture: false },
+      { day: "3 Th12", isoDate: "2026-12-03", minutes: 45, isToday: false, isFuture: false },
+      { day: "4 Th12", isoDate: "2026-12-04", minutes: 0, isToday: false, isFuture: false },
+      { day: "5 Th12", isoDate: "2026-12-05", minutes: 20, isToday: false, isFuture: false },
+      { day: "6 Th12", isoDate: "2026-12-06", minutes: 30, isToday: true, isFuture: false },
+      { day: "7 Th12", isoDate: "2026-12-07", minutes: 99, isToday: false, isFuture: true },
+      { day: "8 Th12", isoDate: "2026-12-08", minutes: 50, isToday: false, isFuture: true },
+    ];
+
+    const { container } = render(
+      <DashboardSkillChartCard
+        activeSkillTab="writing"
+        setActiveSkillTab={vi.fn()}
+        selectedDayDate="2026-12-06"
+        onSelectDayDate={onSelectDayDate}
+        isLoadingChart={false}
+        skillWeeklyChartData={weekData}
+      />
+    );
+
+    const svg = container.querySelector("svg[role='img']") as SVGElement;
+    expect(svg).toBeTruthy();
+    expect(svg.getAttribute("height")).toBe("252");
+    expect(container.querySelector("defs linearGradient#dashboardSkillGrad-writing")).toBeTruthy();
+    expect(container.querySelectorAll("svg line").length).toBe(6); // 5 gridlines + 1 vertical guide
+
+    // Data & numbers remain exact: future days (99, 50) excluded from totals (110m) and peak (45m)
+    expect(screen.getByText("110 phút")).toBeTruthy();
+    expect(screen.getAllByText("45m").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("30m").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("30 phút")).toBeTruthy();
+    expect(container.textContent).not.toContain("·");
+
+    // Y-axis tick typography uses readable 13px sizing
+    const zeroTick = screen.getByText("0m");
+    expect(zeroTick.getAttribute("font-size")).toBe("13");
+
+    // Borderless Analytics-style footer link for writing -> /study/practice?tab=sentence
+    const ctaLink = screen.getByRole("link", { name: /Ghép câu/i });
+    expect(ctaLink.getAttribute("href")).toBe("/study/practice?tab=sentence");
+    expect(ctaLink.className).not.toContain("border");
+
+    // ArrowLeft keyboard navigation from Today moves to non-future prior column (index 3 -> 2026-12-05)
+    const axisBtns = container.querySelectorAll(".grid-cols-7 button");
+    expect(axisBtns).toHaveLength(7);
+    fireEvent.keyDown(axisBtns[4], { key: "ArrowLeft" });
+    expect(onSelectDayDate).toHaveBeenCalledWith("2026-12-05");
+
+    // DashboardLoading matches 252px SVG skeleton height 1:1
+    const { container: loadingContainer } = render(<DashboardLoading />);
+    const loadingSvg = loadingContainer.querySelector("svg[height='252']");
+    expect(loadingSvg).toBeTruthy();
   });
 });

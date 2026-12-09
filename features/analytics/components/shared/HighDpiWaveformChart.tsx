@@ -13,6 +13,10 @@ import {
   useChartWidth,
   useInterpolatedYPoints,
 } from "../../utils/chartGeometry";
+import {
+  alignSeriesToLength,
+  clampChartSelectedDayIndex,
+} from "../../utils/months";
 
 interface HighDpiWaveformChartProps {
   title: string;
@@ -52,8 +56,16 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
   const chartEndX = svgW - padRight;
   const isXpChart = chartType === "XP";
 
-  const maxDataVal = Math.max(...values, 0);
-  const totalDataVal = values.reduce((a, b) => a + b, 0);
+  const plottedValues = useMemo(
+    () =>
+      dates.length > 0
+        ? alignSeriesToLength(values, dates.length)
+        : alignSeriesToLength(values, values.length),
+    [values, dates.length]
+  );
+
+  const maxDataVal = Math.max(...plottedValues, 0);
+  const totalDataVal = plottedValues.reduce((a, b) => a + b, 0);
   const defaultMax = isXpChart ? 40 : 60;
   const dynamicMax =
     maxDataVal > defaultMax ? Math.ceil(maxDataVal / 20) * 20 : defaultMax;
@@ -68,17 +80,17 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
 
   const targetYPoints = useMemo(
     () =>
-      values.map((val) => {
+      plottedValues.map((val) => {
         const ratio = dynamicMax > 0 ? Math.min(1, Math.max(0, val) / dynamicMax) : 0;
         return baselineY - ratio * (baselineY - padTop);
       }),
-    [values, dynamicMax, baselineY, padTop]
+    [plottedValues, dynamicMax, baselineY, padTop]
   );
   const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320);
 
   const colWidth =
-    Math.max(1, chartEndX - padLeft) / Math.max(values.length, 1);
-  const points = values.map((val, idx) => {
+    Math.max(1, chartEndX - padLeft) / Math.max(plottedValues.length, 1);
+  const points = plottedValues.map((val, idx) => {
     const x = padLeft + (idx + 0.5) * colWidth;
     const fallbackRatio =
       dynamicMax > 0 ? Math.min(1, Math.max(0, val) / dynamicMax) : 0;
@@ -96,10 +108,11 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
   const detectedTodayIdx = dates.findIndex((d) => d === "Hôm nay");
   const todayIdx =
     detectedTodayIdx >= 0 ? detectedTodayIdx : Math.max(0, dates.length - 1);
-  const activeIdx =
-    selectedDayIndex !== null && selectedDayIndex < points.length
-      ? selectedDayIndex
-      : todayIdx;
+  const activeIdx = clampChartSelectedDayIndex(
+    selectedDayIndex,
+    points.length,
+    todayIdx
+  );
   const activePoint = points[activeIdx] || points[0];
 
   const accentStyle = {
@@ -117,8 +130,8 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
         padLeft,
         padRight,
         svgW,
-        charWidth: 7.4,
-        badgeHeight: 22,
+        charWidth: 7.8,
+        badgeHeight: 24,
         gap: 12,
       })
     : null;
@@ -132,6 +145,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
     : "font-bold font-sans text-brand-text tabular-nums";
 
   const focusAxisButton = (idx: number) => {
+    if (dates.length === 0) return;
     const clamped = Math.max(0, Math.min(dates.length - 1, idx));
     onSelectDayIndex(clamped);
     const btn = axisRef.current?.querySelectorAll<HTMLButtonElement>("button")[clamped];
@@ -252,7 +266,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
                     y={y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    fontSize={11}
+                    fontSize={13}
                     className="fill-[var(--color-text-muted)] font-sans font-semibold tabular-nums"
                   >
                     {step}
@@ -329,7 +343,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill={themeColor}
-                  fontSize={12.5}
+                  fontSize={13.5}
                   className="font-sans font-bold tracking-tight tabular-nums select-none fill-[var(--chart-accent)] dark:fill-[var(--chart-accent-dark)]"
                 >
                   {activeLabel}
@@ -337,7 +351,7 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
               </g>
             )}
 
-            {/* Pointer Hitboxes (Keyboard accessibility lives on the 8 axis buttons below) */}
+            {/* Pointer Hitboxes (Keyboard accessibility lives on the axis buttons below) */}
             {points.map((_, idx) => (
               <rect
                 key={`col-hitbox-${idx}`}
@@ -358,11 +372,17 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
           </svg>
         </div>
 
-        {/* 8 Interactive Column Buttons with Arrow Key Navigation */}
+        {/* Interactive Column Buttons with Arrow Key Navigation */}
         <div
           ref={axisRef}
-          style={{ paddingLeft: padLeft, paddingRight: padRight }}
-          className="grid grid-cols-8 text-center pt-0 pb-1.5 gap-0"
+          style={{
+            paddingLeft: padLeft,
+            paddingRight: padRight,
+            ...(dates.length !== 7
+              ? { gridTemplateColumns: `repeat(${Math.max(dates.length, 1)}, minmax(0, 1fr))` }
+              : {}),
+          }}
+          className={`grid ${dates.length === 7 ? "grid-cols-7" : ""} text-center pt-0 pb-1.5 gap-0`}
         >
           {dates.map((dateLabel, i) => {
             const isSelected = activeIdx === i;

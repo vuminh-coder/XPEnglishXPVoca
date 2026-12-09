@@ -5,6 +5,8 @@ export interface UserPreferences {
   notifyChallenge?: boolean;
   notifyStreak?: boolean;
   darkMode?: boolean;
+  hideFromLeaderboard?: boolean;
+  leaderboardAlias?: string;
 }
 
 export interface User {

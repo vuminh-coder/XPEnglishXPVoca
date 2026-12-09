@@ -39,6 +39,10 @@ import { useDashboardOverview } from "@/features/dashboard/hooks/useDashboardOve
 import { useDashboardLeaderboard } from "@/features/dashboard/hooks/useDashboardLeaderboard";
 import { useActiveRoadmapMission } from "@/features/dashboard/hooks/useActiveRoadmapMission";
 import { getWeekDateRange } from "@/shared/utils/dateUtils";
+import {
+  DASHBOARD_CHART_BASELINE_Y,
+  DASHBOARD_CHART_PAD_TOP,
+} from "@/features/analytics/utils/chartGeometry";
 import type { StreakWeekDayStatus } from "@/features/dashboard/components/DashboardStreakStudio";
 
 const DashboardAiTutorWidget = dynamic(
@@ -185,10 +189,11 @@ export default function DashboardPage() {
   }, [skillWeeklyChartData]);
 
   const targetYPoints = useMemo(() => {
+    const plotRange = DASHBOARD_CHART_BASELINE_Y - DASHBOARD_CHART_PAD_TOP;
     return skillWeeklyChartData.map((d) => {
       const val = d.isFuture ? 0 : d.minutes;
       const ratio = Math.min(1, Math.max(0, val) / maxSkillMinutes);
-      return 204 - ratio * 164;
+      return DASHBOARD_CHART_BASELINE_Y - ratio * plotRange;
     });
   }, [skillWeeklyChartData, maxSkillMinutes]);
 
@@ -338,7 +343,7 @@ export default function DashboardPage() {
             </div>
 
             {/* 2.2. Weekly Practice Chart (Flat on Folio Paper) */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 bg-canvas">
+            <div className="px-4 sm:px-6 py-6 sm:py-7 bg-canvas">
               <DashboardWidgetErrorBoundary widgetName="Biểu đồ kỹ năng">
                 <DashboardSkillChartCard
                   activeSkillTab={activeSkillTab}

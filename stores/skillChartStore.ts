@@ -1,7 +1,9 @@
 // lib/store/skillChartStore.ts
 import {
-  ROLLING_30D_BUCKET_RANGES,
   ROLLING_30D_TODAY_INDEX,
+  aggregateRolling30DayBuckets,
+  buildMonSunHeatmapMatrix,
+  getRolling30DayMilestoneDates,
 } from "@/features/analytics/utils/months";
 
 export type SkillType = "dictation" | "shadowing" | "speaking" | "vocab" | "writing";
@@ -337,24 +339,20 @@ export async function hydrateSkillMinutesFromBackend(
 }
 
 /**
- * Get 30-day date series, minutes, and XP for line charts
+ * Get 30-day date series (7 milestones), minutes, and XP for line charts
  */
 export function get30DaySkillAnalytics(
   userId: string | undefined,
   skillFilter?: SkillType | SkillModeName,
-  storageProvider?: Storage
+  storageProvider?: Storage,
+  referenceDate: Date = new Date()
 ): { dates: string[]; minutes: number[]; xp: number[]; todayIndex: number } {
   const store = storageProvider || (typeof window !== "undefined" ? localStorage : null);
   const validUserId = userId || "guest";
-  const today = new Date();
 
-  // 8 historical buckets spanning -29..0, ending at Hôm nay (index 7)
-  const bucketRanges = ROLLING_30D_BUCKET_RANGES;
+  // 7 historical buckets spanning -29..0 in +07:00, ending at Hôm nay (index 6)
+  const dates = getRolling30DayMilestoneDates(referenceDate);
   const todayIndex = ROLLING_30D_TODAY_INDEX;
-
-  const dates: string[] = [];
-  const minutes: number[] = [];
-  const xp: number[] = [];
 
   let skillMinMap: Record<string, number> = {};
   let skillXpMap: Record<string, number> = {};
@@ -378,110 +376,100 @@ export function get30DaySkillAnalytics(
     skillXpMap = sanitizeMinutesMap(rawXp);
   }
 
-  bucketRanges.forEach((range) => {
-    const d = new Date(today);
-    d.setDate(d.getDate() + range.dateOffset);
-    const dayNum = d.getDate();
-    const monthNum = d.getMonth() + 1;
-
-    if (range.dateOffset === 0) {
-      dates.push("Hôm nay");
-    } else {
-      dates.push(`${dayNum}/${monthNum}`);
-    }
-
-    if (range.startOffset > 0) {
-      minutes.push(0);
-      xp.push(0);
-      return;
-    }
-
-    let bMin = 0;
-    let bXp = 0;
-    for (let dayOffset = range.startOffset; dayOffset <= range.endOffset; dayOffset++) {
-      const dt = new Date(today);
-      dt.setDate(dt.getDate() + dayOffset);
-      const isoKey = getLocalDateString(dt);
-
-      if (skillFilter) {
-        bMin += skillMinMap[isoKey] || 0;
-        bXp += skillXpMap[isoKey] || 0;
-      } else {
-        bMin += genMinMap[isoKey] || 0;
-        bXp += genXpMap[isoKey] || 0;
-      }
-    }
-
-    minutes.push(bMin);
-    xp.push(bXp);
-  });
+  const minutes = aggregateRolling30DayBuckets(
+    skillFilter ? skillMinMap : genMinMap,
+    referenceDate
+  );
+  const xp = aggregateRolling30DayBuckets(
+    skillFilter ? skillXpMap : genXpMap,
+    referenceDate
+  );
 
   return { dates, minutes, xp, todayIndex };
 }
 
+/** Clears cached skill/daily localStorage keys belonging to a user on logout. */
+export function clearUserAnalyticsLocalStorage(
+  userId: string | undefined | null,
+  storageProvider?: Storage
+): void {
+  const store =
+    storageProvider || (typeof window !== "undefined" ? localStorage : null);
+  const cleanId = typeof userId === "string" ? userId.trim() : "";
+  if (!store || !cleanId) return;
+
+  const keysToRemove = new Set<string>([
+    `xp_voca_user_${cleanId}`,
+    `xp_voca_daily_minutes_${cleanId}`,
+    `xp_voca_daily_xp_${cleanId}`,
+  ]);
+  (Object.keys(SKILL_CONFIGS) as SkillType[]).forEach((skillKey) => {
+    const modeLabel = SKILL_CONFIGS[skillKey].label;
+    keysToRemove.add(`xp_voca_skill_minutes_${cleanId}_${skillKey}`);
+    keysToRemove.add(`xp_voca_daily_minutes_${cleanId}_${skillKey}`);
+    keysToRemove.add(`xp_voca_daily_minutes_${cleanId}_${modeLabel}`);
+    keysToRemove.add(`xp_voca_daily_xp_${cleanId}_${skillKey}`);
+    keysToRemove.add(`xp_voca_daily_xp_${cleanId}_${modeLabel}`);
+  });
+  ["Dictation", "Shadowing", "Nói", "Từ vựng", "Viết"].forEach((legacyLabel) => {
+    keysToRemove.add(`xp_voca_daily_minutes_${cleanId}_${legacyLabel}`);
+    keysToRemove.add(`xp_voca_daily_xp_${cleanId}_${legacyLabel}`);
+  });
+
+  if (typeof Object.keys === "function") {
+    try {
+      for (let i = 0; i < store.length; i++) {
+        const key = store.key(i);
+        if (
+          key &&
+          (key.startsWith(`xp_voca_daily_minutes_${cleanId}`) ||
+            key.startsWith(`xp_voca_daily_xp_${cleanId}`) ||
+            key.startsWith(`xp_voca_skill_minutes_${cleanId}`) ||
+            key.startsWith(`xp_voca_last_active_${cleanId}`))
+        ) {
+          keysToRemove.add(key);
+        }
+      }
+    } catch {}
+  }
+
+  keysToRemove.forEach((k) => {
+    try {
+      store.removeItem(k);
+    } catch {}
+  });
+}
+
 /**
- * Get 6-month (24 weeks x 7 days = 168 days) heatmap contribution matrix data
+ * Get 6-month (24 weeks x 7 days T2->CN in +07:00) heatmap contribution matrix data
  */
 export interface HeatmapTileData {
   intensity: number; // 0, 1, 2, 3
   count: number;     // Number of activities
-  dateStr: string;   // E.g. "Ngày 14 Feb 2026"
+  dateStr: string;   // E.g. "Ngày 14 Thg 2, 2026"
   isoDate: string;
+  isFuture?: boolean;
 }
 
 export function get6MonthHeatmapAnalytics(
   userId: string | undefined,
-  storageProvider?: Storage
+  storageProvider?: Storage,
+  referenceDate: Date = new Date()
 ): { weeks: HeatmapTileData[][]; totalActivities: number } {
   const store = storageProvider || (typeof window !== "undefined" ? localStorage : null);
   const validUserId = userId || "guest";
   const genMinMap = store ? sanitizeMinutesMap(store.getItem(`xp_voca_daily_minutes_${validUserId}`)) : {};
   const genXpMap = store ? sanitizeMinutesMap(store.getItem(`xp_voca_daily_xp_${validUserId}`)) : {};
 
-  const today = new Date();
-  const monthNames = ["Thg 1", "Thg 2", "Thg 3", "Thg 4", "Thg 5", "Thg 6", "Thg 7", "Thg 8", "Thg 9", "Thg 10", "Thg 11", "Thg 12"];
+  const dailyActivityMap: Record<string, { minutes: number; xp: number }> = {};
+  const allDates = new Set([...Object.keys(genMinMap), ...Object.keys(genXpMap)]);
+  allDates.forEach((iso) => {
+    dailyActivityMap[iso] = {
+      minutes: genMinMap[iso] || 0,
+      xp: genXpMap[iso] || 0,
+    };
+  });
 
-  let totalActivities = 0;
-  const totalDays = 24 * 7; // 168 days
-  const startDate = new Date(today);
-  startDate.setDate(startDate.getDate() - totalDays + 1);
-
-  const daysData: HeatmapTileData[] = [];
-
-  for (let i = 0; i < totalDays; i++) {
-    const d = new Date(startDate);
-    d.setDate(d.getDate() + i);
-
-    const isoDate = getLocalDateString(d);
-    const dayNum = d.getDate();
-    const monthName = monthNames[d.getMonth()];
-    const year = d.getFullYear();
-    const dateStr = `Ngày ${dayNum} ${monthName}, ${year}`;
-
-    const dayMin = genMinMap[isoDate] || 0;
-    const dayXp = genXpMap[isoDate] || 0;
-
-    let count = 0;
-    if (dayMin > 0 || dayXp > 0) {
-      count = Math.max(1, Math.floor(dayMin / 3) + Math.floor(dayXp / 15));
-    }
-
-    totalActivities += count;
-
-    let intensity = 0;
-    if (count >= 5) intensity = 3;
-    else if (count >= 3) intensity = 2;
-    else if (count >= 1) intensity = 1;
-
-    daysData.push({ intensity, count, dateStr, isoDate });
-  }
-
-  // Chunk into 24 weeks (7 days per week)
-  const weeks: HeatmapTileData[][] = [];
-  for (let w = 0; w < 24; w++) {
-    weeks.push(daysData.slice(w * 7, (w + 1) * 7));
-  }
-
-  return { weeks, totalActivities };
+  return buildMonSunHeatmapMatrix(dailyActivityMap, referenceDate, 24);
 }
 

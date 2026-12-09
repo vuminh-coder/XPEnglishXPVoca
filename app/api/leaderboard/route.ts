@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+} from "@/infrastructure/database/dbErrors";
 import { formatCleanName } from "@/shared/utils/formatName";
+import {
+  extractLeaderboardPrivacy,
+  formatGuestLeaderboardDisplayName,
+} from "@/shared/utils/canonicalSkill";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
 import {
   getLocalDateString,
   getWeekDateRange,
@@ -12,21 +19,66 @@ import {
 
 export const dynamic = "force-dynamic";
 
-interface LeaderboardEntryPayload {
+interface InternalLeaderboardEntry {
   id: string;
   rank: number;
   fullName: string;
-  username: string;
+  displayName: string;
   level: number;
   title: string;
   xp: number;
-  totalXp: number;
   minutesStudied: number;
   streak: number;
   avatarEmoji?: string;
   avatar?: string;
   imageUrl?: string;
   avatarUrl?: string;
+  hideFromLeaderboard?: boolean;
+  leaderboardAlias?: string | null;
+}
+
+type LeaderboardEntryPayload = Record<string, unknown>;
+
+function serializeLeaderboardForViewer(
+  entries: InternalLeaderboardEntry[],
+  isAuthenticatedViewer: boolean
+): LeaderboardEntryPayload[] {
+  const visible = entries.filter((item) => !item.hideFromLeaderboard);
+  return visible.map((item, idx) => {
+    const visibleRank = item.rank > 0 ? item.rank : idx + 1;
+    if (!isAuthenticatedViewer) {
+      const safeName = formatGuestLeaderboardDisplayName(
+        item.fullName || item.displayName,
+        item.leaderboardAlias
+      );
+      return {
+        rank: visibleRank,
+        displayName: safeName,
+        fullName: safeName,
+        avatarEmoji: item.avatarEmoji,
+        level: item.level,
+        title: item.title,
+        xp: item.xp,
+      };
+    }
+
+    const authDisplayName = item.leaderboardAlias || item.displayName || item.fullName;
+    return {
+      id: item.id,
+      rank: visibleRank,
+      displayName: authDisplayName,
+      fullName: authDisplayName,
+      level: item.level,
+      title: item.title,
+      xp: item.xp,
+      minutesStudied: item.minutesStudied,
+      streak: item.streak,
+      avatarEmoji: item.avatarEmoji,
+      avatar: item.avatar,
+      imageUrl: item.imageUrl,
+      avatarUrl: item.avatarUrl,
+    };
+  });
 }
 
 async function resolveCurrentUserPeriodicEntry(
@@ -49,6 +101,7 @@ async function resolveCurrentUserPeriodicEntry(
         id: true,
         fullName: true,
         username: true,
+        preferences: true,
         level: true,
         title: true,
         totalXp: true,
@@ -81,23 +134,25 @@ async function resolveCurrentUserPeriodicEntry(
             },
     });
 
+    const privacy = extractLeaderboardPrivacy(profile.preferences);
     const rawName = profile.fullName || profile.username || "Học viên XP";
+    const resolvedName = privacy.leaderboardAlias || formatCleanName(rawName);
     const dbAvatar = profile.avatarUrl || undefined;
     return {
       id: profile.id,
       rank: aheadCount + 1,
-      fullName: formatCleanName(rawName),
-      username: profile.username || "user",
+      displayName: resolvedName,
+      fullName: resolvedName,
       level: profile.level || 1,
       title: profile.title || "Học viên",
       xp: myXp,
-      totalXp: myXp,
       minutesStudied: myMins,
       streak: profile.currentStreak ?? 0,
       avatarEmoji: profile.avatarEmoji || undefined,
       avatar: dbAvatar,
       imageUrl: dbAvatar,
       avatarUrl: dbAvatar,
+      hiddenFromLeaderboard: privacy.hideFromLeaderboard,
     };
   }
 
@@ -115,13 +170,14 @@ async function resolveCurrentUserPeriodicEntry(
       WHERE user_id = ${currentUserId}
         AND date >= ${startDateStr}
         AND date <= ${todayStr};
-    `.catch(() => []),
+    `,
     prisma.profile.findUnique({
       where: { id: currentUserId },
       select: {
         id: true,
         fullName: true,
         username: true,
+        preferences: true,
         level: true,
         title: true,
         totalXp: true,
@@ -172,27 +228,30 @@ async function resolveCurrentUserPeriodicEntry(
                OR (t.periodic_xp = ${myXp} AND t.periodic_minutes = ${myMins} AND t.user_id < ${currentUserId});
           `;
     aheadCount = Number(aheadRows?.[0]?.ahead_count ?? 0);
-  } catch {
+  } catch (aheadErr) {
+    if (isDatabaseUnavailableError(aheadErr)) throw aheadErr;
     aheadCount = leaders.length;
   }
 
+  const privacy = extractLeaderboardPrivacy(profile.preferences);
   const rawName = profile.fullName || profile.username || "Học viên XP";
+  const resolvedName = privacy.leaderboardAlias || formatCleanName(rawName);
   const dbAvatar = profile.avatarUrl || undefined;
   return {
     id: profile.id,
     rank: aheadCount + 1,
-    fullName: formatCleanName(rawName),
-    username: profile.username || "user",
+    displayName: resolvedName,
+    fullName: resolvedName,
     level: profile.level || 1,
     title: profile.title || "Học viên",
     xp: myXp,
-    totalXp: profile.totalXp || 0,
     minutesStudied: myMins,
     streak: profile.currentStreak ?? 0,
     avatarEmoji: profile.avatarEmoji || undefined,
     avatar: dbAvatar,
     imageUrl: dbAvatar,
     avatarUrl: dbAvatar,
+    hiddenFromLeaderboard: privacy.hideFromLeaderboard,
   };
 }
 
@@ -230,12 +289,32 @@ export async function GET(req: NextRequest) {
         ? getMonthDateRange(today).startOfMonthStr
         : getWeekDateRange(today).startOfWeekStr;
 
-    // 0. Check in-memory TTL cache (60s) for public leaderboard list
+    // 0. Check in-memory TTL cache (60s) of normalized internal leaderboard entries
     const cacheKey = `leaderboard:${period}:${criterion}:${page}:${limit}`;
     const cachedResponse = memoryCache.get<any>(cacheKey);
     if (cachedResponse) {
+      const cachedRawList: InternalLeaderboardEntry[] = Array.isArray(cachedResponse.data)
+        ? cachedResponse.data
+        : [];
+      const serializedData = serializeLeaderboardForViewer(
+        cachedRawList,
+        Boolean(currentUserId)
+      );
+      const cachedPayload = {
+        ...cachedResponse,
+        data: serializedData,
+        meta: {
+          ...(cachedResponse.meta || {}),
+          period,
+          criterion,
+          page,
+          limit,
+          totalReturned: serializedData.length,
+        },
+      };
+
       if (!currentUserId) {
-        return NextResponse.json(cachedResponse, {
+        return NextResponse.json(cachedPayload, {
           status: 200,
           headers: {
             "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
@@ -244,25 +323,24 @@ export async function GET(req: NextRequest) {
         });
       }
 
-      const cachedLeaders: LeaderboardEntryPayload[] = Array.isArray(cachedResponse.data)
-        ? cachedResponse.data
-        : [];
-      const currentUser = await safeDbExecute(
-        () =>
-          resolveCurrentUserPeriodicEntry(
-            currentUserId!,
-            period,
-            criterion,
-            startDateStr,
-            todayStr,
-            cachedLeaders
-          ),
-        "Leaderboard Current User Lookup"
-      ).catch(() => null);
+      let currentUser: LeaderboardEntryPayload | null = null;
+      try {
+        currentUser = await resolveCurrentUserPeriodicEntry(
+          currentUserId,
+          period,
+          criterion,
+          startDateStr,
+          todayStr,
+          serializedData
+        );
+      } catch (err) {
+        if (isDatabaseUnavailableError(err)) throw err;
+        currentUser = null;
+      }
 
       return NextResponse.json(
         {
-          ...cachedResponse,
+          ...cachedPayload,
           currentUser,
         },
         {
@@ -275,14 +353,12 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const formattedLeaders = await safeDbExecute(async () => {
-      if (period === "week" || period === "month") {
-        // Query top periodic learners directly using SQL aggregation with LIMIT and OFFSET
-        // Level 1 Query optimization: computes SUM in PostgreSQL engine and only transfers the needed page
-        let periodicRows: { user_id: string; periodic_xp: number; periodic_minutes: number }[] = [];
-        try {
-          if (criterion === "time") {
-            periodicRows = await prisma.$queryRaw<
+    let formattedLeaders: InternalLeaderboardEntry[] = [];
+    if (period === "week" || period === "month") {
+      // Query top periodic learners directly using SQL aggregation with LIMIT and OFFSET
+      const periodicRows =
+        criterion === "time"
+          ? await prisma.$queryRaw<
               { user_id: string; periodic_xp: number; periodic_minutes: number }[]
             >`
               SELECT
@@ -294,9 +370,8 @@ export async function GET(req: NextRequest) {
               GROUP BY user_id
               ORDER BY periodic_minutes DESC, periodic_xp DESC, user_id ASC
               LIMIT ${limit} OFFSET ${skip};
-            `;
-          } else {
-            periodicRows = await prisma.$queryRaw<
+            `
+          : await prisma.$queryRaw<
               { user_id: string; periodic_xp: number; periodic_minutes: number }[]
             >`
               SELECT
@@ -309,19 +384,17 @@ export async function GET(req: NextRequest) {
               ORDER BY periodic_xp DESC, periodic_minutes DESC, user_id ASC
               LIMIT ${limit} OFFSET ${skip};
             `;
-          }
-        } catch (rawErr) {
-          console.warn("[leaderboard] Raw query fallback:", rawErr);
-        }
 
-        const topUserIds = periodicRows.map((r) => r.user_id);
-        const profiles = topUserIds.length > 0
+      const topUserIds = periodicRows.map((r) => r.user_id || (r as any).userId).filter(Boolean);
+      const profiles =
+        topUserIds.length > 0
           ? await prisma.profile.findMany({
               where: { id: { in: topUserIds } },
               select: {
                 id: true,
                 fullName: true,
                 username: true,
+                preferences: true,
                 level: true,
                 title: true,
                 totalXp: true,
@@ -333,40 +406,51 @@ export async function GET(req: NextRequest) {
             })
           : [];
 
-        const profileMap = new Map(profiles.map((p) => [p.id, p]));
+      const profileMap = new Map(
+        profiles.map((p: any) => [p.id || p.userId, p])
+      );
 
-        // Keep periodic period truthful: when period has 0 rows, return [] (no lifetime totalXp fallback)
-        return periodicRows.map((r, idx) => {
-          const p = profileMap.get(r.user_id);
+      let visibleRankCursor = skip;
+      formattedLeaders = periodicRows
+        .map((r: any) => {
+          const rowUserId = r.user_id || r.userId;
+          const p = profileMap.get(rowUserId);
+          const privacy = extractLeaderboardPrivacy(p?.preferences);
+          if (privacy.hideFromLeaderboard) return null;
+
+          visibleRankCursor += 1;
           const rawName = p?.fullName || p?.username || "Học viên XP";
           const cleanName = formatCleanName(rawName);
+          const displayName = privacy.leaderboardAlias || cleanName;
           const dbAvatar = p?.avatarUrl || undefined;
 
           return {
-            id: r.user_id,
-            rank: skip + idx + 1,
+            id: rowUserId,
+            rank: visibleRankCursor,
             fullName: cleanName,
-            username: p?.username || "user",
+            displayName,
             level: p?.level || 1,
             title: p?.title || "Học viên",
-            xp: Number(r.periodic_xp ?? 0),
-            totalXp: p?.totalXp || 0,
-            minutesStudied: Number(r.periodic_minutes ?? 0),
+            xp: Number(r.periodic_xp ?? r.totalXp ?? 0),
+            minutesStudied: Number(r.periodic_minutes ?? r.totalMin ?? 0),
             streak: p?.currentStreak ?? 0,
             avatarEmoji: p?.avatarEmoji || undefined,
             avatar: dbAvatar,
             imageUrl: dbAvatar,
             avatarUrl: dbAvatar,
-          };
-        });
-      }
-
+            hideFromLeaderboard: false,
+            leaderboardAlias: privacy.leaderboardAlias,
+          } as InternalLeaderboardEntry;
+        })
+        .filter((x): x is InternalLeaderboardEntry => x !== null);
+    } else {
       // Default All-time Leaderboard query
       const leaders = await prisma.profile.findMany({
         select: {
           id: true,
           fullName: true,
           username: true,
+          preferences: true,
           level: true,
           title: true,
           totalXp: true,
@@ -375,57 +459,75 @@ export async function GET(req: NextRequest) {
           avatarUrl: true,
           minutesStudied: true,
         },
-        orderBy: criterion === "time"
-          ? [{ minutesStudied: "desc" }, { totalXp: "desc" }, { id: "asc" }]
-          : [{ totalXp: "desc" }, { minutesStudied: "desc" }, { id: "asc" }],
+        orderBy:
+          criterion === "time"
+            ? [{ minutesStudied: "desc" }, { totalXp: "desc" }, { id: "asc" }]
+            : [{ totalXp: "desc" }, { minutesStudied: "desc" }, { id: "asc" }],
         take: limit,
         skip: skip,
       });
 
-      return leaders.map((l, index) => {
-        const rawName = l.fullName || l.username || "Học viên XP";
-        const cleanName = formatCleanName(rawName);
-        const dbAvatar = l.avatarUrl || undefined;
+      let visibleRankCursor = skip;
+      formattedLeaders = leaders
+        .map((l: any) => {
+          const privacy = extractLeaderboardPrivacy(l.preferences);
+          if (privacy.hideFromLeaderboard) return null;
 
-        return {
-          id: l.id,
-          rank: skip + index + 1,
-          fullName: cleanName,
-          username: l.username || "user",
-          level: l.level || 1,
-          title: l.title || "Học viên",
-          xp: l.totalXp || 0,
-          totalXp: l.totalXp || 0,
-          minutesStudied: l.minutesStudied || 0,
-          streak: (l as any).currentStreak ?? 0,
-          avatarEmoji: l.avatarEmoji || undefined,
-          avatar: dbAvatar,
-          imageUrl: dbAvatar,
-          avatarUrl: dbAvatar,
-        };
-      });
-    }, "Leaderboard Query");
+          visibleRankCursor += 1;
+          const rawName = l.fullName || l.username || "Học viên XP";
+          const cleanName = formatCleanName(rawName);
+          const displayName = privacy.leaderboardAlias || cleanName;
+          const dbAvatar = l.avatarUrl || undefined;
 
-    const safeLeaders = formattedLeaders || [];
-    const basePayload = {
+          return {
+            id: l.id,
+            rank: visibleRankCursor,
+            fullName: cleanName,
+            displayName,
+            level: l.level || 1,
+            title: l.title || "Học viên",
+            xp: l.totalXp || 0,
+            minutesStudied: l.minutesStudied || 0,
+            streak: l.currentStreak ?? 0,
+            avatarEmoji: l.avatarEmoji || undefined,
+            avatar: dbAvatar,
+            imageUrl: dbAvatar,
+            avatarUrl: dbAvatar,
+            hideFromLeaderboard: false,
+            leaderboardAlias: privacy.leaderboardAlias,
+          } as InternalLeaderboardEntry;
+        })
+        .filter((x): x is InternalLeaderboardEntry => x !== null);
+    }
+
+    const baseInternalPayload = {
       success: true,
-      data: safeLeaders,
+      data: formattedLeaders,
       meta: {
         period,
         criterion,
         page,
         limit,
-        totalReturned: safeLeaders.length,
-        isEmptyPeriod: (period === "week" || period === "month") && safeLeaders.length === 0,
+        totalReturned: formattedLeaders.length,
+        isEmptyPeriod: (period === "week" || period === "month") && formattedLeaders.length === 0,
       },
     };
 
-    if (safeLeaders.length > 0) {
-      memoryCache.set(cacheKey, basePayload, 60);
+    if (formattedLeaders.length > 0) {
+      memoryCache.set(cacheKey, baseInternalPayload, 60);
     }
 
+    const serializedData = serializeLeaderboardForViewer(
+      formattedLeaders,
+      Boolean(currentUserId)
+    );
+    const responsePayload = {
+      ...baseInternalPayload,
+      data: serializedData,
+    };
+
     if (!currentUserId) {
-      return NextResponse.json(basePayload, {
+      return NextResponse.json(responsePayload, {
         status: 200,
         headers: {
           "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
@@ -434,22 +536,24 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const currentUser = await safeDbExecute(
-      () =>
-        resolveCurrentUserPeriodicEntry(
-          currentUserId!,
-          period,
-          criterion,
-          startDateStr,
-          todayStr,
-          safeLeaders
-        ),
-      "Leaderboard Current User Lookup"
-    ).catch(() => null);
+    let currentUser: LeaderboardEntryPayload | null = null;
+    try {
+      currentUser = await resolveCurrentUserPeriodicEntry(
+        currentUserId,
+        period,
+        criterion,
+        startDateStr,
+        todayStr,
+        serializedData
+      );
+    } catch (err) {
+      if (isDatabaseUnavailableError(err)) throw err;
+      currentUser = null;
+    }
 
     return NextResponse.json(
       {
-        ...basePayload,
+        ...responsePayload,
         currentUser,
       },
       {
@@ -461,9 +565,16 @@ export async function GET(req: NextRequest) {
       }
     );
   } catch (error: unknown) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+    const { error: errorMsg, status } = handlePrismaError(error);
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tải bảng xếp hạng lúc này.") },
-      { status: 500 }
+      { success: false, error: errorMsg },
+      { status, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

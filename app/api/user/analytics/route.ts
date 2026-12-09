@@ -1,32 +1,31 @@
 import { NextResponse } from "next/server";
-import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import {
+  PRACTICE_SKILLS,
+  PracticeSkillKey,
+  isPracticeSkillKey,
+  normalizeAnalyticsSkillBucket,
+} from "@/shared/utils/canonicalSkill";
+import {
   ROLLING_30D_BUCKET_RANGES,
+  buildMonSunHeatmapMatrix,
+  createZeroMilestoneSeries,
   getRolling30DayMilestoneDates,
+  getRolling30DayMilestoneIsoDates,
 } from "@/features/analytics/utils/months";
 import {
   getAppStartOfToday,
   getLocalDateString,
   getShiftedAppDateString,
+  getWeekDateRange,
 } from "@/shared/utils/dateUtils";
 
 export const dynamic = "force-dynamic";
 
-const VALID_SKILLS = ["dictation", "shadowing", "speaking", "vocab", "writing"] as const;
-type SkillKey = typeof VALID_SKILLS[number];
-
-function normalizeSkill(rawSkill: string | undefined | null): SkillKey {
-  if (!rawSkill) return "vocab";
-  const s = rawSkill.toLowerCase().trim();
-  if (s.includes("dictation") || s.includes("nghe") || s.includes("listening")) return "dictation";
-  if (s.includes("shadowing") || s.includes("nhại")) return "shadowing";
-  if (s.includes("speaking") || s.includes("nói")) return "speaking";
-  if (s.includes("writing") || s.includes("viết") || s.includes("grammar")) return "writing";
-  return "vocab";
-}
+type SkillKey = PracticeSkillKey;
 
 export async function GET(request: Request) {
   try {
@@ -37,47 +36,46 @@ export async function GET(request: Request) {
     const todayStr = getLocalDateString(today);
 
     const cacheKey = `analytics:${userId}:${todayStr}`;
-    const cachedData = memoryCache.get<any>(cacheKey);
-    if (cachedData) {
-      return NextResponse.json(
-        { success: true, data: cachedData },
-        {
-          headers: {
-            "Cache-Control": "private, s-maxage=60, stale-while-revalidate=120",
-            "X-Cache": "HIT",
-          },
-        }
-      );
+    if (userId !== "local_user") {
+      const cachedData = memoryCache.get<any>(cacheKey);
+      if (cachedData) {
+        return NextResponse.json(
+          { success: true, data: cachedData },
+          {
+            headers: {
+              "Cache-Control": "private, no-store",
+              "X-Cache": "HIT",
+            },
+          }
+        );
+      }
     }
 
-    // 1. GENERATE 30-DAY MILESTONE DATES (-28, -24, -20, -16, -12, -8, -4, 0 [Hôm nay])
+    // 1. GENERATE 30-DAY MILESTONE DATES (-27, -22, -17, -12, -7, -2, 0 [Hôm nay])
     const milestoneDates = getRolling30DayMilestoneDates(today);
-    const milestoneIsoDates = ROLLING_30D_BUCKET_RANGES.map((range) =>
-      getShiftedAppDateString(range.dateOffset, today)
-    );
+    const milestoneIsoDates = getRolling30DayMilestoneIsoDates(today);
 
-    // Initialize per-skill series maps
+    // Initialize per-skill series maps (7 milestones)
     const perSkillMinutes: Record<SkillKey, number[]> = {
-      dictation: new Array(8).fill(0),
-      shadowing: new Array(8).fill(0),
-      speaking: new Array(8).fill(0),
-      vocab: new Array(8).fill(0),
-      writing: new Array(8).fill(0),
+      dictation: createZeroMilestoneSeries(),
+      shadowing: createZeroMilestoneSeries(),
+      speaking: createZeroMilestoneSeries(),
+      vocab: createZeroMilestoneSeries(),
+      writing: createZeroMilestoneSeries(),
     };
 
     const perSkillXp: Record<SkillKey, number[]> = {
-      dictation: new Array(8).fill(0),
-      shadowing: new Array(8).fill(0),
-      speaking: new Array(8).fill(0),
-      vocab: new Array(8).fill(0),
-      writing: new Array(8).fill(0),
+      dictation: createZeroMilestoneSeries(),
+      shadowing: createZeroMilestoneSeries(),
+      speaking: createZeroMilestoneSeries(),
+      vocab: createZeroMilestoneSeries(),
+      writing: createZeroMilestoneSeries(),
     };
 
-    const overallMinutes: number[] = new Array(8).fill(0);
-    const overallXp: number[] = new Array(8).fill(0);
+    const overallMinutes: number[] = createZeroMilestoneSeries();
+    const overallXp: number[] = createZeroMilestoneSeries();
 
-    // 2. GENERATE 6-MONTH HEATMAP TIMELINE (24 WEEKS x 7 DAYS = 168 DAYS)
-    const totalHeatmapDays = 24 * 7; // 168 days
+    const totalHeatmapDays = 24 * 7; // 168 days max window covering Mon..today
     const heatmapStartDate = getAppStartOfToday(
       new Date(today.getTime() - (totalHeatmapDays - 1) * 86_400_000)
     );
@@ -85,15 +83,21 @@ export async function GET(request: Request) {
     const minQueryDate = getShiftedAppDateString(-(totalHeatmapDays - 1), today);
     const maxQueryDate = milestoneIsoDates[milestoneIsoDates.length - 1] || todayStr;
 
-    // Database Results: Optimized Single Root Query + Highly Selective Scalar Count
-    const dbData = await safeDbExecute(async () => {
-      if (userId === "local_user") return null;
+    // Database Results: Direct fail-closed Single Root Query + Scalar Weekly Rank Count
+    let dbData: {
+      profile: any;
+      weeklyRankStr: string;
+      wordsLearnedCount: number;
+      practiceRecords: any[];
+      examAttempts: any[];
+      listeningProgresses: any[];
+    } | null = null;
 
-      const weekStartStr = getShiftedAppDateString(-7, today);
+    if (userId !== "local_user") {
+      const { startOfWeekStr: weekStartStr, endOfWeekStr: weekEndStr } =
+        getWeekDateRange(today);
+      const boundedWeekEndStr = todayStr <= weekEndStr ? todayStr : weekEndStr;
 
-      // SINGLE ROOT QUERY ARCHITECTURE (Level 1 & Level 4 Optimization):
-      // Fetches user profile stats and nested practices, exams, listening, and vocabulary counts in 1 query.
-      // Drops connection checkout from 6 connections to 1 connection (83.3% pool pressure reduction).
       const profile = await prisma.profile.findUnique({
         where: { id: userId },
         select: {
@@ -156,62 +160,56 @@ export async function GET(request: Request) {
         },
       });
 
-      if (!profile) return null;
+      if (profile) {
+        const practiceRecords = profile.dailySkillPractices || [];
+        const examAttempts = profile.examAttempts || [];
+        const listeningProgresses = profile.listeningProgresses || [];
+        const wordsLearnedCount = profile._count?.vocabularies ?? 0;
 
-      const practiceRecords = profile.dailySkillPractices || [];
-      const examAttempts = profile.examAttempts || [];
-      const listeningProgresses = profile.listeningProgresses || [];
-      const wordsLearnedCount = profile._count?.vocabularies ?? 0;
+        // Calculate user's weekly XP & minutes cleanly on Mon-Sun (Asia/Ho_Chi_Minh)
+        const weeklyRecords = practiceRecords.filter(
+          (p) => p.date >= weekStartStr && p.date <= boundedWeekEndStr
+        );
+        const userWeeklyXp = weeklyRecords.reduce((sum, p) => sum + (p.xpEarned || 0), 0);
+        const userWeeklyMinutes = weeklyRecords.reduce((sum, p) => sum + (p.minutes || 0), 0);
 
-      // Calculate user's weekly XP in-memory from the already fetched 168-day practices
-      const userWeeklyXp = practiceRecords
-        .filter((p) => p.date >= weekStartStr && p.date <= todayStr)
-        .reduce((sum, p) => sum + (p.xpEarned || 0), 0);
-
-      // Compute weekly rank:
-      // If user has > 0 weekly XP, run a highly selective scalar COUNT query inside PostgreSQL engine.
-      // This completely ELIMINATES the old unbounded full-table groupBy download of all users.
-      let weeklyRankStr = "--";
-      if (userWeeklyXp > 0) {
-        try {
-          const higherUsersResult = await prisma.$queryRaw<{ count: number }[]>`
-            SELECT COUNT(*)::int as count FROM (
-              SELECT user_id
-              FROM daily_skill_practice
-              WHERE date >= ${weekStartStr} AND date <= ${todayStr}
-              GROUP BY user_id
-              HAVING SUM(xp_earned) > ${userWeeklyXp}
-            ) AS higher;
-          `;
-          const higherCount = Number(higherUsersResult?.[0]?.count ?? 0);
-          weeklyRankStr = `#${higherCount + 1}`;
-        } catch (rawError) {
-          console.warn("[analytics] Fallback scalar rank count:", rawError);
-          weeklyRankStr = "--";
+        // Compute weekly rank matching /api/leaderboard tie-breaker; never fallback to all-time totalXp when 0 XP
+        let weeklyRankStr = "--";
+        if (userWeeklyXp > 0) {
+          try {
+            const higherUsersResult = await prisma.$queryRaw<{ count: number }[]>`
+              SELECT COUNT(*)::int as count FROM (
+                SELECT
+                  user_id,
+                  COALESCE(SUM(xp_earned), 0)::int as periodic_xp,
+                  COALESCE(SUM(minutes), 0)::int as periodic_minutes
+                FROM daily_skill_practice
+                WHERE date >= ${weekStartStr} AND date <= ${boundedWeekEndStr}
+                GROUP BY user_id
+              ) AS higher
+              WHERE (higher.periodic_xp > ${userWeeklyXp})
+                 OR (higher.periodic_xp = ${userWeeklyXp} AND higher.periodic_minutes > ${userWeeklyMinutes})
+                 OR (higher.periodic_xp = ${userWeeklyXp} AND higher.periodic_minutes = ${userWeeklyMinutes} AND higher.user_id < ${userId});
+            `;
+            const higherCount = Number(higherUsersResult?.[0]?.count ?? 0);
+            weeklyRankStr = `#${higherCount + 1}`;
+          } catch (rawError) {
+            if (isDatabaseUnavailableError(rawError)) throw rawError;
+            console.warn("[analytics] Fallback scalar rank count:", rawError);
+            weeklyRankStr = "--";
+          }
         }
-      } else {
-        // No practice recorded this week yet: calculate rank based on all-time totalXp
-        try {
-          const higherXpProfiles = await prisma.profile.count({
-            where: {
-              totalXp: { gt: profile.totalXp },
-            },
-          });
-          weeklyRankStr = `#${higherXpProfiles + 1}`;
-        } catch {
-          weeklyRankStr = "--";
-        }
+
+        dbData = {
+          profile,
+          weeklyRankStr,
+          wordsLearnedCount,
+          practiceRecords,
+          examAttempts,
+          listeningProgresses,
+        };
       }
-
-      return {
-        profile,
-        weeklyRankStr,
-        wordsLearnedCount,
-        practiceRecords,
-        examAttempts,
-        listeningProgresses,
-      };
-    }, "Analytics Single Root Query");
+    }
 
     const profile = dbData?.profile;
     const weeklyRankStr = dbData?.weeklyRankStr || "--";
@@ -234,7 +232,7 @@ export async function GET(request: Request) {
 
     if (dbData?.practiceRecords) {
       dbData.practiceRecords.forEach((rec: any) => {
-        const sk = normalizeSkill(rec.skill);
+        const bucket = normalizeAnalyticsSkillBucket(rec.skill);
         const dt = rec.date;
         if (!practiceDateMap[dt]) {
           practiceDateMap[dt] = {
@@ -253,11 +251,14 @@ export async function GET(request: Request) {
         const mins = rec.minutes || 0;
         const xp = rec.xpEarned || 0;
 
-        practiceDateMap[dt].totalMinutes += mins;
         practiceDateMap[dt].totalXp += xp;
-        if (practiceDateMap[dt].skills[sk]) {
-          practiceDateMap[dt].skills[sk].minutes += mins;
-          practiceDateMap[dt].skills[sk].xp += xp;
+        if (isPracticeSkillKey(bucket)) {
+          practiceDateMap[dt].totalMinutes += mins;
+          practiceDateMap[dt].skills[bucket].minutes += mins;
+          practiceDateMap[dt].skills[bucket].xp += xp;
+        } else {
+          // Keep non-5-skill records (reading, checkin, quests, placement) out of perSkill.vocab
+          practiceDateMap[dt].extraActivityCount += 1;
         }
       });
     }
@@ -306,10 +307,8 @@ export async function GET(request: Request) {
       });
     }
 
-    // 3. POPULATE 30-DAY MILESTONE BUCKETS WITH INTERVAL AGGREGATION
-    // Buckets correspond to 8 points on the SVG waveform chart:
-    // Bucket 0: d-21 to d-17 (centered at -19)
-    // Bucket 1: d-16 to d-12 (centered at -14)
+    // 3. POPULATE 30-DAY MILESTONE BUCKETS WITH INTERVAL AGGREGATION (7 points)
+    // Buckets aggregate all 30 days (-29..0) ending cleanly at Today (0..0)
     // 5. AGGREGATE 30-DAY SERIES FROM REAL DAILY PRACTICE BUCKETS (-29 to 0)
     const bucketRanges = ROLLING_30D_BUCKET_RANGES;
 
@@ -326,7 +325,7 @@ export async function GET(request: Request) {
         if (dayData) {
           bucketMinutes += dayData.totalMinutes;
           bucketXp += dayData.totalXp;
-          VALID_SKILLS.forEach((sk) => {
+          PRACTICE_SKILLS.forEach((sk) => {
             skillMins[sk] += dayData.skills[sk]?.minutes || 0;
             skillXps[sk] += dayData.skills[sk]?.xp || 0;
           });
@@ -335,48 +334,26 @@ export async function GET(request: Request) {
 
       overallMinutes[mIdx] = bucketMinutes;
       overallXp[mIdx] = bucketXp;
-      VALID_SKILLS.forEach((sk) => {
+      PRACTICE_SKILLS.forEach((sk) => {
         perSkillMinutes[sk][mIdx] = skillMins[sk];
         perSkillXp[sk][mIdx] = skillXps[sk];
       });
     });
 
-    // 4. CONSTRUCT 6-MONTH HEATMAP MATRIX (24 WEEKS x 7 DAYS = 168 DAYS)
-    const monthNames = ["Thg 1", "Thg 2", "Thg 3", "Thg 4", "Thg 5", "Thg 6", "Thg 7", "Thg 8", "Thg 9", "Thg 10", "Thg 11", "Thg 12"];
-    let heatmapTotalActivities = 0;
-    const heatmapDaysData: any[] = [];
-
-    for (let i = 0; i < totalHeatmapDays; i++) {
-      const isoDate = getShiftedAppDateString(i - (totalHeatmapDays - 1), today);
-      const [yearStr, monthStr, dayStr] = isoDate.split("-");
-      const dayNum = parseInt(dayStr, 10);
-      const monthName = monthNames[parseInt(monthStr, 10) - 1] || monthStr;
-      const dateStr = `Ngày ${dayNum} ${monthName}, ${yearStr}`;
-
-      const dayData = practiceDateMap[isoDate];
-      const dayMin = dayData?.totalMinutes || 0;
-      const dayXp = dayData?.totalXp || 0;
-      const extraCount = dayData?.extraActivityCount || 0;
-
-      let count = 0;
-      if (dayMin > 0 || dayXp > 0 || extraCount > 0) {
-        count = Math.max(1, Math.floor(dayMin / 3) + Math.floor(dayXp / 15) + extraCount);
-      }
-
-      heatmapTotalActivities += count;
-
-      let intensity = 0;
-      if (count >= 5) intensity = 3;
-      else if (count >= 3) intensity = 2;
-      else if (count >= 1) intensity = 1;
-
-      heatmapDaysData.push({ intensity, count, dateStr, isoDate });
-    }
-
-    const heatmapWeeks: any[][] = [];
-    for (let w = 0; w < 24; w++) {
-      heatmapWeeks.push(heatmapDaysData.slice(w * 7, (w + 1) * 7));
-    }
+    // 4. CONSTRUCT 6-MONTH HEATMAP MATRIX (24 WEEKS x 7 DAYS T2->CN in +07:00)
+    const heatmapActivityMap: Record<
+      string,
+      { minutes: number; xp: number; extraActivityCount: number }
+    > = {};
+    Object.entries(practiceDateMap).forEach(([iso, dayVal]) => {
+      heatmapActivityMap[iso] = {
+        minutes: dayVal.totalMinutes,
+        xp: dayVal.totalXp,
+        extraActivityCount: dayVal.extraActivityCount,
+      };
+    });
+    const { weeks: heatmapWeeks, totalActivities: heatmapTotalActivities } =
+      buildMonSunHeatmapMatrix(heatmapActivityMap, today, 24);
 
     const responsePayload = {
       stats: {
@@ -417,7 +394,7 @@ export async function GET(request: Request) {
       },
       {
         headers: {
-          "Cache-Control": "private, s-maxage=60, stale-while-revalidate=120",
+          "Cache-Control": "private, no-store",
           "X-Cache": "MISS",
         },
       }
@@ -427,40 +404,13 @@ export async function GET(request: Request) {
     if (isDatabaseUnavailableError(error)) {
       return NextResponse.json(
         { success: false, error: DB_UNAVAILABLE_MESSAGE },
-        { status: 503 }
+        { status: 503, headers: { "Cache-Control": "private, no-store" } }
       );
     }
+    const { error: errorMsg, status } = handlePrismaError(error);
     return NextResponse.json(
-      {
-        success: true,
-        data: {
-          stats: {
-            currentStreak: 0,
-            longestStreak: 0,
-            wordsLearned: 0,
-            minutesStudied: 0,
-            totalXp: 0,
-            weeklyRank: "--",
-          },
-          series: {
-            dates: getRolling30DayMilestoneDates(),
-            minutesSeries: [0, 0, 0, 0, 0, 0, 0, 0],
-            xpSeries: [0, 0, 0, 0, 0, 0, 0, 0],
-          },
-          perSkill: {
-            dictation: { minutes: [0, 0, 0, 0, 0, 0, 0, 0], xp: [0, 0, 0, 0, 0, 0, 0, 0] },
-            shadowing: { minutes: [0, 0, 0, 0, 0, 0, 0, 0], xp: [0, 0, 0, 0, 0, 0, 0, 0] },
-            speaking: { minutes: [0, 0, 0, 0, 0, 0, 0, 0], xp: [0, 0, 0, 0, 0, 0, 0, 0] },
-            vocab: { minutes: [0, 0, 0, 0, 0, 0, 0, 0], xp: [0, 0, 0, 0, 0, 0, 0, 0] },
-            writing: { minutes: [0, 0, 0, 0, 0, 0, 0, 0], xp: [0, 0, 0, 0, 0, 0, 0, 0] },
-          },
-          heatmap: {
-            weeks: [],
-            totalActivities: 0,
-          },
-        },
-      },
-      { status: 200 }
+      { success: false, error: errorMsg },
+      { status, headers: { "Cache-Control": "private, no-store" } }
     );
   }
 }

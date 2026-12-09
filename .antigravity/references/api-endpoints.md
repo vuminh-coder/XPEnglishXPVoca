@@ -13,14 +13,14 @@
 
 ## 2. Dashboard, Tiến Độ Học Tập & Mùa Giải
 - `GET /api/dashboard/overview` — Single Root Query + `inFlightOverviewMap` coalescing + Contiguous Index Range Scan + MemoryCache TTL `30s`.
-- `GET /api/user/analytics` — Single Root Query `Profile` + Scalar Raw Count thứ hạng tuần + ma trận 168 ngày + biểu đồ 30 ngày (TTL `60s`).
+- `GET /api/user/analytics` — Single Root Query `Profile` + Scalar Raw Count thứ hạng tuần Mon–Sun `+07:00` + ma trận 168 ngày `T2→CN` + biểu đồ 30 ngày 7 mốc (`normalizeAnalyticsSkillBucket`, fail-closed `503` khi lỗi DB, `private, no-store`).
 - `GET / POST /api/user/daily-checkin` — Điểm danh Server-Authoritative (`+15 XP`, `+20 Coins`, kiểm tra đa nguồn 4 bảng, tính streak theo `Asia/Ho_Chi_Minh`, chống điểm danh trùng; trả `401` khi khách chưa đăng nhập).
 - `GET /api/user/challenges` & `POST /api/user/challenges/claim` — Nhiệm vụ ngày đối chiếu CSDL nguyên tử trước khi cộng thưởng.
-- `POST /api/user/activity-award` & `POST /api/user/skill-practice` — Cộng dồn XP/Coins/phút học vào `Profile` & `DailySkillPractice`, tự động gọi `invalidateDashboardCache(userId)` & `invalidateAnalyticsCache(userId)`.
-- `GET / POST / PATCH /api/user/profile` — Lấy/cập nhật hồ sơ (yêu cầu tên ≥ 2 ký tự, username ≥ 3 ký tự, kiểm tra URL avatar an toàn), khóa cứng Mass-Assignment (`totalXp`, `level`, `coins`, `streakFreezes`).
+- `POST /api/user/activity-award` & `GET / POST /api/user/skill-practice` — Cộng dồn XP/Coins/phút học vào `Profile` & `DailySkillPractice` (chuẩn hóa `ai_ask → speaking`, tách `reading`/`system_bonus`, `+07:00`, fail-closed `503`), tự động gọi `invalidateDashboardCache(userId)` & `invalidateAnalyticsCache(userId)`.
+- `GET / POST / PATCH /api/user/profile` — Lấy/cập nhật hồ sơ & tùy chọn riêng tư bảng xếp hạng (`hideFromLeaderboard`, `leaderboardAlias` tối đa 32 ký tự trong `preferences`), khóa cứng Mass-Assignment (`totalXp`, `level`, `coins`, `streakFreezes`).
 - `GET /api/user/profile/overview` — Single Root Query hồ sơ cá nhân (TTL `60s`, vô hiệu hóa qua `invalidateProfileCache`/`invalidateDashboardCache`), tổng hợp `DailySkillPractice`, `_count` học tập thật, 8 thành tích, danh hiệu `LEVEL_TITLES`, `PurchaseLog` & `StudyPlan`.
 - `GET /api/season` & `POST /api/season/claim` — 6 Rank Tiers mùa giải (`Cache-Control: private, no-store`); nhận thưởng cuối mùa chống nhận lặp (`409`).
-- `GET /api/leaderboard` — Top 50 theo `period=week|month|all`, TTL `60s`, sắp xếp đa tầng tất định.
+- `GET /api/leaderboard` — Top 50 theo `period=week|month|all`, TTL `60s`, sắp xếp đa tầng tất định (`xp DESC, minutes DESC, user_id ASC`); tối thiểu hóa PII cho khách (ẩn `id`, `username`, `avatarUrl`, `streak`, `minutesStudied`), hỗ trợ ẩn danh `hideFromLeaderboard`/`leaderboardAlias` kèm hàng `currentUser` riêng (`private, no-store`), fail-closed `503` khi lỗi DB.
 
 ## 3. Lộ Trình AI, Từ Vựng & Từ Điển
 - `GET /api/onboarding/status`, `POST /api/onboarding/complete` — Kiểm tra trạng thái & chấm điểm bài đánh giá đầu vào tại máy chủ (`placement` / `quick_goal`), cộng XP thưởng lần đầu chống farm lặp và khởi tạo `StudyPlan` + 30 `DailyTask` nguyên tử.

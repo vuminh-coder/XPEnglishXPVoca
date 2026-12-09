@@ -6,13 +6,20 @@ import {
   ShimmerCircle,
 } from "@/shared/components/feedback/ShimmerSkeleton";
 import { AppTopHeaderSkeleton } from "@/shared/components/feedback/AppTopHeaderSkeleton";
+import {
+  CHART_DEFAULT_WIDTH,
+  CHART_PAD_LEFT,
+  CHART_PAD_RIGHT,
+  DASHBOARD_CHART_HEIGHT,
+  DASHBOARD_CHART_Y_COORDS,
+} from "@/features/analytics/utils/chartGeometry";
 
 export default function DashboardLoading() {
-  const svgW = 700;
-  const svgH = 220;
-  const padLeft = 64;
-  const padRight = 16;
-  const yCoords = [40, 81, 122, 163, 204];
+  const svgW = CHART_DEFAULT_WIDTH;
+  const svgH = DASHBOARD_CHART_HEIGHT;
+  const padLeft = CHART_PAD_LEFT;
+  const padRight = CHART_PAD_RIGHT;
+  const yCoords = DASHBOARD_CHART_Y_COORDS;
   const yLabels = ["60m", "45m", "30m", "15m", "0m"];
 
   return (
@@ -88,19 +95,19 @@ export default function DashboardLoading() {
             </div>
 
             {/* Skill Chart Skeleton */}
-            <div className="px-4 sm:px-6 py-5 sm:py-6 space-y-3.5 bg-canvas">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <ShimmerBox className="h-8 w-8 rounded-lg bg-brand/15" />
-                  <div className="space-y-1">
-                    <ShimmerBox className="h-4 w-44 rounded" />
-                    <ShimmerBox className="h-3 w-24 rounded opacity-70" />
+            <div className="px-4 sm:px-6 py-6 sm:py-7 space-y-4 bg-canvas">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <ShimmerBox className="h-8 w-8 rounded-lg bg-brand/15 shrink-0" />
+                  <div className="space-y-1 min-w-0">
+                    <ShimmerBox className="h-4 w-48 rounded" />
+                    <ShimmerBox className="h-3 w-28 rounded opacity-70" />
                   </div>
                 </div>
-                <ShimmerBox className="h-4 w-20 rounded" />
+                <ShimmerBox className="h-4 w-28 rounded shrink-0" />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 sm:grid sm:grid-cols-5 sm:gap-1 border-b border-theme pb-2.5 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:grid sm:grid-cols-5 sm:gap-1 border-b border-theme pb-2.5 pt-1.5">
                 {[1, 2, 3, 4, 5].map((tab) => (
                   <div key={tab} className="flex justify-center">
                     <ShimmerBox className="h-4 w-16 rounded" />
@@ -108,9 +115,15 @@ export default function DashboardLoading() {
                 ))}
               </div>
 
-              <div className="relative pt-2 pb-1 rounded-xl bg-canvas-subtle/45 overflow-hidden">
-                <div className="w-full relative">
-                  <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto overflow-visible select-none">
+              <div className="relative pt-3 pb-1 rounded-xl bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-[var(--color-primary-contrast)]/35 dark:before:via-[var(--color-primary-contrast)]/10 before:to-transparent before:z-10 before:pointer-events-none">
+                <div className="w-full relative" style={{ height: svgH }}>
+                  <svg
+                    viewBox={`0 0 ${svgW} ${svgH}`}
+                    width="100%"
+                    height={svgH}
+                    className="block overflow-visible select-none"
+                    aria-hidden="true"
+                  >
                     {yCoords.map((y, sIdx) => {
                       const isBaseline = sIdx === 4;
                       return (
@@ -121,16 +134,21 @@ export default function DashboardLoading() {
                             x2={svgW - padRight}
                             y2={y}
                             stroke="currentColor"
-                            strokeOpacity={isBaseline ? 0.8 : 0.45}
-                            className="text-theme"
+                            strokeOpacity={isBaseline ? 0.55 : 0.7}
+                            className={
+                              isBaseline
+                                ? "text-[var(--color-border-strong)]"
+                                : "text-[var(--color-border)]"
+                            }
                             strokeDasharray={isBaseline ? undefined : "2 4"}
                           />
                           <text
-                            x="52"
+                            x={padLeft - 10}
                             y={y}
                             textAnchor="end"
                             dominantBaseline="central"
-                            className="fill-[var(--color-text-muted)] font-sans text-[1.125rem] sm:text-[0.9375rem] font-medium tabular-nums"
+                            fontSize={13}
+                            className="fill-[var(--color-text-muted)]/70 font-sans font-semibold tabular-nums"
                           >
                             {yLabels[sIdx]}
                           </text>
@@ -141,23 +159,23 @@ export default function DashboardLoading() {
                 </div>
 
                 <div
-                  style={{ paddingLeft: "9.14%", paddingRight: "2.29%" }}
-                  className="grid grid-cols-7 text-center pt-0 pb-1.5 gap-0"
+                  style={{ paddingLeft: padLeft, paddingRight: padRight }}
+                  className="grid grid-cols-7 text-center pt-1 pb-2 gap-0"
                 >
                   {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-                    <div key={day} className="py-1.5 px-0.5">
-                      <ShimmerBox className="h-3 w-8 mx-auto rounded" />
+                    <div key={day} className="py-1.5 px-1">
+                      <ShimmerBox className="h-3.5 w-8 mx-auto rounded" />
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-1 flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-theme flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-brand/15 shrink-0" />
                   <ShimmerBox className="h-3.5 w-40 rounded bg-brand/20" />
                 </div>
-                <ShimmerBox className="h-8 w-24 rounded-lg bg-brand-tint shrink-0" />
+                <ShimmerBox className="h-4 w-20 rounded" />
               </div>
             </div>
 

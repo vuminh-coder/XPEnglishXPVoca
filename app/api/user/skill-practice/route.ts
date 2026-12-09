@@ -1,42 +1,31 @@
 import { NextResponse } from "next/server";
-import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
+import {
+  PRACTICE_SKILLS,
+  PracticeSkillKey,
+  isPracticeSkillKey,
+  normalizeAnalyticsSkillBucket,
+} from "@/shared/utils/canonicalSkill";
 
 export const dynamic = "force-dynamic";
 
-// Valid skill keys
-const VALID_SKILLS = ["dictation", "shadowing", "speaking", "vocab", "writing"] as const;
-type SkillKey = typeof VALID_SKILLS[number];
-
-function normalizeSkill(rawSkill: string | undefined | null): SkillKey {
-  if (!rawSkill) return "vocab";
-  const s = rawSkill.toLowerCase().trim();
-  if (s.includes("dictation") || s.includes("nghe") || s.includes("listening")) return "dictation";
-  if (s.includes("shadowing") || s.includes("nhại")) return "shadowing";
-  if (s.includes("speaking") || s.includes("nói")) return "speaking";
-  if (s.includes("writing") || s.includes("viết") || s.includes("grammar")) return "writing";
-  return "vocab";
-}
-
-function getLocalDateStr(d = new Date()): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
+type SkillKey = PracticeSkillKey;
 
 export async function GET(request: Request) {
   try {
     const authUserId = await getAuthenticatedUserId(request);
     const userId = authUserId || "local_user";
 
-    // 7-day rolling window: -4 days to +2 days
+    // 7-day rolling window in Asia/Ho_Chi_Minh (+07:00)
     const today = new Date();
+    const todayStr = getLocalDateString(today);
     const rollingDates: string[] = [];
     for (let offset = -4; offset <= 2; offset++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-      rollingDates.push(getLocalDateStr(d));
+      rollingDates.push(getShiftedAppDateString(offset, today));
     }
 
     const initialMap: Record<SkillKey, Record<string, number>> = {
@@ -56,7 +45,7 @@ export async function GET(request: Request) {
     };
 
     // Initialize all dates with 0
-    VALID_SKILLS.forEach((sk) => {
+    PRACTICE_SKILLS.forEach((sk) => {
       rollingDates.forEach((dt) => {
         initialMap[sk][dt] = 0;
         initialXpMap[sk][dt] = 0;
@@ -64,74 +53,82 @@ export async function GET(request: Request) {
     });
 
     if (userId !== "local_user") {
-      await safeDbExecute(async () => {
-        const records = await prisma.dailySkillPractice.findMany({
-          where: {
-            userId,
-            date: { in: rollingDates },
+      const records = await prisma.dailySkillPractice.findMany({
+        where: {
+          userId,
+          date: { in: rollingDates },
+        },
+      });
+
+      records.forEach((rec: any) => {
+        const bucket = normalizeAnalyticsSkillBucket(rec.skill);
+        if (!isPracticeSkillKey(bucket) || !rec.date) return;
+        initialMap[bucket][rec.date] =
+          (initialMap[bucket][rec.date] || 0) + (rec.minutes || 0);
+        initialXpMap[bucket][rec.date] =
+          (initialXpMap[bucket][rec.date] || 0) + (rec.xpEarned || 0);
+      });
+
+      // Aggregate actual recorded timeSpent from ListeningProgress without hardcoded 5m floor
+      const startRollingDate = new Date(`${rollingDates[0]}T00:00:00.000+07:00`);
+      const endRollingDate = new Date(
+        `${rollingDates[rollingDates.length - 1]}T23:59:59.999+07:00`
+      );
+
+      const listeningRecords = await prisma.listeningProgress.findMany({
+        where: {
+          userId,
+          lastPracticedAt: {
+            gte: startRollingDate,
+            lte: endRollingDate,
           },
-        });
+        },
+        select: {
+          lastPracticedAt: true,
+          timeSpent: true,
+        },
+      });
 
-        records.forEach((rec: any) => {
-          const sk = normalizeSkill(rec.skill);
-          if (initialMap[sk] && rec.date) {
-            initialMap[sk][rec.date] = (initialMap[sk][rec.date] || 0) + (rec.minutes || 0);
+      listeningRecords.forEach((l) => {
+        if (l.lastPracticedAt) {
+          const dt = getLocalDateString(new Date(l.lastPracticedAt));
+          const actualMins =
+            l.timeSpent && l.timeSpent > 0 ? Math.round(l.timeSpent / 60) : 0;
+          if (actualMins > 0 && initialMap.dictation && dt in initialMap.dictation) {
+            initialMap.dictation[dt] = Math.max(
+              initialMap.dictation[dt] || 0,
+              actualMins
+            );
           }
-          if (initialXpMap[sk] && rec.date) {
-            initialXpMap[sk][rec.date] = (initialXpMap[sk][rec.date] || 0) + (rec.xpEarned || 0);
-          }
-        });
-
-        // 2. Aggregate ListeningProgress for Dictation
-        const startRollingDate = new Date(`${rollingDates[0]}T00:00:00.000Z`);
-        const endRollingDate = new Date(`${rollingDates[rollingDates.length - 1]}T23:59:59.999Z`);
-
-        const listeningRecords = await prisma.listeningProgress.findMany({
-          where: {
-            userId,
-            lastPracticedAt: {
-              gte: startRollingDate,
-              lte: endRollingDate,
-            },
-          },
-          select: {
-            lastPracticedAt: true,
-            timeSpent: true,
-          },
-        });
-
-        listeningRecords.forEach((l) => {
-          if (l.lastPracticedAt) {
-            const dt = getLocalDateStr(new Date(l.lastPracticedAt));
-            if (initialMap.dictation && dt in initialMap.dictation) {
-              const estimatedMins = Math.max(5, Math.round((l.timeSpent || 0) / 60) || 5);
-              initialMap.dictation[dt] = Math.max(initialMap.dictation[dt] || 0, estimatedMins);
-            }
-          }
-        });
+        }
       });
     }
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        skills: initialMap,
-        xpSkills: initialXpMap,
-        dates: rollingDates,
-        todayDate: getLocalDateStr(today),
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          skills: initialMap,
+          xpSkills: initialXpMap,
+          dates: rollingDates,
+          todayDate: todayStr,
+        },
       },
-    });
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error: unknown) {
     console.error("Error in GET /api/user/skill-practice:", error);
-    return NextResponse.json({
-      success: true,
-      data: {
-        skills: {},
-        xpSkills: {},
-        dates: [],
-        todayDate: getLocalDateStr(new Date()),
-      },
-    });
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+    const { error: errorMsg, status } = handlePrismaError(error);
+    return NextResponse.json(
+      { success: false, error: errorMsg },
+      { status, headers: { "Cache-Control": "private, no-store" } }
+    );
   }
 }
 
@@ -143,16 +140,21 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { skill, minutes, xp, date } = body;
 
-    const normalizedSkill = normalizeSkill(skill);
-    // Client supplied telemetry must be bounded. The profile counter is updated
-    // from these values, so unlimited values would allow trivial XP inflation.
+    const normalizedBucket = normalizeAnalyticsSkillBucket(skill);
+    const normalizedSkill =
+      isPracticeSkillKey(normalizedBucket)
+        ? normalizedBucket
+        : normalizedBucket === "reading"
+        ? "reading"
+        : "vocab";
+    // Client supplied telemetry must be bounded.
     const validMinutes = typeof minutes === "number" && Number.isFinite(minutes) && minutes > 0
       ? Math.min(240, Math.round(minutes))
       : 0;
     const validXp = typeof xp === "number" && Number.isFinite(xp) && xp > 0
       ? Math.min(150, Math.round(xp))
       : 0;
-    const today = getLocalDateStr(new Date());
+    const today = getLocalDateString(new Date());
     const targetDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today;
 
     if (targetDate !== today) {
@@ -276,6 +278,13 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     console.error("Error in POST /api/user/skill-practice:", error);
-    return NextResponse.json({ success: true, warning: "Processed with fallback" });
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
+    const { error: errorMsg, status } = handlePrismaError(error);
+    return NextResponse.json({ success: false, error: errorMsg }, { status });
   }
 }
