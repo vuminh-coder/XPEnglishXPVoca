@@ -82,8 +82,8 @@ describe("Database Connection Resilience & Dual-Stack Neon Routing", () => {
     const res = await postSkillPractice(req);
     const json = await res.json();
 
-    expect(res.status).toBe(200);
-    expect(json.success).toBe(true);
+    expect(res.status).toBe(503);
+    expect(json.success).toBe(false);
     expect(txSpy).toHaveBeenCalledTimes(1);
     expect(upsertSpy).not.toHaveBeenCalled();
     expect(profileSpy).not.toHaveBeenCalled();
