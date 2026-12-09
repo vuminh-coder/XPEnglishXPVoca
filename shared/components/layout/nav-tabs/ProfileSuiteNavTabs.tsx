@@ -42,7 +42,7 @@ export function ProfileSuiteNavTabs({ className = "" }: ProfileSuiteNavTabsProps
   return (
     <nav
       aria-label="Điều hướng hồ sơ"
-      className={`hidden sm:inline-flex items-center gap-5 min-w-0 max-w-full max-lg:overflow-x-auto max-lg:scrollbar-none ${className}`}
+      className={`inline-flex items-center gap-5 sm:gap-6 min-w-0 max-w-full overflow-x-auto scrollbar-none ${className}`}
     >
       {tabs.map(({ href, label, active, Icon }) => (
         <Link
@@ -50,18 +50,17 @@ export function ProfileSuiteNavTabs({ className = "" }: ProfileSuiteNavTabsProps
           href={href}
           prefetch={true}
           aria-current={active ? "page" : undefined}
-          className={`relative h-9 inline-flex items-center gap-1.5 px-1 text-xs sm:text-sm transition-colors whitespace-nowrap ${
+          className={`relative h-10 inline-flex items-center gap-1.5 px-0.5 text-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-md ${
             active
               ? "font-bold text-brand-text"
               : "font-medium text-sub hover:text-main"
           }`}
         >
           <Icon
-            className={`w-3.5 h-3.5 shrink-0 ${
-              active
-                ? "text-brand-text"
-                : "text-muted-theme"
+            className={`w-4 h-4 shrink-0 ${
+              active ? "text-brand-text" : "text-muted-theme"
             }`}
+            aria-hidden="true"
           />
           <span>{label}</span>
           {active && (

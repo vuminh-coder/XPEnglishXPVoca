@@ -14,7 +14,6 @@ import {
   Gauge,
   Repeat,
   Radio,
-  Loader2,
   AlertCircle,
   Maximize2,
   Minimize2,
@@ -653,21 +652,21 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
   return (
     <div
-      className={`relative w-full pb-3 border-b border-slate-200/75 dark:border-slate-800/80 select-none flex flex-col justify-between gap-2.5 transition-all ${className}`}
+      className={`relative w-full pb-3 border-b border-theme select-none flex flex-col justify-between gap-2.5 transition-all ${className}`}
     >
       {/* 1. Sleek Unboxed 16:9 Cinema Viewport (Flat Border Frame, Zero Card-In-Card Wrapper) */}
-      <div className="relative w-full rounded-2xl bg-slate-950 bg-[radial-gradient(ellipse_at_center,rgba(0,89,187,0.16)_0%,rgba(2,6,23,0.98)_75%)] p-1.5 sm:p-2 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-center overflow-hidden">
+      <div className="relative w-full rounded-2xl bg-[var(--neutral-950)] bg-[radial-gradient(ellipse_at_center,rgba(0,89,187,0.16)_0%,rgba(2,6,23,0.98)_75%)] p-1.5 sm:p-2 border border-theme flex items-center justify-center overflow-hidden">
         {/* True 16:9 Cinema Viewport (Never breaks aspect ratio) */}
         <div
           style={{ width: cinemaMaxWidth }}
-          className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-black flex items-center justify-center group shrink-0"
+          className="relative aspect-video mx-auto rounded-xl overflow-hidden bg-[var(--neutral-950)] flex items-center justify-center group shrink-0"
         >
           {youtubeId ? (
             <div className="w-full h-full relative">
               <div id={playerContainerId} className="w-full h-full" />
               {/* Initial Studio Poster Scrim before first play (eliminates initial YouTube overlay clutter) */}
               {!isPlaying && !hasStartedOnce && !embedError && (
-                <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950 overflow-hidden">
+                <div className="absolute inset-0 z-10 flex items-center justify-center bg-[var(--neutral-950)] overflow-hidden">
                   {thumb && (
                     <img
                       src={thumb}
@@ -684,20 +683,24 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                       className="absolute inset-0 w-full h-full object-cover opacity-90"
                     />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-slate-950/35 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--neutral-950)]/75 via-[var(--neutral-950)]/20 to-[var(--neutral-950)]/35 pointer-events-none" />
                   <button
                     type="button"
                     onClick={() => {
                       syncTogglePlay(true);
                       onTogglePlay?.();
                     }}
-                    className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand/90 hover:bg-brand text-white flex items-center justify-center ring-2 ring-white/25 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-95 cursor-pointer"
+                    className="relative z-10 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-brand/90 hover:bg-brand text-[var(--color-primary-contrast)] flex items-center justify-center ring-2 ring-[var(--color-primary-contrast)]/25 transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:scale-105 active:scale-95 cursor-pointer"
                     title="Phát video (Space)"
                   >
                     {!isPlayerReady ? (
-                      <Loader2 className="w-6 h-6 animate-spin text-white" />
+                      <span
+                        role="status"
+                        aria-label="Đang chuẩn bị trình phát video"
+                        className="w-6 h-6 rounded-full bg-[var(--color-primary-contrast)]/35 animate-pulse"
+                      />
                     ) : (
-                      <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-white stroke-white ml-0.5" />
+                      <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-current stroke-current ml-0.5" />
                     )}
                   </button>
                 </div>
@@ -724,20 +727,24 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
           {/* Buffering Indicator */}
           {isBuffering && (
-            <div className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md border border-white/20 text-white text-[0.6875rem] font-medium flex items-center gap-1.5 pointer-events-none z-20 shadow-md">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+            <div
+              role="status"
+              aria-label="Đang tải đệm video"
+              className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-[var(--neutral-950)]/80 backdrop-blur-md border border-theme text-[var(--text-inverse)] text-[0.6875rem] font-medium flex items-center gap-2 pointer-events-none z-20 shadow-md"
+            >
+              <span className="h-2.5 w-8 rounded-full bg-[var(--color-primary-tint)]/70 animate-pulse shrink-0" />
               <span>Đang tải đệm...</span>
             </div>
           )}
 
           {/* Embed error fallback notice */}
           {embedError && (
-            <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-sm z-30 p-4 flex flex-col items-center justify-center text-center space-y-2">
-              <AlertCircle className="w-8 h-8 text-amber-400" />
-              <p className="text-xs sm:text-sm font-semibold text-white max-w-sm">
+            <div className="absolute inset-0 bg-[var(--neutral-950)]/85 backdrop-blur-sm z-30 p-4 flex flex-col items-center justify-center text-center space-y-2">
+              <AlertCircle className="w-8 h-8 text-amber-text" />
+              <p className="text-xs sm:text-sm font-semibold text-[var(--text-inverse)] max-w-sm">
                 {embedError}
               </p>
-              <p className="text-[0.6875rem] text-slate-300">
+              <p className="text-[0.6875rem] text-[var(--text-inverse)]/80">
                 {fallbackNotice ||
                   (practiceMode === "shadowing"
                     ? "Bạn vẫn có thể luyện nói nhại âm bình thường với âm thanh chuẩn bản ngữ."
@@ -747,7 +754,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 <button
                   type="button"
                   onClick={onFallbackToAudio}
-                  className="mt-1 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="mt-1 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold transition-colors cursor-pointer"
                 >
                   Chuyển sang chế độ Audio
                 </button>
@@ -757,15 +764,15 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
 
           {/* Non-blocking Mobile Chrome Autoplay Fallback Hint */}
           {mobileBlockedHint && isPlaying && !embedError && (
-            <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/88 backdrop-blur-md border border-white/15 text-white text-[0.6875rem] shadow-lg">
-              <span className="font-medium text-slate-200">
+            <div className="absolute bottom-2.5 inset-x-2.5 z-20 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--neutral-950)]/88 backdrop-blur-md border border-theme text-[var(--text-inverse)] text-[0.6875rem] shadow-lg">
+              <span className="font-medium text-[var(--text-inverse)]/85">
                 Video chưa tự phát? Chạm trực tiếp vào video hoặc nghe Audio AI:
               </span>
               {onFallbackToAudio && (
                 <button
                   type="button"
                   onClick={onFallbackToAudio}
-                  className="px-2.5 py-1 rounded-lg bg-brand hover:bg-brand-hover text-white font-bold shrink-0 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold shrink-0 cursor-pointer"
                 >
                   Nghe Audio AI
                 </button>
@@ -791,7 +798,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               className="h-full bg-brand rounded-full transition-all duration-75 relative"
               style={{ width: `${progressPercent}%` }}
             >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white ring-2 ring-[var(--color-primary-ring)] opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-[var(--color-primary-contrast)] ring-2 ring-[var(--color-primary-ring)] opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
           </div>
           <span className="text-[0.6875rem] font-mono text-muted-theme tabular-nums shrink-0 font-semibold">
@@ -808,8 +815,8 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
             </span>
 
             {isRecording && (
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-[0.65625rem] font-bold animate-pulse shrink-0">
-                <Radio className="w-3 h-3 text-rose-500" />
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-crimson-tint border border-crimson-accent/30 text-crimson-text text-[0.65625rem] font-bold animate-pulse shrink-0">
+                <Radio className="w-3 h-3 text-crimson-text" />
                 <span className="hidden md:inline">Thu âm</span>
               </div>
             )}
@@ -822,7 +829,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 type="button"
                 onClick={onPrev}
                 disabled={isPrevDisabled}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
+                className="w-11 h-11 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
                 title="Câu trước đó (Ctrl + Left)"
               >
                 <SkipBack className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
@@ -833,7 +840,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={handleRewind5s}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer active:scale-95"
+                className="w-11 h-11 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer active:scale-95"
                 title="Tua lùi 5s (←)"
               >
                 <Rewind5sIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
@@ -847,13 +854,13 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 syncTogglePlay(!isPlaying);
                 onTogglePlay?.();
               }}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+              className="w-11 h-11 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] flex items-center justify-center active:scale-95 transition-colors cursor-pointer shrink-0 select-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
               title={isPlaying ? "Tạm dừng video (Space)" : "Phát video (Space)"}
             >
               {isPlaying ? (
-                <Pause className="w-4.5 h-4.5 fill-white stroke-white" />
+                <Pause className="w-4.5 h-4.5 fill-current stroke-current" />
               ) : (
-                <Play className="w-4.5 h-4.5 fill-white stroke-white ml-0.5" />
+                <Play className="w-4.5 h-4.5 fill-current stroke-current ml-0.5" />
               )}
             </button>
 
@@ -861,7 +868,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={handleForward5s}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer active:scale-95"
+                className="w-11 h-11 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover transition-colors cursor-pointer active:scale-95"
                 title="Tua nhanh 5s (→)"
               >
                 <Forward5sIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
@@ -873,7 +880,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 type="button"
                 onClick={onNext}
                 disabled={isNextDisabled}
-                className="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
+                className="w-11 h-11 sm:w-9.5 sm:h-9.5 rounded-xl flex items-center justify-center text-sub hover:text-brand-text hover:bg-surface-hover disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer active:scale-95"
                 title="Câu tiếp theo (Enter / Ctrl + Right)"
               >
                 <SkipForward className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
@@ -887,7 +894,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
             <button
               type="button"
               onClick={() => setIsLoopSentence((prev) => !prev)}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center border transition-colors cursor-pointer ${
+              className={`w-11 h-11 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center border transition-colors cursor-pointer ${
                 isLoopSentence
                   ? "bg-brand-tint border-brand-subtle text-brand-text"
                   : "border-transparent hover:bg-surface-hover text-sub"
@@ -901,7 +908,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
               <button
                 type="button"
                 onClick={cycleSpeed}
-                className="h-8 sm:h-9 px-2.5 rounded-xl bg-surface-hover/85 hover:bg-surface-hover border border-theme text-xs font-mono font-bold text-main transition-colors flex items-center gap-1 cursor-pointer shrink-0"
+                className="h-11 sm:h-9 px-2.5 rounded-xl bg-surface-hover/85 hover:bg-surface-hover border border-theme text-xs font-mono font-bold text-main transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                 title="Thay đổi tốc độ phát (0.75x, 1x, 1.25x, 1.5x)"
               >
                 <Gauge className="w-3.5 h-3.5 text-brand-text" />
@@ -917,7 +924,7 @@ export const VideoCinemaFrame: React.FC<VideoCinemaFrameProps> = ({
                 title={volume === 0 ? "Bật âm thanh" : "Tắt tiếng"}
               >
                 {volume === 0 ? (
-                  <VolumeX className="w-4 h-4 text-rose-500" />
+                  <VolumeX className="w-4 h-4 text-crimson-text" />
                 ) : volume < 0.5 ? (
                   <Volume1 className="w-4 h-4 text-brand-text" />
                 ) : (

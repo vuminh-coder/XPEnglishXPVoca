@@ -14,7 +14,8 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
     const level = searchParams.get("level");
-    const search = searchParams.get("search");
+    const rawSearch = searchParams.get("search");
+    const search = rawSearch ? rawSearch.trim().slice(0, 120) : null;
     const mode = searchParams.get("mode") || "all";
     const rawUserId = await getAuthenticatedUserId(request);
     const userId = isAuthenticatedUserId(rawUserId) ? rawUserId : null;
@@ -270,6 +271,19 @@ export async function GET(request: Request) {
   }
 }
 
+function isSafeMediaUrl(url: unknown): boolean {
+  if (typeof url !== "string") return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > 1000) return false;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
@@ -277,8 +291,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
+    const { isDistributedRateLimited } = await import("@/infrastructure/security/distributedRateLimit");
     // Rate limiting: max 10 custom lessons created per minute
-    if (isRateLimited(`create_lesson_${userId}`, 10, 60 * 1000)) {
+    if (
+      isRateLimited(`create_lesson_${userId}`, 10, 60 * 1000) ||
+      (await isDistributedRateLimited(`create_lesson_${userId}`, 10, 60 * 1000))
+    ) {
       return NextResponse.json(
         { success: false, error: "Bạn thao tác quá nhanh. Vui lòng chờ giây lát." },
         { status: 429 }
@@ -311,42 +329,57 @@ export async function POST(request: Request) {
     if (
       typeof title !== "string" ||
       title.trim().length === 0 ||
+      title.trim().length > 200 ||
       !transcript ||
       !Array.isArray(transcript) ||
-      transcript.length === 0
+      transcript.length === 0 ||
+      transcript.length > 200
     ) {
       return NextResponse.json(
-        { success: false, error: "Vui lòng cung cấp tiêu đề và nội dung đoạn văn bài học." },
+        { success: false, error: "Vui lòng cung cấp tiêu đề và nội dung đoạn văn bài học hợp lệ (tối đa 200 câu)." },
         { status: 400 }
       );
     }
 
-    const newLesson = await safeDbExecute(async () => {
-      // Find highest orderIndex
-      const lastLesson = await prisma.listeningLesson.findFirst({
+    if (!isSafeMediaUrl(audioUrl) || (imageUrl !== undefined && imageUrl !== "" && !isSafeMediaUrl(imageUrl))) {
+      return NextResponse.json(
+        { success: false, error: "Đường dẫn media chỉ chấp nhận giao thức https:// hoặc đường dẫn nội bộ hợp lệ." },
+        { status: 400 }
+      );
+    }
+
+    const safeCategory = typeof category === "string" ? category.trim().slice(0, 100) || "Custom AI" : "Custom AI";
+    const safeLevel = typeof level === "string" ? level.trim().slice(0, 20) || "B1" : "B1";
+    const safeDuration = typeof duration === "string" ? duration.trim().slice(0, 20) || "3 min" : "3 min";
+    const safeAccent = typeof accent === "string" ? accent.trim().slice(0, 20) || "en-US" : "en-US";
+    const safeImageUrl =
+      typeof imageUrl === "string" && imageUrl.trim()
+        ? imageUrl.trim()
+        : "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=60";
+
+    const newLesson = await prisma.$transaction(async (tx) => {
+      const lastLesson = await tx.listeningLesson.findFirst({
         orderBy: { orderIndex: "desc" },
         select: { orderIndex: true },
       });
       const nextOrder = (lastLesson?.orderIndex || 0) + 1;
 
-      return await prisma.listeningLesson.create({
+      return await tx.listeningLesson.create({
         data: {
           title: title.trim(),
-          category,
-          level,
-          duration,
-          accent,
-          audioUrl,
-          imageUrl:
-            imageUrl ||
-            "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&auto=format&fit=crop&q=60",
+          category: safeCategory,
+          level: safeLevel,
+          duration: safeDuration,
+          accent: safeAccent,
+          audioUrl: String(audioUrl).trim(),
+          imageUrl: safeImageUrl,
           transcript,
-          vocabList,
-          grammarNotes,
+          vocabList: Array.isArray(vocabList) ? vocabList.slice(0, 100) : [],
+          grammarNotes: Array.isArray(grammarNotes) ? grammarNotes.slice(0, 50) : [],
           orderIndex: nextOrder,
         },
       });
-    }, "Create Custom Listening Lesson");
+    });
 
     // Invalidate listening lessons cache so the newly created lesson appears immediately
     memoryCache.invalidatePattern("listening_lessons:");

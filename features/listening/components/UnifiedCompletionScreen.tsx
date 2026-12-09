@@ -69,7 +69,10 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
   const isShadowing = practiceMode === "shadowing";
   const resolvedCompletedCount =
     completedCount !== undefined ? completedCount : totalSentencesCount;
-  const resolvedXpEarned = xpEarned !== undefined ? xpEarned : 50;
+  const isFullyCompleted =
+    totalSentencesCount > 0 && resolvedCompletedCount >= totalSentencesCount;
+  const resolvedXpEarned =
+    xpEarned !== undefined ? xpEarned : isFullyCompleted ? 50 : 0;
   const hasAccuracyValue = typeof accuracy === "number" && Number.isFinite(accuracy);
   const hasAiComprehension = Boolean(
     currentLesson?.videoMetadata ||
@@ -105,7 +108,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
           </h2>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+        <div className="flex items-center gap-2 font-mono text-xs font-bold text-amber-text">
           <Clock className="w-3.5 h-3.5" />
           <span className="tabular-nums">{formatElapsedTime(elapsedTime)}</span>
         </div>
@@ -114,10 +117,10 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
       {/* 2. Center-Stage Celebration Hero */}
       <div className="py-6 sm:py-8 px-4 sm:px-8 border-b border-theme flex flex-col items-center text-center relative overflow-hidden">
         <div className="relative mb-3.5 flex items-center justify-center">
-          <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-amber-500 text-white flex items-center justify-center">
+          <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-amber-accent text-[var(--color-primary-contrast)] flex items-center justify-center">
             <Trophy className="w-9 h-9 sm:w-10 sm:h-10 stroke-[2.2]" />
           </div>
-          <Sparkles className="w-5 h-5 text-amber-400 absolute -top-1 -right-1 animate-pulse" />
+          <Sparkles className="w-5 h-5 text-amber-text absolute -top-1 -right-1 animate-pulse" />
         </div>
 
         <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-main font-display tracking-tight">
@@ -125,18 +128,26 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
             ? isShadowing
               ? "Đã kết thúc lượt xem Shadowing"
               : "Đã kết thúc lượt xem Dictation"
-            : isShadowing
-              ? "Chúc Mừng! Bạn Đã Hoàn Thành Bài Shadowing!"
-              : "Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!"}
+            : !isFullyCompleted
+              ? isShadowing
+                ? "Đã kết thúc lượt luyện Shadowing"
+                : "Đã kết thúc lượt luyện Dictation"
+              : isShadowing
+                ? "Chúc Mừng! Bạn Đã Hoàn Thành Bài Shadowing!"
+                : "Chúc Mừng! Bạn Đã Hoàn Thành Bài Dictation!"}
         </h3>
         <p className="text-xs sm:text-sm font-medium text-sub mt-1 max-w-md">
           {resolvedCompletedCount === 0
             ? isShadowing
               ? "Bạn chưa thu âm câu nào trong bài này. Hãy chọn làm lại để bắt đầu ghi điểm."
               : "Bạn chưa tự gõ câu nào trong bài này. Hãy chọn làm lại để tích lũy XP."
-            : isShadowing
-              ? `Bạn đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu theo ngữ điệu tự nhiên.`
-              : `Bạn đã tự nghe và hoàn thành ${resolvedCompletedCount}/${totalSentencesCount} câu trong bài học này.`}
+            : !isFullyCompleted
+              ? isShadowing
+                ? `Bạn đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu. Hoàn thành toàn bộ bài để nhận thưởng +50 XP.`
+                : `Bạn đã tự nghe và hoàn thành ${resolvedCompletedCount}/${totalSentencesCount} câu. Hoàn thành toàn bộ bài để nhận thưởng +50 XP.`
+              : isShadowing
+                ? `Bạn đã luyện ${resolvedCompletedCount}/${totalSentencesCount} câu theo ngữ điệu tự nhiên.`
+                : `Bạn đã tự nghe và hoàn thành ${resolvedCompletedCount}/${totalSentencesCount} câu trong bài học này.`}
         </p>
 
         {/* 4 Editorial Metrics */}
@@ -145,7 +156,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
             <span
               className={`text-2xl sm:text-3xl font-black font-sans tabular-nums ${
                 resolvedXpEarned > 0
-                  ? "text-amber-500 dark:text-amber-400"
+                  ? "text-amber-text"
                   : "text-sub"
               }`}
             >
@@ -154,7 +165,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
             <span className="text-xs font-bold text-sub flex items-center gap-1 mt-1">
               <Sparkles
                 className={`w-3.5 h-3.5 ${
-                  resolvedXpEarned > 0 ? "text-amber-500" : "text-muted-theme"
+                  resolvedXpEarned > 0 ? "text-amber-text" : "text-muted-theme"
                 }`}
               />
               <span>Thưởng kinh nghiệm</span>
@@ -165,7 +176,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
             <span
               className={`text-xl sm:text-2xl font-black font-sans tabular-nums ${
                 hasAccuracyValue
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-emerald-text"
                   : "text-sub"
               }`}
             >
@@ -178,7 +189,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
             <span className="text-xs font-bold text-sub flex items-center gap-1 mt-1">
               <Target
                 className={`w-3.5 h-3.5 ${
-                  hasAccuracyValue ? "text-emerald-500" : "text-muted-theme"
+                  hasAccuracyValue ? "text-emerald-text" : "text-muted-theme"
                 }`}
               />
               <span>{isShadowing ? "Điểm phát âm TB" : "Độ chính xác"}</span>
@@ -242,7 +253,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
                 <Mic className="w-4 h-4 text-brand-text" />
                 <span>
                   Luyện tiếp Shadowing{" "}
-                  <span className="text-violet-600 dark:text-violet-400 font-black">
+                  <span className="text-brand-text font-black">
                     AI
                   </span>
                 </span>
@@ -253,15 +264,15 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
           {hasAiComprehension && currentLesson?.id && (
             <Link
               href={`/study/listening-speaking/video/comprehension/${currentLesson.id}`}
-              className="px-4 py-2.5 rounded-xl bg-surface-hover/85 border border-theme hover:bg-violet-500/10 text-main font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95"
+              className="px-4 py-2.5 rounded-xl bg-surface-hover/85 border border-theme hover:bg-brand-tint text-main font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95"
             >
-              <Brain className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+              <Brain className="w-4 h-4 text-brand-text" />
               <span>
                 Đọc hiểu{" "}
-                <span className="text-violet-600 dark:text-violet-400 font-black">
+                <span className="text-brand-text font-black">
                   AI
                 </span>{" "}
-                <span className="text-amber-600 dark:text-amber-400 font-mono text-xs">
+                <span className="text-amber-text font-mono text-xs">
                   (+40 XP)
                 </span>
               </span>
@@ -274,9 +285,9 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
               <button
                 type="button"
                 onClick={onOpenQuiz}
-                className="px-4 py-2.5 rounded-xl bg-surface-hover/85 border border-theme hover:bg-violet-500/10 text-main font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95"
+                className="px-4 py-2.5 rounded-xl bg-surface-hover/85 border border-theme hover:bg-brand-tint text-main font-bold text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer transition-colors active:scale-95"
               >
-                <Brain className="w-4 h-4 text-violet-600 dark:text-violet-400" />
+                <Brain className="w-4 h-4 text-brand-text" />
                 <span>Làm Quiz ({currentLesson.quizzes.length} câu)</span>
               </button>
             )}
@@ -292,7 +303,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
               className={`px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors active:scale-95 ${
                 roadmapReturnUrl
                   ? "bg-surface-hover/85 border border-theme hover:bg-surface-hover text-main"
-                  : "bg-brand hover:bg-brand-hover text-white"
+                  : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
               }`}
             >
               <span>Bài học tiếp theo</span>
@@ -303,7 +314,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
           {roadmapReturnUrl && (
             <Link
               href={roadmapReturnUrl}
-              className="px-6 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+              className="px-6 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs sm:text-sm shadow-xs flex items-center gap-2 cursor-pointer transition-all active:scale-95"
             >
               <span>
                 {roadmapUnitNumber
@@ -320,7 +331,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-main">
-            <Sparkles className="w-4 h-4 text-amber-500" />
+            <Sparkles className="w-4 h-4 text-amber-text" />
             <span>Bài học đề xuất tiếp theo cho bạn:</span>
           </div>
           <button
@@ -351,7 +362,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     showBadge={false}
                   />
-                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[0.59375rem] font-mono font-bold bg-slate-900/90 text-white backdrop-blur-xs z-10 shadow-2xs border border-white/15">
+                  <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[0.59375rem] font-mono font-bold bg-[var(--neutral-950)]/90 text-[var(--text-inverse)] backdrop-blur-xs z-10 shadow-2xs border border-theme">
                     {formatLevelBadge(recLesson.level)}
                   </span>
                 </div>
@@ -368,7 +379,7 @@ export const UnifiedCompletionScreen: React.FC<UnifiedCompletionScreenProps> = (
                       <Clock className="w-3 h-3 text-muted-theme" />
                       <span>{recLesson.duration || "3:00"}</span>
                     </span>
-                    <div className="px-2.5 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold text-[0.6875rem] flex items-center gap-1 group-hover:bg-brand group-hover:text-white transition-all shadow-2xs">
+                    <div className="px-2.5 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold text-[0.6875rem] flex items-center gap-1 group-hover:bg-brand group-hover:text-[var(--color-primary-contrast)] transition-all shadow-2xs">
                       <span>Học</span>
                       <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                     </div>

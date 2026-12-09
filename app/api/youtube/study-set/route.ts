@@ -170,6 +170,17 @@ function normalizeValidatedQuizItem(q: any, videoId: string, idx: number) {
 
 export async function POST(req: NextRequest) {
   try {
+    const { getServerGeminiApiKey, requireAuthenticatedAiCaller } = await import(
+      "@/infrastructure/security/aiGuard"
+    );
+    const guard = await requireAuthenticatedAiCaller(
+      req,
+      "youtube_study_set",
+      12,
+      60_000
+    );
+    if ("errorResponse" in guard) return guard.errorResponse;
+
     const body = await req.json();
     const { videoId, videoTitle, subtitles } = body as {
       videoId: string;
@@ -184,23 +195,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Prepare transcript sample (up to first 50 representative subtitle lines)
-    const sampledSubs = subtitles.slice(0, 60);
+    // Enforce bounded transcript excerpts to prevent prompt bloat / quota drainage
+    const sampledSubs = subtitles.slice(0, 60).map((s) => ({
+      ...s,
+      textEn: typeof s?.textEn === "string" ? s.textEn.trim().slice(0, 250) : "",
+    }));
     const transcriptText = sampledSubs
       .map((s, idx) => `[${idx + 1}] ${s.textEn}`)
-      .join("\n");
-
-    const { getServerGeminiApiKey, checkConversationalAiRateLimit } = await import(
-      "@/infrastructure/security/aiGuard"
-    );
-    const guard = await checkConversationalAiRateLimit(
-      req,
-      "youtube_study_set",
-      12,
-      5,
-      60_000
-    );
-    if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+      .join("\n")
+      .slice(0, 12_000);
 
     const apiKey = getServerGeminiApiKey() || "";
 
@@ -326,13 +329,13 @@ Generate the comprehensive study set with 8-12 flashcards and 3-5 quizzes now.`;
     }
 
     // Heuristic fallback if Gemini fails or API key missing
-    const fallbackSet = generateHeuristicStudySet(videoId, videoTitle, subtitles);
+    const fallbackSet = generateHeuristicStudySet(videoId, videoTitle, sampledSubs);
     return NextResponse.json(fallbackSet);
   } catch (error: unknown) {
-    const { safeApiErrorMessage } = await import("@/infrastructure/security/validation");
+    const { safeApiErrorMessage, resolveApiErrorStatus } = await import("@/infrastructure/database/prisma");
     return NextResponse.json(
       { error: safeApiErrorMessage(error, "Lỗi nội bộ khi tạo bộ bài học từ video.") },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }

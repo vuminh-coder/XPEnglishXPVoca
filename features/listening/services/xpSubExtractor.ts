@@ -94,7 +94,8 @@ export async function extractSubtitlesFromTrackUrl(
   targetLang: string = "vi",
   isBilingual: boolean = true,
   videoId: string = "video",
-  videoTitle?: string
+  videoTitle?: string,
+  options?: { allowAiRefinement?: boolean }
 ): Promise<SubtitleSentence[]> {
   void videoTitle;
   const sourceContent = await fetchTrackContent(trackBaseUrl);
@@ -112,9 +113,11 @@ export async function extractSubtitlesFromTrackUrl(
   }
 
   let normalized = normalizeSubtitlePipeline(parsedEn as NormalizedCue[], parsedVn);
-  const refined = await refineUnpunctuatedAsrSubtitles(normalized);
-  if (refined !== normalized) {
-    normalized = normalizeSubtitlePipeline(refined, parsedVn);
+  if (options?.allowAiRefinement) {
+    const refined = await refineUnpunctuatedAsrSubtitles(normalized);
+    if (refined !== normalized) {
+      normalized = normalizeSubtitlePipeline(refined, parsedVn);
+    }
   }
 
   const finalItems =

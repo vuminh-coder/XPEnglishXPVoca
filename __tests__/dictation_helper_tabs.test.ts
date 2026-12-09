@@ -1,28 +1,60 @@
 import { describe, it, expect } from "vitest";
+import { parseListeningMarkdown } from "@/features/listening/utils/listeningParser";
+import { buildEffectiveSentence } from "@/features/listening/utils/lessonMedia";
+import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
+import {
+  cleanTranslationText,
+  formatIpaDisplay,
+} from "@/features/listening/components/StudioHelperPanels";
 
 describe("Dictation Workspace Helper Card & Sidebar Clean Design Suite", () => {
-  it("formats IPA with enclosing slashes if not already present", () => {
-    const rawIpa1 = "frʌm ðə ˈmoʊmənt";
-    const formatted1 = rawIpa1.startsWith("/") ? rawIpa1 : `/${rawIpa1}/`;
-    expect(formatted1).toBe("/frʌm ðə ˈmoʊmənt/");
+  it("formats IPA with enclosing slashes and strips redundant Vietnamese prefixes", () => {
+    expect(formatIpaDisplay("frʌm ðə ˈmoʊmənt")).toBe("/frʌm ðə ˈmoʊmənt/");
+    expect(formatIpaDisplay("/frʌm ðə ˈmoʊmənt/")).toBe("/frʌm ðə ˈmoʊmənt/");
+    expect(formatIpaDisplay("   ")).toBe("");
 
-    const rawIpa2 = "/frʌm ðə ˈmoʊmənt/";
-    const formatted2 = rawIpa2.startsWith("/") ? rawIpa2 : `/${rawIpa2}/`;
-    expect(formatted2).toBe("/frʌm ðə ˈmoʊmənt/");
+    expect(cleanTranslationText("Dịch: Từ lúc lên ý tưởng")).toBe("Dịch: Từ lúc lên ý tưởng");
+    expect(cleanTranslationText("Việt: Từ lúc lên ý tưởng")).toBe("Từ lúc lên ý tưởng");
+    expect(cleanTranslationText("Tiếng Việt:   Từ lúc lên ý tưởng")).toBe("Từ lúc lên ý tưởng");
   });
 
-  it("strips redundant Vietnamese prefixes from translation", () => {
-    const raw1 = "Dịch: Từ lúc lên ý tưởng";
-    const clean1 = raw1.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim();
-    expect(clean1).toBe("Dịch: Từ lúc lên ý tưởng"); // Dịch: không bị mất chữ nếu không phải prefix vi:
+  it("parses :: IPA: lines in Markdown lessons and merges +1 sentence IPAs cleanly", () => {
+    const md = `---
+id: test_ipa
+title: "Test IPA"
+---
+# TRANSCRIPT
+[00:00.00] Good morning!
+:: Việt: Chào buổi sáng!
+:: IPA: /ɡʊd ˈmɔːrnɪŋ!/
 
-    const raw2 = "Việt: Từ lúc lên ý tưởng";
-    const clean2 = raw2.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim();
-    expect(clean2).toBe("Từ lúc lên ý tưởng");
+[00:02.00] Welcome!
+:: Việt: Chào mừng!
+:: IPA: ˈwelkəm!
+`;
+    const parsed = parseListeningMarkdown(md);
+    expect(parsed.transcript).toHaveLength(2);
+    expect(parsed.transcript?.[0].ipa).toBe("/ɡʊd ˈmɔːrnɪŋ!/");
+    expect(parsed.transcript?.[1].ipa).toBe("/ˈwelkəm!/");
 
-    const raw3 = "Tiếng Việt:   Từ lúc lên ý tưởng";
-    const clean3 = raw3.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim();
-    expect(clean3).toBe("Từ lúc lên ý tưởng");
+    const merged = buildEffectiveSentence(parsed.transcript![0], parsed.transcript![1], true);
+    expect(merged?.ipa).toBe("/ɡʊd ˈmɔːrnɪŋ! ˈwelkəm!/");
+  });
+
+  it("ensures every curated Audio lesson sentence across all 159 lessons has real /.../ IPA", () => {
+    expect(MOCK_LESSONS_DATA).toHaveLength(159);
+    const totalSentences = MOCK_LESSONS_DATA.reduce(
+      (sum, l) => sum + (l.transcript?.length || 0),
+      0
+    );
+    expect(totalSentences).toBe(1019);
+
+    for (const lesson of MOCK_LESSONS_DATA) {
+      for (const s of lesson.transcript || []) {
+        expect(s.ipa, `Missing IPA in ${lesson.id}: ${s.text}`).toBeTruthy();
+        expect(s.ipa).toMatch(/^\/.+\/$/);
+      }
+    }
   });
 
   it("ensures timestamps are hidden by default in sidebar", () => {

@@ -68,8 +68,6 @@ vi.mock("framer-motion", async () => {
 });
 
 import { SentenceReportModal } from "@/features/listening/components/ListeningModals";
-import { LessonExplorerModal } from "@/features/shadowing/components/ShadowingModals";
-import { VideoRequestModal } from "@/features/listening/components/VideoRequestModal";
 import { StudioTopHeader } from "@/features/listening/components/StudioTopHeader";
 import { StudioWaveformCard } from "@/features/listening/components/StudioWaveformCard";
 import { StudioSentenceToolbar } from "@/features/listening/components/StudioSentenceToolbar";
@@ -83,18 +81,10 @@ describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
   it("supports Escape dismissal, Tab focus trapping, and focus restoration across Studio modals", () => {
     function TestHarness() {
       const [reportOpen, setReportOpen] = useState(false);
-      const [explorerOpen, setExplorerOpen] = useState(false);
-      const [requestOpen, setRequestOpen] = useState(false);
       return (
         <div>
           <button type="button" onClick={() => setReportOpen(true)}>
             Mở báo cáo
-          </button>
-          <button type="button" onClick={() => setExplorerOpen(true)}>
-            Mở danh sách
-          </button>
-          <button type="button" onClick={() => setRequestOpen(true)}>
-            Đề xuất video
           </button>
 
           <SentenceReportModal
@@ -103,14 +93,6 @@ describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
             onClose={() => setReportOpen(false)}
             onSubmit={vi.fn()}
           />
-          <LessonExplorerModal
-            isOpen={explorerOpen}
-            onClose={() => setExplorerOpen(false)}
-            lessonsList={[{ id: "l1", title: "Sample Lesson", level: "B1" }]}
-            selectedLessonId="l1"
-            onSelectLesson={vi.fn()}
-          />
-          <VideoRequestModal isOpen={requestOpen} onClose={() => setRequestOpen(false)} />
         </div>
       );
     }
@@ -136,24 +118,6 @@ describe("Phase 1.5 Group 2: Studio Modal A11y & Clean Shortcuts", () => {
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(openReportBtn);
-
-    // 2. LessonExplorerModal: Escape closes + restores focus
-    const openExplorerBtn = screen.getByRole("button", { name: "Mở danh sách" });
-    openExplorerBtn.focus();
-    fireEvent.click(openExplorerBtn);
-    expect(screen.getByRole("dialog")).toHaveAttribute("aria-modal", "true");
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(openExplorerBtn);
-
-    // 3. VideoRequestModal: Escape closes + restores focus
-    const openRequestBtn = screen.getByRole("button", { name: "Đề xuất video" });
-    openRequestBtn.focus();
-    fireEvent.click(openRequestBtn);
-    expect(screen.getByRole("dialog")).toHaveAttribute("aria-modal", "true");
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(openRequestBtn);
   });
 
   it("removes ghost Ctrl / Shift+Arrows shortcuts from StudioTopHeader and StudioWaveformCard", () => {

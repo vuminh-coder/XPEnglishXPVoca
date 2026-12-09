@@ -1,4 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
+vi.mock("@/infrastructure/auth/auth", () => ({
+  getAuthenticatedUserId: async () => "user_myvideo_test",
+}));
 import {
   generateAiSubtitlesForVideo,
   RawTranscriptRequiredError,

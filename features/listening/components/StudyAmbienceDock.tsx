@@ -131,7 +131,7 @@ export const StudyAmbienceDock: React.FC<StudyAmbienceDockProps> = ({
         <div className="relative flex items-center justify-center">
           {renderIcon(activeTrack, "w-3.5 h-3.5")}
           {isPlaying && (
-            <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-accent" />
           )}
         </div>
         <span className="hidden sm:inline font-sans whitespace-nowrap">
@@ -250,7 +250,7 @@ export const StudyAmbienceDock: React.FC<StudyAmbienceDockProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectTrack("none")}
-                  className="w-full pt-1 text-left text-xs font-semibold text-sub hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                  className="w-full pt-1 text-left text-xs font-semibold text-sub hover:text-crimson-text transition-colors cursor-pointer"
                 >
                   Tắt âm thanh nền
                 </button>

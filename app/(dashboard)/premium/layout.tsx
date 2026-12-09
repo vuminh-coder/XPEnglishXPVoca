@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Gói Hội Viên Cao Cấp (Premium VIP)",
+  title: {
+    default: "Premium | XP English",
+    template: "%s | XP English",
+  },
   description:
-    "Nâng cấp gói hội viên Premium: Hệ số X2 XP hoạt động học tập, tặng Khiên bảo vệ Streak, trang bị Cú Vàng và huy hiệu PRO.",
+    "Nâng cấp Premium XP English: nhân đôi XP, tặng khiên bảo vệ Streak, mở trang bị hồ sơ và cộng dồn thời hạn khi gia hạn.",
 };
 
 export default function PremiumLayout({

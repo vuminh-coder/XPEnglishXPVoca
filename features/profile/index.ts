@@ -11,6 +11,7 @@ export {
   evaluateAchievements,
   normalizeSkillKey,
 } from "./services/achievementCatalog";
+export { ProfileWorkspaceHeader } from "./components/shared/ProfileWorkspaceHeader";
 export { ProfileHeroCard } from "./components/hero/ProfileHeroCard";
 export { ProfileMetricsBar } from "./components/metrics/ProfileMetricsBar";
 export { ProfileEditDrawer } from "./components/settings/ProfileEditDrawer";

@@ -27,6 +27,7 @@ export interface ShadowingEvaluationStripProps {
   aiAnalysisResult?: ShadowingEvaluationData | null;
   autoNextSentence?: boolean;
   onRetryRecord: () => void;
+  onResetSentence?: () => void;
   onPracticeWord: (word: string) => void;
 }
 
@@ -49,6 +50,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
     aiAnalysisResult,
     autoNextSentence = true,
     onRetryRecord,
+    onResetSentence,
     onPracticeWord,
   }) {
     const weakWordSummary = useMemo(() => {
@@ -103,6 +105,8 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
         {resolvedScore !== undefined && !isRecording && (
           <motion.div
             key={`eval_${resolvedScore}`}
+            role="status"
+            aria-live="polite"
             initial={{ opacity: 0, y: 2 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -114,11 +118,11 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold font-sans tabular-nums border shrink-0 ${
                   resolvedScore >= 80
-                    ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30"
+                    ? "bg-emerald-tint text-emerald-text border-emerald-accent/30"
                     : resolvedScore >= 50
-                      ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-500/30"
+                      ? "bg-amber-tint text-amber-text border-amber-accent/30"
                       : resolvedScore > 0
-                        ? "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/30"
+                        ? "bg-crimson-tint text-crimson-text border-crimson-accent/30"
                         : "bg-surface-hover text-sub border-theme"
                 }`}
               >
@@ -142,12 +146,12 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
 
               {resolvedScore >= 80 ? (
                 <span className="text-sub font-medium">
-                  <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                  <span className="font-bold text-amber-text tabular-nums">
                     +15 XP
                   </span>
                   {" · "}
                   {autoNextSentence
-                    ? "Tự động chuyển câu tiếp theo"
+                    ? "Tự động chuyển câu sau 5s"
                     : "Bấm Enter sang câu tiếp theo"}
                 </span>
               ) : resolvedScore === 0 ? (
@@ -164,7 +168,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                         lang="en"
                         onClick={() => onPracticeWord(word)}
                         title={`Nghe phát âm mẫu từ "${word}"`}
-                        className="font-semibold text-main underline decoration-[var(--color-border-strong)] underline-offset-4 hover:text-brand-text hover:decoration-[var(--color-primary)] transition-colors cursor-pointer"
+                        className="min-h-[2.75rem] sm:min-h-0 px-1.5 sm:px-0 inline-flex items-center font-semibold text-main underline decoration-[var(--color-border-strong)] underline-offset-4 hover:text-brand-text hover:decoration-[var(--color-primary)] transition-colors cursor-pointer"
                       >
                         {word}
                       </button>
@@ -176,7 +180,7 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
                     </React.Fragment>
                   ))}
                   {weakWordSummary.remainingCount > 0 && (
-                    <span className="text-[0.6875rem] font-medium text-muted-theme tabular-nums">
+                    <span className="text-xs font-medium text-muted-theme tabular-nums">
                       (+{weakWordSummary.remainingCount})
                     </span>
                   )}
@@ -188,16 +192,29 @@ export const ShadowingEvaluationStrip: React.FC<ShadowingEvaluationStripProps> =
               )}
             </div>
 
-            {/* Right Clean Pill Action (Matching AudioSectionHeader Đổi bài pill, zero inner keycap boxes) */}
-            {resolvedScore < 80 && (
+            {/* Right Clean Pill Action (Thu lại when < 80, Làm lại when >= 80) */}
+            {resolvedScore < 80 ? (
               <button
                 type="button"
                 onClick={onRetryRecord}
-                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto"
+                className="inline-flex items-center gap-1.5 h-11 sm:h-7 px-3.5 sm:px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <RotateCcw className="w-3 h-3 text-brand-text" />
                 <span>Thu lại</span>
               </button>
+            ) : (
+              onResetSentence && (
+                <button
+                  type="button"
+                  onClick={onResetSentence}
+                  aria-label="Làm lại câu này"
+                  title="Xóa bản thu & làm lại câu này"
+                  className="inline-flex items-center gap-1.5 h-11 sm:h-7 px-3.5 sm:px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                >
+                  <RotateCcw className="w-3 h-3 text-brand-text" />
+                  <span>Làm lại</span>
+                </button>
+              )
             )}
           </motion.div>
         )}

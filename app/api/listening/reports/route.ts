@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { prisma, safeDbExecute, handlePrismaError } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { isAuthenticatedUserId, resolveCanonicalLessonId } from "@/features/listening/utils/lessonIdHelper";
 
 const REPORT_TTL_MS = 90 * 24 * 60 * 60 * 1000;
@@ -14,7 +15,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
     }
 
-    if (isRateLimited(`listening_report_${userId}`, 20, 60 * 1000)) {
+    if (
+      isRateLimited(`listening_report_${userId}`, 20, 60 * 1000) ||
+      (await isDistributedRateLimited(`listening_report_${userId}`, 20, 60 * 1000))
+    ) {
       return NextResponse.json(
         { success: false, error: "Bạn thao tác quá nhanh. Vui lòng chờ giây lát." },
         { status: 429 }
@@ -106,20 +110,18 @@ export async function POST(request: Request) {
       createdAt,
     };
 
-    await safeDbExecute(async () => {
-      return await prisma.ephemeralState.upsert({
-        where: { key },
-        update: {
-          valueJson: JSON.stringify(reportRecord),
-          expiresAt,
-        },
-        create: {
-          key,
-          valueJson: JSON.stringify(reportRecord),
-          expiresAt,
-        },
-      });
-    }, "Save Sentence Error Report");
+    await prisma.ephemeralState.upsert({
+      where: { key },
+      update: {
+        valueJson: JSON.stringify(reportRecord),
+        expiresAt,
+      },
+      create: {
+        key,
+        valueJson: JSON.stringify(reportRecord),
+        expiresAt,
+      },
+    });
 
     return NextResponse.json({
       success: true,

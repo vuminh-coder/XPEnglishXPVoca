@@ -1232,7 +1232,7 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       expect(zeroJson.summary.xpEarned).toBe(0);
       expect(mockPrisma.profile.update).not.toHaveBeenCalled();
 
-      // 50% score (half correct)
+      // 50% score (half correct < 60% threshold -> LS-08: 0 XP & not passed)
       const halfCount = Math.floor(questions.length / 2);
       const halfAnswers = questions.map((q, idx) =>
         idx < halfCount ? q.correctAnswer : (q.correctAnswer + 1) % 4
@@ -1247,7 +1247,8 @@ describe("Dictation API Remediation Integration Tests (R4)", () => {
       );
       const halfJson = await halfRes.json();
       expect(halfRes.status).toBe(200);
-      expect(halfJson.summary.xpEarned).toBe(Math.round((halfJson.summary.scorePercentage / 100) * 25));
+      expect(halfJson.summary.isPassed).toBe(false);
+      expect(halfJson.summary.xpEarned).toBe(0);
 
       // Unauthenticated POST returns 200 summary without DB profile write
       vi.clearAllMocks();

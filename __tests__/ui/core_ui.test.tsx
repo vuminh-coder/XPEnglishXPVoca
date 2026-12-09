@@ -134,9 +134,7 @@ import { DEFAULT_FREE_TALK_TOPIC, aiTopics } from "@/features/ai/conversation/da
 import { ReadingCatalogView, ReadingPracticeStudio, READING_PASSAGES_DATA } from "@/features/reading";
 import { StudioWordDictionarySection } from "@/features/listening/components/StudioWordDictionarySection";
 import { useDeepWordLookup } from "@/shared/hooks/useDeepWordLookup";
-import { ListeningListingView } from "@/features/listening/components/ListeningListingView";
 import { VideoCatalogBrowseView } from "@/features/listening/components/VideoCatalogBrowseView";
-import { ShadowingListingView } from "@/features/shadowing/components/ShadowingListingView";
 import PracticePage from "@/app/(dashboard)/study/practice/page";
 import ExamPrepPage from "@/app/(dashboard)/study/exam-prep/page";
 import MyVideoPage from "@/app/(dashboard)/myvideo/page";
@@ -630,104 +628,11 @@ describe("Core UI Components & Navigation (DOM)", () => {
     fetchSpy.mockRestore();
   });
 
-  it("ListeningListingView, ShadowingListingView, and VideoCatalogBrowseView render unboxed 5-column landscape tiles", () => {
+  it("VideoCatalogBrowseView renders unboxed 5-column landscape tiles", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: false,
     } as Response);
     useAudioCatalogStore.getState().resetFilters();
-
-    const sampleBasicLessons = Array.from({ length: 6 }, (_, i) => ({
-      id: `lesson_basic_${i + 1}`,
-      title: `Lesson Topic ${i + 1}`,
-      category: "Daily Life",
-      level: "A1",
-      duration: "3 min",
-      totalSentences: 10,
-    }));
-
-    const { unmount: unmountListening } = render(
-      <ListeningListingView
-        lessonsList={sampleBasicLessons}
-        selectedLessonId={null}
-        onSelectLesson={vi.fn()}
-        completedLessonIds={[]}
-        listingSearch=""
-        setListingSearch={vi.fn()}
-        showCreateForm={false}
-        setShowCreateForm={vi.fn()}
-        createModeTab="text"
-        setCreateModeTab={vi.fn()}
-        youtubeUrl=""
-        setYoutubeUrl={vi.fn()}
-        newTitle=""
-        setNewTitle={vi.fn()}
-        newThumbnail=""
-        setNewThumbnail={vi.fn()}
-        newText=""
-        setNewText={vi.fn()}
-        newAccent="en-US"
-        setNewAccent={vi.fn()}
-        newLevel="A1"
-        setNewLevel={vi.fn()}
-        isExtractingYoutube={false}
-        isCreatingLesson={false}
-        handleCreateArticle={vi.fn(async () => {})}
-        handleShuffleBasic={vi.fn()}
-        handleShuffleAdvanced={vi.fn()}
-        isShufflingBasic={false}
-        isShufflingAdvanced={false}
-        displayedBasicLessons={sampleBasicLessons}
-        displayedAdvancedLessons={[]}
-        activeHubMode="audio"
-        basePath="/study/dictation/audio"
-      />
-    );
-
-    // 6 lessons paginated at 5 per row -> 1/2 (without redundant "Đổi bài" button or boxed pill level)
-    expect(screen.getByText("1/2")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Đổi bài/i })).toBeNull();
-    const listeningLevelLabel = screen.getByText("A1 - A2");
-    expect(listeningLevelLabel.className).not.toContain("rounded-full");
-    expect(listeningLevelLabel.className).not.toContain("bg-blue-50");
-    expect(screen.queryByText("Luyện nghe")).not.toBeInTheDocument();
-    const listeningThumb = screen.getAllByTestId("editorial-card-thumb")[0];
-    expect(listeningThumb.className).toContain("aspect-[16/10]");
-    const listeningBtn = listeningThumb.closest("button");
-    expect(listeningBtn?.className).toContain("bg-transparent");
-    expect(listeningBtn?.className).toContain("border-0");
-    expect(listeningBtn?.parentElement?.parentElement?.className).toContain("lg:grid-cols-5");
-    unmountListening();
-
-    const { unmount: unmountShadowing } = render(
-      <ShadowingListingView
-        lessonsList={sampleBasicLessons}
-        completedLessonIds={[]}
-        selectedLessonId={null}
-        listingSearch=""
-        setListingSearch={vi.fn()}
-        onSelectLesson={vi.fn()}
-        onOpenExplorerModal={vi.fn()}
-        displayedBasicLessons={sampleBasicLessons}
-        displayedAdvancedLessons={[]}
-        handleShuffleBasic={vi.fn()}
-        handleShuffleAdvanced={vi.fn()}
-        activeHubMode="audio"
-        basePath="/study/shadowing/audio"
-      />
-    );
-
-    expect(screen.getByText("1/2")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Đổi bài/i })).toBeNull();
-    const shadowingLevelLabel = screen.getByText("A1 - A2");
-    expect(shadowingLevelLabel.className).not.toContain("rounded-full");
-    expect(shadowingLevelLabel.className).not.toContain("bg-blue-50");
-    expect(screen.queryByText("Luyện nói")).not.toBeInTheDocument();
-    const shadowingThumb = screen.getAllByTestId("editorial-card-thumb")[0];
-    expect(shadowingThumb.className).toContain("aspect-[16/10]");
-    const shadowingBtn = shadowingThumb.closest("button");
-    expect(shadowingBtn?.className).toContain("bg-transparent");
-    expect(shadowingBtn?.parentElement?.parentElement?.className).toContain("lg:grid-cols-5");
-    unmountShadowing();
 
     const { container: videoContainer } = render(<VideoCatalogBrowseView practiceMode="dictation" />);
     expect(videoContainer.querySelectorAll("a button").length).toBe(0);

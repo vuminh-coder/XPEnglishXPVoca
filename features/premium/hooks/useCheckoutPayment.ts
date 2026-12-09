@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -40,11 +40,11 @@ export function useCheckoutPayment() {
     id: string;
     planKey: PlanKey;
     transferSyntax: string;
-    qrImageUrl: string;
-    bankName: string;
-    bankCopyValue: string;
-    accountNo: string;
-    accountName: string;
+    vietQrUrl: string;
+    bankName?: string;
+    bankCopyValue?: string;
+    accountNo?: string;
+    accountName?: string;
   } | null>(null);
 
   // 15:00 countdown timer
@@ -65,11 +65,21 @@ export function useCheckoutPayment() {
 
   const plan = PLANS[selectedKey];
 
+  const fallbackTransferContent = useMemo(() => {
+    if (!user?.id) return "XP PRO PROVIP";
+    const userIdShort = user.id.startsWith("usr_")
+      ? user.id.replace(/[^a-zA-Z0-9]/g, "").slice(-8).toUpperCase()
+      : user.id.slice(0, 8).toUpperCase();
+    return `XP PRO ${userIdShort}`;
+  }, [user]);
+
   const activeServerOrder =
     serverOrder && serverOrder.planKey === selectedKey ? serverOrder : null;
 
-  const transferContent = activeServerOrder?.transferSyntax || "";
-  const qrImageUrl = activeServerOrder?.qrImageUrl || "";
+  const transferContent =
+    activeServerOrder?.transferSyntax || fallbackTransferContent;
+
+  const vietQrUrl = activeServerOrder?.vietQrUrl || "";
   const bankName = activeServerOrder?.bankName || "";
   const bankCopyValue = activeServerOrder?.bankCopyValue || "";
   const accountNo = activeServerOrder?.accountNo || "";
@@ -109,7 +119,7 @@ export function useCheckoutPayment() {
               id: json.order.id,
               planKey: selectedKey,
               transferSyntax: json.order.transferSyntax,
-              qrImageUrl: json.order.qrImageUrl || "",
+              vietQrUrl: json.order.vietQrUrl || json.order.qrImageUrl || "",
               bankName: json.order.bankName || "",
               bankCopyValue: json.order.bankCopyValue || json.order.bankName || "",
               accountNo: json.order.accountNo || "",
@@ -119,19 +129,13 @@ export function useCheckoutPayment() {
           return;
         }
 
-        const statusRes = await fetch("/api/subscription/checkout", { cache: "no-store" });
+        const planRes = await fetch("/api/payments/plans", { cache: "no-store" });
         if (!active) return;
-        if (statusRes.status === 503) {
-          setPaymentAvailability("disabled");
-          setServerOrder(null);
-          return;
-        }
-        const statusJson = await statusRes.json().catch(() => null);
+        const planJson = await planRes.json().catch(() => null);
         if (!active) return;
 
-        if (statusJson?.code === "PAYMENTS_DISABLED" || statusJson?.paymentsEnabled === false) {
+        if (!planRes.ok || planJson?.paymentsEnabled === false) {
           setPaymentAvailability("disabled");
-          setServerOrder(null);
           return;
         }
         setPaymentAvailability("enabled");
@@ -273,7 +277,7 @@ export function useCheckoutPayment() {
     timeLeft,
     formatTimer,
     transferContent,
-    qrImageUrl,
+    vietQrUrl,
     bankName,
     bankCopyValue,
     accountNo,

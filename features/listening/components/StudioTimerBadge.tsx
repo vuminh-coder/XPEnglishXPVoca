@@ -58,7 +58,7 @@ export const StudioTimerBadge: React.FC<StudioTimerBadgeProps> = React.memo(
 
     return (
       <span
-        className={`px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-xs font-bold flex items-center gap-1 shadow-2xs shrink-0 whitespace-nowrap ${className}`}
+        className={`px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-amber-tint text-amber-text border border-amber-accent/30 text-xs font-bold flex items-center gap-1 shadow-2xs shrink-0 whitespace-nowrap ${className}`}
         title="Thời gian thực hành bài học này"
       >
         <Clock className="w-3.5 h-3.5" />

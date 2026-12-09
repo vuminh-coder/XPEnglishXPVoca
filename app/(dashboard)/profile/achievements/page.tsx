@@ -1,50 +1,121 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, Lock } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Lock } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
-import { ProfileSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AchievementsPageSkeleton } from "@/features/profile/components/ProfileSkeletons";
-import { AchievementIcon, useProfileManager } from "@/features/profile";
-import type { AchievementCategory } from "@/features/profile/types";
+import {
+  AchievementIcon,
+  ProfileWorkspaceHeader,
+  useProfileManager,
+} from "@/features/profile";
+import type { AchievementItem } from "@/features/profile/types";
 
 type StatusTab = "all" | "unlocked" | "locked";
-type CategoryFilter = "all" | AchievementCategory;
-
-const CATEGORY_LABELS: Array<{ id: CategoryFilter; label: string }> = [
-  { id: "all", label: "Tất cả danh mục" },
-  { id: "milestone", label: "Cột mốc" },
-  { id: "streak", label: "Chuỗi Streak" },
-  { id: "mastery", label: "Thành thạo" },
-  { id: "arena", label: "Đấu trường PvP" },
-  { id: "special", label: "Đặc biệt" },
-];
 
 const ACTION_LINK_BY_ACHIEVEMENT: Record<string, { label: string; href: string }> = {
-  first_steps: { label: "Bắt đầu học từ vựng", href: "/vocabulary" },
+  first_steps: { label: "Học từ vựng", href: "/vocabulary" },
   streak_master: { label: "Điểm danh hôm nay", href: "/dashboard" },
   bookworm: { label: "Ôn tập từ vựng", href: "/vocabulary" },
   arena_champion: { label: "Vào đấu trường PvP", href: "/study/pvp" },
   essay_pro: { label: "Làm đề thi thử", href: "/study/exam-prep" },
   perfect_score: { label: "Luyện nghe video", href: "/myvideo" },
-  big_spender: { label: "Ghé cửa hàng XP Shop", href: "/shop" },
-  legend: { label: "Xem phân tích XP", href: "/analytics" },
+  big_spender: { label: "Mở XP Shop", href: "/shop" },
+  legend: { label: "Xem thống kê XP", href: "/analytics" },
 };
 
-export default function AchievementsPage() {
-  const {
-    user,
-    isMounted,
-    achievements,
-    unlockedCount,
-    level,
-    userTitle,
-  } = useProfileManager();
+function AchievementCell({
+  ach,
+  index,
+  total,
+}: {
+  ach: AchievementItem;
+  index: number;
+  total: number;
+}) {
+  const actionLink = ACTION_LINK_BY_ACHIEVEMENT[ach.id];
+  const isEvenColsLastRow = total % 2 === 0 ? index >= total - 2 : index === total - 1;
+  const borderBottomClass =
+    index === total - 1
+      ? "border-b-0"
+      : isEvenColsLastRow
+      ? "border-b md:border-b-0 border-theme"
+      : "border-b border-theme";
 
+  return (
+    <article
+      className={`px-4 sm:px-6 py-5 ${borderBottomClass} md:odd:border-r flex items-start gap-3.5 bg-canvas`}
+    >
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+          ach.unlocked ? "bg-emerald-tint" : "bg-canvas-subtle"
+        }`}
+      >
+        <AchievementIcon
+          iconKey={ach.iconKey}
+          unlocked={ach.unlocked}
+          className="w-5 h-5"
+        />
+      </div>
+
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-main leading-snug">
+              {ach.title}
+            </h2>
+            <p className="text-xs text-sub mt-0.5 leading-relaxed">
+              {ach.description}
+            </p>
+          </div>
+
+          {ach.unlocked ? (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-text shrink-0 tabular-nums">
+              <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+              +{ach.xpReward} XP
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-sub shrink-0 tabular-nums">
+              <Lock className="w-3 h-3 text-muted-theme" aria-hidden="true" />
+              +{ach.xpReward} XP
+            </span>
+          )}
+        </div>
+
+        {!ach.unlocked && (
+          <div className="space-y-1.5 pt-0.5">
+            <div className="w-full h-1.5 rounded-full bg-canvas-subtle overflow-hidden">
+              <div
+                className="h-full rounded-full bg-brand transition-[width] duration-300"
+                style={{ width: `${ach.progressPct}%` }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+              <span className="font-medium text-sub">{ach.progress}</span>
+              {actionLink && (
+                <Link
+                  href={actionLink.href}
+                  className="inline-flex items-center gap-0.5 font-semibold text-brand-text hover:underline"
+                >
+                  {actionLink.label}
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export default function AchievementsPage() {
+  const { user, isMounted, achievements, unlockedCount } = useProfileManager();
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
+  const tabRefs = useRef<Partial<Record<StatusTab, HTMLButtonElement | null>>>({});
 
   const earnedBonusXp = useMemo(
     () =>
@@ -55,133 +126,68 @@ export default function AchievementsPage() {
   );
 
   const visibleAchievements = useMemo(() => {
-    return achievements.filter((ach) => {
-      if (statusTab === "unlocked" && !ach.unlocked) return false;
-      if (statusTab === "locked" && ach.unlocked) return false;
-      if (categoryFilter !== "all" && ach.category !== categoryFilter) return false;
-      return true;
-    });
-  }, [achievements, statusTab, categoryFilter]);
+    if (statusTab === "unlocked") return achievements.filter((a) => a.unlocked);
+    if (statusTab === "locked") return achievements.filter((a) => !a.unlocked);
+    return achievements;
+  }, [achievements, statusTab]);
+
+  if (!isMounted || !user) {
+    return <AchievementsPageSkeleton />;
+  }
+
+  const tabs: Array<{ id: StatusTab; label: string }> = [
+    { id: "all", label: `Tất cả (${achievements.length})` },
+    { id: "unlocked", label: `Đã đạt (${unlockedCount})` },
+    { id: "locked", label: `Chưa đạt (${achievements.length - unlockedCount})` },
+  ];
+
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    const dir = e.key === "ArrowRight" ? 1 : -1;
+    const next = tabs[(idx + dir + tabs.length) % tabs.length];
+    setStatusTab(next.id);
+    tabRefs.current[next.id]?.focus();
+  };
 
   const completionPct =
     achievements.length > 0
       ? Math.round((unlockedCount / achievements.length) * 100)
       : 0;
 
-  if (!isMounted || !user) {
-    return <AchievementsPageSkeleton />;
-  }
-
   return (
-    <div className="min-h-screen bg-canvas text-main font-sans antialiased">
-      <AppTopHeader
-        hideMobileSearch={true}
-        mobileSubNav={
-          <div className="flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto scrollbar-none">
-            <Link
-              href="/profile"
-              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
-            >
-              Hồ sơ
-            </Link>
-            <span className="h-9 px-3 rounded-lg bg-brand-tint text-brand-text border border-brand-subtle text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap">
-              Thành tích
-            </span>
-            <Link
-              href="/settings"
-              className="h-9 px-3 rounded-lg bg-canvas-subtle border border-theme text-sub text-xs font-bold inline-flex items-center shrink-0 whitespace-nowrap"
-            >
-              Cài đặt
-            </Link>
-          </div>
-        }
-      >
-        <ProfileSuiteNavTabs />
-      </AppTopHeader>
+    <div className="w-full min-h-screen bg-canvas text-main font-sans antialiased">
+      <AppTopHeader className="lg:hidden" hideMobileSearch={true} />
 
       <PageEntranceWrapper>
-        <main className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-20 space-y-7">
-          {/* Editorial Header */}
-          <section className="pb-6 border-b border-theme flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2">
-              <Link
-                href="/profile"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sub hover:text-brand-text transition-colors"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                Quay lại Hồ sơ
-              </Link>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-main">
-                Bộ sưu tập Thành tích
-              </h1>
-              <p className="text-sm text-sub max-w-2xl">
-                Toàn bộ huy hiệu được tính trực tiếp từ dữ liệu học tập thực tế của{" "}
-                <strong className="text-main">{user.fullName}</strong> (Cấp{" "}
-                {level} · {userTitle}).
-              </p>
-            </div>
+        <main className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-24 sm:pb-14 space-y-4 sm:space-y-5">
+          <ProfileWorkspaceHeader title="Thành tích" />
 
-            {/* Compact Summary Metrics Strip */}
-            <div className="flex flex-wrap items-center gap-6 sm:gap-8 tabular-nums">
-              <div>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-sub">
-                  Đã mở khóa
-                </p>
-                <p className="text-2xl font-bold text-main">
-                  {unlockedCount}{" "}
-                  <span className="text-sm font-medium text-muted-theme">
-                    / {achievements.length}
-                  </span>
-                </p>
-              </div>
-              <div className="h-9 w-px bg-[var(--xp-border)] hidden sm:block" />
-              <div>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-sub">
-                  Hoàn thành
-                </p>
-                <p className="text-2xl font-bold text-brand-text">
-                  {completionPct}%
-                </p>
-              </div>
-              <div className="h-9 w-px bg-[var(--xp-border)] hidden sm:block" />
-              <div>
-                <p className="text-[0.6875rem] font-semibold uppercase tracking-wider text-sub">
-                  XP huy hiệu
-                </p>
-                <p className="text-2xl font-bold text-[#10b981] dark:text-emerald-400">
-                  +{earnedBonusXp.toLocaleString()}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Underline Status Tabs + Category Chips */}
-          <div className="space-y-4">
+          {/* Flat Underline Filter & Summary Bar (Exact Analytics parity) */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-theme">
             <div
               role="tablist"
               aria-label="Lọc theo trạng thái huy hiệu"
-              className="flex items-center gap-4 sm:gap-6 border-b border-theme overflow-x-auto scrollbar-none min-w-0"
+              className="flex items-center gap-5 sm:gap-6 -mb-px overflow-x-auto max-w-full scrollbar-none"
             >
-              {[
-                { id: "all" as const, label: `Tất cả (${achievements.length})` },
-                { id: "unlocked" as const, label: `Đã đạt (${unlockedCount})` },
-                {
-                  id: "locked" as const,
-                  label: `Đang tiến hành (${achievements.length - unlockedCount})`,
-                },
-              ].map((tab) => {
+              {tabs.map((tab, idx) => {
                 const active = statusTab === tab.id;
                 return (
                   <button
                     key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[tab.id] = el;
+                    }}
                     type="button"
                     role="tab"
                     aria-selected={active}
+                    tabIndex={active ? 0 : -1}
                     onClick={() => setStatusTab(tab.id)}
-                    className={`min-h-[2.25rem] sm:min-h-0 pt-1 pb-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    className={`pb-2.5 pt-1 text-xs sm:text-sm border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
                       active
-                        ? "border-brand text-brand-text"
-                        : "border-transparent text-sub hover:text-main"
+                        ? "border-brand text-brand-text font-bold"
+                        : "border-transparent text-sub hover:text-main font-medium"
                     }`}
                   >
                     {tab.label}
@@ -190,115 +196,44 @@ export default function AchievementsPage() {
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              {CATEGORY_LABELS.map((cat) => {
-                const active = categoryFilter === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setCategoryFilter(cat.id)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
-                      active
-                        ? "border-brand bg-brand-tint text-brand-text"
-                        : "border-theme text-sub hover:border-theme-strong"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-4 pb-2.5 tabular-nums text-xs sm:text-sm shrink-0">
+              <span className="font-semibold text-main">
+                {unlockedCount}/{achievements.length}{" "}
+                <span className="text-brand-text">({completionPct}%)</span>
+              </span>
+              <span className="h-4 w-px bg-[var(--xp-border)]" aria-hidden="true" />
+              <span className="font-semibold text-emerald-text">
+                +{earnedBonusXp.toLocaleString()} XP
+              </span>
             </div>
           </div>
 
-          {/* Unboxed Editorial Achievement Grid */}
+          {/* Unboxed Full-Bleed Hairline 2-Column Ledger */}
           {visibleAchievements.length === 0 ? (
-            <div className="py-10 text-center space-y-2 border-b border-theme">
-              <p className="text-sm font-semibold text-sub">
-                Chưa có huy hiệu nào khớp với bộ lọc hiện tại.
+            <div className="border-b border-theme py-12 px-4 text-center space-y-2 bg-canvas">
+              <p className="text-sm font-medium text-sub">
+                {statusTab === "unlocked"
+                  ? "Bạn chưa mở khóa huy hiệu nào. Hãy bắt đầu bài học đầu tiên để nhận huy hiệu!"
+                  : "Chúc mừng! Bạn đã mở khóa toàn bộ huy hiệu hiện có."}
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setStatusTab("all");
-                  setCategoryFilter("all");
-                }}
-                className="text-xs font-semibold text-brand-text hover:underline"
+                onClick={() => setStatusTab("all")}
+                className="text-xs font-semibold text-brand-text hover:underline cursor-pointer"
               >
-                Đặt lại bộ lọc
+                Xem tất cả huy hiệu
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10">
-              {visibleAchievements.map((ach) => {
-                const actionLink = ACTION_LINK_BY_ACHIEVEMENT[ach.id];
-                return (
-                  <article
-                    key={ach.id}
-                    className="py-5 border-b border-theme flex flex-col justify-between gap-3.5"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="pt-0.5 shrink-0">
-                        <AchievementIcon iconKey={ach.iconKey} unlocked={ach.unlocked} />
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <h2 className="text-sm font-bold text-main">
-                            {ach.title}
-                          </h2>
-                          {ach.unlocked ? (
-                            <CheckCircle2
-                              className="w-4 h-4 text-[#10b981] shrink-0"
-                              aria-label="Đã mở khóa"
-                            />
-                          ) : (
-                            <Lock
-                              className="w-3.5 h-3.5 text-muted-theme shrink-0"
-                              aria-label="Chưa mở khóa"
-                            />
-                          )}
-                        </div>
-                        <p className="text-xs text-sub leading-relaxed">
-                          {ach.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 pt-1">
-                      <div className="w-full h-1.5 rounded-full bg-canvas-subtle overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${
-                            ach.unlocked ? "bg-[#10b981]" : "bg-brand"
-                          }`}
-                          style={{ width: `${ach.progressPct}%` }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
-                        <span className="font-medium text-sub">
-                          {ach.progress}
-                        </span>
-                        {ach.unlocked ? (
-                          <span className="font-semibold text-[#10b981] dark:text-emerald-400">
-                            Đã nhận +{ach.xpReward} XP
-                          </span>
-                        ) : actionLink ? (
-                          <Link
-                            href={actionLink.href}
-                            className="inline-flex items-center gap-0.5 font-semibold text-brand-text hover:underline"
-                          >
-                            {actionLink.label}
-                            <ArrowUpRight className="w-3 h-3" />
-                          </Link>
-                        ) : (
-                          <span className="font-semibold text-sub">+{ach.xpReward} XP</span>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+            <div className="-mx-3 sm:-mx-6 lg:mx-0 border-b border-theme grid grid-cols-1 md:grid-cols-2 bg-canvas">
+              {visibleAchievements.map((ach, index) => (
+                <AchievementCell
+                  key={ach.id}
+                  ach={ach}
+                  index={index}
+                  total={visibleAchievements.length}
+                />
+              ))}
             </div>
           )}
         </main>

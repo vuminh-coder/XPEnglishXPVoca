@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { PLANS } from "@/features/premium/constants";
+import { PlanKey } from "@/features/premium/types";
 import {
   buildPaymentsDisabledResponsePayload,
   isPaymentsEnabled,
 } from "@/infrastructure/security/paymentKillSwitch";
-import { PLANS } from "@/features/premium/constants";
-import { PlanKey } from "@/features/premium/types";
 
 function readReceiverBankConfig(
   env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env

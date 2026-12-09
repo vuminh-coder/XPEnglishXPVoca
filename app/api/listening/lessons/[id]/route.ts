@@ -5,7 +5,9 @@ import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { MOCK_LESSONS_DATA } from "@/features/listening/data/listeningMockData";
 import { MOCK_VIDEO_LESSONS } from "@/features/listening/data/videoCatalogMockData";
 import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
+import { getListeningLessonDetailCacheKey } from "@/features/listening/utils/lessonCacheKey";
 import { resolveCanonicalLessonId, isSameLessonId } from "@/features/listening/utils/lessonIdHelper";
+import { isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 
 export async function GET(
   request: Request,
@@ -22,7 +24,7 @@ export async function GET(
       ? "private, no-cache, no-store, must-revalidate"
       : "public, s-maxage=60, stale-while-revalidate=120";
 
-    const cacheKey = `listening_lesson_detail_v6:${id}:${userId || "guest"}`;
+    const cacheKey = getListeningLessonDetailCacheKey(id, userId);
     const cached = memoryCache.get<any>(cacheKey);
     const canonicalId = resolveCanonicalLessonId(id);
     if (cached && (isSameLessonId(cached.id, id) || (canonicalId && isSameLessonId(cached.id, canonicalId)))) {
@@ -59,10 +61,6 @@ export async function GET(
                   where: { userId },
                   take: 1,
                 },
-                notes: {
-                  where: { userId },
-                  take: 1,
-                },
               }
             : undefined,
         });
@@ -76,10 +74,6 @@ export async function GET(
               include: userId
                 ? {
                     progresses: {
-                      where: { userId },
-                      take: 1,
-                    },
-                    notes: {
                       where: { userId },
                       take: 1,
                     },
@@ -114,10 +108,6 @@ export async function GET(
                         where: { userId },
                         take: 1,
                       },
-                      notes: {
-                        where: { userId },
-                        take: 1,
-                      },
                     }
                   : undefined,
               });
@@ -147,31 +137,17 @@ export async function GET(
 
           if (videoLesson) {
             let userProgress: any = null;
-            let userNote: any = null;
 
             if (userId) {
-              const [p, n] = await Promise.all([
-                prisma.listeningProgress.findFirst({
-                  where: {
-                    userId,
-                    OR: [
-                      { lessonId: videoLesson.id },
-                      { lessonId: id },
-                    ],
-                  },
-                }),
-                prisma.listeningNote.findFirst({
-                  where: {
-                    userId,
-                    OR: [
-                      { lessonId: videoLesson.id },
-                      { lessonId: id },
-                    ],
-                  },
-                }),
-              ]);
-              userProgress = p;
-              userNote = n;
+              userProgress = await prisma.listeningProgress.findFirst({
+                where: {
+                  userId,
+                  OR: [
+                    { lessonId: videoLesson.id },
+                    { lessonId: id },
+                  ],
+                },
+              });
             }
 
             const curatedMatch = findVideoLessonByKey(videoLesson.id) || findVideoLessonByKey(videoLesson.externalId);
@@ -228,7 +204,6 @@ export async function GET(
                     lastPracticedAt: userProgress.lastPracticedAt,
                   }
                 : null,
-              userNote: userNote?.content || "",
               videoMetadata: {
                 sourceType: videoLesson.sourceType,
                 externalId: videoLesson.externalId,
@@ -247,7 +222,6 @@ export async function GET(
       if (!lesson) return null;
 
       const userProgress = (lesson as any).progresses?.[0] || null;
-      const userNote = (lesson as any).notes?.[0] || null;
 
       const transcriptArray = curatedAudioMatch?.transcript || (Array.isArray(lesson.transcript) ? lesson.transcript : []);
       const totalSentences = transcriptArray.length;
@@ -274,7 +248,6 @@ export async function GET(
               lastPracticedAt: userProgress.lastPracticedAt,
             }
           : null,
-        userNote: userNote?.content || "",
       };
     }, "Fetch Single Listening Lesson");
 
@@ -344,21 +317,16 @@ export async function GET(
 
       if (mockLesson) {
         let userProgress: any = null;
-        let userNote = "";
 
         if (userId && userId !== "guest_user" && userId !== "guest-user") {
           try {
-            const [p, n] = await Promise.all([
-              prisma.listeningProgress.findUnique({
-                where: { userId_lessonId: { userId, lessonId: mockLesson.id } },
-              }),
-              prisma.listeningNote.findUnique({
-                where: { userId_lessonId: { userId, lessonId: mockLesson.id } },
-              }),
-            ]);
+            const p = await prisma.listeningProgress.findUnique({
+              where: { userId_lessonId: { userId, lessonId: mockLesson.id } },
+            });
             if (p) userProgress = p;
-            if (n) userNote = n.content || "";
-          } catch {}
+          } catch (err) {
+            if (isDatabaseUnavailableError(err)) throw err;
+          }
         }
 
         const transcriptArray = Array.isArray(mockLesson.transcript) ? mockLesson.transcript : [];
@@ -383,7 +351,6 @@ export async function GET(
                 lastPracticedAt: userProgress.lastPracticedAt,
               }
             : null,
-          userNote,
         };
       }
     }
@@ -398,7 +365,7 @@ export async function GET(
     // Cache the resolved lesson data for 5 minutes (300 seconds)
     memoryCache.set(cacheKey, lessonData, 300);
     if (lessonData.id && lessonData.id !== id) {
-      memoryCache.set(`listening_lesson_detail:${lessonData.id}:${userId || "guest"}`, lessonData, 300);
+      memoryCache.set(getListeningLessonDetailCacheKey(lessonData.id, userId), lessonData, 300);
     }
 
     return NextResponse.json({

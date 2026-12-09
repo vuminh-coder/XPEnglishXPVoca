@@ -355,17 +355,38 @@ describe("Phase 1 Characterization: Audio Studio (Shadowing & Dictation) & Profi
     expect(screen.getByRole("button", { name: /Tách câu đơn/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Tách câu đơn/i }));
 
-    // Re-query input after key-based remount, then verify proper noun chip insertion
+    // Re-query input after key-based remount, then verify Hướng A non-spoiler proper noun behavior:
+    // "Friday" must NOT leak at word 0; it appears only after advancing cursor to word #5 ("Friday")
     const activeInput = screen.getByRole("textbox") as HTMLInputElement;
+    expect(screen.queryByRole("button", { name: "Friday" })).not.toBeInTheDocument();
+
+    fireEvent.change(activeInput, { target: { value: "Attention all employees at" } });
+    fireEvent.keyDown(activeInput, { key: "Enter" });
+
     const properChip = screen.getByRole("button", { name: "Friday" });
     fireEvent.click(properChip);
     expect(activeInput.value).toBe("Friday");
 
-    // Clear and toggle Dịch · IPA tabs
+    // Clear, verify translation & IPA start hidden by default in Dictation and toggle independently via separate buttons
     fireEvent.click(screen.getByRole("button", { name: /Xóa nội dung/i }));
     expect(activeInput.value).toBe("");
-    fireEvent.click(screen.getByRole("button", { name: /Phiên âm IPA/i }));
-    expect(screen.getByText(/\/əˈtenʃən/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Hiện dịch/i }));
+    expect(charMocks.localStorageMock.getItem("xp_listening_hide_trans")).toBe("false");
+    expect(screen.getByTestId("studio-translation-panel")).toHaveTextContent(
+      /Xin chú ý toàn thể nhân viên tại buổi họp Thứ Sáu\./i
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Xem IPA/i }));
+    expect(charMocks.localStorageMock.getItem("xp_listening_show_ipa")).toBe("true");
+    expect(screen.getByTestId("studio-ipa-panel")).toHaveTextContent(/\/əˈtenʃən/i);
+    // Translation panel stays visible alongside IPA panel (independent toggles)
+    expect(screen.getByTestId("studio-translation-panel")).toBeInTheDocument();
+
+    // Auto-next switch persists to localStorage
+    const autoNextSwitch = screen.getByRole("switch", { name: /Tự động tiếp/i });
+    fireEvent.click(autoNextSwitch);
+    expect(charMocks.localStorageMock.getItem("xp_listening_auto_next")).toBe("false");
   });
 
   it("4. Shadowing unsupported/blocked mic errors produce explicit user toasts without crashing studio", async () => {

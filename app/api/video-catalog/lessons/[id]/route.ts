@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, isDatabaseUnavailableError, resolveApiErrorStatus, safeApiErrorMessage } from "@/infrastructure/database/prisma";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import { getTrustedClientIp } from "@/infrastructure/security/validation";
 import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 import { extractYouTubeVideoId, formatDurationSeconds } from "@/features/listening/utils/videoUrlHelper";
 
@@ -62,6 +64,7 @@ export async function GET(
         },
       });
     } catch (dbErr) {
+      if (isDatabaseUnavailableError(dbErr)) throw dbErr;
       console.warn("[API video-catalog/lessons/[id]] DB lookup error:", dbErr);
     }
     if (!lesson) {
@@ -125,6 +128,7 @@ export async function GET(
           });
         }
       } catch (listenErr) {
+        if (isDatabaseUnavailableError(listenErr)) throw listenErr;
         console.warn("[API video-catalog/lessons/[id]] Listening fallback error:", listenErr);
       }
 
@@ -135,13 +139,17 @@ export async function GET(
     }
 
 
-    // Increment viewCount non-blockingly
-    prisma.videoLesson
-      .update({
-        where: { id: lesson.id },
-        data: { viewCount: { increment: 1 } },
-      })
-      .catch((err) => console.warn("Failed to increment viewCount:", err));
+    // Deduplicate viewCount increment per client IP + lesson (at most once per 10m window)
+    const clientIp = getTrustedClientIp(req);
+    const shouldIncrementView = !isRateLimited(`video_view_dedup_${clientIp}_${lesson.id}`, 1, 10 * 60_000);
+    if (shouldIncrementView) {
+      prisma.videoLesson
+        .update({
+          where: { id: lesson.id },
+          data: { viewCount: { increment: 1 } },
+        })
+        .catch((err) => console.warn("Failed to increment viewCount:", err));
+    }
 
     // Aggregate proper nouns & keywords from all segments
     const allProperNouns = Array.from(
@@ -167,7 +175,7 @@ export async function GET(
         supportedTypes: lesson.supportedTypes,
         accent: lesson.accent,
         wpmSpeed: lesson.wpmSpeed,
-        viewCount: lesson.viewCount + 1,
+        viewCount: lesson.viewCount + (shouldIncrementView ? 1 : 0),
         studyCount: lesson.studyCount,
         category: lesson.category,
         playlist: lesson.playlist,
@@ -195,8 +203,8 @@ export async function GET(
   } catch (error: any) {
     console.error("[API video-catalog/lessons/[id]] Error:", error);
     return NextResponse.json(
-      { success: false, error: "Lỗi máy chủ khi lấy chi tiết bài học" },
-      { status: 500 }
+      { success: false, error: safeApiErrorMessage(error, "Lỗi máy chủ khi lấy chi tiết bài học") },
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }

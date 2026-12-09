@@ -51,7 +51,7 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
           aria-selected={activeTab === "practice"}
           aria-controls="studio-practice-panel"
           onClick={() => onTabChange("practice")}
-          className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+          className={`flex-1 min-h-[2.75rem] py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             activeTab === "practice"
               ? "border-brand text-brand-text font-extrabold"
               : "border-transparent text-sub hover:text-main font-semibold"
@@ -75,7 +75,7 @@ export const StudioMobileTabBar: React.FC<StudioMobileTabBarProps> = React.memo(
           aria-selected={activeTab === "transcript"}
           aria-controls="studio-transcript-panel"
           onClick={() => onTabChange("transcript")}
-          className={`flex-1 py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+          className={`flex-1 min-h-[2.75rem] py-2.5 px-1 text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer select-none transition-colors border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
             activeTab === "transcript"
               ? "border-brand text-brand-text font-extrabold"
               : "border-transparent text-sub hover:text-main font-semibold"

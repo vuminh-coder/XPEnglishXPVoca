@@ -2,8 +2,8 @@
 
 import { useState, useCallback, useRef } from "react";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
+import { useSaveVocabularyWord } from "@/shared/hooks/useSaveVocabularyWord";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
-import { useUserStore } from "@/stores/userStore";
 import { BASIC_VOCABULARIES } from "@/features/vocabulary/data/basicVocabularies";
 import { ADVANCED_VOCABULARIES } from "@/features/vocabulary/data/advancedVocabularies";
 import type { WordLookupData } from "../components/shared/WordLookupCard";
@@ -232,102 +232,21 @@ export function useWordLookup({
     [onPauseVideo]
   );
 
-  // Save Word to Notebook with direct PostgreSQL (/api/user/vocab) & vocabularyStore sync
+  const { saveWordToNotebook } = useSaveVocabularyWord();
+
+  // Save Word to Notebook via shared SM-2 hook
   const handleSaveWordToNotebook = useCallback(async () => {
     if (!wordLookupData) return;
-    const wordLower = wordLookupData.word.toLowerCase();
-    const userId = user?.id || "local_user";
-    const isAuthenticatedUser = Boolean(
-      user?.id && user.id !== "local_user" && user.id !== "guest" && !user.id.startsWith("demo_")
-    );
-
-    const currentLearned = useVocabularyStore.getState().learned;
-    const existingIndex = currentLearned.findIndex(
-      (l) => (l.word && l.word.toLowerCase() === wordLower) || l.vocabId === wordLower
-    );
-
-    if (existingIndex !== -1) {
-      addToast({
-        type: "info",
-        title: "Từ đã có trong Notebook!",
-        message: `Từ "${wordLookupData.word}" đã được lưu trước đó rồi.`,
-      });
-      return;
-    }
-
-    const nowIso = new Date().toISOString();
-    const newLearnedItem = {
-      userId,
-      vocabId: wordLower,
-      word: wordLower,
+    const saved = await saveWordToNotebook({
+      word: wordLookupData.word,
       phonetic: wordLookupData.phonetic,
       pos: wordLookupData.pos,
       definitionVn: wordLookupData.definitionVn,
-      proficiency: 1,
-      isFavorite: true,
-      lastPracticed: nowIso,
-      nextReview: nowIso,
-    };
-
-    const updatedList = [newLearnedItem, ...currentLearned];
-    useVocabularyStore.setState({ learned: updatedList });
-
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
-        const customKey = `xp_voca_custom_notebook_${userId}`;
-        const parsed = JSON.parse(localStorage.getItem(customKey) || "[]");
-        if (Array.isArray(parsed) && !parsed.some((w: any) => w.word === wordLower)) {
-          parsed.push({
-            word: wordLower,
-            phonetic: wordLookupData.phonetic,
-            pos: wordLookupData.pos,
-            definitionVn: wordLookupData.definitionVn,
-            savedAt: nowIso,
-          });
-          localStorage.setItem(customKey, JSON.stringify(parsed));
-        }
-      } catch {}
-    }
-
-    const currentUser = useUserStore.getState().user;
-    if (currentUser) {
-      useUserStore.setState({
-        user: { ...currentUser, wordsLearned: (currentUser.wordsLearned || 0) + 1 },
-      });
-    }
-
-    if (isAuthenticatedUser && typeof fetch === "function") {
-      try {
-        const res = await fetch("/api/user/vocab", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            vocabId: wordLower,
-            word: wordLower,
-            phonetic: wordLookupData.phonetic,
-            pos: wordLookupData.pos,
-            definition: wordLookupData.definitionVn,
-            definitionVn: wordLookupData.definitionVn,
-            proficiency: 1,
-            isFavorite: true,
-            lastPracticed: nowIso,
-            nextReview: nowIso,
-          }),
-        });
-        if (!res.ok) {
-          console.warn("[useWordLookup] Failed to sync word to /api/user/vocab:", res.status);
-        }
-      } catch {}
-    }
-
-    awardXp(5, "vocab");
-    addToast({
-      type: "success",
-      title: "Đã lưu vào Sổ Từ! (+5 XP)",
-      message: `Từ "${wordLookupData.word}" đã được đồng bộ vào sổ từ cá nhân (/myvocab).`,
     });
-  }, [wordLookupData, user?.id, awardXp, addToast]);
+    if (saved) {
+      awardXp(5, "vocab");
+    }
+  }, [wordLookupData, saveWordToNotebook, awardXp]);
 
   const resetWordLookup = useCallback(() => {
     setWordLookupData(null);

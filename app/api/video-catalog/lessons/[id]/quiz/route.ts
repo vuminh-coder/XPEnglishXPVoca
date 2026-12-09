@@ -4,12 +4,13 @@ import {
   VIDEO_COMPREHENSION_XP_REWARD,
 } from "@/features/listening/services/videoComprehensionService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, resolveApiErrorStatus, safeApiErrorMessage } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { isAuthenticatedUserId } from "@/features/listening/utils/lessonIdHelper";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import { getTrustedClientIp } from "@/infrastructure/security/validation";
 import { calculateLevelProgression } from "@/shared/utils/xp";
 
 export async function GET(
@@ -17,6 +18,17 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const clientIp = getTrustedClientIp(req);
+    if (
+      isRateLimited(`video_quiz_get_${clientIp}`, 25, 60_000) ||
+      (await isDistributedRateLimited(`video_quiz_get_${clientIp}`, 25, 60_000))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Bạn tải câu hỏi quá nhanh. Vui lòng thử lại sau." },
+        { status: 429 }
+      );
+    }
+
     const { id } = await context.params;
     if (!id) {
       return NextResponse.json(
@@ -44,7 +56,7 @@ export async function GET(
         success: false,
         error: safeApiErrorMessage(error, "Không thể tải bộ câu hỏi đọc hiểu cho bài học này."),
       },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }
@@ -55,6 +67,30 @@ export async function POST(
 ) {
   try {
     const { id } = await context.params;
+    const userId = await getAuthenticatedUserId(req);
+    const clientIp = getTrustedClientIp(req);
+
+    // Rate-limit BEFORE loading/generating quiz so Guest or Auth abuse cannot invoke getVideoLessonQuiz
+    if (userId && isAuthenticatedUserId(userId)) {
+      if (
+        isRateLimited(`video_quiz_submit_${userId}`, 10, 60_000) ||
+        (await isDistributedRateLimited(`video_quiz_submit_${userId}`, 10, 60_000))
+      ) {
+        return NextResponse.json(
+          { success: false, error: "Bạn đang nộp bài quá nhanh. Vui lòng thử lại sau giây lát." },
+          { status: 429 }
+        );
+      }
+    } else if (
+      isRateLimited(`video_quiz_guest_${clientIp}`, 8, 60_000) ||
+      (await isDistributedRateLimited(`video_quiz_guest_${clientIp}`, 8, 60_000))
+    ) {
+      return NextResponse.json(
+        { success: false, error: "Bạn đã đạt giới hạn làm bài cho khách. Vui lòng đăng nhập." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const { answers, timeSpentSeconds = 60 } = body as {
       answers: number[];
@@ -93,105 +129,100 @@ export async function POST(
     }
 
     const scorePercentage = Math.round((correctCount / totalQuestions) * 100);
-    let xpReward = Math.round((scorePercentage / 100) * VIDEO_COMPREHENSION_XP_REWARD);
-    const userId = await getAuthenticatedUserId(req);
+    const isPassed = scorePercentage >= 60;
+    let xpReward = isPassed ? Math.round((scorePercentage / 100) * VIDEO_COMPREHENSION_XP_REWARD) : 0;
     let updatedProfile: any = null;
 
     if (userId && isAuthenticatedUserId(userId)) {
-      if (isRateLimited(`video_quiz_submit_${userId}`, 10, 60_000)) {
-        return NextResponse.json(
-          { success: false, error: "Bạn đang nộp bài quá nhanh. Vui lòng thử lại sau giây lát." },
-          { status: 429 }
-        );
-      }
-
       if (xpReward > 0) {
-        try {
-          const todayStr = getLocalDateString(new Date());
-          const safeSeconds = Math.min(1800, Math.max(10, Number(timeSpentSeconds) || 60));
-          const minutes = Math.min(30, Math.max(1, Math.round(safeSeconds / 60)));
-          const rewardLockKey = `video_quiz_claimed:${userId}:${id}`;
+        const todayStr = getLocalDateString(new Date());
+        const safeSeconds = Math.min(1800, Math.max(10, Number(timeSpentSeconds) || 60));
+        const minutes = Math.min(30, Math.max(1, Math.round(safeSeconds / 60)));
+        const rewardLockKey = `video_quiz_claimed:${userId}:${id}`;
 
-          updatedProfile = await prisma.$transaction(async (tx) => {
-            if ((tx as any).ephemeralState?.findUnique) {
-              const priorClaim = await tx.ephemeralState.findUnique({
+        updatedProfile = await prisma.$transaction(async (tx) => {
+          if ((tx as any).ephemeralState?.findUnique) {
+            const priorClaim = await tx.ephemeralState.findUnique({
+              where: { key: rewardLockKey },
+              select: { key: true },
+            });
+            if (priorClaim) {
+              xpReward = 0;
+            } else {
+              await tx.ephemeralState.upsert({
                 where: { key: rewardLockKey },
-                select: { key: true },
-              });
-              if (priorClaim) {
-                xpReward = Math.min(5, xpReward);
-              } else if (scorePercentage >= 60) {
-                await tx.ephemeralState.upsert({
-                  where: { key: rewardLockKey },
-                  update: { valueJson: "1", expiresAt: new Date(Date.now() + 365 * 86_400_000) },
-                  create: {
-                    key: rewardLockKey,
-                    valueJson: "1",
-                    expiresAt: new Date(Date.now() + 365 * 86_400_000),
-                  },
-                });
-              }
-            }
-
-            const currentProfile = await tx.profile.findUnique({
-              where: { id: userId },
-              select: { totalXp: true, level: true, title: true, coins: true },
-            });
-            const nextXp = (currentProfile?.totalXp || 0) + xpReward;
-            const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
-              nextXp,
-              currentProfile?.level || 1,
-              currentProfile?.title
-            );
-
-            // 1. Update Profile XP & Level
-            const prof = await tx.profile.update({
-              where: { id: userId },
-              data: {
-                totalXp: { increment: xpReward },
-                minutesStudied: { increment: minutes },
-                level: newLevel,
-                title: newTitle,
-                ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
-              },
-              select: {
-                id: true,
-                totalXp: true,
-                level: true,
-                title: true,
-                coins: true,
-                minutesStudied: true,
-              },
-            });
-
-            // 2. Upsert DailySkillPractice for reading skill
-            await tx.dailySkillPractice.upsert({
-              where: {
-                userId_skill_date: {
-                  userId,
-                  skill: "reading",
-                  date: todayStr,
+                update: { valueJson: "1", expiresAt: new Date(Date.now() + 365 * 86_400_000) },
+                create: {
+                  key: rewardLockKey,
+                  valueJson: "1",
+                  expiresAt: new Date(Date.now() + 365 * 86_400_000),
                 },
-              },
-              create: {
-                userId,
-                date: todayStr,
-                skill: "reading",
-                xpEarned: xpReward,
-                minutes: minutes,
-              },
-              update: {
-                xpEarned: { increment: xpReward },
-                minutes: { increment: minutes },
-              },
-            });
+              });
+            }
+          }
 
-            return prof;
+          if (xpReward <= 0) {
+            return null;
+          }
+
+          const currentProfile = await tx.profile.findUnique({
+            where: { id: userId },
+            select: { totalXp: true, level: true, title: true, coins: true },
+          });
+          const nextXp = (currentProfile?.totalXp || 0) + xpReward;
+          const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
+            nextXp,
+            currentProfile?.level || 1,
+            currentProfile?.title
+          );
+
+          // 1. Update Profile XP & Level
+          const prof = await tx.profile.update({
+            where: { id: userId },
+            data: {
+              totalXp: { increment: xpReward },
+              minutesStudied: { increment: minutes },
+              level: newLevel,
+              title: newTitle,
+              ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
+            },
+            select: {
+              id: true,
+              totalXp: true,
+              level: true,
+              title: true,
+              coins: true,
+              minutesStudied: true,
+            },
           });
 
+          // 2. Upsert DailySkillPractice for reading skill
+          await tx.dailySkillPractice.upsert({
+            where: {
+              userId_skill_date: {
+                userId,
+                skill: "reading",
+                date: todayStr,
+              },
+            },
+            create: {
+              userId,
+              date: todayStr,
+              skill: "reading",
+              xpEarned: xpReward,
+              minutes: minutes,
+            },
+            update: {
+              xpEarned: { increment: xpReward },
+              minutes: { increment: minutes },
+            },
+          });
+
+          return prof;
+        });
+
+        if (updatedProfile) {
           invalidateDashboardCache(userId);
-        } catch (dbErr) {
-          console.warn("[Video Quiz POST] Failed to update user XP in DB:", dbErr);
         }
       }
     }
@@ -204,7 +235,7 @@ export async function POST(
           correctCount,
           scorePercentage,
           xpEarned: xpReward,
-          isPassed: scorePercentage >= 60,
+          isPassed,
         },
         profile: updatedProfile,
         results,
@@ -217,7 +248,7 @@ export async function POST(
         success: false,
         error: safeApiErrorMessage(error, "Không thể chấm điểm bài trắc nghiệm lúc này."),
       },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }

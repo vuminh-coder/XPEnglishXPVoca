@@ -8,3 +8,4 @@ export * from "./mobileAudio";
 export * from "./validators";
 export * from "./cn";
 export * from "./formatPercent";
+export * from "./formatCurrency";

@@ -68,6 +68,8 @@ export interface UnifiedListeningSpeakingStudioProps {
   setAutoNextSentence: (val: boolean) => void;
   hideTranslation: boolean;
   setHideTranslation: React.Dispatch<React.SetStateAction<boolean>>;
+  showIpa?: boolean;
+  setShowIpa?: React.Dispatch<React.SetStateAction<boolean>>;
   elapsedTime: number;
   onElapsedTimeTick: (sec: number) => void;
   onBackToListing: () => void;
@@ -89,6 +91,7 @@ export interface UnifiedListeningSpeakingStudioProps {
     matchedCount: number;
     totalCount: number;
   }) => void;
+  onDictationResetSentence?: () => void;
   onDictationWordMatched: (word: string) => void;
   // Shadowing recorder props
   isRecording: boolean;
@@ -166,6 +169,8 @@ function UnifiedListeningSpeakingStudioComponent({
   setAutoNextSentence,
   hideTranslation,
   setHideTranslation,
+  showIpa,
+  setShowIpa,
   elapsedTime,
   onElapsedTimeTick,
   onBackToListing,
@@ -182,6 +187,7 @@ function UnifiedListeningSpeakingStudioComponent({
   secondaryCompletedSentences,
   completedLessonIds,
   onDictationSentenceCompleted,
+  onDictationResetSentence,
   onDictationWordMatched,
   isRecording,
   recordingTime,
@@ -270,8 +276,6 @@ function UnifiedListeningSpeakingStudioComponent({
         currentMode={practiceMode}
         onModeChange={onPracticeModeChange}
         lessonQueryId={rawIdParam || selectedLessonId || "1"}
-        isBookmarked={isCurrentSentenceBookmarked}
-        onToggleBookmark={onToggleBookmark}
         accent={currentAccent}
         onAccentChange={onAccentChange}
         showAccentSwitcher={!isVideoLesson || mediaDisplayMode === "audio"}
@@ -281,13 +285,13 @@ function UnifiedListeningSpeakingStudioComponent({
             {isVideoLesson && currentLesson?.id && (
               <Link
                 href={`/study/listening-speaking/video/comprehension/${currentLesson.id}`}
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[0.8125rem] font-bold text-main hover:bg-violet-500/10 transition-colors active:scale-95 whitespace-nowrap"
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs sm:text-[0.8125rem] font-bold text-main hover:bg-brand-tint transition-colors active:scale-95 whitespace-nowrap"
                 title="Làm bài trắc nghiệm đọc hiểu AI • +40 XP"
               >
-                <Sparkles className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400 shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-brand-text shrink-0" />
                 <span>
                   Đọc hiểu{" "}
-                  <span className="text-violet-600 dark:text-violet-400 font-black">
+                  <span className="text-brand-text font-black">
                     AI
                   </span>
                 </span>
@@ -372,6 +376,7 @@ function UnifiedListeningSpeakingStudioComponent({
                 repeatKey="Space"
                 recordKey="W"
                 recordLabel={isShadowing ? "thu/dừng" : "để viết"}
+                showNextHint={isShadowing}
               />
 
               {/* 3.3 SENTENCE UTILITY TOOLBAR (+1 Merge unlocked for both Dictation & Shadowing) */}
@@ -418,9 +423,17 @@ function UnifiedListeningSpeakingStudioComponent({
                     onToggleTranslation={() =>
                       setHideTranslation((prev) => !prev)
                     }
+                    showIpa={showIpa}
+                    onToggleIpa={
+                      setShowIpa ? () => setShowIpa((prev) => !prev) : undefined
+                    }
                     onWordClick={onWordClick}
                     onWordMatched={onDictationWordMatched}
                     onSentenceCompleted={onDictationSentenceCompleted}
+                    onNextSentence={onNextSentence}
+                    onResetSentence={onDictationResetSentence}
+                    isLastSentence={currentSentenceIndex >= totalSentencesCount - 1}
+                    autoNextSentence={autoNextSentence}
                     onPlayAudio={onTogglePlayCurrentSentence}
                     sentenceXpReward={20}
                     customProperNouns={
@@ -453,6 +466,8 @@ function UnifiedListeningSpeakingStudioComponent({
                   wordTokenRefs={wordTokenRefs}
                   hideTranslation={hideTranslation}
                   setHideTranslation={setHideTranslation}
+                  showIpa={showIpa}
+                  setShowIpa={setShowIpa}
                   autoNextSentence={autoNextSentence}
                   onWordClick={onWordClick}
                   onSpeakWord={onSpeakWord}

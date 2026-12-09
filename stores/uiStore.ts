@@ -121,7 +121,7 @@ export const THEME_PALETTES: readonly ThemePaletteOptionMeta[] = [
   {
     id: 'blue',
     label: 'Xanh coban',
-    description: 'Mặc định mực xanh bút máy truyền thống',
+    description: 'Màu mực xanh truyền thống, rõ nét khi học',
     swatch: {
       light: '#0b4ea2',
       dark: '#7bb7ff',
@@ -156,7 +156,7 @@ export const THEME_PALETTES: readonly ThemePaletteOptionMeta[] = [
   {
     id: 'purple',
     label: 'Tím',
-    description: 'Sắc tím mực tập trung, dịu thị giác',
+    description: 'Sắc tím dịu mắt cho phiên học buổi tối',
     swatch: {
       light: '#6d28d9',
       dark: '#c4a9ff',
@@ -191,7 +191,7 @@ export const THEME_PALETTES: readonly ThemePaletteOptionMeta[] = [
   {
     id: 'pink',
     label: 'Hồng',
-    description: 'Sắc hồng lan lạnh tách biệt rõ với màu báo lỗi',
+    description: 'Sắc hồng lan nhẹ nhàng và thanh lịch',
     swatch: {
       light: '#9e1970',
       dark: '#ef88cc',
@@ -226,7 +226,7 @@ export const THEME_PALETTES: readonly ThemePaletteOptionMeta[] = [
   {
     id: 'neutral',
     label: 'Trung tính',
-    description: 'Than chì đơn sắc tối giản, tập trung vào chữ',
+    description: 'Than chì đơn sắc, tập trung vào chữ',
     swatch: {
       light: '#242e3d',
       dark: '#cbd5e1',

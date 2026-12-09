@@ -2,12 +2,12 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
+import { PlanKey } from "@/features/premium/types";
 import {
   buildPaymentsDisabledResponsePayload,
   isPaymentsEnabled,
 } from "@/infrastructure/security/paymentKillSwitch";
-import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
-import { PlanKey } from "@/features/premium/types";
 
 function safeEqualFixedDigest(candidate: string | null | undefined, expected: string): boolean {
   const cleanCandidate = candidate?.trim();

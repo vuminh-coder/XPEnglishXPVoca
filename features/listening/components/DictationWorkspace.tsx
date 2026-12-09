@@ -4,23 +4,24 @@ import React, { useState, useEffect, useRef, useMemo, useCallback } from "react"
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Eye,
-  EyeOff,
   RotateCcw,
   Sparkles,
   Info,
+  Check,
   CheckCircle2,
   X,
   Languages,
   PenLine,
-  Copy,
-  Check,
   Speech,
+  ListChecks,
 } from "lucide-react";
+import { StudioHelperPanels } from "./StudioHelperPanels";
 import { useUiStore } from "@/stores/uiStore";
 import { useSmartHorizontalWordTrack } from "@/shared/hooks/useSmartHorizontalWordTrack";
 import {
   analyzeNearMissFeedback,
   checkEquivalenceMatch,
+  isEligibleForDictationXp,
   playSyntheticAudioFeedback,
   loadSentenceDraft,
   saveSentenceDraft,
@@ -47,6 +48,10 @@ interface DictationWorkspaceProps {
   ipa?: string;
   onWordMatched?: (word: string, index: number) => void;
   onSentenceCompleted?: (stats?: { matchedCount: number; totalCount: number }) => void;
+  onNextSentence?: () => void;
+  onResetSentence?: () => void;
+  isLastSentence?: boolean;
+  autoNextSentence?: boolean;
   onPlayAudio?: () => void;
   onWordClick?: (word: string) => void;
   isActive?: boolean;
@@ -57,6 +62,9 @@ interface DictationWorkspaceProps {
   fontSizeLevel?: number;
   hideTranslation?: boolean;
   onToggleTranslation?: () => void;
+  showIpa?: boolean;
+  onToggleIpa?: () => void;
+  showIpaByDefault?: boolean;
   isSidebarCollapsed?: boolean;
   lessonId?: string;
   sentenceIndex?: number;
@@ -185,6 +193,10 @@ export function DictationWorkspace({
   ipa,
   onWordMatched,
   onSentenceCompleted,
+  onNextSentence,
+  onResetSentence,
+  isLastSentence = false,
+  autoNextSentence = true,
   onPlayAudio,
   onWordClick,
   isActive = true,
@@ -193,6 +205,9 @@ export function DictationWorkspace({
   fontSizeLevel = 0,
   hideTranslation,
   onToggleTranslation,
+  showIpa,
+  onToggleIpa,
+  showIpaByDefault = false,
   isSidebarCollapsed,
   lessonId,
   sentenceIndex,
@@ -206,36 +221,9 @@ export function DictationWorkspace({
   const [showTranslation, setShowTranslation] = useState(
     hideTranslation !== undefined ? !hideTranslation : showTranslationByDefault
   );
+  const [internalShowIpa, setInternalShowIpa] = useState(showIpaByDefault);
+  const isIpaVisible = showIpa !== undefined ? showIpa : internalShowIpa;
   const [isCompleted, setIsCompleted] = useState(false);
-
-  // Active Tab for Helper Card: "translation" | "ipa" (with persistent user preference)
-  const [activeHelperTab, setActiveHelperTab] = useState<"translation" | "ipa">(() => {
-    if (typeof window === "undefined") return "translation";
-    try {
-      const saved = localStorage.getItem("xp_dictation_helper_tab");
-      if (saved === "ipa" || saved === "translation") return saved;
-    } catch {}
-    return "translation";
-  });
-  const [copiedHelperText, setCopiedHelperText] = useState(false);
-
-  const handleSelectHelperTab = useCallback((tab: "translation" | "ipa") => {
-    setActiveHelperTab(tab);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem("xp_dictation_helper_tab", tab);
-      } catch {}
-    }
-  }, []);
-
-  const handleCopyHelperText = useCallback((text: string) => {
-    if (!text) return;
-    if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(text);
-      setCopiedHelperText(true);
-      setTimeout(() => setCopiedHelperText(false), 1500);
-    }
-  }, []);
 
   // Web Audio Synthetic Dopamine Sound Feedback Toggle
   const [isSoundFeedbackEnabled] = useState<boolean>(() => {
@@ -248,8 +236,12 @@ export function DictationWorkspace({
     }
   });
 
-  // Contraction equivalence note
+  // Contraction equivalence note & spoiler-free typing hint
   const [equivalenceNote, setEquivalenceNote] = useState<string | null>(null);
+  const [inlineHint, setInlineHint] = useState<{
+    type: "near-miss" | "shake";
+    text: string;
+  } | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const tokenContainerRef = useRef<HTMLDivElement>(null);
@@ -335,7 +327,6 @@ export function DictationWorkspace({
   const lastSentenceKeyRef = useRef<string>(`${lessonId ?? ""}_${sentenceIndex ?? ""}_${sentenceText}`);
 
   // Reset tokens ONLY when the active sentence genuinely changes
-  /* eslint-disable react-hooks/set-state-in-effect -- Resetting workspace state on genuine sentence change */
   useEffect(() => {
     const currentSentenceKey = `${lessonId ?? ""}_${sentenceIndex ?? ""}_${sentenceText}`;
     if (lastSentenceKeyRef.current !== currentSentenceKey) {
@@ -345,9 +336,9 @@ export function DictationWorkspace({
       setInputStatus("idle");
       setIsCompleted(false);
       setEquivalenceNote(null);
+      setInlineHint(null);
     }
   }, [sentenceText, sentenceIndex, lessonId, properNouns]);
-  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Tự động xác định từ mục tiêu đang giải quyết để làm nổi bật tâm điểm (Rule 20 Royal Blue)
   const activeUnsolvedIndex = tokens.findIndex(
@@ -430,6 +421,7 @@ export function DictationWorkspace({
       let detectedEquiv: string | null = null;
       let stoppedPartIndex = -1;
       let failedStatus: "near-miss" | "shake" = "shake";
+      let failedHintText = "";
 
       for (let partIdx = 0; partIdx < rawParts.length; partIdx++) {
         cursorIdx = nextTokens.findIndex(
@@ -463,6 +455,9 @@ export function DictationWorkspace({
         stoppedPartIndex = partIdx;
         const analysis = analyzeNearMissFeedback(typedClean, tokenClean);
         failedStatus = analysis.isNearMiss ? "near-miss" : "shake";
+        failedHintText = analysis.isNearMiss
+          ? analysis.hintLabel || "Gần đúng — kiểm tra lại chính tả từ đang chọn."
+          : "Chưa khớp từ đang chọn — nghe lại hoặc bấm Xem chữ đầu.";
         break;
       }
 
@@ -479,6 +474,7 @@ export function DictationWorkspace({
         // Every typed part matched sequentially!
         setInputValue("");
         setInputStatus("correct");
+        setInlineHint(null);
         if (isSoundFeedbackEnabled) {
           playSyntheticAudioFeedback("correct");
         }
@@ -499,6 +495,7 @@ export function DictationWorkspace({
         saveSentenceDraft(lessonId, sentenceIndex, remainingVal);
       }
       setInputStatus(failedStatus);
+      setInlineHint(failedHintText ? { type: failedStatus, text: failedHintText } : null);
       scrollActiveIntoView({ onlyIfOutOfSafeZone: true });
 
       if (isSoundFeedbackEnabled) {
@@ -604,6 +601,10 @@ export function DictationWorkspace({
     if (e.key === "Enter") {
       e.preventDefault();
       e.stopPropagation();
+      if (isCompleted) {
+        onNextSentence?.();
+        return;
+      }
       const trimmed = inputValue.trim();
       if (trimmed) {
         handleCheckWord(trimmed);
@@ -642,6 +643,7 @@ export function DictationWorkspace({
       setTokens(nextTokens);
     }
 
+    setInlineHint(null);
     if (inputRef.current) {
       inputRef.current.focus();
     }
@@ -672,6 +674,7 @@ export function DictationWorkspace({
       clearSentenceDraft(lessonId, sentenceIndex);
     }
     setInputStatus("idle");
+    setInlineHint(null);
 
     // Luôn giữ focus trong ô input để người học tiếp tục thao tác không bị gián đoạn
     if (inputRef.current) {
@@ -691,6 +694,7 @@ export function DictationWorkspace({
         token.status === "matched" ? ("matched" as const) : ("revealed" as const),
     }));
     setTokens(nextTokens);
+    setInlineHint(null);
     setShowTranslation(true);
     checkCompletion(nextTokens);
   }, [tokens, checkCompletion]);
@@ -703,9 +707,15 @@ export function DictationWorkspace({
       clearSentenceDraft(lessonId, sentenceIndex);
     }
     setInputStatus("idle");
+    setInlineHint(null);
+    setEquivalenceNote(null);
     setIsCompleted(false);
     resetScrollToStart("auto");
-  }, [sentenceText, properNouns, lessonId, sentenceIndex, resetScrollToStart]);
+    onResetSentence?.();
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [sentenceText, properNouns, lessonId, sentenceIndex, resetScrollToStart, onResetSentence]);
 
   // Global Keyboard Shortcuts: W -> focus Input, Alt+H/R/A, Alt+P / Ctrl+Space
   useEffect(() => {
@@ -828,6 +838,7 @@ export function DictationWorkspace({
         clearSentenceDraft(lessonId, sentenceIndex);
       }
       setInputStatus("idle");
+      setInlineHint(null);
 
       if (inputRef.current) {
         inputRef.current.focus();
@@ -844,10 +855,12 @@ export function DictationWorkspace({
   };
 
   const handleInsertProperNoun = (noun: string) => {
-    setInputValue((prev) => {
-      const trimmed = prev.trim();
-      return trimmed ? `${trimmed} ${noun}` : noun;
-    });
+    setInputValue(noun);
+    setInputStatus("idle");
+    setInlineHint(null);
+    if (lessonId && sentenceIndex !== undefined) {
+      saveSentenceDraft(lessonId, sentenceIndex, noun);
+    }
     if (inputRef.current) {
       inputRef.current.focus();
     }
@@ -858,71 +871,71 @@ export function DictationWorkspace({
     (t) => t.status === "matched" || t.status === "revealed"
   ).length;
   const matchedCount = tokens.filter((t) => t.status === "matched").length;
+  const isXpEligibleSentence = isEligibleForDictationXp(matchedCount, tokens.length);
+  const activeToken = activeUnsolvedIndex >= 0 ? tokens[activeUnsolvedIndex] : null;
+  const activeProperNoun =
+    activeToken?.isProperNoun && !isCompleted ? activeToken.clean : null;
+  const remainingProperNounCount = tokens.filter(
+    (t) => t.isProperNoun && (t.status === "masked" || t.status === "first-letter")
+  ).length;
   const canResetSentence =
     Boolean(inputValue.trim()) || tokens.some((t) => t.status !== "masked");
+  const hasTranslation = Boolean(translation?.trim());
+  const hasIpa = Boolean(ipa?.trim());
 
   return (
-    <div className="w-full space-y-2 font-sans transition-all">
+    <div className="w-full space-y-2.5 font-sans transition-all">
       {/* 2. WORD MASK TOKENS SECTION */}
       <div className="space-y-1.5 pt-0">
-        {/* Sub-bar: [ⓘ Nhấn để xem từ · 0/18] + [✨ Tên riêng] on left and [👁 Hiện tất cả] on right */}
-        <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1 gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs font-medium flex-wrap">
-            <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        {/* Sub-bar: [ⓘ Nhấn ô để mở từ · 0/18 từ] and contextual active Proper Noun only (zero early spoilers) */}
+        <div className="flex items-center justify-between text-xs text-sub px-0.5 gap-2 flex-wrap min-h-[1.625rem]">
+          <div className="flex items-center gap-1.5 text-sub text-xs font-medium flex-wrap">
+            <Info className="w-3.5 h-3.5 text-muted-theme shrink-0" />
             <span>Nhấn ô để mở từ</span>
-            <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+            <span aria-hidden="true" className="text-muted-theme/50">
               ·
             </span>
-            <span className="font-sans font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+            <span className="font-sans font-semibold tabular-nums text-main">
               {solvedCount}/{tokens.length} từ
             </span>
-
-            {/* Smart Proper Nouns Unboxed Inline Shortcut */}
-            {properNouns.length > 0 && (
-              <div className="inline-flex items-center gap-1.5 ml-1 sm:ml-2 pl-2 border-l border-theme text-sub">
-                <Sparkles className="w-3 h-3 text-brand-text shrink-0" />
-                <span className="text-[0.6875rem] font-semibold text-sub">Tên riêng:</span>
-                <div className="inline-flex items-center gap-1 flex-wrap">
-                  {properNouns.map((noun, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleInsertProperNoun(noun)}
-                      title={`Nhấp để điền "${noun}" vào ô chính tả`}
-                      className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-white font-semibold text-xs transition-colors cursor-pointer select-none active:scale-95"
-                    >
-                      {noun}
-                    </button>
-                  ))}
-                </div>
-              </div>
+            {remainingProperNounCount > 0 && !activeProperNoun && (
+              <>
+                <span aria-hidden="true" className="text-muted-theme/50">
+                  ·
+                </span>
+                <span className="text-xs font-medium text-muted-theme tabular-nums">
+                  {remainingProperNounCount} tên riêng
+                </span>
+              </>
             )}
           </div>
 
-          {!isCompleted && (
-            <button
-              type="button"
-              onClick={handleRevealAll}
-              className="flex items-center gap-1.5 text-xs text-sub hover:text-main transition-colors cursor-pointer select-none group shrink-0"
-              title="Hiện tất cả các từ trong câu (Alt+A)"
-            >
-              <Eye className="w-3.5 h-3.5 text-muted-theme group-hover:text-main" />
-              <span className="font-semibold">Hiện tất cả</span>
-            </button>
+          {activeProperNoun && (
+            <div className="inline-flex items-center gap-1.5 text-xs">
+              <span className="font-semibold text-sub">Tên riêng:</span>
+              <button
+                type="button"
+                onClick={() => handleInsertProperNoun(activeProperNoun)}
+                title={`Nhấp để điền tên riêng "${activeProperNoun}" vào ô chính tả`}
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-[var(--color-primary-contrast)] font-bold text-xs transition-colors cursor-pointer select-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+              >
+                {activeProperNoun}
+              </button>
+            </div>
           )}
         </div>
 
-        {/* Masked / Revealed Token Row (Clean unboxed surface — shifts color cleanly with typing status) */}
+        {/* Masked / Revealed Token Strip (Unboxed baseline stage with single crisp bottom rule) */}
         <div
           data-testid="dictation-word-box"
-          className={`px-2 py-1.5 sm:px-2.5 sm:py-2 rounded-xl border transition-colors duration-200 overflow-hidden ${
+          className={`border-b transition-colors duration-200 overflow-hidden ${
             inputStatus === "near-miss"
-              ? "bg-amber-50/80 dark:bg-amber-950/35 border-amber-400/90 dark:border-amber-600/80 ring-1 ring-amber-400/20"
+              ? "border-b-2 border-amber-accent bg-amber-tint/45"
               : inputStatus === "correct"
-              ? "bg-emerald-50/60 dark:bg-emerald-950/25 border-emerald-400/80 dark:border-emerald-700/70"
+              ? "border-b-2 border-emerald-accent bg-emerald-tint/45"
               : inputStatus === "shake"
-              ? "bg-rose-50/60 dark:bg-rose-950/25 border-rose-300/90 dark:border-rose-700/70"
-              : "bg-canvas-subtle border-theme"
+              ? "border-b-2 border-crimson-accent bg-crimson-tint/45"
+              : "border-theme bg-transparent"
           }`}
         >
           <div
@@ -930,7 +943,7 @@ export function DictationWorkspace({
             lang="en"
             onScroll={handleTrackScroll}
             style={{ scrollbarWidth: "none", msOverflowStyle: "none", ...edgeMaskStyle }}
-            className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-1.5 px-1.5 w-full min-w-0 touch-pan-x"
+            className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto overflow-y-hidden hide-scrollbar [&::-webkit-scrollbar]:hidden py-2 px-0.5 w-full min-w-0 touch-pan-x"
           >
               {tokens.map((token, idx) => {
                 const isMatched = token.status === "matched";
@@ -945,14 +958,32 @@ export function DictationWorkspace({
                   displayContent = token.clean;
                 } else if (isFirstLetter) {
                   const hLen = token.hintLength || 1;
-                  displayContent =
-                    (token.clean.slice(0, hLen) || token.clean.charAt(0)) +
-                    "•".repeat(Math.max(0, token.length - hLen));
+                  const leadChars = token.clean.slice(0, hLen) || token.clean.charAt(0);
+                  const tailDots = "•".repeat(Math.max(0, token.length - hLen));
+                  displayContent = (
+                    <span className="inline-flex items-baseline">
+                      <span className="font-sans font-extrabold tracking-normal">
+                        {leadChars}
+                      </span>
+                      {tailDots && (
+                        <span className="opacity-65 tracking-[0.16em]">
+                          {tailDots}
+                        </span>
+                      )}
+                    </span>
+                  );
                 } else if (token.isProperNoun) {
                   displayContent = (
-                    <span className="inline-flex items-center gap-1 text-brand-text font-bold">
-                      <Sparkles className="w-2.5 h-2.5 shrink-0 text-brand-text" />
-                      <span>{token.dots}</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        aria-hidden="true"
+                        className={`font-sans text-xs font-bold tracking-normal leading-none ${
+                          isActiveToken ? "text-brand-text" : "text-muted-theme"
+                        }`}
+                      >
+                        Aa
+                      </span>
+                      <span className="tracking-[0.18em]">{token.dots}</span>
                     </span>
                   );
                 }
@@ -966,7 +997,7 @@ export function DictationWorkspace({
                     className="inline-flex items-center shrink-0"
                   >
                     {token.leadingPunc && (
-                      <span className="text-muted-theme font-semibold mr-0.5 text-xs sm:text-sm">
+                      <span className="self-start pt-1.5 text-sub font-bold mr-0.5 text-sm sm:text-base leading-none select-none">
                         {token.leadingPunc}
                       </span>
                     )}
@@ -978,36 +1009,36 @@ export function DictationWorkspace({
                       onClick={() => handleTokenClick(idx)}
                       title={
                         token.isProperNoun && !isSolved
-                          ? `Tên riêng: Nhấn để xem (${token.clean})`
+                          ? "Tên riêng — nhấp để xem từ"
                           : isSolved
                           ? `Từ: ${token.clean}`
                           : "Nhấn để xem từ"
                       }
                       className={`${tokenSizeClass} relative ${
-                        isSolved ? "font-sans tracking-normal" : "font-mono tracking-wide"
-                      } rounded-lg transition-colors cursor-pointer select-none flex items-center justify-center ${
+                        isSolved ? "font-sans tracking-normal" : "font-mono tracking-[0.18em]"
+                      } rounded-xl transition-colors cursor-pointer select-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                         isMatched
-                          ? "bg-emerald-600 text-white font-bold border border-emerald-600"
+                          ? "bg-emerald-accent text-[var(--text-inverse)] font-bold border border-emerald-accent border-b-2 border-b-[var(--color-success-lip)] shadow-2xs"
                           : isRevealed
                           ? token.isProperNoun
-                            ? "bg-brand-tint text-brand-text font-bold border border-brand-subtle"
-                            : "bg-surface-hover text-main font-bold border border-theme-strong"
+                            ? "bg-brand-tint/85 text-brand-text font-bold border border-brand-subtle"
+                            : "bg-surface-hover text-main font-semibold border border-theme"
                           : isFirstLetter
-                          ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 font-bold border-2 border-amber-500"
+                          ? "bg-amber-tint text-amber-text font-bold border-2 border-amber-accent"
                           : isActiveToken
                           ? inputStatus === "near-miss"
-                            ? "bg-amber-50 dark:bg-amber-950/45 text-amber-800 dark:text-amber-300 font-extrabold border-2 border-amber-500 ring-2 ring-amber-500/25"
-                            : "bg-brand-tint text-brand-text font-extrabold border-2 border-brand ring-2 ring-[var(--color-primary-ring)]"
+                            ? "bg-amber-tint text-amber-text font-extrabold border-2 border-amber-accent shadow-2xs"
+                            : "bg-brand-tint text-brand-text font-extrabold border-2 border-brand shadow-2xs"
                           : token.isProperNoun
-                          ? "bg-brand-tint/70 border border-brand-subtle text-brand-text font-semibold hover:border-brand"
-                          : "bg-surface border border-theme text-sub font-semibold hover:border-theme-strong hover:text-main"
+                          ? "bg-surface border border-dashed border-theme-strong/75 text-sub font-semibold hover:border-brand/50 hover:text-main"
+                          : "bg-surface border border-theme border-b-2 border-b-[var(--color-border-strong)]/40 text-muted-theme font-semibold shadow-2xs hover:border-theme-strong hover:text-main"
                       }`}
                     >
                       {displayContent}
                     </motion.button>
 
                     {token.trailingPunc && (
-                      <span className="text-muted-theme font-semibold ml-0.5 text-xs sm:text-sm">
+                      <span className="self-end pb-1.5 text-main/75 font-bold ml-1 mr-0.5 text-sm sm:text-base leading-none select-none">
                         {token.trailingPunc}
                       </span>
                     )}
@@ -1018,7 +1049,7 @@ export function DictationWorkspace({
           </div>
         </div>
 
-        {/* 3. DICTATION INPUT FIELD (Tuân thủ Rule 6 Wadhah Aloui: Nhãn Ngoài Rõ Nét) */}
+        {/* 3. DICTATION INPUT FIELD (Rule 6: Nhãn Ngoài Rõ Nét) */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between px-0.5 text-xs font-bold text-main select-none">
             <label
@@ -1028,10 +1059,18 @@ export function DictationWorkspace({
               <PenLine className="w-3.5 h-3.5 text-brand-text shrink-0" />
               <span>Nội dung nghe chép chính tả</span>
             </label>
-            <span className="text-[0.71875rem] font-medium text-muted-theme hidden sm:inline">
-              <strong className="font-semibold text-main">Enter</strong> kiểm tra ·{" "}
-              <strong className="font-semibold text-main">Alt+H</strong> chữ đầu ·{" "}
-              <strong className="font-semibold text-main">Alt+R</strong> mở từ
+            <span className="text-xs font-medium text-muted-theme hidden sm:inline">
+              {isCompleted ? (
+                <>
+                  <strong className="font-semibold text-main">Enter</strong> câu tiếp theo
+                </>
+              ) : (
+                <>
+                  <strong className="font-semibold text-main">Enter</strong> kiểm tra ·{" "}
+                  <strong className="font-semibold text-main">Alt+H</strong> chữ đầu ·{" "}
+                  <strong className="font-semibold text-main">Alt+R</strong> mở từ
+                </>
+              )}
             </span>
           </div>
 
@@ -1091,6 +1130,9 @@ export function DictationWorkspace({
                 if (inputStatus === "shake") {
                   setInputStatus("idle");
                 }
+                if (inlineHint) {
+                  setInlineHint(null);
+                }
                 if (!rawVal.trim()) {
                   setInputStatus("idle");
                 }
@@ -1103,16 +1145,16 @@ export function DictationWorkspace({
                 }
               }}
               onKeyDown={handleKeyDown}
-              placeholder="Điền câu đã nghe, gõ từng từ rồi Enter (Space phát/dừng âm)"
+              placeholder="Điền câu đã nghe..."
               className={`w-full ${inputSizeClass} pl-4 ${
                 inputValue ? "pr-10" : "pr-4"
               } py-2.5 sm:py-3 rounded-xl font-medium transition-all outline-none bg-surface-input border ${
                 inputStatus === "correct"
-                  ? "border-2 border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 ring-2 ring-emerald-500/15"
+                  ? "border-2 border-emerald-accent bg-emerald-tint/45 text-emerald-text ring-2 ring-[var(--color-success)]/20"
                   : inputStatus === "near-miss"
-                  ? "border-2 border-amber-500 bg-amber-50/45 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100 ring-2 ring-amber-500/20"
+                  ? "border-2 border-amber-accent bg-amber-tint/45 text-amber-text ring-2 ring-[var(--color-warning)]/20"
                   : inputStatus === "shake"
-                  ? "border-2 border-rose-500 bg-rose-50/40 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 ring-2 ring-rose-500/15"
+                  ? "border-2 border-crimson-accent bg-crimson-tint/45 text-crimson-text ring-2 ring-[var(--color-danger)]/20"
                   : focusPulse
                   ? "border-2 border-brand ring-2 ring-[var(--color-primary-ring)] text-main"
                   : "border-theme text-main placeholder:text-muted-theme focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)]"
@@ -1124,12 +1166,13 @@ export function DictationWorkspace({
                 onClick={() => {
                   setInputValue("");
                   setInputStatus("idle");
+                  setInlineHint(null);
                   if (lessonId && sentenceIndex !== undefined) {
                     clearSentenceDraft(lessonId, sentenceIndex);
                   }
                   inputRef.current?.focus();
                 }}
-                className="absolute right-1.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer"
+                className="absolute right-1.5 sm:right-3.5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center text-muted-theme hover:text-main transition-colors cursor-pointer"
                 title="Xóa nội dung"
                 aria-label="Xóa nội dung"
               >
@@ -1138,6 +1181,21 @@ export function DictationWorkspace({
             )}
           </motion.div>
 
+          {/* Concise spoiler-free inline hint on typo / mismatch */}
+          {inlineHint && (
+            <p
+              role="status"
+              aria-live="polite"
+              className={`mt-1 px-0.5 text-xs font-medium ${
+                inlineHint.type === "near-miss"
+                  ? "text-amber-text"
+                  : "text-crimson-text"
+              }`}
+            >
+              {inlineHint.text}
+            </p>
+          )}
+
           {/* Clean Equivalence Note only when normalized */}
           <AnimatePresence>
             {equivalenceNote && (
@@ -1145,7 +1203,7 @@ export function DictationWorkspace({
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium"
+                className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-text font-medium"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>{equivalenceNote}</span>
@@ -1154,7 +1212,7 @@ export function DictationWorkspace({
           </AnimatePresence>
         </div>
 
-        {/* 4. STREAMLINED ACTION CAPSULE DECK (Unified with ShadowingActionDeck: Soft Tonal Left + Weightless Ghost Right) */}
+        {/* 4. STREAMLINED ACTION CAPSULE DECK (Soft Tonal Left + Weightless Ghost Right) */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             {/* Soft Tonal Pill: First Letter Hint */}
@@ -1163,9 +1221,9 @@ export function DictationWorkspace({
               disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleHintFirstLetter}
               title="Gợi ý chữ cái đầu tiên của từ đang làm (Alt+H)"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-amber-text shrink-0" />
               <span>Xem chữ đầu</span>
             </button>
 
@@ -1175,16 +1233,16 @@ export function DictationWorkspace({
               disabled={isCompleted || activeUnsolvedIndex === -1}
               onClick={handleRevealNextWord}
               title="Mở toàn bộ từ đang làm và chuyển sang từ kế tiếp (Alt+R)"
-              className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
+              className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap text-main bg-surface-hover border border-theme hover:bg-surface transition-colors duration-150 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] disabled:opacity-40 disabled:pointer-events-none flex-1 sm:flex-initial"
             >
               <Eye className="w-3.5 h-3.5 text-sub shrink-0" />
               <span>Xem từ</span>
             </button>
           </div>
 
-          {/* Right Weightless Ghost Utilities (Zero Sky-Blue Box, Contextual Reset Only) */}
+          {/* Right Weightless Ghost Utilities */}
           <div className="flex items-center justify-end gap-1 ml-auto">
-            {(translation || ipa) && (
+            {hasTranslation && (
               <button
                 type="button"
                 aria-pressed={showTranslation}
@@ -1195,29 +1253,60 @@ export function DictationWorkspace({
                     setShowTranslation((prev) => !prev);
                   }
                 }}
-                className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                title={showTranslation ? "Ẩn bản dịch tiếng Việt" : "Hiện bản dịch tiếng Việt"}
+                className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                  showTranslation
+                    ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
+                    : "text-sub hover:text-main hover:bg-surface-hover"
+                }`}
               >
-                {showTranslation ? (
-                  <>
-                    <EyeOff className="w-3.5 h-3.5 shrink-0" />
-                    <span>Ẩn gợi ý</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="w-3.5 h-3.5 shrink-0" />
-                    <span>Dịch · IPA</span>
-                  </>
-                )}
+                <Languages className="w-3.5 h-3.5 shrink-0" />
+                <span>{showTranslation ? "Ẩn dịch" : "Hiện dịch"}</span>
               </button>
             )}
 
-            {canResetSentence && (
+            {hasIpa && (
+              <button
+                type="button"
+                aria-pressed={isIpaVisible}
+                onClick={() => {
+                  if (onToggleIpa) {
+                    onToggleIpa();
+                  } else {
+                    setInternalShowIpa((prev) => !prev);
+                  }
+                }}
+                title={isIpaVisible ? "Ẩn phiên âm IPA" : "Xem phiên âm IPA của câu"}
+                className={`inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                  isIpaVisible
+                    ? "bg-brand-tint/65 text-brand-text hover:bg-brand-tint"
+                    : "text-sub hover:text-main hover:bg-surface-hover"
+                }`}
+              >
+                <Speech className="w-3.5 h-3.5 shrink-0" />
+                <span>{isIpaVisible ? "Ẩn IPA" : "Xem IPA"}</span>
+              </button>
+            )}
+
+            {!isCompleted && (
+              <button
+                type="button"
+                onClick={handleRevealAll}
+                title="Hiện tất cả đáp án câu này (không cộng XP · Alt+A)"
+                className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-3 rounded-full text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-[0.98] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+              >
+                <ListChecks className="w-3.5 h-3.5 shrink-0" />
+                <span>Hiện tất cả</span>
+              </button>
+            )}
+
+            {canResetSentence && !isCompleted && (
               <button
                 type="button"
                 onClick={handleResetSentence}
                 title="Xóa nháp & làm lại câu này"
                 aria-label="Làm lại câu này"
-                className="h-9 w-9 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="h-11 w-11 sm:h-9 sm:w-9 rounded-full text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer flex items-center justify-center active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -1225,101 +1314,21 @@ export function DictationWorkspace({
           </div>
         </div>
 
-        {/* 5. IPA & VIETNAMESE TRANSLATION UNBOXED HAIRLINE ACCORDION WITH UNDERLINE TABS */}
-        <AnimatePresence>
-          {showTranslation && (translation || ipa) && (
-            <motion.div
-              initial={{ opacity: 0, height: 0, y: -4 }}
-              animate={{ opacity: 1, height: "auto", y: 0 }}
-              exit={{ opacity: 0, height: 0, y: -4 }}
-              className="pt-2.5 mt-1 border-t border-theme space-y-2.5 overflow-hidden"
-            >
-              {/* TAB CHUYỂN BÊN DỊCH VÀ BÊN IPA — Dashboard Leaderboard Underline Tab Style */}
-              {translation && ipa && (
-                <div className="flex items-center justify-between gap-2 border-b border-theme">
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => handleSelectHelperTab("translation")}
-                      className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
-                        activeHelperTab === "translation"
-                          ? "border-brand text-brand-text font-bold"
-                          : "border-transparent text-sub hover:text-main font-semibold"
-                      }`}
-                    >
-                      <Languages className="w-3.5 h-3.5 shrink-0" />
-                      <span>Bản dịch</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleSelectHelperTab("ipa")}
-                      className={`pb-2 text-xs transition-colors flex items-center gap-1.5 cursor-pointer border-b-2 -mb-px ${
-                        activeHelperTab === "ipa"
-                          ? "border-brand text-brand-text font-bold"
-                          : "border-transparent text-sub hover:text-main font-semibold"
-                      }`}
-                    >
-                      <Speech className="w-3.5 h-3.5 shrink-0" />
-                      <span>Phiên âm IPA</span>
-                    </button>
-                  </div>
-
-                  {/* Nút sao chép nội dung đang xem */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const textToCopy =
-                        activeHelperTab === "ipa"
-                          ? (ipa.startsWith("/") ? ipa : `/${ipa}/`)
-                          : translation.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim();
-                      handleCopyHelperText(textToCopy);
-                    }}
-                    className="pb-2 text-muted-theme hover:text-brand-text transition-colors text-xs flex items-center gap-1 cursor-pointer"
-                    title="Sao chép nội dung"
-                  >
-                    {copiedHelperText ? (
-                      <span className="text-emerald-600 dark:text-emerald-400 text-[0.6875rem] font-bold flex items-center gap-1">
-                        <Check className="w-3 h-3 stroke-[2.5]" /> Đã chép
-                      </span>
-                    ) : (
-                      <span className="text-[0.6875rem] font-semibold flex items-center gap-1">
-                        <Copy className="w-3 h-3" /> Sao chép
-                      </span>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {/* NỘI DUNG TAB HIỂN THỊ */}
-              {/* Tab 1: Bản dịch tiếng Việt */}
-              {((activeHelperTab === "translation" && translation) || (!ipa && translation)) && (
-                <div className="pl-3.5 pr-3 py-1.5 border-l-2 border-brand/70 bg-brand-tint rounded-r-xl text-xs sm:text-[0.8125rem] text-main font-medium leading-relaxed break-words">
-                  {translation.replace(/^(?:Việt|viet|vi|vn|Vietnamese|tiếng việt)?\s*:\s*/i, "").trim()}
-                </div>
-              )}
-
-              {/* Tab 2: Phiên âm IPA */}
-              {((activeHelperTab === "ipa" && ipa) || (!translation && ipa)) && (
-                <div className="flex items-start gap-2.5 text-xs sm:text-sm py-0.5">
-                  <div className="flex items-center gap-1 font-bold text-brand-text shrink-0 mt-0.5">
-                    <Speech className="w-4 h-4 shrink-0 text-brand-text" />
-                    <span>IPA:</span>
-                  </div>
-                  <p className="font-mono font-bold tracking-wide text-main leading-relaxed text-xs sm:text-[0.875rem] selection:bg-brand-tint select-all">
-                    {ipa.startsWith("/") ? ipa : `/${ipa}/`}
-                  </p>
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* 5. INDEPENDENT IPA & VIETNAMESE TRANSLATION HELPER PANELS */}
+        <StudioHelperPanels
+          translation={translation}
+          ipa={ipa}
+          showTranslation={showTranslation}
+          showIpa={isIpaVisible}
+        />
 
       {/* Unboxed Single-Row Completion Strip (Matching ShadowingEvaluationStrip & AudioSectionHeader) */}
       <AnimatePresence mode="wait">
         {isCompleted && (
           <motion.div
             key="dictation-completed-strip"
+            role="status"
+            aria-live="polite"
             initial={{ opacity: 0, y: 2 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
@@ -1329,47 +1338,59 @@ export function DictationWorkspace({
             <div className="flex items-center gap-2 flex-wrap min-w-0 text-xs">
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold font-sans tabular-nums border shrink-0 ${
-                  matchedCount > 0
-                    ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30"
+                  isXpEligibleSentence
+                    ? "bg-emerald-tint text-emerald-text border-emerald-accent/30"
                     : "bg-surface-hover text-sub border-theme"
                 }`}
               >
-                {matchedCount > 0 && <Check className="w-3 h-3 stroke-[2.6]" />}
+                {isXpEligibleSentence && <Check className="w-3 h-3 stroke-[2.6]" />}
                 <span>
                   {matchedCount === tokens.length
                     ? `${matchedCount}/${tokens.length} từ`
                     : matchedCount > 0
                       ? `${matchedCount}/${tokens.length} từ đúng`
-                      : `Đã mở ${tokens.length} từ`}
+                      : `0/${tokens.length} từ`}
                 </span>
               </span>
 
               <span className="font-bold text-main">
                 {matchedCount === tokens.length
                   ? "Hoàn thành chính xác"
-                  : matchedCount > 0
+                  : isXpEligibleSentence
                     ? "Hoàn thành câu"
-                    : "Đã hiển thị đáp án"}
+                    : matchedCount > 0
+                      ? "Chưa đủ ngưỡng nhận XP"
+                      : "Đã mở toàn bộ đáp án"}
               </span>
 
               <span className="text-sub font-medium flex items-center gap-2 flex-wrap">
-                {matchedCount > 0 ? (
-                  <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                {isXpEligibleSentence ? (
+                  <span className="font-bold text-amber-text tabular-nums">
                     +{sentenceXpReward} XP
                   </span>
                 ) : (
                   <span className="font-semibold text-sub tabular-nums">
-                    0 XP (không cộng khi xem đáp án)
+                    {matchedCount > 0
+                      ? "0 XP (cần tự gõ ≥ 50% từ)"
+                      : "0 XP (không cộng khi xem đáp án)"}
                   </span>
                 )}
-                <span>Bấm Enter sang câu tiếp theo</span>
+                <span>
+                  {isXpEligibleSentence && autoNextSentence && !isLastSentence
+                    ? "Tự động chuyển câu sau 5s"
+                    : isLastSentence
+                      ? "Bấm Enter để hoàn thành bài"
+                      : "Bấm Enter sang câu tiếp theo"}
+                </span>
               </span>
             </div>
 
             <button
               type="button"
               onClick={handleResetSentence}
-              className="inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto"
+              aria-label="Làm lại câu này"
+              title="Xóa nháp & làm lại câu này"
+              className="inline-flex items-center gap-1.5 h-11 sm:h-7 px-3.5 sm:px-3 rounded-full text-xs font-semibold bg-surface border border-theme text-main hover:bg-surface-hover transition-colors cursor-pointer active:scale-95 shrink-0 ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
             >
               <RotateCcw className="w-3 h-3 text-brand-text" />
               <span>Làm lại</span>

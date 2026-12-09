@@ -34,6 +34,7 @@ import {
   isSameLessonId,
   isAuthenticatedUserId,
 } from "@/features/listening/utils/lessonIdHelper";
+import { isEligibleForDictationXp } from "@/features/listening/utils/dictationEngine";
 import { extractYouTubeVideoId } from "@/features/listening/utils/videoUrlHelper";
 import {
   resolveLessonMedia,
@@ -242,6 +243,10 @@ function isExplicitVideoLessonId(id?: string | null): boolean {
   );
 }
 
+function getScopedListeningPrefKey(baseKey: string, userId?: string | null): string {
+  return isAuthenticatedUserId(userId) ? `${baseKey}:${userId}` : baseKey;
+}
+
 export interface ListeningSpeakingPageContentProps {
   basePath?: string;
   initialMode?: "audio" | "video";
@@ -277,7 +282,31 @@ export function ListeningSpeakingPageContent({
   );
   const setCurrentLessonId = useListeningStore((s) => s.setCurrentLessonId);
   const markLessonCompleted = useListeningStore((s) => s.markLessonCompleted);
+  const syncListeningOwnerUser = useListeningStore((s) => s.syncOwnerUser);
   const completedLessonIds = useListeningStore((s) => s.completedLessonIds);
+
+  useEffect(() => {
+    syncListeningOwnerUser(user?.id ?? null);
+  }, [user?.id, syncListeningOwnerUser]);
+
+  const roadmapSessionKey = `${rawIdParam ?? ""}|${roadmapCtx.unitNumber ?? ""}|${roadmapCtx.themeId ?? ""}`;
+  const lastRoadmapSessionKeyRef = useRef<string>(roadmapSessionKey);
+  const lockedRoadmapSkillRef = useRef<"LISTENING" | "SPEAKING">(
+    modeParam === "shadowing" || defaultPracticeMode === "shadowing"
+      ? "SPEAKING"
+      : "LISTENING"
+  );
+
+  useEffect(() => {
+    if (lastRoadmapSessionKeyRef.current !== roadmapSessionKey) {
+      lastRoadmapSessionKeyRef.current = roadmapSessionKey;
+      const urlMode = searchParams.get("mode");
+      lockedRoadmapSkillRef.current =
+        urlMode === "shadowing" || defaultPracticeMode === "shadowing"
+          ? "SPEAKING"
+          : "LISTENING";
+    }
+  }, [roadmapSessionKey, searchParams, defaultPracticeMode]);
 
   const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
   const setHideBottomNav = useUiStore((s) => s.setHideBottomNav);
@@ -562,19 +591,31 @@ export function ListeningSpeakingPageContent({
   }, []);
 
   const progressDebounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const autoNextTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearAutoNextTimer = useCallback(() => {
+    if (autoNextTimerRef.current) {
+      clearTimeout(autoNextTimerRef.current);
+      autoNextTimerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
       if (progressDebounceTimerRef.current) {
         clearTimeout(progressDebounceTimerRef.current);
       }
+      clearAutoNextTimer();
     };
-  }, []);
+  }, [clearAutoNextTimer]);
 
   // Preferences
   const [savedSentenceKeys, setSavedSentenceKeys] = useState<string[]>([]);
   const [fontSizeLevel, setFontSizeLevel] = useState<number>(0);
   const [autoNextSentence, setAutoNextSentence] = useState<boolean>(true);
-  const [hideTranslation, setHideTranslation] = useState<boolean>(false);
+  const [hideTranslation, setHideTranslation] = useState<boolean>(
+    practiceMode === "dictation"
+  );
+  const [showIpa, setShowIpa] = useState<boolean>(false);
   const [currentAccent, setCurrentAccent] = useState<string>("en-US");
   const [currentVolume, setCurrentVolume] = useState<number>(1.0);
   const [isShufflingRecommendations, setIsShufflingRecommendations] =
@@ -582,31 +623,94 @@ export function ListeningSpeakingPageContent({
 
   useEffect(() => {
     try {
-      const fsRaw = localStorage.getItem("xp_listening_font_size");
-      if (fsRaw) setFontSizeLevel(parseInt(fsRaw, 10));
+      const uid = user?.id;
+      const fsRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_font_size", uid));
+      if (fsRaw) {
+        setFontSizeLevel(parseInt(fsRaw, 10));
+      } else {
+        setFontSizeLevel(0);
+      }
 
-      const anRaw = localStorage.getItem("xp_listening_auto_next");
-      if (anRaw !== null) setAutoNextSentence(JSON.parse(anRaw));
+      const anRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_auto_next", uid));
+      setAutoNextSentence(anRaw !== null ? JSON.parse(anRaw) : true);
 
-      const htRaw = localStorage.getItem("xp_listening_hide_trans");
-      if (htRaw !== null) setHideTranslation(JSON.parse(htRaw));
+      const htRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_hide_trans", uid));
+      if (htRaw !== null) {
+        setHideTranslation(JSON.parse(htRaw));
+      } else {
+        setHideTranslation(practiceMode === "dictation");
+      }
 
-      const volRaw = localStorage.getItem("xp_listening_volume");
+      const ipaRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_show_ipa", uid));
+      setShowIpa(ipaRaw !== null ? JSON.parse(ipaRaw) : false);
+
+      const volRaw = localStorage.getItem(getScopedListeningPrefKey("xp_listening_volume", uid));
       if (volRaw !== null) {
         const parsed = parseFloat(volRaw);
         if (Number.isFinite(parsed)) {
           setCurrentVolume(Math.max(0, Math.min(1, parsed)));
         }
+      } else {
+        setCurrentVolume(1.0);
       }
     } catch {}
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  const handleAutoNextChange = useCallback((val: boolean) => {
+    setAutoNextSentence(val);
+    if (!val) {
+      clearAutoNextTimer();
+    }
+    try {
+      localStorage.setItem(
+        getScopedListeningPrefKey("xp_listening_auto_next", user?.id),
+        JSON.stringify(val)
+      );
+    } catch {}
+  }, [clearAutoNextTimer, user?.id]);
+
+  const handleHideTranslationChange = useCallback(
+    (updater: React.SetStateAction<boolean>) => {
+      setHideTranslation((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        try {
+          localStorage.setItem(
+            getScopedListeningPrefKey("xp_listening_hide_trans", user?.id),
+            JSON.stringify(next)
+          );
+        } catch {}
+        return next;
+      });
+    },
+    [user?.id]
+  );
+
+  const handleShowIpaChange = useCallback(
+    (updater: React.SetStateAction<boolean>) => {
+      setShowIpa((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        try {
+          localStorage.setItem(
+            getScopedListeningPrefKey("xp_listening_show_ipa", user?.id),
+            JSON.stringify(next)
+          );
+        } catch {}
+        return next;
+      });
+    },
+    [user?.id]
+  );
 
   const handleVolumeChange = useCallback((vol: number) => {
     setCurrentVolume(vol);
     try {
-      localStorage.setItem("xp_listening_volume", String(vol));
+      localStorage.setItem(
+        getScopedListeningPrefKey("xp_listening_volume", user?.id),
+        String(vol)
+      );
     } catch {}
-  }, []);
+  }, [user?.id]);
 
   /* eslint-disable react-hooks/set-state-in-effect -- Sync accent from current lesson */
   useEffect(() => {
@@ -687,6 +791,8 @@ export function ListeningSpeakingPageContent({
   const handlePracticeModeChange = useCallback(
     (nextMode: "dictation" | "shadowing") => {
       if (nextMode === practiceMode) return;
+      clearAutoNextTimer();
+      resetCurrentSentenceAudio();
       if (isRecording) {
         stopRecording();
       }
@@ -695,6 +801,12 @@ export function ListeningSpeakingPageContent({
       setActivePlaybackWordIndex(null);
       setPracticeMode(nextMode);
       setActivePracticeMode(nextMode);
+
+      try {
+        if (localStorage.getItem(getScopedListeningPrefKey("xp_listening_hide_trans", user?.id)) === null) {
+          setHideTranslation(nextMode === "dictation");
+        }
+      } catch {}
 
       if (typeof window !== "undefined") {
         try {
@@ -708,7 +820,7 @@ export function ListeningSpeakingPageContent({
         } catch {}
       }
     },
-    [practiceMode, isRecording, stopRecording, setActivePracticeMode]
+    [practiceMode, clearAutoNextTimer, resetCurrentSentenceAudio, isRecording, stopRecording, setActivePracticeMode, user?.id]
   );
 
   // Practice time tracker dynamically attributed to "dictation" or "shadowing"
@@ -893,7 +1005,7 @@ export function ListeningSpeakingPageContent({
           const isMatchingLesson =
             cached &&
             cached.id &&
-            cached._timelineRev === "v4_20261203" &&
+            cached._timelineRev === "v5_20261206_ipa" &&
             (isSameLessonId(cached.id, queryLessonId) ||
               (canonical && isSameLessonId(cached.id, canonical)));
           if (
@@ -982,7 +1094,7 @@ export function ListeningSpeakingPageContent({
           try {
             const payloadToCache = JSON.stringify({
               ...detail,
-              _timelineRev: "v4_20261203",
+              _timelineRev: "v5_20261206_ipa",
             });
             localStorage.setItem(detailCacheKey, payloadToCache);
             localStorage.setItem(
@@ -1140,10 +1252,9 @@ export function ListeningSpeakingPageContent({
       addToast({ type: "info", title: "Đã bỏ lưu câu khỏi sổ tay!" });
     } else {
       nextKeys = [...savedSentenceKeys, currentSentenceKey];
-      awardXp(5, practiceMode);
       addToast({
         type: "success",
-        title: "Đã lưu câu vào sổ tay luyện tập! (+5 XP)",
+        title: "Đã lưu câu vào sổ tay luyện tập!",
         message: currentSentence?.text
           ? `"${currentSentence.text.slice(0, 45)}..."`
           : "Đã lưu câu thành công!",
@@ -1170,7 +1281,6 @@ export function ListeningSpeakingPageContent({
     savedSentenceKeys,
     currentSentenceKey,
     addToast,
-    awardXp,
     practiceMode,
     currentSentence?.text,
     currentLesson,
@@ -1180,20 +1290,85 @@ export function ListeningSpeakingPageContent({
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState<string>("spelling");
   const [reportDescription, setReportDescription] = useState<string>("");
+  const [isSubmittingReport, setIsSubmittingReport] = useState(false);
 
   const handleSubmitReport = useCallback(
-    (e: React.FormEvent) => {
+    async (e: React.FormEvent, reasonOverride?: string, descriptionOverride?: string) => {
       e.preventDefault();
-      setShowReportModal(false);
-      setReportDescription("");
-      addToast({
-        type: "success",
-        title: "Đã gửi phản ánh thành công!",
-        message:
-          "Cảm ơn bạn đã đóng góp! Ban biên tập sẽ kiểm tra và cập nhật câu trong 24h.",
-      });
+      if (isSubmittingReport) return;
+
+      const submittedReason = (reasonOverride ?? reportReason ?? "spelling").trim();
+      const submittedDescription = (descriptionOverride ?? reportDescription ?? "").trim();
+      const targetLessonId = currentLesson?.id || rawIdParam || "";
+
+      if (!targetLessonId) {
+        addToast({
+          type: "error",
+          title: "Không xác định được bài học",
+          message: "Vui lòng tải lại trang rồi thử gửi báo cáo.",
+        });
+        return;
+      }
+
+      setIsSubmittingReport(true);
+      try {
+        const res = await fetch("/api/listening/reports", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lessonId: targetLessonId,
+            sentenceIndex: currentSentenceIndex,
+            reason: submittedReason,
+            description: submittedDescription,
+          }),
+        });
+        const json = await res.json().catch(() => null);
+
+        if (res.status === 401) {
+          addToast({
+            type: "warning",
+            title: "Cần đăng nhập để gửi báo cáo",
+            message: "Vui lòng đăng nhập tài khoản để gửi phản ánh lỗi câu tới hệ thống.",
+          });
+          return;
+        }
+
+        if (!res.ok || !json?.success) {
+          addToast({
+            type: "error",
+            title: "Gửi báo cáo thất bại",
+            message: json?.error || "Hệ thống đang bận, vui lòng thử lại sau.",
+          });
+          return;
+        }
+
+        setShowReportModal(false);
+        setReportDescription("");
+        addToast({
+          type: "success",
+          title: "Đã gửi phản ánh thành công!",
+          message:
+            "Cảm ơn bạn đã đóng góp! Ban biên tập sẽ kiểm tra và cập nhật câu trong 24h.",
+        });
+      } catch {
+        addToast({
+          type: "error",
+          title: "Lỗi kết nối",
+          message: "Không thể gửi phản ánh lúc này. Vui lòng thử lại sau.",
+        });
+      } finally {
+        setIsSubmittingReport(false);
+      }
     },
-    [addToast]
+    [
+      isSubmittingReport,
+      reportReason,
+      reportDescription,
+      currentLesson?.id,
+      rawIdParam,
+      currentSentenceIndex,
+      addToast,
+    ]
   );
 
   const handleAdjustFontSize = useCallback(
@@ -1202,7 +1377,10 @@ export function ListeningSpeakingPageContent({
       if (nextLevel === fontSizeLevel) return;
       setFontSizeLevel(nextLevel);
       try {
-        localStorage.setItem("xp_listening_font_size", String(nextLevel));
+        localStorage.setItem(
+          getScopedListeningPrefKey("xp_listening_font_size", user?.id),
+          String(nextLevel)
+        );
       } catch {}
       const labels = [
         "Tiêu chuẩn (14px)",
@@ -1212,7 +1390,7 @@ export function ListeningSpeakingPageContent({
       ];
       addToast({ type: "info", title: `Cỡ chữ: ${labels[nextLevel]}` });
     },
-    [fontSizeLevel, addToast]
+    [fontSizeLevel, addToast, user?.id]
   );
 
   // Audio Playback & TTS + YouTube synchronous gesture ref
@@ -1326,26 +1504,32 @@ export function ListeningSpeakingPageContent({
     }
   }, [currentSentence, currentSentenceIndex, handleSpeakSentence, addToast]);
 
-  // Roadmap Completion Helper
+  // Roadmap Completion Helper (locked to initial Roadmap step skill so cross-tab switching never pollutes LISTENING <-> SPEAKING)
   const notifyRoadmapCompleted = useCallback(
     (lessonId: string | null | undefined, mode: "dictation" | "shadowing") => {
       if (lessonId) {
         markLessonCompleted(lessonId);
       }
+      const modeSkill: "LISTENING" | "SPEAKING" =
+        mode === "shadowing" ? "SPEAKING" : "LISTENING";
+      if (roadmapCtx.isFromRoadmap && lockedRoadmapSkillRef.current !== modeSkill) {
+        return;
+      }
       syncRoadmapSessionProgress({
         themeId: roadmapCtx.themeId,
         unitNumber: roadmapCtx.unitNumber,
         lessonId: lessonId || rawIdParam || undefined,
-        skillType: mode === "shadowing" ? "SPEAKING" : "LISTENING",
+        skillType: roadmapCtx.isFromRoadmap ? lockedRoadmapSkillRef.current : modeSkill,
         completedPart: 1,
         totalParts: 1,
       });
     },
-    [markLessonCompleted, roadmapCtx.themeId, roadmapCtx.unitNumber, rawIdParam]
+    [markLessonCompleted, roadmapCtx.isFromRoadmap, roadmapCtx.themeId, roadmapCtx.unitNumber, rawIdParam]
   );
 
   // Next / Prev Sentence Navigation
   const handleNextSentence = useCallback(() => {
+    clearAutoNextTimer();
     stopTTS();
     setPlayingSentenceText(null);
     setSentencePlaybackTime(0);
@@ -1388,18 +1572,28 @@ export function ListeningSpeakingPageContent({
         return;
       }
 
+      const completionBonusXp = isFullLessonCompleted ? 50 : 0;
       if (isFullLessonCompleted) {
         notifyRoadmapCompleted(currentLesson?.id, practiceMode);
+        awardXp(50, practiceMode);
+        addToast({
+          type: "success",
+          title:
+            practiceMode === "shadowing"
+              ? "Hoàn thành bài Shadowing!"
+              : "Hoàn thành bài Dictation!",
+          message: "Chúc mừng bạn đã hoàn thành bài học! +50 XP thưởng.",
+        });
+      } else {
+        addToast({
+          type: "info",
+          title:
+            practiceMode === "shadowing"
+              ? "Đã kết thúc lượt luyện Shadowing"
+              : "Đã kết thúc lượt luyện Dictation",
+          message: `Bạn đã luyện ${practicedIndices.length}/${totalSentencesCount} câu. Hoàn thành toàn bộ bài để nhận thưởng +50 XP.`,
+        });
       }
-      awardXp(50, practiceMode);
-      addToast({
-        type: "success",
-        title:
-          practiceMode === "shadowing"
-            ? "Hoàn thành bài Shadowing!"
-            : "Hoàn thành bài Dictation!",
-        message: "Chúc mừng bạn đã hoàn thành bài học! +50 XP thưởng.",
-      });
 
       if (currentLesson && user?.id && isAuthenticatedUserId(user.id)) {
         if (progressDebounceTimerRef.current) {
@@ -1416,7 +1610,7 @@ export function ListeningSpeakingPageContent({
             completedSentences: practicedIndices,
             bookmarkedSentences: savedSentenceKeys,
             timeSpent: Math.max(5, elapsedTimeRef.current),
-            xpEarned: 50,
+            xpEarned: completionBonusXp,
             skill: practiceMode,
           }),
         }).catch(() => {});
@@ -1436,6 +1630,7 @@ export function ListeningSpeakingPageContent({
     addToast,
     user?.id,
     savedSentenceKeys,
+    clearAutoNextTimer,
   ]);
 
   useEffect(() => {
@@ -1444,6 +1639,7 @@ export function ListeningSpeakingPageContent({
 
   const handlePrevSentence = useCallback(() => {
     if (currentSentenceIndex > 0) {
+      clearAutoNextTimer();
       stopTTS();
       setPlayingSentenceText(null);
       setSentencePlaybackTime(0);
@@ -1451,7 +1647,7 @@ export function ListeningSpeakingPageContent({
       resetCurrentSentenceAudio();
       setCurrentSentenceIndex((prev) => prev - 1);
     }
-  }, [currentSentenceIndex, resetCurrentSentenceAudio]);
+  }, [currentSentenceIndex, clearAutoNextTimer, resetCurrentSentenceAudio]);
 
   // Dictation Sentence Completed Handler (writes strictly to dictationCompletedSentences & skill: "dictation")
   const handleDictationSentenceCompleted = useCallback(
@@ -1468,12 +1664,21 @@ export function ListeningSpeakingPageContent({
         }));
       }
 
-      // If learner revealed all words without typing any word (matched === 0), do NOT award XP or mark mastered
+      // If learner revealed all words without typing any word (matched === 0) or < 50% typed (LS-05), do NOT award XP or mark mastered
       if (matched <= 0) {
         addToast({
           type: "info",
           title: "Đã mở đáp án câu",
           message: "Không cộng XP khi xem toàn bộ đáp án.",
+        });
+        return;
+      }
+
+      if (!isEligibleForDictationXp(matched, total)) {
+        addToast({
+          type: "info",
+          title: "Chưa đủ ngưỡng nhận XP",
+          message: `Bạn mới tự gõ đúng ${matched}/${total} từ (< 50%), nên chưa tính hoàn thành & chưa cộng +20 XP.`,
         });
         return;
       }
@@ -1560,12 +1765,14 @@ export function ListeningSpeakingPageContent({
       }
 
       if (autoNextSentence && currentSentenceIndex < totalSentencesCount - 1) {
-        setTimeout(() => {
+        clearAutoNextTimer();
+        autoNextTimerRef.current = setTimeout(() => {
+          autoNextTimerRef.current = null;
           stopTTS();
           setPlayingSentenceText(null);
           setCurrentSentenceIndex((prev) => prev + 1);
           setSentencePlaybackTime(0);
-        }, 700);
+        }, 5000);
       }
     },
     [
@@ -1578,6 +1785,7 @@ export function ListeningSpeakingPageContent({
       user?.id,
       savedSentenceKeys,
       autoNextSentence,
+      clearAutoNextTimer,
       notifyRoadmapCompleted,
     ]
   );
@@ -1589,6 +1797,7 @@ export function ListeningSpeakingPageContent({
   // Select Lesson & Back to Listing
   const handleSelectLesson = useCallback(
     (lessonId: string) => {
+      clearAutoNextTimer();
       if (isRecording) stopRecording();
       stopTTS();
       setPlayingSentenceText(null);
@@ -1665,6 +1874,7 @@ export function ListeningSpeakingPageContent({
       router.push(`${targetRoute}?id=${idQuery}&mode=${practiceMode}`);
     },
     [
+      clearAutoNextTimer,
       isRecording,
       stopRecording,
       resetCurrentSentenceAudio,
@@ -1681,6 +1891,8 @@ export function ListeningSpeakingPageContent({
   );
 
   const handleBackToListing = useCallback(() => {
+    clearAutoNextTimer();
+    resetCurrentSentenceAudio();
     isLeavingStudioRef.current = true;
     if (isRecording) stopRecording();
     stopTTS();
@@ -1708,6 +1920,8 @@ export function ListeningSpeakingPageContent({
       isLeavingStudioRef.current = false;
     }, 400);
   }, [
+    clearAutoNextTimer,
+    resetCurrentSentenceAudio,
     isRecording,
     stopRecording,
     setCurrentLessonId,
@@ -1723,6 +1937,7 @@ export function ListeningSpeakingPageContent({
   // Transcript Sidebar callbacks
   const handleSelectTranscriptSentence = useCallback(
     (idx: number) => {
+      clearAutoNextTimer();
       stopTTS();
       setPlayingSentenceText(null);
       setActivePlaybackWordIndex(null);
@@ -1730,11 +1945,12 @@ export function ListeningSpeakingPageContent({
       setSentencePlaybackTime(0);
       setCurrentSentenceIndex(idx);
     },
-    [resetCurrentSentenceAudio]
+    [clearAutoNextTimer, resetCurrentSentenceAudio]
   );
 
   const handleReplayTranscriptSentence = useCallback(
     (idx: number) => {
+      clearAutoNextTimer();
       stopTTS();
       setPlayingSentenceText(null);
       setActivePlaybackWordIndex(null);
@@ -1759,6 +1975,7 @@ export function ListeningSpeakingPageContent({
       }
     },
     [
+      clearAutoNextTimer,
       resetCurrentSentenceAudio,
       currentLesson,
       mediaDisplayMode,
@@ -2077,12 +2294,12 @@ export function ListeningSpeakingPageContent({
     if (!currentLesson && !isLoadingLessonDetail && !isLoadingLessons) {
       return (
         <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center select-none font-sans">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4 text-2xl font-bold">
+          <div className="w-16 h-16 rounded-2xl bg-amber-tint text-amber-text flex items-center justify-center mb-4 text-2xl font-bold">
             !
           </div>
-          <h2 className="text-xl font-bold text-main mb-2">
+          <h1 className="text-xl font-bold text-main mb-2">
             Không tìm thấy bài học yêu cầu
-          </h2>
+          </h1>
           <p className="text-sm text-sub max-w-md mb-6">
             Mã bài học không tồn tại trong hệ thống hoặc đang được cập nhật. Vui
             lòng chọn bài học khác từ kho Luyện Nghe – Nói.
@@ -2090,7 +2307,7 @@ export function ListeningSpeakingPageContent({
           <button
             type="button"
             onClick={handleBackToListing}
-            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-sm transition-colors cursor-pointer"
           >
             Quay lại kho Luyện Nghe – Nói
           </button>
@@ -2160,7 +2377,11 @@ export function ListeningSpeakingPageContent({
               lessonsList={lessonsList}
               totalSentencesCount={totalSentencesCount}
               completedCount={actualCompletedCount}
-              xpEarned={actualCompletedCount > 0 ? 50 : 0}
+              xpEarned={
+                totalSentencesCount > 0 && actualCompletedCount >= totalSentencesCount
+                  ? 50
+                  : 0
+              }
               elapsedTime={elapsedTime}
               accuracy={calculatedAccuracy}
               onRestart={() => {
@@ -2239,9 +2460,11 @@ export function ListeningSpeakingPageContent({
               fontSizeLevel={fontSizeLevel}
               onAdjustFontSize={handleAdjustFontSize}
               autoNextSentence={autoNextSentence}
-              setAutoNextSentence={setAutoNextSentence}
+              setAutoNextSentence={handleAutoNextChange}
               hideTranslation={hideTranslation}
-              setHideTranslation={setHideTranslation}
+              setHideTranslation={handleHideTranslationChange}
+              showIpa={showIpa}
+              setShowIpa={handleShowIpaChange}
               elapsedTime={elapsedTime}
               onElapsedTimeTick={handleElapsedTimeTick}
               onBackToListing={handleBackToListing}
@@ -2258,6 +2481,7 @@ export function ListeningSpeakingPageContent({
               secondaryCompletedSentences={secondaryCompletedSentences}
               completedLessonIds={completedLessonIds}
               onDictationSentenceCompleted={handleDictationSentenceCompleted}
+              onDictationResetSentence={clearAutoNextTimer}
               onDictationWordMatched={handleDictationWordMatched}
               isRecording={isRecording}
               recordingTime={recordingTime}
@@ -2316,6 +2540,7 @@ export function ListeningSpeakingPageContent({
         onDescriptionChange={setReportDescription}
         onSubmit={handleSubmitReport}
         onClose={() => setShowReportModal(false)}
+        isSubmitting={isSubmittingReport}
       />
     </div>
   );

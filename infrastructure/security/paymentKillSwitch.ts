@@ -5,7 +5,7 @@
 export function isPaymentsEnabled(
   env: NodeJS.ProcessEnv | Record<string, string | undefined> = process.env
 ): boolean {
-  return env.PAYMENTS_ENABLED?.trim() === "true";
+  return (env.PAYMENTS_ENABLED ?? "").trim().toLowerCase() === "true";
 }
 
 export function buildPaymentsDisabledResponsePayload() {

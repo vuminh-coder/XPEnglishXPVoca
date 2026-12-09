@@ -139,7 +139,12 @@ describe("Dashboard Remediation Suite (M01-M14 & Folio Design)", () => {
     const tabpanel = screen.getByRole("tabpanel");
     expect(tabpanel.getAttribute("id")).toBe("skill-chart-panel");
 
+    const tablist = screen.getByRole("tablist", { name: "Chọn kỹ năng luyện tập" });
+    expect(tablist.className).toContain("sm:grid-cols-5");
+    expect(tablist.className).toContain("justify-between");
+
     const dictationTab = container.querySelector("#tab-dictation") as HTMLElement;
+    expect(dictationTab.className).toContain("justify-center");
     expect(dictationTab.getAttribute("aria-controls")).toBe("skill-chart-panel");
     fireEvent.keyDown(dictationTab, { key: "ArrowRight" });
     expect(setActiveSkillTab).toHaveBeenCalledWith("shadowing");

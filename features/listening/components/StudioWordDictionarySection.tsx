@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Volume2, X } from "lucide-react";
+import { BookmarkPlus, Check, Volume2, X } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import { useSaveVocabularyWord } from "@/shared/hooks/useSaveVocabularyWord";
 import type { DeepWordDefinition } from "@/features/vocabulary/data/deepDictionary";
 
 export interface StudioWordDictionarySectionProps {
@@ -26,6 +27,8 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
   className = "",
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { saveWordToNotebook, isWordSaved, isSavingWord } = useSaveVocabularyWord();
+  const alreadySaved = isWordSaved(selectedWord?.word);
 
   useEffect(() => {
     if (!selectedWord) return;
@@ -71,8 +74,37 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
+                onClick={() => {
+                  if (!selectedWord || alreadySaved || isSavingWord) return;
+                  void saveWordToNotebook({
+                    word: selectedWord.word,
+                    phonetic: selectedWord.ipa || undefined,
+                    pos: selectedWord.pos || "vocabulary",
+                    definitionVn:
+                      selectedWord.meaning ||
+                      selectedWord.detailMeaning ||
+                      selectedWord.word,
+                  });
+                }}
+                disabled={alreadySaved || isSavingWord}
+                aria-label={alreadySaved ? "Từ đã lưu vào Sổ tay SM-2" : "Lưu từ vào Sổ tay SM-2"}
+                className={`h-11 sm:h-8 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                  alreadySaved
+                    ? "bg-emerald-tint border-emerald-accent/30 text-emerald-text cursor-default"
+                    : "bg-surface-hover hover:bg-surface border-theme text-brand-text hover:border-brand"
+                }`}
+              >
+                {alreadySaved ? (
+                  <Check className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <BookmarkPlus className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{alreadySaved ? "Đã lưu" : "Lưu từ"}</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => onSpeak(selectedWord.word)}
-                className="h-8 px-3 rounded-xl bg-surface-hover hover:bg-surface border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="h-11 sm:h-8 px-3 rounded-xl bg-surface-hover hover:bg-surface border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <Volume2 className="w-3.5 h-3.5 text-brand-text shrink-0" />
                 <span>Phát âm</span>
@@ -82,7 +114,7 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
                 onClick={onClose}
                 aria-label="Đóng tra từ"
                 title="Đóng tra từ"
-                className="w-8 h-8 rounded-xl text-muted-theme hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="w-11 h-11 sm:w-8 sm:h-8 rounded-xl text-muted-theme hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <X className="w-4 h-4" />
               </button>

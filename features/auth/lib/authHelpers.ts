@@ -170,3 +170,18 @@ export function mapOAuthErrorMessage(
     ? `Authentication error (${errorCode}). Please try again.`
     : `Lỗi xác thực (${errorCode}). Vui lòng thử lại.`;
 }
+
+const SESSION_REASON_DICTIONARY: Record<string, Record<AuthLang, string>> = {
+  session_expired: {
+    vi: "Phiên đăng nhập cũ đã hết hiệu lực để nâng cấp bảo mật, vui lòng đăng nhập lại.",
+    en: "Your previous session expired for a security upgrade. Please sign in again.",
+  },
+};
+
+export function mapSessionReasonMessage(
+  reasonCode: string | null | undefined,
+  lang: AuthLang
+): string {
+  if (!reasonCode) return "";
+  return SESSION_REASON_DICTIONARY[reasonCode]?.[lang] ?? "";
+}

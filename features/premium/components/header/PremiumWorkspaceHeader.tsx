@@ -1,149 +1,81 @@
 "use client";
 
-import React, { useRef } from "react";
-import Link from "next/link";
-import { ArrowUpRight, Crown, ReceiptText, ShoppingBag, Sparkles } from "lucide-react";
-import { useUserStore } from "@/stores/userStore";
-import {
-  PAYMENTS_CLOSED_CTA_LABEL,
-  PAYMENTS_CLOSED_NOTICE_TEXT,
-} from "../../constants";
-import type { PlanKey, PremiumTab } from "../../types";
+import React from "react";
+import { Receipt, ShieldCheck } from "lucide-react";
+import { formatDate } from "@/shared/utils/formatDate";
 
 export interface PremiumWorkspaceHeaderProps {
-  activeTab: PremiumTab;
-  onChangeTab: (tab: PremiumTab) => void;
-  selectedPlanKey?: PlanKey;
-  pendingOrdersCount?: number;
-  paymentsEnabled?: boolean;
+  showOrders: boolean;
+  onToggleOrders: () => void;
+  isPremium?: boolean;
+  premiumTier?: string | null;
+  premiumExpiresAt?: string | null;
 }
 
-const TABS: {
-  id: PremiumTab;
-  label: string;
-  Icon: typeof Crown;
-  iconClass: string;
-}[] = [
-  { id: "plans", label: "Bảng giá", Icon: Crown, iconClass: "text-amber-500" },
-  {
-    id: "comparison",
-    label: "So sánh & Pro",
-    Icon: Sparkles,
-    iconClass: "text-brand-text",
-  },
-  {
-    id: "orders",
-    label: "Giao dịch & FAQ",
-    Icon: ReceiptText,
-    iconClass: "text-emerald-500 dark:text-emerald-400",
-  },
-];
+function safeFormatExpiry(value?: string | null): string | null {
+  if (!value) return null;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return formatDate(value);
+}
 
-const HEADER_LINK_CLASS =
-  "h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]";
-
-/**
- * Editorial Workspace Header của `/premium`: đồng bộ chuẩn `/analytics` và `/community`
- * (ẩn AppTopHeader trên Desktop, tiêu đề + nút phụ viền hairline + dải tab gạch chân).
- */
 export function PremiumWorkspaceHeader({
-  activeTab,
-  onChangeTab,
-  selectedPlanKey = "yearly",
-  pendingOrdersCount = 0,
-  paymentsEnabled = false,
+  showOrders,
+  onToggleOrders,
+  isPremium = false,
+  premiumTier,
+  premiumExpiresAt,
 }: PremiumWorkspaceHeaderProps) {
-  const user = useUserStore((s) => s.user);
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    e.preventDefault();
-    const nextIdx =
-      e.key === "ArrowRight" ? (idx + 1) % TABS.length : (idx - 1 + TABS.length) % TABS.length;
-    onChangeTab(TABS[nextIdx].id);
-    tabRefs.current[nextIdx]?.focus();
-  };
+  const formattedExpiry = safeFormatExpiry(premiumExpiresAt);
 
   return (
-    <header className="space-y-3 border-b border-theme">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div className="space-y-4">
+      <header className="pb-4 border-b border-theme flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-black text-main font-display leading-tight tracking-tight">
-              Gói Hội Viên <span className="text-brand-text">XP Pro</span>
-            </h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-main leading-tight">
+            Nâng cấp Premium
+          </h1>
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggleOrders}
+          aria-expanded={showOrders}
+          aria-controls="premium-orders-panel"
+          className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+            showOrders
+              ? "text-brand-text bg-brand-tint/60 font-semibold"
+              : "text-sub hover:text-main hover:bg-canvas-subtle"
+          }`}
+        >
+          <Receipt className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Lịch sử giao dịch</span>
+        </button>
+      </header>
+
+      {isPremium && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-accent/35 bg-emerald-tint/60 px-4 py-3 flex items-start gap-3"
+        >
+          <ShieldCheck
+            className="w-5 h-5 text-emerald-text shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
+          <div className="min-w-0 text-sm">
+            <div className="font-semibold text-emerald-text">
+              Đang kích hoạt Premium
+            </div>
+            <p className="text-xs text-sub mt-0.5 tabular-nums">
+              {formattedExpiry
+                ? `Hết hạn ngày ${formattedExpiry}. Gia hạn thêm sẽ cộng dồn thời hạn.`
+                : premiumTier === "lifetime"
+                ? "Không giới hạn thời hạn sử dụng."
+                : "Tài khoản đang có quyền lợi Premium."}
+            </p>
           </div>
-          <p className="text-xs sm:text-sm font-medium text-sub mt-0.5 max-w-2xl leading-relaxed">
-            Đặc quyền X2 XP cho hoạt động học tập, tặng Khiên bảo hộ Streak, trang bị Cú Vàng và huy hiệu PRO.
-          </p>
         </div>
-
-        <div className="hidden sm:flex items-center gap-2 shrink-0">
-          <Link href="/shop" className={HEADER_LINK_CLASS}>
-            <ShoppingBag className="w-3.5 h-3.5 text-purple-500" />
-            <span>Cửa hàng XP</span>
-          </Link>
-          {paymentsEnabled ? (
-            <Link href={`/premium/checkout?plan=${selectedPlanKey}`} className={HEADER_LINK_CLASS}>
-              <span>{user?.isPremium ? "Gia hạn VIP" : "Thanh toán đơn hàng"}</span>
-              <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
-            </Link>
-          ) : (
-            <>
-              <button
-                type="button"
-                disabled
-                aria-describedby="premium-header-payments-closed-notice"
-                className="h-8 px-3 rounded-lg bg-canvas-subtle border border-theme text-muted-theme text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-not-allowed select-none"
-              >
-                <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
-              </button>
-              <span id="premium-header-payments-closed-notice" className="sr-only">
-                {PAYMENTS_CLOSED_NOTICE_TEXT}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
-
-      <div
-        role="tablist"
-        aria-label="Nội dung gói hội viên XP Pro"
-        className="flex items-center gap-3.5 sm:gap-7 -mb-px overflow-x-auto no-scrollbar"
-      >
-        {TABS.map(({ id, label, Icon, iconClass }, idx) => {
-          const isActive = activeTab === id;
-          return (
-            <button
-              key={id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              id={`premium-tab-${id}`}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              aria-controls={`premium-panel-${id}`}
-              onClick={() => onChangeTab(id)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`relative pb-2.5 pt-1 text-xs sm:text-sm flex items-center gap-1.5 whitespace-nowrap cursor-pointer select-none transition-colors border-b-2 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
-                isActive
-                  ? "border-brand text-brand-text font-extrabold"
-                  : "border-transparent text-sub hover:text-main font-semibold"
-              }`}
-            >
-              <Icon className={`w-4 h-4 shrink-0 ${isActive ? "" : iconClass}`} />
-              <span>{label}</span>
-              {id === "orders" && pendingOrdersCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full text-[0.6875rem] font-bold bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300 tabular-nums">
-                  {pendingOrdersCount}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-    </header>
+      )}
+    </div>
   );
 }

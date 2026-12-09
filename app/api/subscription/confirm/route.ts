@@ -3,13 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUserId, requireAdminUser } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/prisma";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { PLANS } from "@/features/premium/constants";
+import { PlanKey } from "@/features/premium/types";
+import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 import {
   buildPaymentsDisabledResponsePayload,
   isPaymentsEnabled,
 } from "@/infrastructure/security/paymentKillSwitch";
-import { PLANS } from "@/features/premium/constants";
-import { PlanKey } from "@/features/premium/types";
-import { activateVerifiedSubscription } from "@/features/premium/services/subscriptionActivation";
 
 function safeEqualFixedDigest(candidate: string | null | undefined, expected: string): boolean {
   const cleanCandidate = candidate?.trim();

@@ -33,7 +33,7 @@ export function ShopSuiteNavTabs({ className = "" }: ShopSuiteNavTabsProps) {
       label: "Nâng cấp Premium",
       active: isPremiumActive,
       Icon: Crown,
-      inactiveIconClass: "text-amber-500 dark:text-amber-400",
+      inactiveIconClass: "text-amber-text",
     },
     {
       href: "/profile",

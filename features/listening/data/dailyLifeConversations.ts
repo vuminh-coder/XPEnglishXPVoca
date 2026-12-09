@@ -9,6 +9,7 @@ interface DailySentenceSpec {
   speaker: string;
   text: string;
   vietnamese: string;
+  ipa?: string;
 }
 
 interface DailyVocabSpec {
@@ -72,6 +73,7 @@ function buildDailyLifeLesson(spec: DailyLifeLessonSpec): ListeningLesson {
       text: cleanText,
       vietnamese: s.vietnamese,
       translation: s.vietnamese,
+      ipa: s.ipa,
       words,
       wordTimings,
     };
@@ -160,60 +162,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Good thing we reserved a sunny terrace table before the Sunday brunch crowd arrived.",
         vietnamese:
           "May quá tụi mình đặt trước bàn ngoài hiên nắng trước khi dòng khách brunch Chủ nhật kéo tới.",
+        ipa: "/ɡʊd θɪŋ wiː rɪˈzɜːrvd ə ˈsʌni ˈterəs ˈteɪbəl bɪˈfɔːr ðə ˈsʌnˌdeɪ brʌntʃ kraʊd ərˈaɪvd./",
       },
       {
         speaker: "Leo",
         text: "Honestly, this neighborhood bistro gets completely packed right after eleven o'clock.",
         vietnamese:
           "Thật lòng mà nói quán bistro khu này lúc nào cũng đông nghẹt ngay sau mười một giờ.",
+        ipa: "/ˈɑːnəstli, ðɪs ˈneɪbərˌhʊd ˈbɪstroʊ ɡets kəmˈpliːtli pækt raɪt ˈæftər ɪˈlevən əˈklɑːk./",
       },
       {
         speaker: "Hannah",
         text: "So tell me everything about your new pottery class on Thursday evenings.",
         vietnamese:
           "Kể mình nghe hết về lớp làm gốm mới vào các tối thứ Năm của cậu đi.",
+        ipa: "/soʊ tel miː ˈevriˌθɪŋ əˈbaʊt jɔːr nuː ˈpɑːtəri klæs ɑːn ˈθɜːrzˌdeɪ ˈiːvnɪŋz./",
       },
       {
         speaker: "Leo",
         text: "My first clay bowl came out slightly lopsided, yet shaping wet clay feels deeply therapeutic.",
         vietnamese:
           "Chiếc bát đất sét đầu tiên của mình hơi méo một chút, nhưng nặn đất sét ướt thư giãn vô cùng.",
+        ipa: "/maɪ fɜːrst kleɪ boʊl keɪm aʊt ˈslaɪtli ˈlɑːpˈsaɪdɪd, jet ˈʃeɪpɪŋ wet kleɪ fiːlz ˈdiːpli ˌθerəˈpjuːtɪk./",
       },
       {
         speaker: "Hannah",
         text: "Wait until you bake glazed mugs for everyone in our study group next month.",
         vietnamese:
           "Đợi đến tháng sau cậu nung cốc tráng men tặng cả nhóm học tụi mình nhé.",
+        ipa: "/weɪt ənˈtɪl juː beɪk ɡleɪzd mʌɡz fɔːr ˈevriˌwʌn ɪn ˈaʊər ˈstʌdi ɡruːp nekst mʌnθ./",
       },
       {
         speaker: "Leo",
         text: "Deal! Meanwhile, are we both ordering sourdough avocado toast and iced oat lattes?",
         vietnamese:
           "Chốt luôn! Trong lúc chờ, hai đứa mình đều gọi bánh mì nướng bơ chua và cà phê sữa yến mạch đá nhé?",
+        ipa: "/diːl! ˈmiːnˌwaɪl, ɑːr wiː boʊθ ˈɔːrdərɪŋ ˈsaʊərdoʊ ˌævəˈkɑːdoʊ toʊst ənd aɪst oʊt ˈlɑːteɪz?/",
       },
       {
         speaker: "Hannah",
         text: "Count me in on the sourdough, though I want freshly squeezed grapefruit juice instead.",
         vietnamese:
           "Cho mình phần bánh mì nướng bơ nha, nhưng mình uống nước ép bưởi tươi vắt thay cho cà phê.",
+        ipa: "/kaʊnt miː ɪn ɑːn ðə ˈsaʊərdoʊ, ðoʊ aɪ wɑːnt ˈfreʃli skwiːzd ˈɡreɪpˌfruːt dʒuːs ˌɪnˈsted./",
       },
       {
         speaker: "Leo",
         text: "Let us flag down our server now so we can relax without rushing all afternoon.",
         vietnamese:
           "Tụi mình vẫy bạn phục vụ ngay bây giờ để cả buổi chiều thư thả không phải vội vàng.",
+        ipa: "/let ʌs flæɡ daʊn ˈaʊər ˈsɜːrvər naʊ soʊ wiː kæn rɪˈlæks wɪˈθaʊt ˈrʌʃɪŋ ɔːl ˌæftərˈnuːn./",
       },
       {
         speaker: "Hannah",
         text: "Good thinking—after brunch, do you feel like browsing the secondhand bookstore around the corner?",
         vietnamese:
           "Ý hay đó—ăn xong brunch cậu có muốn ghé tiệm sách cũ ngay góc phố dạo một vòng không?",
+        ipa: "/ɡʊd ˈθɪŋkɪŋ ˈæftər brʌntʃ, duː juː fiːl laɪk ˈbraʊzɪŋ ðə ˈsekəndˌhænd ˈbʊkˌstɔːr ərˈaʊnd ðə ˈkɔːrnər?/",
       },
       {
         speaker: "Leo",
         text: "Count me in; picking up a weekend paperback sounds like the calmest Sunday tradition.",
         vietnamese:
           "Tất nhiên rồi; chọn một cuốn sách bìa mềm cuối tuần đúng là thói quen Chủ nhật thư thái nhất.",
+        ipa: "/kaʊnt miː ɪn; ˈpɪkɪŋ ʌp ə ˈwiːˌkend ˈpeɪpərˌbæk saʊndz laɪk ðə ˈkɑːməst ˈsʌnˌdeɪ trəˈdɪʃən./",
       },
     ],
     quizzes: [
@@ -298,60 +310,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Excuse me, could I exchange this navy wool jumper I purchased three days ago?",
         vietnamese:
           "Xin lỗi bạn, mình có thể đổi chiếc áo len xanh navy mua cách đây ba ngày được không?",
+        ipa: "/ɪkˈskjuːs miː, kʊd aɪ ɪksˈtʃeɪndʒ ðɪs ˈneɪvi wʊl ˈdʒʌmpər aɪ ˈpɜːrtʃəst θriː deɪz əˈɡoʊ?/",
       },
       {
         speaker: "Clerk",
         text: "Certainly! May I check your printed receipt and make sure the swing tags remain attached?",
         vietnamese:
           "Chắc chắn rồi ạ! Cho mình xem hóa đơn giấy và kiểm tra nhãn mác vẫn còn nguyên trên áo nhé?",
+        ipa: "/ˈsɜːrtənli! meɪ aɪ tʃek jɔːr ˈprɪntɪd rɪˈsiːt ənd meɪk ʃʊr ðə swɪŋ tæɡz rɪˈmeɪn əˈtætʃt?/",
       },
       {
         speaker: "Customer",
         text: "Both tags are completely intact, and the original receipt is folded inside the paper bag.",
         vietnamese:
           "Cả hai tem mác vẫn còn nguyên vẹn, còn hóa đơn gốc mình gấp gọn trong túi giấy đây ạ.",
+        ipa: "/boʊθ tæɡz ɑːr kəmˈpliːtli ˌɪnˈtækt, ənd ði ərˈɪdʒənəl rɪˈsiːt ɪz ˈfoʊldəd ˌɪnˈsaɪd ðə ˈpeɪpər bæɡ./",
       },
       {
         speaker: "Clerk",
         text: "Lovely, everything looks spotless. Was the medium size a bit snug across the shoulders?",
         vietnamese:
           "Tuyệt vời, áo vẫn sạch tinh tươm. Áo size M hơi ôm vai quá đúng không bạn?",
+        ipa: "/ˈlʌvli, ˈevriˌθɪŋ lʊks ˈspɑːtləs. wɑːz ðə ˈmiːdiəm saɪz ə bɪt snʌɡ əˈkrɔːs ðə ˈʃoʊldərz?/",
       },
       {
         speaker: "Customer",
         text: "Slightly snug in the shoulders, yes, and the sleeves feel a touch short when I reach forward.",
         vietnamese:
           "Đúng rồi, phần vai hơi chật một chút còn tay áo hơi ngắn khi mình giơ tay về phía trước.",
+        ipa: "/ˈslaɪtli snʌɡ ɪn ðə ˈʃoʊldərz, jes, ənd ðə sliːvz fiːl ə tʌtʃ ʃɔːrt wen aɪ riːtʃ ˈfɔːrwərd./",
       },
       {
         speaker: "Clerk",
         text: "We still carry the exact same merino weave in size large on the central knitwear rack.",
         vietnamese:
           "Cửa hàng vẫn còn đúng mẫu len merino này size L ngay ở giá đồ dệt kim trung tâm đó ạ.",
+        ipa: "/wiː stɪl ˈkæri ði ɪɡˈzækt seɪm mərˈiːnoʊ wiːv ɪn saɪz lɑːrdʒ ɑːn ðə ˈsentrəl ˈnɪˌtwer ræk./",
       },
       {
         speaker: "Customer",
         text: "Could I also glance at the forest green cardigan hanging beside it before deciding?",
         vietnamese:
           "Mình có thể xem qua chiếc áo cardigan màu xanh rêu treo ngay cạnh trước khi chốt không?",
+        ipa: "/kʊd aɪ ˈɔːlsoʊ ɡlæns æt ðə ˈfɔːrəst ɡriːn ˈkɑːrdɪɡən ˈhæŋɪŋ bɪˈsaɪd ɪt bɪˈfɔːr ˌdɪˈsaɪdɪŋ?/",
       },
       {
         speaker: "Clerk",
         text: "Of course, take both sizes into fitting room four and tell me which shade fits better.",
         vietnamese:
           "Dạ được chứ, bạn cứ mang cả hai chiếc vào phòng thử số bốn rồi báo mình màu nào vừa hơn nhé.",
+        ipa: "/ʌv kɔːrs, teɪk boʊθ ˈsaɪzəz ˈɪntu ˈfɪtɪŋ ruːm fɔːr ənd tel miː wɪtʃ ʃeɪd fɪts ˈbetər./",
       },
       {
         speaker: "Customer",
         text: "Thanks! The forest green medium sits comfortably on my shoulders, so I will take that one.",
         vietnamese:
           "Cảm ơn bạn! Chiếc xanh rêu size M mặc vừa vặn phần vai lắm, mình chốt lấy chiếc đó nhé.",
+        ipa: "/θæŋks! ðə ˈfɔːrəst ɡriːn ˈmiːdiəm sɪts ˈkʌmfərtəbli ɑːn maɪ ˈʃoʊldərz, soʊ aɪ wɪl teɪk ðæt wʌn./",
       },
       {
         speaker: "Clerk",
         text: "Wonderful choice—since the prices match, I will print your updated exchange slip in ten seconds.",
         vietnamese:
           "Lựa chọn chuẩn quá ạ—vì hai mẫu đồng giá nên mình in phiếu đổi hàng mới cho bạn trong mười giây nhé.",
+        ipa: "/ˈwʌndərfəl tʃɔɪs sɪns ðə ˈpraɪsəz mætʃ, aɪ wɪl prɪnt jɔːr əpˈdeɪtɪd ɪksˈtʃeɪndʒ slɪp ɪn ten ˈsekəndz./",
       },
     ],
     quizzes: [
@@ -436,60 +458,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Hi there, could you recommend something gentle for a scratchy throat and stubborn nasal congestion?",
         vietnamese:
           "Chào dược sĩ, chị gợi ý giúp em thuốc nhẹ cho tình trạng rát họng và nghẹt mũi dai dẳng được không ạ?",
+        ipa: "/haɪ ðer, kʊd juː ˌrekəˈmend ˈsʌmθɪŋ ˈdʒentəl fɔːr ə ˈskrætʃi θroʊt ənd ˈstʌbərn ˈneɪzəl kənˈdʒestʃən?/",
       },
       {
         speaker: "Pharmacist",
         text: "Have you noticed any fever or body aches since your cold symptoms started yesterday morning?",
         vietnamese:
           "Bạn có bị sốt hay nhức mỏi người kể từ khi triệu chứng cảm xuất hiện sáng hôm qua không?",
+        ipa: "/hæv juː ˈnoʊtəst ˈeni ˈfiːvər ɔːr ˈbɑːdi eɪks sɪns jɔːr koʊld ˈsɪmptəmz ˈstɑːrtɪd ˈjestərˌdeɪ ˈmɔːrnɪŋ?/",
       },
       {
         speaker: "Customer",
         text: "No fever at all, just annoying sneezing and a dry cough whenever I talk on calls.",
         vietnamese:
           "Em không sốt chút nào, chỉ hay hắt hơi khó chịu và ho khan mỗi lúc nói chuyện điện thoại.",
+        ipa: "/noʊ ˈfiːvər æt ɔːl, dʒʌst əˈnɔɪɪŋ ˈsniːzɪŋ ənd ə draɪ kɑːf weˈnevər aɪ tɔːk ɑːn kɔːlz./",
       },
       {
         speaker: "Pharmacist",
         text: "In that case, this non-drowsy daytime relief tablet clears sinuses without slowing down your afternoon work.",
         vietnamese:
           "Nếu vậy, viên uống ban ngày không gây buồn ngủ này giúp thông mũi mà không làm uể oải lúc làm việc.",
+        ipa: "/ɪn ðæt keɪs, ðɪs nɑːn ˈdraʊzi ˈdeɪˌtaɪm rɪˈliːf ˈtæblət klɪrz ˈsaɪnəsəz wɪˈθaʊt ˈsloʊɪŋ daʊn jɔːr ˌæftərˈnuːn wɜːrk./",
       },
       {
         speaker: "Customer",
         text: "Sounds ideal since I still have two client presentations scheduled later today.",
         vietnamese:
           "Nghe hợp lý quá vì chiều nay em vẫn còn hai buổi thuyết trình với khách hàng.",
+        ipa: "/saʊndz aɪˈdiːl sɪns aɪ stɪl hæv tuː ˈklaɪənt ˌprezənˈteɪʃənz ˈskedʒʊld ˈleɪtər təˈdeɪ./",
       },
       {
         speaker: "Pharmacist",
         text: "Pair the tablets with these herbal honey lozenges and stay hydrated with warm water throughout the day.",
         vietnamese:
           "Bạn dùng kèm viên ngậm mật ong thảo mộc này và nhớ uống đủ nước ấm suốt cả ngày nhé.",
+        ipa: "/per ðə ˈtæbləts wɪð ðiːz ˈɜːrbəl ˈhʌni ˈlɔːzəndʒəz ənd steɪ ˈhaɪˌdreɪtəd wɪð wɔːrm ˈwɔːtər θruˈaʊt ðə deɪ./",
       },
       {
         speaker: "Customer",
         text: "Should I take one tablet every six hours strictly after finishing a light meal?",
         vietnamese:
           "Em nên uống một viên sau mỗi sáu tiếng và dùng sau khi ăn nhẹ đúng không ạ?",
+        ipa: "/ʃʊd aɪ teɪk wʌn ˈtæblət ˈevəri sɪks ˈaʊərz ˈstrɪktli ˈæftər ˈfɪnɪʃɪŋ ə laɪt miːl?/",
       },
       {
         speaker: "Pharmacist",
         text: "Yes, take one after meals, and avoid exceeding four tablets within any twenty-four-hour period.",
         vietnamese:
           "Đúng rồi, uống một viên sau bữa ăn và không dùng quá bốn viên trong vòng hai mươi bốn giờ nhé.",
+        ipa: "/jes, teɪk wʌn ˈæftər miːlz, ənd əˈvɔɪd ɪkˈsiːdɪŋ fɔːr ˈtæbləts wɪˈðɪn ˈeni ˈtwenti fɔːr ˈaʊər ˈpɪriəd./",
       },
       {
         speaker: "Customer",
         text: "Thanks for clarifying the dosage clearly; could you ring up both the tablets and lozenges now?",
         vietnamese:
           "Cảm ơn chị đã dặn kỹ liều lượng; chị tính tiền giúp em cả hộp thuốc lẫn viên ngậm nhé?",
+        ipa: "/θæŋks fɔːr ˈklerəˌfaɪɪŋ ðə ˈdoʊsədʒ ˈklɪrli; kʊd juː rɪŋ ʌp boʊθ ðə ˈtæbləts ənd ˈlɔːzəndʒəz naʊ?/",
       },
       {
         speaker: "Pharmacist",
         text: "Of course—your receipt is inside the paper bag, and feel better before tomorrow morning!",
         vietnamese:
           "Được ngay ạ—hóa đơn chị bỏ trong túi giấy rồi nha, chúc em sớm khỏe trước sáng mai!",
+        ipa: "/ʌv kɔːrs jɔːr rɪˈsiːt ɪz ˌɪnˈsaɪd ðə ˈpeɪpər bæɡ, ənd fiːl ˈbetər bɪˈfɔːr təˈmɑːˌroʊ ˈmɔːrnɪŋ!/",
       },
     ],
     quizzes: [
@@ -574,60 +606,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Now that our third housemate moved in last Friday, should we organize a fair weekly chore rotation?",
         vietnamese:
           "Giờ bạn cùng phòng thứ ba đã dọn vào từ thứ Sáu tuần trước, tụi mình chia lịch xoay vòng việc nhà công bằng nhé?",
+        ipa: "/naʊ ðæt ˈaʊər θɜːrd ˈhaʊsˌmeɪt muːvd ɪn læst ˈfraɪdi, ʃʊd wiː ˈɔːrɡəˌnaɪz ə fer ˈwiːkli tʃɔːr roʊˈteɪʃən?/",
       },
       {
         speaker: "Sam",
         text: "Definitely, because leaving soaked frying pans in the sink for two days turns the kitchen chaotic fast.",
         vietnamese:
           "Quá hợp lý luôn, chứ để chảo ngâm trong bồn rửa hai ngày là gian bếp bừa bộn ngay lập tức.",
+        ipa: "/ˈdefənətli, bɪˈkɔːz ˈliːvɪŋ soʊkt ˈfraɪɪŋ pænz ɪn ðə sɪŋk fɔːr tuː deɪz tɜːrnz ðə ˈkɪtʃən keɪˈɑːtɪk fæst./",
       },
       {
         speaker: "Maya",
         text: "How about alternating vacuuming, bathroom scrubbing, and taking out sorted recycling every Sunday afternoon?",
         vietnamese:
           "Thế tụi mình đổi phiên hút bụi, dọn phòng tắm và đổ rác tái chế vào mỗi chiều Chủ nhật nhé?",
+        ipa: "/haʊ əˈbaʊt ˈɔːltərˌneɪtɪŋ ˈvækjumɪŋ, ˈbæˌθruːm ˈskrʌbɪŋ, ənd ˈteɪkɪŋ aʊt ˈsɔːrtɪd riˈsaɪkəlɪŋ ˈevəri ˈsʌnˌdeɪ ˌæftərˈnuːn?/",
       },
       {
         speaker: "Sam",
         text: "Let us also agree on keeping pantry staples like olive oil, jasmine rice, and paper towels communal.",
         vietnamese:
           "Tụi mình thống nhất luôn các món đồ bếp thiết yếu như dầu ô liu, gạo thơm và khăn giấy là đồ dùng chung nhé.",
+        ipa: "/let ʌs ˈɔːlsoʊ əˈɡriː ɑːn ˈkiːpɪŋ ˈpæntri ˈsteɪpəlz laɪk ˈɑːləv ɔɪl, ˈdʒæzmən raɪs, ənd ˈpeɪpər ˈtaʊəlz kəˈmjuːnəl./",
       },
       {
         speaker: "Maya",
         text: "Great call—we can snap photos of supermarket receipts into our group chat and split the cost monthly.",
         vietnamese:
           "Ý hay đó—tụi mình chụp ảnh hóa đơn siêu thị gửi vào nhóm chat rồi cuối tháng chia tiền một lần.",
+        ipa: "/ɡreɪt kɔːl wiː kæn snæp ˈfoʊˌtoʊz ʌv ˈsuːpərˌmɑːrkɪt rɪˈsiːts ˈɪntu ˈaʊər ɡruːp tʃæt ənd splɪt ðə kɑːst ˈmʌnθli./",
       },
       {
         speaker: "Sam",
         text: "What should we do about personal fridge shelves versus shared lunch leftovers on busy weekdays?",
         vietnamese:
           "Còn ngăn tủ lạnh riêng và phần đồ ăn trưa nấu dư dùng chung trong tuần bận rộn thì sao nhỉ?",
+        ipa: "/wʌt ʃʊd wiː duː əˈbaʊt ˈpɜːrsɪnəl frɪdʒ ʃelvz ˈvɜːrsəs ʃerd lʌntʃ ˈlefˌtoʊvərz ɑːn ˈbɪzi ˈwiːkˌdeɪz?/",
       },
       {
         speaker: "Maya",
         text: "Each person keeps one dedicated shelf for snacks, while labeled green containers signal food anyone may finish.",
         vietnamese:
           "Mỗi người giữ một kệ riêng để đồ ăn vặt, còn hộp xanh có dán nhãn nghĩa là ai ăn nốt cũng được.",
+        ipa: "/iːtʃ ˈpɜːrsən kiːps wʌn ˈdedəkeɪtəd ʃelf fɔːr snæks, waɪl ˈleɪbəld ɡriːn kənˈteɪnərz ˈsɪɡnəl fuːd ˈeniˌwʌn meɪ ˈfɪnɪʃ./",
       },
       {
         speaker: "Sam",
         text: "Sticking that quick color rule on the fridge door will spare us awkward misunderstandings down the line.",
         vietnamese:
           "Dán quy ước màu đơn giản đó lên cửa tủ lạnh sẽ giúp tụi mình tránh hẳn hiểu lầm khó xử về sau.",
+        ipa: "/ˈstɪkɪŋ ðæt kwɪk ˈkʌlər ruːl ɑːn ðə frɪdʒ dɔːr wɪl sper ʌs ˈɑːkwərd ˌmɪsəndərˈstændɪŋz daʊn ðə laɪn./",
       },
       {
         speaker: "Maya",
         text: "Awesome, I will print the Sunday schedule magnet tonight so our new roommate feels welcome right away.",
         vietnamese:
           "Tuyệt vời, tối nay mình in bảng nam châm lịch Chủ nhật gắn lên để bạn mới thấy thoải mái hòa nhập ngay.",
+        ipa: "/ˈɑːsəm, aɪ wɪl prɪnt ðə ˈsʌnˌdeɪ ˈskedʒʊl ˈmæɡnət təˈnaɪt soʊ ˈaʊər nuː ˈruːˌmeɪt fiːlz ˈwelkəm raɪt əˈweɪ./",
       },
       {
         speaker: "Sam",
         text: "And let us cook a warm stir-fry together this Friday night to celebrate a smooth household setup.",
         vietnamese:
           "Và tối thứ Sáu này tụi mình cùng nấu bữa đồ xào ấm cúng mừng cả nhà sắp xếp gọn gàng nhé.",
+        ipa: "/ənd let ʌs kʊk ə wɔːrm stɜːr fraɪ təˈɡeðər ðɪs ˈfraɪdi naɪt tuː ˈseləˌbreɪt ə smuːð ˈhaʊsˌhoʊld ˈseˌtʌp./",
       },
     ],
     quizzes: [
@@ -712,60 +754,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Welcome to Harbour Fitness! Are you interested in weights training, group studio classes, or a combination?",
         vietnamese:
           "Chào mừng bạn đến Harbour Fitness! Bạn muốn tập tạ, lớp học theo nhóm hay kết hợp cả hai ạ?",
+        ipa: "/ˈwelkəm tuː ˈhɑːrbər ˈfɪtnəs! ɑːr juː ˈɪntrəstɪd ɪn weɪts ˈtreɪnɪŋ, ɡruːp ˈstuːdiˌoʊ ˈklæsəz, ɔːr ə ˌkɑːmbəˈneɪʃən?/",
       },
       {
         speaker: "Visitor",
         text: "Mostly evening strength machines plus two relaxing mobility yoga sessions on weekends if schedules align.",
         vietnamese:
           "Chủ yếu mình tập máy sức bền buổi tối kèm hai buổi yoga giãn cơ thư giãn cuối tuần nếu khớp lịch.",
+        ipa: "/ˈmoʊstli ˈiːvnɪŋ streŋkθ məˈʃiːnz plʌs tuː rɪˈlæksɪŋ moʊˈbɪləti ˈjoʊɡə ˈseʃənz ɑːn ˈwiːˌkendz ɪf ˈskedʒʊlz əˈlaɪn./",
       },
       {
         speaker: "Receptionist",
         text: "Our all-access rolling pass covers every barbell zone, spin studio, and Saturday morning vinyasa class.",
         vietnamese:
           "Gói toàn khu theo tháng của bên mình bao gồm khu tạ đòn, phòng đạp xe và cả lớp yoga sáng thứ Bảy.",
+        ipa: "/ˈaʊər ɔːl ˈækˌses ˈroʊlɪŋ pæs ˈkʌvərz ˈevəri ˈbɑːrˌbel zoʊn, spɪn ˈstuːdiˌoʊ, ənd ˈsætərdi ˈmɔːrnɪŋ vɪnˈjɑːsə klæs./",
       },
       {
         speaker: "Visitor",
         text: "Does the monthly pass lock members into a full-year contract with hefty cancellation penalties?",
         vietnamese:
           "Gói tháng này có ràng buộc hợp đồng cả năm kèm phí phạt hủy hợp đồng cao không bạn?",
+        ipa: "/dʌz ðə ˈmʌnθli pæs lɑːk ˈmembərz ˈɪntu ə fʊl jɪr ˈkɑːnˌtrækt wɪð ˈhefti ˌkænsəˈleɪʃən ˈpenəltiz?/",
       },
       {
         speaker: "Receptionist",
         text: "Not at all—you only give fourteen days' digital notice before your next billing date with zero penalty fees.",
         vietnamese:
           "Không hề đâu ạ—bạn chỉ cần báo hủy online trước ngày gia hạn 14 ngày là được, không tốn phí phạt.",
+        ipa: "/nɑːt æt ɔːl juː ˈoʊnli ɡɪv ˈfɔːrˈtiːn deɪz ˈdɪdʒətəl ˈnoʊtəs bɪˈfɔːr jɔːr nekst ˈbɪlɪŋ deɪt wɪð ˈzɪroʊ ˈpenəlti fiːz./",
       },
       {
         speaker: "Visitor",
         text: "That flexibility helps when work trips pull me out of town for a couple of weeks.",
         vietnamese:
           "Sự linh hoạt như vậy rất tiện mỗi lúc mình phải đi công tác xa vài tuần.",
+        ipa: "/ðæt ˌfleksəˈbɪləti helps wen wɜːrk trɪps pʊl miː aʊt ʌv taʊn fɔːr ə ˈkʌpəl ʌv wiːks./",
       },
       {
         speaker: "Receptionist",
         text: "We also include a complimentary forty-minute coach induction so you feel confident adjusting every cable machine.",
         vietnamese:
           "Bên mình còn tặng kèm một buổi hướng dẫn 40 phút cùng HLV để bạn tự tin chỉnh mọi máy kéo cáp.",
+        ipa: "/wiː ˈɔːlsoʊ ˌɪnˈkluːd ə ˌkɑːmpləˈmentəri ˈfɔːrti ˈmɪnət koʊtʃ ˌɪnˈdʌkʃən soʊ juː fiːl ˈkɑːnfədənt əˈdʒʌstɪŋ ˈevəri ˈkeɪbəl məˈʃiːn./",
       },
       {
         speaker: "Visitor",
         text: "Book me for the Wednesday induction at seven, and I will tap my debit card right away.",
         vietnamese:
           "Đặt giúp mình buổi hướng dẫn lúc bảy giờ tối thứ Tư nhé, mình chạm thẻ thanh toán ngay đây.",
+        ipa: "/bʊk miː fɔːr ðə ˈwenzdi ˌɪnˈdʌkʃən æt ˈsevən, ənd aɪ wɪl tæp maɪ ˈdebɪt kɑːrd raɪt əˈweɪ./",
       },
       {
         speaker: "Receptionist",
         text: "Your membership keyfob is activated—just scan it at the turnstile and bring clean indoor trainers.",
         vietnamese:
           "Thẻ từ hội viên của bạn đã kích hoạt xong—tới cửa bạn quét mã rồi nhớ mang giày tập sạch trong nhà nhé.",
+        ipa: "/jɔːr ˈmembərˌʃɪp ˈkiːˌfɑːb ɪz ˈæktəˌveɪtɪd dʒʌst skæn ɪt æt ðə ˈtɜːrnˌstaɪl ənd brɪŋ kliːn ˈɪnˌdɔːr ˈtreɪnərz./",
       },
       {
         speaker: "Visitor",
         text: "Got it! Looking forward to meeting Coach Dan and starting a steady midweek routine.",
         vietnamese:
           "Mình rõ rồi! Rất mong gặp HLV Dan để bắt đầu thói quen tập đều giữa tuần.",
+        ipa: "/ɡɑːt ɪt! ˈlʊkɪŋ ˈfɔːrwərd tuː ˈmiːtɪŋ koʊtʃ dæn ənd ˈstɑːrtɪŋ ə ˈstedi ˈmɪˌdwiːk ruˈtiːn./",
       },
     ],
     quizzes: [
@@ -850,60 +902,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Good evening, Lotus Noodle Kitchen speaking. Would you like home delivery or counter collection tonight?",
         vietnamese:
           "Xin chào, quán mì Lotus đây ạ. Tối nay quý khách đặt giao tận nhà hay ghé quầy lấy đồ ạ?",
+        ipa: "/ɡʊd ˈiːvnɪŋ, ˈloʊtəs ˈnuːdəl ˈkɪtʃən ˈspiːkɪŋ. wʊd juː laɪk hoʊm dɪˈlɪvəri ɔːr ˈkaʊntər kəˈlekʃən təˈnaɪt?/",
       },
       {
         speaker: "Caller",
         text: "Counter collection, please, because I live just around the corner and want everything piping hot.",
         vietnamese:
           "Cho mình ghé quầy lấy nha, vì nhà mình ngay góc phố và muốn đồ ăn còn nóng hổi.",
+        ipa: "/ˈkaʊntər kəˈlekʃən, pliːz, bɪˈkɔːz aɪ lɪv dʒʌst ərˈaʊnd ðə ˈkɔːrnər ənd wɑːnt ˈevriˌθɪŋ ˈpaɪpɪŋ hɑːt./",
       },
       {
         speaker: "Staff",
         text: "Wonderful—our chefs can have your order bagged and sealed in roughly twenty minutes.",
         vietnamese:
           "Tuyệt vời—đầu bếp bên mình sẽ đóng gói niêm phong xong trong khoảng hai mươi phút nữa.",
+        ipa: "/ˈwʌndərfəl ˈaʊər ʃefs kæn hæv jɔːr ˈɔːrdər bæɡd ənd siːld ɪn ˈrʌfli ˈtwenti ˈmɪnəts./",
       },
       {
         speaker: "Caller",
         text: "Before I list the dishes, one family member has a severe peanut and sesame allergy.",
         vietnamese:
           "Trước khi mình đọc món, nhà mình có một người bị dị ứng rất nặng với đậu phộng và mè.",
+        ipa: "/bɪˈfɔːr aɪ lɪst ðə ˈdɪʃəz, wʌn ˈfæməli ˈmembər hæz ə səˈvɪr ˈpiːnət ənd ˈsesəmi ˈælərdʒi./",
       },
       {
         speaker: "Staff",
         text: "Thank you for flagging that early—our cooks sanitize a separate wok to guarantee zero allergen cross-contact.",
         vietnamese:
           "Cảm ơn bạn đã báo trước—bếp bên mình sẽ vệ sinh kỹ và dùng chảo riêng hoàn toàn để đảm bảo không lẫn chất gây dị ứng.",
+        ipa: "/θæŋk juː fɔːr ˈflæɡɪŋ ðæt ˈɜːrli ˈaʊər kʊks ˈsænɪˌtaɪz ə ˈsepərˌeɪt wɑːk tuː ˌɡerənˈtiː ˈzɪroʊ ˈælərdʒən krɔːs ˈkɑːnˌtækt./",
       },
       {
         speaker: "Caller",
         text: "That reassures me so much! Let us order crispy lemongrass tofu and mild garlic stir-fried noodles.",
         vietnamese:
           "Nghe vậy mình yên tâm hẳn! Cho mình một phần đậu hũ sả giòn và mì xào tỏi vị nhẹ nhé.",
+        ipa: "/ðæt ˌriːəˈʃʊrz miː soʊ mʌtʃ! let ʌs ˈɔːrdər ˈkrɪspi ˈlemənˌɡræs ˈtoʊfu ənd maɪld ˈɡɑːrlɪk stɜːr fraɪd ˈnuːdəlz./",
       },
       {
         speaker: "Staff",
         text: "Got both dishes noted cleanly with bright red allergy labels stapled across your ticket.",
         vietnamese:
           "Mình đã ghi rõ cả hai món kèm tem đỏ lưu ý dị ứng dập ghim ngay trên phiếu bếp rồi ạ.",
+        ipa: "/ɡɑːt boʊθ ˈdɪʃəz ˈnoʊtəd ˈkliːnli wɪð braɪt red ˈælərdʒi ˈleɪbəlz ˈsteɪpəld əˈkrɔːs jɔːr ˈtɪkət./",
       },
       {
         speaker: "Caller",
         text: "Brilliant, I will stroll down at six forty-five and settle the total with contactless payment.",
         vietnamese:
           "Tuyệt quá, sáu giờ bốn lăm mình sẽ đi bộ xuống lấy và thanh toán chạm không tiếp xúc luôn.",
+        ipa: "/ˈbrɪljənt, aɪ wɪl stroʊl daʊn æt sɪks ˈfɔːrtiˌfaɪv ənd ˈsetəl ðə ˈtoʊtəl wɪð ˈkɑːntæktˌles ˈpeɪmənt./",
       },
       {
         speaker: "Staff",
         text: "We appreciate your patience during dinner rush—look for order forty-two at the pickup window.",
         vietnamese:
           "Cảm ơn bạn đã chờ chút vào giờ cao điểm tối—bạn ghé quầy nhận đồ đọc mã đơn số bốn hai nhé.",
+        ipa: "/wiː əˈpriːʃiˌeɪt jɔːr ˈpeɪʃəns ˈdʊrɪŋ ˈdɪnər rʌʃ lʊk fɔːr ˈɔːrdər ˈfɔːrti tuː æt ðə ˈpɪˌkʌp ˈwɪndoʊ./",
       },
       {
         speaker: "Caller",
         text: "Thank you so much for taking our allergy note seriously; see your team in twenty minutes!",
         vietnamese:
           "Cảm ơn quán rất nhiều vì đã lưu ý kỹ chuyện dị ứng; hai mươi phút nữa mình ghé lấy nha!",
+        ipa: "/θæŋk juː soʊ mʌtʃ fɔːr ˈteɪkɪŋ ˈaʊər ˈælərdʒi noʊt ˈsɪriəsli; siː jɔːr tiːm ɪn ˈtwenti ˈmɪnəts!/",
       },
     ],
     quizzes: [
@@ -988,60 +1050,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Step right inside unit 4B—the south-facing living room draws generous natural light all afternoon.",
         vietnamese:
           "Mời bạn vào xem căn 4B nhé—phòng khách hướng nam đón nắng tự nhiên rất thoáng suốt buổi chiều.",
+        ipa: "/step raɪt ˌɪnˈsaɪd ˈjuːnət fɔːr biː ðə saʊθ ˈfeɪsɪŋ ˈlɪvɪŋ ruːm drɔːz ˈdʒenərəs ˈnætʃərəl laɪt ɔːl ˌæftərˈnuːn./",
       },
       {
         speaker: "Renter",
         text: "I love the quiet courtyard view, especially since I work remotely from home three mornings weekly.",
         vietnamese:
           "Mình rất thích tầm nhìn sân trong yên tĩnh, đặc biệt vì tuần nào mình cũng làm việc tại nhà ba buổi sáng.",
+        ipa: "/aɪ lʌv ðə ˈkwaɪət ˈkɔːrˌtjɑːrd vjuː, əˈspeʃli sɪns aɪ wɜːrk riˈmoʊtli frʌm hoʊm θriː ˈmɔːrnɪŋz ˈwiːkli./",
       },
       {
         speaker: "Agent",
         text: "Building maintenance keeps hallways spotless, and fiber internet cabling is already wired behind the desk wall.",
         vietnamese:
           "Ban quản lý giữ hành lang sạch sẽ lắm, còn cáp mạng quang đã đi âm sẵn sau bức tường bàn làm việc.",
+        ipa: "/ˈbɪldɪŋ ˈmeɪntənəns kiːps ˈhɔːlˌweɪz ˈspɑːtləs, ənd ˈfaɪbər ˈɪntərˌnet ˈkeɪblɪŋ ɪz ɔːlˈredi ˈwaɪərd bɪˈhaɪnd ðə desk wɔːl./",
       },
       {
         speaker: "Renter",
         text: "Does the monthly rent include municipal water, radiator heating, and basement bicycle storage?",
         vietnamese:
           "Tiền thuê hàng tháng đã bao gồm nước sinh hoạt, hệ thống sưởi và chỗ gửi xe đạp dưới hầm chưa ạ?",
+        ipa: "/dʌz ðə ˈmʌnθli rent ˌɪnˈkluːd mjuˈnɪsəpəl ˈwɔːtər, ˈreɪdiˌeɪtər ˈhiːtɪŋ, ənd ˈbeɪsmənt ˈbaɪsɪkəl ˈstɔːrədʒ?/",
       },
       {
         speaker: "Agent",
         text: "Water, trash pickup, and bike storage are bundled in, while tenants meter electricity and internet directly.",
         vietnamese:
           "Nước, thu gom rác và chỗ để xe đạp đều nằm trong gói rồi, còn điện và mạng người thuê thanh toán riêng theo công tơ.",
+        ipa: "/ˈwɔːtər, træʃ ˈpɪˌkʌp, ənd baɪk ˈstɔːrədʒ ɑːr ˈbʌndəld ɪn, waɪl ˈtenənts ˈmiːtər ɪˌlekˈtrɪsəti ənd ˈɪntərˌnet dərˈektli./",
       },
       {
         speaker: "Renter",
         text: "And what security deposit plus advance notice applies if a tenant renews after twelve months?",
         vietnamese:
           "Thế tiền cọc ban đầu và thời hạn báo gia hạn sau mười hai tháng được tính thế nào ạ?",
+        ipa: "/ənd wʌt sɪˈkjʊrəti dəˈpɑːzɪt plʌs ədˈvæns ˈnoʊtəs əˈplaɪz ɪf ə ˈtenənt rɪˈnuːz ˈæftər twelv mʌnθs?/",
       },
       {
         speaker: "Agent",
         text: "We hold one refundable month as security deposit and request sixty days' written notice before lease renewal.",
         vietnamese:
           "Chủ nhà giữ một tháng tiền cọc hoàn lại khi trả phòng và cần báo trước 60 ngày trước khi gia hạn hợp đồng.",
+        ipa: "/wiː hoʊld wʌn rɪˈfʌndəbəl mʌnθ æz sɪˈkjʊrəti dəˈpɑːzɪt ənd rɪˈkwest ˈsɪksti deɪz ˈrɪtən ˈnoʊtəs bɪˈfɔːr liːs rɪˈnuːəl./",
       },
       {
         speaker: "Renter",
         text: "Everything aligns with my budget, so please email the draft lease agreement for me to review tonight.",
         vietnamese:
           "Mọi điều khoản đều vừa ngân sách của mình, bạn gửi email bản hợp đồng mẫu để tối nay mình đọc kỹ nhé.",
+        ipa: "/ˈevriˌθɪŋ əˈlaɪnz wɪð maɪ ˈbʌdʒɪt, soʊ pliːz iˈmeɪl ðə dræft liːs əˈɡriːmənt fɔːr miː tuː ˌriːˈvjuː təˈnaɪt./",
       },
       {
         speaker: "Agent",
         text: "Will do! If you confirm before noon tomorrow, we can hand over the spare keys on Monday morning.",
         vietnamese:
           "Mình gửi liền ngay đây! Nếu bạn chốt trước trưa mai thì sáng thứ Hai mình bàn giao chìa khóa luôn.",
+        ipa: "/wɪl duː! ɪf juː kənˈfɜːrm bɪˈfɔːr nuːn təˈmɑːˌroʊ, wiː kæn hænd ˈoʊvər ðə sper kiːz ɑːn ˈmʌndi ˈmɔːrnɪŋ./",
       },
       {
         speaker: "Renter",
         text: "That timing suits my moving van nicely—thank you for walking me through every utility detail.",
         vietnamese:
           "Khung giờ đó khớp lịch xe chuyển đồ của mình quá—cảm ơn bạn đã giải thích cặn kẽ từng khoản phí.",
+        ipa: "/ðæt ˈtaɪmɪŋ suːts maɪ ˈmuːvɪŋ væn ˈnaɪsli θæŋk juː fɔːr ˈwɔːkɪŋ miː θruː ˈevəri juˈtɪləti dɪˈteɪl./",
       },
     ],
     quizzes: [
@@ -1126,60 +1198,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Hello, my home broadband suddenly dropped out twenty minutes ago and the router light started blinking red.",
         vietnamese:
           "Chào bạn, mạng internet tại nhà mình tự dưng rớt cách đây hai mươi phút rồi đèn router chuyển sang nhấp nháy đỏ.",
+        ipa: "/həˈloʊ, maɪ hoʊm ˈbrɔːdˌbænd ˈsʌdənli drɑːpt aʊt ˈtwenti ˈmɪnəts əˈɡoʊ ənd ðə ˈruːtər laɪt ˈstɑːrtɪd ˈblɪŋkɪŋ red./",
       },
       {
         speaker: "Support",
         text: "Let me inspect your line telemetry right now—did a severe afternoon thunderstorm pass near your postcode?",
         vietnamese:
           "Để mình kiểm tra tín hiệu đường truyền ngay nhé—chiều nay khu vực mã bưu chính của bạn có vừa dông bão lớn không?",
+        ipa: "/let miː ˌɪnˈspekt jɔːr laɪn təˈlemətri raɪt naʊ dɪd ə səˈvɪr ˌæftərˈnuːn ˈθʌndərˌstɔːrm pæs nɪr jɔːr ˈpoʊstkoʊd?/",
       },
       {
         speaker: "Customer",
         text: "Heavy rain poured briefly around four, though every electrical appliance indoors kept running normally.",
         vietnamese:
           "Lúc bốn giờ có mưa to thoáng qua, nhưng mọi thiết bị điện trong nhà vẫn chạy bình thường cả.",
+        ipa: "/ˈhevi reɪn pɔːrd ˈbriːfli ərˈaʊnd fɔːr, ðoʊ ˈevəri ɪˈlektrɪkəl əˈplaɪəns ˈɪnˌdɔːrz kept ˈrʌnɪŋ ˈnɔːrməli./",
       },
       {
         speaker: "Support",
         text: "I see signal packet loss at the street junction cabinet affecting roughly twelve apartments along your lane.",
         vietnamese:
           "Mình thấy suy hao tín hiệu ngay tủ kỹ thuật ngoài phố, đang ảnh hưởng khoảng mười hai căn hộ dọc tuyến đường nhà bạn.",
+        ipa: "/aɪ siː ˈsɪɡnəl ˈpækət lɔːs æt ðə striːt ˈdʒʌŋkʃən ˈkæbənət əˈfektɪŋ ˈrʌfli twelv əˈpɑːrtmənts əˈlɔːŋ jɔːr leɪn./",
       },
       {
         speaker: "Customer",
         text: "Should I still power cycle my white router wall unit, or wait for your outdoor repair crew?",
         vietnamese:
           "Mình có cần rút nguồn khởi động lại cục router trắng trên tường hay cứ đợi đội kỹ thuật ngoài trời xử lý?",
+        ipa: "/ʃʊd aɪ stɪl ˈpaʊər ˈsaɪkəl maɪ waɪt ˈruːtər wɔːl ˈjuːnət, ɔːr weɪt fɔːr jɔːr ˈaʊtˌdɔːr rɪˈper kruː?/",
       },
       {
         speaker: "Support",
         text: "Keep the unit plugged in so remote diagnostics update instantly once our technician replaces the moisture-damaged splitter.",
         vietnamese:
           "Bạn cứ cắm điện giữ nguyên nhé để hệ thống chẩn đoán từ xa cập nhật ngay khi kỹ thuật viên thay bộ chia ẩm.",
+        ipa: "/kiːp ðə ˈjuːnət plʌɡd ɪn soʊ rɪˈmoʊt ˌdaɪəɡˈnɑːstɪks əpˈdeɪt ˈɪnstəntli wʌns ˈaʊər tekˈnɪʃən rɪˈpleɪsɪz ðə ˈmɔɪstʃər ˈdæmədʒd ˈsplɪtər./",
       },
       {
         speaker: "Customer",
         text: "How long before the neighborhood cabinet repair finishes, and will tomorrow's morning call stay uninterrupted?",
         vietnamese:
           "Sửa tủ kỹ thuật khu phố mất bao lâu nữa và cuộc họp sáng mai của mình có bị gián đoạn không bạn?",
+        ipa: "/haʊ lɔːŋ bɪˈfɔːr ðə ˈneɪbərˌhʊd ˈkæbənət rɪˈper ˈfɪnɪʃɪz, ənd wɪl təˈmɑːˌroʊz ˈmɔːrnɪŋ kɔːl steɪ ˌʌnɪntərˈʌptɪd?/",
       },
       {
         speaker: "Support",
         text: "Our crew restores connections before nine tonight, plus we applied an automatic ten-pound credit to next month's invoice.",
         vietnamese:
           "Đội sửa sẽ khôi phục trước chín giờ tối nay, kèm bên mình đã tự động khấu trừ mười bảng vào hóa đơn tháng sau rồi nhé.",
+        ipa: "/ˈaʊər kruː rɪˈstɔːrz kəˈnekʃənz bɪˈfɔːr naɪn təˈnaɪt, plʌs wiː əˈplaɪd æn ˌɔːtəˈmætɪk ten paʊnd ˈkredət tuː nekst mʌnθs ˈɪnvɔɪs./",
       },
       {
         speaker: "Customer",
         text: "That saves me from tethering my work laptop over mobile data all weekend—much appreciated!",
         vietnamese:
           "Thế thì đỡ cho mình khỏi phải phát 4G cho laptop cả cuối tuần rồi—cảm ơn bạn nhiều lắm!",
+        ipa: "/ðæt seɪvz miː frʌm ˈteðərɪŋ maɪ wɜːrk ˈlæpˌtɑːp ˈoʊvər ˈmoʊbəl ˈdeɪtə ɔːl ˈwiːˌkend mʌtʃ əˈpriːʃiˌeɪtɪd!/",
       },
       {
         speaker: "Support",
         text: "Happy to help! You will also receive an automated SMS alert the moment your fiber signal stabilizes.",
         vietnamese:
           "Rất vui được hỗ trợ bạn! Hệ thống cũng sẽ nhắn SMS tự động ngay khoảnh khắc mạng cáp quang ổn định lại.",
+        ipa: "/ˈhæpi tuː help! juː wɪl ˈɔːlsoʊ rəˈsiːv æn ˈɔːtəˌmeɪtɪd ˌeˌseˈmes əˈlɜːrt ðə ˈmoʊmənt jɔːr ˈfaɪbər ˈsɪɡnəl ˈsteɪbəˌlaɪzəz./",
       },
     ],
     quizzes: [
@@ -1264,60 +1346,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "After six months of decluttering both closets and smartphone apps, minimalism feels less about owning tiny quantities and more about mental clarity.",
         vietnamese:
           "Sau sáu tháng dọn gọn cả tủ đồ lẫn ứng dụng điện thoại, mình nhận ra lối sống tối giản không phải sở hữu thật ít đồ mà là sự thông thoáng đầu óc.",
+        ipa: "/ˈæftər sɪks mʌnθs ʌv diˈklʌtərɪŋ boʊθ ˈklɑːzəts ənd ˈsmɑːrtˌfoʊn æps, ˈmɪnəməˌlɪzəm fiːlz les əˈbaʊt ˈoʊnɪŋ ˈtaɪni ˈkwɑːntətiz ənd mɔːr əˈbaʊt ˈmentəl ˈklerəti./",
       },
       {
         speaker: "Marcus",
         text: "Notice how algorithmic shopping feeds exploit boredom at midnight, nudging impulse purchases before morning rationality even wakes up.",
         vietnamese:
           "Để ý thấy mấy luồng mua sắm theo thuật toán rất biết khai thác lúc buồn chán nửa đêm, kích thích mua bốc đồng trước khi lý trí kịp thức dậy.",
+        ipa: "/ˈnoʊtəs haʊ ˈælɡərˌɪðəmɪk ˈʃɑːpɪŋ fiːdz ˈekˌsplɔɪt ˈbɔːrdəm æt ˈmɪdˌnaɪt, ˈnʌdʒɪŋ ˈɪmpəls ˈpɜːrtʃəsəz bɪˈfɔːr ˈmɔːrnɪŋ ˌræʃəˈnælɪti ˈiːvɪn weɪks ʌp./",
       },
       {
         speaker: "Elena",
         text: "Introducing a strict forty-eight-hour pause before buying anything nonessential sliced my monthly discretionary spending nearly in half.",
         vietnamese:
           "Áp dụng quy tắc chờ nghiêm ngặt bốn mươi tám tiếng trước khi mua món không thiết yếu giúp mình giảm gần một nửa chi tiêu tự do hàng tháng.",
+        ipa: "/ˌɪntrəˈduːsɪŋ ə strɪkt ˈfɔːrti eɪt ˈaʊər pɔːz bɪˈfɔːr ˈbaɪɪŋ ˈeniˌθɪŋ ˌnɑːnɪˈsenʃəl slaɪst maɪ ˈmʌnθli dɪˈskreʃəˌneri ˈspendɪŋ ˈnɪrli ɪn hæf./",
       },
       {
         speaker: "Marcus",
         text: "Even trickier than physical clutter is attentional clutter—constant badge notifications fragment deep reading into restless two-minute fragments.",
         vietnamese:
           "Khó gỡ hơn cả đồ đạc lộn xộn là sự xao nhãng chú ý—thông báo đỏ liên tục xé vụn việc đọc sâu thành những mẩu tập trung ngắn ngủi hai phút.",
+        ipa: "/ˈiːvɪn ˈtrɪkiər ðæn ˈfɪzɪkəl ˈklʌtər ɪz əˈtenʃənəl ˈklʌtər ˈkɑːnstənt bædʒ ˌnoʊtəfəˈkeɪʃənz ˈfræɡmənt diːp ˈriːdɪŋ ˈɪntu ˈrestləs tuː ˈmɪnət ˈfræɡmənts./",
       },
       {
         speaker: "Elena",
         text: "Leaving my phone charging in the hallway overnight cured my morning habit of scrolling anxiety-inducing headlines in bed.",
         vietnamese:
           "Để điện thoại sạc ngoài hành lang qua đêm đã trị dứt thói quen sáng mới mở mắt đã lướt tin gây lo âu ngay trên giường.",
+        ipa: "/ˈliːvɪŋ maɪ foʊn ˈtʃɑːrdʒɪŋ ɪn ðə ˈhɔːlˌweɪ ˈoʊvərˈnaɪt kjʊrd maɪ ˈmɔːrnɪŋ ˈhæbət ʌv ˈskroʊlɪŋ æŋˈzaɪəti ˌɪnˈduːsɪŋ ˈhedˌlaɪnz ɪn bed./",
       },
       {
         speaker: "Marcus",
         text: "Meanwhile, minimalism still honors joy—spending thoughtfully on a reliable espresso grinder or timeless hiking boots beats accumulating disposable clutter.",
         vietnamese:
           "Trong khi đó, tối giản vẫn tôn trọng niềm vui sống—đầu tư xứng đáng cho chiếc máy xay cà phê bền hay đôi giày leo núi tốt hơn hẳn tích trữ đồ rẻ mau hỏng.",
+        ipa: "/ˈmiːnˌwaɪl, ˈmɪnəməˌlɪzəm stɪl ˈɑːnərz dʒɔɪ ˈspendɪŋ ˈθɔːtfəli ɑːn ə rɪˈlaɪəbəl ˌeˈspresoʊ ˈɡraɪndər ɔːr ˈtaɪmləs ˈhaɪkɪŋ buːts biːts əˈkjuːmjəˌleɪtɪŋ dɪˈspoʊzəbəl ˈklʌtər./",
       },
       {
         speaker: "Elena",
         text: "Exactly, curating fewer durable possessions and deliberate offline evenings restores bandwidth for unhurried conversations with real friends.",
         vietnamese:
           "Chính xác, chọn lọc ít món bền lâu hơn và dành những buổi tối rời màn hình trả lại khoảng lặng cho những cuộc trò chuyện thảnh thơi với bạn bè.",
+        ipa: "/ɪɡˈzæktli, kjʊˈreɪtɪŋ ˈfjuːər ˈdʊrəbəl pəˈzeʃənz ənd dɪˈlɪbərət ˈɔːˌflaɪn ˈiːvnɪŋz rɪˈstɔːrz ˈbændwɪdθ fɔːr ənˈhɜːrid ˌkɑːnvərˈseɪʃənz wɪð riːl frendz./",
       },
       {
         speaker: "Marcus",
         text: "Perhaps true digital detox is simply reclaiming agency over where our finite curiosity goes each waking hour.",
         vietnamese:
           "Có lẽ cai nghiện số thực chất chỉ là giành lại quyền chủ động quyết định sự tò mò hữu hạn của ta hướng về đâu mỗi giờ tỉnh thức.",
+        ipa: "/pərˈhæps truː ˈdɪdʒətəl ˈdiːˌtɑːks ɪz ˈsɪmpli riˈkleɪmɪŋ ˈeɪdʒənsi ˈoʊvər wer ˈaʊər ˈfaɪˌnaɪt ˌkjʊriˈɑːsəti ɡoʊz iːtʃ ˈweɪkɪŋ ˈaʊər./",
       },
       {
         speaker: "Elena",
         text: "Starting a shared Sunday walk without smartphones in our pockets could test that principle gently.",
         vietnamese:
           "Cuối tuần tụi mình thử đi dạo Chủ nhật mà không đút điện thoại trong túi xem sao.",
+        ipa: "/ˈstɑːrtɪŋ ə ʃerd ˈsʌnˌdeɪ wɔːk wɪˈθaʊt ˈsmɑːrtˌfoʊnz ɪn ˈaʊər ˈpɑːkəts kʊd test ðæt ˈprɪnsəpəl ˈdʒentli./",
       },
       {
         speaker: "Marcus",
         text: "I love that challenge—ninety offline minutes over morning coffee sounds surprisingly liberating right now.",
         vietnamese:
           "Mình khoái thử thách đó nha—chín mươi phút rời màn hình bên ly cà phê sáng nghe thật nhẹ đầu.",
+        ipa: "/aɪ lʌv ðæt ˈtʃæləndʒ ˈnaɪnti ˈɔːˌflaɪn ˈmɪnəts ˈoʊvər ˈmɔːrnɪŋ ˈkɑːfi saʊndz sərˈpraɪzɪŋli ˈlɪˌbɜːrˌeɪtɪŋ raɪt naʊ./",
       },
     ],
     quizzes: [
@@ -1402,60 +1494,70 @@ const DAILY_LIFE_SPECS: DailyLifeLessonSpec[] = [
         text: "Hosting colleagues from three continents last weekend reminded me how unspoken etiquette shapes whether visitors feel genuinely comfortable.",
         vietnamese:
           "Đón tiếp đồng nghiệp từ ba châu lục cuối tuần qua nhắc mình nhớ phép lịch sự tinh tế ảnh hưởng lớn thế nào đến sự thoải mái thật sự của khách.",
+        ipa: "/ˈhoʊstɪŋ ˈkɑːliɡz frʌm θriː ˈkɑːntənənts læst ˈwiːˌkend riˈmaɪndɪd miː haʊ ənˈspoʊkən ˈetəkət ʃeɪps ˈweðər ˈvɪzɪtərz fiːl ˈdʒenjəwənli ˈkʌmfərtəbəl./",
       },
       {
         speaker: "David",
         text: "So true—even something simple like clarifying indoor footwear expectations beforehand avoids awkward pauses right at the doorstep.",
         vietnamese:
           "Chuẩn luôn—ngay cả việc nhắn trước quy định đi giày hay dép trong nhà thôi cũng tránh được khoảnh khắc lúng túng ngay ngưỡng cửa.",
+        ipa: "/soʊ truː ˈiːvɪn ˈsʌmθɪŋ ˈsɪmpəl laɪk ˈklerəˌfaɪɪŋ ˈɪnˌdɔːr ˈfʊˌtwer ˌekspekˈteɪʃənz bɪˈfɔːrˌhænd əˈvɔɪdz ˈɑːkwərd ˈpɔːzəz raɪt æt ðə ˈdɔːrˌstep./",
       },
       {
         speaker: "Claire",
         text: "Confirming dietary preferences privately ahead of dinner also lets plant-based or halal guests dine effortlessly without spotlighting them.",
         vietnamese:
           "Hỏi riêng chế độ ăn uống trước bữa tối còn giúp khách ăn chay hoặc theo thực đơn riêng dùng bữa tự nhiên mà không bị chú ý quá mức.",
+        ipa: "/kənˈfɜːrmɪŋ ˈdaɪəˌteri ˈprefərənsɪz ˈpraɪvətli əˈhed ʌv ˈdɪnər ˈɔːlsoʊ lets plænt beɪst ɔːr həˈlɑːl ɡests daɪn ˈefərtləsli wɪˈθaʊt ˈspɑːtˌlaɪtɪŋ ðem./",
       },
       {
         speaker: "David",
         text: "Notice how some cultures refuse a second helping politely on principle until urged warmly twice by their host.",
         vietnamese:
           "Để ý thấy có những nền văn hóa thường lịch sự từ chối gắp thêm lần hai cho tới khi chủ nhà niềm nở mời thêm đôi lần.",
+        ipa: "/ˈnoʊtəs haʊ sʌm ˈkʌltʃərz rəˈfjuːz ə ˈsekənd ˈhelpɪŋ pəˈlaɪtli ɑːn ˈprɪnsəpəl ənˈtɪl ɜːrdʒd ˈwɔːrmli twaɪs baɪ ðer hoʊst./",
       },
       {
         speaker: "Claire",
         text: "Yet over-insisting when another guest is authentically full feels equally pressuring, so tuning into subtle body cues matters tremendously.",
         vietnamese:
           "Nhưng nài ép quá đà khi người khác thật sự no rồi cũng tạo áp lực tương tự, nên quan sát nét biểu cảm tinh tế cực kỳ quan trọng.",
+        ipa: "/jet ˈoʊvər ˌɪnˈsɪstɪŋ wen əˈnʌðər ɡest ɪz ˌɔːˈθentɪkli fʊl fiːlz ˈiːkwəli ˈpreʃərɪŋ, soʊ ˈtuːnɪŋ ˈɪntu ˈsʌtəl ˈbɑːdi kjuːz ˈmætərz trəˈmendəsli./",
       },
       {
         speaker: "David",
         text: "Stepping back from over-choreographed hosting lets table conversation flow organically across shared stories rather than stiff formalities.",
         vietnamese:
           "Bớt cầu kỳ kịch bản hóa buổi tiệc lại giúp câu chuyện bàn ăn trôi chảy tự nhiên qua những mẩu chuyện sẻ chia thay vì hình thức gượng gạo.",
+        ipa: "/ˈstepɪŋ bæk frʌm ˈoʊvər ˈkɔːriəˌɡræft ˈhoʊstɪŋ lets ˈteɪbəl ˌkɑːnvərˈseɪʃən floʊ ɔːrˈɡænɪkli əˈkrɔːs ʃerd ˈstɔːriz ˈræðər ðæn stɪf fɔːrˈmælətiz./",
       },
       {
         speaker: "Claire",
         text: "Preparing dishes that reheat smoothly frees you from disappearing behind the stove while everybody else exchanges travel anecdotes.",
         vietnamese:
           "Chuẩn bị những món dễ hâm nóng giúp chủ nhà không phải chôn chân trong bếp trong khi mọi người ngoài kia kể chuyện du lịch.",
+        ipa: "/priˈperɪŋ ˈdɪʃəz ðæt riˈhiːt ˈsmuːðli friːz juː frʌm ˌdɪsəˈpɪrɪŋ bɪˈhaɪnd ðə stoʊv waɪl ˈevriˌbɑːdi els ɪksˈtʃeɪndʒəz ˈtrævəl ˈænəkˌdoʊts./",
       },
       {
         speaker: "David",
         text: "At its heart, thoughtful hospitality simply puts guests completely at ease while letting cultural curiosity spark natural warmth.",
         vietnamese:
           "Cốt lõi của sự hiếu khách tinh tế chỉ đơn giản là khiến khách thấy nhẹ nhàng tự nhiên và để sự tò mò văn hóa kết nối ấm áp.",
+        ipa: "/æt ɪts hɑːrt, ˈθɔːtfəl ˌhɑːspəˈtæləti ˈsɪmpli pʊts ɡests kəmˈpliːtli æt iːz waɪl ˈletɪŋ ˈkʌltʃərəl ˌkjʊriˈɑːsəti spɑːrk ˈnætʃərəl wɔːrmθ./",
       },
       {
         speaker: "Claire",
         text: "Next Saturday's autumn potluck should feel even livelier now that everyone brings a childhood dish.",
         vietnamese:
           "Tiệc góp món mùa thu thứ Bảy tới chắc chắn sẽ rôm rả hơn hẳn khi ai cũng mang một món tuổi thơ.",
+        ipa: "/nekst ˈsætərdiz ˈɔːtəm ˈpɑːtˌlʌk ʃʊd fiːl ˈiːvɪn ˈlaɪvliər naʊ ðæt ˈevriˌwʌn brɪŋz ə ˈtʃaɪldˌhʊd dɪʃ./",
       },
       {
         speaker: "David",
         text: "Agreed—nothing sparks faster cross-cultural friendship than swapping recipes over shared kitchen laughter.",
         vietnamese:
           "Chuẩn rồi—chẳng gì kết nối tình bạn đa văn hóa nhanh bằng việc chia sẻ công thức nấu ăn giữa tiếng cười rộn rã.",
+        ipa: "/əˈɡriːd ˈnʌθɪŋ spɑːrks ˈfæstər krɔːs ˈkʌltʃərəl ˈfrendʃɪp ðæn ˈswɑːpɪŋ ˈresəpiz ˈoʊvər ʃerd ˈkɪtʃən ˈlæftər./",
       },
     ],
     quizzes: [

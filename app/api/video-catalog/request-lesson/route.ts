@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
+import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { extractYouTubeVideoId } from "@/features/listening/services/videoIngestionService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { sanitizeInput } from "@/infrastructure/security/validation";
 import { findVideoLessonByKey } from "@/features/listening/data/curatedVideoCatalog";
 
@@ -16,6 +18,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: "Unauthorized: Vui lòng đăng nhập để gửi yêu cầu bài học." },
         { status: 401 }
+      );
+    }
+
+    if (await isDistributedRateLimited(`video_request_post_${authenticatedUserId}`, 10, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Bạn thao tác gửi yêu cầu quá nhanh. Vui lòng thử lại sau." },
+        { status: 429 }
       );
     }
 
@@ -196,6 +205,12 @@ export async function POST(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("[API video-catalog/request-lesson] Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Lỗi máy chủ khi gửi yêu cầu bài học" },
       { status: 500 }
@@ -210,6 +225,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
         { status: 401 }
+      );
+    }
+
+    if (await isDistributedRateLimited(`video_request_get_${authenticatedUserId}`, 30, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Bạn truy vấn quá nhanh. Vui lòng thử lại sau." },
+        { status: 429 }
       );
     }
 
@@ -291,6 +313,12 @@ export async function GET(req: NextRequest) {
     });
   } catch (error: any) {
     console.error("[API video-catalog/request-lesson GET] Error:", error);
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503 }
+      );
+    }
     return NextResponse.json(
       { success: false, error: "Lỗi máy chủ khi lấy danh sách yêu cầu" },
       { status: 500 }

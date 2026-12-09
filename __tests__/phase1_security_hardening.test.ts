@@ -68,6 +68,7 @@ describe("Phase 1 Security Hardening Regression Suite (BUG-01..BUG-05)", () => {
     vi.clearAllMocks();
     mockAuth.userId = null;
     mockAuth.adminAuthorized = false;
+    process.env.PAYMENTS_ENABLED = "true";
   });
 
   describe("BUG-01: Subscription Confirmation & Server-Authoritative Integrity", () => {

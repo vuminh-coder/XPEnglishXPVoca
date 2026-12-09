@@ -1,207 +1,242 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Crown, Gift } from "lucide-react";
-import { PlanKey } from "../../types";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AlertCircle, Check, ChevronDown } from "lucide-react";
+import { Button } from "@/shared/components/ui/Button";
 import {
   PLANS,
-  PAYMENTS_CLOSED_BUTTON_CLASS,
-  PAYMENTS_CLOSED_CTA_LABEL,
-  computePlanPricingMetrics,
-  formatVndAmount,
+  PREMIUM_COMPARISON_ROWS,
+  PREMIUM_PRIMARY_PLANS,
+  PREMIUM_REAL_BENEFITS,
 } from "../../constants";
-import { PaymentsClosedNotice } from "../PaymentsClosedNotice";
-import { useUserStore } from "@/stores/userStore";
+import { PlanKey } from "../../types";
 
 export interface PremiumPlanDeckProps {
-  selectedPlanKey: PlanKey;
-  onSelectPlan: (key: PlanKey) => void;
-  paymentsEnabled?: boolean;
+  selectedPlanKey: "monthly" | "yearly";
+  onSelectPlan: (key: "monthly" | "yearly") => void;
+  invalidPlanNotice?: string | null;
+  showComparison: boolean;
+  onToggleComparison: () => void;
 }
 
-const PLAN_ORDER: PlanKey[] = ["monthly", "yearly", "lifetime"];
-
-/**
- * Tab 1 ("Gói & Bảng giá"): Bảng giá 3 cột căn đều, mọi mức giá và tỷ lệ tiết kiệm
- * được tính trực tiếp từ `computePlanPricingMetrics` đọc `PLANS`.
- */
 export function PremiumPlanDeck({
   selectedPlanKey,
   onSelectPlan,
-  paymentsEnabled = false,
+  invalidPlanNotice = null,
+  showComparison,
+  onToggleComparison,
 }: PremiumPlanDeckProps) {
-  const user = useUserStore((s) => s.user);
-  const monthlyListPrice = formatVndAmount(PLANS.monthly.totalPriceNum);
+  const router = useRouter();
+  const shouldReduceMotion = useReducedMotion();
+  const radioRefs = useRef<Partial<Record<"monthly" | "yearly", HTMLButtonElement | null>>>({});
+
+  const handleRadioKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      e.key !== "ArrowLeft" &&
+      e.key !== "ArrowRight" &&
+      e.key !== "ArrowUp" &&
+      e.key !== "ArrowDown"
+    ) {
+      return;
+    }
+    e.preventDefault();
+    const nextKey = selectedPlanKey === "monthly" ? "yearly" : "monthly";
+    onSelectPlan(nextKey);
+    radioRefs.current[nextKey]?.focus();
+  };
+
+  const selectedLabel =
+    selectedPlanKey === "yearly" ? "Thanh toán gói 1 năm" : "Thanh toán gói 1 tháng";
 
   return (
-    <div className="space-y-6">
-      <section aria-label="Bảng giá gói Premium">
-        <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[var(--xp-border)] border-b border-theme">
-          {PLAN_ORDER.map((key) => {
-            const plan = PLANS[key];
-            const metrics = computePlanPricingMetrics(key);
-            const isYearly = key === "yearly";
-            const isSelected = selectedPlanKey === key;
-            const isCurrentActive = Boolean(user?.isPremium && user?.premiumTier === key);
-            const shortName = plan.name.split("(")[0].trim();
-            const mainGift = plan.gifts[0];
-            const GiftIcon = key === "lifetime" ? Crown : Gift;
-
-            return (
-              <article
-                key={key}
-                onClick={() => onSelectPlan(key)}
-                aria-current={isSelected ? "true" : undefined}
-                className={`relative flex flex-col p-4 sm:p-5 transition-colors cursor-pointer ${
-                  isYearly
-                    ? "bg-brand-tint"
-                    : isSelected
-                    ? "bg-canvas-subtle"
-                    : "hover:bg-surface-hover"
-                }`}
-              >
-                {isYearly && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 left-0 right-0 h-[2.5px] bg-brand"
-                  />
-                )}
-
-                {/* Eyebrow */}
-                <div className="flex items-center justify-between gap-2 min-h-5">
-                  <span
-                    className={`text-xs font-bold uppercase tracking-wider ${
-                      isCurrentActive
-                        ? "text-emerald-600 dark:text-emerald-400"
-                        : isYearly
-                        ? "text-brand-text"
-                        : key === "lifetime"
-                        ? "text-amber-600 dark:text-amber-400"
-                        : "text-sub"
-                    }`}
-                  >
-                    {isCurrentActive
-                      ? "Gói đang sử dụng"
-                      : isYearly
-                      ? `Phổ biến nhất, tiết kiệm ${metrics.savingsPercent}%`
-                      : key === "lifetime"
-                      ? "Thanh toán một lần"
-                      : "Linh hoạt 30 ngày"}
-                  </span>
-                  {isCurrentActive && <Check className="w-4 h-4 text-emerald-500 stroke-[2.8]" />}
-                </div>
-
-                {/* Title & Computed Price */}
-                <h2 className="mt-2 text-sm font-bold text-sub">{plan.name}</h2>
-                <div className="mt-1.5 flex items-baseline gap-2 flex-wrap">
-                  <span className="text-3xl font-black text-main font-display tabular-nums tracking-tight">
-                    {key === "lifetime"
-                      ? metrics.totalPriceFormatted
-                      : metrics.pricePerMonthFormatted}
-                  </span>
-                  {key !== "lifetime" && (
-                    <span className="text-xs font-semibold text-sub">/ tháng</span>
-                  )}
-                  {isYearly && (
-                    <span className="text-xs font-medium text-muted-theme line-through tabular-nums">
-                      {monthlyListPrice}
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-1.5 space-y-0.5 text-xs font-medium text-sub leading-relaxed">
-                  {isYearly ? (
-                    <>
-                      <p className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                        {metrics.monthlyComparisonText}
-                      </p>
-                      <p className="tabular-nums">
-                        Tổng {metrics.totalPriceFormatted} cho {metrics.durationMonths} tháng.{" "}
-                        {metrics.savingsText}.
-                      </p>
-                      <p className="tabular-nums text-muted-theme">{metrics.dailyCostText}</p>
-                    </>
-                  ) : key === "lifetime" ? (
-                    <p>{metrics.dailyCostText}</p>
-                  ) : (
-                    <>
-                      <p>Tổng {metrics.totalPriceFormatted} cho {metrics.durationDays} ngày</p>
-                      <p className="tabular-nums text-muted-theme">{metrics.dailyCostText}</p>
-                    </>
-                  )}
-                </div>
-
-                {/* Concise real highlights */}
-                <ul className="mt-3.5 space-y-1.5 text-xs font-medium text-sub flex-1">
-                  {mainGift && (
-                    <li className="flex items-start gap-2 font-bold text-amber-700 dark:text-amber-300">
-                      <GiftIcon className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-500" />
-                      <span className="leading-snug">
-                        {mainGift.text.replace(/\s*\(.*?\)\s*/g, " ").trim()}
-                      </span>
-                    </li>
-                  )}
-                  {plan.keyHighlights.slice(0, 4).map((hl) => (
-                    <li key={hl} className="flex items-start gap-2">
-                      <Check className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400 stroke-[2.6]" />
-                      <span className="leading-snug">{hl}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Symmetric CTA (Rule 18: Single Primary Button on Yearly) */}
-                <div className="mt-4">
-                  {isCurrentActive && key === "lifetime" ? (
-                    <Link
-                      href="/profile"
-                      className="w-full h-10 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 transition-colors"
-                    >
-                      <Crown className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
-                      <span>Đang sở hữu trọn đời</span>
-                    </Link>
-                  ) : paymentsEnabled ? (
-                    <Link
-                      href={`/premium/checkout?plan=${key}`}
-                      onClick={() => onSelectPlan(key)}
-                      className={`w-full h-10 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
-                        isYearly
-                          ? "bg-brand hover:bg-brand-hover text-white"
-                          : "bg-canvas-subtle hover:bg-surface-hover border border-theme text-main"
-                      }`}
-                    >
-                      <span>
-                        {isCurrentActive
-                          ? `Gia hạn ${shortName}`
-                          : user?.isPremium
-                          ? `Nâng cấp ${shortName}`
-                          : isYearly
-                          ? `Kích hoạt gói ${metrics.durationMonths} tháng`
-                          : `Chọn ${shortName}`}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled
-                      aria-describedby="premium-plan-deck-closed-notice"
-                      className={`w-full h-10 px-4 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 ${PAYMENTS_CLOSED_BUTTON_CLASS}`}
-                    >
-                      <span>{PAYMENTS_CLOSED_CTA_LABEL}</span>
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
+    <section aria-label="Chọn gói Premium" className="space-y-6">
+      {invalidPlanNotice && (
+        <div
+          role="status"
+          className="rounded-xl border border-amber-accent/40 bg-amber-tint/55 px-4 py-2.5 flex items-center gap-2.5 text-sm text-amber-text"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Không tìm thấy gói được yêu cầu. Đã chọn Gói 1 năm.</span>
         </div>
-        {!paymentsEnabled && (
-          <div className="mt-4">
-            <PaymentsClosedNotice id="premium-plan-deck-closed-notice" />
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+        <div className="lg:col-span-7 space-y-5">
+          {/* 2-plan radiogroup selector (monthly / yearly) */}
+          <div
+            role="radiogroup"
+            aria-label="Chọn gói Premium"
+            onKeyDown={handleRadioKeyDown}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"
+          >
+            {PREMIUM_PRIMARY_PLANS.map((rawKey) => {
+              const planKey = rawKey as "monthly" | "yearly";
+              const plan = PLANS[planKey as PlanKey];
+              const isSelected = selectedPlanKey === planKey;
+              const isYearly = planKey === "yearly";
+
+              return (
+                <button
+                  key={planKey}
+                  ref={(el) => {
+                    radioRefs.current[planKey] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => onSelectPlan(planKey)}
+                  className={`w-full min-h-[44px] text-left rounded-xl border p-4 sm:p-5 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${
+                    isSelected
+                      ? "border-brand bg-brand-tint/40 ring-1 ring-brand"
+                      : "border-theme bg-surface hover:bg-canvas-subtle"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-base font-semibold text-main">{plan.name}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {isYearly && (
+                        <span className="text-xs font-semibold text-brand-text">
+                          Đề xuất
+                        </span>
+                      )}
+                      <span
+                        aria-hidden="true"
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                          isSelected
+                            ? "border-brand bg-brand text-white"
+                            : "border-theme-strong bg-transparent"
+                        }`}
+                      >
+                        {isSelected && <Check className="w-3 h-3 stroke-[2.5]" />}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-baseline gap-0.5">
+                    <span className="text-2xl sm:text-3xl font-bold tracking-tight text-main tabular-nums">
+                      {plan.pricePerMonthFormatted}
+                    </span>
+                    <span className="text-sm text-sub">/tháng</span>
+                  </div>
+
+                  <p className="mt-1.5 text-xs text-sub tabular-nums">
+                    {isYearly
+                      ? `${plan.totalPriceFormatted}, 15 tháng`
+                      : "30 ngày"}
+                  </p>
+                </button>
+              );
+            })}
           </div>
-        )}
-      </section>
-    </div>
+
+          {/* Single primary CTA + subtle lifetime route */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+            <Button
+              type="button"
+              variant="primary"
+              size="lg"
+              onClick={() => router.push(`/premium/checkout?plan=${selectedPlanKey}`)}
+              className="w-full sm:w-auto min-h-[48px] px-6 text-sm font-semibold"
+            >
+              {selectedLabel}
+            </Button>
+
+            <Link
+              href="/premium/checkout?plan=lifetime"
+              className="inline-flex items-center justify-center sm:justify-start min-h-[36px] px-2 text-sm font-medium text-brand-text hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-md"
+            >
+              Gói trọn đời
+            </Link>
+          </div>
+        </div>
+
+        {/* Concise 4-item uniform benefit list */}
+        <ul
+          aria-label="Quyền lợi Premium"
+          className="lg:col-span-5 lg:border-l lg:border-theme lg:pl-8 border-t lg:border-t-0 border-theme pt-4 lg:pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-3"
+        >
+          {PREMIUM_REAL_BENEFITS.map((benefit) => (
+            <li key={benefit} className="flex items-center gap-2.5 text-sm text-main">
+              <Check className="w-4 h-4 text-emerald-text shrink-0" aria-hidden="true" />
+              <span>{benefit}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Collapsible comparison table */}
+      <div className="border-t border-theme pt-4">
+        <button
+          type="button"
+          onClick={onToggleComparison}
+          aria-expanded={showComparison}
+          aria-controls="premium-comparison-panel"
+          className="w-full min-h-[40px] flex items-center justify-between gap-2 text-left text-sm font-semibold text-main hover:text-brand-text transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-lg py-1"
+        >
+          <span>So sánh gói</span>
+          <ChevronDown
+            className={`w-4 h-4 text-sub shrink-0 transition-transform motion-reduce:transition-none ${
+              showComparison ? "rotate-180" : ""
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+
+        <AnimatePresence initial={false}>
+          {showComparison && (
+            <motion.div
+              id="premium-comparison-panel"
+              initial={shouldReduceMotion ? false : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, height: 0 }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : { duration: 0.16, ease: [0.2, 0, 0, 1] }
+              }
+              className="overflow-hidden"
+            >
+              <table className="w-full text-left border-collapse text-sm mt-3">
+                <caption className="sr-only">
+                  So sánh gói miễn phí và gói Premium
+                </caption>
+                <thead>
+                  <tr className="border-b border-theme text-xs font-semibold text-sub">
+                    <th scope="col" className="py-2 pr-3 font-semibold">
+                      Quyền lợi
+                    </th>
+                    <th scope="col" className="py-2 px-2 font-semibold">
+                      Miễn phí
+                    </th>
+                    <th scope="col" className="py-2 pl-2 font-semibold text-brand-text">
+                      Premium
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--xp-border)]">
+                  {PREMIUM_COMPARISON_ROWS.map((row) => (
+                    <tr key={row.feature}>
+                      <th scope="row" className="py-2.5 pr-3 font-medium text-main align-top">
+                        {row.feature}
+                      </th>
+                      <td className="py-2.5 px-2 text-sub align-top">
+                        {row.freeValue}
+                      </td>
+                      <td className="py-2.5 pl-2 font-medium text-main align-top">
+                        {row.proValue}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </section>
   );
 }

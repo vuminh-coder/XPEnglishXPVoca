@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
   Settings2,
-  Loader2,
   Eye,
   Search,
   Volume2,
@@ -302,8 +301,13 @@ export const XpSubExtractorModal: React.FC<XpSubExtractorModalProps> = ({
                   <Settings2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> BƯỚC 1: CHỌN NGUỒN PHỤ ĐỀ & NGÔN NGỮ DỊCH
                 </span>
                 {isFetchingTracks && (
-                  <span className="text-[0.6875rem] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Đang tải dữ liệu từ YouTube...
+                  <span
+                    role="status"
+                    aria-label="Đang tải dữ liệu từ YouTube"
+                    className="text-[0.6875rem] font-bold text-amber-text flex items-center gap-2"
+                  >
+                    <span className="h-2.5 w-10 rounded-full bg-amber-tint animate-pulse shrink-0" />
+                    <span>Đang tải dữ liệu từ YouTube...</span>
                   </span>
                 )}
               </div>

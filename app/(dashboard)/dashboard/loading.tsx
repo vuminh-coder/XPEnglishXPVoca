@@ -100,9 +100,11 @@ export default function DashboardLoading() {
                 <ShimmerBox className="h-4 w-20 rounded" />
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 border-b border-theme pb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:grid sm:grid-cols-5 sm:gap-1 border-b border-theme pb-2.5 pt-1">
                 {[1, 2, 3, 4, 5].map((tab) => (
-                  <ShimmerBox key={tab} className="h-4 w-16 rounded" />
+                  <div key={tab} className="flex justify-center">
+                    <ShimmerBox className="h-4 w-16 rounded" />
+                  </div>
                 ))}
               </div>
 

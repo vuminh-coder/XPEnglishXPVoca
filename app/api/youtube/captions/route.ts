@@ -65,17 +65,22 @@ function setCaptionCache(cacheKey: string, data: CaptionsApiPayload, ttlMs: numb
 
 async function getOrFetchCaptions(
   videoId: string,
-  preferredLang?: string
+  preferredLang?: string,
+  includeAiPunctuation = false
 ): Promise<CaptionsFetchOutcome> {
   const cacheKey = `${videoId}:${preferredLang || "default"}`;
+  const flightKey = `${cacheKey}:${includeAiPunctuation ? "ai" : "raw"}`;
 
-  const existing = inFlightCaptionsMap.get(cacheKey);
+  const existing = inFlightCaptionsMap.get(flightKey);
   if (existing) {
     return await existing;
   }
 
   const fetchPromise = (async (): Promise<CaptionsFetchOutcome> => {
-    const result = await extractYouTubeCaptionsOnServer(videoId, { preferredLang });
+    const result = await extractYouTubeCaptionsOnServer(videoId, {
+      preferredLang,
+      includeAiPunctuation,
+    });
     if (!result.subtitles.length && !result.tracks.length) {
       return {
         failed: true,
@@ -117,11 +122,11 @@ async function getOrFetchCaptions(
     return payload;
   })();
 
-  inFlightCaptionsMap.set(cacheKey, fetchPromise);
+  inFlightCaptionsMap.set(flightKey, fetchPromise);
   try {
     return await fetchPromise;
   } finally {
-    inFlightCaptionsMap.delete(cacheKey);
+    inFlightCaptionsMap.delete(flightKey);
   }
 }
 
@@ -143,7 +148,8 @@ function buildFailureMessage(reason: CaptionFailureReason): string {
 async function handleCaptionsRequest(
   rawVideoId: string | null | undefined,
   preferredLang?: string,
-  forceRefresh = false
+  forceRefresh = false,
+  includeAiPunctuation = false
 ) {
   const videoId = rawVideoId ? extractYouTubeVideoId(rawVideoId) : null;
   if (!videoId) {
@@ -179,9 +185,10 @@ async function handleCaptionsRequest(
   }
 
   // Wait on coalesced in-flight request if not forcing refresh
-  if (!forceRefresh && inFlightCaptionsMap.has(cacheKey)) {
+  const flightKey = `${cacheKey}:${includeAiPunctuation ? "ai" : "raw"}`;
+  if (!forceRefresh && inFlightCaptionsMap.has(flightKey)) {
     try {
-      const coalesced = await inFlightCaptionsMap.get(cacheKey);
+      const coalesced = await inFlightCaptionsMap.get(flightKey);
       if (coalesced) {
         if ("failed" in coalesced) {
           return NextResponse.json(
@@ -206,7 +213,7 @@ async function handleCaptionsRequest(
     } catch {}
   }
 
-  const result = await getOrFetchCaptions(videoId, preferredLang);
+  const result = await getOrFetchCaptions(videoId, preferredLang, includeAiPunctuation);
   if ("failed" in result) {
     return NextResponse.json(
       {
@@ -239,27 +246,29 @@ export async function GET(request: NextRequest) {
     const preferredLang = sanitizePreferredLang(searchParams.get("lang"));
     const forceRefresh = searchParams.get("force") === "1";
 
-    if (forceRefresh) {
-      const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
-      const guard = await checkConversationalAiRateLimit(
-        request,
-        "youtube_captions_force",
-        15,
-        5,
-        60_000
-      );
-      if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
-    }
+    const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+    const guard = await checkConversationalAiRateLimit(
+      request,
+      forceRefresh ? "youtube_captions_force" : "youtube_captions",
+      forceRefresh ? 15 : 25,
+      forceRefresh ? 5 : 5,
+      60_000
+    );
+    if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
 
-    return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh);
+    const allowAiPunctuation = Boolean(
+      guard.authenticatedId || process.env.ALLOW_GUEST_YOUTUBE_AI_REFINE === "true"
+    );
+    return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh, allowAiPunctuation);
   } catch (error: unknown) {
+    const { safeApiErrorMessage, resolveApiErrorStatus } = await import("@/infrastructure/database/prisma");
     return NextResponse.json(
       {
         success: false,
         error: safeApiErrorMessage(error, "Không thể lấy phụ đề từ YouTube Server."),
         hasCaptions: false,
       },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }
@@ -270,32 +279,45 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
+    const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
+    const prelimGuard = await checkConversationalAiRateLimit(
+      request,
+      "youtube_captions",
+      25,
+      5,
+      60_000
+    );
+    if (prelimGuard.rateLimitedResponse) return prelimGuard.rateLimitedResponse;
+
     const body = await request.json();
     const rawVideoId = body?.videoId || body?.url;
     const preferredLang = typeof body?.lang === "string" ? sanitizePreferredLang(body.lang) : undefined;
     const forceRefresh = Boolean(body?.force);
 
     if (forceRefresh) {
-      const { checkConversationalAiRateLimit } = await import("@/infrastructure/security/aiGuard");
-      const guard = await checkConversationalAiRateLimit(
+      const forceGuard = await checkConversationalAiRateLimit(
         request,
         "youtube_captions_force",
         15,
         5,
         60_000
       );
-      if (guard.rateLimitedResponse) return guard.rateLimitedResponse;
+      if (forceGuard.rateLimitedResponse) return forceGuard.rateLimitedResponse;
     }
 
-    return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh);
+    const allowAiPunctuation = Boolean(
+      prelimGuard.authenticatedId || process.env.ALLOW_GUEST_YOUTUBE_AI_REFINE === "true"
+    );
+    return await handleCaptionsRequest(rawVideoId, preferredLang, forceRefresh, allowAiPunctuation);
   } catch (error: unknown) {
+    const { safeApiErrorMessage, resolveApiErrorStatus } = await import("@/infrastructure/database/prisma");
     return NextResponse.json(
       {
         success: false,
         error: safeApiErrorMessage(error, "Lỗi hệ thống khi trích xuất phụ đề."),
         hasCaptions: false,
       },
-      { status: 500 }
+      { status: resolveApiErrorStatus(error, 500) }
     );
   }
 }

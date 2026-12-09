@@ -9,6 +9,7 @@ import { ESSENTIAL_PHRASAL_VERBS } from "@/features/vocabulary/data/phrasalVerbs
 import { ESSENTIAL_IDIOMS } from "@/features/vocabulary/data/idioms";
 import { seedListeningLessons } from "./seedListeningData";
 import { seedExamsData } from "./seedExamsData";
+import { seedPlanCatalog } from "./seedPlans";
 
 assertSafeSeedEnvironment();
 
@@ -94,6 +95,11 @@ async function main() {
   console.log("📝 Seeding Standardized Exam Bank from seedExamsData...");
   await seedExamsData(prisma);
   console.log("✅ Standardized Exam Bank seeded successfully.");
+
+  // 6. Seed Server-Authoritative Premium Plan Catalog
+  console.log("💳 Seeding PlanCatalog...");
+  const catalogResult = await seedPlanCatalog(prisma, { dryRun: false });
+  console.log(`✅ PlanCatalog seeded (${catalogResult.upsertedCount} plans).`);
 
   console.log("🎉 All database seeding completed successfully!");
 }

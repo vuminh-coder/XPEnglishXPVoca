@@ -54,6 +54,7 @@
     height: 100dvh;
     max-height: 100dvh;
     overflow: hidden;
+    transition: none !important;
   }
 
   .main-content.studio-workspace-active #app-view-container {
@@ -65,10 +66,12 @@
 
   @media (min-width: 1024px) {
     .main-content.studio-workspace-active {
+      margin-left: var(--sidebar-collapsed-width) !important;
       padding: 0 !important;
       height: 100dvh;
       max-height: 100dvh;
       overflow: hidden;
+      transition: none !important;
     }
 
     .main-content.studio-workspace-active #app-view-container {

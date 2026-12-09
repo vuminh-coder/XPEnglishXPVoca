@@ -401,9 +401,9 @@ export function ThemePopoverButton({
 }
 
 /**
- * Settings full selector:
+ * Settings theme selector:
  * - Part 1: Chế độ (Sáng | Tối | Theo thiết bị)
- * - Part 2: Màu chủ đạo (4 large live preview cards driven purely by 2-layer CSS tokens)
+ * - Part 2: Màu chủ đạo (4 compact 1-line swatch pills)
  */
 export function ThemeVisualCardsGrid() {
   const mode = useUiStore((state) => state.mode);
@@ -413,13 +413,13 @@ export function ThemeVisualCardsGrid() {
   const setThemePalette = useUiStore((state) => state.setThemePalette);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-semibold text-main">Chế độ</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold text-sub">Chế độ</h3>
           {mode === "system" && (
             <span className="text-xs text-sub">
-              Đang áp dụng {resolvedTheme === "dark" ? "chế độ tối" : "chế độ sáng"} theo thiết bị
+              Theo thiết bị ({resolvedTheme === "dark" ? "Tối" : "Sáng"})
             </span>
           )}
         </div>
@@ -427,7 +427,7 @@ export function ThemeVisualCardsGrid() {
         <div
           role="radiogroup"
           aria-label="Chế độ"
-          className="grid grid-cols-3 gap-2 p-1 rounded-xl bg-canvas-subtle border border-theme"
+          className="grid grid-cols-3 gap-2"
         >
           {THEME_MODES.map((option) => {
             const isActive = mode === option.id;
@@ -440,16 +440,16 @@ export function ThemeVisualCardsGrid() {
                 aria-label={option.label}
                 data-settings-mode={option.id}
                 onClick={() => setThemeMode(option.id)}
-                className={`min-h-9 px-2.5 py-2 rounded-lg text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-1 ${
+                className={`h-9 px-2.5 rounded-lg border text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-1 ${
                   isActive
-                    ? "bg-surface border-2 border-[var(--color-primary)] text-brand-text font-semibold shadow-2xs"
-                    : "border border-transparent text-sub hover:text-main hover:bg-surface-hover font-medium"
+                    ? "border-brand bg-brand-tint text-brand-text font-semibold"
+                    : "border-theme bg-transparent text-sub hover:text-main hover:border-theme-strong font-medium"
                 }`}
               >
                 <ThemeModeIcon
                   mode={option.id}
-                  className="w-4 h-4"
-                  strokeWidth={isActive ? 2.2 : 1.9}
+                  className="w-3.5 h-3.5"
+                  strokeWidth={isActive ? 2.2 : 1.85}
                 />
                 <span className="truncate">{option.label}</span>
               </button>
@@ -458,18 +458,13 @@ export function ThemeVisualCardsGrid() {
         </div>
       </div>
 
-      <div className="space-y-2.5">
-        <div>
-          <h3 className="text-sm font-semibold text-main">Màu chủ đạo</h3>
-          <p className="text-xs text-sub mt-0.5">
-            Chọn bảng màu nhấn trên toàn ứng dụng; các màu đúng, chú ý và báo lỗi luôn giữ cố định để dễ phân biệt.
-          </p>
-        </div>
+      <div className="space-y-2">
+        <h3 className="text-xs font-semibold text-sub">Màu chủ đạo</h3>
 
         <div
           role="radiogroup"
           aria-label="Màu chủ đạo"
-          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          className="grid grid-cols-2 gap-2"
         >
           {THEME_PALETTES.map((option) => {
             const isActive = palette === option.id;
@@ -482,65 +477,28 @@ export function ThemeVisualCardsGrid() {
                 aria-label={option.label}
                 data-theme-palette-card={option.id}
                 onClick={() => setThemePalette(option.id)}
-                className={`group relative text-left rounded-xl p-3 transition-colors cursor-pointer flex flex-col gap-3 min-h-24 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                className={`text-left h-9 px-3 rounded-lg border transition-colors cursor-pointer flex items-center justify-between gap-2 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
                   isActive
-                    ? "border-2 border-[var(--color-primary)] bg-brand-tint/45"
-                    : "border border-[var(--color-control-border)] bg-surface hover:border-theme-strong hover:bg-surface-hover"
+                    ? "border-brand bg-brand-tint text-brand-text font-semibold"
+                    : "border-theme bg-transparent text-main hover:border-theme-strong hover:bg-surface-hover font-medium"
                 }`}
               >
-                {/* Live Mini Preview Canvas scoped with active mode + palette tokens */}
-                <div
-                  data-theme={resolvedTheme}
-                  data-palette={option.id}
-                  aria-hidden="true"
-                  className="w-full h-24 rounded-lg p-2 flex gap-2 overflow-hidden border border-theme bg-canvas"
-                >
-                  <div className="w-10 rounded-md bg-sidebar border border-theme p-1.5 flex flex-col justify-between shrink-0">
-                    <span className="h-1.5 w-full rounded-sm bg-brand" />
-                    <div className="space-y-1">
-                      <span className="block h-1.5 w-full rounded-sm bg-brand-tint border border-brand-subtle" />
-                      <span className="block h-1.5 w-3/4 rounded-sm bg-canvas-subtle" />
-                    </div>
-                  </div>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span
+                    data-theme={resolvedTheme}
+                    data-palette={option.id}
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 rounded-full bg-brand shrink-0 border border-[var(--color-control-border)]"
+                  />
+                  <span className="text-xs sm:text-sm truncate">{option.label}</span>
+                </span>
 
-                  <div className="flex-1 flex flex-col justify-between min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="h-2 w-16 rounded-sm bg-main/75" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-brand shrink-0" />
-                    </div>
-
-                    <div className="rounded-md p-2 border border-theme bg-surface flex items-center justify-between gap-2">
-                      <div className="space-y-1.5 flex-1 min-w-0">
-                        <span className="block h-2 w-3/4 rounded-sm bg-main/80" />
-                        <span className="block h-1.5 w-1/2 rounded-sm bg-canvas-subtle" />
-                      </div>
-                      <span className="h-5 w-10 rounded-md shrink-0 inline-block bg-brand border-b-2 border-brand-lip" />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <PaletteSwatchDot
-                      palette={option.id}
-                      resolvedTheme={resolvedTheme}
-                      className="w-3.5 h-3.5"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-main truncate">
-                        {option.label}
-                      </div>
-                      <div className="text-xs text-sub truncate">
-                        {option.description}
-                      </div>
-                    </div>
-                  </div>
-                  {isActive && (
-                    <span className="w-5 h-5 rounded-full bg-brand text-[var(--color-primary-contrast)] inline-flex items-center justify-center shrink-0">
-                      <Check className="w-3 h-3 stroke-[2.6]" aria-hidden="true" />
-                    </span>
-                  )}
-                </div>
+                {isActive && (
+                  <Check
+                    className="w-3.5 h-3.5 text-brand-text shrink-0 stroke-[2.4]"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
