@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserReadingStats } from "@/features/reading/services/readingGradingService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  resolveApiErrorStatus,
+} from "@/infrastructure/database/dbErrors";
 import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
@@ -23,12 +30,28 @@ export async function GET(req: NextRequest) {
       }
     );
   } catch (error: unknown) {
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: DB_UNAVAILABLE_MESSAGE,
+        },
+        {
+          status: 503,
+          headers: { "Cache-Control": "no-store" },
+        }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       {
         success: false,
         error: safeApiErrorMessage(error, "Không thể tải tiến độ đọc lúc này."),
       },
-      { status: 500 }
+      {
+        status,
+        headers: { "Cache-Control": "no-store" },
+      }
     );
   }
 }

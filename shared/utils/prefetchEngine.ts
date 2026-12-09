@@ -26,7 +26,7 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/study/listening-speaking": ["/api/listening/lessons"],
   "/study/dictation": ["/api/listening/lessons"],
   "/study/shadowing": ["/api/listening/lessons"],
-  "/study/reading": ["/api/user/profile"],
+  "/study/reading": ["/api/user/profile", "/api/reading/progress"],
   "/analytics": ["/api/user/analytics"],
   "/community/leaderboard": ["/api/leaderboard?period=week"],
   "/profile": ["/api/user/analytics", "/api/user/profile"],

@@ -12,17 +12,24 @@ export interface SaveVocabularyWordInput {
   phonetic?: string;
   pos?: string;
   definitionVn: string;
+  detailMeaning?: string;
+  example?: string;
+  context?: string;
 }
 
 /**
  * Shared hook to bookmark/save a vocabulary word into the SM-2 review notebook,
- * synchronizing `useVocabularyStore`, user-scoped `localStorage`, and `/api/user/vocab`.
+ * synchronizing `useVocabularyStore`, user-scoped `localStorage`, and `/api/user/vocab`
+ * with deterministic rollback if server persistence fails.
  */
 export function useSaveVocabularyWord() {
-  const user = useAuthStore((s) => s.user);
+  const authUser = useAuthStore((s) => s.user);
+  const storeUser = useUserStore((s) => s.user);
   const addToast = useNotificationStore((s) => s.addToast);
   const learned = useVocabularyStore((s) => s.learned);
   const [isSavingWord, setIsSavingWord] = useState(false);
+
+  const effectiveUserId = authUser?.id || storeUser?.id || "local_user";
 
   const isWordSaved = useCallback(
     (rawWord?: string | null): boolean => {
@@ -44,8 +51,8 @@ export function useSaveVocabularyWord() {
       if (!trimmedWord) return false;
 
       const wordLower = trimmedWord.toLowerCase();
-      const userId = user?.id || "local_user";
-      const authenticated = isAuthenticatedUserId(user?.id);
+      const userId = effectiveUserId;
+      const authenticated = isAuthenticatedUserId(userId);
 
       const currentLearned = useVocabularyStore.getState().learned;
       const exists = currentLearned.some(
@@ -69,6 +76,15 @@ export function useSaveVocabularyWord() {
       const resolvedDef =
         input.definitionVn || `Từ vựng mới — nhấn để ôn tập cùng SM-2`;
 
+      const learnedStorageKey = `xp_voca_learned_${userId}`;
+      const customNotebookKey = `xp_voca_custom_notebook_${userId}`;
+      const prevLearnedSnapshot = currentLearned;
+      const prevLearnedRaw =
+        typeof window !== "undefined" ? localStorage.getItem(learnedStorageKey) : null;
+      const prevCustomRaw =
+        typeof window !== "undefined" ? localStorage.getItem(customNotebookKey) : null;
+      const prevUserSnapshot = useUserStore.getState().user;
+
       const newLearnedItem = {
         userId,
         vocabId: wordLower,
@@ -87,12 +103,8 @@ export function useSaveVocabularyWord() {
 
       if (typeof window !== "undefined") {
         try {
-          localStorage.setItem(
-            `xp_voca_learned_${userId}`,
-            JSON.stringify(updatedList)
-          );
-          const customKey = `xp_voca_custom_notebook_${userId}`;
-          const parsed = JSON.parse(localStorage.getItem(customKey) || "[]");
+          localStorage.setItem(learnedStorageKey, JSON.stringify(updatedList));
+          const parsed = JSON.parse(prevCustomRaw || "[]");
           if (
             Array.isArray(parsed) &&
             !parsed.some((w: { word?: string }) => w.word?.toLowerCase() === wordLower)
@@ -102,22 +114,51 @@ export function useSaveVocabularyWord() {
               phonetic: resolvedPhonetic,
               pos: resolvedPos,
               definitionVn: resolvedDef,
+              ...(input.detailMeaning ? { detailMeaning: input.detailMeaning } : {}),
+              ...(input.example ? { example: input.example } : {}),
+              ...(input.context ? { context: input.context } : {}),
               savedAt: nowIso,
             });
-            localStorage.setItem(customKey, JSON.stringify(parsed));
+            localStorage.setItem(customNotebookKey, JSON.stringify(parsed));
           }
         } catch {}
       }
 
-      const currentUser = useUserStore.getState().user;
-      if (currentUser) {
+      if (prevUserSnapshot) {
         useUserStore.setState({
           user: {
-            ...currentUser,
-            wordsLearned: (currentUser.wordsLearned || 0) + 1,
+            ...prevUserSnapshot,
+            wordsLearned: (prevUserSnapshot.wordsLearned || 0) + 1,
           },
         });
       }
+
+      const rollbackOptimisticSave = () => {
+        useVocabularyStore.setState({ learned: prevLearnedSnapshot });
+        if (typeof window !== "undefined") {
+          try {
+            if (prevLearnedRaw === null) {
+              localStorage.removeItem(learnedStorageKey);
+            } else {
+              localStorage.setItem(learnedStorageKey, prevLearnedRaw);
+            }
+            if (prevCustomRaw === null) {
+              localStorage.removeItem(customNotebookKey);
+            } else {
+              localStorage.setItem(customNotebookKey, prevCustomRaw);
+            }
+          } catch {}
+        }
+        const latestUser = useUserStore.getState().user;
+        if (latestUser && prevUserSnapshot && latestUser.id === prevUserSnapshot.id) {
+          useUserStore.setState({
+            user: {
+              ...latestUser,
+              wordsLearned: prevUserSnapshot.wordsLearned || 0,
+            },
+          });
+        }
+      };
 
       if (authenticated && typeof fetch === "function") {
         setIsSavingWord(true);
@@ -132,17 +173,28 @@ export function useSaveVocabularyWord() {
               pos: resolvedPos,
               definition: resolvedDef,
               definitionVn: resolvedDef,
-              proficiency: 1,
               isFavorite: true,
               lastPracticed: nowIso,
-              nextReview: nowIso,
             }),
           });
           if (!res.ok) {
-            console.warn("Failed to sync vocab bookmark to PostgreSQL:", res.status);
+            rollbackOptimisticSave();
+            addToast({
+              type: "error",
+              title: "Không thể lưu từ vựng",
+              message: `Máy chủ trả lỗi (${res.status}). Dữ liệu sổ tay đã được hoàn tác.`,
+            });
+            return false;
           }
         } catch (err) {
           console.error("Failed to sync vocab bookmark to PostgreSQL:", err);
+          rollbackOptimisticSave();
+          addToast({
+            type: "error",
+            title: "Lỗi kết nối máy chủ",
+            message: "Không thể đồng bộ từ vựng lên Sổ tay. Dữ liệu đã được hoàn tác.",
+          });
+          return false;
         } finally {
           setIsSavingWord(false);
         }
@@ -155,7 +207,7 @@ export function useSaveVocabularyWord() {
       });
       return true;
     },
-    [user?.id, addToast]
+    [effectiveUserId, addToast]
   );
 
   return {

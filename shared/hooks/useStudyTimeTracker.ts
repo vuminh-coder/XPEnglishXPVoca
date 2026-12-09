@@ -4,16 +4,19 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useUserStore } from "@/stores/userStore";
 import { SkillType } from "@/stores/skillChartStore";
 
+export type StudyTimeTrackerSkill = SkillType | "reading";
+
 export interface StudyTimeTrackerOptions {
   autoStart?: boolean;
   activeCondition?: boolean;
   allowPassiveMediaPlayback?: boolean;
   flushIntervalSeconds?: number;
   minFlushSeconds?: number;
+  syncStoreOnFlush?: boolean;
 }
 
 export function useStudyTimeTracker(
-  skill: SkillType = "vocab",
+  skill: StudyTimeTrackerSkill = "vocab",
   options: StudyTimeTrackerOptions = {}
 ) {
   const {
@@ -22,6 +25,7 @@ export function useStudyTimeTracker(
     allowPassiveMediaPlayback = false,
     flushIntervalSeconds = 60,
     minFlushSeconds = 60,
+    syncStoreOnFlush = true,
   } = options;
 
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
@@ -30,7 +34,7 @@ export function useStudyTimeTracker(
   const accumulatedSecondsRef = useRef<number>(0);
   const bufferSecondsRef = useRef<number>(0);
   const lastActiveTimestampRef = useRef<number>(0);
-  const skillRef = useRef<SkillType>(skill);
+  const skillRef = useRef<StudyTimeTrackerSkill>(skill);
 
   useEffect(() => {
     skillRef.current = skill;
@@ -52,11 +56,14 @@ export function useStudyTimeTracker(
     if (buffered >= minFlushSeconds) {
       const minutesToRecord = Math.floor(buffered / 60);
       if (minutesToRecord > 0) {
-        useUserStore.getState().addPracticeTime(minutesToRecord, skillRef.current);
+        // Keep dedicated reading telemetry isolated from perSkill.vocab and server-submit double counting
+        if (syncStoreOnFlush && skillRef.current !== "reading") {
+          useUserStore.getState().addPracticeTime(minutesToRecord, skillRef.current);
+        }
         bufferSecondsRef.current = buffered % 60;
       }
     }
-  }, [minFlushSeconds]);
+  }, [minFlushSeconds, syncStoreOnFlush]);
 
   // Activity listeners for idle detection
   useEffect(() => {

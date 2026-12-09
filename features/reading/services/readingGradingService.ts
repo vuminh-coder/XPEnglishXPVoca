@@ -5,8 +5,14 @@ import {
 } from "../data/readingMockData";
 import { prisma } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { consumeDailyCounterQuota } from "@/infrastructure/security/telemetryGuard";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelProgression } from "@/shared/utils/xp";
+
+export const READING_PASS_PERCENT = 60;
+export const READING_MAX_FIRST_CLAIM_XP = 120;
+export const READING_MAX_REPEAT_ATTEMPT_XP = 5;
+export const READING_MAX_DAILY_REPEAT_XP = 25;
 
 export interface ReadingQuestionGradingResult {
   questionId: string;
@@ -120,22 +126,24 @@ export function gradeReadingPassageAttempt(
 
   const totalQuestions = passage.questions.length;
   const scorePercentage = Math.round((correctCount / totalQuestions) * 100);
+  const isPassed = scorePercentage >= READING_PASS_PERCENT;
 
-  // XP Reward Formula:
+  // XP Reward Formula (requires minimum passing accuracy >= 60%):
   // Base completion XP = 20 XP
   // Per correct question = 15 XP
   // Accuracy Bonus: 100% -> +15 XP bonus, >= 80% -> +10 XP bonus
-  const baseXp = 20;
-  const perQuestionXp = correctCount * 15;
+  const baseXp = isPassed ? 20 : 0;
+  const perQuestionXp = isPassed ? correctCount * 15 : 0;
   let accuracyBonus = 0;
-  if (scorePercentage >= 100) {
-    accuracyBonus = 15;
-  } else if (scorePercentage >= 80) {
-    accuracyBonus = 10;
+  if (isPassed) {
+    if (scorePercentage >= 100) {
+      accuracyBonus = 15;
+    } else if (scorePercentage >= 80) {
+      accuracyBonus = 10;
+    }
   }
 
   const xpEarned = baseXp + perQuestionXp + accuracyBonus;
-  const isPassed = scorePercentage >= 60;
 
   return {
     success: true,
@@ -183,128 +191,140 @@ export async function persistReadingAttemptToDatabase(
   userId: string,
   summary: ReadingGradingSummary
 ): Promise<ReadingPersistResult> {
-  if (!userId || userId.startsWith("guest_")) {
+  if (!userId || userId.startsWith("guest_") || userId === "local_user") {
     return { persisted: false, xpEarned: summary.xpEarned, profile: null };
   }
 
-  try {
-    const todayStr = getLocalDateString(new Date());
-    const minutesStudied = Math.min(30, Math.max(1, Math.round(summary.timeSpentSeconds / 60)));
+  const todayStr = getLocalDateString(new Date());
+  const minutesStudied = Math.min(30, Math.max(1, Math.round(summary.timeSpentSeconds / 60)));
 
-    const txResult = await prisma.$transaction(async (tx) => {
-      let existingProgress: { bestScore: number; xpClaimed: boolean } | null = null;
-      if ((tx as any).readingProgress?.findUnique) {
-        existingProgress = await (tx as any).readingProgress.findUnique({
-          where: {
-            userId_passageId: {
-              userId,
-              passageId: summary.passageId,
-            },
-          },
-          select: { bestScore: true, xpClaimed: true },
-        });
-      }
-
-      const effectiveXp = existingProgress?.xpClaimed
-        ? Math.min(5, Math.max(0, summary.xpEarned))
-        : Math.min(120, Math.max(0, summary.xpEarned));
-
-      if ((tx as any).readingProgress?.upsert) {
-        await (tx as any).readingProgress.upsert({
-          where: {
-            userId_passageId: {
-              userId,
-              passageId: summary.passageId,
-            },
-          },
-          create: {
+  const txResult = await prisma.$transaction(async (tx) => {
+    let existingProgress: { bestScore: number; xpClaimed: boolean } | null = null;
+    if ((tx as any).readingProgress?.findUnique) {
+      existingProgress = await (tx as any).readingProgress.findUnique({
+        where: {
+          userId_passageId: {
             userId,
             passageId: summary.passageId,
-            bestScore: summary.scorePercentage,
-            xpClaimed: effectiveXp > 0,
-            completedAt: new Date(),
           },
-          update: {
-            bestScore: Math.max(existingProgress?.bestScore ?? 0, summary.scorePercentage),
-            xpClaimed: Boolean(existingProgress?.xpClaimed || effectiveXp > 0),
-            completedAt: new Date(),
-          },
-        });
+        },
+        select: { bestScore: true, xpClaimed: true },
+      });
+    }
+
+    let effectiveXp = 0;
+    if (summary.isPassed) {
+      if (existingProgress?.xpClaimed) {
+        const rawRepeatXp = Math.min(READING_MAX_REPEAT_ATTEMPT_XP, Math.max(0, summary.xpEarned));
+        effectiveXp = await consumeDailyCounterQuota(
+          "reading_repeat_xp",
+          userId,
+          todayStr,
+          rawRepeatXp,
+          READING_MAX_DAILY_REPEAT_XP,
+          tx as any
+        );
+      } else {
+        effectiveXp = Math.min(READING_MAX_FIRST_CLAIM_XP, Math.max(0, summary.xpEarned));
       }
+    }
 
-      const currentProfile = await tx.profile.findUnique({
-        where: { id: userId },
-        select: {
-          id: true,
-          totalXp: true,
-          level: true,
-          title: true,
-          coins: true,
-          minutesStudied: true,
-        },
-      });
+    const nextXpClaimed = Boolean(
+      existingProgress?.xpClaimed || (summary.isPassed && effectiveXp > 0)
+    );
 
-      const baseXp = currentProfile?.totalXp ?? 0;
-      const newTotalXp = baseXp + effectiveXp;
-      const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
-        newTotalXp,
-        currentProfile?.level ?? 1,
-        currentProfile?.title ?? "Tân Binh"
-      );
-
-      const updatedProfile = await tx.profile.update({
-        where: { id: userId },
-        data: {
-          totalXp: newTotalXp,
-          level: newLevel,
-          title: newTitle,
-          ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
-          minutesStudied: { increment: minutesStudied },
-        },
-        select: {
-          id: true,
-          totalXp: true,
-          level: true,
-          title: true,
-          coins: true,
-          minutesStudied: true,
-        },
-      });
-
-      await tx.dailySkillPractice.upsert({
+    if ((tx as any).readingProgress?.upsert && (summary.isPassed || existingProgress)) {
+      await (tx as any).readingProgress.upsert({
         where: {
-          userId_skill_date: {
+          userId_passageId: {
             userId,
-            skill: "reading",
-            date: todayStr,
+            passageId: summary.passageId,
           },
         },
         create: {
           userId,
-          date: todayStr,
-          skill: "reading",
-          xpEarned: effectiveXp,
-          minutes: minutesStudied,
+          passageId: summary.passageId,
+          bestScore: summary.scorePercentage,
+          xpClaimed: nextXpClaimed,
+          completedAt: new Date(),
         },
         update: {
-          xpEarned: { increment: effectiveXp },
-          minutes: { increment: minutesStudied },
+          bestScore: Math.max(existingProgress?.bestScore ?? 0, summary.scorePercentage),
+          xpClaimed: nextXpClaimed,
+          completedAt: new Date(),
         },
       });
+    }
 
-      return { updatedProfile, effectiveXp };
+    const currentProfile = await tx.profile.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        totalXp: true,
+        level: true,
+        title: true,
+        coins: true,
+        minutesStudied: true,
+      },
     });
 
-    invalidateDashboardCache(userId);
-    return {
-      persisted: true,
-      xpEarned: txResult.effectiveXp,
-      profile: txResult.updatedProfile,
-    };
-  } catch (err) {
-    console.warn("[Reading Backend DB Persist Error]:", err);
-    return { persisted: false, xpEarned: summary.xpEarned, profile: null };
-  }
+    const baseXp = currentProfile?.totalXp ?? 0;
+    const newTotalXp = baseXp + effectiveXp;
+    const { level: newLevel, title: newTitle, levelUpCoins } = calculateLevelProgression(
+      newTotalXp,
+      currentProfile?.level ?? 1,
+      currentProfile?.title ?? "Tân Binh"
+    );
+
+    const updatedProfile = await tx.profile.update({
+      where: { id: userId },
+      data: {
+        totalXp: newTotalXp,
+        level: newLevel,
+        title: newTitle,
+        ...(levelUpCoins > 0 ? { coins: { increment: levelUpCoins } } : {}),
+        minutesStudied: { increment: minutesStudied },
+      },
+      select: {
+        id: true,
+        totalXp: true,
+        level: true,
+        title: true,
+        coins: true,
+        minutesStudied: true,
+      },
+    });
+
+    await tx.dailySkillPractice.upsert({
+      where: {
+        userId_skill_date: {
+          userId,
+          skill: "reading",
+          date: todayStr,
+        },
+      },
+      create: {
+        userId,
+        date: todayStr,
+        skill: "reading",
+        xpEarned: effectiveXp,
+        minutes: minutesStudied,
+      },
+      update: {
+        xpEarned: { increment: effectiveXp },
+        minutes: { increment: minutesStudied },
+      },
+    });
+
+    return { updatedProfile, effectiveXp };
+  });
+
+  invalidateDashboardCache(userId);
+  return {
+    persisted: true,
+    xpEarned: txResult.effectiveXp,
+    profile: txResult.updatedProfile,
+  };
 }
 
 /**
@@ -315,53 +335,91 @@ export async function getUserReadingStats(userId?: string | null): Promise<{
   totalReadingXp: number;
   todayMinutes: number;
   todayXp: number;
+  completedPassages: string[];
+  totalPassagesRead: number;
+  totalWordsRead: number;
+  averageScore: number;
 }> {
-  if (!userId || userId.startsWith("guest_")) {
+  if (!userId || userId.startsWith("guest_") || userId === "local_user") {
     return {
       totalReadingMinutes: 0,
       totalReadingXp: 0,
       todayMinutes: 0,
       todayXp: 0,
+      completedPassages: [],
+      totalPassagesRead: 0,
+      totalWordsRead: 0,
+      averageScore: 0,
     };
   }
 
-  try {
-    const todayStr = getLocalDateString(new Date());
+  const todayStr = getLocalDateString(new Date());
 
-    const allPractice = await prisma.dailySkillPractice.findMany({
+  const [allPractice, progressRows] = await Promise.all([
+    prisma.dailySkillPractice.findMany({
       where: {
         userId,
         skill: "reading",
       },
-    });
+    }),
+    (prisma as any).readingProgress?.findMany
+      ? (prisma as any).readingProgress.findMany({
+          where: { userId },
+          select: { passageId: true, bestScore: true, xpClaimed: true },
+          orderBy: { completedAt: "desc" },
+        })
+      : Promise.resolve([]),
+  ]);
 
-    let totalReadingMinutes = 0;
-    let totalReadingXp = 0;
-    let todayMinutes = 0;
-    let todayXp = 0;
+  let totalReadingMinutes = 0;
+  let totalReadingXp = 0;
+  let todayMinutes = 0;
+  let todayXp = 0;
 
-    allPractice.forEach((record) => {
-      totalReadingMinutes += record.minutes;
-      totalReadingXp += record.xpEarned;
-      if (record.date === todayStr) {
-        todayMinutes += record.minutes;
-        todayXp += record.xpEarned;
+  allPractice.forEach((record) => {
+    totalReadingMinutes += record.minutes;
+    totalReadingXp += record.xpEarned;
+    if (record.date === todayStr) {
+      todayMinutes += record.minutes;
+      todayXp += record.xpEarned;
+    }
+  });
+
+  const completedMap = new Map<string, number>();
+  if (Array.isArray(progressRows)) {
+    for (const row of progressRows as Array<{
+      passageId?: string;
+      bestScore?: number;
+      xpClaimed?: boolean;
+    }>) {
+      const pid = typeof row?.passageId === "string" ? row.passageId.trim() : "";
+      const score = Number(row?.bestScore ?? 0);
+      if (!pid || (!row?.xpClaimed && score < READING_PASS_PERCENT)) continue;
+      if (!completedMap.has(pid)) {
+        completedMap.set(pid, score);
       }
-    });
-
-    return {
-      totalReadingMinutes,
-      totalReadingXp,
-      todayMinutes,
-      todayXp,
-    };
-  } catch (err) {
-    console.warn("[Reading Stats Fetch Error]:", err);
-    return {
-      totalReadingMinutes: 0,
-      totalReadingXp: 0,
-      todayMinutes: 0,
-      todayXp: 0,
-    };
+    }
   }
+
+  const completedPassages = Array.from(completedMap.keys());
+  const totalPassagesRead = completedPassages.length;
+  let totalWordsRead = 0;
+  let scoreSum = 0;
+  completedMap.forEach((score, pid) => {
+    const passage = resolveReadingPassage(pid);
+    totalWordsRead += passage?.wordCount ?? 0;
+    scoreSum += Math.max(0, Math.min(100, Math.round(score)));
+  });
+  const averageScore = totalPassagesRead > 0 ? Math.round(scoreSum / totalPassagesRead) : 0;
+
+  return {
+    totalReadingMinutes,
+    totalReadingXp,
+    todayMinutes,
+    todayXp,
+    completedPassages,
+    totalPassagesRead,
+    totalWordsRead,
+    averageScore,
+  };
 }

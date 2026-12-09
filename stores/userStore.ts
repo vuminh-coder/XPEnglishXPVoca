@@ -8,6 +8,7 @@ import {
   SkillType,
 } from "./skillChartStore";
 import { useAnalyticsCatalogStore } from "./analyticsCatalogStore";
+import { useReadingCatalogStore } from "./readingCatalogStore";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelFromXp, calculateLevelProgression } from "@/shared/utils/xp";
 import { useNotificationStore } from "./notificationStore";
@@ -188,7 +189,7 @@ export const useUserStore = create<UserState>((set, get) => ({
         localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
       }
 
-      if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
+      if (user.id !== "local_user" && !user.id.startsWith("local_user") && typeof fetch === "function") {
         fetch("/api/user/profile", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -197,7 +198,7 @@ export const useUserStore = create<UserState>((set, get) => ({
             longestStreak: newLongest,
             streakFreezes: newFreezes,
           }),
-        }).catch(err => console.error("Error syncing streak activity:", err));
+        })?.catch((err) => console.error("Error syncing streak activity:", err));
       }
 
     } else {
@@ -228,7 +229,7 @@ export const useUserStore = create<UserState>((set, get) => ({
           localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
         }
 
-        if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
+        if (user.id !== "local_user" && !user.id.startsWith("local_user") && typeof fetch === "function") {
           fetch("/api/user/profile", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -236,7 +237,7 @@ export const useUserStore = create<UserState>((set, get) => ({
               currentStreak: newStreak,
               streakFreezes: newFreezes,
             }),
-          }).catch(err => console.error("Error syncing freeze consumption:", err));
+          })?.catch((err) => console.error("Error syncing freeze consumption:", err));
         }
 
       } else if (newStreak > 0) {
@@ -668,6 +669,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     }
     if (!isSameAccount) {
       useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
+      useReadingCatalogStore.getState().resetForUser(mergedUser.id);
     }
     if (!isSameAccount && typeof window !== "undefined") {
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
@@ -973,10 +975,13 @@ export const useUserStore = create<UserState>((set, get) => ({
     resetXpTelemetryQueue(prevUserId);
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
     useAnalyticsCatalogStore.getState().resetCatalog(null);
+    useReadingCatalogStore.getState().resetForUser(null);
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
       if (prevUserId) {
         clearUserAnalyticsLocalStorage(prevUserId);
+        localStorage.removeItem(`xp_reading_completed_passages_${prevUserId}`);
+        localStorage.removeItem(`xp_voca_custom_notebook_${prevUserId}`);
       }
       useVocabularyStore.setState({ learned: [] });
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});

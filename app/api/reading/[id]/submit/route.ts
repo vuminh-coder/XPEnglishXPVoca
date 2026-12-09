@@ -4,7 +4,15 @@ import {
   persistReadingAttemptToDatabase,
 } from "@/features/reading/services/readingGradingService";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import {
+  DB_UNAVAILABLE_MESSAGE,
+  isDatabaseUnavailableError,
+  resolveApiErrorStatus,
+} from "@/infrastructure/database/dbErrors";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import { getTrustedClientIp, safeApiErrorMessage } from "@/infrastructure/security/validation";
+
+export const dynamic = "force-dynamic";
 
 export async function POST(
   req: NextRequest,
@@ -15,7 +23,7 @@ export async function POST(
     if (!id) {
       return NextResponse.json(
         { success: false, error: "Thiếu mã định danh bài đọc." },
-        { status: 400 }
+        { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
 
@@ -28,7 +36,22 @@ export async function POST(
     if (!answers || (typeof answers !== "object" && !Array.isArray(answers))) {
       return NextResponse.json(
         { success: false, error: "Định dạng câu trả lời không hợp lệ." },
-        { status: 400 }
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    const userId = await getAuthenticatedUserId(req);
+    const rateKey =
+      userId && !userId.startsWith("guest_") && userId !== "local_user"
+        ? `reading_submit_user_${userId}`
+        : `reading_submit_ip_${getTrustedClientIp(req)}`;
+    if (await isDistributedRateLimited(rateKey, 12, 60_000)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Bạn đang nộp bài đọc quá nhanh. Vui lòng thử lại sau giây lát.",
+        },
+        { status: 429, headers: { "Cache-Control": "no-store" } }
       );
     }
 
@@ -36,11 +59,10 @@ export async function POST(
     const gradingResult = gradeReadingPassageAttempt(id, answers, timeSpentSeconds);
 
     // 2. Authentication & Database persistence
-    const userId = await getAuthenticatedUserId(req);
     let isPersisted = false;
     let profile = null;
 
-    if (userId && !userId.startsWith("guest_")) {
+    if (userId && !userId.startsWith("guest_") && userId !== "local_user") {
       const persistRes = await persistReadingAttemptToDatabase(userId, gradingResult.summary);
       isPersisted = persistRes.persisted;
       profile = persistRes.profile || null;
@@ -57,22 +79,30 @@ export async function POST(
         isPersisted,
         profile,
       },
-      { status: 200 }
+      { status: 200, headers: { "Cache-Control": "private, no-store" } }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("[API Reading Submit POST Error]:", error);
-    if (typeof error?.message === "string" && error.message.includes("Reading passage not found")) {
+    const errMsg = error instanceof Error ? error.message : String(error ?? "");
+    if (errMsg.includes("Reading passage not found")) {
       return NextResponse.json(
         { success: false, error: "Không tìm thấy bài đọc yêu cầu." },
-        { status: 404 }
+        { status: 404, headers: { "Cache-Control": "no-store" } }
       );
     }
+    if (isDatabaseUnavailableError(error)) {
+      return NextResponse.json(
+        { success: false, error: DB_UNAVAILABLE_MESSAGE },
+        { status: 503, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+    const status = resolveApiErrorStatus(error, 500);
     return NextResponse.json(
       {
         success: false,
         error: safeApiErrorMessage(error, "Không thể chấm điểm bài đọc lúc này."),
       },
-      { status: 500 }
+      { status, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

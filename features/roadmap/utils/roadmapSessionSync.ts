@@ -159,6 +159,37 @@ export async function persistRoadmapProgressToServer(params: {
 }
 
 /**
+ * Checks whether completing a practice lesson should synchronize into the Roadmap:
+ * allowed when opened with explicit Roadmap URL context (`unitNumber`/`themeId`)
+ * OR when the targeted lesson matches the learner's currently unlocked `CURRENT` step.
+ */
+export function isRoadmapContextOrCurrentStep(params: {
+  themeId?: string;
+  unitNumber?: number;
+  lessonId?: string;
+  skillType: SyncStepSessionParams["skillType"];
+}): boolean {
+  if (typeof window === "undefined") return false;
+  if (params.unitNumber || (params.themeId && params.themeId.trim().length > 0)) {
+    return true;
+  }
+
+  const userId = useAuthStore.getState().user?.id;
+  const initialLocalProgress = readRoadmapProgressFromLocal(userId);
+  const completedSet = new Set(initialLocalProgress.completedStepIds);
+  const currentStep = CURATED_ROADMAP_STEPS.find((s) => !completedSet.has(s.id));
+  if (!currentStep || currentStep.skillType !== params.skillType) {
+    return false;
+  }
+  if (!params.lessonId) return false;
+  return (
+    currentStep.practicePath.includes(`id=${params.lessonId}`) ||
+    currentStep.practicePath.includes(`/${params.lessonId}?`) ||
+    currentStep.practicePath.endsWith(`/${params.lessonId}`)
+  );
+}
+
+/**
  * Automatically synchronizes game and lesson completion progress with the Roadmap S-Curve step sessions.
  * Allows Part 1 completion in WordLink, SentenceBuilder, Practice, Dictation, Shadowing, or Reading
  * to advance the step session in localStorage, which dynamically updates getStepPracticeUrl on the roadmap.

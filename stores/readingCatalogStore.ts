@@ -40,7 +40,8 @@ interface ReadingCatalogStoreState {
   passageDetailCache: Record<string, CachedReadingEntry<ReadingPassage>>;
   isLoadingDetail: boolean;
 
-  // User Completed Passages & Stats
+  // User Completed Passages & Stats (scoped by ownerUserId)
+  ownerUserId: string | null;
   completedPassageIds: string[];
   readingStats: {
     totalPassagesRead: number;
@@ -56,6 +57,7 @@ interface ReadingCatalogStoreState {
   fetchPassageDetail: (passageId: string, options?: { forceRefresh?: boolean }) => Promise<ReadingPassage | null>;
   fetchReadingProgress: (options?: { forceRefresh?: boolean }) => Promise<string[]>;
   markPassageCompleted: (passageId: string) => void;
+  resetForUser: (nextUserId?: string | null) => void;
 
   // Filter Setters
   setListingSearch: (query: string) => void;
@@ -70,26 +72,48 @@ interface ReadingCatalogStoreState {
   invalidateCache: (scope?: "all" | "passages" | "detail" | "progress") => void;
 }
 
-function getReadingCompletedKey(userId?: string | null): string {
-  const uid =
-    typeof userId === "string" && userId.trim()
-      ? userId.trim()
-      : typeof window !== "undefined"
-        ? window.localStorage?.getItem("xp_voca_active_userId")?.trim() || "local_user"
-        : "local_user";
-  return `xp_reading_completed_passages_${uid}`;
+function getActiveReadingOwnerId(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    if (typeof window.localStorage?.getItem === "function") {
+      return window.localStorage.getItem("xp_voca_active_userId")?.trim() || null;
+    }
+  } catch {}
+  return null;
 }
 
-function getInitialCompletedPassages(): string[] {
+function resolveStorageUid(userId?: string | null): string {
+  if (typeof userId === "string" && userId.trim()) {
+    return userId.trim();
+  }
+  return getActiveReadingOwnerId() || "local_user";
+}
+
+function getReadingCompletedKey(userId?: string | null): string {
+  return `xp_reading_completed_passages_${resolveStorageUid(userId)}`;
+}
+
+function getInitialCompletedPassages(userId?: string | null): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const saved = localStorage.getItem(getReadingCompletedKey());
+    const saved = localStorage.getItem(getReadingCompletedKey(userId));
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) return parsed;
     }
   } catch {}
   return [];
+}
+
+function clearReadingLocalKeysForUser(userId?: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    const targetUid = typeof userId === "string" && userId.trim() ? userId.trim() : null;
+    if (targetUid) {
+      localStorage.removeItem(`xp_reading_completed_passages_${targetUid}`);
+      localStorage.removeItem(`xp_voca_custom_notebook_${targetUid}`);
+    }
+  } catch {}
 }
 
 const DEFAULT_READING_FILTERS: ReadingCatalogFilters = {
@@ -111,6 +135,7 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
   passageDetailCache: {},
   isLoadingDetail: false,
 
+  ownerUserId: getActiveReadingOwnerId(),
   completedPassageIds: getInitialCompletedPassages(),
   readingStats: null,
 
@@ -182,11 +207,13 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
   },
 
   /**
-   * Fetch User Reading Progress & Merge with Local Storage
+   * Fetch User Reading Progress.
+   * For authenticated users, uses server `completedPassages` as source of truth
+   * scoped to `data.userId` to avoid cross-account cache bleed.
    */
   fetchReadingProgress: async (options = {}) => {
-    const { forceRefresh = false } = options;
-    const { completedPassageIds } = get();
+    void options.forceRefresh;
+    const prevState = get();
 
     try {
       const res = await fetch("/api/reading/progress", {
@@ -195,31 +222,64 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
 
       if (res.ok) {
         const data = await res.json();
-        if (data.success && Array.isArray(data.stats?.completedPassages)) {
-          const combined = Array.from(
-            new Set([...completedPassageIds, ...data.stats.completedPassages])
+        const serverPassages = data.stats?.completedPassages;
+        if (data.success && Array.isArray(serverPassages)) {
+          const serverUserId =
+            typeof data.userId === "string" && data.userId.trim() ? data.userId.trim() : null;
+          const isAuthenticatedServerUser = data.isGuest === false && Boolean(serverUserId);
+
+          if (isAuthenticatedServerUser && serverUserId) {
+            if (prevState.ownerUserId && prevState.ownerUserId !== serverUserId) {
+              clearReadingLocalKeysForUser(prevState.ownerUserId);
+            }
+            const authoritativeIds = Array.from(new Set<string>(serverPassages));
+            set({
+              ownerUserId: serverUserId,
+              completedPassageIds: authoritativeIds,
+              readingStats: {
+                totalPassagesRead: data.stats.totalPassagesRead ?? authoritativeIds.length,
+                totalWordsRead: data.stats.totalWordsRead ?? 0,
+                averageScore: data.stats.averageScore ?? 0,
+              },
+            });
+
+            try {
+              localStorage.setItem(
+                getReadingCompletedKey(serverUserId),
+                JSON.stringify(authoritativeIds)
+              );
+            } catch {}
+
+            return authoritativeIds;
+          }
+
+          const mergedIds = Array.from(
+            new Set<string>([...prevState.completedPassageIds, ...serverPassages])
           );
           set({
-            completedPassageIds: combined,
+            completedPassageIds: mergedIds,
             readingStats: {
-              totalPassagesRead: data.stats.totalPassagesRead || combined.length,
-              totalWordsRead: data.stats.totalWordsRead || 0,
-              averageScore: data.stats.averageScore || 100,
+              totalPassagesRead: data.stats.totalPassagesRead ?? mergedIds.length,
+              totalWordsRead: data.stats.totalWordsRead ?? 0,
+              averageScore: data.stats.averageScore ?? 0,
             },
           });
 
           try {
-            localStorage.setItem(getReadingCompletedKey(), JSON.stringify(combined));
+            localStorage.setItem(
+              getReadingCompletedKey(prevState.ownerUserId),
+              JSON.stringify(mergedIds)
+            );
           } catch {}
 
-          return combined;
+          return mergedIds;
         }
       }
     } catch (err) {
       console.warn("[ReadingCatalogStore] fetchReadingProgress fallback:", err);
     }
 
-    return completedPassageIds;
+    return prevState.completedPassageIds;
   },
 
   markPassageCompleted: (passageId: string) => {
@@ -227,9 +287,27 @@ export const useReadingCatalogStore = create<ReadingCatalogStoreState>((set, get
     set((state) => {
       const next = Array.from(new Set([...state.completedPassageIds, passageId]));
       try {
-        localStorage.setItem(getReadingCompletedKey(), JSON.stringify(next));
+        localStorage.setItem(getReadingCompletedKey(state.ownerUserId), JSON.stringify(next));
       } catch {}
       return { completedPassageIds: next };
+    });
+  },
+
+  resetForUser: (nextUserId = null) => {
+    const cleanNext =
+      typeof nextUserId === "string" && nextUserId.trim() ? nextUserId.trim() : null;
+    const prevOwner = get().ownerUserId;
+    if (prevOwner && prevOwner !== cleanNext) {
+      clearReadingLocalKeysForUser(prevOwner);
+    }
+    if (!cleanNext) {
+      clearReadingLocalKeysForUser("local_user");
+    }
+    set({
+      ownerUserId: cleanNext,
+      completedPassageIds: cleanNext ? getInitialCompletedPassages(cleanNext) : [],
+      readingStats: null,
+      filters: { ...DEFAULT_READING_FILTERS },
     });
   },
 
