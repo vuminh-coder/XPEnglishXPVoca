@@ -213,7 +213,7 @@ export function ReadingCatalogView() {
         {/* 1. CLEAN UNBOXED LANDSCAPE PHOTO (No outer card container) */}
         <div
           data-testid="reading-card-thumb"
-          className="relative w-full aspect-[16/10] rounded-xl overflow-hidden shrink-0 bg-surface-hover ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08] lg:group-hover:ring-brand/40 transition-all duration-300"
+          className="relative w-full aspect-[16/10] rounded-xl overflow-hidden shrink-0 bg-surface-hover ring-1 ring-theme lg:group-hover:ring-brand/40 transition-all duration-300"
         >
           <PassageCardCover
             src={passage.coverImage}
@@ -237,7 +237,7 @@ export function ReadingCatalogView() {
               </span>
               {isCompleted && (
                 <span
-                  className="ml-auto inline-flex items-center gap-0.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0"
+                  className="ml-auto inline-flex items-center gap-0.5 text-emerald-text font-semibold shrink-0"
                   title="Đã hoàn thành"
                 >
                   <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -304,9 +304,9 @@ export function ReadingCatalogView() {
                     key={tab.id}
                     type="button"
                     onClick={() => setActiveCategoryTab(tab.id)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
+                    className={`min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer select-none ${
                       isActive
-                        ? "bg-brand text-white shadow-xs"
+                        ? "bg-brand text-[var(--color-primary-contrast)] shadow-xs"
                         : "bg-surface border border-theme text-sub hover:border-brand/50 hover:text-brand-text"
                     }`}
                   >
@@ -320,13 +320,18 @@ export function ReadingCatalogView() {
           {/* Desktop Search Box (Since AppTopHeader is hidden on Desktop) */}
           <div className="hidden lg:flex items-center gap-3 shrink-0">
             <div className="relative w-64 xl:w-72">
+              <label htmlFor="reading-catalog-search" className="sr-only">
+                Tìm bài đọc theo tiêu đề hoặc chủ đề
+              </label>
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-theme pointer-events-none" />
               <input
+                id="reading-catalog-search"
                 type="text"
+                aria-label="Tìm bài đọc, chủ đề..."
                 value={listingSearch}
                 onChange={(e) => setListingSearch(e.target.value)}
                 placeholder="Tìm bài đọc, chủ đề..."
-                className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-full bg-surface border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all shadow-2xs"
+                className="w-full h-9 pl-9 pr-8 text-base sm:text-sm font-medium rounded-full bg-surface border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all shadow-2xs"
               />
               {listingSearch && (
                 <button
@@ -334,6 +339,7 @@ export function ReadingCatalogView() {
                   onClick={() => setListingSearch("")}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-muted-theme hover:text-main cursor-pointer"
                   title="Xóa tìm kiếm"
+                  aria-label="Xóa tìm kiếm"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -431,7 +437,7 @@ function ReadingEmptyState({ message, hint, actionLabel, onAction }: ReadingEmpt
       <button
         type="button"
         onClick={onAction}
-        className="inline-flex items-center justify-center px-4 py-2 rounded-full bg-brand-tint text-brand-text text-xs font-bold hover:bg-brand hover:text-white cursor-pointer transition-colors"
+        className="min-h-[2.75rem] sm:min-h-0 inline-flex items-center justify-center px-4 py-2 rounded-full bg-brand-tint text-brand-text text-xs font-bold hover:bg-brand hover:text-[var(--color-primary-contrast)] cursor-pointer transition-colors"
       >
         {actionLabel}
       </button>
@@ -546,7 +552,7 @@ function HorizontalReadingRow({
             className={`px-2.5 py-0.5 rounded-full font-mono font-bold text-xs whitespace-nowrap shrink-0 border ${
               badgeVariant === "blue"
                 ? "bg-brand-tint text-brand-text border-brand-subtle"
-                : "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/60"
+                : "bg-ai-accent/10 text-ai-accent border-ai-accent/25"
             }`}
           >
             {badgeText}
@@ -566,7 +572,7 @@ function HorizontalReadingRow({
             type="button"
             onClick={() => scrollToDirection("left")}
             disabled={!canScrollLeft}
-            className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="w-11 h-11 sm:w-8 sm:h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
             title="Lướt sang trái"
             aria-label="Lướt sang trái"
           >
@@ -577,7 +583,7 @@ function HorizontalReadingRow({
             type="button"
             onClick={() => scrollToDirection("right")}
             disabled={!canScrollRight}
-            className="w-8 h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
+            className="w-11 h-11 sm:w-8 sm:h-8 rounded-full border border-theme bg-surface text-sub lg:hover:text-brand-text lg:hover:border-brand/50 disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95"
             title="Lướt sang phải"
             aria-label="Lướt sang phải"
           >

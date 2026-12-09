@@ -57,35 +57,43 @@ describe("Reading Backend Grading Engine (readingGradingService)", () => {
     });
   });
 
-  it("grades a partial reading attempt and handles incorrect choices properly", () => {
+  it("grades a failing partial reading attempt (< 60%) with 0 XP and marks passing partial (>= 60%) as passed", () => {
     const passage = READING_PASSAGES_DATA[0];
     const totalQ = passage.questions.length;
-    expect(totalQ).toBeGreaterThanOrEqual(2);
+    expect(totalQ).toBe(5);
 
-    // Intentionally answer only the first question correctly, and others wrong
-    const answers: Record<string, number> = {};
+    // 1/5 correct (20% < 60% fail threshold) -> 0 XP
+    const failingAnswers: Record<string, number> = {};
     passage.questions.forEach((q, idx) => {
-      if (idx === 0) {
-        answers[q.id] = q.correct;
-      } else {
-        answers[q.id] = (q.correct + 1) % q.options.length;
-      }
+      failingAnswers[q.id] = idx === 0 ? q.correct : (q.correct + 1) % q.options.length;
     });
 
-    const result = gradeReadingPassageAttempt(passage.id, answers, 90);
-
-    expect(result.summary.correctCount).toBe(1);
-    expect(result.results[0].isCorrect).toBe(true);
+    const failResult = gradeReadingPassageAttempt(passage.id, failingAnswers, 90);
+    expect(failResult.summary.correctCount).toBe(1);
+    expect(failResult.summary.isPassed).toBe(false);
+    expect(failResult.summary.xpEarned).toBe(0);
+    expect(failResult.summary.breakdown.baseXp).toBe(0);
+    expect(failResult.summary.breakdown.perQuestionXp).toBe(0);
+    expect(failResult.summary.breakdown.accuracyBonus).toBe(0);
+    expect(failResult.results[0].isCorrect).toBe(true);
     for (let i = 1; i < totalQ; i++) {
-      expect(result.results[i].isCorrect).toBe(false);
+      expect(failResult.results[i].isCorrect).toBe(false);
     }
 
-    // Expected XP: Base 20 + (1 * 15) + (accuracy < 70% => bonus 0)
-    expect(result.summary.xpEarned).toBe(20 + 15);
-    expect(result.summary.breakdown.accuracyBonus).toBe(0);
+    // 3/5 correct (60% >= 60% pass threshold) -> Base 20 + 3 * 15 + 0 = 65 XP
+    const passAnswers: Record<string, number> = {};
+    passage.questions.forEach((q, idx) => {
+      passAnswers[q.id] = idx < 3 ? q.correct : (q.correct + 1) % q.options.length;
+    });
+    const passResult = gradeReadingPassageAttempt(passage.id, passAnswers, 90);
+    expect(passResult.summary.correctCount).toBe(3);
+    expect(passResult.summary.accuracy).toBe(60);
+    expect(passResult.summary.isPassed).toBe(true);
+    expect(passResult.summary.xpEarned).toBe(20 + 3 * 15);
+    expect(passResult.summary.breakdown.accuracyBonus).toBe(0);
   });
 
-  it("grades a 0% correct attempt by granting base XP only", () => {
+  it("grades a 0% correct attempt with 0 XP and isPassed = false", () => {
     const passage = READING_PASSAGES_DATA[0];
 
     // All wrong
@@ -98,7 +106,9 @@ describe("Reading Backend Grading Engine (readingGradingService)", () => {
 
     expect(result.summary.correctCount).toBe(0);
     expect(result.summary.accuracy).toBe(0);
-    expect(result.summary.xpEarned).toBe(20);
+    expect(result.summary.isPassed).toBe(false);
+    expect(result.summary.xpEarned).toBe(0);
+    expect(result.summary.breakdown.baseXp).toBe(0);
     expect(result.summary.breakdown.perQuestionXp).toBe(0);
     expect(result.summary.breakdown.accuracyBonus).toBe(0);
   });

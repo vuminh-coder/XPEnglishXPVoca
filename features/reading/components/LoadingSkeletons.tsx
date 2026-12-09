@@ -53,7 +53,7 @@ export function ReadingListingSkeleton() {
             {[1, 2, 3, 4, 5].map((i) => (
               <ShimmerBox
                 key={i}
-                className="h-9 w-28 sm:w-32 rounded-full bg-surface border border-theme shrink-0"
+                className="h-11 sm:h-9 w-28 sm:w-32 rounded-full bg-surface border border-theme shrink-0"
               />
             ))}
           </div>
@@ -67,15 +67,15 @@ export function ReadingListingSkeleton() {
               <div className="flex items-center gap-3">
                 <ShimmerBox
                   className={`h-6 w-16 rounded-full ${
-                    sectionIdx === 1 ? "bg-brand/15" : "bg-indigo-500/15"
+                    sectionIdx === 1 ? "bg-brand/15" : "bg-ai-accent/15"
                   }`}
                 />
                 <ShimmerBox className="h-6 w-48 rounded-lg" />
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <ShimmerBox className="h-3.5 w-8 rounded mr-0.5" />
-                <ShimmerCircle className="w-8 h-8" />
-                <ShimmerCircle className="w-8 h-8" />
+                <ShimmerCircle className="w-11 h-11 sm:w-8 sm:h-8" />
+                <ShimmerCircle className="w-11 h-11 sm:w-8 sm:h-8" />
               </div>
             </div>
 
@@ -109,13 +109,13 @@ export function ReadingStudioSkeleton() {
       />
 
       {/* 1B. MOBILE VIEWPORT SEGMENTED CAPSULE (< 1024px: Bài đọc | Câu hỏi | Tra từ) */}
-      <div className="block lg:hidden shrink-0 px-4 pt-2.5 pb-2 z-10">
+      <div className="block lg:hidden shrink-0 px-3 sm:px-4 pt-2.5 pb-2 z-10">
         <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-canvas-subtle border border-theme">
-          <ShimmerBox className="h-8 rounded-xl bg-surface shadow-2xs" />
-          <div className="h-8 rounded-xl flex items-center justify-center">
+          <ShimmerBox className="min-h-[2.75rem] rounded-xl bg-surface shadow-2xs" />
+          <div className="min-h-[2.75rem] rounded-xl flex items-center justify-center">
             <ShimmerBox className="h-3.5 w-16 rounded" />
           </div>
-          <div className="h-8 rounded-xl flex items-center justify-center">
+          <div className="min-h-[2.75rem] rounded-xl flex items-center justify-center">
             <ShimmerBox className="h-3.5 w-12 rounded" />
           </div>
         </div>
@@ -126,12 +126,12 @@ export function ReadingStudioSkeleton() {
         {/* LEFT COLUMN: DESKTOP TOPBAR + READING CANVAS + MOBILE CTA */}
         <div className="flex-1 min-w-0 h-full min-h-0 flex flex-col bg-canvas overflow-hidden">
           <div className="hidden lg:flex h-[3.25rem] px-5 lg:px-8 border-b border-theme bg-navbar items-center justify-between gap-3 shrink-0">
-            <ShimmerBox className="h-7 w-32 rounded-lg" />
+            <ShimmerBox className="h-8 w-32 rounded-lg" />
             <ShimmerBox className="hidden xl:block h-4 w-64 rounded-full" />
             <div className="flex items-center gap-2">
-              <ShimmerBox className="h-7 w-24 rounded-lg" />
-              <ShimmerBox className="h-7 w-18 rounded-lg" />
-              <ShimmerBox className="h-7 w-18 rounded-lg" />
+              <ShimmerBox className="h-8 w-24 rounded-lg" />
+              <ShimmerBox className="h-8 w-18 rounded-lg" />
+              <ShimmerBox className="h-8 w-18 rounded-lg" />
             </div>
           </div>
 

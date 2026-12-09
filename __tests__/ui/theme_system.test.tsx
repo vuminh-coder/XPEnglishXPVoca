@@ -553,6 +553,11 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       "features/shadowing/components/ShadowingEvaluationStrip.tsx",
       "features/shadowing/components/LoadingSkeletons.tsx",
       "features/myvideo/components/modals/SubtitleExportModal.tsx",
+      "app/(dashboard)/study/reading/page.tsx",
+      "app/(dashboard)/study/reading/[id]/page.tsx",
+      "features/reading/components/LoadingSkeletons.tsx",
+      "features/reading/components/ReadingCatalogView.tsx",
+      "features/reading/components/ReadingPracticeStudio.tsx",
     ];
 
     const violations: string[] = [];
