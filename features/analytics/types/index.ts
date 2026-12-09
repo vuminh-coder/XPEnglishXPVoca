@@ -24,11 +24,14 @@ export interface HeatmapTile {
   dateStr: string;
   count: number;
   intensity?: number;
+  isoDate?: string;
+  isFuture?: boolean;
 }
 
 export interface LeaderboardUser {
-  id: string | number;
+  id?: string | number;
   rank?: number;
+  displayName?: string;
   fullName?: string;
   username?: string;
   avatarUrl?: string;

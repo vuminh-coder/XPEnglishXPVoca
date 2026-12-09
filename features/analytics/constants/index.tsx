@@ -112,7 +112,7 @@ export const SKILL_SUB_ACTIONS: Record<SkillType, SkillPracticeActionMeta> = {
   writing: {
     title: "Ghép câu chuẩn ngữ pháp",
     ctaLabel: "Ghép câu",
-    href: "/study/sentence-builder",
+    href: "/study/practice?tab=sentence",
     Icon: Puzzle,
     iconBoxClass: "bg-[var(--color-warning-tint)] text-[var(--color-warning-text)]",
     buttonClass:

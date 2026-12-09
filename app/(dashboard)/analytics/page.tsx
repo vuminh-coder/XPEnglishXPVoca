@@ -15,12 +15,15 @@ import { useAnalyticsCatalogStore } from "@/stores/analyticsCatalogStore";
 
 export default function AnalyticsPage() {
   const {
+    user,
     activeTab,
     setActiveTab,
     modeFilter,
     setModeFilter,
     isLoadingAnalytics,
     isLoadingLeaderboard,
+    analyticsError,
+    leaderboardError,
     leaderboardData,
     visibleLeaderboardCount,
     setVisibleLeaderboardCount,
@@ -36,6 +39,7 @@ export default function AnalyticsPage() {
     heatmapWeeks,
     totalActivities,
     processedLeaderboard,
+    pinnedCurrentUser,
     monthList,
     currentTheme,
   } = useAnalyticsManager();
@@ -53,8 +57,32 @@ export default function AnalyticsPage() {
         <AnalyticsWorkspaceHeader
           activeTab={activeTab}
           onChangeTab={setActiveTab}
-          onPrefetchLeaderboard={() => useAnalyticsCatalogStore.getState().fetchLeaderboardData()}
+          onPrefetchLeaderboard={() =>
+            useAnalyticsCatalogStore.getState().fetchLeaderboardData({ userId: user?.id ?? null })
+          }
         />
+
+        {activeTab === "ACTIVITIES" && analyticsError && !isLoadingAnalytics && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[var(--color-crimson-accent)]/35 bg-[var(--color-crimson-tint)] px-4 py-3 flex flex-wrap items-center justify-between gap-2"
+          >
+            <span className="text-xs sm:text-sm font-medium text-[var(--color-crimson-text)]">
+              {analyticsError}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                useAnalyticsCatalogStore
+                  .getState()
+                  .fetchAnalyticsData({ forceRefresh: true, userId: user?.id ?? null })
+              }
+              className="h-8 px-3 rounded-lg border border-theme bg-surface hover:bg-surface-hover text-xs font-semibold text-main cursor-pointer transition-colors"
+            >
+              Thử lại
+            </button>
+          </div>
+        )}
 
         {/* 3. HERO TOP 5 METRIC CARDS BENTO GRID */}
         <AnalyticsMetricsBar
@@ -74,6 +102,13 @@ export default function AnalyticsPage() {
               isLoadingLeaderboard={isLoadingLeaderboard}
               leaderboardData={leaderboardData}
               processedLeaderboard={processedLeaderboard}
+              pinnedCurrentUser={pinnedCurrentUser}
+              errorMessage={leaderboardError}
+              onRetry={() =>
+                useAnalyticsCatalogStore
+                  .getState()
+                  .fetchLeaderboardData({ forceRefresh: true, userId: user?.id ?? null })
+              }
               visibleLeaderboardCount={visibleLeaderboardCount}
               setVisibleLeaderboardCount={setVisibleLeaderboardCount}
             />

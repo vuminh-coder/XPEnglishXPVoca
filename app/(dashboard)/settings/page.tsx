@@ -27,6 +27,8 @@ export interface UserSettings {
   notifyXp: boolean;
   notifyChallenge: boolean;
   notifyStreak: boolean;
+  hideFromLeaderboard: boolean;
+  leaderboardAlias: string;
 }
 
 const DEFAULT_SETTINGS: UserSettings = {
@@ -35,6 +37,8 @@ const DEFAULT_SETTINGS: UserSettings = {
   notifyXp: true,
   notifyChallenge: true,
   notifyStreak: true,
+  hideFromLeaderboard: false,
+  leaderboardAlias: "",
 };
 
 const DEFAULT_TTS_SNAPSHOT: TTSSettings = {
@@ -98,6 +102,14 @@ function getSettings(userId?: string | null): UserSettings {
           typeof parsed.notifyStreak === "boolean"
             ? parsed.notifyStreak
             : DEFAULT_SETTINGS.notifyStreak,
+        hideFromLeaderboard:
+          typeof parsed.hideFromLeaderboard === "boolean"
+            ? parsed.hideFromLeaderboard
+            : DEFAULT_SETTINGS.hideFromLeaderboard,
+        leaderboardAlias:
+          typeof parsed.leaderboardAlias === "string"
+            ? parsed.leaderboardAlias.slice(0, 32)
+            : DEFAULT_SETTINGS.leaderboardAlias,
       };
     }
   } catch {
@@ -146,6 +158,9 @@ export default function SettingsPage() {
   const { user, isAuthenticated, updateUserStats, logout, checkSession } = useAuthStore();
   const { addToast } = useNotificationStore();
   const [localOverride, setLocalOverride] = useState<Partial<UserSettings>>({});
+  const [aliasDraftState, setAliasDraftState] = useState<{ userId: string; value: string } | null>(
+    null
+  );
   const [isTtsOpen, setIsTtsOpen] = useState(false);
 
   const isMounted = useSyncExternalStore(
@@ -192,6 +207,16 @@ export default function SettingsPage() {
         (typeof rawPrefs.notifyStreak === "boolean"
           ? rawPrefs.notifyStreak
           : localSettings.notifyStreak),
+      hideFromLeaderboard:
+        localOverride.hideFromLeaderboard ??
+        (typeof rawPrefs.hideFromLeaderboard === "boolean"
+          ? rawPrefs.hideFromLeaderboard
+          : localSettings.hideFromLeaderboard),
+      leaderboardAlias:
+        localOverride.leaderboardAlias ??
+        (typeof rawPrefs.leaderboardAlias === "string"
+          ? rawPrefs.leaderboardAlias.slice(0, 32)
+          : localSettings.leaderboardAlias),
     };
   }, [isMounted, user, localOverride]);
 
@@ -427,6 +452,83 @@ export default function SettingsPage() {
                     </button>
                   </div>
                 ))}
+              </section>
+
+              <section aria-label="Quyền riêng tư bảng xếp hạng" className="py-5 space-y-4">
+                <h2 className="font-display text-base sm:text-lg font-bold text-main">
+                  Bảng xếp hạng
+                </h2>
+
+                <div className="flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <span className="block text-sm font-medium text-main">
+                      Ẩn mình khỏi bảng xếp hạng
+                    </span>
+                    <span className="block text-xs text-sub mt-0.5">
+                      Không hiển thị tài khoản của bạn trong danh sách công khai
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={settings.hideFromLeaderboard}
+                    aria-label="Bật/tắt Ẩn mình khỏi bảng xếp hạng"
+                    onClick={() => updateSetting("hideFromLeaderboard", !settings.hideFromLeaderboard)}
+                    className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] focus-visible:outline-offset-2 ${
+                      settings.hideFromLeaderboard ? "bg-brand" : "bg-[var(--color-track)]"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-[var(--color-primary-contrast)] shadow-xs transition-transform ${
+                        settings.hideFromLeaderboard ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="leaderboard-alias-input"
+                    className="block text-sm font-medium text-main"
+                  >
+                    Biệt danh hiển thị trên bảng xếp hạng
+                  </label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="leaderboard-alias-input"
+                      type="text"
+                      maxLength={32}
+                      value={
+                        aliasDraftState && aliasDraftState.userId === (user?.id || "anon")
+                          ? aliasDraftState.value
+                          : settings.leaderboardAlias
+                      }
+                      onChange={(e) =>
+                        setAliasDraftState({
+                          userId: user?.id || "anon",
+                          value: e.target.value.slice(0, 32),
+                        })
+                      }
+                      placeholder="VD: Minh Anh (để trống = dùng tên hồ sơ)"
+                      className="flex-1 min-w-0 h-11 sm:h-10 rounded-lg border border-theme bg-surface-input px-3 text-base sm:text-sm text-main placeholder:text-sub/70 focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const rawDraft =
+                          aliasDraftState && aliasDraftState.userId === (user?.id || "anon")
+                            ? aliasDraftState.value
+                            : settings.leaderboardAlias;
+                        const cleaned = rawDraft.trim().slice(0, 32);
+                        setAliasDraftState(null);
+                        updateSetting("leaderboardAlias", cleaned);
+                      }}
+                      className="h-11 sm:h-10 px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer shrink-0 transition-colors"
+                    >
+                      Lưu biệt danh
+                    </button>
+                  </div>
+                </div>
               </section>
 
               <section aria-label="Thông tin tài khoản và dữ liệu" className="pt-5 space-y-3">

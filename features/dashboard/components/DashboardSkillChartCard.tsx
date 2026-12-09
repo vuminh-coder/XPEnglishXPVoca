@@ -1,25 +1,32 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowRight,
+  BookOpen,
   Headphones,
   Mic,
-  BookOpen,
-  Wand2,
   Puzzle,
   TrendingUp,
+  Wand2,
 } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import {
-  SKILL_CONFIGS,
   SkillType,
   getLocalDateString,
 } from "@/stores/skillChartStore";
 import {
+  CHART_PAD_LEFT,
+  CHART_PAD_RIGHT,
+  DASHBOARD_CHART_BASELINE_Y,
+  DASHBOARD_CHART_HEIGHT,
+  DASHBOARD_CHART_PAD_TOP,
+  DASHBOARD_CHART_Y_COORDS,
   buildSmoothChartPaths,
   computeChartTooltipLayout,
+  useChartWidth,
   useInterpolatedYPoints,
 } from "@/features/analytics/utils/chartGeometry";
 import { SKILL_SUB_ACTIONS } from "@/features/analytics/constants";
@@ -27,7 +34,7 @@ import { SKILL_SUB_ACTIONS } from "@/features/analytics/constants";
 const SKILL_TOKEN_COLORS: Record<SkillType, string> = {
   dictation: "var(--color-primary-text)",
   shadowing: "var(--color-secondary)",
-  speaking: "var(--color-primary-text)",
+  speaking: "var(--color-accent-ai)",
   vocab: "var(--color-success-text)",
   writing: "var(--color-warning-text)",
 };
@@ -87,6 +94,16 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
   const skillAccentToken =
     SKILL_TOKEN_COLORS[activeSkillTab as SkillType] ?? "var(--color-primary-text)";
 
+  const { ref: chartContainerRef, width: svgW } = useChartWidth();
+  const axisRef = useRef<HTMLDivElement>(null);
+
+  const padLeft = CHART_PAD_LEFT;
+  const padRight = CHART_PAD_RIGHT;
+  const baselineY = DASHBOARD_CHART_BASELINE_Y;
+  const padTop = DASHBOARD_CHART_PAD_TOP;
+  const plotRange = baselineY - padTop;
+  const chartEndX = Math.max(padLeft + 1, svgW - padRight);
+
   const todayIso = getLocalDateString(new Date());
   const normalizedWeekData = useMemo(
     () =>
@@ -124,14 +141,25 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
   const bestDayMinutes = propBestDay ?? rawMax;
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
+  const ySteps = [
+    maxSkillMinutes,
+    Math.round(maxSkillMinutes * 0.75),
+    Math.round(maxSkillMinutes * 0.5),
+    Math.round(maxSkillMinutes * 0.25),
+    0,
+  ];
+
   const targetYPoints = useMemo(
     () =>
       propTargetYPoints ||
       normalizedWeekData.map((d) => {
-        const ratio = Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes);
-        return 204 - ratio * 164;
+        const ratio =
+          maxSkillMinutes > 0
+            ? Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes)
+            : 0;
+        return baselineY - ratio * plotRange;
       }),
-    [propTargetYPoints, normalizedWeekData, maxSkillMinutes]
+    [propTargetYPoints, normalizedWeekData, maxSkillMinutes, baselineY, plotRange]
   );
 
   const animatedYPoints = useInterpolatedYPoints(targetYPoints, 320);
@@ -175,8 +203,73 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
       setSelectedDayIndex(selectedDayIndex === idx ? null : idx);
     }
   };
+
+  const focusDayButton = (idx: number) => {
+    const validIndices = normalizedWeekData
+      .map((d, index) => (!d.isFuture ? index : -1))
+      .filter((index) => index >= 0);
+    if (validIndices.length === 0) return;
+
+    const clampedTarget = validIndices.includes(idx)
+      ? idx
+      : validIndices[validIndices.length - 1];
+    handleSelectDay(clampedTarget);
+    const btn = axisRef.current?.querySelectorAll<HTMLButtonElement>("button")[clampedTarget];
+    btn?.focus();
+  };
+
+  const colWidth =
+    Math.max(1, chartEndX - padLeft) / Math.max(normalizedWeekData.length, 1);
+  const animatedPoints = normalizedWeekData.map((d, i) => {
+    const x = padLeft + (i + 0.5) * colWidth;
+    const fallbackRatio =
+      maxSkillMinutes > 0
+        ? Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes)
+        : 0;
+    const y = animatedYPoints[i] ?? baselineY - fallbackRatio * plotRange;
+    return {
+      x,
+      y,
+      day: d.day,
+      isoDate: d.isoDate,
+      minutes: d.minutes,
+      isToday: d.isToday,
+      isFuture: d.isFuture,
+    };
+  });
+
+  const plottedPoints = animatedPoints.filter((p) => !p.isFuture);
+  const plottedEndX =
+    plottedPoints.length > 0
+      ? plottedPoints[plottedPoints.length - 1].x
+      : padLeft;
+
+  const { pathD, areaD } = buildSmoothChartPaths(
+    plottedPoints,
+    baselineY,
+    padLeft,
+    plottedEndX
+  );
+
+  const selPoint = animatedPoints[activeIndex];
+  const tooltipLayout =
+    selPoint && !selPoint.isFuture
+      ? computeChartTooltipLayout({
+          x: selPoint.x,
+          y: selPoint.y,
+          label: `${selPoint.minutes} phút`,
+          padLeft,
+          padRight,
+          svgW,
+          charWidth: 7.8,
+          badgeHeight: 24,
+          gap: 12,
+        })
+      : null;
+
   const subAction = SKILL_SUB_ACTIONS[activeSkillTab] || SKILL_SUB_ACTIONS.vocab;
   const SubActionIcon = subAction.Icon;
+  const gradientId = `dashboardSkillGrad-${activeSkillTab}`;
 
   return (
     <div
@@ -186,21 +279,24 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           "--skill-accent": skillAccentToken,
         } as React.CSSProperties
       }
-      className="space-y-3.5"
+      className="space-y-4"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between gap-2">
+      {/* Header matching /analytics HighDpiWaveformChart */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
-            <TrendingUp className="w-4 h-4 stroke-[2]" aria-hidden="true" />
+            <TrendingUp className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-main truncate">
+            <h3 className="text-sm sm:text-base font-bold text-main font-display leading-snug truncate">
               Thời lượng luyện tập trong tuần
             </h3>
-            <span className="text-xs font-normal text-sub block tabular-nums">
+            <span className="text-[0.6875rem] sm:text-xs font-medium text-sub block tabular-nums">
               Tổng cộng:{" "}
-              <strong suppressHydrationWarning className="font-semibold text-brand-text">
+              <strong
+                suppressHydrationWarning
+                className="font-bold font-sans text-brand-text tabular-nums"
+              >
                 {totalSkillMinutes} phút
               </strong>
             </span>
@@ -209,23 +305,36 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeSkillTab}
+            key={`${activeSkillTab}-${activeIndex}-${bestDayMinutes}`}
             initial={{ opacity: 0, y: 2 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -2 }}
-            transition={{ duration: 0.14 }}
-            className="flex items-center gap-1.5 text-xs shrink-0 tabular-nums"
+            transition={{ duration: 0.16 }}
+            className="flex items-center gap-1.5 text-[0.6875rem] sm:text-xs font-sans shrink-0"
           >
-            <span className="w-2 h-2 rounded-full bg-[var(--skill-accent)]" />
-            <span suppressHydrationWarning className="font-medium text-sub">
-              Đỉnh tuần:{" "}
-              <strong className="font-semibold text-main">{bestDayMinutes}m</strong>
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--skill-accent)] shrink-0" />
+            <span
+              suppressHydrationWarning
+              className="font-medium text-sub tabular-nums flex items-center gap-2.5"
+            >
+              {selPoint && !selPoint.isFuture && (
+                <span>
+                  {selPoint.day}{" "}
+                  <strong className="font-bold text-[var(--skill-accent)]">
+                    {selPoint.minutes}m
+                  </strong>
+                </span>
+              )}
+              <span className="font-medium text-sub">
+                Đỉnh tuần:{" "}
+                <strong className="font-bold text-main">{bestDayMinutes}m</strong>
+              </span>
             </span>
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Evenly Distributed Underline Tabs (5 equal columns on tablet/desktop, full-width wrap on narrow mobile) */}
+      {/* Evenly Distributed Underline Tabs */}
       <div
         role="tablist"
         aria-label="Chọn kỹ năng luyện tập"
@@ -257,10 +366,10 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   nextBtn?.focus();
                 }
               }}
-              className={`relative pb-2.5 pt-1.5 px-1 sm:px-2 sm:w-full text-xs transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded-t-md ${
+              className={`relative pb-2.5 pt-1.5 px-1 sm:px-2 sm:w-full text-xs sm:text-[0.8125rem] transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap border-b-2 -mb-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] rounded-t-md ${
                 isActive
-                  ? "border-brand text-brand-text font-semibold"
-                  : "border-transparent text-sub hover:text-main font-medium"
+                  ? "border-brand text-brand-text font-bold"
+                  : "border-transparent text-sub hover:text-main font-semibold"
               }`}
             >
               <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -271,39 +380,54 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         })}
       </div>
 
-      {/* Unboxed Coordinate Canvas (Flat Folio paper wash, no multi-stop gradient) */}
+      {/* Unboxed Interactive SVG Waveform Canvas matching Analytics UI/UX */}
       {isLoadingChart ? (
         <div
           id="skill-chart-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-2 pb-1 rounded-xl bg-canvas-subtle/45 overflow-hidden"
+          className="relative pt-3 pb-1 rounded-xl bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-[var(--color-primary-contrast)]/35 dark:before:via-[var(--color-primary-contrast)]/10 before:to-transparent before:z-10 before:pointer-events-none"
         >
-          <div className="w-full relative">
-            <svg viewBox="0 0 700 220" className="w-full h-auto overflow-visible select-none">
-              {[40, 81, 122, 163, 204].map((y, sIdx) => {
+          <div
+            ref={chartContainerRef}
+            className="w-full relative"
+            style={{ height: DASHBOARD_CHART_HEIGHT }}
+          >
+            <svg
+              viewBox={`0 0 ${svgW} ${DASHBOARD_CHART_HEIGHT}`}
+              width="100%"
+              height={DASHBOARD_CHART_HEIGHT}
+              className="block overflow-visible select-none"
+              aria-hidden="true"
+            >
+              {DASHBOARD_CHART_Y_COORDS.map((y, sIdx) => {
                 const isBaseline = sIdx === 4;
-                const yLabels = ["60m", "45m", "30m", "15m", "0m"];
+                const defaultLabels = ["60m", "45m", "30m", "15m", "0m"];
                 return (
                   <g key={sIdx}>
                     <line
-                      x1="64"
+                      x1={padLeft}
                       y1={y}
-                      x2="684"
+                      x2={chartEndX}
                       y2={y}
                       stroke="currentColor"
-                      strokeOpacity={isBaseline ? 0.8 : 0.45}
-                      className="text-theme"
+                      strokeOpacity={isBaseline ? 0.55 : 0.7}
+                      className={
+                        isBaseline
+                          ? "text-[var(--color-border-strong)]"
+                          : "text-[var(--color-border)]"
+                      }
                       strokeDasharray={isBaseline ? undefined : "2 4"}
                     />
                     <text
-                      x="52"
+                      x={padLeft - 10}
                       y={y}
                       textAnchor="end"
                       dominantBaseline="central"
-                      className="fill-[var(--color-text-muted)] font-sans text-[1.125rem] sm:text-[0.9375rem] font-medium tabular-nums"
+                      fontSize={13}
+                      className="fill-[var(--color-text-muted)]/70 font-sans font-semibold tabular-nums"
                     >
-                      {yLabels[sIdx]}
+                      {defaultLabels[sIdx]}
                     </text>
                   </g>
                 );
@@ -312,12 +436,12 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           </div>
 
           <div
-            style={{ paddingLeft: "9.14%", paddingRight: "2.29%" }}
-            className="grid grid-cols-7 text-center pt-0 pb-1.5 gap-0"
+            style={{ paddingLeft: padLeft, paddingRight: padRight }}
+            className="grid grid-cols-7 text-center pt-1 pb-2 gap-0"
           >
             {[1, 2, 3, 4, 5, 6, 7].map((day) => (
-              <div key={day} className="py-1.5 px-0.5">
-                <ShimmerBox className="h-3.5 w-9 mx-auto rounded" />
+              <div key={day} className="py-1.5 px-1">
+                <ShimmerBox className="h-3.5 w-8 mx-auto rounded" />
               </div>
             ))}
           </div>
@@ -327,209 +451,196 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
           id="skill-chart-panel"
           role="tabpanel"
           aria-labelledby={`tab-${activeSkillTab}`}
-          className="relative pt-2 pb-1 rounded-xl bg-canvas-subtle/45 overflow-hidden"
+          className="relative pt-3 pb-1 rounded-xl bg-gradient-to-b from-canvas-subtle/85 via-canvas-subtle/35 to-transparent dark:from-canvas-subtle/60 dark:via-canvas-subtle/20 overflow-hidden"
         >
-          <div className="w-full relative">
-            <svg viewBox="0 0 700 220" className="w-full h-auto overflow-visible select-none">
-              {[
-                { y: 40, label: `${maxSkillMinutes}m` },
-                { y: 81, label: `${Math.round(maxSkillMinutes * 0.75)}m` },
-                { y: 122, label: `${Math.round(maxSkillMinutes * 0.5)}m` },
-                { y: 163, label: `${Math.round(maxSkillMinutes * 0.25)}m` },
-                { y: 204, label: "0m", isBaseline: true },
-              ].map((step, sIdx) => (
-                <g key={sIdx}>
-                  <line
-                    x1="64"
-                    y1={step.y}
-                    x2="684"
-                    y2={step.y}
-                    stroke="currentColor"
-                    strokeOpacity={step.isBaseline ? 0.9 : 0.5}
-                    className="text-theme-strong"
-                    strokeDasharray={step.isBaseline ? undefined : "2 4"}
+          <div
+            ref={chartContainerRef}
+            className="w-full relative"
+            style={{ height: DASHBOARD_CHART_HEIGHT }}
+          >
+            <svg
+              viewBox={`0 0 ${svgW} ${DASHBOARD_CHART_HEIGHT}`}
+              width="100%"
+              height={DASHBOARD_CHART_HEIGHT}
+              className="block overflow-visible select-none"
+              role="img"
+              aria-label="Thời lượng luyện tập trong tuần"
+            >
+              <defs>
+                <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop
+                    offset="0%"
+                    stopColor={skillAccentToken}
+                    stopOpacity="0.28"
                   />
-                  <text
-                    x="52"
-                    y={step.y}
-                    textAnchor="end"
-                    dominantBaseline="central"
-                    className="fill-[var(--color-text-muted)] font-sans text-[1.125rem] sm:text-[0.9375rem] font-medium tabular-nums"
-                  >
-                    {step.label}
-                  </text>
-                </g>
-              ))}
+                  <stop
+                    offset="65%"
+                    stopColor={skillAccentToken}
+                    stopOpacity="0.08"
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor={skillAccentToken}
+                    stopOpacity="0.00"
+                  />
+                </linearGradient>
+              </defs>
 
-              {(() => {
-                const padLeft = 64;
-                const padRight = 16;
-                const chartEndX = 700 - padRight;
-                const colWidth = (chartEndX - padLeft) / 7;
-                const animatedPoints = normalizedWeekData.map((d, i) => {
-                  const x = padLeft + (i + 0.5) * colWidth;
-                  const y =
-                    animatedYPoints[i] ??
-                    204 - (Math.min(1, Math.max(0, d.minutes) / maxSkillMinutes) * 164);
-                  return {
-                    x,
-                    y,
-                    day: d.day,
-                    isoDate: d.isoDate,
-                    minutes: d.minutes,
-                    isToday: d.isToday,
-                    isFuture: d.isFuture,
-                  };
-                });
-
-                const plottedPoints = animatedPoints.filter((p) => !p.isFuture);
-                const plottedEndX =
-                  plottedPoints.length > 0
-                    ? plottedPoints[plottedPoints.length - 1].x
-                    : padLeft;
-
-                const { pathD, areaD } = buildSmoothChartPaths(
-                  plottedPoints,
-                  204,
-                  padLeft,
-                  plottedEndX
-                );
-                const selPoint = animatedPoints[activeIndex];
-                const tooltipLayout = selPoint && !selPoint.isFuture
-                  ? computeChartTooltipLayout({
-                      x: selPoint.x,
-                      y: selPoint.y,
-                      label: `${selPoint.minutes} phút`,
-                      padLeft,
-                      padRight,
-                      svgW: 700,
-                      charWidth: 9.6,
-                      badgeHeight: 24,
-                      gap: 12,
-                    })
-                  : null;
-
+              {/* Horizontal Grid Lines (5 quarter steps) */}
+              {ySteps.map((step, sIdx) => {
+                const y = DASHBOARD_CHART_Y_COORDS[sIdx];
+                const isBaseline = sIdx === 4;
                 return (
-                  <g>
-                    {plottedPoints.length > 0 && (
-                      <>
-                        <path
-                          d={areaD}
-                          fill="var(--skill-accent)"
-                          fillOpacity="0.09"
-                        />
-
-                        <path
-                          d={pathD}
-                          fill="none"
-                          stroke="var(--skill-accent)"
-                          strokeWidth="2.4"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="transition-colors duration-200"
-                        />
-                      </>
-                    )}
-
-                    {hoveredIdx !== null &&
-                      hoveredIdx !== activeIndex &&
-                      animatedPoints[hoveredIdx] &&
-                      !animatedPoints[hoveredIdx].isFuture && (
-                        <circle
-                          cx={animatedPoints[hoveredIdx].x}
-                          cy={animatedPoints[hoveredIdx].y}
-                          r="4"
-                          fill="var(--skill-accent)"
-                          className="pointer-events-none opacity-75"
-                        />
-                      )}
-
-                    {selPoint && !selPoint.isFuture && tooltipLayout && (
-                      <g className="pointer-events-none">
-                        {selPoint.y < 196 && (
-                          <line
-                            x1={selPoint.x}
-                            y1={selPoint.y + 6}
-                            x2={selPoint.x}
-                            y2={204}
-                            stroke="var(--skill-accent)"
-                            strokeWidth="1.4"
-                            strokeDasharray="2 3"
-                            strokeOpacity="0.45"
-                          />
-                        )}
-                        <circle
-                          cx={selPoint.x}
-                          cy={selPoint.y}
-                          r="9"
-                          fill="var(--skill-accent)"
-                          fillOpacity="0.14"
-                        />
-                        <circle
-                          cx={selPoint.x}
-                          cy={selPoint.y}
-                          r="4.5"
-                          fill="var(--skill-accent)"
-                        />
-                        <text
-                          suppressHydrationWarning
-                          x={tooltipLayout.centerX}
-                          y={tooltipLayout.textY}
-                          textAnchor="middle"
-                          dominantBaseline="central"
-                          fill="var(--skill-accent)"
-                          className="font-sans text-[1rem] sm:text-[0.9375rem] font-bold tracking-tight select-none tabular-nums"
-                        >
-                          {selPoint.minutes} phút
-                        </text>
-                      </g>
-                    )}
-
-                    {animatedPoints.map((p, idx) =>
-                      p.isFuture ? (
-                        <rect
-                          key={`col-hitbox-future-${idx}`}
-                          aria-hidden="true"
-                          x={padLeft + idx * colWidth}
-                          y="0"
-                          width={colWidth}
-                          height="220"
-                          fill="transparent"
-                        />
-                      ) : (
-                        <rect
-                          key={`col-hitbox-${idx}`}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`${p.day}${p.isToday ? " (Hôm nay)" : ""}: ${p.minutes} phút luyện tập`}
-                          x={padLeft + idx * colWidth}
-                          y="0"
-                          width={colWidth}
-                          height="220"
-                          fill="transparent"
-                          className="cursor-pointer focus:outline-none focus-visible:fill-[var(--color-primary-tint)]"
-                          onMouseEnter={() => setHoveredIdx(idx)}
-                          onMouseLeave={() => setHoveredIdx(null)}
-                          onClick={() => handleSelectDay(idx)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              handleSelectDay(idx);
-                            }
-                          }}
-                        />
-                      )
-                    )}
+                  <g key={sIdx}>
+                    <line
+                      x1={padLeft}
+                      y1={y}
+                      x2={chartEndX}
+                      y2={y}
+                      stroke="currentColor"
+                      strokeOpacity={isBaseline ? 0.55 : 0.7}
+                      className={
+                        isBaseline
+                          ? "text-[var(--color-border-strong)]"
+                          : "text-[var(--color-border)]"
+                      }
+                      strokeDasharray={isBaseline ? undefined : "2 4"}
+                    />
+                    <text
+                      x={padLeft - 10}
+                      y={y}
+                      textAnchor="end"
+                      dominantBaseline="central"
+                      fontSize={13}
+                      className="fill-[var(--color-text-muted)] font-sans font-semibold tabular-nums"
+                    >
+                      {step}m
+                    </text>
                   </g>
                 );
-              })()}
+              })}
+
+              {plottedPoints.length > 0 && (
+                <>
+                  <path
+                    d={areaD}
+                    fill={`url(#${gradientId})`}
+                    className="transition-colors duration-300"
+                  />
+
+                  <path
+                    d={pathD}
+                    fill="none"
+                    stroke="var(--skill-accent)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="transition-colors duration-300"
+                  />
+                </>
+              )}
+
+              {/* Subtle Solid Hover Node */}
+              {hoveredIdx !== null &&
+                hoveredIdx !== activeIndex &&
+                animatedPoints[hoveredIdx] &&
+                !animatedPoints[hoveredIdx].isFuture && (
+                  <circle
+                    cx={animatedPoints[hoveredIdx].x}
+                    cy={animatedPoints[hoveredIdx].y}
+                    r={4.2}
+                    fill="var(--skill-accent)"
+                    className="pointer-events-none opacity-75"
+                  />
+                )}
+
+              {/* Active Vertical Guide Line & Solid Halo Marker + Open Value Typography */}
+              {selPoint && !selPoint.isFuture && tooltipLayout && (
+                <g className="pointer-events-none">
+                  {selPoint.y < baselineY - 8 && (
+                    <line
+                      x1={selPoint.x}
+                      y1={selPoint.y + 6}
+                      x2={selPoint.x}
+                      y2={baselineY}
+                      stroke="var(--skill-accent)"
+                      strokeWidth="1.4"
+                      strokeDasharray="2 3"
+                      strokeOpacity="0.45"
+                    />
+                  )}
+                  <circle
+                    cx={selPoint.x}
+                    cy={selPoint.y}
+                    r={10.5}
+                    fill="var(--skill-accent)"
+                    fillOpacity="0.14"
+                  />
+                  <circle
+                    cx={selPoint.x}
+                    cy={selPoint.y}
+                    r={5}
+                    fill="var(--skill-accent)"
+                  />
+                  <text
+                    suppressHydrationWarning
+                    x={tooltipLayout.centerX}
+                    y={tooltipLayout.textY}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="var(--skill-accent)"
+                    fontSize={13.5}
+                    className="font-sans font-bold tracking-tight tabular-nums select-none"
+                  >
+                    {selPoint.minutes} phút
+                  </text>
+                </g>
+              )}
+
+              {/* Column Pointer & Keyboard Hitboxes */}
+              {animatedPoints.map((p, idx) =>
+                p.isFuture ? (
+                  <rect
+                    key={`col-hitbox-future-${idx}`}
+                    aria-hidden="true"
+                    x={padLeft + idx * colWidth}
+                    y="0"
+                    width={colWidth}
+                    height={DASHBOARD_CHART_HEIGHT}
+                    fill="transparent"
+                  />
+                ) : (
+                  <rect
+                    key={`col-hitbox-${idx}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${p.day}${p.isToday ? " (Hôm nay)" : ""}: ${p.minutes} phút luyện tập`}
+                    x={padLeft + idx * colWidth}
+                    y="0"
+                    width={colWidth}
+                    height={DASHBOARD_CHART_HEIGHT}
+                    fill="transparent"
+                    className="cursor-pointer focus:outline-none focus-visible:fill-[var(--color-primary-tint)]"
+                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onMouseLeave={() => setHoveredIdx(null)}
+                    onClick={() => handleSelectDay(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleSelectDay(idx);
+                      }
+                    }}
+                  />
+                )
+              )}
             </svg>
           </div>
 
-          {/* 7 Day Column Buttons */}
+          {/* 7 Day Column Buttons synced pixel-for-pixel with SVG */}
           <div
-            style={{ paddingLeft: "9.14%", paddingRight: "2.29%" }}
-            className="grid grid-cols-7 text-center pt-0 pb-1.5 gap-0"
+            ref={axisRef}
+            style={{ paddingLeft: padLeft, paddingRight: padRight }}
+            className="grid grid-cols-7 text-center pt-1 pb-2 gap-0"
           >
             {normalizedWeekData.map((d, i) => {
               const isSelected = activeIndex === i;
@@ -549,24 +660,40 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
                   }}
                   onMouseLeave={() => setHoveredIdx(null)}
                   onClick={() => handleSelectDay(i)}
-                  className={`py-1.5 px-0.5 rounded-t-md text-center transition-colors font-sans text-xs tabular-nums ${
+                  onKeyDown={(e) => {
+                    if (isFuture) return;
+                    if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      focusDayButton(i + 1);
+                    } else if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      focusDayButton(i - 1);
+                    } else if (e.key === "Home") {
+                      e.preventDefault();
+                      focusDayButton(0);
+                    } else if (e.key === "End") {
+                      e.preventDefault();
+                      focusDayButton(normalizedWeekData.length - 1);
+                    }
+                  }}
+                  className={`min-h-[2.375rem] sm:min-h-[2.25rem] min-w-0 py-1.5 px-1 rounded-t-md text-center transition-all font-sans text-[0.6875rem] sm:text-xs tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                     isFuture
                       ? "text-muted-theme/55 font-normal border-b-2 border-transparent cursor-not-allowed opacity-65"
                       : isSelected
                       ? isToday
-                        ? "text-amber-text font-semibold border-b-2 border-amber-accent bg-amber-tint/60 cursor-pointer"
-                        : "text-brand-text font-semibold border-b-2 border-brand bg-brand-tint/60 cursor-pointer"
+                        ? "text-[var(--color-warning-text)] font-bold border-b-2 border-[var(--color-warning)] bg-[var(--color-warning-tint)]/70 cursor-pointer"
+                        : "text-brand-text font-bold border-b-2 border-brand bg-brand-tint/60 cursor-pointer"
                       : isToday
-                      ? "text-amber-text font-semibold border-b-2 border-transparent hover:bg-surface-hover cursor-pointer"
-                      : "text-sub hover:text-main font-medium border-b-2 border-transparent cursor-pointer"
+                      ? "text-[var(--color-warning-text)] font-bold border-b-2 border-transparent hover:bg-surface-hover/60 cursor-pointer"
+                      : "text-sub hover:text-main font-semibold border-b-2 border-transparent hover:bg-surface-hover/60 cursor-pointer"
                   }`}
                 >
-                  <span className="sm:hidden leading-tight block">
+                  <span className="sm:hidden leading-tight block truncate">
                     {d.day.replace(/\s*Th\s*/i, "/")}
                   </span>
-                  <span className="hidden sm:block leading-tight">{d.day}</span>
+                  <span className="hidden sm:block leading-tight truncate">{d.day}</span>
                   {isToday && (
-                    <span className="block text-[0.625rem] font-semibold text-amber-text leading-tight mt-0.5">
+                    <span className="block text-[0.625rem] font-semibold text-[var(--color-warning-text)] leading-tight mt-0.5">
                       Hôm nay
                     </span>
                   )}
@@ -577,22 +704,28 @@ export const DashboardSkillChartCard = React.memo(function DashboardSkillChartCa
         </div>
       )}
 
-      {/* Single-line Practice Link */}
-      <div className="pt-1 flex items-center justify-between gap-2 sm:gap-3">
+      {/* Skill Quick Practice Footer matching /analytics SkillAnalyticsCard */}
+      <div className="pt-3 border-t border-theme flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
-            <SubActionIcon className="w-4 h-4 stroke-[2]" />
+          <div
+            className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${subAction.iconBoxClass}`}
+          >
+            <SubActionIcon className="w-4 h-4 stroke-[2]" aria-hidden="true" />
           </div>
-          <span className="text-xs sm:text-sm font-medium text-main truncate">
+          <span className="text-xs sm:text-[0.8125rem] font-bold text-main font-display leading-snug truncate">
             {subAction.title}
           </span>
         </div>
 
         <Link
           href={subAction.href}
-          className="shrink-0 min-h-[2.25rem] sm:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-tint text-brand-text border border-brand-subtle hover:bg-brand hover:text-[var(--color-primary-contrast)] flex items-center cursor-pointer transition-colors whitespace-nowrap"
+          className={`group shrink-0 inline-flex items-center gap-1 py-1 rounded-md text-xs sm:text-[0.8125rem] font-bold hover:underline cursor-pointer transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${subAction.linkClass}`}
         >
-          {subAction.ctaLabel}
+          <span>{subAction.ctaLabel}</span>
+          <ArrowRight
+            className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </Link>
       </div>
     </div>

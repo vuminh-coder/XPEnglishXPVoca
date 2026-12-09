@@ -6,17 +6,31 @@ import { useEffect, useRef, useState } from "react";
  * đồng bộ 1:1 với phong cách biểu đồ Dashboard.
  */
 export const CHART_HEIGHT = 220;
-export const CHART_PAD_LEFT = 56;
+export const CHART_PAD_LEFT = 60;
 export const CHART_PAD_RIGHT = 16;
 export const CHART_PAD_TOP = 40;
 export const CHART_PAD_BOTTOM = 16;
 export const CHART_BASELINE_Y = CHART_HEIGHT - CHART_PAD_BOTTOM; // 204
 export const CHART_DEFAULT_WIDTH = 480;
 
-/** 5 đường lưới ngang cách đều từ đỉnh (40) xuống đường nền (204) khớp nhịp Dashboard. */
+export const DASHBOARD_CHART_HEIGHT = 252;
+export const DASHBOARD_CHART_PAD_TOP = 40;
+export const DASHBOARD_CHART_PAD_BOTTOM = 16;
+export const DASHBOARD_CHART_BASELINE_Y =
+  DASHBOARD_CHART_HEIGHT - DASHBOARD_CHART_PAD_BOTTOM; // 236
+
+/** 5 đường lưới ngang cách đều từ đỉnh (40) xuống đường nền (204) khớp nhịp Analytics. */
 export const CHART_Y_COORDS: number[] = Array.from(
   { length: 5 },
   (_, i) => CHART_PAD_TOP + (i * (CHART_BASELINE_Y - CHART_PAD_TOP)) / 4
+);
+
+/** 5 đường lưới ngang cho biểu đồ Dashboard với chiều cao mở rộng thoáng hơn (40..236). */
+export const DASHBOARD_CHART_Y_COORDS: number[] = Array.from(
+  { length: 5 },
+  (_, i) =>
+    DASHBOARD_CHART_PAD_TOP +
+    (i * (DASHBOARD_CHART_BASELINE_Y - DASHBOARD_CHART_PAD_TOP)) / 4
 );
 
 export interface ChartTooltipLayoutInput {
@@ -166,6 +180,10 @@ export function useChartWidth() {
     };
 
     update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();

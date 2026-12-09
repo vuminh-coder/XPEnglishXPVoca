@@ -89,7 +89,7 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
                     y={y}
                     textAnchor="end"
                     dominantBaseline="central"
-                    fontSize={11}
+                    fontSize={13}
                     className="fill-[var(--color-text-muted)]/70 font-sans font-semibold tabular-nums"
                   >
                     {step}
@@ -102,8 +102,14 @@ export const WaveformChartSkeleton: React.FC<WaveformChartSkeletonProps> = ({
         </div>
 
         <div
-          style={{ paddingLeft: CHART_PAD_LEFT, paddingRight: CHART_PAD_RIGHT }}
-          className="grid grid-cols-8 text-center pt-0 pb-1.5 gap-0"
+          style={{
+            paddingLeft: CHART_PAD_LEFT,
+            paddingRight: CHART_PAD_RIGHT,
+            ...(dates.length !== 7
+              ? { gridTemplateColumns: `repeat(${Math.max(dates.length, 1)}, minmax(0, 1fr))` }
+              : {}),
+          }}
+          className={`grid ${dates.length === 7 ? "grid-cols-7" : ""} text-center pt-0 pb-1.5 gap-0`}
         >
           {dates.map((d, dIdx) => (
             <div key={dIdx} className="py-1.5 px-0.5">

@@ -3,10 +3,12 @@ import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { NextRequest } from "next/server";
 
 // Hoist mocks
-const { mockPrisma } = vi.hoisted(() => ({
+const { mockPrisma, mockAuth } = vi.hoisted(() => ({
   mockPrisma: {
     profile: {
       findMany: vi.fn(),
+      findUnique: vi.fn(),
+      count: vi.fn(),
     },
     group: {
       findUnique: vi.fn(),
@@ -16,12 +18,19 @@ const { mockPrisma } = vi.hoisted(() => ({
     },
     $queryRaw: vi.fn(),
   },
+  mockAuth: {
+    userId: null as string | null,
+  },
 }));
 
 vi.mock("@/infrastructure/database/prisma", () => ({
   prisma: mockPrisma,
   safeDbExecute: async <T>(fn: () => Promise<T>) => await fn(),
   handlePrismaError: (e: any) => ({ error: e.message, status: 500 }),
+}));
+
+vi.mock("@/infrastructure/auth/auth", () => ({
+  getAuthenticatedUserId: async () => mockAuth.userId,
 }));
 
 // Route Handlers
@@ -33,10 +42,12 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
   beforeEach(() => {
     vi.clearAllMocks();
     memoryCache.invalidatePattern("");
+    mockAuth.userId = null;
   });
 
   describe("1. Leaderboard API (GET /api/leaderboard)", () => {
     it("should return cached response with X-Cache: HIT and prevent query execution", async () => {
+      mockAuth.userId = "u1";
       const cacheKey = "leaderboard:week:xp:1:50";
       memoryCache.set(cacheKey, {
         success: true,
@@ -56,6 +67,7 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
     });
 
     it("should use distinct cache keys for criterion=time vs criterion=xp avoiding collision", async () => {
+      mockAuth.userId = "u_time";
       const timeKey = "leaderboard:week:time:1:50";
       const xpKey = "leaderboard:week:xp:1:50";
 
@@ -87,6 +99,7 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
     });
 
     it("should query with ORDER BY periodic_minutes when criterion=time", async () => {
+      mockAuth.userId = "user_a";
       mockPrisma.$queryRaw.mockResolvedValueOnce([
         { user_id: "user_a", periodic_xp: 200, periodic_minutes: 180 },
         { user_id: "user_b", periodic_xp: 500, periodic_minutes: 120 },
@@ -132,6 +145,129 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
           orderBy: [{ totalXp: "desc" }, { minutesStudied: "desc" }, { id: "asc" }],
         })
       );
+    });
+
+    it("PRIV-LB-01: strips id, username, avatarUrl, streak, and minutesStudied for unauthenticated guests", async () => {
+      mockAuth.userId = null;
+      mockPrisma.$queryRaw.mockResolvedValueOnce([
+        { user_id: "priv_u1", periodic_xp: 750, periodic_minutes: 95 },
+        { user_id: "priv_u2", periodic_xp: 500, periodic_minutes: 60 },
+      ]);
+      mockPrisma.profile.findMany.mockResolvedValueOnce([
+        {
+          id: "priv_u1",
+          fullName: "Nguyễn Văn Minh",
+          username: "minh_secret_email_prefix",
+          avatarUrl: "https://cdn.example.com/private-avatar.jpg",
+          avatarEmoji: "🦊",
+          preferences: {},
+          totalXp: 8800,
+          minutesStudied: 600,
+          currentStreak: 21,
+          level: 10,
+          title: "Tinh Anh",
+        },
+        {
+          id: "priv_u2",
+          fullName: "Ẩn Danh Thực",
+          username: "secret_handle",
+          avatarUrl: "https://cdn.example.com/u2.jpg",
+          avatarEmoji: "🐯",
+          preferences: { leaderboardAlias: "Lớp Trưởng K12" },
+          totalXp: 3000,
+          minutesStudied: 220,
+          currentStreak: 7,
+          level: 5,
+          title: "Chiến Binh",
+        },
+      ]);
+
+      const req = new NextRequest("http://localhost:3000/api/leaderboard?period=week&criterion=xp");
+      const res = await getLeaderboard(req);
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(json.data).toHaveLength(2);
+      expect(json.data[0].fullName).toBe("Nguyễn V. M.");
+      expect(json.data[0].displayName).toBe("Nguyễn V. M.");
+      expect(json.data[0].id).toBeUndefined();
+      expect(json.data[0].username).toBeUndefined();
+      expect(json.data[0].avatarUrl).toBeUndefined();
+      expect(json.data[0].minutesStudied).toBeUndefined();
+      expect(json.data[0].streak).toBeUndefined();
+      expect(json.data[0].xp).toBe(750);
+
+      expect(json.data[1].displayName).toBe("Lớp Trưởng K12");
+      expect(json.data[1].id).toBeUndefined();
+    });
+
+    it("PRIV-LB-01: hides opt-out users from public top list while preserving private currentUser for the owner", async () => {
+      mockAuth.userId = "opt_out_owner";
+      mockPrisma.profile.findMany.mockResolvedValueOnce([
+        {
+          id: "public_u1",
+          fullName: "Công Khai",
+          username: "pub1",
+          avatarUrl: null,
+          avatarEmoji: "🌟",
+          preferences: { hideFromLeaderboard: false },
+          totalXp: 5000,
+          minutesStudied: 400,
+          currentStreak: 15,
+          level: 9,
+        },
+        {
+          id: "opt_out_owner",
+          fullName: "Người Dùng Riêng Tư",
+          username: "private_u",
+          avatarUrl: null,
+          avatarEmoji: "🛡️",
+          preferences: { hideFromLeaderboard: true, leaderboardAlias: "Bí Danh Riêng" },
+          totalXp: 4200,
+          minutesStudied: 350,
+          currentStreak: 11,
+          level: 8,
+        },
+      ]);
+      mockPrisma.profile.findUnique.mockResolvedValueOnce({
+        id: "opt_out_owner",
+        fullName: "Người Dùng Riêng Tư",
+        username: "private_u",
+        avatarUrl: null,
+        avatarEmoji: "🛡️",
+        preferences: { hideFromLeaderboard: true, leaderboardAlias: "Bí Danh Riêng" },
+        totalXp: 4200,
+        minutesStudied: 350,
+        currentStreak: 11,
+        level: 8,
+        title: "Tinh Anh",
+      });
+      mockPrisma.profile.count.mockResolvedValueOnce(1);
+
+      const req = new NextRequest("http://localhost:3000/api/leaderboard?period=all&criterion=xp");
+      const res = await getLeaderboard(req);
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(json.data.map((u: any) => u.id)).toEqual(["public_u1"]);
+      expect(json.currentUser).toBeTruthy();
+      expect(json.currentUser.id).toBe("opt_out_owner");
+      expect(json.currentUser.displayName).toBe("Bí Danh Riêng");
+    });
+
+    it("DS-06: fails closed with HTTP 503 and Cache-Control no-store without caching on DB P1001 outage", async () => {
+      const p1001 = Object.assign(new Error("Can't reach database server"), { code: "P1001" });
+      mockPrisma.$queryRaw.mockRejectedValueOnce(p1001);
+
+      const req = new NextRequest("http://localhost:3000/api/leaderboard?period=week&criterion=xp");
+      const res = await getLeaderboard(req);
+      const json = await res.json();
+
+      expect(res.status).toBe(503);
+      expect(json.success).toBe(false);
+      expect(res.headers.get("Cache-Control")).toBe("no-store");
+      expect(memoryCache.get("leaderboard:week:xp:1:50")).toBeNull();
     });
   });
 
@@ -331,6 +467,7 @@ describe("Leaderboard, Minute Charts & Group Stats Performance Standards", () =>
     });
 
     it("should return actual profile currentStreak instead of hardcoded streak=1", async () => {
+      mockAuth.userId = "streak_king";
       mockPrisma.$queryRaw.mockResolvedValueOnce([
         { userId: "streak_king", totalXp: BigInt(420), totalMin: BigInt(50) },
       ]);

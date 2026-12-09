@@ -39,6 +39,13 @@ function sanitizeUserPreferences(raw: unknown): Record<string, unknown> | undefi
   if (typeof obj.notifyChallenge === "boolean") cleaned.notifyChallenge = obj.notifyChallenge;
   if (typeof obj.notifyStreak === "boolean") cleaned.notifyStreak = obj.notifyStreak;
   if (typeof obj.darkMode === "boolean") cleaned.darkMode = obj.darkMode;
+  if (typeof obj.hideFromLeaderboard === "boolean") {
+    cleaned.hideFromLeaderboard = obj.hideFromLeaderboard;
+  }
+  if (typeof obj.leaderboardAlias === "string") {
+    const trimmed = sanitizeInput(obj.leaderboardAlias.trim()).slice(0, 32);
+    cleaned.leaderboardAlias = trimmed;
+  }
   return Object.keys(cleaned).length > 0 ? cleaned : undefined;
 }
 

@@ -9,6 +9,7 @@ interface HeatmapTileData {
   count: number;
   intensity: number;
   isoDate?: string;
+  isFuture?: boolean;
 }
 
 interface HeatmapMatrixCardProps {
@@ -53,13 +54,18 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
   const activeTile = hoveredTile ?? selectedTile;
 
   const insights = useMemo(() => {
-    const allTiles = heatmapWeeks.flat().filter(Boolean);
+    const allTiles = heatmapWeeks
+      .flat()
+      .filter((t): t is HeatmapTileData => Boolean(t) && !t.isFuture);
     const activeDays = allTiles.filter((t) => t.count > 0).length;
     const peakTile = allTiles.reduce<HeatmapTileData | null>(
       (best, cur) => (!best || cur.count > best.count ? cur : best),
       null
     );
-    const lastFourWeeks = heatmapWeeks.slice(-4).flat();
+    const lastFourWeeks = heatmapWeeks
+      .slice(-4)
+      .flat()
+      .filter((t): t is HeatmapTileData => Boolean(t) && !t.isFuture);
     const recentMonthTotal = lastFourWeeks.reduce((sum, t) => sum + (t?.count || 0), 0);
 
     return {
@@ -73,17 +79,28 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
   const moveFocusTo = (nextWeek: number, nextDay: number) => {
     const maxWeek = Math.max(0, heatmapWeeks.length - 1);
     const w = Math.max(0, Math.min(maxWeek, nextWeek));
-    const maxDay = Math.max(0, (heatmapWeeks[w]?.length ?? 7) - 1);
-    const d = Math.max(0, Math.min(maxDay, nextDay));
+    const weekTiles = heatmapWeeks[w] ?? [];
+    const maxDay = Math.max(0, weekTiles.length - 1);
+    let d = Math.max(0, Math.min(maxDay, nextDay));
+    if (weekTiles[d]?.isFuture) {
+      let fallbackDay = -1;
+      for (let i = d - 1; i >= 0; i -= 1) {
+        if (weekTiles[i] && !weekTiles[i].isFuture) {
+          fallbackDay = i;
+          break;
+        }
+      }
+      if (fallbackDay < 0) return;
+      d = fallbackDay;
+    }
+    const tile = weekTiles[d];
+    if (!tile || tile.isFuture) return;
     setFocusedPos({ week: w, day: d });
     const targetBtn = gridContainerRef.current?.querySelector<HTMLButtonElement>(
       `[data-heatmap-cell="${w}-${d}"]`
     );
     targetBtn?.focus();
-    const tile = heatmapWeeks[w]?.[d];
-    if (tile) {
-      setHoveredTile({ dateStr: tile.dateStr, count: tile.count });
-    }
+    setHoveredTile({ dateStr: tile.dateStr, count: tile.count });
   };
 
   const handleCellKeyDown = (e: React.KeyboardEvent, w: number, d: number) => {
@@ -213,6 +230,18 @@ export const HeatmapMatrixCard: React.FC<HeatmapMatrixCardProps> = React.memo(({
                             return (
                               <div key={wInMonth} role="row" className="flex flex-col gap-[3px] 2xl:gap-1">
                                 {weekTiles.map((tile, dIdx) => {
+                                  if (tile.isFuture) {
+                                    return (
+                                      <div
+                                        key={dIdx}
+                                        role="gridcell"
+                                        aria-disabled="true"
+                                        aria-label={`${tile.dateStr}: Chưa tới`}
+                                        className="w-3 h-3 sm:w-3.5 sm:h-3.5 2xl:w-4 2xl:h-4 rounded-[3px] bg-surface/35 border border-theme/40 opacity-45"
+                                      />
+                                    );
+                                  }
+
                                   const tileBg =
                                     tile.intensity === 3
                                       ? "bg-brand"

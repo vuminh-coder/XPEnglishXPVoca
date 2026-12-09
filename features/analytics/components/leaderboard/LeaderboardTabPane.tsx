@@ -11,6 +11,9 @@ interface LeaderboardTabPaneProps {
   isLoadingLeaderboard: boolean;
   leaderboardData: any[];
   processedLeaderboard: LeaderboardUser[];
+  pinnedCurrentUser?: LeaderboardUser | null;
+  errorMessage?: string | null;
+  onRetry?: () => void;
   visibleLeaderboardCount: number;
   setVisibleLeaderboardCount: React.Dispatch<React.SetStateAction<number>>;
 }
@@ -19,6 +22,9 @@ export const LeaderboardTabPane: React.FC<LeaderboardTabPaneProps> = ({
   isLoadingLeaderboard,
   leaderboardData,
   processedLeaderboard,
+  pinnedCurrentUser = null,
+  errorMessage = null,
+  onRetry,
   visibleLeaderboardCount,
   setVisibleLeaderboardCount,
 }) => {
@@ -50,7 +56,25 @@ export const LeaderboardTabPane: React.FC<LeaderboardTabPaneProps> = ({
         </span>
       </div>
 
-      {isLoadingLeaderboard && leaderboardData.length === 0 ? (
+      {errorMessage && !isLoadingLeaderboard && leaderboardData.length === 0 ? (
+        <div
+          role="alert"
+          className="px-4 sm:px-6 py-8 bg-canvas flex flex-col items-center justify-center text-center gap-3"
+        >
+          <p className="text-sm font-semibold text-[var(--color-crimson-text)]">
+            {errorMessage}
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="h-9 px-4 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-xs font-bold text-main cursor-pointer transition-colors"
+            >
+              Thử lại
+            </button>
+          )}
+        </div>
+      ) : isLoadingLeaderboard && leaderboardData.length === 0 ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left Column: Podium Skeleton */}
           <div className="lg:col-span-5 flex flex-col justify-center gap-5 px-4 sm:px-6 py-5 sm:py-6 bg-gradient-to-br from-[var(--color-warning-tint)]/65 via-[var(--color-warning-tint)]/25 to-canvas-subtle">
@@ -115,6 +139,7 @@ export const LeaderboardTabPane: React.FC<LeaderboardTabPaneProps> = ({
             processedLeaderboard={processedLeaderboard}
             visibleLeaderboardCount={visibleLeaderboardCount}
             totalCount={leaderboardData.length}
+            pinnedCurrentUser={pinnedCurrentUser}
             onLoadMore={() =>
               setVisibleLeaderboardCount((prev) => Math.min(leaderboardData.length, prev + 8))
             }

@@ -1,7 +1,13 @@
 import { create } from "zustand";
 import { User } from "@/shared/types";
 import { useVocabularyStore } from "./vocabularyStore";
-import { addSkillPracticeMinutes, addSkillPracticeSession, SkillType } from "./skillChartStore";
+import {
+  addSkillPracticeMinutes,
+  addSkillPracticeSession,
+  clearUserAnalyticsLocalStorage,
+  SkillType,
+} from "./skillChartStore";
+import { useAnalyticsCatalogStore } from "./analyticsCatalogStore";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelFromXp, calculateLevelProgression } from "@/shared/utils/xp";
 import { useNotificationStore } from "./notificationStore";
@@ -660,6 +666,9 @@ export const useUserStore = create<UserState>((set, get) => ({
       registerUserTelemetryBridge(get);
       hydrateAndFlushXpQueue(mergedUser.id);
     }
+    if (!isSameAccount) {
+      useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
+    }
     if (!isSameAccount && typeof window !== "undefined") {
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
       void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
@@ -960,11 +969,15 @@ export const useUserStore = create<UserState>((set, get) => ({
     return true;
   },
   logout: async () => {
-    const activeUid = get().user?.id;
-    resetXpTelemetryQueue(activeUid);
+    const prevUserId = get().user?.id;
+    resetXpTelemetryQueue(prevUserId);
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
+    useAnalyticsCatalogStore.getState().resetCatalog(null);
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
+      if (prevUserId) {
+        clearUserAnalyticsLocalStorage(prevUserId);
+      }
       useVocabularyStore.setState({ learned: [] });
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
       void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});

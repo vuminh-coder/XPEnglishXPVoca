@@ -11,7 +11,13 @@ import {
 import { useAnalyticsCatalogStore } from "@/stores/analyticsCatalogStore";
 import { SkillMode, AnalyticsTabType, AnalyticsStats, LeaderboardUser } from "../types";
 import { SKILL_THEMES } from "../constants";
-import { getRollingMonthList, ROLLING_30D_TODAY_INDEX } from "../utils/months";
+import {
+  getRollingMonthList,
+  ROLLING_30D_MILESTONE_COUNT,
+  ROLLING_30D_TODAY_INDEX,
+  alignSeriesToLength,
+  clampChartSelectedDayIndex,
+} from "../utils/months";
 
 export function useAnalyticsManager() {
   const { user } = useUserStore();
@@ -42,9 +48,15 @@ export function useAnalyticsManager() {
     return useAnalyticsCatalogStore.getState().cache.stats?.weeklyRank || "";
   });
 
-  // Active day index for 30-day line charts
+  // Active day index for 30-day line charts (clamped to current milestone count)
   const [selectedDayIndex, setSelectedDayIndexState] = useState<number | null>(() => {
-    return useAnalyticsCatalogStore.getState().session.selectedDayIndex ?? ROLLING_30D_TODAY_INDEX;
+    const storedIdx = useAnalyticsCatalogStore.getState().session.selectedDayIndex;
+    if (storedIdx === null) return null;
+    return clampChartSelectedDayIndex(
+      storedIdx,
+      ROLLING_30D_MILESTONE_COUNT,
+      ROLLING_30D_TODAY_INDEX
+    );
   });
   const setSelectedDayIndex = (idx: number | null) => {
     setSelectedDayIndexState(idx);
@@ -72,6 +84,9 @@ export function useAnalyticsManager() {
     [user?.id, modeFilter]
   );
   const [leaderboardData, setLeaderboardData] = useState<any[]>(() => initialCache.leaderboard);
+  const [currentUserLeaderboardEntry, setCurrentUserLeaderboardEntry] = useState<LeaderboardUser | null>(
+    () => initialCache.currentUser ?? null
+  );
   const [apiStats, setApiStats] = useState<AnalyticsStats | null>(() => initialCache.stats);
   const [dates, setDates] = useState<string[]>(() =>
     initialCache.timestamp > 0 && initialCache.dates.length > 0
@@ -87,40 +102,41 @@ export function useAnalyticsManager() {
 
   const storeLoadingAnalytics = useAnalyticsCatalogStore((s) => s.isLoadingAnalytics);
   const storeLoadingLeaderboard = useAnalyticsCatalogStore((s) => s.isLoadingLeaderboard);
+  const analyticsError = useAnalyticsCatalogStore((s) => s.analyticsError);
+  const leaderboardError = useAnalyticsCatalogStore((s) => s.leaderboardError);
 
   // Sync cache changes to local view
   const storeCache = useAnalyticsCatalogStore((s) => s.cache);
   useEffect(() => {
-    if (storeCache.stats) {
-      setApiStats(storeCache.stats);
-      if (storeCache.stats.weeklyRank) setApiRank(storeCache.stats.weeklyRank);
-    }
+    setApiStats(storeCache.stats);
+    setApiRank(storeCache.stats?.weeklyRank || "");
     if (storeCache.timestamp > 0 && storeCache.dates && storeCache.dates.length > 0) {
       setDates(storeCache.dates);
     } else {
       setDates(rollingDefaultDates);
     }
-    if (storeCache.minutesValues) setMinutesValues(storeCache.minutesValues);
-    if (storeCache.xpValues) setXpValues(storeCache.xpValues);
-    if (storeCache.perSkill) setApiPerSkillData(storeCache.perSkill);
-    if (storeCache.heatmap) setApiHeatmapData(storeCache.heatmap);
-    if (storeCache.leaderboard && storeCache.leaderboard.length > 0) setLeaderboardData(storeCache.leaderboard);
+    setMinutesValues(storeCache.minutesValues);
+    setXpValues(storeCache.xpValues);
+    setApiPerSkillData(storeCache.perSkill);
+    setApiHeatmapData(storeCache.heatmap);
+    setLeaderboardData(storeCache.leaderboard || []);
+    setCurrentUserLeaderboardEntry(storeCache.currentUser ?? null);
   }, [storeCache, rollingDefaultDates]);
 
-  // Fetch / SWR revalidate analytics data
+  // Fetch / SWR revalidate analytics data scoped cleanly by current user id
   useEffect(() => {
     if (user?.id) {
       hydrateSkillMinutesFromBackend(user.id);
     }
-    useAnalyticsCatalogStore.getState().fetchAnalyticsData();
+    useAnalyticsCatalogStore.getState().fetchAnalyticsData({ userId: user?.id ?? null });
   }, [user?.id]);
 
   // Fetch / SWR revalidate leaderboard data on demand
   useEffect(() => {
     if (activeTab === "LEADERBOARD") {
-      useAnalyticsCatalogStore.getState().fetchLeaderboardData();
+      useAnalyticsCatalogStore.getState().fetchLeaderboardData({ userId: user?.id ?? null });
     }
-  }, [activeTab]);
+  }, [activeTab, user?.id]);
 
   // Instant render: Only show loading if cache is completely empty and currently fetching
   const isLoadingAnalytics = storeLoadingAnalytics && apiStats === null;
@@ -151,24 +167,32 @@ export function useAnalyticsManager() {
 
   const weeklyRank = isGuestUser ? "--" : apiStats?.weeklyRank || apiRank || "--";
 
-  // Skill-Specific Analytics Computation for modeFilter merging DB + Local Cache
+  // Skill-Specific Analytics Computation: prefer authoritative DB series for signed-in users
   const activeSkillData = useMemo(() => {
     const skillKey = modeNameToSkillType(modeFilter);
     const localData = get30DaySkillAnalytics(user?.id, modeFilter);
+    const targetLen = dates.length > 0 ? dates.length : ROLLING_30D_MILESTONE_COUNT;
+    const alignedLocalMins = alignSeriesToLength(localData.minutes, targetLen);
+    const alignedLocalXp = alignSeriesToLength(localData.xp, targetLen);
 
     const dbSkill = apiPerSkillData?.[skillKey];
     if (dbSkill && Array.isArray(dbSkill.minutes) && dbSkill.minutes.length > 0) {
-      const mergedMins = dbSkill.minutes.map((dbMin: number, i: number) =>
-        Math.max(dbMin || 0, localData.minutes[i] || 0)
+      const alignedDbMins = alignSeriesToLength(dbSkill.minutes, targetLen);
+      const alignedDbXp = alignSeriesToLength(dbSkill.xp, targetLen);
+      if (!isGuestUser && storeCache.timestamp > 0) {
+        return { minutes: alignedDbMins, xp: alignedDbXp };
+      }
+      const mergedMins = alignedLocalMins.map((localMin, i) =>
+        Math.max(alignedDbMins[i] || 0, localMin || 0)
       );
-      const mergedXp = (dbSkill.xp || []).map((dbXp: number, i: number) =>
-        Math.max(dbXp || 0, localData.xp[i] || 0)
+      const mergedXp = alignedLocalXp.map((localXp, i) =>
+        Math.max(alignedDbXp[i] || 0, localXp || 0)
       );
       return { minutes: mergedMins, xp: mergedXp };
     }
 
-    return { minutes: localData.minutes, xp: localData.xp };
-  }, [modeFilter, user, apiPerSkillData]);
+    return { minutes: alignedLocalMins, xp: alignedLocalXp };
+  }, [modeFilter, user, apiPerSkillData, dates.length, isGuestUser, storeCache.timestamp]);
 
   // Dynamic 6-Month Heatmap Data Generator merging DB + Local Cache
   const { heatmapWeeks, totalActivities } = useMemo(() => {
@@ -242,6 +266,25 @@ export function useAnalyticsManager() {
     });
   }, [leaderboardData, user]);
 
+  const pinnedCurrentUser = useMemo<LeaderboardUser | null>(() => {
+    if (isGuestUser || !currentUserLeaderboardEntry) return null;
+    const inTopList = processedLeaderboard.some(
+      (u) => u.isSelf || (u.id && currentUserLeaderboardEntry.id && String(u.id) === String(currentUserLeaderboardEntry.id))
+    );
+    if (inTopList) return null;
+    return {
+      ...currentUserLeaderboardEntry,
+      fullName: currentUserLeaderboardEntry.fullName || user?.fullName || user?.username || "Bạn",
+      avatarUrl:
+        currentUserLeaderboardEntry.avatarUrl ||
+        user?.imageUrl ||
+        (user as any)?.avatar ||
+        (user as any)?.avatarUrl,
+      avatarEmoji: currentUserLeaderboardEntry.avatarEmoji || user?.avatarEmoji,
+      isSelf: true,
+    };
+  }, [isGuestUser, currentUserLeaderboardEntry, processedLeaderboard, user]);
+
   // Dynamic Rolling 6-Month Heatmap Month Headers
   const monthList = useMemo(() => getRollingMonthList(), []);
 
@@ -255,6 +298,8 @@ export function useAnalyticsManager() {
     setModeFilter,
     isLoadingAnalytics,
     isLoadingLeaderboard,
+    analyticsError,
+    leaderboardError,
     leaderboardData,
     visibleLeaderboardCount,
     setVisibleLeaderboardCount,
@@ -272,6 +317,7 @@ export function useAnalyticsManager() {
     heatmapWeeks,
     totalActivities,
     processedLeaderboard,
+    pinnedCurrentUser,
     monthList,
     currentTheme,
   };

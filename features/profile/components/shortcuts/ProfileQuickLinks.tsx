@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, BarChart3, ShoppingBag, Swords, Trophy } from "lucide-react";
 
 const SHORTCUTS = [
-  { href: "/analytics", label: "Thống kê 7 ngày", Icon: BarChart3 },
+  { href: "/analytics", label: "Thống kê học tập", Icon: BarChart3 },
   { href: "/study/pvp", label: "Đấu trường PvP", Icon: Swords },
   { href: "/shop", label: "Cửa hàng XP", Icon: ShoppingBag },
   { href: "/community/leaderboard", label: "Bảng xếp hạng", Icon: Trophy },

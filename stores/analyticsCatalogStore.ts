@@ -3,9 +3,11 @@ import {
   SkillMode,
   AnalyticsTabType,
   AnalyticsStats,
+  LeaderboardUser,
 } from "@/features/analytics/types";
 import {
   ROLLING_30D_TODAY_INDEX,
+  createZeroMilestoneSeries,
   getRolling30DayMilestoneDates,
 } from "@/features/analytics/utils/months";
 
@@ -26,6 +28,7 @@ export const DEFAULT_ANALYTICS_SESSION: AnalyticsCatalogSession = {
 };
 
 export interface AnalyticsCacheData {
+  ownerUserId: string | null;
   stats: AnalyticsStats | null;
   dates: string[];
   minutesValues: number[];
@@ -33,18 +36,21 @@ export interface AnalyticsCacheData {
   perSkill: any;
   heatmap: { weeks: any[][]; totalActivities: number } | null;
   leaderboard: any[];
+  currentUser: LeaderboardUser | null;
   timestamp: number;
   leaderboardTimestamp: number;
 }
 
 export const INITIAL_ANALYTICS_CACHE: AnalyticsCacheData = {
+  ownerUserId: null,
   stats: null,
   dates: getRolling30DayMilestoneDates(),
-  minutesValues: [0, 0, 0, 0, 0, 0, 0, 0],
-  xpValues: [0, 0, 0, 0, 0, 0, 0, 0],
+  minutesValues: createZeroMilestoneSeries(),
+  xpValues: createZeroMilestoneSeries(),
   perSkill: null,
   heatmap: null,
   leaderboard: [],
+  currentUser: null,
   timestamp: 0,
   leaderboardTimestamp: 0,
 };
@@ -54,22 +60,34 @@ export interface AnalyticsCatalogStoreState {
   cache: AnalyticsCacheData;
   isLoadingAnalytics: boolean;
   isLoadingLeaderboard: boolean;
+  analyticsError: string | null;
+  leaderboardError: string | null;
 
   // Session Actions
   setSession: (session: Partial<AnalyticsCatalogSession>) => void;
   resetSession: () => void;
+  resetCatalog: (nextOwnerUserId?: string | null) => void;
 
   // Cache Actions
   setCacheData: (data: Partial<AnalyticsCacheData>) => void;
-  fetchAnalyticsData: (options?: { forceRefresh?: boolean }) => Promise<void>;
-  fetchLeaderboardData: (options?: { forceRefresh?: boolean }) => Promise<void>;
+  fetchAnalyticsData: (options?: { forceRefresh?: boolean; userId?: string | null }) => Promise<void>;
+  fetchLeaderboardData: (options?: { forceRefresh?: boolean; userId?: string | null }) => Promise<void>;
 }
+
+function normalizeOwnerId(userId?: string | null): string {
+  const clean = typeof userId === "string" ? userId.trim() : "";
+  return clean || "local_user";
+}
+
+let catalogEpoch = 0;
 
 export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set, get) => ({
   session: { ...DEFAULT_ANALYTICS_SESSION },
   cache: { ...INITIAL_ANALYTICS_CACHE },
   isLoadingAnalytics: false,
   isLoadingLeaderboard: false,
+  analyticsError: null,
+  leaderboardError: null,
 
   setSession: (session) =>
     set((state) => ({
@@ -81,16 +99,55 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
       session: { ...DEFAULT_ANALYTICS_SESSION },
     }),
 
+  resetCatalog: (nextOwnerUserId = null) => {
+    catalogEpoch += 1;
+    set({
+      session: { ...DEFAULT_ANALYTICS_SESSION },
+      cache: {
+        ...INITIAL_ANALYTICS_CACHE,
+        dates: getRolling30DayMilestoneDates(),
+        ownerUserId: nextOwnerUserId,
+      },
+      isLoadingAnalytics: false,
+      isLoadingLeaderboard: false,
+      analyticsError: null,
+      leaderboardError: null,
+    });
+  },
+
   setCacheData: (data) =>
     set((state) => ({
       cache: { ...state.cache, ...data },
     })),
 
   fetchAnalyticsData: async (options = {}) => {
-    const { forceRefresh = false } = options;
-    const { cache } = get();
+    const { forceRefresh = false, userId } = options;
+    const targetOwnerId = normalizeOwnerId(userId);
+    const currentCache = get().cache;
 
-    const hasCache = cache.stats !== null;
+    if (
+      currentCache.ownerUserId &&
+      currentCache.ownerUserId !== targetOwnerId
+    ) {
+      catalogEpoch += 1;
+      set({
+        cache: {
+          ...INITIAL_ANALYTICS_CACHE,
+          dates: getRolling30DayMilestoneDates(),
+          ownerUserId: targetOwnerId,
+        },
+        analyticsError: null,
+      });
+    }
+
+    const requestEpoch = catalogEpoch;
+    const isStaleRequest = () =>
+      requestEpoch !== catalogEpoch ||
+      (get().cache.ownerUserId !== null && get().cache.ownerUserId !== targetOwnerId);
+
+    const { cache } = get();
+    const isSameOwner = !cache.ownerUserId || cache.ownerUserId === targetOwnerId;
+    const hasCache = isSameOwner && cache.stats !== null && cache.timestamp > 0;
     const isStale = Date.now() - cache.timestamp > ANALYTICS_CACHE_TTL_MS;
 
     // Cache hit: 0ms Instant Return
@@ -102,22 +159,35 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
     if (hasCache && isStale && !forceRefresh) {
       if (typeof window !== "undefined") {
         fetch("/api/user/analytics")
-          .then((res) => (res.ok ? res.json() : null))
+          .then(async (res) => {
+            if (!res.ok) return null;
+            return res.json();
+          })
           .then((res) => {
-            if (res?.success && res.data) {
+            if (res?.success && res.data && !isStaleRequest()) {
               const { stats, series, perSkill, heatmap } = res.data;
-              set((state) => ({
-                cache: {
-                  ...state.cache,
-                  stats: stats || state.cache.stats,
-                  dates: series?.dates && series.dates.length > 0 ? series.dates : state.cache.dates,
-                  minutesValues: series?.minutesSeries || state.cache.minutesValues,
-                  xpValues: series?.xpSeries || state.cache.xpValues,
-                  perSkill: perSkill || state.cache.perSkill,
-                  heatmap: heatmap || state.cache.heatmap,
-                  timestamp: Date.now(),
-                },
-              }));
+              set((state) => {
+                if (
+                  requestEpoch !== catalogEpoch ||
+                  (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+                ) {
+                  return state;
+                }
+                return {
+                  analyticsError: null,
+                  cache: {
+                    ...state.cache,
+                    ownerUserId: targetOwnerId,
+                    stats: stats || state.cache.stats,
+                    dates: series?.dates && series.dates.length > 0 ? series.dates : state.cache.dates,
+                    minutesValues: series?.minutesSeries || state.cache.minutesValues,
+                    xpValues: series?.xpSeries || state.cache.xpValues,
+                    perSkill: perSkill || state.cache.perSkill,
+                    heatmap: heatmap || state.cache.heatmap,
+                    timestamp: Date.now(),
+                  },
+                };
+              });
             }
           })
           .catch((err) => {
@@ -130,17 +200,26 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
     // Initial fetch / forced refresh
     try {
       if (!hasCache) {
-        set({ isLoadingAnalytics: true });
+        set({ isLoadingAnalytics: true, analyticsError: null });
       }
       if (typeof window !== "undefined") {
         const res = await fetch("/api/user/analytics");
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.success && json.data) {
-            const { stats, series, perSkill, heatmap } = json.data;
-            set((state) => ({
+        const json = await res.json().catch(() => null);
+        if (isStaleRequest()) return;
+        if (res.ok && json?.success && json.data) {
+          const { stats, series, perSkill, heatmap } = json.data;
+          set((state) => {
+            if (
+              requestEpoch !== catalogEpoch ||
+              (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+            ) {
+              return state;
+            }
+            return {
+              analyticsError: null,
               cache: {
                 ...state.cache,
+                ownerUserId: targetOwnerId,
                 stats: stats || state.cache.stats,
                 dates: series?.dates && series.dates.length > 0 ? series.dates : state.cache.dates,
                 minutesValues: series?.minutesSeries || state.cache.minutesValues,
@@ -149,22 +228,56 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
                 heatmap: heatmap || state.cache.heatmap,
                 timestamp: Date.now(),
               },
-            }));
-          }
+            };
+          });
+        } else if (!res.ok && !isStaleRequest()) {
+          set({
+            analyticsError:
+              (json && typeof json.error === "string" && json.error) ||
+              "Không thể tải dữ liệu thống kê lúc này.",
+          });
         }
       }
     } catch (err) {
       console.warn("[AnalyticsStore] Initial fetch fallback:", err);
+      if (!isStaleRequest()) {
+        set({ analyticsError: "Không thể kết nối máy chủ thống kê." });
+      }
     } finally {
-      set({ isLoadingAnalytics: false });
+      if (requestEpoch === catalogEpoch) {
+        set({ isLoadingAnalytics: false });
+      }
     }
   },
 
   fetchLeaderboardData: async (options = {}) => {
-    const { forceRefresh = false } = options;
-    const { cache } = get();
+    const { forceRefresh = false, userId } = options;
+    const targetOwnerId = normalizeOwnerId(userId);
+    const currentCache = get().cache;
 
-    const hasCache = cache.leaderboard.length > 0;
+    if (
+      currentCache.ownerUserId &&
+      currentCache.ownerUserId !== targetOwnerId
+    ) {
+      catalogEpoch += 1;
+      set({
+        cache: {
+          ...INITIAL_ANALYTICS_CACHE,
+          dates: getRolling30DayMilestoneDates(),
+          ownerUserId: targetOwnerId,
+        },
+        leaderboardError: null,
+      });
+    }
+
+    const requestEpoch = catalogEpoch;
+    const isStaleRequest = () =>
+      requestEpoch !== catalogEpoch ||
+      (get().cache.ownerUserId !== null && get().cache.ownerUserId !== targetOwnerId);
+
+    const { cache } = get();
+    const isSameOwner = !cache.ownerUserId || cache.ownerUserId === targetOwnerId;
+    const hasCache = isSameOwner && cache.leaderboard.length > 0 && cache.leaderboardTimestamp > 0;
     const isStale = Date.now() - cache.leaderboardTimestamp > ANALYTICS_CACHE_TTL_MS;
 
     if (hasCache && !isStale && !forceRefresh) {
@@ -176,14 +289,25 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
         fetch("/api/leaderboard?period=week&limit=50")
           .then((res) => (res.ok ? res.json() : null))
           .then((res) => {
-            if (res?.success && Array.isArray(res.data)) {
-              set((state) => ({
-                cache: {
-                  ...state.cache,
-                  leaderboard: res.data,
-                  leaderboardTimestamp: Date.now(),
-                },
-              }));
+            if (res?.success && Array.isArray(res.data) && !isStaleRequest()) {
+              set((state) => {
+                if (
+                  requestEpoch !== catalogEpoch ||
+                  (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+                ) {
+                  return state;
+                }
+                return {
+                  leaderboardError: null,
+                  cache: {
+                    ...state.cache,
+                    ownerUserId: targetOwnerId,
+                    leaderboard: res.data,
+                    currentUser: res.currentUser ?? null,
+                    leaderboardTimestamp: Date.now(),
+                  },
+                };
+              });
             }
           })
           .catch((err) => {
@@ -195,27 +319,48 @@ export const useAnalyticsCatalogStore = create<AnalyticsCatalogStoreState>((set,
 
     try {
       if (!hasCache) {
-        set({ isLoadingLeaderboard: true });
+        set({ isLoadingLeaderboard: true, leaderboardError: null });
       }
       if (typeof window !== "undefined") {
         const res = await fetch("/api/leaderboard?period=week&limit=50");
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.success && Array.isArray(json.data)) {
-            set((state) => ({
+        const json = await res.json().catch(() => null);
+        if (isStaleRequest()) return;
+        if (res.ok && json?.success && Array.isArray(json.data)) {
+          set((state) => {
+            if (
+              requestEpoch !== catalogEpoch ||
+              (state.cache.ownerUserId && state.cache.ownerUserId !== targetOwnerId)
+            ) {
+              return state;
+            }
+            return {
+              leaderboardError: null,
               cache: {
                 ...state.cache,
+                ownerUserId: targetOwnerId,
                 leaderboard: json.data,
+                currentUser: json.currentUser ?? null,
                 leaderboardTimestamp: Date.now(),
               },
-            }));
-          }
+            };
+          });
+        } else if (!res.ok && !isStaleRequest()) {
+          set({
+            leaderboardError:
+              (json && typeof json.error === "string" && json.error) ||
+              "Không thể tải bảng xếp hạng lúc này.",
+          });
         }
       }
     } catch (err) {
       console.warn("[AnalyticsStore] Leaderboard fetch fallback:", err);
+      if (!isStaleRequest()) {
+        set({ leaderboardError: "Không thể kết nối bảng xếp hạng." });
+      }
     } finally {
-      set({ isLoadingLeaderboard: false });
+      if (requestEpoch === catalogEpoch) {
+        set({ isLoadingLeaderboard: false });
+      }
     }
   },
 }));
