@@ -14,6 +14,7 @@ import { DoubleBezelCard } from "@/shared/components/ui/DoubleBezelCard";
 import { Badge } from "@/shared/components/ui/Badge";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { AiSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
+import { AI_HUB_ENGINE_BADGE } from "@/shared/constants/aiEngine";
 
 const AI_MODULES = [
   {
@@ -76,7 +77,7 @@ export default function AIHubPage() {
               <div className="space-y-2 max-w-2xl">
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wide bg-purple-500/25 text-purple-100 border border-purple-300/35">
-                    Gemini AI 2.0 Engine
+                    {AI_HUB_ENGINE_BADGE}
                   </span>
                   <span className="text-xs font-semibold text-white/85">
                     Gia sư tiếng Anh cá nhân hóa 24/7

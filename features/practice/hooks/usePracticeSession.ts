@@ -767,7 +767,7 @@ export function usePracticeSession() {
 
     // 2. Sync to PostgreSQL Neon DailySkillPractice and Profile + atomic cache invalidation
     try {
-      await fetch("/api/user/skill-practice", {
+      const syncRes = await fetch("/api/user/skill-practice", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -776,6 +776,23 @@ export function usePracticeSession() {
           xp: totalEarnedXp,
         }),
       });
+      const syncJson = await syncRes.json().catch(() => null);
+      if (syncRes.status === 429) {
+        addToast({
+          type: "warning",
+          title: "Đồng bộ tiến độ quá nhanh",
+          message:
+            syncJson?.error ||
+            "Bạn đang đồng bộ tiến độ quá nhanh (tối đa 12 lượt/phút). Vui lòng đợi giây lát.",
+        });
+      } else if (syncRes.ok && syncJson?.quotaReached) {
+        addToast({
+          type: "info",
+          title: "Đã đạt giới hạn tự học hôm nay",
+          message:
+            "Bạn đã đạt giới hạn ghi nhận tự động 500 XP / 180 phút trong ngày. Kết quả ôn tập vẫn được lưu.",
+        });
+      }
     } catch (e) {
       console.warn("[PracticeSession] Background DB sync notice:", e);
     }

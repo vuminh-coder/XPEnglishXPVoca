@@ -2,41 +2,28 @@ import { NextResponse } from "next/server";
 import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import {
+  consumeDailyTelemetryQuota,
+  normalizeTelemetrySkill,
+  VALID_TELEMETRY_SKILLS,
+} from "@/infrastructure/security/telemetryGuard";
 
 export const dynamic = "force-dynamic";
 
-// Valid skill keys
-const VALID_SKILLS = ["dictation", "shadowing", "speaking", "vocab", "writing"] as const;
-type SkillKey = typeof VALID_SKILLS[number];
-
-function normalizeSkill(rawSkill: string | undefined | null): SkillKey {
-  if (!rawSkill) return "vocab";
-  const s = rawSkill.toLowerCase().trim();
-  if (s.includes("dictation") || s.includes("nghe") || s.includes("listening")) return "dictation";
-  if (s.includes("shadowing") || s.includes("nhại")) return "shadowing";
-  if (s.includes("speaking") || s.includes("nói")) return "speaking";
-  if (s.includes("writing") || s.includes("viết") || s.includes("grammar")) return "writing";
-  return "vocab";
-}
-
-function getLocalDateStr(d = new Date()): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
+type SkillKey = (typeof VALID_TELEMETRY_SKILLS)[number];
 
 export async function GET(request: Request) {
   try {
     const authUserId = await getAuthenticatedUserId(request);
     const userId = authUserId || "local_user";
 
-    // 7-day rolling window: -4 days to +2 days
+    // 7-day rolling window: -4 days to +2 days in app timezone (Asia/Ho_Chi_Minh)
     const today = new Date();
     const rollingDates: string[] = [];
     for (let offset = -4; offset <= 2; offset++) {
-      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
-      rollingDates.push(getLocalDateStr(d));
+      rollingDates.push(getShiftedAppDateString(offset, today));
     }
 
     const initialMap: Record<SkillKey, Record<string, number>> = {
@@ -56,7 +43,7 @@ export async function GET(request: Request) {
     };
 
     // Initialize all dates with 0
-    VALID_SKILLS.forEach((sk) => {
+    VALID_TELEMETRY_SKILLS.forEach((sk) => {
       rollingDates.forEach((dt) => {
         initialMap[sk][dt] = 0;
         initialXpMap[sk][dt] = 0;
@@ -73,7 +60,7 @@ export async function GET(request: Request) {
         });
 
         records.forEach((rec: any) => {
-          const sk = normalizeSkill(rec.skill);
+          const sk = normalizeTelemetrySkill(rec.skill);
           if (initialMap[sk] && rec.date) {
             initialMap[sk][rec.date] = (initialMap[sk][rec.date] || 0) + (rec.minutes || 0);
           }
@@ -102,7 +89,7 @@ export async function GET(request: Request) {
 
         listeningRecords.forEach((l) => {
           if (l.lastPracticedAt) {
-            const dt = getLocalDateStr(new Date(l.lastPracticedAt));
+            const dt = getLocalDateString(new Date(l.lastPracticedAt));
             if (initialMap.dictation && dt in initialMap.dictation) {
               const estimatedMins = Math.max(5, Math.round((l.timeSpent || 0) / 60) || 5);
               initialMap.dictation[dt] = Math.max(initialMap.dictation[dt] || 0, estimatedMins);
@@ -118,7 +105,7 @@ export async function GET(request: Request) {
         skills: initialMap,
         xpSkills: initialXpMap,
         dates: rollingDates,
-        todayDate: getLocalDateStr(today),
+        todayDate: getLocalDateString(today),
       },
     });
   } catch (error: unknown) {
@@ -129,7 +116,7 @@ export async function GET(request: Request) {
         skills: {},
         xpSkills: {},
         dates: [],
-        todayDate: getLocalDateStr(new Date()),
+        todayDate: getLocalDateString(new Date()),
       },
     });
   }
@@ -140,27 +127,54 @@ export async function POST(request: Request) {
     const authUserId = await getAuthenticatedUserId(request);
     const userId = authUserId || "local_user";
 
+    if (userId !== "local_user" && isRateLimited(`skill_practice_${userId}`, 12, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Bạn đang đồng bộ tiến độ quá nhanh. Vui lòng chờ giây lát." },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { skill, minutes, xp, date } = body;
 
-    const normalizedSkill = normalizeSkill(skill);
-    // Client supplied telemetry must be bounded. The profile counter is updated
-    // from these values, so unlimited values would allow trivial XP inflation.
-    const validMinutes = typeof minutes === "number" && Number.isFinite(minutes) && minutes > 0
-      ? Math.min(240, Math.round(minutes))
+    const normalizedSkill = normalizeTelemetrySkill(skill);
+    // Client-supplied telemetry must be tightly bounded and rate/quota-limited (R7)
+    const boundedMinutes = typeof minutes === "number" && Number.isFinite(minutes) && minutes > 0
+      ? Math.min(60, Math.round(minutes))
       : 0;
-    const validXp = typeof xp === "number" && Number.isFinite(xp) && xp > 0
-      ? Math.min(150, Math.round(xp))
+    const boundedXp = typeof xp === "number" && Number.isFinite(xp) && xp > 0
+      ? Math.min(120, Math.round(xp))
       : 0;
-    const today = getLocalDateStr(new Date());
+    const today = getLocalDateString(new Date());
     const targetDate = date && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today;
 
     if (targetDate !== today) {
       return NextResponse.json({ success: false, error: "Practice can only be recorded for today" }, { status: 400 });
     }
 
-    if (validMinutes <= 0 && validXp <= 0) {
+    if (boundedMinutes <= 0 && boundedXp <= 0) {
       return NextResponse.json({ success: true, message: "No minutes or XP to record" });
+    }
+
+    let validMinutes = boundedMinutes;
+    let validXp = boundedXp;
+    if (userId !== "local_user") {
+      const quota = await consumeDailyTelemetryQuota(userId, targetDate, boundedXp, boundedMinutes);
+      validXp = quota.grantedXp;
+      validMinutes = quota.grantedMinutes;
+      if (validMinutes <= 0 && validXp <= 0) {
+        return NextResponse.json({
+          success: true,
+          quotaReached: true,
+          message: "Daily self-reported practice quota reached",
+          data: {
+            skill: normalizedSkill,
+            date: targetDate,
+            addedMinutes: 0,
+            addedXp: 0,
+          },
+        });
+      }
     }
 
     let updatedRecord: any = null;

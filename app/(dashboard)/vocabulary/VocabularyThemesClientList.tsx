@@ -86,6 +86,20 @@ export default function VocabularyThemesClientList({
     [learnedList]
   );
 
+  const aiSavedItems = useMemo(
+    () =>
+      learnedList.filter((item) => {
+        const themeId = (item as Record<string, any>)?.themeId;
+        const vid = String(item.vocabId || "");
+        return (
+          themeId === "t_ai_conversation_saved" ||
+          themeId === "t_ai_speaking_fixes" ||
+          vid.startsWith("ai_fix_")
+        );
+      }),
+    [learnedList]
+  );
+
   const totalLearnedWords = useMemo(
     () =>
       Object.values(learnedCountByTheme).reduce((sum, n) => sum + n, 0),
@@ -404,6 +418,65 @@ export default function VocabularyThemesClientList({
               />
             ))}
           </div>
+        )}
+
+        {/* AI Conversation Saved Words & Corrections Strip */}
+        {aiSavedItems.length > 0 && (
+          <section
+            aria-label="Sổ tay từ vựng từ Hội thoại AI"
+            className="rounded-2xl bg-surface border border-theme p-4 sm:p-5 space-y-3"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-bold text-main">
+                    Từ vựng &amp; Mẫu câu từ Hội thoại AI
+                  </h2>
+                  <p className="text-xs text-sub">
+                    {aiSavedItems.length} mục đã lưu vào lịch ôn tập SM-2
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  href="/review"
+                  className="h-8 px-3 rounded-lg bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 text-purple-700 dark:text-purple-300 text-xs font-semibold inline-flex items-center gap-1 hover:opacity-90 transition-opacity"
+                >
+                  <span>Ôn tập SM-2</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {aiSavedItems.slice(0, 6).map((item, idx) => {
+                const raw = item as Record<string, any>;
+                const wordText = String(raw.word || item.vocabId || "").replace(/^ai_fix_[a-z0-9]+_/, "");
+                const meaningText = raw.definitionVn || raw.definition || "Từ vựng luyện nói cùng AI";
+                return (
+                  <div
+                    key={`${item.vocabId}_${idx}`}
+                    className="p-2.5 rounded-xl bg-canvas-subtle border border-theme flex flex-col justify-between gap-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-main truncate">
+                        {wordText}
+                      </span>
+                      {raw.phonetic && (
+                        <span className="text-[0.6875rem] font-mono text-muted-theme shrink-0">
+                          {raw.phonetic}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-sub line-clamp-2">{meaningText}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         )}
 
         {/* Load More / End Indicator */}

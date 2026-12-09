@@ -6,23 +6,28 @@ import { resolveNextUnifiedStreak } from "@/infrastructure/services/streakServic
 import { calculateLevelFromXp } from "@/shared/utils/xp";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
+import {
+  consumeDailyTelemetryQuota,
+  normalizeTelemetrySkill,
+} from "@/infrastructure/security/telemetryGuard";
 
 /**
- * Server-Authoritative User Activity Award Endpoint
- * Securely increments XP, Coins, and Practice Time in PostgreSQL
- * and updates DailySkillPractice records with bounds checking.
+ * Server-Hardened Activity Telemetry Award Endpoint (R7, D9).
+ * - Never mints unverified client coins (`awardedCoins = 0`; coins come from level-ups or dedicated authoritative routes).
+ * - Enforces per-user burst rate limit (12/min) and daily telemetry quota (500 XP / 180 mins).
+ * - Wraps profile progression, conditional level-up bonus, streak update, and DailySkillPractice in a single $transaction.
  */
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     const body = await request.json().catch(() => ({}));
-    const { xp = 0, coins = 0, minutes = 0, skill = "vocab" } = body;
+    const { xp = 0, minutes = 0, skill = "vocab" } = body;
 
-    // Bounds checking & sanity validation (prevent client spoofing absurd values)
-    const safeXp = Math.max(0, Math.min(100, Math.round(Number(xp) || 0)));
-    const safeCoins = Math.max(0, Math.min(50, Math.round(Number(coins) || 0)));
-    const safeMinutes = Math.max(0, Math.min(60, Math.round(Number(minutes) || 0)));
-    const safeSkill = String(skill || "vocab").toLowerCase().slice(0, 30);
+    // Bounds checking & sanity validation; open telemetry NEVER trusts client coin payloads (R7/D9)
+    const boundedXp = Math.max(0, Math.min(50, Math.round(Number(xp) || 0)));
+    const safeCoins = 0;
+    const boundedMinutes = Math.max(0, Math.min(30, Math.round(Number(minutes) || 0)));
+    const safeSkill = normalizeTelemetrySkill(skill);
 
     // If unauthenticated (Guest / Local User Mode), return accepted payload without DB mutation
     if (!userId || userId === "local_user" || userId.startsWith("local_user") || userId === "guest_user") {
@@ -31,9 +36,9 @@ export async function POST(request: Request) {
         guest: true,
         message: "Activity tracked in guest mode.",
         data: {
-          awardedXp: safeXp,
+          awardedXp: boundedXp,
           awardedCoins: safeCoins,
-          awardedMinutes: safeMinutes,
+          awardedMinutes: boundedMinutes,
         },
       });
     }
@@ -46,138 +51,179 @@ export async function POST(request: Request) {
     }
 
     const todayStr = getLocalDateString(new Date());
+    const quota = await consumeDailyTelemetryQuota(userId, todayStr, boundedXp, boundedMinutes);
+    const safeXp = quota.grantedXp;
+    const safeMinutes = quota.grantedMinutes;
+
+    if (safeXp <= 0 && safeMinutes <= 0) {
+      return NextResponse.json({
+        success: true,
+        quotaReached: true,
+        message: "Đã đạt giới hạn ghi nhận tự động trong ngày.",
+        data: {
+          awardedXp: 0,
+          awardedCoins: 0,
+          awardedMinutes: 0,
+        },
+      });
+    }
 
     const result = await safeDbExecute(async () => {
-      // 0. Check server-authoritative 2X XP multipliers (VIP Premium or active Double XP Boost)
-      const bonusState = await prisma.profile.findUnique({
-        where: { id: userId },
-        select: { isPremium: true, doubleXpUntil: true },
-      });
-      const hasDoubleXp = Boolean(
-        bonusState?.isPremium ||
-          (bonusState?.doubleXpUntil && new Date(bonusState.doubleXpUntil).getTime() > Date.now())
-      );
-      const grantedXp = hasDoubleXp ? safeXp * 2 : safeXp;
+      return await prisma.$transaction(async (tx) => {
+        // 0. Check server-authoritative 2X XP multipliers (VIP Premium or active Double XP Boost)
+        const bonusState =
+          typeof (tx.profile as any)?.findUnique === "function"
+            ? await tx.profile.findUnique({
+                where: { id: userId },
+                select: { isPremium: true, doubleXpUntil: true },
+              })
+            : null;
+        const hasDoubleXp = Boolean(
+          bonusState?.isPremium ||
+            (bonusState?.doubleXpUntil && new Date(bonusState.doubleXpUntil).getTime() > Date.now())
+        );
+        const grantedXp = hasDoubleXp ? safeXp * 2 : safeXp;
 
-      // 1. Atomically increment stats on profile
-      const updatedProfile = await prisma.profile.update({
-        where: { id: userId },
-        data: {
-          totalXp: { increment: grantedXp },
-          coins: { increment: safeCoins },
-          minutesStudied: { increment: safeMinutes },
-          updatedAt: new Date(),
-        },
-        select: {
-          id: true,
-          totalXp: true,
-          level: true,
-          title: true,
-          coins: true,
-          minutesStudied: true,
-          currentStreak: true,
-          longestStreak: true,
-          streakFreezes: true,
-        },
-      });
-
-      // 2. Check for level up
-      const { level: computedLevel, title: computedTitle } = calculateLevelFromXp(updatedProfile.totalXp);
-      let levelUp = false;
-      let finalLevel = updatedProfile.level;
-      let finalTitle = updatedProfile.title;
-
-      if (computedLevel > updatedProfile.level) {
-        levelUp = true;
-        finalLevel = computedLevel;
-        finalTitle = computedTitle;
-        const levelUpCoinsBonus = 100 * computedLevel;
-
-        await prisma.profile.update({
+        // 1. Atomically increment stats on profile
+        const updatedProfile = await tx.profile.update({
           where: { id: userId },
           data: {
-            level: finalLevel,
-            title: finalTitle,
-            coins: { increment: levelUpCoinsBonus },
+            totalXp: { increment: grantedXp },
+            minutesStudied: { increment: safeMinutes },
+            updatedAt: new Date(),
+          },
+          select: {
+            id: true,
+            totalXp: true,
+            level: true,
+            title: true,
+            coins: true,
+            minutesStudied: true,
+            currentStreak: true,
+            longestStreak: true,
+            streakFreezes: true,
           },
         });
-      }
 
-      // Check whether today already has any practice recorded prior to this award
-      const existingPracticeToday = await prisma.dailySkillPractice.findFirst({
-        where: {
-          userId,
-          date: todayStr,
-        },
-      });
-      const isFirstActivityToday = !existingPracticeToday;
+        // 2. Race-safe level up & bonus coin guard via conditional updateMany (D9)
+        const { level: computedLevel, title: computedTitle } = calculateLevelFromXp(updatedProfile.totalXp);
+        let levelUp = false;
+        let finalLevel = updatedProfile.level;
+        let finalTitle = updatedProfile.title;
+        let awardedLevelCoins = 0;
 
-      // Resolve unified streak BEFORE inserting today's DailySkillPractice row
-      let finalStreak = updatedProfile.currentStreak;
-      let finalLongest = updatedProfile.longestStreak;
-      let finalFreezes = updatedProfile.streakFreezes ?? 0;
+        if (computedLevel > updatedProfile.level) {
+          const levelUpCoinsBonus = 100 * computedLevel;
+          const levelGuard =
+            typeof (tx.profile as any)?.updateMany === "function"
+              ? await tx.profile.updateMany({
+                  where: {
+                    id: userId,
+                    level: { lt: computedLevel },
+                  },
+                  data: {
+                    level: computedLevel,
+                    title: computedTitle,
+                    coins: { increment: levelUpCoinsBonus },
+                  },
+                })
+              : await tx.profile
+                  .update({
+                    where: { id: userId },
+                    data: {
+                      level: computedLevel,
+                      title: computedTitle,
+                      coins: { increment: levelUpCoinsBonus },
+                    },
+                  })
+                  .then(() => ({ count: 1 }));
 
-      if (isFirstActivityToday) {
-        const streakRes = await resolveNextUnifiedStreak(prisma as any, {
-          userId,
-          now: new Date(`${todayStr}T12:00:00.000+07:00`),
-          currentStreak: updatedProfile.currentStreak,
-          longestStreak: updatedProfile.longestStreak,
-          streakFreezes: updatedProfile.streakFreezes ?? 0,
-          alreadyCountedTodayOverride: false,
-        });
-        finalStreak = streakRes.newStreak;
-        finalLongest = streakRes.newLongestStreak;
-        finalFreezes = streakRes.newFreezes;
+          if (levelGuard.count > 0) {
+            levelUp = true;
+            finalLevel = computedLevel;
+            finalTitle = computedTitle;
+            awardedLevelCoins = levelUpCoinsBonus;
+          }
+        }
 
-        await prisma.profile.update({
-          where: { id: userId },
-          data: {
-            currentStreak: finalStreak,
-            longestStreak: finalLongest,
-            streakFreezes: finalFreezes,
-          },
-        });
-      }
-
-      // 3. Upsert DailySkillPractice entry for today
-      if (safeMinutes > 0 || grantedXp > 0) {
-        await prisma.dailySkillPractice.upsert({
+        // Check whether today already has any practice recorded prior to this award
+        const existingPracticeToday = await tx.dailySkillPractice.findFirst({
           where: {
-            userId_skill_date: {
+            userId,
+            date: todayStr,
+          },
+        });
+        const isFirstActivityToday = !existingPracticeToday;
+
+        // Resolve unified streak BEFORE inserting today's DailySkillPractice row
+        let finalStreak = updatedProfile.currentStreak;
+        let finalLongest = updatedProfile.longestStreak;
+        let finalFreezes = updatedProfile.streakFreezes ?? 0;
+
+        if (isFirstActivityToday) {
+          const streakRes = await resolveNextUnifiedStreak(tx as any, {
+            userId,
+            now: new Date(`${todayStr}T12:00:00.000+07:00`),
+            currentStreak: updatedProfile.currentStreak,
+            longestStreak: updatedProfile.longestStreak,
+            streakFreezes: updatedProfile.streakFreezes ?? 0,
+            alreadyCountedTodayOverride: false,
+          });
+          finalStreak = streakRes.newStreak;
+          finalLongest = streakRes.newLongestStreak;
+          finalFreezes = streakRes.newFreezes;
+
+          await tx.profile.update({
+            where: { id: userId },
+            data: {
+              currentStreak: finalStreak,
+              longestStreak: finalLongest,
+              streakFreezes: finalFreezes,
+            },
+          });
+        }
+
+        // 3. Upsert DailySkillPractice entry for today
+        if (safeMinutes > 0 || grantedXp > 0) {
+          await tx.dailySkillPractice.upsert({
+            where: {
+              userId_skill_date: {
+                userId,
+                skill: safeSkill,
+                date: todayStr,
+              },
+            },
+            update: {
+              minutes: { increment: safeMinutes },
+              xpEarned: { increment: grantedXp },
+              updatedAt: new Date(),
+            },
+            create: {
               userId,
               skill: safeSkill,
               date: todayStr,
+              minutes: safeMinutes,
+              xpEarned: grantedXp,
             },
-          },
-          update: {
-            minutes: { increment: safeMinutes },
-            xpEarned: { increment: grantedXp },
-            updatedAt: new Date(),
-          },
-          create: {
-            userId,
-            skill: safeSkill,
-            date: todayStr,
-            minutes: safeMinutes,
-            xpEarned: grantedXp,
-          },
-        });
-      }
+          });
+        }
 
-      return {
-        totalXp: updatedProfile.totalXp,
-        awardedXp: grantedXp,
-        multiplier: hasDoubleXp ? 2 : 1,
-        level: finalLevel,
-        title: finalTitle,
-        coins: updatedProfile.coins + (levelUp ? 100 * computedLevel : 0),
-        minutesStudied: updatedProfile.minutesStudied,
-        currentStreak: finalStreak,
-        longestStreak: finalLongest,
-        streakFreezes: finalFreezes,
-        levelUp,
-      };
+        return {
+          totalXp: updatedProfile.totalXp,
+          awardedXp: grantedXp,
+          awardedCoins: awardedLevelCoins,
+          awardedMinutes: safeMinutes,
+          multiplier: hasDoubleXp ? 2 : 1,
+          level: finalLevel,
+          title: finalTitle,
+          coins: updatedProfile.coins + awardedLevelCoins,
+          minutesStudied: updatedProfile.minutesStudied,
+          currentStreak: finalStreak,
+          longestStreak: finalLongest,
+          streakFreezes: finalFreezes,
+          levelUp,
+        };
+      });
     }, "Activity Award Persistence");
 
     // Invalidate RAM cache for dashboard and analytics to immediately reflect new XP/Level/Coins

@@ -165,3 +165,63 @@ Kiểm tra lại ngay `/api/health/ping`, `/`, `/login`, `/dashboard` và `/stud
    - **Kiểm tra giao diện `/premium`:** mở `https://xpenglishvoca.vercel.app/premium`, nếu các nút chọn gói hiển thị `Chưa mở bán` (trạng thái vô hiệu hóa) → công tắc thực tế trên bản đang chạy đang **TẮT**.
 
 > **Lưu ý pháp chế:** Toàn bộ nội dung FAQ hoàn tiền, quyền lợi gói và điều khoản thanh toán trên `/premium` và `/premium/checkout` **cần được luật sư hoặc bộ phận pháp chế xem xét và phê duyệt** trước khi bật `PAYMENTS_ENABLED="true"` để mở thanh toán thật.
+
+
+---
+
+## 7. Quản trị Chi phí, Giới hạn Token & Bảo mật Gemini API
+
+### 7.1. Cấu hình Model tập trung (`shared/constants/aiEngine.ts`)
+
+- Hệ thống sử dụng duy nhất 1 nguồn cấu hình tại [`shared/constants/aiEngine.ts`](../shared/constants/aiEngine.ts):
+  - `DEFAULT_GEMINI_PRIMARY_MODEL = "gemini-2.5-flash"` (env override: `GEMINI_PRIMARY_MODEL`)
+  - `DEFAULT_GEMINI_FALLBACK_MODEL = "gemini-2.5-flash-lite"` (env override: `GEMINI_FALLBACK_MODEL`)
+  - Mảng retry `GEMINI_MODELS = [PRIMARY_GEMINI_MODEL, FALLBACK_GEMINI_MODEL]` (tối đa 2 upstream calls nếu model chính lỗi non-429; dừng ngay nếu gặp `429`).
+- Lưu ý triển khai Vercel/Node: khi đổi `GEMINI_PRIMARY_MODEL` hoặc `GEMINI_FALLBACK_MODEL` trên Production, **cần redeploy** để toàn bộ serverless routes nhận giá trị mới.
+
+### 7.2. Bảng kiểm kê MỌI route / service gọi Gemini API
+
+> API Key luôn đọc server-side qua `GEMINI_API_KEY` (`getServerGeminiApiKey()` trừ `study-rooms/[id]/messages`, `aiSubtitleRefiner`, `videoComprehensionService` đang đọc trực tiếp `process.env.GEMINI_API_KEY` — tuyệt đối không dùng `NEXT_PUBLIC_GEMINI_API_KEY`).
+
+| Route (hoặc endpoint gọi vào service) | Vị trí gọi Gemini (`file:dòng`) | Cần đăng nhập? | Giới hạn theo người dùng / IP hiện tại | Giới hạn kích thước đầu vào & output | Timeout `fetch` |
+|---|---|---|---|---|---|
+| `POST /api/ai/chat` (conversation / quick_ask / tutor) | `app/api/ai/chat/route.ts:792` | Không bắt buộc (Guest được thử có giới hạn; có DB 503 guard) | `60 req/phút/user` (đăng nhập) · `10 req/phút/IP` (guest); **chưa có trần lượt gọi Gemini/ngày** (chỉ giới hạn XP `50 XP/ngày` quick_ask/tutor) | Tối đa `16` tin nhắn gần nhất, `1000` ký tự/turn, lọc/cắt ngắn `topic*`, `persona*`, `userLevel`, `previousWords`; `maxOutputTokens: 2048` | `AbortSignal.timeout(15_000)` (`15s`) |
+| `POST /api/ai/grammar` (tạo 5 bài tập ngữ pháp) | `app/api/ai/grammar/route.ts:107` | Có để gọi Gemini (guest nhận fallback tĩnh tại `:140-215`) | `25 req/phút` (`userId` hoặc IP guest); **chưa có trần/ngày** | Theo `topic` từ `grammarContent.ts` (hoặc chuỗi `topic` nếu không khớp bài); `maxOutputTokens: 4096` | **Chưa có timeout** |
+| `POST /api/ai/grammar/explain` (`mode="guide"`) | `app/api/ai/grammar/explain/route.ts:97` | Có (`getAuthenticatedUserId`, 401) | `20 req/phút/user`; cache `sharedStore` 30 ngày; **chưa có trần/ngày** | `topic` khớp regex 1–64 từ bài học tĩnh; `maxOutputTokens: 3000` | **Chưa có timeout** |
+| `POST /api/ai/grammar/explain` (`mode="chat"`) | `app/api/ai/grammar/explain/route.ts:181` | Có (`getAuthenticatedUserId`, 401) | `20 req/phút/user`; **chưa có trần/ngày** | **Chưa giới hạn độ dài `messages`**; `maxOutputTokens: 1024` | **Chưa có timeout** |
+| `POST /api/ai/writing` (chấm bài Writing tự do) | `app/api/ai/writing/route.ts:76` | Có (`getAuthenticatedUserId`, 401) | `15 req/phút/user`; **chưa có trần/ngày** | **Chưa giới hạn độ dài tối đa `topic` / `essay`**; `maxOutputTokens: 2048` | **Chưa có timeout** |
+| `POST /api/ai/exam-explain` (giải thích câu hỏi thi) | `app/api/ai/exam-explain/route.ts:79` | Có (`requireAuthenticatedAiCaller`, 401 + 503 guard) | `15 req/phút/user`; **chưa có trần/ngày** | **Chưa giới hạn độ dài `questionText` / `passageText` / `transcriptText`**; `maxOutputTokens: 1000` | **Chưa có timeout** |
+| `POST /api/ai/exam-generate` (sinh đề thi TOEIC/IELTS AI) | `app/api/ai/exam-generate/route.ts:76` | Có (`requireAuthenticatedAiCaller`, 401 + 503 guard) | `10 req/phút/user`; **chưa có trần/ngày** | **Chưa chặn trần `questionCount` khi gọi Gemini** (chỉ cap 20 ở mock); **chưa set `maxOutputTokens`** | **Chưa có timeout** |
+| `POST /api/ai/exam-writing-grade` (chấm IELTS/TOEIC Writing) | `app/api/ai/exam-writing-grade/route.ts:73` | Có (`requireAuthenticatedAiCaller`, 401 + 503 guard) | `10 req/phút/user`; **chưa có trần/ngày** | Chỉ chặn tối thiểu `>= 10` ký tự; **chưa chặn độ dài tối đa `userEssay`**, **chưa set `maxOutputTokens`** | **Chưa có timeout** |
+| `POST /api/ai/ui-critique` (đánh giá góp ý giao diện) | `app/api/ai/ui-critique/route.ts:59` | Có (`requireAuthenticatedAiCaller`, 401 + 503 guard) | `5 req/phút/user`; **chưa có trần/ngày** | **Chưa giới hạn độ dài `comments` / `route`**; `maxOutputTokens: 2048` | **Chưa có timeout** |
+| `POST /api/study-rooms/[id]/messages` (nhắc `@ai` mentor) | `app/api/study-rooms/[id]/messages/route.ts:192` | Có (`getAuthenticatedUserId`, 401) | **Chưa có rate limit riêng cho `@ai` hoặc message/ngày** | **Chưa giới hạn độ dài `content` / `query`**, **chưa set `maxOutputTokens`** | **Chưa có timeout** |
+| `POST /api/youtube/study-set` (flashcard & quiz video) | `app/api/youtube/study-set/route.ts:269` | Không bắt buộc (`checkConversationalAiRateLimit`) | `12 req/phút/user` · `5 req/phút/IP` (guest); **chưa có trần/ngày** | Cắt tối đa `60` dòng phụ đề đầu (`subtitles.slice(0, 60)`), chưa cap ký tự/dòng; `maxOutputTokens: 3000` | `AbortSignal.timeout(8_000)` (`8s`) |
+| `POST /api/youtube/ai-transcribe` -> `videoAiTranscribeService` | `features/myvideo/services/videoAiTranscribeService.ts:186` | Không bắt buộc (`checkConversationalAiRateLimit`) | `15 req/phút/user` · `5 req/phút/IP` (guest); **chưa có trần/ngày** | Tối đa `3 chunks x 5.500` ký tự transcript; `maxOutputTokens: 4000` | `AbortSignal.timeout(12_000)` (`12s`) |
+| `GET`/`POST /api/video-catalog/lessons/[id]/quiz` -> `videoComprehensionService` | `features/listening/services/videoComprehensionService.ts:271` | **Không** (chỉ kiểm trong `POST` sau khi đã gọi `getVideoLessonQuiz(id)`) | **Chưa có rate limit** (có `memoryCache` theo `lessonId`) | Toàn bộ `lesson.segments` từ DB; **chưa set `maxOutputTokens`** | **Chưa có timeout** |
+| `GET`/`POST /api/youtube/captions`, `POST /api/youtube/subtitles/{download,inject}` -> `aiSubtitleRefiner` | `features/listening/services/aiSubtitleRefiner.ts:139` | Không bắt buộc (`checkConversationalAiRateLimit` trên `force=1` và download/inject) | `15/5 req/phút` (`captions?force=1`), `30/10 req/phút` (`download`/`inject`); chỉ chạy nếu ASR < 25% dấu câu & `<= 8` batch | Tối đa `8` batch x `<= 220` từ/lần (~1.760 từ); `maxOutputTokens: 2500` | `AbortController` `6.500ms` (`6.5s`) |
+
+> Ngoài ra: `app/api/ai/pronunciation/route.ts` dùng Levenshtein nội bộ (không gọi Gemini); `app/api/ai/chatbot/recommendations/route.ts` chỉ truy vấn DB/cache (không gọi Gemini); `app/api/tts/route.ts` gọi Google Translate TTS endpoint (không gọi Gemini).
+
+### 7.3. Đề xuất Hạn mức Ngày (Daily Per-User / IP Quota) & Bảo vệ chi phí tiếp theo
+
+Vì phần lớn route hiện tại chỉ giới hạn theo cửa sổ **1 phút trên RAM** (`isRateLimited`), nếu một user/IP lặp đều đặn cả ngày hoặc khi scale nhiều serverless instances, chi phí Gemini vẫn có thể tăng đột biến. Đề xuất các ngưỡng áp dụng qua `sharedStore` / `consumeDailyCounterQuota`:
+
+| Nhóm tính năng | Người dùng đăng nhập (đề xuất/ngày) | Khách Guest / IP (đề xuất/ngày) | Khuyến nghị kỹ thuật kèm theo |
+|---|---|---|---|
+| Hội thoại AI & Gia sư (`/api/ai/chat`) | `120 lượt/ngày` (đủ ~12–15 phiên đầy đủ để chạm trần `240 XP/ngày`) | `15 lượt/ngày/IP` (hiện chỉ có `10 req/phút`) | Cảnh báo mềm khi còn 10 lượt; ép dùng `FALLBACK_GEMINI_MODEL` nếu vượt 80% |
+| Chấm Writing & Thi thử (`writing`, `exam-writing-grade`, `exam-generate`, `exam-explain`) | `40 lượt/ngày` | Bắt buộc đăng nhập (đã chặn `401`) | Thêm `maxLength` input (vd. 15.000 ký tự bài essay), `maxOutputTokens`, `AbortSignal.timeout(15_000)` |
+| Ngữ pháp & `@ai` phòng học (`grammar`, `grammar/explain`, `study-rooms/[id]/messages`) | `60 lượt/ngày` (`@ai` riêng tối đa `20 lượt/ngày/user`) | `grammar` đã rơi về fallback tĩnh cho guest | Bổ sung `isRateLimited` + `AbortSignal.timeout(12_000)` + `maxOutputTokens` |
+| YouTube AI (`study-set`, `ai-transcribe`, `video quiz`, `subtitles refiner`) | `30 lượt/ngày` | `5 lượt/ngày/IP` (hoặc yêu cầu đăng nhập cho `ai-transcribe`) | Cache kết quả theo `videoId` trên `sharedStore` / DB để tránh gọi lặp cùng video |
+
+### 7.4. Danh sách vận hành Google Cloud Console (Thực hiện thủ công khi mở Production)
+
+1. **Thiết lập Ngân sách & Cảnh báo Chi phí (Google Cloud Billing -> Budgets & Alerts):**
+   - Tạo Budget theo tháng cho Project chứa Gemini API Key (ví dụ ngưỡng cảnh báo email/Slack tại **50%**, **80%**, **100%** ngân sách).
+   - Đặt hạn mức Quota cứng (`Requests per minute` / `Tokens per minute`) trong Google AI Studio / Google Cloud Console API Quotas tương xứng lưu lượng thực tế.
+2. **Khóa phạm vi API Key (API Key Restrictions trong Google Cloud Credentials):**
+   - **API restrictions:** chỉ cấp quyền duy nhất cho **Generative Language API** (`generativelanguage.googleapis.com`), không để *Don't restrict key*.
+   - **Application / IP restrictions:** nếu Vercel sử dụng Static IPs hoặc qua proxy cố định, khóa theo IP egress; tối thiểu tách **2 API key riêng** cho `Development/Preview` (quota thấp) và `Production`.
+   - **Quy tắc bảo mật khóa:** tuyệt đối không commit `.env*`, không dùng biến `NEXT_PUBLIC_GEMINI_API_KEY`, và kiểm tra log/stack trace trước khi đẩy lên client (`safeApiErrorMessage`).
+3. **Kế hoạch vá kỹ thuật đồng bộ sau giai đoạn Hội thoại AI:**
+   - Chuẩn hóa toàn bộ 9 vị trí `fetch(generativelanguage...)` chưa có timeout để dùng `AbortSignal.timeout(12_000..15_000)` và giới hạn `maxOutputTokens` + kích thước prompt.
+   - Đưa rate limit / daily quota từ RAM `Map` sang `ephemeral_states` / Redis để không bị reset khi serverless cold start.

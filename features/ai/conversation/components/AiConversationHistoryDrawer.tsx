@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ChevronRight, ExternalLink, History, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, ExternalLink, History, Trash2, X } from "lucide-react";
 import { ShimmerBox } from "@/shared/components/feedback/ShimmerSkeleton";
 import type { PastSession } from "../types";
 import {
@@ -19,6 +19,7 @@ interface AiConversationHistoryDrawerProps {
   onSelectPastSession: (session: PastSession | null) => void;
   isLoadingHistory: boolean;
   onOpenSessionResult?: (sessionId: string) => void;
+  onDeletePastSession?: (sessionId: string) => Promise<boolean> | boolean;
 }
 
 export function AiConversationHistoryDrawer({
@@ -29,7 +30,21 @@ export function AiConversationHistoryDrawer({
   onSelectPastSession,
   isLoadingHistory,
   onOpenSessionResult,
+  onDeletePastSession,
 }: AiConversationHistoryDrawerProps) {
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleConfirmDelete = async (sessionId: string) => {
+    if (!onDeletePastSession || !sessionId || deletingId) return;
+    setDeletingId(sessionId);
+    try {
+      await onDeletePastSession(sessionId);
+    } finally {
+      setDeletingId(null);
+      setConfirmDeleteId(null);
+    }
+  };
   const handleViewFullResult = (session: PastSession) => {
     if (!session?.sessionId) return;
     saveConversationResultSnapshot(sessionRecordToConversationSnapshot(session));
@@ -104,16 +119,49 @@ export function AiConversationHistoryDrawer({
                       <span>Danh sách</span>
                     </button>
 
-                    {onOpenSessionResult && selectedPastSession?.sessionId && (
-                      <button
-                        type="button"
-                        onClick={() => handleViewFullResult(selectedPastSession)}
-                        className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1 cursor-pointer"
-                      >
-                        <span>Mở trang đánh giá</span>
-                        <ExternalLink className="w-3 h-3 shrink-0" />
-                      </button>
-                    )}
+                    <div className="flex items-center gap-3 shrink-0">
+                      {onDeletePastSession && selectedPastSession?.sessionId && (
+                        confirmDeleteId === selectedPastSession.sessionId ? (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={deletingId === selectedPastSession.sessionId}
+                              onClick={() => handleConfirmDelete(selectedPastSession.sessionId)}
+                              className="h-7 px-2.5 rounded-md bg-[var(--color-danger)] text-[var(--color-primary-contrast)] text-xs font-semibold cursor-pointer disabled:opacity-60"
+                            >
+                              {deletingId === selectedPastSession.sessionId ? "Đang xóa..." : "Xác nhận xóa"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="h-7 px-2 rounded-md border border-theme text-xs font-semibold text-sub hover:text-main cursor-pointer"
+                            >
+                              Hủy
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(selectedPastSession.sessionId)}
+                            className="text-xs font-semibold text-crimson-text hover:underline inline-flex items-center gap-1 cursor-pointer"
+                            aria-label="Xóa buổi hội thoại này"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                            <span>Xóa</span>
+                          </button>
+                        )
+                      )}
+                      {onOpenSessionResult && selectedPastSession?.sessionId && (
+                        <button
+                          type="button"
+                          onClick={() => handleViewFullResult(selectedPastSession)}
+                          className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <span>Mở trang đánh giá</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {(() => {
@@ -196,38 +244,78 @@ export function AiConversationHistoryDrawer({
                       ? new Date(session.createdAt).toLocaleDateString("vi-VN")
                       : "Hôm nay";
 
-                    return (
-                      <button
-                        key={session.sessionId || idx}
-                        type="button"
-                        onClick={() => onSelectPastSession(session)}
-                        className="w-full text-left px-4 sm:px-5 py-3.5 hover:bg-surface-hover transition-colors flex items-center justify-between gap-3 cursor-pointer group"
-                      >
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-emerald-accent shrink-0" aria-hidden="true" />
-                            <span className="text-[0.8125rem] font-bold text-main truncate group-hover:text-brand-text transition-colors">
-                              {topic.name}
-                            </span>
-                            <span className="text-xs text-muted-theme shrink-0">{dateLabel}</span>
-                          </div>
-                          <p className="text-xs text-sub pl-4 tabular-nums">
-                            {durationMins}, +{session.xpEarned || 35} XP
-                          </p>
-                        </div>
+                    const isConfirmingDelete = confirmDeleteId === session.sessionId;
+                    const isDeleting = deletingId === session.sessionId;
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          <div className="text-right">
-                            <span className="text-sm font-bold text-brand-text tabular-nums block leading-tight">
-                              {session.overallScore || 85}
-                            </span>
-                            <span className="text-xs font-semibold text-muted-theme">
-                              Hạng {session.grade || "A"}
-                            </span>
+                    return (
+                      <div
+                        key={session.sessionId || idx}
+                        className="w-full px-4 sm:px-5 py-3 hover:bg-surface-hover transition-colors flex items-center justify-between gap-2 group"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onSelectPastSession(session)}
+                          className="flex-1 min-w-0 text-left flex items-center justify-between gap-3 cursor-pointer py-0.5"
+                        >
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-emerald-accent shrink-0" aria-hidden="true" />
+                              <span className="text-[0.8125rem] font-bold text-main truncate group-hover:text-brand-text transition-colors">
+                                {topic.name}
+                              </span>
+                              <span className="text-xs text-muted-theme shrink-0">{dateLabel}</span>
+                            </div>
+                            <p className="text-xs text-sub pl-4 tabular-nums">
+                              {durationMins}, +{session.xpEarned || 35} XP
+                            </p>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-muted-theme group-hover:text-brand-text transition-colors shrink-0" />
-                        </div>
-                      </button>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="text-right">
+                              <span className="text-sm font-bold text-brand-text tabular-nums block leading-tight">
+                                {session.overallScore || 85}
+                              </span>
+                              <span className="text-xs font-semibold text-muted-theme">
+                                Hạng {session.grade || "A"}
+                              </span>
+                            </div>
+                            <ChevronRight className="w-4 h-4 text-muted-theme group-hover:text-brand-text transition-colors shrink-0" />
+                          </div>
+                        </button>
+
+                        {onDeletePastSession && session.sessionId && (
+                          isConfirmingDelete ? (
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                disabled={isDeleting}
+                                onClick={() => handleConfirmDelete(session.sessionId)}
+                                className="h-8 px-2.5 rounded-lg bg-[var(--color-danger)] text-[var(--color-primary-contrast)] text-xs font-semibold cursor-pointer disabled:opacity-60"
+                              >
+                                {isDeleting ? "..." : "Xóa?"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                aria-label="Hủy xóa"
+                                className="w-8 h-8 rounded-lg border border-theme text-sub hover:text-main flex items-center justify-center cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(session.sessionId)}
+                              aria-label={`Xóa buổi hội thoại ${topic.name}`}
+                              title="Xóa buổi hội thoại"
+                              className="w-9 h-9 rounded-lg text-muted-theme hover:text-crimson-text hover:bg-crimson-tint/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          )
+                        )}
+                      </div>
                     );
                   })}
                 </div>

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getGrammarLesson } from "@/features/grammar/data/grammarContent";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
-import { getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
+import { GEMINI_MODELS, getServerGeminiApiKey } from "@/infrastructure/security/aiGuard";
 import { getTrustedClientIp, safeApiErrorMessage } from "@/infrastructure/security/validation";
 
 export async function POST(req: NextRequest) {
@@ -99,7 +99,7 @@ Rules:
 - Use real-world IELTS/TOEIC-style sentences when possible
 - Return ONLY the JSON, no markdown, no code fences`;
 
-      const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+      const modelsToTry = GEMINI_MODELS;
 
       for (const modelName of modelsToTry) {
         try {

@@ -15,6 +15,7 @@ import {
   NormalizedCue,
 } from "@/features/listening/services/subtitleNormalizer";
 import { translateMissingVietnameseBatch } from "@/features/listening/services/subtitleTranslateHelper";
+import { GEMINI_MODELS } from "@/shared/constants/aiEngine";
 
 export interface AiGeneratedSubtitleItem {
   id: number;
@@ -150,7 +151,7 @@ export async function generateAiSubtitlesForVideo({
     const consumedLen = chunks.join(" ").length;
     const remainderText = cleanTranscript.length > consumedLen + 50 ? cleanTranscript.slice(consumedLen).trim() : "";
 
-    const modelsToTry = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    const modelsToTry = GEMINI_MODELS;
     let runningTime = 0.5;
     const allCues: NormalizedCue[] = [];
     const allVnPairs: { startTime: number; endTime: number; textVn: string }[] = [];

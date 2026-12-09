@@ -208,21 +208,45 @@ export const HighDpiWaveformChart: React.FC<HighDpiWaveformChartProps> = React.m
               <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop
                   offset="0%"
-                  stopColor={themeColor}
+                  style={
+                    darkThemeColor && darkThemeColor !== themeColor
+                      ? undefined
+                      : { stopColor: themeColor }
+                  }
                   stopOpacity="0.28"
-                  className="dark:[stop-color:var(--chart-accent-dark)]"
+                  className={
+                    darkThemeColor && darkThemeColor !== themeColor
+                      ? "[stop-color:var(--chart-accent)] dark:[stop-color:var(--chart-accent-dark)]"
+                      : undefined
+                  }
                 />
                 <stop
                   offset="65%"
-                  stopColor={themeColor}
+                  style={
+                    darkThemeColor && darkThemeColor !== themeColor
+                      ? undefined
+                      : { stopColor: themeColor }
+                  }
                   stopOpacity="0.08"
-                  className="dark:[stop-color:var(--chart-accent-dark)]"
+                  className={
+                    darkThemeColor && darkThemeColor !== themeColor
+                      ? "[stop-color:var(--chart-accent)] dark:[stop-color:var(--chart-accent-dark)]"
+                      : undefined
+                  }
                 />
                 <stop
                   offset="100%"
-                  stopColor={themeColor}
+                  style={
+                    darkThemeColor && darkThemeColor !== themeColor
+                      ? undefined
+                      : { stopColor: themeColor }
+                  }
                   stopOpacity="0.00"
-                  className="dark:[stop-color:var(--chart-accent-dark)]"
+                  className={
+                    darkThemeColor && darkThemeColor !== themeColor
+                      ? "[stop-color:var(--chart-accent)] dark:[stop-color:var(--chart-accent-dark)]"
+                      : undefined
+                  }
                 />
               </linearGradient>
             </defs>

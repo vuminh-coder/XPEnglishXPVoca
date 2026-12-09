@@ -30,6 +30,7 @@
   --color-brand-tint: var(--color-primary-tint);
   --color-brand-text: var(--color-primary-text);
   --color-brand-subtle: var(--color-primary-border);
+  --color-ai-accent: var(--color-accent-ai);
   --color-main: var(--color-text-primary);
   --color-sub: var(--color-text-secondary);
   --color-muted-theme: var(--color-text-muted);

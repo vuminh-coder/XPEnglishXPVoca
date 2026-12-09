@@ -11,6 +11,7 @@ import {
   History,
   CornerDownLeft,
   X,
+  Gauge,
 } from "lucide-react";
 import { Topic, AiPersona, ConversationDifficulty } from "../types";
 import { DEFAULT_FREE_TALK_TOPIC } from "../data/aiTopics";
@@ -32,6 +33,9 @@ interface AiConversationTopBarProps {
   currentDifficulty?: ConversationDifficulty;
   onCyclePersona?: () => void;
   onCycleDifficulty?: () => void;
+  onSelectDifficulty?: (diff: ConversationDifficulty) => void;
+  speechSpeed?: number;
+  onChangeSpeechSpeed?: (speed: number) => void;
   soundEnabled?: boolean;
   onToggleSound?: () => void;
   onOpenHistoryDrawer?: () => void;
@@ -49,6 +53,9 @@ export function AiConversationTopBar({
   currentDifficulty = "Beginner",
   onCyclePersona,
   onCycleDifficulty,
+  onSelectDifficulty,
+  speechSpeed = 1.0,
+  onChangeSpeechSpeed,
   soundEnabled = true,
   onToggleSound,
   onOpenHistoryDrawer,
@@ -173,9 +180,9 @@ export function AiConversationTopBar({
     "h-8.5 px-2.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer";
 
   return (
-    <div className="relative z-30 border-b border-theme px-3 xl:px-6 py-2.5 flex items-center justify-between gap-2 shrink-0 bg-surface">
+    <div className="relative z-30 border-b border-theme px-3 xl:px-5 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 shrink-0 bg-surface">
       {/* Left: Inline Topic Search + Dropdown Suggestions + Persona + Difficulty */}
-      <div className="flex items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
+      <div className="flex flex-wrap items-center gap-1 xl:gap-1.5 flex-1 min-w-0">
         <div
           ref={comboboxContainerRef}
           onMouseDown={() => {
@@ -197,7 +204,7 @@ export function AiConversationTopBar({
               inputRef.current?.focus();
             }
           }}
-          className="relative flex items-center gap-1.5 flex-1 min-w-0 max-w-[21.25rem] h-9 px-2.5 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover focus-within:ring-1 focus-within:ring-[var(--color-primary-ring)] transition-colors"
+          className="relative flex items-center gap-1.5 flex-1 min-w-[9.5rem] max-w-[15.5rem] 2xl:max-w-[20rem] h-9 px-2 rounded-lg hover:bg-surface-hover focus-within:bg-surface-hover focus-within:ring-1 focus-within:ring-[var(--color-primary-ring)] transition-colors"
         >
           <label
             htmlFor="conv-topic-inline-input"
@@ -293,7 +300,7 @@ export function AiConversationTopBar({
             }}
             placeholder={`Tìm hoặc nhập mới (${currentTopic.name})...`}
             title="Nhấp để tìm, chọn từ danh sách hoặc nhập chủ đề bất kỳ (Enter để bắt đầu)"
-            className="flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-xs font-semibold text-main placeholder:text-muted-theme placeholder:font-normal focus:outline-none"
+            className="w-0 flex-1 min-w-0 h-full bg-transparent border-0 p-0 text-xs font-semibold text-main placeholder:text-muted-theme placeholder:font-normal focus:outline-none truncate"
           />
 
           {isEditingTopic && (
@@ -374,26 +381,96 @@ export function AiConversationTopBar({
               resetTopicEditor();
               onCyclePersona?.();
             }}
-            className={`${ghostBtn} text-main hover:bg-surface-hover hover:text-brand-text active:scale-[0.98]`}
+            className={`${ghostBtn} bg-brand-tint border border-brand-subtle text-brand-text hover:opacity-90 active:scale-[0.98]`}
             title={`Nhấn để chuyển giọng AI (${currentPersona.name} · ${currentPersona.countryName} · ${currentPersona.accent})`}
           >
-            <Bot className="w-3.5 h-3.5 text-brand-text shrink-0" />
+            <Bot className="w-3.5 h-3.5 text-ai-accent shrink-0" />
             <span>{currentPersona.name}</span>
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            resetTopicEditor();
-            onCycleDifficulty?.();
-          }}
-          className={`${ghostBtn} text-main hover:bg-surface-hover hover:text-brand-text active:scale-[0.98]`}
-          title={`Nhấn để chuyển cấp độ (hiện tại: ${difficultyLabel})`}
-        >
-          <SlidersHorizontal className="w-3 h-3 text-muted-theme shrink-0" />
-          <span>{difficultyLabel}</span>
-        </button>
+        {/* Direct 3-Value Difficulty Pills (AGENTS.md #14) */}
+        {onSelectDifficulty ? (
+          <div
+            role="group"
+            aria-label="Độ khó hội thoại"
+            className="inline-flex items-center p-0.5 rounded-lg bg-canvas-subtle border border-theme shrink-0"
+          >
+            {(
+              [
+                { value: "Beginner" as ConversationDifficulty, label: "Dễ" },
+                { value: "Intermediate" as ConversationDifficulty, label: "Vừa" },
+                { value: "Advanced" as ConversationDifficulty, label: "Khó" },
+              ] as const
+            ).map((opt) => {
+              const active = currentDifficulty === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    resetTopicEditor();
+                    onSelectDifficulty(opt.value);
+                  }}
+                  className={`h-7 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? "bg-surface text-brand-text shadow-2xs border border-theme"
+                      : "text-sub hover:text-main"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              resetTopicEditor();
+              onCycleDifficulty?.();
+            }}
+            className={`${ghostBtn} text-main hover:bg-surface-hover hover:text-brand-text active:scale-[0.98]`}
+            title={`Nhấn để chuyển cấp độ (hiện tại: ${difficultyLabel})`}
+          >
+            <SlidersHorizontal className="w-3 h-3 text-muted-theme shrink-0" />
+            <span>{difficultyLabel}</span>
+          </button>
+        )}
+
+        {/* Desktop AI Voice Speed Pills (AC-UX-02) */}
+        {onChangeSpeechSpeed && (
+          <div
+            role="group"
+            aria-label="Tốc độ giọng nói AI"
+            className="inline-flex items-center p-0.5 rounded-lg bg-canvas-subtle border border-theme shrink-0"
+            title="Chỉnh tốc độ đọc của gia sư AI"
+          >
+            <Gauge className="w-3 h-3 text-muted-theme ml-1.5 mr-1 shrink-0 hidden xl:block" aria-hidden="true" />
+            {[0.75, 1.0, 1.25].map((spd) => {
+              const active = Math.abs(speechSpeed - spd) < 0.05;
+              return (
+                <button
+                  key={spd}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    resetTopicEditor();
+                    onChangeSpeechSpeed(spd);
+                  }}
+                  className={`h-7 px-1.5 rounded-md text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                    active
+                      ? "bg-surface text-brand-text shadow-2xs border border-theme"
+                      : "text-sub hover:text-main"
+                  }`}
+                >
+                  {spd === 1 ? "1.0x" : `${spd}x`}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Right: Controls + Evaluate Action */}
@@ -402,8 +479,9 @@ export function AiConversationTopBar({
           <button
             type="button"
             onClick={onToggleSound}
+            aria-label={soundEnabled ? "Tắt tự động phát âm" : "Bật tự động phát âm"}
             title={soundEnabled ? "Tắt tự động phát âm" : "Bật tự động phát âm"}
-            className={`h-8.5 px-2.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`h-8.5 px-2 2xl:px-2.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               soundEnabled
                 ? "text-brand-text hover:bg-brand-tint"
                 : "text-sub hover:bg-surface-hover"
@@ -414,7 +492,7 @@ export function AiConversationTopBar({
             ) : (
               <VolumeX className="w-3.5 h-3.5 shrink-0" />
             )}
-            <span className="hidden xl:inline">{soundEnabled ? "Bật âm" : "Tắt âm"}</span>
+            <span className="hidden 2xl:inline">{soundEnabled ? "Bật âm" : "Tắt âm"}</span>
           </button>
         )}
 
@@ -425,7 +503,7 @@ export function AiConversationTopBar({
               resetTopicEditor();
               onOpenHistoryDrawer();
             }}
-            className="h-8.5 px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+            className="h-8.5 px-2 2xl:px-2.5 rounded-lg text-sub hover:text-brand-text hover:bg-surface-hover font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             title="Xem lịch sử hội thoại AI"
           >
             <History className="w-3.5 h-3.5 text-brand-text shrink-0" />
@@ -446,7 +524,7 @@ export function AiConversationTopBar({
               onFinishConversation();
             }}
             disabled={isFinishing}
-            className="h-9 px-3.5 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait whitespace-nowrap"
+            className="h-9 px-3 2xl:px-3.5 rounded-lg bg-emerald-accent hover:bg-[var(--color-success-hover)] disabled:opacity-70 text-[var(--color-primary-contrast)] font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-wait whitespace-nowrap"
             title="Hoàn thành và xem trang đánh giá chi tiết"
           >
             <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2] shrink-0" />

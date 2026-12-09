@@ -3,12 +3,19 @@ import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
 import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { getTrustedClientIp } from "@/infrastructure/security/validation";
+import {
+  GEMINI_MODELS,
+  PRIMARY_GEMINI_MODEL,
+  FALLBACK_GEMINI_MODEL,
+  AI_ENGINE_UI_LABEL,
+} from "@/shared/constants/aiEngine";
 
-/**
- * Unified non-deprecated Gemini model fallback chain.
- * Never includes deprecated gemini-2.0-flash or gemini-1.5-flash endpoints.
- */
-export const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"] as const;
+export {
+  GEMINI_MODELS,
+  PRIMARY_GEMINI_MODEL,
+  FALLBACK_GEMINI_MODEL,
+  AI_ENGINE_UI_LABEL,
+};
 
 /**
  * Returns the server-side Gemini API key.

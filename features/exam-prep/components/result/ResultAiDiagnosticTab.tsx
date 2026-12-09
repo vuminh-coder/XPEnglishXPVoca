@@ -216,14 +216,14 @@ export function ResultAiDiagnosticTab({
                   <defs>
                     {/* Rich Multi-Color Polygon Gradient */}
                     <radialGradient id="radarMultiColorGrad" cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor="var(--color-primary)" stopOpacity="0.32" />
-                      <stop offset="40%" stopColor="#8b5cf6" stopOpacity="0.25" />
+                      <stop offset="0%" style={{ stopColor: "var(--color-primary)" }} stopOpacity="0.32" />
+                      <stop offset="40%" style={{ stopColor: "var(--color-accent-ai)" }} stopOpacity="0.25" />
                       <stop offset="75%" stopColor="#10b981" stopOpacity="0.22" />
                       <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.20" />
                     </radialGradient>
                     <linearGradient id="polygonStrokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="var(--color-primary)" />
-                      <stop offset="25%" stopColor="#8b5cf6" />
+                      <stop offset="0%" style={{ stopColor: "var(--color-primary)" }} />
+                      <stop offset="25%" style={{ stopColor: "var(--color-accent-ai)" }} />
                       <stop offset="55%" stopColor="#10b981" />
                       <stop offset="80%" stopColor="#f43f5e" />
                       <stop offset="100%" stopColor="#f59e0b" />

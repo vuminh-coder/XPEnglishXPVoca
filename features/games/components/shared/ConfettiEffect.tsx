@@ -19,12 +19,16 @@ export function ConfettiEffect({ active = false }: { active?: boolean }) {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
+    const resolvedAiAccent =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--color-accent-ai")
+        .trim() || "#0b4ea2";
     const colors = [
       "#0059bb", // Royal Blue
       "#10b981", // Emerald
       "#f59e0b", // Amber
       "#ec4899", // Pink
-      "#8b5cf6", // Purple
+      resolvedAiAccent, // AI Accent Token
       "#06b6d4", // Cyan
     ];
 

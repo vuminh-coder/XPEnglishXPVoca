@@ -44,9 +44,9 @@ export const SKILL_CONFIGS: Record<SkillType, SkillConfig> = {
     id: "speaking",
     label: "Hội thoại AI",
     iconName: "SpeakingIcon",
-    color: "#8b5cf6",
+    color: "var(--color-accent-ai)",
     gradientId: "gradientSpeaking",
-    stopColor: "#8b5cf6",
+    stopColor: "var(--color-accent-ai)",
   },
   vocab: {
     id: "vocab",

@@ -51,12 +51,12 @@ export function AiSparkleAvatar({
             />
             <stop
               offset="55%"
-              className="text-[#4f46e5] dark:text-indigo-400"
+              className="text-brand-hover"
               stopColor="currentColor"
             />
             <stop
               offset="100%"
-              className="text-[#8b5cf6] dark:text-violet-400"
+              className="text-ai-accent"
               stopColor="currentColor"
             />
           </linearGradient>

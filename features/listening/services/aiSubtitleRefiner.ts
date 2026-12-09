@@ -5,6 +5,7 @@
  */
 
 import { NormalizedCue, WordTiming, finalizeSubtitleTimeline, hasTerminalSentenceEnd } from "./subtitleNormalizer";
+import { PRIMARY_GEMINI_MODEL } from "@/shared/constants/aiEngine";
 
 interface TokenWithTiming {
   word: string;
@@ -135,7 +136,7 @@ Transcript:
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_GEMINI_MODEL}:generateContent?key=${apiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

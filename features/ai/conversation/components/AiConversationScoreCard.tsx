@@ -25,8 +25,13 @@ import { useUiStore } from "@/stores/uiStore";
 import { Topic, Message, SessionEvaluation, AiPersona } from "../types";
 import { TOPIC_ICONS } from "../data/aiTopics";
 import { DEFAULT_AI_PERSONA } from "../data/aiPersonas";
+import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { AiConversationShareModal } from "./AiConversationShareModal";
 import { AiConversationTopicPicker } from "./AiConversationTopicPicker";
+import {
+  AI_CONVERSATION_DAILY_QUOTA_TOAST_MESSAGE,
+  AI_CONVERSATION_INSUFFICIENT_XP_MESSAGE,
+} from "@/shared/constants/aiConversationXp";
 
 interface AiConversationScoreCardProps {
   currentTopic: Topic;
@@ -49,6 +54,9 @@ interface AiConversationScoreCardProps {
   onOpenHistoryDrawer?: () => void;
   currentPersona?: AiPersona;
   difficulty?: string;
+  speechSpeed?: number;
+  sm2SyncedCount?: number;
+  xpQuotaReached?: boolean;
   userName?: string;
 }
 
@@ -68,6 +76,9 @@ export function AiConversationScoreCard({
   onOpenHistoryDrawer,
   currentPersona = DEFAULT_AI_PERSONA,
   difficulty = "Beginner",
+  speechSpeed = 1.0,
+  sm2SyncedCount,
+  xpQuotaReached = false,
   userName = "Học viên XP",
 }: AiConversationScoreCardProps) {
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
@@ -104,13 +115,13 @@ export function AiConversationScoreCard({
       : "text-amber-text";
 
   const playAudio = (text: string) => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "en-US";
-      utterance.rate = 0.95;
-      window.speechSynthesis.speak(utterance);
-    }
+    if (!text) return;
+    speakLessonText(text, {
+      lessonId: `ai_result_${currentTopic.id}`,
+      speakerIndex: currentPersona.speakerIndex ?? 1,
+      accent: currentPersona.accent || "en-US",
+      rate: speechSpeed,
+    });
   };
 
   const diffLabel =
@@ -189,9 +200,17 @@ export function AiConversationScoreCard({
                 </span>
               </div>
 
-              <span className="text-sm sm:text-base font-extrabold text-emerald-text font-display tabular-nums">
-                +{sessionEvaluation.xpAward} XP
-              </span>
+              {sessionEvaluation.xpAward > 0 ? (
+                <span className="text-sm sm:text-base font-extrabold text-emerald-text font-display tabular-nums">
+                  +{sessionEvaluation.xpAward} XP
+                </span>
+              ) : (
+                <span className="text-xs sm:text-sm font-semibold text-sub leading-snug">
+                  {xpQuotaReached
+                    ? `0 XP. ${AI_CONVERSATION_DAILY_QUOTA_TOAST_MESSAGE}`
+                    : AI_CONVERSATION_INSUFFICIENT_XP_MESSAGE}
+                </span>
+              )}
             </div>
           </div>
 
@@ -260,17 +279,32 @@ export function AiConversationScoreCard({
       {/* 3. Editorial Coach Tip & SM-2 Sync Note */}
       <section className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="text-xs font-semibold text-sub">
-            Lời khuyên giao tiếp từ {currentPersona.name}
-          </h2>
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-brand-tint text-brand-text border border-brand-subtle">
+              AI Coach
+            </span>
+            <h2 className="text-xs font-semibold text-sub">
+              Lời khuyên giao tiếp từ {currentPersona.name}
+            </h2>
+          </div>
           {uniqueCorrections.length > 0 && (
-            <Link
-              href="/review"
-              className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1"
-            >
-              <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Đã lưu {uniqueCorrections.length} câu vào Ôn tập SM-2</span>
-            </Link>
+            sm2SyncedCount && sm2SyncedCount > 0 ? (
+              <Link
+                href="/review"
+                className="text-xs font-bold text-brand-text hover:underline inline-flex items-center gap-1"
+              >
+                <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Đã lưu {sm2SyncedCount} câu vào Ôn tập SM-2</span>
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="text-xs font-medium text-sub hover:text-brand-text inline-flex items-center gap-1"
+              >
+                <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Đăng nhập để lưu mẫu câu vào Ôn tập SM-2</span>
+              </Link>
+            )
           )}
         </div>
         <p className="text-xs sm:text-sm font-medium text-main leading-relaxed border-l-[3px] border-brand pl-3.5 py-0.5">

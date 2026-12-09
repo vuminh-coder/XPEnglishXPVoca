@@ -80,7 +80,7 @@ export const PRE_SEEDED_STUDY_ROOMS: StudyRoom[] = [
     name: "Phòng Luyện Nói IELTS 7.0+ Cùng Gemini AI",
     description: "Tập trung luyện phản xạ Part 2 & Part 3, nhận góp ý từ vựng ngữ pháp tự động.",
     category: "SPEAKING",
-    accentColor: "#8b5cf6",
+    accentColor: "var(--color-accent-ai)",
     maxMembers: 15,
     isPrivate: false,
     createdAt: new Date().toISOString(),

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuthStore } from "@/stores/authStore";
 import { useUserStore, DEFAULT_LEARNER_USER } from "@/stores/userStore";
 import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -18,9 +17,8 @@ import { getMsUntilNextAppMidnight } from "@/shared/utils/dateUtils";
 import type { ChallengeItem } from "@/features/dashboard/components/DashboardDailyQuestsCard";
 
 export function useDashboardOverview() {
-  const { user: authUser, awardXp, awardCoins } = useAuthStore();
   const storeUser = useUserStore((s) => s.user);
-  const user = authUser || storeUser || DEFAULT_LEARNER_USER;
+  const user = storeUser || DEFAULT_LEARNER_USER;
   const { challenges, initChallenges } = useDailyChallengeStore();
   const { addToast } = useNotificationStore();
 
@@ -250,15 +248,15 @@ export function useDashboardOverview() {
       const prevStats = prevUser
         ? {
             totalXp: prevUser.totalXp ?? 0,
+            level: prevUser.level ?? 1,
+            title: prevUser.title,
             coins: prevUser.coins ?? 0,
             minutesStudied: prevUser.minutesStudied ?? 0,
           }
         : null;
 
-      // 1. OPTIMISTIC UPDATE: Immediate 16ms feedback
-      awardXp(xp);
-      awardCoins(coins);
-      useUserStore.getState().addPracticeTime(5);
+      // 1. OPTIMISTIC UPDATE (UI state only; server persistence belongs solely to /api/user/challenges/claim — D3)
+      useUserStore.getState().applyLocalReward({ xp, coins });
       setServerChallenges((prev) => {
         const updated = prev.map((c) =>
           c.id === id ? { ...c, isClaimed: true } : c
@@ -311,10 +309,12 @@ export function useDashboardOverview() {
           return;
         }
 
-        if (json.data?.totalXp || json.data?.coins) {
+        if (json.data?.totalXp !== undefined || json.data?.coins !== undefined) {
           useUserStore.getState().updateUserStats({
-            totalXp: json.data.totalXp,
-            coins: json.data.coins,
+            ...(typeof json.data.totalXp === "number" ? { totalXp: json.data.totalXp } : {}),
+            ...(typeof json.data.level === "number" ? { level: json.data.level } : {}),
+            ...(json.data.title ? { title: json.data.title } : {}),
+            ...(typeof json.data.coins === "number" ? { coins: json.data.coins } : {}),
           });
         }
       } catch {
@@ -323,7 +323,7 @@ export function useDashboardOverview() {
         setClaimingChallengeId(null);
       }
     },
-    [claimingChallengeId, serverChallenges, claimedList, awardXp, awardCoins, addToast]
+    [claimingChallengeId, serverChallenges, claimedList, addToast]
   );
 
   const currentUserId = user?.id;
@@ -359,6 +359,8 @@ export function useDashboardOverview() {
           currentStreak: prevUser.currentStreak ?? 0,
           longestStreak: prevUser.longestStreak ?? 0,
           totalXp: prevUser.totalXp ?? 0,
+          level: prevUser.level ?? 1,
+          title: prevUser.title,
           coins: prevUser.coins ?? 0,
           minutesStudied: prevUser.minutesStudied ?? 0,
         }
@@ -370,15 +372,13 @@ export function useDashboardOverview() {
         !currentUserId.startsWith("guest")
     );
 
-    // 1. OPTIMISTIC UPDATE: Instant 16ms UI feedback (defer green toast for unauthenticated sessions until server confirms)
+    // 1. OPTIMISTIC UPDATE (UI state only; single authoritative write is POST /api/user/daily-checkin — D3)
     setIsCheckedInToday(true);
     const todayStr = getLocalDateString(new Date());
     const wasTodayAlreadyActive = prevActiveDays.includes(todayStr);
     setActiveDaysInWeek((prev) => Array.from(new Set([...prev, todayStr])));
     setCheckedInDaysInWeek((prev) => Array.from(new Set([...prev, todayStr])));
-    awardXp(15);
-    awardCoins(20);
-    useUserStore.getState().addPracticeTime(5);
+    useUserStore.getState().applyLocalReward({ xp: 15, coins: 20, minutes: 5 });
 
     if (isAuthenticatedSession) {
       addToast({
@@ -517,22 +517,35 @@ export function useDashboardOverview() {
     isCheckingIn,
     isCheckedInToday,
     activeDaysInWeek,
+    checkedInDaysInWeek,
     currentUserId,
-    awardXp,
-    awardCoins,
     addToast,
   ]);
 
   const handleAiXpAwarded = useCallback(
-    (xpEarned: number) => {
-      awardXp(xpEarned);
+    (
+      xpEarned: number,
+      serverProfile?: { totalXp?: number; level?: number; title?: string | null; coins?: number }
+    ) => {
+      if (!xpEarned || xpEarned <= 0) return;
+      if (serverProfile && typeof serverProfile.totalXp === "number") {
+        useUserStore.getState().updateUserStats({
+          totalXp: serverProfile.totalXp,
+          ...(typeof serverProfile.level === "number" ? { level: serverProfile.level } : {}),
+          ...(serverProfile.title ? { title: serverProfile.title } : {}),
+          ...(typeof serverProfile.coins === "number" ? { coins: serverProfile.coins } : {}),
+        });
+      } else {
+        // Guest or local-only reflection without re-triggering /api/user/activity-award (D3)
+        useUserStore.getState().applyLocalReward({ xp: xpEarned });
+      }
       addToast({
         type: "success",
         title: "AI Tutor đã trả lời",
         message: `+${xpEarned} XP cho tinh thần chủ động học hỏi.`,
       });
     },
-    [awardXp, addToast]
+    [addToast]
   );
 
   return {

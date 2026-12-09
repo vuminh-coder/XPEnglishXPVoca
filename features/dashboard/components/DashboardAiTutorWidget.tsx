@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bot, Send, Loader2, Volume2 } from "lucide-react";
 import { speakLessonText } from "@/shared/utils/ttsEngine";
 import { FormattedAiText } from "@/shared/components/FormattedAiText";
+import { useNotificationStore } from "@/stores/notificationStore";
 
 export interface DashboardAiTutorWidgetProps {
   aiQuestion?: string;
@@ -12,7 +13,10 @@ export interface DashboardAiTutorWidgetProps {
   isAiLoading?: boolean;
   aiAnswer?: string | null;
   handleQuickAskSubmit?: (e: React.FormEvent) => Promise<void>;
-  onXpAwarded?: (xp: number) => void;
+  onXpAwarded?: (
+    xp: number,
+    profile?: { totalXp?: number; level?: number; title?: string | null; coins?: number }
+  ) => void;
 }
 
 export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget({
@@ -60,8 +64,23 @@ export const DashboardAiTutorWidget = React.memo(function DashboardAiTutorWidget
       const data = await res.json();
       if (data.success && data.reply) {
         setInternalAnswer(data.reply);
-        const xpEarned = data.xpAwarded || 10;
-        onXpAwarded?.(xpEarned);
+        const xpEarned = typeof data.xpAwarded === "number" ? data.xpAwarded : 0;
+        if (xpEarned > 0) {
+          onXpAwarded?.(xpEarned, data.profile);
+        } else if (data.xpCapReached) {
+          useNotificationStore.getState().addToast({
+            type: "info",
+            title: "Đã đạt mốc +50 XP AI hôm nay",
+            message: "Bạn vẫn có thể tiếp tục hỏi đáp với AI Tutor bình thường.",
+          });
+        }
+      } else if (res.status === 429) {
+        useNotificationStore.getState().addToast({
+          type: "warning",
+          title: "Gửi câu hỏi AI quá nhanh",
+          message: data?.error || "Vui lòng đợi giây lát trước khi hỏi tiếp.",
+        });
+        setInternalAnswer(data?.error || "Hệ thống AI đang bận. Vui lòng thử lại sau giây lát.");
       } else {
         setInternalAnswer("Trợ lý AI hiện chưa phản hồi được. Bạn hãy thử gửi lại câu hỏi sau vài giây.");
       }

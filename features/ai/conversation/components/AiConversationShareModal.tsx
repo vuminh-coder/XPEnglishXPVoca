@@ -1,20 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  X,
-  Share2,
-  Copy,
-  Check,
-  Trophy,
-  Sparkles,
-  Target,
-  CheckCircle2,
-  MessageSquare,
-  Award,
-  Link2,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { X, Copy, Check, Trophy, Sparkles, Award, Link2 } from "lucide-react";
 import { Topic, SessionEvaluation, AiPersona } from "../types";
 import { DEFAULT_AI_PERSONA } from "../data/aiPersonas";
 
@@ -74,11 +62,9 @@ export function AiConversationShareModal({
 
   const handleCopyLink = async () => {
     try {
-      const shareUrl =
-        typeof window !== "undefined"
-          ? window.location.href
-          : `${resolvedOrigin}/ai/conversation`;
-      await navigator.clipboard.writeText(shareUrl);
+      // Share public AI Conversation studio URL instead of user-private sessionId URL (AI-CONV-13)
+      const publicInviteUrl = `${resolvedOrigin}/ai/conversation`;
+      await navigator.clipboard.writeText(publicInviteUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
     } catch {
@@ -89,6 +75,9 @@ export function AiConversationShareModal({
   return (
     <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 bg-[var(--bg-modal-overlay)] backdrop-blur-xs">
       <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Thẻ chứng nhận thành tích hội thoại"
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -113,7 +102,7 @@ export function AiConversationShareModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng thẻ chứng nhận"
-            className="w-8 h-8 rounded-xl hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center cursor-pointer transition-colors"
+            className="w-10 h-10 rounded-xl hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center cursor-pointer transition-colors shrink-0"
             title="Đóng modal"
           >
             <X className="w-4 h-4" aria-hidden="true" />

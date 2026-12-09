@@ -18,6 +18,7 @@ import {
   PastSession,
   Topic,
   extractConversationGrammarCorrections,
+  countSubstantiveConversationTurns,
   fetchConversationHistorySessions,
   formatElapsedTime,
   getConversationPersona,
@@ -168,14 +169,19 @@ function AiConversationResultContent() {
           const userTurnsCount = resolvedSnapshot.messages.filter(
             (m) => m.role === "user"
           ).length;
+          const substantiveTurnsCount = countSubstantiveConversationTurns(
+            resolvedSnapshot.messages
+          );
           const rawCompletedGoals = resolvedSnapshot.completedGoalIds.filter((id) =>
             id.startsWith(topic.id)
           ).length;
           const completedGoalsCount =
-            topic.id === "free_talk"
+            substantiveTurnsCount === 0
+              ? 0
+              : topic.id === "free_talk"
               ? Math.max(
                   rawCompletedGoals,
-                  Math.min(topic.goals.length || 3, userTurnsCount)
+                  Math.min(topic.goals.length || 3, substantiveTurnsCount)
                 )
               : rawCompletedGoals;
 
@@ -201,6 +207,9 @@ function AiConversationResultContent() {
               onRestartNewSession={() => resetActiveConversation(topic, persona.id)}
               currentPersona={persona}
               difficulty={resolvedSnapshot.difficulty}
+              speechSpeed={resolvedSnapshot.speechSpeed}
+              sm2SyncedCount={resolvedSnapshot.sm2SyncedCount}
+              xpQuotaReached={resolvedSnapshot.xpQuotaReached}
               userName={user?.fullName || user?.username || "Học viên XP"}
             />
           );
@@ -250,6 +259,16 @@ function AiConversationResultContent() {
         onOpenSessionResult={(sid) =>
           router.push(`/ai/conversation/result?sessionId=${encodeURIComponent(sid)}`)
         }
+        onDeletePastSession={async (sid) => {
+          const res = await fetch(`/api/ai/sessions?sessionId=${encodeURIComponent(sid)}`, {
+            method: "DELETE",
+          }).catch(() => null);
+          if (!res?.ok) return false;
+          removeScopedStorageItem(`xp_conv_result_${sid}`, user?.id);
+          setPastSessions((prev) => prev.filter((s) => s.sessionId !== sid));
+          setSelectedPastSession((prev) => (prev?.sessionId === sid ? null : prev));
+          return true;
+        }}
       />
     </div>
   );

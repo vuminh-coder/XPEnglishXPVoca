@@ -3,8 +3,58 @@ import { User } from "@/shared/types";
 import { useVocabularyStore } from "./vocabularyStore";
 import { addSkillPracticeMinutes, addSkillPracticeSession, SkillType } from "./skillChartStore";
 import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
-import { calculateLevelProgression } from "@/shared/utils/xp";
+import { calculateLevelFromXp, calculateLevelProgression } from "@/shared/utils/xp";
 import { useNotificationStore } from "./notificationStore";
+import {
+  enqueueXpTelemetry,
+  hydrateAndFlushXpQueue,
+  resetXpTelemetryQueue,
+  setTelemetryFlushCallbacks,
+} from "./telemetryQueue";
+
+let telemetryBridgeBound = false;
+
+function registerUserTelemetryBridge(getState: () => UserState) {
+  if (telemetryBridgeBound) return;
+  telemetryBridgeBound = true;
+  setTelemetryFlushCallbacks({
+    getCurrentUserId: () => getState().user?.id,
+    onSyncedStats: (data) => {
+      const current = getState().user;
+      if (!current) return;
+      const patch: Partial<User> = {};
+      if (typeof data.totalXp === "number") patch.totalXp = data.totalXp;
+      if (typeof data.level === "number") patch.level = data.level;
+      if (typeof data.title === "string") patch.title = data.title;
+      if (typeof data.coins === "number") patch.coins = data.coins;
+      if (typeof data.minutesStudied === "number") patch.minutesStudied = data.minutesStudied;
+      if (typeof data.currentStreak === "number") patch.currentStreak = data.currentStreak;
+      if (typeof data.longestStreak === "number") patch.longestStreak = data.longestStreak;
+      if (typeof data.streakFreezes === "number") patch.streakFreezes = data.streakFreezes;
+      if (Object.keys(patch).length > 0) {
+        getState().updateUserStats(patch);
+      }
+    },
+    onRevertDelta: (revertedBaseXp, revertedMinutes) => {
+      const current = getState().user;
+      if (!current) return;
+      const hasDoubleXp = Boolean(
+        current.isPremium ||
+          (current.doubleXpUntil && new Date(current.doubleXpUntil).getTime() > Date.now())
+      );
+      const effectiveXp = revertedBaseXp * (hasDoubleXp ? 2 : 1);
+      const nextXp = Math.max(0, (current.totalXp || 0) - effectiveXp);
+      const nextProg = calculateLevelFromXp(nextXp);
+      const nextMinutes = Math.max(0, (current.minutesStudied || 0) - revertedMinutes);
+      getState().updateUserStats({
+        totalXp: nextXp,
+        level: nextProg.level,
+        title: nextProg.title,
+        minutesStudied: nextMinutes,
+      });
+    },
+  });
+}
 
 interface UserState {
   user: User | null;
@@ -13,6 +63,12 @@ interface UserState {
   awardXp: (amount: number, skill?: SkillType | string) => { levelUp: boolean };
   addPracticeTime: (minutes: number, skill?: SkillType | string) => void;
   awardCoins: (amount: number) => void;
+  applyLocalReward: (delta: {
+    xp?: number;
+    coins?: number;
+    minutes?: number;
+    syncLocalStreak?: boolean;
+  }) => { levelUp: boolean };
   updateProfile: (
     fullName: string,
     bio: string,
@@ -205,6 +261,13 @@ export const useUserStore = create<UserState>((set, get) => ({
     const user = get().user;
     if (!user) return { levelUp: false };
 
+    const prevSnapshot = {
+      totalXp: user.totalXp || 0,
+      level: user.level || 1,
+      title: user.title,
+      coins: user.coins || 0,
+    };
+
     // Apply 2X XP multiplier for VIP Premium members or active Double XP boost
     const hasDoubleXp = Boolean(
       user.isPremium ||
@@ -212,7 +275,7 @@ export const useUserStore = create<UserState>((set, get) => ({
     );
     const multiplier = hasDoubleXp ? 2 : 1;
     const finalAmount = amount * multiplier;
-    const newXp = (user.totalXp || 0) + finalAmount;
+    const newXp = prevSnapshot.totalXp + finalAmount;
 
     // Level up check (multi-level jump support)
     const {
@@ -256,31 +319,10 @@ export const useUserStore = create<UserState>((set, get) => ({
       addSkillPracticeSession(user.id, (skill || "vocab") as any, 0, finalAmount);
     }
     
-    // Sync with server-authoritative activity award API endpoint
+    // Queue with batched client-side telemetry engine (5-10s debounce, 50 XP chunking, localStorage persistence)
     if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
-      fetch("/api/user/activity-award", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          xp: amount,
-          skill: skill || "vocab",
-        }),
-      })
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success && json.data) {
-            get().updateUserStats({
-              totalXp: json.data.totalXp,
-              level: json.data.level,
-              title: json.data.title,
-              coins: json.data.coins,
-              currentStreak: json.data.currentStreak ?? get().user?.currentStreak,
-              longestStreak: json.data.longestStreak ?? get().user?.longestStreak,
-              streakFreezes: json.data.streakFreezes ?? get().user?.streakFreezes,
-            });
-          }
-        })
-        .catch((err) => console.error("Error syncing XP to DB:", err));
+      registerUserTelemetryBridge(get);
+      enqueueXpTelemetry(user.id, skill || "vocab", amount, 0);
     }
 
     return { levelUp };
@@ -320,7 +362,8 @@ export const useUserStore = create<UserState>((set, get) => ({
     recordSkillPractice(user.id, vnSkillName, minutes, 0);
     recordSkillPractice(user.id, englishKey as any, minutes, 0);
 
-    const newMinutes = (user.minutesStudied || 0) + Math.round(minutes);
+    const prevMinutes = user.minutesStudied || 0;
+    const newMinutes = prevMinutes + Math.round(minutes);
     const updatedUser = { ...user, minutesStudied: newMinutes };
     set({ user: updatedUser });
 
@@ -341,57 +384,54 @@ export const useUserStore = create<UserState>((set, get) => ({
     }
 
     if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
-      fetch("/api/user/activity-award", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          minutes: Math.round(minutes),
-          skill: englishKey,
-        }),
-      })
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success && json.data) {
-            get().updateUserStats({
-              minutesStudied: json.data.minutesStudied,
-              currentStreak: json.data.currentStreak ?? get().user?.currentStreak,
-              longestStreak: json.data.longestStreak ?? get().user?.longestStreak,
-              streakFreezes: json.data.streakFreezes ?? get().user?.streakFreezes,
-            });
-          }
-        })
-        .catch((err) => console.error("Error syncing practice time to DB:", err));
+      registerUserTelemetryBridge(get);
+      enqueueXpTelemetry(user.id, englishKey, 0, Math.round(minutes));
     }
   },
   awardCoins: (amount) => {
     const user = get().user;
-    if (!user) return;
-    const newCoins = (user.coins || 0) + amount;
+    if (!user || typeof amount !== "number" || !Number.isFinite(amount)) return;
+    const newCoins = Math.max(0, (user.coins || 0) + Math.round(amount));
     const updatedUser = { ...user, coins: newCoins };
     set({ user: updatedUser });
     if (typeof window !== "undefined") {
       localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
     }
-
-    // Sync coins with server-authoritative API
-    if (user.id !== "local_user" && !user.id.startsWith("local_user")) {
-      fetch("/api/user/activity-award", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          coins: amount,
-        }),
-      })
-        .then((res) => res.json())
-        .then((json) => {
-          if (json.success && json.data) {
-            get().updateUserStats({
-              coins: json.data.coins,
-            });
-          }
-        })
-        .catch((err) => console.error("Error syncing awardCoins to DB:", err));
+  },
+  applyLocalReward: ({ xp = 0, coins = 0, minutes = 0, syncLocalStreak = false }) => {
+    if (syncLocalStreak) {
+      get().syncStreak(true);
     }
+    const user = get().user;
+    if (!user) return { levelUp: false };
+
+    const safeXp = Math.max(0, Math.round(xp));
+    const safeCoins = Math.round(coins);
+    const safeMinutes = Math.max(0, Math.round(minutes));
+
+    const newXp = (user.totalXp || 0) + safeXp;
+    const {
+      level: newLevel,
+      title: newTitle,
+      leveledUp: levelUp,
+      levelUpCoins,
+    } = calculateLevelProgression(newXp, user.level || 1, user.title);
+
+    const updatedUser: User = {
+      ...user,
+      totalXp: newXp,
+      level: newLevel,
+      title: newTitle,
+      coins: Math.max(0, (user.coins || 0) + safeCoins + levelUpCoins),
+      minutesStudied: (user.minutesStudied || 0) + safeMinutes,
+    };
+    set({ user: updatedUser });
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
+      } catch {}
+    }
+    return { levelUp };
   },
   updateProfile: async (fullName, bio, avatarUrl, avatarEmoji, username) => {
     const user = get().user;
@@ -616,6 +656,10 @@ export const useUserStore = create<UserState>((set, get) => ({
       }
     }
     useVocabularyStore.getState().loadLearnedWords(mergedUser.id);
+    if (isRealAuthenticatedId(mergedUser.id)) {
+      registerUserTelemetryBridge(get);
+      hydrateAndFlushXpQueue(mergedUser.id);
+    }
     if (!isSameAccount && typeof window !== "undefined") {
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
       void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
@@ -916,6 +960,8 @@ export const useUserStore = create<UserState>((set, get) => ({
     return true;
   },
   logout: async () => {
+    const activeUid = get().user?.id;
+    resetXpTelemetryQueue(activeUid);
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
