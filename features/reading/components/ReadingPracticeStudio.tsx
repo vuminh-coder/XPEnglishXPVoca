@@ -186,8 +186,8 @@ export function ReadingPracticeStudio({
 
   const [showBilingual, setShowBilingual] = useState(false);
   const [fontSizeLevel, setFontSizeLevel] = useState<"sm" | "base" | "lg">("base");
-  const [selectedDeepWord, setSelectedDeepWord] = useState<DeepWordDefinition | null>(() => {
-    const firstVocab = passage.vocabularies?.[0];
+  const buildDefaultDeepWord = (targetPassage: ReadingPassage): DeepWordDefinition => {
+    const firstVocab = targetPassage.vocabularies?.[0];
     if (firstVocab) {
       const deep = lookupWordDeep(firstVocab.word);
       return sanitizeDeepDefinition(
@@ -198,19 +198,26 @@ export function ReadingPracticeStudio({
           pos: firstVocab.pos || deep.pos,
           meaning: firstVocab.meaning || deep.meaning,
         },
-        passage.passage
+        targetPassage.passage
       );
     }
-    return sanitizeDeepDefinition(lookupWordDeep("reading"), passage.passage);
-  });
-  const [dictSearchQuery, setDictSearchQuery] = useState("");
+    return sanitizeDeepDefinition(lookupWordDeep("reading"), targetPassage.passage);
+  };
+
+  const [selectedDeepWord, setSelectedDeepWord] = useState<DeepWordDefinition | null>(() =>
+    buildDefaultDeepWord(passage)
+  );
+  const [dictSearchQuery, setDictSearchQuery] = useState(
+    () => passage.vocabularies?.[0]?.word || ""
+  );
   const [isSearchingDict, setIsSearchingDict] = useState(false);
   const [copiedIpa, setCopiedIpa] = useState(false);
+  const [activeRightTab, setActiveRightTab] = useState<"questions" | "dictionary">("questions");
+  const [trackedPassageId, setTrackedPassageId] = useState(passage.id);
 
-  // Reset full quiz/audio/timer state cleanly whenever navigating to another passage
-  useEffect(() => {
-    dictAbortRef.current?.abort();
-    stopTTS();
+  // Reset full quiz/audio/dictionary state synchronously during render when passage prop changes
+  if (trackedPassageId !== passage.id) {
+    setTrackedPassageId(passage.id);
     setAnswers({});
     setIsSubmitted(false);
     setServerFeedback(null);
@@ -218,30 +225,21 @@ export function ReadingPracticeStudio({
     setCopiedIpa(false);
     setCurrentQuestionIndex(0);
     setMobileViewTab("passage");
-    resetTimer();
-  }, [passage.id, resetTimer]);
+    setActiveRightTab("questions");
+    setSelectedDeepWord(buildDefaultDeepWord(passage));
+    setDictSearchQuery(passage.vocabularies?.[0]?.word || "");
+  }
 
+  // External side-effect cleanup (abort in-flight dictionary fetch, stop TTS, reset study timer)
   useEffect(() => {
-    const firstVocab = passage.vocabularies?.[0];
-    if (firstVocab) {
-      const deep = lookupWordDeep(firstVocab.word);
-      setSelectedDeepWord(
-        sanitizeDeepDefinition(
-          {
-            ...deep,
-            word: firstVocab.word,
-            ipa: firstVocab.ipa || deep.ipa,
-            pos: firstVocab.pos || deep.pos,
-            meaning: firstVocab.meaning || deep.meaning,
-          },
-          passage.passage
-        )
-      );
-      setDictSearchQuery(firstVocab.word);
-    }
-  }, [passage.id, passage.vocabularies, passage.passage]);
-
-  const [activeRightTab, setActiveRightTab] = useState<"questions" | "dictionary">("questions");
+    dictAbortRef.current?.abort();
+    stopTTS();
+    resetTimer();
+    return () => {
+      dictAbortRef.current?.abort();
+      stopTTS();
+    };
+  }, [passage.id, resetTimer]);
 
   // Level Badge Mapping
   const getLevelLabel = (level?: string): string => {
@@ -700,15 +698,15 @@ export function ReadingPracticeStudio({
               <span>{roadmapReturnUrl ? "Quay về Lộ trình" : "Danh mục bài đọc"}</span>
             </button>
 
-            <div className="hidden xl:flex items-center gap-2 text-xs text-sub min-w-0">
+            <div className="hidden xl:flex flex-1 items-center justify-center gap-2 text-xs text-sub min-w-0 overflow-hidden">
               <span className="font-mono font-bold text-brand-text shrink-0">
                 {getLevelLabel(passage.level)}
               </span>
-              <span className="text-muted-theme">·</span>
-              <span className="font-medium truncate max-w-[18.75rem] text-main">
+              <span className="text-muted-theme shrink-0">·</span>
+              <span className="font-medium truncate min-w-0 text-main">
                 {passage.title}
               </span>
-              <span className="text-muted-theme">·</span>
+              <span className="text-muted-theme shrink-0">·</span>
               <span className="font-mono tabular-nums shrink-0">
                 {Object.keys(answers).length}/{passage.questions.length} câu
               </span>
@@ -1224,7 +1222,7 @@ export function ReadingPracticeStudio({
                     <button
                       type="button"
                       onClick={() => handleWordClick(dictSearchQuery.trim())}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[2.25rem] px-3 py-1 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer transition-colors"
+                      className="absolute right-0 lg:right-1 top-1/2 -translate-y-1/2 h-11 lg:h-9 px-3.5 lg:px-3 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer transition-colors"
                     >
                       Tra từ
                     </button>
