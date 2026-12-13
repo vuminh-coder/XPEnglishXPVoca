@@ -419,6 +419,7 @@ export function ReadingPracticeStudio({
       if (firstUnansweredIndex !== -1) {
         setCurrentQuestionIndex(firstUnansweredIndex);
         setActiveRightTab("questions");
+        setMobileViewTab("questions");
       }
       addToast({
         type: "warning",
@@ -589,7 +590,7 @@ export function ReadingPracticeStudio({
             <button
               type="button"
               onClick={handleTogglePassageAudio}
-              className={`h-11 lg:h-8 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
+              className={`h-11 min-w-11 lg:h-8 lg:min-w-0 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
                 isPlayingPassageAudio
                   ? "bg-brand text-[var(--color-primary-contrast)] border-brand"
                   : "bg-surface border-theme text-main hover:bg-surface-hover"
@@ -607,7 +608,7 @@ export function ReadingPracticeStudio({
             <button
               type="button"
               onClick={() => setShowBilingual((prev) => !prev)}
-              className={`h-11 lg:h-8 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
+              className={`h-11 min-w-11 lg:h-8 lg:min-w-0 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
                 showBilingual
                   ? "bg-brand-tint border-brand-subtle text-brand-text font-extrabold"
                   : "bg-surface border-theme text-main hover:bg-surface-hover"
@@ -914,7 +915,10 @@ export function ReadingPracticeStudio({
           <div className="hidden lg:flex items-center gap-5 px-4 h-[3.25rem] border-b border-theme shrink-0">
             <button
               type="button"
-              onClick={() => setActiveRightTab("questions")}
+              onClick={() => {
+                setActiveRightTab("questions");
+                setMobileViewTab("questions");
+              }}
               className={`h-full flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-px ${
                 activeRightTab === "questions"
                   ? "border-brand text-brand-text"
@@ -927,7 +931,10 @@ export function ReadingPracticeStudio({
 
             <button
               type="button"
-              onClick={() => setActiveRightTab("dictionary")}
+              onClick={() => {
+                setActiveRightTab("dictionary");
+                setMobileViewTab("dictionary");
+              }}
               className={`h-full flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer border-b-2 -mb-px ${
                 activeRightTab === "dictionary"
                   ? "border-brand text-brand-text"
