@@ -1,6 +1,9 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { getPublicPrivacyEmail } from "@/infrastructure/config/contactConfig";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Chính Sách Quyền Riêng Tư (Privacy Policy) - XP English | XP Voca",
@@ -8,6 +11,7 @@ export const metadata = {
 };
 
 export default function PrivacyPolicyPage() {
+  const privacyEmail = getPublicPrivacyEmail();
   return (
     <div className="min-h-[100dvh] bg-canvas text-main py-8 sm:py-14 px-4 sm:px-6 lg:px-8 font-sans antialiased">
       <div className="max-w-4xl mx-auto space-y-8">
@@ -85,9 +89,19 @@ export default function PrivacyPolicyPage() {
             <h2 className="text-base font-bold text-main flex items-center gap-2 font-display">
               <span className="w-2.5 h-2.5 rounded-full bg-brand" /> 4. Quyền Kiểm Soát & Yêu Cầu Xóa Dữ Liệu (Data Deletion)
             </h2>
-            <p>
-              Bạn có toàn quyền kiểm tra, chỉnh sửa hoặc yêu cầu xóa vĩnh viễn toàn bộ dữ liệu tài khoản bất kỳ lúc nào tại mục Cài đặt hoặc gửi yêu cầu xóa dữ liệu tới địa chỉ email: <strong className="text-brand-text">privacy@xpenglish.com</strong>.
-            </p>
+            {privacyEmail ? (
+              <p>
+                Bạn có toàn quyền kiểm tra, chỉnh sửa hoặc yêu cầu xóa vĩnh viễn toàn bộ dữ liệu tài khoản bất kỳ lúc nào tại mục Cài đặt hoặc gửi yêu cầu xóa dữ liệu tới địa chỉ email:{" "}
+                <a href={`mailto:${privacyEmail}`} className="font-bold text-brand-text hover:underline">
+                  {privacyEmail}
+                </a>
+                .
+              </p>
+            ) : (
+              <p>
+                Bạn có toàn quyền kiểm tra, chỉnh sửa hoặc yêu cầu xóa vĩnh viễn toàn bộ dữ liệu tài khoản bất kỳ lúc nào trực tiếp tại mục Cài đặt của tài khoản.
+              </p>
+            )}
           </section>
         </div>
 

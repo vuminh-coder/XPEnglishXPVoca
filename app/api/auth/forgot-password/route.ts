@@ -2,7 +2,9 @@ import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/infrastructure/database/prisma";
 import { DB_UNAVAILABLE_MESSAGE, isDatabaseUnavailableError } from "@/infrastructure/database/dbErrors";
+import { getResendFromEmail } from "@/infrastructure/config/contactConfig";
 import { sendPasswordResetEmail } from "@/infrastructure/email/authMailer";
+import { recordAuthMailFailure } from "@/infrastructure/email/authMailMetrics";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 import { resolveRequestOrigin } from "@/infrastructure/auth/sessionHelpers";
 import { getTrustedClientIp, isValidEmail } from "@/infrastructure/security/validation";
@@ -12,8 +14,11 @@ const UNIFORM_FORGOT_PASSWORD_MESSAGE =
 
 export async function POST(req: NextRequest) {
   try {
-    // Fail explicitly in production if transactional email transport is not configured
-    if (process.env.NODE_ENV === "production" && !process.env.RESEND_API_KEY?.trim()) {
+    // Fail explicitly in production if transactional email transport OR verified sender is missing
+    if (
+      process.env.NODE_ENV === "production" &&
+      (!process.env.RESEND_API_KEY?.trim() || !getResendFromEmail())
+    ) {
       return NextResponse.json(
         {
           success: false,
@@ -76,12 +81,21 @@ export async function POST(req: NextRequest) {
       const baseUrl = resolveRequestOrigin(req);
       const resetUrl = `${baseUrl}/forgot-password?token=${encodeURIComponent(resetToken)}`;
 
-      await sendPasswordResetEmail({
+      const delivery = await sendPasswordResetEmail({
         to: trimmedEmail,
         displayName: profile.fullName,
         resetUrl,
         expiresMinutes: 60,
       });
+
+      if (!delivery.delivered) {
+        recordAuthMailFailure({
+          email: trimmedEmail,
+          provider: delivery.provider,
+          statusCode: delivery.statusCode,
+          reason: delivery.reason,
+        });
+      }
     }
 
     // Always return identical HTTP status & payload shape so attackers cannot enumerate emails

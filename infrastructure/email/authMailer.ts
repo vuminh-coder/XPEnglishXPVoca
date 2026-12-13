@@ -1,7 +1,10 @@
+import { getResendFromEmail } from "@/infrastructure/config/contactConfig";
+import { maskEmailForLog } from "./authMailMetrics";
+
 /**
  * Lightweight transactional auth mailer adapter.
- * Uses Resend HTTP API when `RESEND_API_KEY` is configured;
- * falls back cleanly to non-blocking development/test logging otherwise.
+ * Uses Resend HTTP API when both `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured;
+ * never falls back blindly to an unverified default sender address.
  */
 
 export interface SendPasswordResetEmailParams {
@@ -14,6 +17,8 @@ export interface SendPasswordResetEmailParams {
 export interface MailDeliveryResult {
   delivered: boolean;
   provider: "resend" | "dev-log" | "unconfigured";
+  statusCode?: number;
+  reason?: string;
 }
 
 function escapeHtml(text: string): string {
@@ -29,8 +34,7 @@ export async function sendPasswordResetEmail(
   params: SendPasswordResetEmailParams
 ): Promise<MailDeliveryResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  const fromEmail =
-    process.env.RESEND_FROM_EMAIL?.trim() || "XP English <noreply@xpenglish.app>";
+  const fromEmail = getResendFromEmail();
 
   const safeName = escapeHtml(params.displayName?.trim() || "bạn");
   const safeUrl = escapeHtml(params.resetUrl);
@@ -85,6 +89,17 @@ export async function sendPasswordResetEmail(
   `.trim();
 
   if (apiKey) {
+    if (!fromEmail) {
+      console.warn(
+        `[AuthMailer] RESEND_FROM_EMAIL is missing while RESEND_API_KEY is set; skipped dispatch for ${maskEmailForLog(params.to)}.`
+      );
+      return {
+        delivered: false,
+        provider: "unconfigured",
+        reason: "missing_resend_from_email",
+      };
+    }
+
     try {
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
@@ -104,28 +119,44 @@ export async function sendPasswordResetEmail(
       if (!response.ok) {
         const errorText = await response.text().catch(() => "");
         console.error(
-          `[AuthMailer] Resend API rejected delivery (${response.status}):`,
+          `[AuthMailer] Resend API rejected delivery (${response.status}) for ${maskEmailForLog(params.to)}:`,
           errorText.slice(0, 300)
         );
-        return { delivered: false, provider: "resend" };
+        return {
+          delivered: false,
+          provider: "resend",
+          statusCode: response.status,
+          reason: "resend_http_error",
+        };
       }
 
       return { delivered: true, provider: "resend" };
     } catch (error) {
-      console.error("[AuthMailer] Failed to reach Resend API:", error);
-      return { delivered: false, provider: "resend" };
+      console.error(
+        `[AuthMailer] Failed to reach Resend API for ${maskEmailForLog(params.to)}:`,
+        error
+      );
+      return {
+        delivered: false,
+        provider: "resend",
+        reason: "resend_network_error",
+      };
     }
   }
 
   if (process.env.NODE_ENV !== "production") {
     console.info(
-      `[AuthMailer Dev Preview] To=${params.to} | Expires=${params.expiresMinutes}m | ResetURL=${params.resetUrl}`
+      `[AuthMailer Dev Preview] To=${maskEmailForLog(params.to)} | Expires=${params.expiresMinutes}m | ResetURL=${params.resetUrl}`
     );
     return { delivered: true, provider: "dev-log" };
   }
 
   console.warn(
-    "[AuthMailer] RESEND_API_KEY is missing in production; password reset email could not be dispatched."
+    `[AuthMailer] RESEND_API_KEY is missing in production; password reset email could not be dispatched for ${maskEmailForLog(params.to)}.`
   );
-  return { delivered: false, provider: "unconfigured" };
+  return {
+    delivered: false,
+    provider: "unconfigured",
+    reason: "missing_resend_api_key",
+  };
 }
