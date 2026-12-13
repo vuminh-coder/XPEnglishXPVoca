@@ -53,13 +53,13 @@ export function VocabCardItem({
             </span>
           )}
           {isLearned ? (
-            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-emerald-600 dark:text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-emerald-text">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-accent" />
               Đã thuộc
             </span>
           ) : proficiency > 0 ? (
-            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-amber-600 dark:text-amber-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
+            <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-amber-text">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-accent" />
               Đang học
             </span>
           ) : null}
@@ -88,7 +88,7 @@ export function VocabCardItem({
           onClick={() => onSpeak(vocab.word)}
           aria-label={`Nghe phát âm ${vocab.word}`}
           title="Nghe phát âm"
-          className="w-8 h-8 rounded-full border border-theme text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center transition-colors cursor-pointer"
+          className="w-11 h-11 sm:w-8 sm:h-8 rounded-full border border-theme text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center transition-colors cursor-pointer"
         >
           <Volume2 className="w-4 h-4" />
         </button>
@@ -98,21 +98,21 @@ export function VocabCardItem({
           onClick={() => onToggleFavorite(vocab.id)}
           aria-label={isFavorite ? `Bỏ yêu thích ${vocab.word}` : `Lưu yêu thích ${vocab.word}`}
           title={isFavorite ? "Bỏ yêu thích" : "Lưu yêu thích"}
-          className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+          className={`w-11 h-11 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
             isFavorite
-              ? "border-amber-300 dark:border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/30 text-amber-500 dark:text-amber-400"
-              : "border-theme text-muted-theme hover:border-amber-300/70 hover:text-amber-500"
+              ? "border-amber-accent/40 bg-amber-tint text-amber-text"
+              : "border-theme text-muted-theme hover:border-amber-accent/50 hover:text-amber-text"
           }`}
         >
-          <Bookmark className={`w-4 h-4 ${isFavorite ? "fill-amber-400" : ""}`} />
+          <Bookmark className={`w-4 h-4 ${isFavorite ? "fill-amber-accent" : ""}`} />
         </button>
 
         <button
           type="button"
           onClick={() => onPractice(vocab.id)}
-          className={`h-8 px-3 rounded-lg border text-[0.75rem] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+          className={`h-11 sm:h-8 px-3 rounded-lg border text-[0.75rem] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
             isLearned
-              ? "border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 hover:border-emerald-300"
+              ? "border-emerald-accent/40 bg-emerald-tint text-emerald-text hover:border-emerald-accent"
               : "border-theme bg-surface text-main hover:border-brand/50 hover:text-brand-text"
           }`}
         >

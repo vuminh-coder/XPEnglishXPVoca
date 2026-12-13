@@ -31,18 +31,15 @@ const DIFFICULTY_COVER_CONFIG: Record<
 > = {
   1: {
     cefr: "A1 – A2",
-    gradient:
-      "from-sky-50 via-blue-50/75 to-indigo-50/80 dark:from-slate-900 dark:via-slate-900 dark:to-sky-950/45",
+    gradient: "from-[var(--color-primary-tint)] via-[var(--xp-surface)] to-[var(--color-background-subtle)]",
   },
   2: {
     cefr: "B1 – B2",
-    gradient:
-      "from-amber-50/85 via-orange-50/45 to-stone-100/80 dark:from-slate-900 dark:via-slate-900 dark:to-amber-950/35",
+    gradient: "from-[var(--color-warning-tint)] via-[var(--xp-surface)] to-[var(--color-background-subtle)]",
   },
   3: {
     cefr: "C1 – C2",
-    gradient:
-      "from-violet-50/85 via-purple-50/45 to-slate-100/85 dark:from-slate-900 dark:via-slate-900 dark:to-violet-950/40",
+    gradient: "from-[var(--color-accent-ai)]/15 via-[var(--xp-surface)] to-[var(--color-background-subtle)]",
   },
 };
 
@@ -79,7 +76,7 @@ export function ThemeCardItem({
       <div
         className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-gradient-to-br ${diffMeta.gradient} border transition-colors ${
           isCompleted
-            ? "border-emerald-300/85 dark:border-emerald-800/70 group-hover:border-emerald-500/60"
+            ? "border-emerald-accent/50 group-hover:border-emerald-accent"
             : "border-theme group-hover:border-brand/50"
         }`}
       >
@@ -111,7 +108,7 @@ export function ThemeCardItem({
           <span
             className={`absolute top-2 right-2 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[0.625rem] font-bold tabular-nums ${
               isCompleted
-                ? "bg-emerald-50/95 dark:bg-emerald-950/90 border-emerald-200 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-300"
+                ? "bg-emerald-tint border-emerald-accent/40 text-emerald-text"
                 : "bg-surface/92 border-theme text-brand-text"
             }`}
           >

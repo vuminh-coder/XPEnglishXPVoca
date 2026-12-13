@@ -59,7 +59,7 @@ export function VocabularyListPane({
 
   return (
     <div className="space-y-4">
-      <div className="pb-3.5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="pb-3.5 border-b border-theme flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div
           role="tablist"
           aria-label="Lọc trạng thái từ vựng"
@@ -74,7 +74,7 @@ export function VocabularyListPane({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilterStatus(f.id)}
-                className={`relative px-3 py-2 text-[0.8125rem] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                className={`relative min-h-[2.75rem] sm:min-h-0 px-3 py-2 text-[0.8125rem] whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                   active
                     ? "font-bold text-brand-text"
                     : "font-medium text-sub hover:text-main"
@@ -106,14 +106,14 @@ export function VocabularyListPane({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm từ vựng, phiên âm hoặc nghĩa..."
-            className="w-full pl-9 pr-9 sm:pr-8 py-2 rounded-xl border border-theme bg-surface-input text-base sm:text-[0.8125rem] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full min-h-[2.75rem] sm:min-h-0 pl-9 pr-11 sm:pr-8 py-2 rounded-xl border border-theme bg-surface-input text-base sm:text-[0.8125rem] font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-0.5 sm:right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer"
+              className="absolute right-0.5 sm:right-2 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-7 sm:h-7 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>

@@ -122,7 +122,6 @@ export async function GET(request: Request) {
       try {
         const where: any = {};
         if (ids && ids.length > 0) where.id = { in: ids };
-        if (themeId) where.themeId = themeId;
         if (difficulty !== undefined && !isNaN(difficulty)) where.difficulty = difficulty;
         if (search) {
           where.OR = [
@@ -131,10 +130,17 @@ export async function GET(request: Request) {
             { definitionVn: { contains: search, mode: "insensitive" } },
           ];
         }
+        const themeConditions: any[] = [];
+        if (themeId) themeConditions.push({ themeId });
         if (level === "basic") {
-          where.themeId = themeId || { startsWith: "t_basic_" };
+          themeConditions.push({ themeId: { startsWith: "t_basic_" } });
         } else if (level === "advanced") {
-          where.themeId = themeId || { not: { startsWith: "t_basic_" } };
+          themeConditions.push({ themeId: { not: { startsWith: "t_basic_" } } });
+        }
+        if (themeConditions.length === 1) {
+          Object.assign(where, themeConditions[0]);
+        } else if (themeConditions.length > 1) {
+          where.AND = [...(where.AND || []), ...themeConditions];
         }
 
         const queried = await prisma.vocabulary.findMany({
@@ -204,41 +210,9 @@ export async function GET(request: Request) {
     );
   } catch (error) {
     const prismaErr = handlePrismaError(error);
-    if (prismaErr) {
-      return NextResponse.json(
-        { success: false, error: prismaErr.error },
-        { status: prismaErr.status }
-      );
-    }
-
-    // Always fallback to mock vocabularies on DB error
-    const { searchParams } = new URL(request.url);
-    const themeId = searchParams.get("themeId");
-    const level = searchParams.get("level") as "basic" | "advanced" | null;
-    const difficultyStr = searchParams.get("difficulty");
-    const search = searchParams.get("search");
-    const limitStr = searchParams.get("limit");
-    const random = searchParams.get("random") === "true";
-    const ids = searchParams.get("ids")?.split(",").filter(Boolean);
-
-    const fallbackVocabs = filterMockVocabularies({
-      ids,
-      themeId,
-      level,
-      difficulty: difficultyStr ? parseInt(difficultyStr) : undefined,
-      search,
-      limit: limitStr ? parseInt(limitStr) : 100,
-      random,
-    });
-
     return NextResponse.json(
-      {
-        success: true,
-        data: fallbackVocabs,
-        total: fallbackVocabs.length,
-        source: "fallback",
-      },
-      { headers: CACHE_HEADERS }
+      { success: false, error: prismaErr.error },
+      { status: prismaErr.status, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

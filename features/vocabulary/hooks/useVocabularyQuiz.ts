@@ -2,14 +2,21 @@
 
 import { useState, useMemo, useCallback } from "react";
 import { useUserStore } from "@/stores/userStore";
-import { useDailyChallengeStore } from "@/stores/dailyChallengeStore";
 import { useVocabularyCatalogStore } from "@/stores/vocabularyCatalogStore";
+import { getLocalDateString } from "@/shared/utils/dateUtils";
+
+// In-memory per-user/per-theme/per-day guard against repeatable quiz XP farming via Reset button
+const awardedThemeQuizKeys = new Set<string>();
+
+export function resetVocabularyQuizXpGuards() {
+  awardedThemeQuizKeys.clear();
+}
 
 export interface UseVocabularyQuizProps {
   themeId?: string;
   vocabs: any[];
   practiceWord: (id: string, isCorrect: boolean) => void;
-  awardXp: (amount: number) => void;
+  awardXp: (amount: number, skill?: string) => void;
   showToastMsg: (title: string, body: string) => void;
 }
 
@@ -74,9 +81,8 @@ export function useVocabularyQuiz({
       const nextScore = isCorrect ? quizScore + 1 : quizScore;
       if (isCorrect) {
         setQuizScoreState(nextScore);
+        // practiceWord handles SM-2 review-submit and DailyChallenge progress once (no double-counting)
         practiceWord(currentQuizItem.id, true);
-        useDailyChallengeStore.getState().incrementProgress("review_cards", 1);
-        useDailyChallengeStore.getState().incrementProgress("learn_words", 1);
       }
 
       if (themeId) {
@@ -128,15 +134,31 @@ export function useVocabularyQuiz({
           quizFinished: true,
         });
       }
-      const bonusXp = quizScore > 0 ? Math.min(40, quizScore * 2 + 10) : 5;
-      awardXp(bonusXp);
-      const isAuth = Boolean(useUserStore.getState().user?.id && useUserStore.getState().user?.id !== "local_user");
-      if (isAuth) {
+
+      const activeUserId = useUserStore.getState().user?.id || "local_user";
+      const isAuth = Boolean(activeUserId && activeUserId !== "local_user" && !activeUserId.startsWith("local_user"));
+      const todayVn = getLocalDateString(new Date());
+      const rewardGuardKey = `${activeUserId}:${themeId || "default"}:${todayVn}`;
+      const passThreshold = vocabs.length > 0 ? Math.ceil(vocabs.length * 0.5) : 1;
+      const meetsThreshold = quizScore >= passThreshold && quizScore > 0;
+      const canGrantBonus = meetsThreshold && !awardedThemeQuizKeys.has(rewardGuardKey);
+      const bonusXp = canGrantBonus ? Math.min(30, quizScore * 2 + 5) : 0;
+
+      if (bonusXp > 0) {
+        awardedThemeQuizKeys.add(rewardGuardKey);
+        awardXp(bonusXp, "vocab");
+      }
+
+      if (isAuth && quizScore > 0) {
         useUserStore.getState().syncStreak(true);
       }
-      useDailyChallengeStore.getState().incrementProgress("review_cards", 1);
-      useDailyChallengeStore.getState().incrementProgress("learn_words", 1);
-      showToastMsg("Hoàn thành bài kiểm tra", `Bạn đạt ${quizScore}/${vocabs.length} câu (+${bonusXp} XP).`);
+
+      showToastMsg(
+        "Hoàn thành bài kiểm tra",
+        bonusXp > 0
+          ? `Bạn đạt ${quizScore}/${vocabs.length} câu (+${bonusXp} XP).`
+          : `Bạn đạt ${quizScore}/${vocabs.length} câu.`
+      );
     }
   }, [quizIndex, vocabs.length, answeredByIndex, quizFinished, quizScore, awardXp, showToastMsg, themeId]);
 

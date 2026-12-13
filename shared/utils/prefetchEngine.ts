@@ -22,6 +22,8 @@ const PUBLIC_PREFETCH_ROUTES = new Set<string>([
 const ROUTE_API_MAP: Record<string, string[]> = {
   "/dashboard": ["/api/dashboard/overview"],
   "/vocabulary": ["/api/user/vocab"],
+  "/myvocab": ["/api/user/vocab"],
+  "/review": ["/api/user/vocab"],
   "/study/practice": ["/api/user/vocab"],
   "/study/listening-speaking": ["/api/listening/lessons"],
   "/study/dictation": ["/api/listening/lessons"],

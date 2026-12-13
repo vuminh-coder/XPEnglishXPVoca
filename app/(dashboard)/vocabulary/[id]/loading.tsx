@@ -16,7 +16,7 @@ export default function VocabDetailLoading() {
         rightMobilePillWidth="w-16"
       />
 
-      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-10 space-y-5">
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-10 space-y-5">
         {/* Compact Horizontal Hero (6 Inline Tabs: 4 Modes + Divider + 2 Quick Practice Links) */}
         <div className="space-y-2 border-b border-theme">
           <div className="hidden lg:flex items-center justify-between gap-4">
@@ -109,7 +109,7 @@ export default function VocabDetailLoading() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

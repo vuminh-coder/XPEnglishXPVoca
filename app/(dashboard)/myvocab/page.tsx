@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -9,17 +9,14 @@ import {
   RefreshCw,
   Crown,
   Volume2,
-  Zap,
   Inbox,
   ArrowRight,
   Search,
   Sparkles,
   X,
   BookMarked,
-  Check,
-  CheckCircle2,
-  Clock,
   Layers,
+  AlertTriangle,
 } from "lucide-react";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { VocabSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
@@ -27,6 +24,7 @@ import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAn
 import { useStudyTimeTracker } from "@/shared/hooks/useStudyTimeTracker";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useAuthStore } from "@/stores/authStore";
+import { useNotificationStore } from "@/stores/notificationStore";
 import {
   useVocabularyCatalogStore,
   MyVocabTabFilter,
@@ -34,6 +32,7 @@ import {
 import { getBasicVocabularyById } from "@/features/vocabulary/data/basicVocabularies";
 import { getAdvancedVocabularyById } from "@/features/vocabulary/data/advancedVocabularies";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { isVocabDueForReview, getOverdueDaysCount } from "@/shared/utils/sm2";
 import { safeSpeakText, stopTTS } from "@/shared/utils/mobileAudio";
 import { playSyntheticAudioFeedback } from "@/features/listening/utils/dictationEngine";
 
@@ -45,16 +44,23 @@ function getPosBadge(pos?: string) {
     return { label: "n.", color: "bg-brand-tint text-brand-text border-brand-subtle" };
   }
   if (p.includes("verb") || p === "v" || p === "v.") {
-    return { label: "v.", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" };
+    return { label: "v.", color: "bg-emerald-tint text-emerald-text border-emerald-accent/25" };
   }
   if (p.includes("adj") || p === "a" || p === "a.") {
-    return { label: "adj.", color: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" };
+    return { label: "adj.", color: "bg-amber-tint text-amber-text border-amber-accent/25" };
   }
   if (p.includes("adv")) {
-    return { label: "adv.", color: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20" };
+    return { label: "adv.", color: "bg-ai-accent/10 text-ai-accent border-ai-accent/25" };
   }
-  return { label: pos, color: "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700" };
+  return { label: pos, color: "bg-canvas-subtle text-sub border-theme" };
 }
+
+const SRS_QUICK_ACTIONS = [
+  { quality: 0, label: "Quên", style: "bg-crimson-tint text-crimson-text border-crimson-accent/30 hover:bg-crimson-accent hover:text-[var(--color-primary-contrast)]" },
+  { quality: 2, label: "Khó", style: "bg-amber-tint text-amber-text border-amber-accent/30 hover:bg-amber-accent hover:text-[var(--color-primary-contrast)]" },
+  { quality: 4, label: "Tốt", style: "bg-brand-tint text-brand-text border-brand-subtle hover:bg-brand hover:text-[var(--color-primary-contrast)]" },
+  { quality: 5, label: "Dễ", style: "bg-emerald-tint text-emerald-text border-emerald-accent/30 hover:bg-emerald-accent hover:text-[var(--color-primary-contrast)]" },
+] as const;
 
 export default function MyVocabularyPage() {
   const [filter, setFilterState] = useState<MyVocabTabFilter>(() => {
@@ -64,7 +70,9 @@ export default function MyVocabularyPage() {
     return useVocabularyCatalogStore.getState().myVocabFilters.searchQuery || "";
   });
   const [playingAudioText, setPlayingAudioText] = useState<string | null>(null);
+  const [submittingVocabId, setSubmittingVocabId] = useState<string | null>(null);
   const [renderNowMs, setRenderNowMs] = useState<number>(() => Date.now());
+  const sessionQuickRewardedRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     const timer = setInterval(() => setRenderNowMs(Date.now()), 60_000);
@@ -81,17 +89,29 @@ export default function MyVocabularyPage() {
     useVocabularyCatalogStore.getState().setMyVocabFilter({ searchQuery: query });
   };
 
-  const { learned, toggleFavorite, practiceWord, loadLearnedWords } = useVocabularyStore();
+  const {
+    learned,
+    vocabSyncError,
+    clearVocabSyncError,
+    toggleFavorite,
+    submitReview,
+    loadLearnedWords,
+  } = useVocabularyStore();
   const { user, awardXp } = useAuthStore();
+  const { addToast } = useNotificationStore();
 
   // Telemetry: Track vocabulary study/review time in personal vocabulary notebook
   useStudyTimeTracker("vocab");
 
+  // Load learned words consistently for both authenticated users and Guest ("local_user") (VR-03)
   useEffect(() => {
-    if (user?.id) {
-      loadLearnedWords(user.id);
-    }
+    loadLearnedWords(user?.id || "local_user");
   }, [user?.id, loadLearnedWords]);
+
+  // Clear in-memory XP guard when switching user accounts
+  useEffect(() => {
+    sessionQuickRewardedRef.current.clear();
+  }, [user?.id]);
 
   // Clean audio on unmount
   useEffect(() => {
@@ -126,18 +146,17 @@ export default function MyVocabularyPage() {
     });
   }, [learned]);
 
+  const nowDate = useMemo(() => new Date(renderNowMs), [renderNowMs]);
+
   const { favoriteWords, masteredWords, learningWords, dueWords } = useMemo(() => {
     return {
       favoriteWords: enrichedLearned.filter((l) => l.isFavorite),
       masteredWords: enrichedLearned.filter((l) => l.proficiency === 5),
       learningWords: enrichedLearned.filter((l) => (l.proficiency || 0) > 0 && (l.proficiency || 0) < 5),
-      dueWords: enrichedLearned.filter((l) => {
-        if (l.proficiency === 5) return false;
-        if (!l.nextReview) return true;
-        return new Date(l.nextReview).getTime() <= renderNowMs + 24 * 60 * 60 * 1000;
-      }),
+      // Unified +07:00 SM-2 due check: overdue + today only (never leaks tomorrow +24h cards) (VR-04)
+      dueWords: enrichedLearned.filter((l) => isVocabDueForReview(l, nowDate)),
     };
-  }, [enrichedLearned, renderNowMs]);
+  }, [enrichedLearned, nowDate]);
 
   const filteredByTab = useMemo(() => {
     if (filter === "all") return enrichedLearned;
@@ -173,28 +192,35 @@ export default function MyVocabularyPage() {
     });
   };
 
-  const handleQuickPractice = (vocabId: string) => {
-    practiceWord(vocabId, true);
-    let canAwardWordXp = true;
-    if (typeof window !== "undefined") {
-      try {
-        const uid = user?.id || "local_user";
-        const todayKey = `xp_quick_vocab_reward_${uid}_${getLocalDateString(new Date())}`;
-        const rewardedSet = new Set<string>(JSON.parse(localStorage.getItem(todayKey) || "[]"));
-        if (rewardedSet.has(vocabId)) {
-          canAwardWordXp = false;
-        } else {
-          rewardedSet.add(vocabId);
-          localStorage.setItem(todayKey, JSON.stringify(Array.from(rewardedSet)));
-        }
-      } catch {
-        // Ignore storage quota errors
+  // Authoritative SM-2 SRS quick rating with anti-farm XP guard (VR-01 & VR-02)
+  const handleQuickSrsReview = async (vocabId: string, quality: number) => {
+    if (submittingVocabId === vocabId) return;
+    setSubmittingVocabId(vocabId);
+    try {
+      const ok = await submitReview(vocabId, quality);
+      if (!ok) {
+        addToast({
+          type: "error",
+          title: "Chưa thể lưu lượt ôn tập",
+          message: "Máy chủ tạm gián đoạn hoặc thao tác quá nhanh. Vui lòng thử lại.",
+        });
+        return;
       }
+
+      if (quality >= 3) {
+        const uid = user?.id || "local_user";
+        const guardKey = `${uid}:${vocabId}:${getLocalDateString(new Date())}`;
+        if (!sessionQuickRewardedRef.current.has(guardKey)) {
+          sessionQuickRewardedRef.current.add(guardKey);
+          awardXp(5, "vocab");
+        }
+        playSyntheticAudioFeedback("correct");
+      } else {
+        playSyntheticAudioFeedback("incorrect");
+      }
+    } finally {
+      setSubmittingVocabId(null);
     }
-    if (canAwardWordXp) {
-      awardXp(15);
-    }
-    playSyntheticAudioFeedback("correct");
   };
 
   const tabItems: Array<{
@@ -213,31 +239,31 @@ export default function MyVocabularyPage() {
       id: "due",
       label: "Cần Ôn",
       count: dueWords.length,
-      icon: <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500/20" />,
+      icon: <Sparkles className="w-3.5 h-3.5 text-amber-text" />,
     },
     {
       id: "learning",
       label: "Đang Học",
       count: learningWords.length,
-      icon: <RefreshCw className="w-3.5 h-3.5 text-sky-500" />,
+      icon: <RefreshCw className="w-3.5 h-3.5 text-brand-text" />,
     },
     {
       id: "mastered",
       label: "Đã Thuộc",
       count: masteredWords.length,
-      icon: <Crown className="w-3.5 h-3.5 text-emerald-500" />,
+      icon: <Crown className="w-3.5 h-3.5 text-emerald-text" />,
     },
     {
       id: "favorite",
       label: "Yêu Thích",
       count: favoriteWords.length,
-      icon: <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />,
+      icon: <Heart className="w-3.5 h-3.5 text-crimson-text fill-crimson-accent" />,
     },
   ];
 
   return (
     <PageEntranceWrapper
-      className="min-h-screen bg-canvas space-y-4 pb-24 md:pb-12 font-sans antialiased text-main select-none"
+      className="min-h-screen w-full overflow-x-clip bg-canvas space-y-4 pb-24 md:pb-12 font-sans antialiased text-main select-none"
       suppressHydrationWarning
     >
       {/* ─── APP TOP HEADER (56px Baseline with VocabSuiteNavTabs) ─── */}
@@ -247,9 +273,9 @@ export default function MyVocabularyPage() {
         rightDesktopContent={
           <Link
             href="/study/practice"
-            className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
+            className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-[var(--color-primary-contrast)] text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-tint stroke-[2]" />
             <span>Luyện Tập Ngay</span>
           </Link>
         }
@@ -259,6 +285,40 @@ export default function MyVocabularyPage() {
 
       {/* ─── MAIN CONTENT CONTAINER ─── */}
       <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 space-y-4 pt-2">
+        {/* Sync Error Alert Banner (VR-05) */}
+        {vocabSyncError && (
+          <div
+            role="alert"
+            className="p-3 rounded-xl bg-amber-tint border border-amber-accent/30 text-amber-text text-xs font-semibold flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span className="truncate">{vocabSyncError}</span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  clearVocabSyncError();
+                  useVocabularyStore.getState().invalidateVocabCache();
+                  loadLearnedWords(user?.id || "local_user");
+                }}
+                className="min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer"
+              >
+                Thử lại
+              </button>
+              <button
+                type="button"
+                onClick={clearVocabSyncError}
+                aria-label="Đóng thông báo lỗi đồng bộ"
+                className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg inline-flex items-center justify-center hover:bg-surface-hover cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* 1. SLIM TITLE & MASTERY PROGRESS ROW */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1 pt-1">
           <div className="flex items-center gap-2.5">
@@ -277,12 +337,12 @@ export default function MyVocabularyPage() {
 
           <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto text-xs bg-canvas-subtle border border-theme px-3 py-1.5 rounded-xl max-w-full">
             <span className="text-sub font-medium">Đã làm chủ:</span>
-            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+            <span className="font-bold text-emerald-text font-mono tabular-nums">
               {masteredWords.length}/{enrichedLearned.length} từ
             </span>
             <div className="w-20 sm:w-28 h-2 bg-surface-hover rounded-full overflow-hidden">
               <div
-                className="h-full bg-linear-to-r from-[var(--color-primary)] to-emerald-500 rounded-full transition-all duration-500"
+                className="h-full bg-linear-to-r from-[var(--color-primary)] to-[var(--color-success)] rounded-full transition-all duration-500"
                 style={{ width: `${masteryPercent}%` }}
               />
             </div>
@@ -302,7 +362,7 @@ export default function MyVocabularyPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setFilter(item.id)}
-                  className={`relative px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                  className={`relative min-h-[2.75rem] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
                     isActive
                       ? "text-brand-text font-display shadow-2xs"
                       : "text-sub hover:text-main"
@@ -333,43 +393,47 @@ export default function MyVocabularyPage() {
             })}
           </div>
 
-          <div className="hidden sm:flex items-center gap-2 pr-2 text-xs text-slate-500 dark:text-slate-400 font-medium shrink-0">
+          <div className="hidden sm:flex items-center gap-2 pr-2 text-xs text-sub font-medium shrink-0">
             <span>Danh mục:</span>
-            <span className="font-bold text-slate-800 dark:text-slate-200 font-display">
+            <span className="font-bold text-main font-display">
               {tabItems.find((t) => t.id === filter)?.label} ({filteredByTab.length})
             </span>
           </div>
         </div>
 
-        {/* ─── DÒNG 3: TÌM KIẾM VÀ CÁC KHỐI BÊN CẠNH (CHIA RA 2 BÊN HỢP LÝ) ─── */}
-        <div className="p-2 sm:p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        {/* ─── DÒNG 3: TÌM KIẾM VÀ CÁC KHỐI BÊN CẠNH ─── */}
+        <div className="p-2 sm:p-2.5 rounded-2xl bg-surface border border-theme shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Bên Trái: Ô Tìm Kiếm Rộng Rãi Cân Đối */}
           <div className="relative flex-1 max-w-xl">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <label htmlFor="myvocab-search-input" className="sr-only">
+              Tìm kiếm theo từ vựng hoặc nghĩa tiếng Việt
+            </label>
+            <Search className="w-4 h-4 text-muted-theme absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
+              id="myvocab-search-input"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Tìm kiếm theo từ vựng hoặc nghĩa tiếng Việt"
               placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..."
-              className="w-full pl-10 pr-9 py-2 rounded-xl bg-surface-input border border-theme text-base sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
+              className="w-full min-h-[2.75rem] sm:min-h-0 pl-10 pr-11 py-2 rounded-xl bg-surface-input border border-theme text-base sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-0.5 sm:right-3 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-0.5 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer rounded-md hover:bg-surface-hover transition-colors"
+                className="absolute right-0.5 sm:right-2 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-7 sm:h-7 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer rounded-md hover:bg-surface-hover transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          {/* Bên Phải: Các Khối Bên Cạnh (Bộ Đếm Kết Quả + Luyện Thẻ + Làm Mới) */}
+          {/* Bên Phải: Bộ Đếm Kết Quả + Luyện Thẻ + Làm Mới */}
           <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
             {search.trim() && (
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60">
+              <span className="text-xs text-sub font-medium px-2.5 py-1 rounded-xl bg-canvas-subtle border border-theme">
                 Kết quả:{" "}
                 <strong className="text-brand-text font-mono">
                   {filteredList.length}
@@ -379,7 +443,7 @@ export default function MyVocabularyPage() {
 
             <Link
               href="/study/practice"
-              className="h-9 px-3.5 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
+              className="h-11 sm:h-9 px-3.5 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
               title="Luyện tập Flashcard"
             >
               <Layers className="w-3.5 h-3.5 text-brand-text" />
@@ -389,9 +453,11 @@ export default function MyVocabularyPage() {
             <button
               type="button"
               onClick={() => {
-                if (user?.id) loadLearnedWords(user.id);
+                useVocabularyStore.getState().invalidateVocabCache();
+                loadLearnedWords(user?.id || "local_user");
               }}
-              className="h-9 w-9 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
+              aria-label="Làm mới danh sách từ vựng"
+              className="h-11 w-11 sm:h-9 sm:w-9 rounded-xl border border-theme bg-surface text-sub hover:text-main hover:bg-surface-hover text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
               title="Làm mới danh sách từ vựng"
             >
               <RefreshCw className="w-3.5 h-3.5 text-brand-text" />
@@ -399,17 +465,17 @@ export default function MyVocabularyPage() {
           </div>
         </div>
 
-        {/* ─── 3. VOCABULARY CARDS GRID (DOUBLE-BEZEL TIERS) ─── */}
+        {/* ─── 3. VOCABULARY CARDS GRID ─── */}
         {filteredList.length === 0 ? (
           <div className="p-12 sm:p-16 rounded-3xl bg-surface border border-theme text-center space-y-4 shadow-2xs">
             <div className="w-14 h-14 rounded-2xl bg-brand-tint border border-brand-subtle text-brand-text flex items-center justify-center mx-auto shadow-2xs">
               <Inbox className="w-7 h-7 stroke-[1.8]" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
+              <h3 className="text-base font-bold text-main font-display">
                 Chưa có từ vựng nào trong danh mục này
               </h3>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-muted-theme max-w-sm mx-auto leading-relaxed">
                 {search.trim()
                   ? "Không tìm thấy từ vựng nào khớp với từ khóa tìm kiếm của bạn."
                   : "Hãy khám phá và lưu các từ vựng mới để bắt đầu quy trình ôn luyện thông minh!"}
@@ -417,7 +483,7 @@ export default function MyVocabularyPage() {
             </div>
             <Link
               href="/vocabulary"
-              className="inline-flex items-center gap-1.5 h-10 px-5 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all font-display"
+              className="inline-flex items-center gap-1.5 h-11 sm:h-10 px-5 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all font-display"
             >
               <span>Khám phá từ mới</span>
               <ArrowRight className="w-4 h-4" />
@@ -433,8 +499,8 @@ export default function MyVocabularyPage() {
               const isWordPlaying = playingAudioText === `word_${v.vocabId}`;
               const isExamplePlaying = playingAudioText === `ex_${v.vocabId}`;
               const proficiency = v.proficiency || 0;
+              const overdueDays = proficiency < 5 ? getOverdueDaysCount(v.nextReview, nowDate) : 0;
 
-              // Smart deduplication: check if definition is identical to word
               const hasDistinctEnDef =
                 v.definition &&
                 v.definition.trim().toLowerCase() !== v.word.trim().toLowerCase();
@@ -454,7 +520,7 @@ export default function MyVocabularyPage() {
                   <div className="absolute top-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[var(--color-primary)]/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   <div className="space-y-2.5">
-                    {/* 1. Top Meta Bar: POS Badge + Mastery Crown + Favorite Heart */}
+                    {/* 1. Top Meta Bar: POS Badge + Overdue/Mastery + Favorite Heart */}
                     <div className="flex items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         {posInfo && (
@@ -466,9 +532,15 @@ export default function MyVocabularyPage() {
                         )}
 
                         {proficiency === 5 && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center gap-1">
-                            <Crown className="w-3 h-3 text-emerald-500" />
+                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-emerald-tint text-emerald-text border border-emerald-accent/25 flex items-center gap-1">
+                            <Crown className="w-3 h-3 text-emerald-text" />
                             <span>Làm chủ</span>
+                          </span>
+                        )}
+
+                        {overdueDays > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-crimson-tint text-crimson-text border border-crimson-accent/25">
+                            Quá hạn {overdueDays} ngày
                           </span>
                         )}
                       </div>
@@ -477,9 +549,10 @@ export default function MyVocabularyPage() {
                       <button
                         type="button"
                         onClick={() => toggleFavorite(v.vocabId)}
-                        className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
+                        aria-label={item.isFavorite ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
+                        className={`w-11 h-11 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
                           item.isFavorite
-                            ? "border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-500"
+                            ? "border-crimson-accent/40 bg-crimson-tint text-crimson-text"
                             : "border-theme bg-transparent text-muted-theme hover:text-main hover:bg-surface-hover"
                         }`}
                         title={item.isFavorite ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
@@ -487,8 +560,8 @@ export default function MyVocabularyPage() {
                         <Heart
                           className={`w-3.5 h-3.5 transition-transform ${
                             item.isFavorite
-                              ? "fill-rose-500 text-rose-500 scale-110"
-                              : "text-slate-400"
+                              ? "fill-crimson-accent text-crimson-text scale-110"
+                              : "text-muted-theme"
                           }`}
                         />
                       </button>
@@ -504,9 +577,10 @@ export default function MyVocabularyPage() {
                         <button
                           type="button"
                           onClick={() => handleSpeak(v.word || "", `word_${v.vocabId}`)}
-                          className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                          aria-label={`Phát âm ${v.word}`}
+                          className={`w-11 h-11 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                             isWordPlaying
-                              ? "bg-brand text-white border-brand animate-pulse"
+                              ? "bg-brand text-[var(--color-primary-contrast)] border-brand animate-pulse"
                               : "border-theme bg-canvas-subtle text-sub hover:text-brand-text hover:border-brand-subtle"
                           }`}
                           title="Phát âm từ vựng"
@@ -516,7 +590,7 @@ export default function MyVocabularyPage() {
                       </div>
 
                       {v.phonetic && (
-                        <div className="text-xs text-slate-400 dark:text-slate-500 font-mono mt-0.5">
+                        <div className="text-xs text-muted-theme font-mono mt-0.5">
                           {v.phonetic}
                         </div>
                       )}
@@ -524,20 +598,20 @@ export default function MyVocabularyPage() {
 
                     {/* 3. Meaning / Definition */}
                     <div className="space-y-0.5">
-                      <div className="text-sm font-bold text-slate-800 dark:text-slate-100 leading-snug">
+                      <div className="text-sm font-bold text-main leading-snug">
                         {v.definitionVn}
                       </div>
                       {hasDistinctEnDef && (
-                        <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+                        <div className="text-xs text-sub leading-relaxed font-medium">
                           {v.definition}
                         </div>
                       )}
                     </div>
 
-                    {/* 4. Subtle Example Quote (No giant empty boxes!) */}
+                    {/* 4. Subtle Example Quote */}
                     {isExampleMeaningful && (
-                      <div className="pt-2 border-t border-dashed border-slate-100 dark:border-slate-800/80 flex items-start justify-between gap-2 text-xs">
-                        <p className="text-slate-500 dark:text-slate-400 italic leading-relaxed line-clamp-2 flex-1">
+                      <div className="pt-2 border-t border-dashed border-theme flex items-start justify-between gap-2 text-xs">
+                        <p className="text-sub italic leading-relaxed line-clamp-2 flex-1">
                           <span className="text-brand-text opacity-70 font-bold not-italic mr-1">
                             &ldquo;
                           </span>
@@ -549,7 +623,8 @@ export default function MyVocabularyPage() {
                         <button
                           type="button"
                           onClick={() => handleSpeak(firstExample, `ex_${v.vocabId}`)}
-                          className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md transition-all cursor-pointer shrink-0 ${
+                          aria-label="Nghe câu ví dụ mẫu"
+                          className={`w-11 h-11 sm:w-7 sm:h-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer shrink-0 ${
                             isExamplePlaying
                               ? "text-brand-text bg-brand-tint animate-pulse"
                               : "text-muted-theme hover:text-main"
@@ -562,42 +637,50 @@ export default function MyVocabularyPage() {
                     )}
                   </div>
 
-                  {/* 5. Footer Row: SRS 5 Dots + Quick Review Button */}
-                  <div className="pt-2.5 border-t border-theme flex items-center justify-between gap-2">
-                    {/* SRS 5-Dots Proficiency Indicator */}
-                    <div
-                      className="flex items-center gap-1.5"
-                      title={`Độ thuần thục: ${proficiency}/5`}
-                    >
-                      <div className="flex items-center gap-0.5">
-                        {Array(5)
-                          .fill(0)
-                          .map((_, i) => (
-                            <div
-                              key={i}
-                              className={`w-2 h-1.5 rounded-sm transition-all ${
-                                i < proficiency
-                                  ? "bg-emerald-500"
-                                  : "bg-slate-200 dark:bg-slate-700"
-                              }`}
-                            />
-                          ))}
+                  {/* 5. Footer Row: SRS 5 Dots + Quick SM-2 Rating Controls (VR-01) */}
+                  <div className="pt-2.5 border-t border-theme space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className="flex items-center gap-1.5"
+                        title={`Độ thuần thục: ${proficiency}/5`}
+                      >
+                        <div className="flex items-center gap-0.5">
+                          {Array(5)
+                            .fill(0)
+                            .map((_, i) => (
+                              <div
+                                key={i}
+                                className={`w-2 h-1.5 rounded-sm transition-all ${
+                                  i < proficiency
+                                    ? "bg-emerald-accent"
+                                    : "bg-surface-hover"
+                                }`}
+                              />
+                            ))}
+                        </div>
+                        <span className="text-[0.625rem] font-mono font-bold text-muted-theme">
+                          {proficiency}/5
+                        </span>
                       </div>
-                      <span className="text-[0.625rem] font-mono font-bold text-muted-theme">
-                        {proficiency}/5
+                      <span className="text-[0.625rem] font-semibold text-muted-theme">
+                        Chấm nhanh SRS
                       </span>
                     </div>
 
-                    {/* Quick Review Button (Solid Brand) */}
-                    <button
-                      type="button"
-                      onClick={() => handleQuickPractice(v.vocabId)}
-                      className="min-h-[2.25rem] sm:min-h-0 h-9 sm:h-7.5 px-3 text-xs sm:text-[0.6875rem] font-bold text-white bg-brand hover:bg-brand-hover shadow-xs hover:shadow-sm rounded-lg transition-all cursor-pointer active:scale-95 flex items-center gap-1 font-display"
-                      title="Ôn tập nhanh và nhận điểm XP"
-                    >
-                      <span>Ôn tập</span>
-                      <span className="text-[0.6875rem] sm:text-[0.625rem] text-white/80 font-mono">+15 XP</span>
-                    </button>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {SRS_QUICK_ACTIONS.map((action) => (
+                        <button
+                          key={action.quality}
+                          type="button"
+                          disabled={submittingVocabId === v.vocabId}
+                          onClick={() => handleQuickSrsReview(v.vocabId, action.quality)}
+                          className={`min-h-[2.75rem] sm:min-h-0 h-11 sm:h-7 px-1.5 rounded-lg border text-[0.6875rem] font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-50 ${action.style}`}
+                          title={`Đánh giá SM-2 mức ${action.label} (quality=${action.quality})`}
+                        >
+                          {action.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               );

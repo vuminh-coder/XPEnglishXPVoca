@@ -1,11 +1,13 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
 import { calculateSM2 } from "@/shared/utils/sm2";
 import { ensureVocabularyExists } from "@/infrastructure/database/vocabHelper";
+import { isRateLimited } from "@/infrastructure/security/rateLimit";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 function computeNextSrsProficiency(rawCurrent: number | undefined | null, rating: number): number {
   const current =
@@ -23,20 +25,49 @@ export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
-    const body = await request.json();
-    const { vocabId, quality } = body;
-
-    if (!vocabId || quality === undefined) {
+    if (isRateLimited(`user_vocab_review_${userId}`, 60, 60_000)) {
       return NextResponse.json(
-        { error: "Missing vocabId or quality rating" },
-        { status: 400 }
+        { error: "Too many review submissions. Please slow down." },
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
-    const rating = Math.min(5, Math.max(0, parseInt(quality) || 3));
+    let body: any;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+
+    const { vocabId, quality } = body || {};
+
+    if (typeof vocabId !== "string" || !vocabId.trim() || vocabId.trim().length > 120) {
+      return NextResponse.json(
+        { error: "Missing or invalid vocabId" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (quality === undefined || quality === null || quality === "") {
+      return NextResponse.json(
+        { error: "Missing vocabId or quality rating" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const parsedQuality = typeof quality === "boolean" ? Number.NaN : Number(quality);
+    if (!Number.isFinite(parsedQuality)) {
+      return NextResponse.json(
+        { error: "Invalid quality rating (must be a number between 0 and 5)" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const safeVocabId = vocabId.trim();
+    const rating = Math.min(5, Math.max(0, Math.trunc(parsedQuality)));
     const sm2Result = calculateSM2(rating, 1, 2.5, 0);
     const nextReviewDate = new Date();
     nextReviewDate.setDate(nextReviewDate.getDate() + sm2Result.interval);
@@ -49,20 +80,23 @@ export async function POST(request: Request) {
       userId.startsWith("local_user");
 
     if (isLocalUser) {
-      return NextResponse.json({
-        success: true,
-        data: {
-          userId,
-          vocabId,
-          proficiency: fallbackProficiency,
-          interval: sm2Result.interval,
-          easeFactor: sm2Result.easeFactor,
-          repetitions: sm2Result.repetitions,
-          lastPracticed: new Date().toISOString(),
-          nextReview: nextReviewDate.toISOString(),
-          isLocal: true,
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId,
+            vocabId: safeVocabId,
+            proficiency: fallbackProficiency,
+            interval: sm2Result.interval,
+            easeFactor: sm2Result.easeFactor,
+            repetitions: sm2Result.repetitions,
+            lastPracticed: new Date().toISOString(),
+            nextReview: nextReviewDate.toISOString(),
+            isLocal: true,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // 2. Check if user profile actually exists in PostgreSQL
@@ -72,48 +106,54 @@ export async function POST(request: Request) {
     });
 
     if (!profile) {
-      return NextResponse.json({
-        success: true,
-        data: {
-          userId,
-          vocabId,
-          proficiency: fallbackProficiency,
-          interval: sm2Result.interval,
-          easeFactor: sm2Result.easeFactor,
-          repetitions: sm2Result.repetitions,
-          lastPracticed: new Date().toISOString(),
-          nextReview: nextReviewDate.toISOString(),
-          isLocal: true,
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId,
+            vocabId: safeVocabId,
+            proficiency: fallbackProficiency,
+            interval: sm2Result.interval,
+            easeFactor: sm2Result.easeFactor,
+            repetitions: sm2Result.repetitions,
+            lastPracticed: new Date().toISOString(),
+            nextReview: nextReviewDate.toISOString(),
+            isLocal: true,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // 3. Resolve or auto-seed curated vocabulary in PostgreSQL before recording SM-2 review
-    const targetVocab = await ensureVocabularyExists(vocabId, {
-      word: body.word,
-      phonetic: body.phonetic,
-      definition: body.definition,
-      definitionVn: body.definitionVn,
-      pos: body.pos,
-      themeId: body.themeId,
+    const targetVocab = await ensureVocabularyExists(safeVocabId, {
+      word: typeof body.word === "string" ? body.word.trim().slice(0, 120) : undefined,
+      phonetic: typeof body.phonetic === "string" ? body.phonetic.trim().slice(0, 80) : undefined,
+      definition: typeof body.definition === "string" ? body.definition.trim().slice(0, 500) : undefined,
+      definitionVn: typeof body.definitionVn === "string" ? body.definitionVn.trim().slice(0, 500) : undefined,
+      pos: typeof body.pos === "string" ? body.pos.trim().slice(0, 40) : undefined,
+      themeId: typeof body.themeId === "string" ? body.themeId.trim().slice(0, 80) : undefined,
     });
 
     if (!targetVocab) {
       // Word is from a client-side mock or offline list (not in DB)
-      return NextResponse.json({
-        success: true,
-        data: {
-          userId,
-          vocabId,
-          proficiency: fallbackProficiency,
-          interval: sm2Result.interval,
-          easeFactor: sm2Result.easeFactor,
-          repetitions: sm2Result.repetitions,
-          lastPracticed: new Date().toISOString(),
-          nextReview: nextReviewDate.toISOString(),
-          isLocal: true,
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId,
+            vocabId: safeVocabId,
+            proficiency: fallbackProficiency,
+            interval: sm2Result.interval,
+            easeFactor: sm2Result.easeFactor,
+            repetitions: sm2Result.repetitions,
+            lastPracticed: new Date().toISOString(),
+            nextReview: nextReviewDate.toISOString(),
+            isLocal: true,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     // 4. Fetch existing repetition info for real vocab
@@ -189,23 +229,27 @@ export async function POST(request: Request) {
     memoryCache.invalidatePattern(`user_vocab:${userId}`);
     invalidateDashboardCache(userId);
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        userId: updated.userId,
-        vocabId: updated.vocabId,
-        proficiency: updated.proficiency,
-        interval: updated.interval,
-        easeFactor: updated.easeFactor,
-        repetitions: updated.repetitions,
-        lastPracticed: updated.lastPracticed ? updated.lastPracticed.toISOString() : null,
-        nextReview: updated.nextReview ? updated.nextReview.toISOString() : null,
-      },
-    });
-  } catch (error: any) {
     return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể cập nhật tiến độ ôn tập SRS.") },
-      { status: 500 }
+      {
+        success: true,
+        data: {
+          userId: updated.userId,
+          vocabId: updated.vocabId,
+          proficiency: updated.proficiency,
+          interval: updated.interval,
+          easeFactor: updated.easeFactor,
+          repetitions: updated.repetitions,
+          lastPracticed: updated.lastPracticed ? updated.lastPracticed.toISOString() : null,
+          nextReview: updated.nextReview ? updated.nextReview.toISOString() : null,
+        },
+      },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: unknown) {
+    const { error: errorMsg, status } = handlePrismaError(error);
+    return NextResponse.json(
+      { error: errorMsg },
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

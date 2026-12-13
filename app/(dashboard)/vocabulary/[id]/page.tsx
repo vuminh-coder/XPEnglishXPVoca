@@ -65,6 +65,7 @@ export default function ThemeDetailPage({
   const [vocabs, setVocabs] = useState<any[]>(localInitialVocabs);
   const [toast, setToast] = useState<{ title: string; body: string } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const firstLearnRewardedRef = useRef<Set<string>>(new Set());
 
   const userId = useUserStore((s) => s.user?.id);
   const { toggleFavorite, learned, practiceWord } = useVocabularyStore();
@@ -98,7 +99,7 @@ export default function ThemeDetailPage({
       icon: "⛺",
       difficulty: 2,
       totalVocabs: vocabs.length || 20,
-      color: "#0059bb",
+      color: "var(--color-primary)",
     };
   }, [id, vocabs.length, fetchThemeDetail]);
 
@@ -274,21 +275,23 @@ export default function ThemeDetailPage({
     });
   }, [vocabs, searchQuery, filterStatus, learned]);
 
-  // Guard XP reward so each word grants first-time mastery XP once
+  // Guard XP reward so each word grants first-time mastery XP strictly once per user (VR-02)
   const handleMarkWordLearned = useCallback(
     (vocabId: string) => {
       const existing = useVocabularyStore.getState().learned.find((l) => l.vocabId === vocabId);
-      const alreadyLearned = !!existing?.isLearned;
+      const alreadyLearned = Boolean(existing?.isLearned || (existing?.proficiency ?? 0) > 0);
+      const guardKey = `${userId || "local_user"}:${vocabId}`;
       const wordLabel = vocabs.find((x) => x.id === vocabId)?.word || "";
       practiceWord(vocabId, true);
-      if (!alreadyLearned) {
-        awardXp(15);
+      if (!alreadyLearned && !firstLearnRewardedRef.current.has(guardKey)) {
+        firstLearnRewardedRef.current.add(guardKey);
+        awardXp(15, "vocab");
         showToastMsg("Đã thuộc từ!", `+15 XP cho từ "${wordLabel}".`);
       } else {
         showToastMsg("Đã ôn lại từ", wordLabel ? `Củng cố ghi nhớ từ "${wordLabel}".` : "Đã cập nhật.");
       }
     },
-    [vocabs, practiceWord, awardXp, showToastMsg]
+    [userId, vocabs, practiceWord, awardXp, showToastMsg]
   );
 
   const handleToggleWordFavorite = useCallback(
@@ -412,7 +415,7 @@ export default function ThemeDetailPage({
             className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] sm:bottom-6 right-4 sm:right-6 z-[600] pointer-events-none"
           >
             <div className="bg-surface text-main border border-theme px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-2.5 max-w-xs pointer-events-auto">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0" />
               <div className="min-w-0">
                 <div className="text-[0.78125rem] font-bold leading-tight">{toast.title}</div>
                 <div className="text-[0.71875rem] text-sub truncate mt-0.5">
@@ -439,7 +442,7 @@ export default function ThemeDetailPage({
           nextTheme ? (
             <Link
               href={`/vocabulary/${nextTheme.id}`}
-              className="min-h-[2.25rem] px-1.5 inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
+              className="min-h-[2.75rem] px-2 inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -448,8 +451,8 @@ export default function ThemeDetailPage({
         }
       />
 
-      {/* Centered Unboxed Editorial Workspace */}
-      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-24 md:pb-10 space-y-5">
+      {/* Centered Unboxed Editorial Workspace (div inside shell <main id="app-content"> to prevent nested <main>) */}
+      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-24 md:pb-10 space-y-5">
         <ThemeDetailHeaderBanner
           theme={theme}
           totalVocabs={vocabs.length}
@@ -566,7 +569,7 @@ export default function ThemeDetailPage({
             vocabs={vocabs}
           />
         )}
-      </main>
+      </div>
     </div>
   );
 }

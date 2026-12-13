@@ -6,11 +6,13 @@ import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache"
 import { ensureVocabularyExists } from "@/infrastructure/database/vocabHelper";
 import { isRateLimited } from "@/infrastructure/security/rateLimit";
 
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+
 export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
     const { searchParams } = new URL(request.url);
@@ -26,7 +28,7 @@ export async function GET(request: Request) {
         { success: true, data: cached },
         {
           headers: {
-            "Cache-Control": "private, s-maxage=30, stale-while-revalidate=60",
+            ...NO_STORE_HEADERS,
             "X-Cache": "HIT",
           },
         }
@@ -74,8 +76,8 @@ export async function GET(request: Request) {
 
     // Convert BigInt id to String/Number for JSON serialization and normalize legacy >5 proficiency
     const serializedData = vocabList
-      .filter(v => v.vocabulary !== null)
-      .map(v => ({
+      .filter((v) => v.vocabulary !== null)
+      .map((v) => ({
         userId: v.userId,
         vocabId: v.vocabId,
         proficiency:
@@ -105,14 +107,14 @@ export async function GET(request: Request) {
       { success: true, data: serializedData },
       {
         headers: {
-          "Cache-Control": "private, s-maxage=30, stale-while-revalidate=60",
+          ...NO_STORE_HEADERS,
           "X-Cache": "MISS",
         },
       }
     );
   } catch (error: unknown) {
     const { error: errorMsg, status } = handlePrismaError(error);
-    return NextResponse.json({ error: errorMsg }, { status });
+    return NextResponse.json({ error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -120,21 +122,27 @@ export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
     if (isRateLimited(`user_vocab_post_${userId}`, 15, 30_000)) {
       return NextResponse.json(
         { error: "Too many requests. Please slow down." },
-        { status: 429 }
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
-    const body = await request.json();
-    const { vocabId, proficiency, isFavorite, lastPracticed, nextReview } = body;
+    let body: any;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+
+    const { vocabId, proficiency, isFavorite, lastPracticed, nextReview } = body || {};
 
     if (typeof vocabId !== "string" || !vocabId.trim() || vocabId.trim().length > 120) {
-      return NextResponse.json({ error: "Invalid or missing vocabId" }, { status: 400 });
+      return NextResponse.json({ error: "Invalid or missing vocabId" }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const parseOptionalIsoDate = (rawVal: unknown): Date | null | "invalid" => {
@@ -146,11 +154,11 @@ export async function POST(request: Request) {
 
     const parsedLastPracticed = parseOptionalIsoDate(lastPracticed);
     if (parsedLastPracticed === "invalid") {
-      return NextResponse.json({ error: "Invalid lastPracticed date format" }, { status: 400 });
+      return NextResponse.json({ error: "Invalid lastPracticed date format" }, { status: 400, headers: NO_STORE_HEADERS });
     }
     const parsedNextReview = parseOptionalIsoDate(nextReview);
     if (parsedNextReview === "invalid") {
-      return NextResponse.json({ error: "Invalid nextReview date format" }, { status: 400 });
+      return NextResponse.json({ error: "Invalid nextReview date format" }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const safeVocabId = vocabId.trim();
@@ -165,19 +173,34 @@ export async function POST(request: Request) {
         ? Math.min(5, Math.max(0, Math.round(Number(proficiency) || 0)))
         : undefined;
 
+    // Server-authoritative cap (VR-02):
+    // POST /api/user/vocab may ONLY initialize a bookmark (0) or initial learning state (1)
+    // with server-assigned nextReview (+1 day). Advancing SM-2 proficiency (2..5) & schedule
+    // belongs exclusively to POST /api/user/vocab/review-submit.
+    const serverInitialProficiency =
+      clampedProficiency !== undefined && clampedProficiency > 0 ? 1 : 0;
+    const serverNow = new Date();
+    const serverInitialNextReview =
+      serverInitialProficiency > 0
+        ? new Date(serverNow.getTime() + 24 * 60 * 60 * 1000)
+        : null;
+
     if (isLocalUser) {
-      return NextResponse.json({
-        success: true,
-        data: {
-          userId,
-          vocabId: safeVocabId,
-          proficiency: clampedProficiency ?? 0,
-          isFavorite: Boolean(isFavorite),
-          lastPracticed: parsedLastPracticed ? parsedLastPracticed.toISOString() : new Date().toISOString(),
-          nextReview: parsedNextReview ? parsedNextReview.toISOString() : null,
-          isLocal: true,
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId,
+            vocabId: safeVocabId,
+            proficiency: serverInitialProficiency,
+            isFavorite: Boolean(isFavorite),
+            lastPracticed: serverNow.toISOString(),
+            nextReview: serverInitialNextReview ? serverInitialNextReview.toISOString() : null,
+            isLocal: true,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     const profile = await prisma.profile.findUnique({
@@ -186,18 +209,21 @@ export async function POST(request: Request) {
     });
 
     if (!profile) {
-      return NextResponse.json({
-        success: true,
-        data: {
-          userId,
-          vocabId: safeVocabId,
-          proficiency: proficiency ?? 0,
-          isFavorite: Boolean(isFavorite),
-          lastPracticed: parsedLastPracticed ? parsedLastPracticed.toISOString() : new Date().toISOString(),
-          nextReview: parsedNextReview ? parsedNextReview.toISOString() : null,
-          isLocal: true,
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId,
+            vocabId: safeVocabId,
+            proficiency: serverInitialProficiency,
+            isFavorite: Boolean(isFavorite),
+            lastPracticed: serverNow.toISOString(),
+            nextReview: serverInitialNextReview ? serverInitialNextReview.toISOString() : null,
+            isLocal: true,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     const targetVocab = await ensureVocabularyExists(safeVocabId, {
@@ -219,19 +245,38 @@ export async function POST(request: Request) {
     });
 
     if (!targetVocab) {
-      return NextResponse.json({
-        success: true,
-        data: {
-          userId,
-          vocabId: safeVocabId,
-          proficiency: proficiency ?? 0,
-          isFavorite: Boolean(isFavorite),
-          lastPracticed: parsedLastPracticed ? parsedLastPracticed.toISOString() : new Date().toISOString(),
-          nextReview: parsedNextReview ? parsedNextReview.toISOString() : null,
-          isLocal: true,
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId,
+            vocabId: safeVocabId,
+            proficiency: serverInitialProficiency,
+            isFavorite: Boolean(isFavorite),
+            lastPracticed: serverNow.toISOString(),
+            nextReview: serverInitialNextReview ? serverInitialNextReview.toISOString() : null,
+            isLocal: true,
+          },
         },
-      });
+        { headers: NO_STORE_HEADERS }
+      );
     }
+
+    const existing = await prisma.userVocabulary.findUnique({
+      where: {
+        userId_vocabId: {
+          userId: userId,
+          vocabId: targetVocab.id,
+        },
+      },
+      select: {
+        proficiency: true,
+        nextReview: true,
+      },
+    });
+
+    const shouldInitExisting =
+      Boolean(existing) && existing!.proficiency === 0 && serverInitialProficiency === 1;
 
     const upsertedVocab = await prisma.userVocabulary.upsert({
       where: {
@@ -241,18 +286,19 @@ export async function POST(request: Request) {
         },
       },
       update: {
-        proficiency: clampedProficiency,
-        isFavorite: isFavorite !== undefined ? isFavorite : undefined,
-        lastPracticed: parsedLastPracticed ?? undefined,
-        nextReview: parsedNextReview ?? undefined,
+        proficiency: shouldInitExisting ? 1 : undefined,
+        isFavorite: isFavorite !== undefined ? Boolean(isFavorite) : undefined,
+        lastPracticed: proficiency !== undefined ? serverNow : undefined,
+        nextReview:
+          shouldInitExisting && !existing?.nextReview ? serverInitialNextReview : undefined,
       },
       create: {
         userId: userId,
         vocabId: targetVocab.id,
-        proficiency: clampedProficiency ?? 0,
-        isFavorite: isFavorite !== undefined ? isFavorite : false,
-        lastPracticed: parsedLastPracticed,
-        nextReview: parsedNextReview,
+        proficiency: serverInitialProficiency,
+        isFavorite: isFavorite !== undefined ? Boolean(isFavorite) : false,
+        lastPracticed: serverInitialProficiency > 0 ? serverNow : null,
+        nextReview: serverInitialNextReview,
       },
       select: {
         userId: true,
@@ -276,9 +322,12 @@ export async function POST(request: Request) {
     memoryCache.invalidatePattern(`user_vocab:${userId}`);
     invalidateDashboardCache(userId);
 
-    return NextResponse.json({ success: true, data: serializedData });
+    return NextResponse.json(
+      { success: true, data: serializedData },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error: unknown) {
     const { error: errorMsg, status } = handlePrismaError(error);
-    return NextResponse.json({ error: errorMsg }, { status });
+    return NextResponse.json({ error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }

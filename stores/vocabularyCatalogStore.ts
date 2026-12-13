@@ -149,8 +149,9 @@ interface VocabularyCatalogStoreState {
   setViewMode: (mode: "flashcard" | "list" | "quiz" | "ai") => void;
   resetFilters: () => void;
 
-  // Cache Invalidation
+  // Cache Invalidation & User Isolation
   invalidateCache: (scope?: "all" | "themes" | "words") => void;
+  resetUserSessions: () => void;
 }
 
 const INITIAL_BASIC_THEMES: ClientTheme[] = BASIC_VOCABULARY_THEMES.map((t) => ({
@@ -464,7 +465,7 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
 
   // Cache Invalidation
   invalidateCache: (scope = "all") =>
-    set((state) => {
+    set(() => {
       if (scope === "themes") {
         return { themesTimestamp: 0 };
       }
@@ -475,5 +476,16 @@ export const useVocabularyCatalogStore = create<VocabularyCatalogStoreState>((se
         themesTimestamp: 0,
         themeWordsCache: {},
       };
+    }),
+
+  resetUserSessions: () =>
+    set({
+      filters: { ...DEFAULT_VOCABULARY_FILTERS },
+      themeViewModes: {},
+      themeFlashcardSessions: {},
+      themeQuizSessions: {},
+      themeAiCoachSessions: {},
+      reviewFilters: { ...DEFAULT_REVIEW_FILTERS },
+      myVocabFilters: { ...DEFAULT_MYVOCAB_FILTERS },
     }),
 }));

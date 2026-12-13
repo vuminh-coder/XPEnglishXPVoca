@@ -152,10 +152,10 @@ export function FlashcardStudioPane({
           {/* Unboxed Progress & Utility Bar */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <span className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">
+              <span className="text-xs font-bold text-main tabular-nums">
                 Từ {currentIndex + 1} / {totalVocabs}
                 {isLearned && (
-                  <span className="ml-2 text-emerald-700 dark:text-emerald-300 font-semibold">
+                  <span className="ml-2 text-emerald-text font-semibold">
                     · Đã thuộc
                   </span>
                 )}
@@ -166,9 +166,9 @@ export function FlashcardStudioPane({
                   type="button"
                   onClick={() => setIsWordMasked(!isWordMasked)}
                   title="Ẩn bớt ký tự để kiểm tra trí nhớ (M)"
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`h-11 sm:h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     isWordMasked
-                      ? "bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300"
+                      ? "bg-amber-tint border-amber-accent/40 text-amber-text"
                       : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
                   }`}
                 >
@@ -185,7 +185,7 @@ export function FlashcardStudioPane({
                   onClick={onShuffle}
                   title="Trộn ngẫu nhiên thẻ (S)"
                   aria-label="Trộn ngẫu nhiên thẻ"
-                  className="h-8 px-2.5 rounded-lg bg-canvas-subtle border border-theme text-sub hover:border-brand/40 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-11 min-w-[2.75rem] sm:min-w-0 sm:h-8 px-2.5 rounded-lg bg-canvas-subtle border border-theme text-sub hover:border-brand/40 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">Trộn</span>
@@ -195,15 +195,15 @@ export function FlashcardStudioPane({
                   type="button"
                   onClick={() => onToggleFavorite(activeVocab.id)}
                   title={isFavorite ? "Bỏ lưu khỏi sổ từ (F)" : "Lưu vào sổ từ (F)"}
-                  className={`h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`h-11 sm:h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
                     isFavorite
-                      ? "bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-300"
+                      ? "bg-amber-tint border-amber-accent/40 text-amber-text"
                       : "bg-canvas-subtle border-theme text-sub hover:border-brand/40"
                   }`}
                 >
                   <Bookmark
                     className={`w-3.5 h-3.5 ${
-                      isFavorite ? "fill-amber-500 text-amber-500" : ""
+                      isFavorite ? "fill-amber-accent text-amber-text" : ""
                     }`}
                   />
                   <span>{isFavorite ? "Đã lưu" : "Lưu từ"}</span>
@@ -262,7 +262,7 @@ export function FlashcardStudioPane({
                         e.stopPropagation();
                         onSpeak(activeVocab.word);
                       }}
-                      className="h-8 px-3 rounded-lg bg-canvas-subtle border border-theme hover:border-brand text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="h-11 sm:h-8 px-3 rounded-lg bg-canvas-subtle border border-theme hover:border-brand text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                       title="Phát âm từ vựng (P)"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
@@ -318,10 +318,10 @@ export function FlashcardStudioPane({
                   </div>
 
                   {activeVocab.examples && activeVocab.examples.length > 0 && (
-                    <div className="border-t border-slate-200/75 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800">
+                    <div className="border-t border-theme divide-y divide-[var(--color-border)]">
                       {activeVocab.examples.slice(0, 2).map((ex, idx) => (
                         <div key={idx} className="py-2 space-y-0.5">
-                          <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-semibold flex items-center justify-between gap-2">
+                          <div className="text-xs sm:text-sm text-main font-semibold flex items-center justify-between gap-2">
                             <span>{ex}</span>
                             <button
                               type="button"
@@ -331,13 +331,13 @@ export function FlashcardStudioPane({
                               }}
                               aria-label="Nghe câu ví dụ"
                               title="Nghe câu ví dụ"
-                              className="p-1 rounded text-muted-theme hover:text-brand-text transition-colors shrink-0 cursor-pointer"
+                              className="w-11 h-11 sm:w-7 sm:h-7 inline-flex items-center justify-center rounded text-muted-theme hover:text-brand-text transition-colors shrink-0 cursor-pointer"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                           {activeVocab.exampleTranslations?.[idx] && (
-                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                            <p className="text-xs text-sub">
                               {activeVocab.exampleTranslations[idx]}
                             </p>
                           )}
@@ -347,14 +347,14 @@ export function FlashcardStudioPane({
                   )}
                 </div>
 
-                <div className="w-full pt-2 sm:pt-2.5 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+                <div className="w-full pt-2 sm:pt-2.5 border-t border-theme flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       onSpeak(activeVocab.word);
                     }}
-                    className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                    className="h-11 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                   >
                     <Volume2 className="w-3.5 h-3.5 text-brand-text" />
                     <span>Nghe lại</span>
@@ -367,13 +367,13 @@ export function FlashcardStudioPane({
             </motion.div>
           </div>
 
-          {/* Single Action Row below Card (Rule 18: 1 Primary CTA) */}
+          {/* Single Action Row below Card (Rule 18: 1 Primary CTA, >= 44px mobile) */}
           <div className="flex items-center justify-between gap-2 sm:gap-2.5 pt-1">
             <button
               type="button"
               onClick={onPrev}
               aria-label="Từ trước"
-              className="h-9 min-w-[2.25rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-11 sm:h-9 min-w-[2.75rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Từ trước</span>
@@ -382,10 +382,10 @@ export function FlashcardStudioPane({
             <button
               type="button"
               onClick={() => onMarkLearned(activeVocab.id)}
-              className={`h-9 px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+              className={`h-11 sm:h-9 px-3.5 sm:px-4 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                 isLearned
-                  ? "bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
-                  : "bg-brand hover:bg-brand-hover text-white"
+                  ? "bg-emerald-tint border border-emerald-accent/40 text-emerald-text"
+                  : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
               }`}
             >
               <Check className="w-4 h-4 shrink-0" />
@@ -396,26 +396,26 @@ export function FlashcardStudioPane({
               type="button"
               onClick={onNext}
               aria-label="Tiếp theo"
-              className="h-9 min-w-[2.25rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-11 sm:h-9 min-w-[2.75rem] px-3 sm:px-3.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme hover:border-brand-subtle text-xs sm:text-sm font-semibold text-sub inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
             >
               <span className="hidden sm:inline">Tiếp theo</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="hidden lg:flex items-center justify-center flex-wrap gap-x-5 gap-y-1 pt-1 text-[0.71875rem] text-slate-400 dark:text-slate-500">
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">Space</kbd> lật thẻ</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">← →</kbd> đổi từ</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">P</kbd> phát âm</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">M</kbd> ẩn ký tự</span>
-            <span><kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">F</kbd> lưu từ</span>
+          <div className="hidden lg:flex items-center justify-center flex-wrap gap-x-5 gap-y-1 pt-1 text-[0.71875rem] text-muted-theme">
+            <span><kbd className="font-mono font-semibold text-sub">Space</kbd> lật thẻ</span>
+            <span><kbd className="font-mono font-semibold text-sub">← →</kbd> đổi từ</span>
+            <span><kbd className="font-mono font-semibold text-sub">P</kbd> phát âm</span>
+            <span><kbd className="font-mono font-semibold text-sub">M</kbd> ẩn ký tự</span>
+            <span><kbd className="font-mono font-semibold text-sub">F</kbd> lưu từ</span>
           </div>
         </div>
 
         {/* RIGHT RAIL (4/12): Visual Showcase + Word Jump Navigator */}
-        <aside className="lg:col-span-4 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-7 space-y-4 min-w-0">
+        <aside className="lg:col-span-4 lg:border-l lg:border-theme lg:pl-7 space-y-4 min-w-0">
           <div className="space-y-2">
-            <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200/85 dark:border-slate-800 group">
+            <div className="relative aspect-[16/10] sm:aspect-[4/3] w-full rounded-xl overflow-hidden bg-canvas-subtle border border-theme group">
               {!imageError ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -426,7 +426,7 @@ export function FlashcardStudioPane({
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500 dark:text-slate-400">
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-sub">
                   {theme ? getSemanticThemeIcon(theme) : null}
                   <span className="text-xs font-semibold capitalize">
                     {activeVocab.word}
@@ -440,19 +440,19 @@ export function FlashcardStudioPane({
                   onClick={() => setShowFullImageModal(true)}
                   aria-label="Phóng to ảnh minh họa"
                   title="Phóng to ảnh"
-                  className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-black/50 hover:bg-black/70 text-white transition-colors cursor-pointer"
+                  className="absolute top-2.5 right-2.5 w-11 h-11 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-surface/85 hover:bg-surface border border-theme text-main backdrop-blur-xs transition-colors cursor-pointer"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-semibold text-slate-800 dark:text-slate-200 capitalize">
+            <div className="flex items-center justify-between text-xs text-sub">
+              <span className="font-semibold text-main capitalize">
                 {activeVocab.word}
               </span>
               {isLearned ? (
-                <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold">
+                <span className="inline-flex items-center gap-1 text-emerald-text font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Đã thuộc</span>
                 </span>
@@ -464,8 +464,8 @@ export function FlashcardStudioPane({
 
           {/* Quick Word Jump Index (wired to existing onSelectWord prop) */}
           {vocabs.length > 0 && onSelectWord && (
-            <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
-              <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            <div className="pt-4 border-t border-theme space-y-2.5">
+              <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
                 Danh sách thẻ ({vocabs.length} từ)
               </p>
               <div className="flex flex-wrap gap-1.5 max-h-[15.625rem] overflow-y-auto pr-1">
@@ -477,11 +477,11 @@ export function FlashcardStudioPane({
                       key={item.id}
                       type="button"
                       onClick={() => onSelectWord(idx)}
-                      className={`h-7 px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer truncate max-w-[8.75rem] ${
+                      className={`h-11 sm:h-7 px-2.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer truncate max-w-[8.75rem] ${
                         isCurrent
-                          ? "bg-brand border-brand text-white"
+                          ? "bg-brand border-brand text-[var(--color-primary-contrast)]"
                           : itemLearned
-                          ? "bg-emerald-50/85 dark:bg-emerald-950/45 border-emerald-300/90 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                          ? "bg-emerald-tint border-emerald-accent/40 text-emerald-text"
                           : "bg-surface border-theme text-sub hover:border-brand-subtle"
                       }`}
                     >
@@ -498,11 +498,11 @@ export function FlashcardStudioPane({
       {/* Clean Image Lightbox */}
       {showFullImageModal && !imageError && (
         <div
-          className="fixed inset-0 z-[700] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[700] bg-canvas/85 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setShowFullImageModal(false)}
         >
           <div
-            className="relative max-w-2xl w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl"
+            className="relative max-w-2xl w-full rounded-2xl overflow-hidden bg-surface border border-theme shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -511,18 +511,18 @@ export function FlashcardStudioPane({
               alt={activeVocab.word}
               className="w-full max-h-[70vh] object-cover"
             />
-            <div className="p-4 flex items-center justify-between gap-3 text-white">
+            <div className="p-4 flex items-center justify-between gap-3 text-main">
               <div>
                 <h4 className="text-base font-bold font-display capitalize">
                   {activeVocab.word}
                 </h4>
-                <p className="text-xs text-slate-400">{activeVocab.definitionVn}</p>
+                <p className="text-xs text-sub">{activeVocab.definitionVn}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowFullImageModal(false)}
                 aria-label="Đóng ảnh"
-                className="h-8 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                className="h-11 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Đóng</span>

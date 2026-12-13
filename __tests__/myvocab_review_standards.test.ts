@@ -63,6 +63,7 @@ describe("MyVocab & SM-2 Spaced Repetition Standards", () => {
 
       expect(res1.status).toBe(200);
       expect(res1.headers.get("X-Cache")).toBe("MISS");
+      expect(res1.headers.get("Cache-Control")).toBe("private, no-store");
       expect(json1.success).toBe(true);
       expect(json1.data).toHaveLength(1);
       expect(json1.data[0].word).toBe("apple");
@@ -121,6 +122,7 @@ describe("MyVocab & SM-2 Spaced Repetition Standards", () => {
 
       vi.spyOn(prisma.profile, "findUnique").mockResolvedValue({ id: userId } as any);
       vi.spyOn(prisma.vocabulary, "findUnique").mockResolvedValue({ id: "v_cat" } as any);
+      vi.spyOn(prisma.userVocabulary, "findUnique").mockResolvedValue(null);
 
       let upsertArgs: any = null;
       (vi.spyOn(prisma.userVocabulary, "upsert") as any).mockImplementation(async (args: any) => {
@@ -128,25 +130,36 @@ describe("MyVocab & SM-2 Spaced Repetition Standards", () => {
         return {
           userId,
           vocabId: "v_cat",
-          proficiency: 4,
+          proficiency: args.create.proficiency,
           isFavorite: true,
           lastPracticed: new Date("2026-09-27T10:00:00Z"),
-          nextReview: new Date("2026-09-30T10:00:00Z"),
+          nextReview: args.create.nextReview,
         };
       });
 
       const req = new Request("http://localhost/api/user/vocab", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ vocabId: "v_cat", proficiency: 4, isFavorite: true }),
+        body: JSON.stringify({
+          vocabId: "v_cat",
+          proficiency: 5,
+          nextReview: "2099-01-01T00:00:00.000Z",
+          isFavorite: true,
+        }),
       });
 
       const res = await postVocab(req);
       const json = await res.json();
 
       expect(res.status).toBe(200);
+      expect(res.headers.get("Cache-Control")).toBe("private, no-store");
       expect(json.success).toBe(true);
-      expect(json.data.proficiency).toBe(4);
+      // VR-02: Client cannot self-grant proficiency=5 or far-future nextReview via /api/user/vocab
+      expect(upsertArgs.create.proficiency).toBe(1);
+      expect(upsertArgs.update.proficiency).toBeUndefined();
+      expect(upsertArgs.update.nextReview).toBeUndefined();
+      expect(json.data.proficiency).toBe(1);
+      expect(new Date(json.data.nextReview).getFullYear()).not.toBe(2099);
 
       // Verify selective projection
       expect(upsertArgs.select).toEqual({
@@ -228,6 +241,50 @@ describe("MyVocab & SM-2 Spaced Repetition Standards", () => {
       // Verify cache purge
       expect(invalidateMemorySpy).toHaveBeenCalledWith(`user_vocab:${userId}`);
       expect(invalidateDashboardSpy).toHaveBeenCalledWith(userId);
+    });
+
+    it("VR-01: treats quality=0 ('Quên hẳn') strictly as 0 and resets SM-2 repetitions/interval instead of coercing to 3", async () => {
+      const userId = "user_test_sm2_zero";
+      vi.spyOn(authModule, "getAuthenticatedUserId").mockResolvedValue(userId);
+      vi.spyOn(prisma.profile, "findUnique").mockResolvedValue({ id: userId } as any);
+      vi.spyOn(prisma.vocabulary, "findUnique").mockResolvedValue({ id: "v_forget" } as any);
+      vi.spyOn(prisma.userVocabulary, "findUnique").mockResolvedValue({
+        interval: 15,
+        easeFactor: 2.5,
+        repetitions: 3,
+        proficiency: 4,
+      } as any);
+
+      let upsertArgs: any = null;
+      (vi.spyOn(prisma.userVocabulary, "upsert") as any).mockImplementation(async (args: any) => {
+        upsertArgs = args;
+        return {
+          userId,
+          vocabId: "v_forget",
+          proficiency: args.update.proficiency,
+          interval: args.update.interval,
+          easeFactor: args.update.easeFactor,
+          repetitions: args.update.repetitions,
+          lastPracticed: new Date(),
+          nextReview: args.update.nextReview,
+        };
+      });
+
+      const req = new Request("http://localhost/api/user/vocab/review-submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vocabId: "v_forget", quality: 0 }),
+      });
+
+      const res = await submitReview(req);
+      const json = await res.json();
+
+      expect(res.status).toBe(200);
+      expect(upsertArgs.update.repetitions).toBe(0);
+      expect(upsertArgs.update.interval).toBe(1);
+      expect(upsertArgs.update.proficiency).toBe(3);
+      expect(json.data.repetitions).toBe(0);
+      expect(json.data.interval).toBe(1);
     });
   });
 });

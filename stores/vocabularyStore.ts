@@ -1,40 +1,63 @@
-import { create } from 'zustand';
-import { Vocabulary, LearnedVocabulary } from '@/shared/types';
-import { useUserStore } from './userStore';
-import { useDailyChallengeStore } from './dailyChallengeStore';
+import { create } from "zustand";
+import { Vocabulary, LearnedVocabulary } from "@/shared/types";
+import { useUserStore } from "./userStore";
+import { useDailyChallengeStore } from "./dailyChallengeStore";
+import { calculateSM2 } from "@/shared/utils/sm2";
 
 interface VocabularyState {
   vocabularies: Vocabulary[];
   learned: LearnedVocabulary[];
+  vocabSyncError: string | null;
+  clearVocabSyncError: () => void;
+  resetForUser: (nextUserId?: string | null) => void;
   toggleFavorite: (vocabId: string) => void;
   practiceWord: (vocabId: string, isCorrect: boolean) => void;
   loadLearnedWords: (userId: string) => void;
-  submitReview: (vocabId: string, quality: number) => Promise<void>;
+  submitReview: (vocabId: string, quality: number) => Promise<boolean>;
   invalidateVocabCache: () => void;
   recordSavedVocabItem: (item: Partial<LearnedVocabulary> & { vocabId: string }) => void;
 }
 
-const safeFetch = async (url: string, options?: RequestInit) => {
+interface SafeFetchResult {
+  ok: boolean;
+  status: number;
+  json: any | null;
+}
+
+const safeFetchWithStatus = async (url: string, options?: RequestInit): Promise<SafeFetchResult> => {
   try {
     const res = await fetch(url, options);
-    if (!res.ok) return null;
-    return await res.json();
+    const json = await res.json().catch(() => null);
+    return { ok: res.ok, status: res.status, json };
   } catch (err) {
     console.warn(`[SafeFetch] Suppressed fetch error for ${url}:`, err);
-    return null;
+    return { ok: false, status: 0, json: null };
   }
 };
 
-// Module-level in-flight deduplication and cache timestamp
+const isLocalOrGuestId = (userId?: string | null): boolean =>
+  !userId || userId === "local_user" || userId.startsWith("local_user") || userId === "guest_user";
+
+// Module-level in-flight deduplication and cache timestamp scoped strictly to active userId
 let inFlightVocabPromise: Promise<void> | null = null;
+let activeFetchUserId = "";
 let lastLoadedVocabTime = 0;
 let lastLoadedUserId = "";
 
 export const useVocabularyStore = create<VocabularyState>((set, get) => ({
   vocabularies: [],
   learned: [],
+  vocabSyncError: null,
+  clearVocabSyncError: () => set({ vocabSyncError: null }),
+  resetForUser: () => {
+    inFlightVocabPromise = null;
+    activeFetchUserId = "";
+    lastLoadedVocabTime = 0;
+    lastLoadedUserId = "";
+    set({ learned: [], vocabSyncError: null });
+  },
   loadLearnedWords: (userId) => {
-    if (!userId || typeof window === 'undefined') return;
+    if (!userId || typeof window === "undefined") return;
 
     const isSameUser = userId === lastLoadedUserId;
     // Fast-path: If user data is already loaded in store within last 30s for the same user, avoid redundant network fetch
@@ -46,36 +69,65 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       return;
     }
 
+    const existingLearned = get().learned;
+    const hasForeignItems = existingLearned.some(
+      (item) => item.userId && item.userId !== userId,
+    );
+    const shouldClearBeforeLoad =
+      (lastLoadedUserId !== "" && !isSameUser) || hasForeignItems;
+
+    if (!isSameUser) {
+      inFlightVocabPromise = null;
+      activeFetchUserId = "";
+      if (shouldClearBeforeLoad) {
+        set({ learned: [], vocabSyncError: null });
+      } else {
+        set({ vocabSyncError: null });
+      }
+    }
+
     try {
       const localData = localStorage.getItem(`xp_voca_learned_${userId}`);
       if (localData) {
-        if (!isSameUser || get().learned.length === 0) {
-          set({ learned: JSON.parse(localData) });
+        const parsed = JSON.parse(localData);
+        if (Array.isArray(parsed) && (!isSameUser || get().learned.length === 0)) {
+          set({ learned: parsed });
         }
-      } else if (lastLoadedUserId && !isSameUser) {
+      } else if (shouldClearBeforeLoad) {
         set({ learned: [] });
       }
     } catch (e) {
       console.error("Error loading local vocab progress:", e);
+      if (shouldClearBeforeLoad) {
+        set({ learned: [] });
+      }
     }
 
     lastLoadedUserId = userId;
 
-    if (userId === "local_user" || userId.startsWith("local_user") || userId === "u1") {
+    if (isLocalOrGuestId(userId)) {
       return;
     }
 
-    // Deduplicate in-flight requests (prevent multi-component simultaneous fetch storms)
-    if (inFlightVocabPromise) {
+    // Deduplicate in-flight requests for the same active user
+    if (inFlightVocabPromise && activeFetchUserId === userId) {
       return;
     }
+
+    activeFetchUserId = userId;
+    const requestedUserId = userId;
 
     // Sync with secure vocab API endpoint
     inFlightVocabPromise = (async () => {
       try {
-        const json = await safeFetch("/api/user/vocab");
-        if (json && json.success && json.data) {
-          const mappedList = json.data.map((c: any) => ({
+        const result = await safeFetchWithStatus("/api/user/vocab");
+        // Discard stale response if user switched accounts or logged out mid-flight (VR-03)
+        if (activeFetchUserId !== requestedUserId || lastLoadedUserId !== requestedUserId) {
+          return;
+        }
+
+        if (result.ok && result.json?.success && Array.isArray(result.json.data)) {
+          const mappedList = result.json.data.map((c: any) => ({
             userId: c.userId,
             vocabId: c.vocabId,
             proficiency:
@@ -97,75 +149,131 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
             synonyms: c.synonyms,
             antonyms: c.antonyms,
           }));
-          set({ learned: mappedList });
+          set({ learned: mappedList, vocabSyncError: null });
           lastLoadedVocabTime = Date.now();
-          lastLoadedUserId = userId;
-          localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(mappedList));
+          lastLoadedUserId = requestedUserId;
+          localStorage.setItem(`xp_voca_learned_${requestedUserId}`, JSON.stringify(mappedList));
+        } else if (result.status === 503 || result.status === 429 || result.status >= 500) {
+          set({
+            vocabSyncError:
+              result.status === 429
+                ? "Bạn thao tác quá nhanh (429). Vui lòng thử lại sau giây lát."
+                : "Máy chủ kho từ vựng đang tạm gián đoạn (503). Đang hiển thị dữ liệu cục bộ gần nhất.",
+          });
         }
       } finally {
-        inFlightVocabPromise = null;
+        if (activeFetchUserId === requestedUserId) {
+          inFlightVocabPromise = null;
+        }
       }
     })();
   },
   toggleFavorite: (vocabId) => {
     const list = get().learned;
     const user = useUserStore.getState().user;
-    const userId = user?.id || 'u1';
-    const isGuestUser = !userId || userId === 'u1' || userId === 'local_user' || userId.startsWith('local_user');
-    const item = list.find(l => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && l.userId === 'local_user')));
-    let updatedList = [];
-    if (item) {
-      item.isFavorite = !item.isFavorite;
-      updatedList = [...list];
-    } else {
-      updatedList = [...list, { userId, vocabId, proficiency: 0, lastPracticed: null, nextReview: null, isFavorite: true }];
-    }
+    const userId = user?.id || "local_user";
+    const isGuestUser = isLocalOrGuestId(userId);
+    const itemIdx = list.findIndex(
+      (l) => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && isLocalOrGuestId(l.userId)))
+    );
+    const updatedList =
+      itemIdx >= 0
+        ? list.map((l, idx) => (idx === itemIdx ? { ...l, isFavorite: !l.isFavorite } : l))
+        : [
+            ...list,
+            {
+              userId,
+              vocabId,
+              proficiency: 0,
+              lastPracticed: null,
+              nextReview: null,
+              isFavorite: true,
+            },
+          ];
     set({ learned: updatedList });
 
     if (user) {
-      const activeSavedCount = updatedList.filter(l => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))).length;
+      const activeSavedCount = updatedList.filter(
+        (l) => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))
+      ).length;
       useUserStore.setState({ user: { ...user, wordsLearned: activeSavedCount } });
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify({ ...user, wordsLearned: activeSavedCount }));
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          `xp_voca_user_${user.id}`,
+          JSON.stringify({ ...user, wordsLearned: activeSavedCount })
+        );
       }
     }
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
     }
 
-    const activeItem = updatedList.find(l => l.vocabId === vocabId);
-    if (activeItem && user && user.id !== "local_user" && !user.id.startsWith("local_user") && user.id !== "u1") {
-      safeFetch("/api/user/vocab", {
+    const activeItem = updatedList.find((l) => l.vocabId === vocabId && l.userId === userId);
+    if (activeItem && !isGuestUser) {
+      void safeFetchWithStatus("/api/user/vocab", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          vocabId: vocabId,
+          vocabId,
           isFavorite: activeItem.isFavorite,
-          proficiency: activeItem.proficiency,
-          lastPracticed: activeItem.lastPracticed,
-          nextReview: activeItem.nextReview
-        })
+        }),
+      }).then((res) => {
+        if (!res.ok && (res.status === 429 || res.status === 503 || res.status >= 500)) {
+          set({
+            vocabSyncError:
+              res.status === 429
+                ? "Bạn thao tác yêu thích quá nhanh (429). Vui lòng thử lại sau."
+                : "Không thể đồng bộ trạng thái yêu thích lên máy chủ lúc này.",
+          });
+        }
       });
     }
   },
   practiceWord: (vocabId, isCorrect) => {
     const list = get().learned;
     const user = useUserStore.getState().user;
-    const userId = user?.id || 'u1';
-    const isGuestUser = !userId || userId === 'u1' || userId === 'local_user' || userId.startsWith('local_user');
-    const item = list.find(l => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && l.userId === 'local_user')));
-    let updatedList = [];
-    if (item) {
-      item.proficiency = isCorrect ? Math.min(5, item.proficiency + 1) : Math.max(0, item.proficiency - 1);
-      item.isLearned = item.proficiency > 0;
-      item.lastPracticed = new Date().toISOString();
-      updatedList = [...list];
+    const userId = user?.id || "local_user";
+    const isGuestUser = isLocalOrGuestId(userId);
+    const itemIdx = list.findIndex(
+      (l) => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && isLocalOrGuestId(l.userId)))
+    );
+    const nowIso = new Date().toISOString();
+    const tomorrowIso = new Date(Date.now() + 86_400_000).toISOString();
+
+    let updatedList: LearnedVocabulary[];
+    if (itemIdx >= 0) {
+      const item = list[itemIdx];
+      const nextProf = isCorrect
+        ? Math.min(5, (item.proficiency || 0) + 1)
+        : Math.max(0, (item.proficiency || 0) - 1);
+      updatedList = list.map((l, idx) =>
+        idx === itemIdx
+          ? {
+              ...l,
+              proficiency: nextProf,
+              isLearned: nextProf > 0,
+              lastPracticed: nowIso,
+              nextReview: l.nextReview || tomorrowIso,
+            }
+          : l
+      );
       if (isCorrect) {
         useDailyChallengeStore.getState().incrementProgress("review_cards");
       }
     } else {
-      updatedList = [...list, { userId, vocabId, proficiency: isCorrect ? 1 : 0, isLearned: isCorrect, lastPracticed: new Date().toISOString(), nextReview: new Date().toISOString(), isFavorite: false }];
+      updatedList = [
+        ...list,
+        {
+          userId,
+          vocabId,
+          proficiency: isCorrect ? 1 : 0,
+          isLearned: isCorrect,
+          lastPracticed: nowIso,
+          nextReview: tomorrowIso,
+          isFavorite: false,
+        },
+      ];
       if (isCorrect) {
         useDailyChallengeStore.getState().incrementProgress("learn_words");
       }
@@ -173,59 +281,133 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     set({ learned: updatedList });
 
     if (user) {
-      const activeSavedCount = updatedList.filter(l => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))).length;
+      const activeSavedCount = updatedList.filter(
+        (l) => l.userId === user.id && (l.isFavorite || (l.proficiency && l.proficiency > 0))
+      ).length;
       useUserStore.setState({ user: { ...user, wordsLearned: activeSavedCount } });
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify({ ...user, wordsLearned: activeSavedCount }));
+      if (typeof window !== "undefined") {
+        localStorage.setItem(
+          `xp_voca_user_${user.id}`,
+          JSON.stringify({ ...user, wordsLearned: activeSavedCount })
+        );
       }
     }
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
     }
 
-    const activeItem = updatedList.find(l => l.vocabId === vocabId);
-    if (activeItem && user && user.id !== "local_user" && !user.id.startsWith("local_user") && user.id !== "u1") {
-      safeFetch("/api/user/vocab", {
+    if (!isGuestUser) {
+      // Delegate authoritative SM-2 progression exclusively to POST /api/user/vocab/review-submit (VR-02)
+      void safeFetchWithStatus("/api/user/vocab/review-submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          vocabId: vocabId,
-          isFavorite: activeItem.isFavorite,
-          proficiency: activeItem.proficiency,
-          lastPracticed: activeItem.lastPracticed,
-          nextReview: activeItem.nextReview
-        })
+          vocabId,
+          quality: isCorrect ? 4 : 1,
+        }),
+      }).then((res) => {
+        if (res.ok && res.json?.success && res.json.data) {
+          const updatedVocab = res.json.data;
+          const current = get().learned;
+          const idx = current.findIndex((l) => l.vocabId === vocabId && l.userId === userId);
+          if (idx >= 0) {
+            const reconciled = current.map((l, i) =>
+              i === idx
+                ? {
+                    ...l,
+                    proficiency: updatedVocab.proficiency,
+                    isLearned: (updatedVocab.proficiency ?? 0) > 0,
+                    lastPracticed: updatedVocab.lastPracticed,
+                    nextReview: updatedVocab.nextReview,
+                  }
+                : l
+            );
+            set({ learned: reconciled, vocabSyncError: null });
+            if (typeof window !== "undefined") {
+              localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(reconciled));
+            }
+          }
+        } else if (res.status === 429 || res.status === 503 || res.status >= 500) {
+          set({
+            vocabSyncError:
+              res.status === 429
+                ? "Bạn luyện tập quá nhanh (429). Vui lòng thử lại sau."
+                : "Không thể đồng bộ tiến độ ôn tập lên máy chủ (503).",
+          });
+        }
       });
     }
   },
   submitReview: async (vocabId, quality) => {
     const list = get().learned;
     const user = useUserStore.getState().user;
-    const userId = user?.id || 'u1';
-    
-    const json = await safeFetch("/api/user/vocab/review-submit", {
+    const userId = user?.id || "local_user";
+    const isGuestUser = isLocalOrGuestId(userId);
+    const normalizedQuality = Math.min(5, Math.max(0, Math.trunc(Number(quality))));
+
+    const matchIndex = list.findIndex(
+      (l) => l.vocabId === vocabId && (l.userId === userId || (isGuestUser && isLocalOrGuestId(l.userId)))
+    );
+
+    if (isGuestUser) {
+      const existing = matchIndex !== -1 ? list[matchIndex] : undefined;
+      const currentProf = Math.min(5, Math.max(0, Number(existing?.proficiency) || 0));
+      const nextProf =
+        normalizedQuality >= 3 ? Math.min(5, currentProf + 1) : Math.max(0, currentProf - 1);
+      const sm2 = calculateSM2(normalizedQuality, 1, 2.5, currentProf);
+      const nextReviewDate = new Date();
+      nextReviewDate.setDate(nextReviewDate.getDate() + sm2.interval);
+
+      const newLearnedItem: LearnedVocabulary = {
+        ...(existing || {}),
+        userId,
+        vocabId,
+        proficiency: nextProf,
+        isLearned: nextProf > 0,
+        lastPracticed: new Date().toISOString(),
+        nextReview: nextReviewDate.toISOString(),
+        isFavorite: existing?.isFavorite ?? false,
+      };
+      const updatedList =
+        matchIndex !== -1
+          ? list.map((l, idx) => (idx === matchIndex ? newLearnedItem : l))
+          : [...list, newLearnedItem];
+
+      useDailyChallengeStore.getState().incrementProgress("review_cards");
+      set({ learned: updatedList, vocabSyncError: null });
+      if (typeof window !== "undefined") {
+        localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
+      }
+      return true;
+    }
+
+    const result = await safeFetchWithStatus("/api/user/vocab/review-submit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ vocabId, quality }),
+      body: JSON.stringify({ vocabId, quality: normalizedQuality }),
     });
-    
-    if (json && json.success && json.data) {
+
+    if (result.ok && result.json?.success && result.json.data) {
       useDailyChallengeStore.getState().incrementProgress("review_cards");
 
-      const updatedVocab = json.data;
-      const itemIndex = list.findIndex(l => l.vocabId === vocabId);
-      
-      const updatedList = [...list];
-      const existing = itemIndex !== -1 ? list[itemIndex] : {};
-      const newLearnedItem = {
-        ...existing,
+      const updatedVocab = result.json.data;
+      const latestList = get().learned;
+      const itemIndex = latestList.findIndex(
+        (l) => l.vocabId === vocabId && l.userId === userId
+      );
+
+      const updatedList = [...latestList];
+      const existing = itemIndex !== -1 ? latestList[itemIndex] : undefined;
+      const newLearnedItem: LearnedVocabulary = {
+        ...(existing || {}),
         userId,
         vocabId,
         proficiency: updatedVocab.proficiency,
+        isLearned: (updatedVocab.proficiency ?? 0) > 0,
         lastPracticed: updatedVocab.lastPracticed,
         nextReview: updatedVocab.nextReview,
-        isFavorite: itemIndex !== -1 ? list[itemIndex].isFavorite : false
+        isFavorite: existing?.isFavorite ?? false,
       };
 
       if (itemIndex !== -1) {
@@ -234,11 +416,22 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
         updatedList.push(newLearnedItem);
       }
 
-      set({ learned: updatedList });
-      if (typeof window !== 'undefined') {
+      set({ learned: updatedList, vocabSyncError: null });
+      if (typeof window !== "undefined") {
         localStorage.setItem(`xp_voca_learned_${userId}`, JSON.stringify(updatedList));
       }
+      return true;
     }
+
+    if (result.status === 429 || result.status === 503 || result.status >= 500) {
+      set({
+        vocabSyncError:
+          result.status === 429
+            ? "Bạn gửi đánh giá SRS quá nhanh (429). Vui lòng thử lại sau."
+            : "Máy chủ tạm gián đoạn (503). Chưa thể lưu lượt ôn tập SRS này.",
+      });
+    }
+    return false;
   },
   invalidateVocabCache: () => {
     lastLoadedVocabTime = 0;
@@ -250,7 +443,7 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
     const normalizedId = String(item.vocabId || "").trim();
     if (!normalizedId) return;
 
-    const existingIdx = list.findIndex((l) => l.vocabId === normalizedId);
+    const existingIdx = list.findIndex((l) => l.vocabId === normalizedId && l.userId === userId);
     const merged: LearnedVocabulary = {
       ...(existingIdx >= 0 ? list[existingIdx] : {}),
       ...item,
@@ -258,8 +451,14 @@ export const useVocabularyStore = create<VocabularyState>((set, get) => ({
       vocabId: normalizedId,
       proficiency: item.proficiency ?? (existingIdx >= 0 ? list[existingIdx].proficiency : 0),
       isFavorite: item.isFavorite ?? true,
-      lastPracticed: item.lastPracticed ?? (existingIdx >= 0 ? list[existingIdx].lastPracticed : new Date().toISOString()),
-      nextReview: item.nextReview ?? (existingIdx >= 0 ? list[existingIdx].nextReview : new Date(Date.now() + 86_400_000).toISOString()),
+      lastPracticed:
+        item.lastPracticed ??
+        (existingIdx >= 0 ? list[existingIdx].lastPracticed : new Date().toISOString()),
+      nextReview:
+        item.nextReview ??
+        (existingIdx >= 0
+          ? list[existingIdx].nextReview
+          : new Date(Date.now() + 86_400_000).toISOString()),
     };
 
     const updatedList =

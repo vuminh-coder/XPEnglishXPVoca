@@ -558,6 +558,18 @@ describe("2-Layer Multi-Palette Theme System (Mode x Palette)", () => {
       "features/reading/components/LoadingSkeletons.tsx",
       "features/reading/components/ReadingCatalogView.tsx",
       "features/reading/components/ReadingPracticeStudio.tsx",
+      "app/(dashboard)/vocabulary/VocabularyThemesClientList.tsx",
+      "app/(dashboard)/vocabulary/[id]/page.tsx",
+      "app/(dashboard)/vocabulary/[id]/loading.tsx",
+      "app/(dashboard)/myvocab/page.tsx",
+      "features/vocabulary/components/shared/ThemeCardItem.tsx",
+      "features/vocabulary/components/shared/VocabCardItem.tsx",
+      "features/vocabulary/components/theme-detail/AiCoachPane.tsx",
+      "features/vocabulary/components/theme-detail/FlashcardStudioPane.tsx",
+      "features/vocabulary/components/theme-detail/QuizArenaPane.tsx",
+      "features/vocabulary/components/theme-detail/ThemeDetailHeaderBanner.tsx",
+      "features/vocabulary/components/theme-detail/VocabularyListPane.tsx",
+      "features/review/components/ReviewWorkspace.tsx",
     ];
 
     const violations: string[] = [];

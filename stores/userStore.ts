@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { User } from "@/shared/types";
 import { useVocabularyStore } from "./vocabularyStore";
+import { useVocabularyCatalogStore } from "./vocabularyCatalogStore";
 import {
   addSkillPracticeMinutes,
   addSkillPracticeSession,
@@ -662,14 +663,16 @@ export const useUserStore = create<UserState>((set, get) => ({
         } catch {}
       }
     }
+    if (!isSameAccount) {
+      useVocabularyStore.getState().resetForUser(mergedUser.id);
+      useVocabularyCatalogStore.getState().resetUserSessions();
+      useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
+      useReadingCatalogStore.getState().resetForUser(mergedUser.id);
+    }
     useVocabularyStore.getState().loadLearnedWords(mergedUser.id);
     if (isRealAuthenticatedId(mergedUser.id)) {
       registerUserTelemetryBridge(get);
       hydrateAndFlushXpQueue(mergedUser.id);
-    }
-    if (!isSameAccount) {
-      useAnalyticsCatalogStore.getState().resetCatalog(mergedUser.id);
-      useReadingCatalogStore.getState().resetForUser(mergedUser.id);
     }
     if (!isSameAccount && typeof window !== "undefined") {
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
@@ -974,6 +977,8 @@ export const useUserStore = create<UserState>((set, get) => ({
     const prevUserId = get().user?.id;
     resetXpTelemetryQueue(prevUserId);
     set({ user: null, isAuthenticated: false, hasCheckedSession: true });
+    useVocabularyStore.getState().resetForUser(null);
+    useVocabularyCatalogStore.getState().resetUserSessions();
     useAnalyticsCatalogStore.getState().resetCatalog(null);
     useReadingCatalogStore.getState().resetForUser(null);
     if (typeof window !== "undefined") {
@@ -982,8 +987,18 @@ export const useUserStore = create<UserState>((set, get) => ({
         clearUserAnalyticsLocalStorage(prevUserId);
         localStorage.removeItem(`xp_reading_completed_passages_${prevUserId}`);
         localStorage.removeItem(`xp_voca_custom_notebook_${prevUserId}`);
+        localStorage.removeItem(`xp_voca_learned_${prevUserId}`);
+        localStorage.removeItem(`xp_voca_bookmarked_${prevUserId}`);
+        try {
+          const quickPrefix = `xp_quick_vocab_reward_${prevUserId}_`;
+          for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith(quickPrefix)) {
+              localStorage.removeItem(key);
+            }
+          }
+        } catch {}
       }
-      useVocabularyStore.setState({ learned: [] });
       void import("./aiChatbotStore").then((m) => m.useAiChatbotStore.getState().initPositionFromStorage()).catch(() => {});
       void import("./aiSessionStore").then((m) => m.useAiSessionStore.setState({ tutorSession: null, conversationSession: null })).catch(() => {});
       void import("./grammarProgressStore").then((m) => m.useGrammarProgressStore.getState().resetProgress()).catch(() => {});
