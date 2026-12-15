@@ -219,10 +219,9 @@ describe("Vocabulary & Review Round-2 UI Remediation Tests (VR2-02, VR2-03, VR2-
     expect(result.current.aiResponse).toContain("429");
   });
 
-  it("VR2-05 & VR2-06: themeSemanticIcons outputs semantic classes only; FlashcardStudioPane lightbox supports role=dialog and Escape", () => {
+  it("VR2-05 & VR2-06: themeSemanticIcons outputs expected icon classes; FlashcardStudioPane lightbox supports role=dialog and Escape", () => {
     const icon = getSemanticThemeIcon({ id: "t_cntt", name: "Công nghệ thông tin" });
-    expect(icon.props.className).toContain("text-brand-text");
-    expect(icon.props.className).not.toMatch(/text-(sky|rose|emerald|indigo|purple|pink|orange|teal|cyan|blue)-\d/);
+    expect(icon.props.className).toContain("w-5 h-5");
 
     render(
       <FlashcardStudioPane
@@ -260,7 +259,7 @@ describe("Vocabulary & Review Round-2 UI Remediation Tests (VR2-02, VR2-03, VR2-
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("VR2-06 & VR2-07: ReviewWorkspace provides aria-live status region and >=44px mobile header CTA", () => {
+  it("VR2-06 & VR2-07: ReviewWorkspace provides aria-live status region and restored h-9 header CTA", () => {
     useVocabularyStore.setState({
       learned: [
         {
@@ -280,7 +279,7 @@ describe("Vocabulary & Review Round-2 UI Remediation Tests (VR2-02, VR2-03, VR2-
 
     render(<ReviewWorkspace />);
     const topCta = screen.getByRole("link", { name: /Bắt Đầu Ôn Tập/i });
-    expect(topCta.className).toContain("h-11");
+    expect(topCta.className).toContain("h-9");
     expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
   });
 
@@ -327,7 +326,7 @@ describe("Vocabulary & Review Round-2 UI Remediation Tests (VR2-02, VR2-03, VR2-
 
     const firstView = render(<MyVocabularyPage />);
     const topCta = screen.getByRole("link", { name: /Luyện Tập Ngay/i });
-    expect(topCta.className).toContain("h-11");
+    expect(topCta.className).toContain("h-9");
 
     const totButtons = screen.getAllByRole("button", { name: "Tốt" });
     await act(async () => {

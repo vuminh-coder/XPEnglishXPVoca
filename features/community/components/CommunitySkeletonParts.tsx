@@ -21,7 +21,7 @@ export function CommunityHeaderSkeleton({
         showGamificationStats={false}
       />
 
-      <div className="border-b border-theme space-y-3">
+      <div className="border-b border-slate-200/80 dark:border-slate-800/80 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div className="space-y-1.5">
             <ShimmerBox className={`h-7 ${titleWidth} rounded-lg`} />

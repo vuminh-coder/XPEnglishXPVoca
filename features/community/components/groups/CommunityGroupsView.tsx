@@ -86,24 +86,24 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
             <form
               id="group-create-panel"
               onSubmit={handleSubmitCreate}
-              className="rounded-2xl border border-theme bg-canvas-subtle p-4 space-y-3"
+              className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/50 p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-extrabold text-main font-display">
+                <h2 className="text-sm font-extrabold text-slate-900 dark:text-white font-display">
                   Khởi tạo Câu lạc bộ học tập mới
                 </h2>
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
                   aria-label="Đóng biểu mẫu tạo nhóm"
-                  className="w-11 h-11 sm:w-8 sm:h-8 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center cursor-pointer"
+                  className="w-7 h-7 rounded-full hover:bg-slate-200/80 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {(!isAuthenticatedUser || userLevel < 15) && (
-                <p className="text-xs font-medium text-amber-text bg-amber-tint border border-amber-accent/35 rounded-xl px-3 py-2">
+                <p className="text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-xl px-3 py-2">
                   {!isAuthenticatedUser
                     ? "Bạn cần đăng nhập và đạt Cấp 15 trở lên để khởi tạo nhóm học mới."
                     : `Yêu cầu Cấp 15 trở lên để tạo câu lạc bộ mới (bạn đang ở Cấp ${userLevel}).`}
@@ -124,7 +124,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
                   value={groupName}
                   onChange={(e) => setGroupName(e.target.value)}
                   placeholder="Ví dụ: CLB Luyện Nghe TOEIC 750+"
-                  className="w-full h-11 sm:h-9 px-3 rounded-xl border border-theme bg-surface-input text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand"
+                  className="w-full h-9 px-3 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand"
                 />
               </div>
 
@@ -141,7 +141,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
                   value={groupDesc}
                   onChange={(e) => setGroupDesc(e.target.value)}
                   placeholder="Mô tả ngắn gọn mục tiêu luyện tập cùng nhau..."
-                  className="w-full px-3 py-2 rounded-xl border border-theme bg-surface-input text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[3.75rem]"
+                  className="w-full px-3 py-2 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand resize-y min-h-[3.75rem]"
                 />
               </div>
 
@@ -149,14 +149,14 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 sm:px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold cursor-pointer transition-colors"
+                  className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || !groupName.trim()}
-                  className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-4 sm:px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                  className="h-8 px-3.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{submitting ? "Đang tạo..." : "Khởi tạo nhóm"}</span>
@@ -183,7 +183,7 @@ export const CommunityGroupsView: React.FC<CommunityGroupsViewProps> = ({ user, 
         </div>
 
         {/* Right 4/12: Hairline-Split Joined Groups & Creator Rules */}
-        <aside className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-5 divide-y divide-[var(--xp-border)] [&>*:not(:first-child)]:pt-5">
+        <aside className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
           <MyJoinedGroupsWidget
             myJoinedGroups={myJoinedGroups}
             onSelectGroup={(group) => setSelectedGroupId(group.id)}

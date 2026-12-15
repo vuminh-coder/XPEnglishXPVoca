@@ -362,9 +362,9 @@ describe("Games, PvP & Study Rooms UI, Isolation & Accessibility Remediation", (
       expect(urls.some((u) => u.includes("/api/study-rooms"))).toBe(true);
     });
 
-    // Render RoomsPage -> Lobby H1 & Create Room Dialog A11y (Escape closes)
+    // Render RoomsPage -> Lobby category tabs & Create Room Dialog A11y (Escape closes)
     render(<StudyRoomsPage />);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Tất cả/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Tạo Phòng Mới/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -374,7 +374,7 @@ describe("Games, PvP & Study Rooms UI, Isolation & Accessibility Remediation", (
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    // Join public room -> inspect chat input mobile sizing -> send message fails -> draft restored + error toast
+    // Join public room -> send message fails -> draft restored + error toast
     await waitFor(() => {
       expect(screen.getByText("Phòng IELTS Demo")).toBeInTheDocument();
     });
@@ -383,7 +383,7 @@ describe("Games, PvP & Study Rooms UI, Isolation & Accessibility Remediation", (
     const chatInput = await screen.findByPlaceholderText(
       /Gõ tin nhắn hoặc hỏi @AI/i
     );
-    expect(chatInput.className).toContain("text-base sm:text-sm");
+    expect(chatInput.className).toContain("text-sm");
 
     fireEvent.change(chatInput, { target: { value: "Tin nhắn cần giữ lại" } });
     fireEvent.submit(chatInput.closest("form")!);

@@ -75,7 +75,7 @@ export function AiCoachPane({
             <button
               type="submit"
               disabled={!aiQuestion.trim() || isAiLoading}
-              className="inline-flex items-center gap-2 min-h-[2.75rem] sm:min-h-0 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-[0.8125rem] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-[0.8125rem] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{isAiLoading ? "Đang phân tích..." : "Hỏi AI Tutor"}</span>
@@ -150,7 +150,7 @@ export function AiCoachPane({
                       `Giải thích cách dùng, phát âm và đặt 2 câu ví dụ thực tế với từ "${v.word}" (${v.definitionVn}) trong chủ đề ${themeName}.`
                     )
                   }
-                  className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-7 px-2.5 rounded-lg border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-50 cursor-pointer transition-colors"
+                  className="h-7 px-2.5 rounded-lg border border-theme bg-surface text-xs font-semibold text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-50 cursor-pointer transition-colors"
                 >
                   {v.word}
                 </button>

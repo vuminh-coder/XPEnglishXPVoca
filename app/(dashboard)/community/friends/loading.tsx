@@ -5,7 +5,7 @@ import { CommunityHeaderSkeleton } from "@/features/community/components/Communi
 export default function FriendsLoading() {
   return (
     <div
-      className="min-h-screen bg-canvas pb-44 lg:pb-12 px-0 font-sans select-none"
+      className="min-h-screen bg-canvas pb-20 sm:pb-12 px-0 font-sans select-none"
       aria-busy="true"
       aria-label="Đang tải danh sách bạn đồng hành"
     >
@@ -22,13 +22,13 @@ export default function FriendsLoading() {
               </div>
             </div>
 
-            <div className="flex gap-5 border-b border-theme pb-2.5 overflow-x-auto no-scrollbar">
+            <div className="flex gap-5 border-b border-slate-200/80 dark:border-slate-800/80 pb-2.5 overflow-x-auto no-scrollbar">
               <ShimmerBox className="h-4 w-28 rounded shrink-0" />
               <ShimmerBox className="h-4 w-28 rounded shrink-0" />
               <ShimmerBox className="h-4 w-28 rounded shrink-0" />
             </div>
 
-            <div className="divide-y divide-[var(--xp-border)]">
+            <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
               {[0, 1, 2].map((i) => (
                 <div key={i} className="py-3.5 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
@@ -45,7 +45,7 @@ export default function FriendsLoading() {
           </div>
 
           {/* 2-Section StudyBuddyCardWidget Sidebar */}
-          <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-5 divide-y divide-[var(--xp-border)] [&>*:not(:first-child)]:pt-5">
+          <div className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
             <div className="space-y-3">
               <ShimmerBox className="h-4 w-40 rounded" />
               {[0, 1, 2].map((row) => (

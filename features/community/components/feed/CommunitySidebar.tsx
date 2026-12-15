@@ -20,7 +20,7 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
       <section aria-label="Top 3 học viên tuần này" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted-theme">
-            <Trophy className="w-4 h-4 text-amber-accent" />
+            <Trophy className="w-4 h-4 text-amber-500" />
             <span>Dẫn Đầu Tuần Này</span>
           </div>
           <Link
@@ -61,10 +61,10 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
                     <span
                       className={`w-5 text-center font-mono text-xs font-black shrink-0 ${
                         idx === 0
-                          ? "text-amber-text"
+                          ? "text-amber-600 dark:text-amber-400"
                           : idx === 1
                           ? "text-sub"
-                          : "text-amber-accent"
+                          : "text-orange-600 dark:text-orange-400"
                       }`}
                     >
                       #{learner.rank || idx + 1}
@@ -100,7 +100,7 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
       <section aria-label="Câu lạc bộ học tập nổi bật" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted-theme">
-            <Users className="w-4 h-4 text-ai-accent" />
+            <Users className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
             <span>Nhóm Học Nổi Bật</span>
           </div>
           <Link
@@ -142,7 +142,7 @@ export const CommunitySidebar: React.FC<CommunitySidebarProps> = ({ user }) => {
                 </div>
                 <Link
                   href="/community/groups"
-                  className="min-h-[2.75rem] sm:min-h-0 sm:h-7 px-3 sm:px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-[0.6875rem] font-semibold inline-flex items-center shrink-0 transition-colors"
+                  className="h-7 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-[0.6875rem] font-semibold inline-flex items-center shrink-0 transition-colors"
                 >
                   {group.joined ? "Đã tham gia" : "Xem nhóm"}
                 </Link>

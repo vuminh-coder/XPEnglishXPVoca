@@ -40,7 +40,7 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
       >
         <label
           htmlFor="friend-search-input"
-          className="block text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme"
+          className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
         >
           Tìm kiếm bạn học để kết bạn
         </label>
@@ -62,7 +62,7 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
                   ? "Nhập tên học viên để tìm kiếm..."
                   : "Đăng nhập để tìm kiếm bạn đồng hành..."
               }
-              className="w-full h-11 sm:h-9 pl-9 pr-11 sm:pr-8 rounded-xl border border-theme bg-surface-input text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand disabled:opacity-60 transition-colors"
+              className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl border border-theme bg-surface-input text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand disabled:opacity-60 transition-colors"
             />
             {friendName.trim().length > 0 && (
               <button
@@ -72,7 +72,7 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
                   onClear?.();
                 }}
                 aria-label="Xóa từ khóa tìm bạn"
-                className="w-11 h-11 sm:w-6 sm:h-6 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                className="w-9 h-9 sm:w-6 sm:h-6 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -82,9 +82,9 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
           <button
             type="submit"
             disabled={!canSearch}
-            className={`min-h-[2.75rem] sm:min-h-0 sm:h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed ${
+            className={`h-9 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:cursor-not-allowed ${
               canSearch
-                ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
+                ? "bg-brand hover:bg-brand-hover text-white"
                 : "bg-canvas-subtle border border-theme text-muted-theme"
             }`}
           >
@@ -126,7 +126,7 @@ export const FriendSearchBar: React.FC<FriendSearchBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectAddFriend?.(profile.id, profile.fullName)}
-                  className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                  className="h-8 px-3 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>Kết bạn</span>

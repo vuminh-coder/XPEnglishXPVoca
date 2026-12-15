@@ -27,10 +27,12 @@ vi.mock("@/infrastructure/database/prisma", () => ({
     },
   },
   safeDbExecute: vi.fn(async (cb: () => Promise<unknown>) => cb()),
-  handlePrismaError: vi.fn((err: unknown) => ({
-    error: err instanceof Error ? err.message : "Database error",
-    status: 500,
-  })),
+  handlePrismaError: vi.fn((err: any) => {
+    if (err?.code === "P1001" || err?.code === "P1002" || err?.code === "P1008" || err?.code === "P1017") {
+      return { error: "Hệ thống CSDL tạm thời bận.", status: 503 };
+    }
+    return { error: err instanceof Error ? err.message : "Database error", status: 500 };
+  }),
 }));
 
 vi.mock("@/infrastructure/cache/dashboardCache", () => ({

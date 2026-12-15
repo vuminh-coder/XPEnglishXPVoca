@@ -689,8 +689,8 @@ export default function MyVideoPage() {
 
       {/* MAIN STUDIO & EDITORIAL LIBRARY CANVAS */}
       <div className="w-full max-w-[1600px] 2xl:max-w-[1760px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 py-4 sm:py-6 pb-24 sm:pb-10 space-y-5 sm:space-y-6">
-        {/* DESKTOP INLINE EDITORIAL HEADER (accessible h1 on all viewports) */}
-        <header className="sr-only lg:not-sr-only lg:flex items-baseline justify-between gap-4">
+        {/* DESKTOP INLINE EDITORIAL HEADER (Unified with /study/reading, /study/dictation, /study/exam-prep) */}
+        <header className="hidden lg:flex items-baseline justify-between gap-4">
           <div className="flex items-baseline gap-3 min-w-0">
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-main font-display">
               Video của tôi

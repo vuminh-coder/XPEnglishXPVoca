@@ -59,7 +59,7 @@ function renderMaskedSentence(
 ) {
   if (!textEn) return null;
   if (!dictationWord) {
-    return <span className="font-display font-medium text-main">{textEn}</span>;
+    return <span className="font-display font-medium text-slate-800 dark:text-slate-100">{textEn}</span>;
   }
 
   const escaped = dictationWord.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -72,7 +72,7 @@ function renderMaskedSentence(
   }
 
   if (parts.length <= 1) {
-    return <span className="font-display font-medium text-main">{textEn}</span>;
+    return <span className="font-display font-medium text-slate-800 dark:text-slate-100">{textEn}</span>;
   }
 
   return (
@@ -93,7 +93,7 @@ function renderMaskedSentence(
             return (
               <span
                 key={index}
-                className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-emerald-tint border border-emerald-accent/40 text-emerald-text font-mono font-bold text-xs"
+                className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-mono font-bold text-xs"
               >
                 ✓ {part}
               </span>
@@ -102,7 +102,7 @@ function renderMaskedSentence(
           return (
             <span
               key={index}
-              className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-crimson-tint border border-crimson-accent/40 text-crimson-text font-mono font-bold text-xs underline decoration-[var(--color-danger)]"
+              className="inline-flex items-center gap-1 px-2 py-0.5 mx-1 rounded-md bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 font-mono font-bold text-xs underline decoration-rose-400"
             >
               ✗ {part}
             </span>
@@ -148,7 +148,7 @@ export function DictationTabPane({
 
   if (!currentSub) {
     return (
-      <div className="p-6 text-center text-xs text-sub">
+      <div className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
         Không có dữ liệu phụ đề cho bài tập này.
       </div>
     );
@@ -171,15 +171,15 @@ export function DictationTabPane({
   return (
     <div className="space-y-4">
       {/* 1. TOP META & SENTENCE NAVIGATION */}
-      <div className="space-y-2 pb-2.5 border-b border-theme">
-        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-sub">
+      <div className="space-y-2 pb-2.5 border-b border-slate-200/75 dark:border-slate-800">
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={currentSubIndex <= 0}
               onClick={() => jumpToSentence(currentSubIndex - 1)}
               aria-label="Câu trước"
-              className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg border border-theme flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="w-7 h-7 rounded-lg border border-theme flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -191,7 +191,7 @@ export function DictationTabPane({
               disabled={currentSubIndex >= totalSubs - 1}
               onClick={() => jumpToSentence(currentSubIndex + 1)}
               aria-label="Câu tiếp"
-              className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg border border-theme flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="w-7 h-7 rounded-lg border border-theme flex items-center justify-center text-sub hover:border-brand/50 hover:text-brand-text disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -201,7 +201,7 @@ export function DictationTabPane({
             <button
               type="button"
               onClick={() => handleSeekTo(currentSub.startTime, currentSubIndex)}
-              className="min-h-[2.75rem] sm:min-h-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-brand-text hover:bg-brand-tint transition-colors cursor-pointer"
               title="Nghe lại câu này trong video"
             >
               <Volume2 className="w-3.5 h-3.5" />
@@ -245,12 +245,8 @@ export function DictationTabPane({
           {showHint && resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord) && (() => {
             const effWord = resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord);
             return (
-              <span
-                role="status"
-                aria-live="polite"
-                className="text-xs font-mono font-medium text-amber-text flex items-center gap-1"
-              >
-                <Sparkles className="w-3 h-3 text-amber-text" /> Chữ cái đầu &quot;{effWord.charAt(0).toUpperCase()}&quot; ({effWord.length} ký tự)
+              <span className="text-xs font-mono font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-amber-500" /> Chữ cái đầu &quot;{effWord.charAt(0).toUpperCase()}&quot; ({effWord.length} ký tự)
               </span>
             );
           })()}
@@ -286,10 +282,10 @@ export function DictationTabPane({
           <button
             type="button"
             onClick={() => setShowHint(!showHint)}
-            className={`min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+            className={`p-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
               showHint
-                ? "bg-amber-tint text-amber-text"
-                : "text-muted-theme hover:text-amber-text hover:bg-amber-tint"
+                ? "bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400"
+                : "text-muted-theme hover:text-amber-600 hover:bg-amber-50/70 dark:hover:bg-amber-950/30"
             }`}
             title={showHint ? "Ẩn gợi ý" : "Xem gợi ý ký tự đầu"}
             aria-label="Gợi ý"
@@ -302,7 +298,7 @@ export function DictationTabPane({
               type="button"
               onClick={handleCheckDictation}
               disabled={!dictationInput.trim()}
-              className="min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-[var(--color-primary-contrast)] text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
+              className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
             >
               <span>Kiểm tra</span>
             </button>
@@ -310,7 +306,7 @@ export function DictationTabPane({
             <button
               type="button"
               onClick={handleNextDictation}
-              className="min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
+              className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer font-sans"
             >
               <span>Câu tiếp theo</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -320,30 +316,28 @@ export function DictationTabPane({
 
         {dictationAnswered && (
           <div
-            role="status"
-            aria-live="polite"
             className={`pl-3 py-1.5 border-l-2 text-xs font-semibold ${
               dictationCorrect
-                ? "border-emerald-accent text-emerald-text"
-                : "border-crimson-accent text-crimson-text"
+                ? "border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                : "border-rose-500 text-rose-700 dark:text-rose-300"
             }`}
           >
             <div className="flex items-center gap-1.5">
               {dictationCorrect ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Chính xác! Bắt âm rất chuẩn.</span>
                 </>
               ) : (
                 <>
-                  <XCircle className="w-4 h-4 text-crimson-text shrink-0" />
+                  <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                   <span>
                     Chưa đúng. Đáp án:{" "}
-                    <strong className="font-mono text-crimson-text underline underline-offset-2 ml-1">
+                    <strong className="font-mono text-rose-900 dark:text-rose-200 underline underline-offset-2 ml-1">
                       {resolveEffectiveDictationWord(currentSub.textEn || "", currentSub.dictationWord)}
                     </strong>
                     {nearMissFeedback && (
-                      <span className="block text-[0.6875rem] font-medium text-amber-text mt-1">
+                      <span className="block text-[0.6875rem] font-medium text-amber-700 dark:text-amber-300 mt-1">
                         {nearMissFeedback}
                       </span>
                     )}
@@ -356,24 +350,24 @@ export function DictationTabPane({
       </div>
 
       {/* 4. UNBOXED HAIRLINE SHADOWING ROW WITH LIVE WAVEFORM */}
-      <div className="pt-3 border-t border-theme space-y-2.5">
+      <div className="pt-3 border-t border-slate-200/75 dark:border-slate-800 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={toggleShadowingRecord}
-              className={`min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 border ${
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shrink-0 border ${
                 isRecording
-                  ? "bg-crimson-accent text-[var(--color-primary-contrast)] border-crimson-accent"
-                  : "bg-surface text-main border-theme hover:text-crimson-text hover:border-crimson-accent/40"
+                  ? "bg-rose-600 text-white border-rose-600"
+                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:text-rose-600 hover:border-rose-300"
               }`}
               title={isRecording ? "Dừng ghi âm và chấm điểm" : "Bắt đầu đọc nhại theo video"}
             >
-              <Mic className={`w-3.5 h-3.5 ${isRecording ? "text-[var(--color-primary-contrast)]" : "text-crimson-text"}`} />
+              <Mic className={`w-3.5 h-3.5 ${isRecording ? "text-white" : "text-rose-500"}`} />
               <span>{isRecording ? "Dừng ghi" : "Ghi âm nhại"}</span>
             </button>
 
-            <span className="text-xs font-medium text-sub truncate">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">
               {isRecording ? "Đang lắng nghe..." : "Đọc nhại câu & chấm điểm"}
             </span>
           </div>
@@ -383,7 +377,7 @@ export function DictationTabPane({
               {waveformBars.map((bar, idx) => (
                 <span
                   key={idx}
-                  className="w-1 rounded-full bg-crimson-accent transition-all duration-100"
+                  className="w-1 rounded-full bg-rose-500 transition-all duration-100"
                   style={{ height: `${Math.max(20, bar)}%` }}
                 />
               ))}
@@ -391,19 +385,19 @@ export function DictationTabPane({
           )}
 
           {!isRecording && shadowingScore !== null && (
-            <span className="inline-flex items-center gap-1 text-emerald-text font-mono text-xs font-bold shrink-0 tabular-nums">
-              <Award className="w-3.5 h-3.5 text-emerald-text shrink-0" />
+            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-bold shrink-0 tabular-nums">
+              <Award className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span>{shadowingScore}/100</span>
             </span>
           )}
         </div>
 
         {/* Nearby Sentences Context Switcher */}
-        <div className="pt-2.5 border-t border-theme space-y-1.5">
-          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
+        <div className="pt-2.5 border-t border-slate-200/75 dark:border-slate-800 space-y-1.5">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Ngữ cảnh lân cận
           </p>
-          <div className="divide-y divide-[var(--color-border)]">
+          <div className="divide-y divide-slate-200/60 dark:divide-slate-800/80">
             {nearbyIndices.map((idx) => {
               const item = activeVideo.subtitles[idx];
               const isCur = idx === currentSubIndex;
@@ -412,7 +406,7 @@ export function DictationTabPane({
                   key={item.id}
                   type="button"
                   onClick={() => jumpToSentence(idx)}
-                  className={`w-full min-h-[2.75rem] sm:min-h-0 py-1.5 px-1 text-left text-xs flex items-center sm:items-baseline gap-2 transition-colors cursor-pointer ${
+                  className={`w-full py-1.5 px-1 text-left text-xs flex items-baseline gap-2 transition-colors cursor-pointer ${
                     isCur
                       ? "font-semibold text-brand-text"
                       : "text-sub hover:text-main"

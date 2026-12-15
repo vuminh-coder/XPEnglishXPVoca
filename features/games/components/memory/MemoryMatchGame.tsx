@@ -267,7 +267,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
           className={circleBtn}
         >
           {isMuted ? (
-            <VolumeX className="w-4 h-4 text-crimson-text" />
+            <VolumeX className="w-4 h-4 text-rose-500" />
           ) : (
             <Volume2 className="w-4 h-4 text-brand-text" />
           )}
@@ -275,16 +275,16 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
 
         <div className="relative flex-1 h-4 rounded-full bg-surface-hover overflow-hidden">
           <motion.div
-            className="absolute inset-y-0 left-0 rounded-full bg-emerald-accent"
+            className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
             initial={{ width: 0 }}
             animate={{ width: `${progressPct}%` }}
             transition={{ type: "spring", stiffness: 80, damping: 15 }}
           >
-            <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-[var(--color-primary-contrast)]/35" />
+            <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/35" />
           </motion.div>
         </div>
 
-        <div className="shrink-0 h-11 px-3 rounded-xl bg-emerald-tint border border-emerald-accent/30 text-emerald-text flex items-center gap-1.5 font-bold font-display text-sm tabular-nums">
+        <div className="shrink-0 h-11 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 font-bold font-display text-sm tabular-nums">
           <Layers className="w-4 h-4" />
           {matchedPairs}/{difficulty}
         </div>
@@ -369,8 +369,8 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
               >
                 {/* BACK FACE (úp): 3D tile màu thương hiệu */}
                 <div className="absolute inset-0 w-full h-full rounded-2xl bg-brand hover:bg-brand-hover border-b-[6px] border-brand-lip shadow-md flex flex-col items-center justify-center [backface-visibility:hidden] transition-colors active:translate-y-[3px] active:border-b-[3px]">
-                  <div className="absolute inset-x-3 top-1.5 h-5 bg-[var(--color-primary-contrast)]/20 rounded-t-full pointer-events-none" />
-                  <span className="relative text-2xl sm:text-3xl font-black font-display text-[var(--color-primary-contrast)] opacity-90">
+                  <div className="absolute inset-x-3 top-1.5 h-5 bg-white/20 rounded-t-full pointer-events-none" />
+                  <span className="relative text-2xl sm:text-3xl font-black font-display text-white/90">
                     XP
                   </span>
                 </div>
@@ -379,7 +379,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
                 <div
                   className={`absolute inset-0 w-full h-full rounded-2xl p-2.5 flex flex-col items-center justify-center text-center [transform:rotateY(180deg)] [backface-visibility:hidden] border-2 border-b-[6px] ${
                     card.matched
-                      ? "bg-emerald-tint border-emerald-accent text-emerald-text"
+                      ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-700 dark:text-emerald-300"
                       : "bg-surface border-theme text-main"
                   }`}
                 >
@@ -387,7 +387,7 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
                     className={`absolute top-1.5 left-2 px-1.5 rounded text-[0.5625rem] font-black uppercase tracking-wider ${
                       card.type === "word"
                         ? "bg-brand-tint text-brand-text"
-                        : "bg-amber-tint text-amber-text"
+                        : "bg-amber-400/20 text-amber-700 dark:text-amber-300"
                     }`}
                   >
                     {card.type === "word" ? "EN" : "VI"}
@@ -398,13 +398,13 @@ export function MemoryMatchGame({ pool, onBack, backLabel }: MemoryMatchGameProp
                   </span>
 
                   {card.phonetic && card.type === "word" && (
-                    <span className="text-[0.625rem] sm:text-xs text-muted-theme font-mono mt-0.5">
+                    <span className="text-[0.625rem] sm:text-xs text-slate-400 font-mono mt-0.5">
                       {card.phonetic}
                     </span>
                   )}
 
                   {card.matched && (
-                    <Sparkles className="absolute bottom-1.5 right-2 w-3.5 h-3.5 text-emerald-accent" />
+                    <Sparkles className="absolute bottom-1.5 right-2 w-3.5 h-3.5 text-emerald-500" />
                   )}
                 </div>
               </motion.div>

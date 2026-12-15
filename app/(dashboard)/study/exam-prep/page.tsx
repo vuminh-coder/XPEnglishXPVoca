@@ -521,7 +521,7 @@ function ExamPrepContent() {
     {
       id: "ielts-academic",
       badge: "IELTS",
-      badgeClass: "bg-brand-tint text-brand-text border-brand-subtle",
+      badgeClass: "bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200/70 dark:border-indigo-800/40",
       title: "IELTS Academic & General Full Test",
       papers: examPapers.filter(
         (e) => e.type.startsWith("IELTS") && e.type !== "IELTS_SPEAKING" && e.type !== "IELTS_WRITING"
@@ -530,7 +530,7 @@ function ExamPrepContent() {
     {
       id: "speaking-writing",
       badge: "SPEAKING & WRITING",
-      badgeClass: "bg-ai-tint/15 text-ai-accent border-ai-accent/35",
+      badgeClass: "bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border-purple-200/70 dark:border-purple-800/40",
       title: "Luyện Nói & Viết AI Chuẩn Quốc Tế",
       papers: examPapers.filter(
         (e) =>
@@ -574,10 +574,10 @@ function ExamPrepContent() {
               <button
                 type="button"
                 onClick={() => setConfigMode(configMode === "AI_GEN" ? "PRESET" : "AI_GEN")}
-                className={`min-h-[2.75rem] px-3 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
+                className={`h-8 px-2.5 rounded-xl text-xs flex items-center gap-1 cursor-pointer transition-all shrink-0 ${
                   configMode === "AI_GEN"
                     ? "bg-surface-hover text-main border border-theme font-semibold"
-                    : "bg-brand hover:bg-brand-hover font-semibold text-[var(--color-primary-contrast)]"
+                    : "bg-brand hover:bg-brand-hover font-semibold text-white"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -617,7 +617,7 @@ function ExamPrepContent() {
                 className={`hidden lg:flex h-9 px-4 rounded-xl text-xs sm:text-[0.8125rem] items-center gap-1.5 cursor-pointer transition-all shrink-0 font-semibold active:scale-95 ${
                   configMode === "AI_GEN"
                     ? "bg-surface-hover hover:bg-canvas-subtle text-main border border-theme"
-                    : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
+                    : "bg-brand hover:bg-brand-hover text-white"
                 }`}
                 title={configMode === "AI_GEN" ? "Đóng studio tạo đề AI" : "Mở studio biên soạn đề AI"}
               >
@@ -663,7 +663,7 @@ function ExamPrepContent() {
 
             {/* 3. TOPIC CAROUSELS (Default 5-per-row swipeable) vs FILTERED GRID */}
             {filteredExams.length === 0 ? (
-              <div className="py-16 text-center text-sub text-xs rounded-2xl bg-surface border border-theme p-8">
+              <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-xs rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-8">
                 <BookOpen className="w-10 h-10 mx-auto text-muted-theme/50 mb-3" />
                 <p className="font-bold text-sm sm:text-base text-main">
                   Không tìm thấy bộ đề thi nào phù hợp
@@ -677,7 +677,7 @@ function ExamPrepContent() {
                     setFilterType("ALL");
                     setSearchQuery("");
                   }}
-                  className="mt-4 min-h-[2.75rem] sm:min-h-0 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-[var(--color-primary-contrast)] text-xs font-semibold cursor-pointer transition-all"
+                  className="mt-4 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover active:scale-95 text-white text-xs font-semibold cursor-pointer transition-all"
                 >
                   Xem tất cả đề thi
                 </button>

@@ -88,7 +88,7 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
                 }}
                 disabled={alreadySaved || isSavingWord}
                 aria-label={alreadySaved ? "Từ đã lưu vào Sổ tay SM-2" : "Lưu từ vào Sổ tay SM-2"}
-                className={`h-11 sm:h-8 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                className={`h-8 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                   alreadySaved
                     ? "bg-emerald-tint border-emerald-accent/30 text-emerald-text cursor-default"
                     : "bg-surface-hover hover:bg-surface border-theme text-brand-text hover:border-brand"
@@ -104,7 +104,7 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
               <button
                 type="button"
                 onClick={() => onSpeak(selectedWord.word)}
-                className="h-11 sm:h-8 px-3 rounded-xl bg-surface-hover hover:bg-surface border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="h-8 px-3 rounded-xl bg-surface-hover hover:bg-surface border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <Volume2 className="w-3.5 h-3.5 text-brand-text shrink-0" />
                 <span>Phát âm</span>
@@ -114,7 +114,7 @@ export const StudioWordDictionarySection: React.FC<StudioWordDictionarySectionPr
                 onClick={onClose}
                 aria-label="Đóng tra từ"
                 title="Đóng tra từ"
-                className="w-11 h-11 sm:w-8 sm:h-8 rounded-xl text-muted-theme hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+                className="w-8 h-8 rounded-xl text-muted-theme hover:text-main hover:bg-surface-hover transition-colors inline-flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -1,7 +1,10 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 const ITEM_COSTS: Record<string, number> = {
   streak_freeze: 50,
@@ -25,22 +28,34 @@ export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
-    const body = await request.json();
-    const { itemId } = body;
+    if (await isDistributedRateLimited(`shop_buy_${userId}`, 20, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn thao tác mua hàng quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json({ error: "Dữ liệu gửi lên không hợp lệ." }, { status: 400, headers: NO_STORE_HEADERS });
+    }
+    const itemId = typeof body?.itemId === "string" ? body.itemId.trim() : "";
 
     const cost = ITEM_COSTS[itemId];
     if (cost === undefined) {
-      return NextResponse.json({ error: "Invalid item ID" }, { status: 400 });
+      return NextResponse.json({ error: "Invalid item ID" }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     // Reject placeholder item cleanly without deducting coins
     if (itemId === "energy_boost") {
       return NextResponse.json(
         { error: "Vật phẩm Bình Tăng Tốc Năng Lượng đang tạm khóa (chưa mở bán)." },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -140,26 +155,31 @@ export async function POST(request: Request) {
 
     invalidateDashboardCache(userId);
 
-    return NextResponse.json({
-      success: true,
-      coins: result.coins,
-      streakFreezes: result.streakFreezes,
-      doubleXpUntil: result.doubleXpUntil,
-    });
-  } catch (error: any) {
+    return NextResponse.json(
+      {
+        success: true,
+        coins: result.coins,
+        streakFreezes: result.streakFreezes,
+        doubleXpUntil: result.doubleXpUntil,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: unknown) {
     console.error("Error in POST /api/shop/purchase:", error);
-    if (error.message === "Profile not found") {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+    const errMsg = error instanceof Error ? error.message : "";
+    if (errMsg === "Profile not found") {
+      return NextResponse.json({ error: "Profile not found" }, { status: 404, headers: NO_STORE_HEADERS });
     }
-    if (error.message === "Insufficient coins") {
-      return NextResponse.json({ error: "Insufficient coins" }, { status: 400 });
+    if (errMsg === "Insufficient coins") {
+      return NextResponse.json({ error: "Insufficient coins" }, { status: 400, headers: NO_STORE_HEADERS });
     }
-    if (error.message === "Already owned cosmetic") {
+    if (errMsg === "Already owned cosmetic") {
       return NextResponse.json(
         { error: "Bạn đã sở hữu trang phục vĩnh viễn này rồi." },
-        { status: 409 }
+        { status: 409, headers: NO_STORE_HEADERS }
       );
     }
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    const { error: message, status } = handlePrismaError(error);
+    return NextResponse.json({ error: message }, { status, headers: NO_STORE_HEADERS });
   }
 }

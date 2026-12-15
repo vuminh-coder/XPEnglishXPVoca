@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { memoryCache } from "@/infrastructure/cache/memoryCache";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { LEVEL_TITLES } from "@/shared/constants";
 import {
   aggregateSkillMinutes,
@@ -11,21 +12,33 @@ import {
 } from "@/features/profile/services/achievementCatalog";
 import type { ProfileOverviewResponse } from "@/features/profile/types";
 
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+
 export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
+    }
+
+    if (await isDistributedRateLimited(`profile_overview_${userId}`, 60, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn gửi yêu cầu quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
     }
 
     const cacheKey = `profile_overview:${userId}`;
     const cached = memoryCache.get<ProfileOverviewResponse>(cacheKey);
     if (cached) {
-      return NextResponse.json({
-        success: true,
-        cached: true,
-        data: cached,
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          cached: true,
+          data: cached,
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     const profile = await prisma.profile.findUnique({
@@ -94,7 +107,7 @@ export async function GET(request: Request) {
     });
 
     if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+      return NextResponse.json({ error: "Profile not found" }, { status: 404, headers: NO_STORE_HEADERS });
     }
 
     const wordsLearned = profile._count?.vocabularies ?? 0;
@@ -207,13 +220,16 @@ export async function GET(request: Request) {
 
     memoryCache.set(cacheKey, responseData, 60);
 
-    return NextResponse.json({
-      success: true,
-      cached: false,
-      data: responseData,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        cached: false,
+        data: responseData,
+      },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     const { error: message, status } = handlePrismaError(error);
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: message }, { status, headers: NO_STORE_HEADERS });
   }
 }

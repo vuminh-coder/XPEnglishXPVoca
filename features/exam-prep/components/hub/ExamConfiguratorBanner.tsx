@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useId } from "react";
-import { ShimmerBox } from "@/shared/components/feedback/SkeletonLoaders";
+import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FileText,
   BookOpen,
   Wand2,
   Award,
+  RefreshCw,
   X,
 } from "lucide-react";
 import { SkillType } from "@/features/exam-prep/data/exam-papers/types";
@@ -39,7 +39,6 @@ export function ExamConfiguratorBanner({
   isAiGenerating,
   onGenerateAiExam,
 }: ExamConfiguratorBannerProps) {
-  const topicInputId = useId();
   return (
     <AnimatePresence initial={false}>
       {configMode === "AI_GEN" && (
@@ -72,7 +71,7 @@ export function ExamConfiguratorBanner({
             {/* Header */}
             <div className="flex items-center justify-between border-b border-theme pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand text-[var(--color-primary-contrast)] flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-brand text-white flex items-center justify-center shrink-0 shadow-xs">
                   <Wand2 className="w-4 h-4" />
                 </div>
                 <div>
@@ -93,8 +92,7 @@ export function ExamConfiguratorBanner({
                 <button
                   type="button"
                   onClick={() => setConfigMode("PRESET")}
-                  aria-label="Đóng form tạo đề"
-                  className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 sm:w-7 sm:h-7 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center cursor-pointer transition-colors"
+                  className="w-7 h-7 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center cursor-pointer transition-colors"
                   title="Đóng form tạo đề"
                 >
                   <X className="w-4 h-4" />
@@ -106,17 +104,16 @@ export function ExamConfiguratorBanner({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               {/* 1. Topic Input */}
               <div className="space-y-1.5">
-                <label htmlFor={topicInputId} className="text-xs font-bold text-main flex items-center gap-1.5">
+                <label className="text-xs font-bold text-main flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-brand-text" strokeWidth={2} />
                   <span>Chủ đề bài thi:</span>
                 </label>
                 <input
-                  id={topicInputId}
                   type="text"
                   placeholder="VD: Business, Travel, Technology, Daily..."
                   value={aiTopic}
                   onChange={(e) => setAiTopic(e.target.value)}
-                  className="w-full h-11 sm:h-10 px-3.5 text-base sm:text-[0.8125rem] font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all shadow-2xs"
+                  className="w-full h-10 px-3.5 text-xs sm:text-[0.8125rem] font-medium rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all shadow-2xs"
                 />
                 <div className="flex items-center gap-1.5 overflow-x-auto pt-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {["Kinh doanh", "Du lịch", "Công nghệ", "Môi trường"].map((chip) => (
@@ -124,7 +121,7 @@ export function ExamConfiguratorBanner({
                       key={chip}
                       type="button"
                       onClick={() => setAiTopic(chip)}
-                      className={`min-h-[2.25rem] sm:min-h-0 px-2.5 py-1 rounded-lg text-[0.65625rem] font-semibold border cursor-pointer transition-colors shrink-0 ${
+                      className={`px-2.5 py-1 rounded-lg text-[0.65625rem] font-semibold border cursor-pointer transition-colors shrink-0 ${
                         aiTopic === chip
                           ? "bg-brand-tint border-brand-subtle text-brand-text font-bold"
                           : "bg-surface-hover text-sub hover:text-main hover:border-theme-strong border-theme"
@@ -138,10 +135,10 @@ export function ExamConfiguratorBanner({
 
               {/* 2. Target Score */}
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-main flex items-center gap-1.5">
-                  <Award className="w-3.5 h-3.5 text-amber-text" strokeWidth={2} />
+                <label className="text-xs font-bold text-main flex items-center gap-1.5">
+                  <Award className="w-3.5 h-3.5 text-amber-500" strokeWidth={2} />
                   <span>Thang điểm mục tiêu:</span>
-                </span>
+                </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
                     { id: "500+", label: "500+", sub: "Cơ bản" },
@@ -152,9 +149,9 @@ export function ExamConfiguratorBanner({
                       key={opt.id}
                       type="button"
                       onClick={() => setAiTargetScore(opt.id)}
-                      className={`h-11 sm:h-10 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                      className={`h-10 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center leading-tight ${
                         aiTargetScore === opt.id
-                          ? "bg-brand text-[var(--color-primary-contrast)] shadow-xs font-extrabold"
+                          ? "bg-brand text-white shadow-xs font-extrabold"
                           : "bg-canvas-subtle text-sub border border-theme hover:bg-surface-hover hover:text-main"
                       }`}
                     >
@@ -167,10 +164,10 @@ export function ExamConfiguratorBanner({
 
               {/* 3. Question Count */}
               <div className="space-y-1.5">
-                <span className="text-xs font-bold text-main flex items-center gap-1.5">
+                <label className="text-xs font-bold text-main flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-brand-text" strokeWidth={2} />
                   <span>Quy mô câu hỏi:</span>
-                </span>
+                </label>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
                     { count: 10, label: "10 câu", sub: "~8 phút" },
@@ -181,9 +178,9 @@ export function ExamConfiguratorBanner({
                       key={opt.count}
                       type="button"
                       onClick={() => setAiQuestionCount(opt.count)}
-                      className={`h-11 sm:h-10 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center leading-tight ${
+                      className={`h-10 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center leading-tight ${
                         aiQuestionCount === opt.count
-                          ? "bg-brand text-[var(--color-primary-contrast)] shadow-xs font-extrabold"
+                          ? "bg-brand text-white shadow-xs font-extrabold"
                           : "bg-canvas-subtle text-sub border border-theme hover:bg-surface-hover hover:text-main"
                       }`}
                     >
@@ -195,35 +192,30 @@ export function ExamConfiguratorBanner({
               </div>
             </div>
 
-            {/* Generating Status Skeleton */}
-            <div aria-live="polite">
-              {isAiGenerating && (
-                <div className="p-3 rounded-xl bg-canvas-subtle border border-theme space-y-2.5 animate-in fade-in duration-200 shadow-2xs">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-brand animate-pulse shrink-0" />
-                      <span className="text-xs font-bold text-main font-display truncate">
-                        Gemini AI đang sinh đề thi: {aiTopic || "Tổng Hợp"}
-                      </span>
-                    </div>
-                    <span className="text-[0.6875rem] font-mono font-bold text-brand-text bg-brand-tint px-2 py-0.5 rounded-md shrink-0">
-                      {aiQuestionCount} câu • Mục tiêu {aiTargetScore}
+            {/* Generating Status Animation */}
+            {isAiGenerating && (
+              <div className="p-3 rounded-xl bg-canvas-subtle border border-theme space-y-2 animate-in fade-in duration-200 shadow-2xs">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <RefreshCw className="w-3.5 h-3.5 text-brand-text animate-spin" />
+                    <span className="text-xs font-bold text-main font-display">
+                      Gemini AI đang sinh đề thi: {aiTopic || "Tổng Hợp"}
                     </span>
                   </div>
-                  <ShimmerBox className="h-2 w-full rounded-full" />
-                  <div className="grid grid-cols-3 gap-2">
-                    <ShimmerBox className="h-6 rounded-lg" />
-                    <ShimmerBox className="h-6 rounded-lg" />
-                    <ShimmerBox className="h-6 rounded-lg" />
-                  </div>
+                  <span className="text-[0.6875rem] font-mono font-bold text-brand-text bg-brand-tint px-2 py-0.5 rounded-md">
+                    {aiQuestionCount} câu • Mục tiêu {aiTargetScore}
+                  </span>
                 </div>
-              )}
-            </div>
+                <div className="h-1.5 w-full bg-surface-hover rounded-full overflow-hidden">
+                  <div className="h-full bg-gradient-to-r from-[var(--color-primary)] via-[var(--color-primary-hover)] to-[var(--color-primary)] rounded-full animate-pulse w-3/4" />
+                </div>
+              </div>
+            )}
 
             {/* Action Row */}
             <div className="pt-2 border-t border-theme flex items-center justify-between gap-3">
-              <div className="items-center gap-2 text-xs text-sub font-medium hidden sm:flex">
-                <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] shrink-0" />
+              <div className="flex items-center gap-2 text-xs text-sub font-medium hidden sm:flex">
+                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                 <span>Hệ thống tạo đề tự động tương thích định dạng chuẩn TOEIC & IELTS.</span>
               </div>
 
@@ -231,11 +223,11 @@ export function ExamConfiguratorBanner({
                 type="button"
                 disabled={isAiGenerating}
                 onClick={onGenerateAiExam}
-                className="w-full sm:w-auto h-11 sm:h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-[0.8125rem] font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all font-display ml-auto disabled:opacity-60"
+                className="w-full sm:w-auto h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-[0.8125rem] font-bold shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95 transition-all font-display ml-auto disabled:opacity-60"
               >
                 {isAiGenerating ? (
                   <>
-                    <ShimmerBox className="w-3.5 h-3.5 rounded-full shrink-0" />
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
                     <span>Đang biên soạn đề...</span>
                   </>
                 ) : (

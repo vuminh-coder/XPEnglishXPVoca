@@ -267,7 +267,7 @@ export default function GamesPage() {
               activePoolCount={activePool.length}
             />
             {fallbackMessage && (
-              <p className="text-xs text-sub border-l-2 border-amber-accent pl-3">
+              <p className="text-xs text-sub border-l-2 border-amber-400 pl-3">
                 {fallbackMessage}
               </p>
             )}
@@ -344,16 +344,16 @@ export default function GamesPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div className="p-3 rounded-xl border border-theme bg-surface">
                     <div className="text-[0.6875rem] font-medium text-sub flex items-center gap-1">
-                      <Award className="w-3.5 h-3.5 text-emerald-accent" />
+                      <Award className="w-3.5 h-3.5 text-emerald-500" />
                       <span>Kỷ lục trò này</span>
                     </div>
-                    <div className="mt-0.5 text-lg font-bold font-display text-emerald-text tabular-nums">
+                    <div className="mt-0.5 text-lg font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums">
                       {activeBestScore > 0 ? `${activeBestScore} điểm` : "Chưa có"}
                     </div>
                   </div>
                   <div className="p-3 rounded-xl border border-theme bg-surface">
                     <div className="text-[0.6875rem] font-medium text-sub flex items-center gap-1">
-                      <Coins className="w-3.5 h-3.5 text-amber-accent" />
+                      <Coins className="w-3.5 h-3.5 text-amber-500" />
                       <span>Vàng / XP hiện có</span>
                     </div>
                     <div className="mt-0.5 text-sm font-bold font-display text-main tabular-nums">

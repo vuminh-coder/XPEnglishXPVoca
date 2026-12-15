@@ -42,8 +42,8 @@ export function ExamDesktopAnswerSheet({
 
         <div className="flex items-center gap-2 text-[0.6875rem] font-medium text-muted-theme tabular-nums shrink-0">
           {flaggedCount > 0 ? (
-            <span className="inline-flex items-center gap-1 text-amber-text font-semibold">
-              <Star className="w-3 h-3 fill-[var(--color-warning)] text-amber-text" />
+            <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold">
+              <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
               {flaggedCount}
             </span>
           ) : (
@@ -53,7 +53,7 @@ export function ExamDesktopAnswerSheet({
       </div>
 
       {/* Compact Scrollable Question Chips Grid (Matches /study/reading/[id] style) */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4">
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 py-4 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700 scrollbar-track-transparent">
         <div className="grid grid-cols-6 gap-1">
           {questions.map((q, idx) => {
             const isCurrent = idx === currentQuestionIndex;
@@ -66,7 +66,7 @@ export function ExamDesktopAnswerSheet({
 
             if (isFlagged) {
               chipClass =
-                "bg-amber-tint text-amber-text ring-1 ring-[var(--color-warning)]/60";
+                "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300/80 dark:ring-amber-700/60";
             } else if (isCurrent) {
               chipClass =
                 "bg-brand-tint text-brand-text ring-1 ring-[var(--color-primary-ring)]";
@@ -76,7 +76,7 @@ export function ExamDesktopAnswerSheet({
             }
 
             if (isFlagged && isCurrent) {
-              chipClass += " ring-2 ring-[var(--color-warning)]";
+              chipClass += " ring-2 ring-amber-500 dark:ring-amber-400";
             }
 
             return (
@@ -94,7 +94,7 @@ export function ExamDesktopAnswerSheet({
                   </span>
                 )}
                 {!isAnswered && isFlagged && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-warning)] absolute top-1 right-1" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 absolute top-1 right-1" />
                 )}
               </button>
             );
@@ -131,7 +131,7 @@ export function ExamMobileAnswerDrawer({
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 lg:hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-md"
+          className="fixed inset-0 z-50 lg:hidden flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-md"
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
@@ -159,8 +159,8 @@ export function ExamMobileAnswerDrawer({
                 <span>Đã làm {answeredCount}</span>
                 <span>Còn {unansweredCount}</span>
                 {flaggedCount > 0 && (
-                  <span className="inline-flex items-center gap-0.5 text-amber-text font-semibold">
-                    <Star className="w-3 h-3 fill-[var(--color-warning)] text-amber-text" />
+                  <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-semibold">
+                    <Star className="w-3 h-3 fill-amber-400 text-amber-500" />
                     {flaggedCount}
                   </span>
                 )}
@@ -169,7 +169,7 @@ export function ExamMobileAnswerDrawer({
                   type="button"
                   onClick={onClose}
                   aria-label="Đóng phiếu trả lời"
-                  className="min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center rounded-lg text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
+                  className="p-1.5 rounded-lg text-sub hover:text-main hover:bg-surface-hover cursor-pointer transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -190,7 +190,7 @@ export function ExamMobileAnswerDrawer({
 
                   if (isFlagged) {
                     chipClass =
-                      "bg-amber-tint text-amber-text ring-1 ring-[var(--color-warning)]/60";
+                      "bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 ring-1 ring-amber-300/80 dark:ring-amber-700/60";
                   } else if (isCurrent) {
                     chipClass =
                       "bg-brand-tint text-brand-text ring-1 ring-[var(--color-primary-ring)]";
@@ -200,7 +200,7 @@ export function ExamMobileAnswerDrawer({
                   }
 
                   if (isFlagged && isCurrent) {
-                    chipClass += " ring-2 ring-[var(--color-warning)]";
+                    chipClass += " ring-2 ring-amber-500 dark:ring-amber-400";
                   }
 
                   return (
@@ -211,7 +211,7 @@ export function ExamMobileAnswerDrawer({
                         onSelectQuestion(idx);
                         onClose();
                       }}
-                      className={`h-11 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer flex items-center justify-center gap-0.5 tabular-nums ${chipClass}`}
+                      className={`h-9 rounded-lg text-xs font-bold font-mono transition-colors cursor-pointer flex items-center justify-center gap-0.5 tabular-nums ${chipClass}`}
                     >
                       <span>{idx + 1}</span>
                       {isAnswered && (
@@ -220,7 +220,7 @@ export function ExamMobileAnswerDrawer({
                         </span>
                       )}
                       {!isAnswered && isFlagged && (
-                        <Star className="w-2.5 h-2.5 text-amber-text fill-[var(--color-warning)]" />
+                        <Star className="w-2.5 h-2.5 text-amber-500 fill-amber-400" />
                       )}
                     </button>
                   );

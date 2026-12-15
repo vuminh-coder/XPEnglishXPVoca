@@ -17,18 +17,18 @@ export default function RoadmapLoading() {
         <div className="w-full min-h-[4.75rem] sm:min-h-[6rem] rounded-2xl sm:rounded-3xl bg-brand/25 border-b-4 border-brand-lip/40 overflow-hidden flex items-stretch justify-between">
           <div className="flex-1 px-4 sm:px-6 lg:px-7 py-3.5 sm:py-5 space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 sm:gap-3">
-              <ShimmerBox className="h-5 sm:h-7 w-16 sm:w-20 rounded-lg sm:rounded-xl bg-amber-tint" />
-              <ShimmerBox className="h-5 sm:h-6 w-40 sm:w-56 rounded bg-surface/40" />
+              <ShimmerBox className="h-5 sm:h-7 w-16 sm:w-20 rounded-lg sm:rounded-xl bg-amber-300/40" />
+              <ShimmerBox className="h-5 sm:h-6 w-40 sm:w-56 rounded bg-white/35" />
             </div>
-            <ShimmerBox className="hidden sm:block h-3.5 w-60 sm:w-80 rounded bg-surface/30" />
+            <ShimmerBox className="hidden sm:block h-3.5 w-60 sm:w-80 rounded bg-white/25" />
           </div>
-          <div className="w-14 sm:w-[15%] sm:min-w-[7.25rem] bg-surface/15 border-l border-theme flex items-center justify-center shrink-0">
-            <ShimmerBox className="w-6 h-6 sm:w-16 sm:h-5 rounded bg-surface/30" />
+          <div className="w-14 sm:w-[15%] sm:min-w-[7.25rem] bg-white/10 border-l border-white/15 flex items-center justify-center shrink-0">
+            <ShimmerBox className="w-6 h-6 sm:w-16 sm:h-5 rounded bg-white/25" />
           </div>
         </div>
       </div>
 
-      {/* 6-Step Duolingo S-Curve Nodes Skeleton matching ZiczacStepNode exact sizes (w-16 h-16 min-[360px]:w-18 sm:w-20) */}
+      {/* 6-Step Duolingo S-Curve Nodes Skeleton with Alternating Text Labels & Step 1 Start Bubble */}
       <div className="relative w-full max-w-sm sm:max-w-md mx-auto min-h-[27.5rem] sm:min-h-[28.75rem] pt-11 sm:pt-12 pb-6 sm:pb-10">
         <div className="space-y-9 sm:space-y-12">
           {sCurvePositions.map((xPercent, idx) => {
@@ -45,18 +45,16 @@ export default function RoadmapLoading() {
                     <ShimmerBox className="absolute -top-9 left-1/2 -translate-x-1/2 h-6 w-20 rounded-xl bg-brand/30" />
                   )}
 
-                  {/* Circular 3D Node Skeleton matching ZiczacStepNode & ZiczacMilestoneCheckpoint */}
+                  {/* Circular 3D Node Skeleton (`w-18 h-18 sm:w-20 sm:h-20 border-b-[6px]`) */}
                   <ShimmerBox
-                    className={`${
-                      isCheckpoint
-                        ? "w-18 h-18 sm:w-20 sm:h-20 bg-amber-tint"
-                        : "w-16 h-16 min-[360px]:w-18 min-[360px]:h-18 sm:w-20 sm:h-20"
-                    } rounded-full border-b-[6px] border-theme-strong/30`}
+                    className={`w-18 h-18 sm:w-20 sm:h-20 rounded-full border-b-[6px] border-black/10 ${
+                      isCheckpoint ? "bg-amber-500/30" : ""
+                    }`}
                   />
 
-                  {/* Alternating Concise Side Label (`w-[4.125rem] min-[360px]:w-[4.625rem] sm:w-[11rem]`) */}
+                  {/* Alternating Concise Side Label (`w-[4.625rem] sm:w-[11rem]`) */}
                   <div
-                    className={`absolute top-1/2 -translate-y-1/2 w-[4.125rem] min-[360px]:w-[4.625rem] sm:w-[11rem] space-y-1 ${
+                    className={`absolute top-1/2 -translate-y-1/2 w-[4.625rem] sm:w-[11rem] space-y-1 ${
                       labelOnRight ? "left-full ml-2.5 sm:ml-4" : "right-full mr-2.5 sm:mr-4 flex flex-col items-end"
                     }`}
                   >
@@ -74,7 +72,7 @@ export default function RoadmapLoading() {
 
   return (
     <div className="relative space-y-4 pb-16 md:pb-8 px-0 select-none font-sans">
-      {/* 1. APP TOP HEADER SKELETON */}
+      {/* 1. APP TOP HEADER SKELETON (Mobile/Tablet Only — includes Tablet sm..md search trigger!) */}
       <AppTopHeaderSkeleton
         className="lg:hidden"
         tabWidths={["w-24", "w-20", "w-28"]}
@@ -86,23 +84,7 @@ export default function RoadmapLoading() {
       />
 
       {/* 2. UNIFIED MAIN CONTAINER */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-3 sm:space-y-4 pt-2 sm:pt-3 lg:pt-6">
-        {/* Heading + Goal + Quick Jumps Skeleton (1:1 parity with page.tsx) */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 pb-3 border-b border-theme">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <ShimmerBox className="h-7 w-56 rounded-lg" />
-              <ShimmerBox className="h-4 w-28 rounded" />
-            </div>
-            <ShimmerBox className="h-4 w-72 max-w-full rounded" />
-          </div>
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {[1, 2, 3, 4].map((idx) => (
-              <ShimmerBox key={idx} className="h-11 sm:h-8 w-16 rounded-lg" />
-            ))}
-          </div>
-        </div>
-
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2 sm:space-y-4 pt-0 sm:pt-1 lg:pt-5">
         {/* Desktop-only Inline Search & Primary Continue CTA Skeleton */}
         <div className="hidden lg:flex items-center justify-between gap-3">
           <ShimmerBox className="h-10 flex-1 max-w-md rounded-xl" />

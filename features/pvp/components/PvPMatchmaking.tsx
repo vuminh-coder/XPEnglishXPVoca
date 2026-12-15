@@ -77,7 +77,7 @@ export function PvPMatchmaking({
             className="inline-flex items-center gap-1.5 bg-surface border border-theme px-3 py-1.5 rounded-lg text-xs font-semibold text-main hover:border-brand cursor-pointer"
           >
             {copiedCode ? (
-              <Check className="w-3.5 h-3.5 text-emerald-accent" />
+              <Check className="w-3.5 h-3.5 text-[#10b981]" />
             ) : (
               <Copy className="w-3.5 h-3.5" />
             )}
@@ -88,7 +88,7 @@ export function PvPMatchmaking({
         <div className="flex items-center justify-center gap-2 text-xs font-medium text-sub">
           <Users className="w-4 h-4 text-brand-text" />
           {roomGuestName ? (
-            <span className="text-emerald-text font-semibold">
+            <span className="text-[#10b981] dark:text-emerald-400 font-semibold">
               Đã kết nối đối thủ: {roomGuestName}
             </span>
           ) : (
@@ -101,7 +101,7 @@ export function PvPMatchmaking({
             <button
               type="button"
               onClick={onHostStartGame}
-              className="w-full min-h-[2.75rem] h-11 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="w-full h-11 bg-brand hover:bg-brand-hover text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Play className="w-4 h-4" />
               <span>
@@ -134,13 +134,13 @@ export function PvPMatchmaking({
         <h2 className="text-xl font-display font-bold text-main">
           Đang tìm kiếm đối thủ...
         </h2>
-        <p className="text-xs text-sub font-mono tabular-nums">
+        <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
           Thời gian chờ: {searchTime}s
         </p>
       </div>
 
       {matchedOpponent && (
-        <p className="text-xs font-semibold text-emerald-text">
+        <p className="text-xs font-semibold text-[#10b981] dark:text-emerald-400">
           Đã ghép trận với {matchedOpponent.name} {matchedOpponent.avatarEmoji}
         </p>
       )}
@@ -148,7 +148,7 @@ export function PvPMatchmaking({
       <button
         type="button"
         onClick={onCancel}
-        className="min-h-[2.75rem] h-11 px-6 rounded-xl border border-theme text-main font-semibold text-xs hover:bg-surface-hover transition-colors cursor-pointer"
+        className="h-10 px-6 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
       >
         Hủy tìm trận
       </button>

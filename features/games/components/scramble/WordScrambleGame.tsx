@@ -409,20 +409,20 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
             className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface-hover hover:bg-canvas-subtle text-sub transition-all cursor-pointer active:scale-90"
           >
             {isMuted ? (
-              <VolumeX className="w-3.5 h-3.5 text-crimson-text" />
+              <VolumeX className="w-3.5 h-3.5 text-rose-500" />
             ) : (
               <Volume2 className="w-3.5 h-3.5 text-brand-text" />
             )}
           </button>
 
           <Badge variant="primary" size="sm">
-            <Zap className="w-3 h-3 mr-1 text-amber-accent stroke-[2.5]" />
+            <Zap className="w-3 h-3 mr-1 text-amber-400 stroke-[2.5]" />
             {score} điểm
           </Badge>
 
           {combo >= 2 && (
             <Badge variant="warning" size="sm">
-              <Flame className="w-3 h-3 mr-0.5 text-amber-accent fill-[var(--color-warning)]" />
+              <Flame className="w-3 h-3 mr-0.5 text-amber-500 fill-amber-500" />
               x{combo} Combo!
             </Badge>
           )}
@@ -459,15 +459,15 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
             <div
               className={`p-6 sm:p-8 rounded-2xl text-center space-y-6 bg-surface border transition-all shadow-xs ${
                 feedback === "correct"
-                  ? "border-emerald-accent ring-4 ring-[var(--color-success)]/15"
+                  ? "border-emerald-500 ring-4 ring-emerald-500/15"
                   : feedback === "wrong"
-                  ? "border-crimson-accent ring-4 ring-[var(--color-danger)]/15"
+                  ? "border-rose-500 ring-4 ring-rose-500/15"
                   : "border-theme"
               }`}
             >
               {/* Question Index & Hint Button */}
               <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-theme font-bold uppercase tracking-wider">
+                <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">
                   Từ {current + 1} / {words.length}
                 </span>
 
@@ -475,7 +475,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                   type="button"
                   onClick={handleUseHint}
                   title="Gợi ý chữ cái đầu (-2 điểm)"
-                  className="py-1 px-2.5 rounded-full bg-amber-tint hover:bg-amber-tint/80 text-amber-text border border-amber-accent/30 text-[0.6875rem] font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
+                  className="py-1 px-2.5 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 text-[0.6875rem] font-bold min-h-[2.75rem] transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-2xs"
                 >
                   <HelpCircle className="w-3 h-3 stroke-[2.2]" />
                   <span>Gợi ý (-2đ)</span>
@@ -484,11 +484,11 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
 
               {/* Definition & Phonetics */}
               <div className="space-y-1 max-w-md mx-auto">
-                <p className="text-sm sm:text-base font-bold text-main leading-snug">
+                <p className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 leading-snug">
                   {currentWord.definitionVn}
                 </p>
                 {currentWord.pos && (
-                  <span className="inline-block px-2 py-0.5 rounded-md text-[0.625rem] font-extrabold uppercase bg-surface-hover text-sub">
+                  <span className="inline-block px-2 py-0.5 rounded-md text-[0.625rem] font-extrabold uppercase bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
                     {currentWord.pos}
                   </span>
                 )}
@@ -496,12 +496,12 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
 
               {/* Placed Word Answer Slot (Tap-to-Remove) */}
               <div className="space-y-2">
-                <div className="text-[0.6875rem] font-bold text-muted-theme uppercase tracking-wider">
+                <div className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider">
                   Từ bạn đang ghép
                 </div>
-                <div className="flex flex-wrap justify-center gap-2 min-h-[3.25rem] p-2 rounded-2xl bg-canvas-subtle border border-theme">
+                <div className="flex flex-wrap justify-center gap-2 min-h-[3.25rem] p-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
                   {placedTiles.length === 0 ? (
-                    <span className="text-xs font-semibold text-muted-theme self-center">
+                    <span className="text-xs font-semibold text-slate-400 self-center">
                       Chạm vào các ký tự bên dưới hoặc gõ phím để ghép
                     </span>
                   ) : (
@@ -510,7 +510,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                         key={`placed-${tile.id}-${idx}`}
                         whileTap={{ scale: 0.92 }}
                         onClick={() => handleRemovePlacedTile(tile, idx)}
-                        className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-surface border-2 border-brand text-brand-text flex items-center justify-center text-lg sm:text-xl font-black font-display shadow-sm cursor-pointer hover:bg-crimson-tint hover:border-crimson-accent transition-colors"
+                        className="h-11 w-11 sm:h-12 sm:w-12 rounded-xl bg-surface border-2 border-brand text-brand-text flex items-center justify-center text-lg sm:text-xl font-black font-display shadow-sm cursor-pointer hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:border-rose-400 dark:hover:border-rose-500/70 transition-colors"
                         title="Chạm để gỡ ký tự này"
                       >
                         {tile.char}
@@ -522,7 +522,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
 
               {/* Scrambled Available Letters (Tap-to-Place) */}
               <div className="space-y-2">
-                <div className="text-[0.6875rem] font-bold text-muted-theme uppercase tracking-wider">
+                <div className="text-[0.6875rem] font-bold text-slate-400 uppercase tracking-wider">
                   Các chữ cái gợi ý
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 sm:gap-2.5">
@@ -549,23 +549,21 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                 <motion.div
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
-                  role="status"
-                  aria-live="polite"
-                  className="p-3 rounded-2xl bg-emerald-tint border border-emerald-accent/30 text-center space-y-1"
+                  className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-700 text-center space-y-1"
                 >
-                  <div className="text-sm font-black text-emerald-text flex items-center justify-center gap-1.5 font-display">
+                  <div className="text-sm font-black text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1.5 font-display">
                     <span>Chính xác: {currentWord.word}</span>
                     <button
                       type="button"
                       onClick={() => speakCurrentWord(currentWord.word)}
                       title="Nghe phát âm"
-                      className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-surface text-emerald-text border border-emerald-accent/30 cursor-pointer"
+                      className="p-2.5 rounded-xl min-w-[2.75rem] min-h-[2.75rem] flex items-center justify-center bg-emerald-200/60 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   {currentWord.phonetic && (
-                    <div className="text-xs text-emerald-text font-mono">
+                    <div className="text-xs text-emerald-600 dark:text-emerald-400 font-mono">
                       {currentWord.phonetic}
                     </div>
                   )}
@@ -578,7 +576,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                   type="button"
                   onClick={handleBackspace}
                   disabled={placedTiles.length === 0}
-                  className="min-h-[2.75rem] py-2.5 px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle border border-theme disabled:opacity-40 text-sub hover:text-main text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
                   title="Xóa ký tự cuối"
                 >
                   <Delete className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -589,7 +587,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                   type="button"
                   onClick={handleClearAll}
                   disabled={placedTiles.length === 0}
-                  className="min-h-[2.75rem] py-2.5 px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle border border-theme disabled:opacity-40 text-sub hover:text-main text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
                   title="Xếp lại từ đầu"
                 >
                   <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
@@ -599,7 +597,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                 <button
                   type="button"
                   onClick={handleSkip}
-                  className="min-h-[2.75rem] py-2.5 px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub hover:text-main text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
+                  className="py-2.5 px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle border border-theme text-sub hover:text-main text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-2xs"
                 >
                   <SkipForward className="w-3.5 h-3.5 stroke-[2.2]" />
                   <span>Bỏ qua</span>
@@ -609,7 +607,7 @@ export function WordScrambleGame({ pool, onBack }: WordScrambleGameProps) {
                   type="button"
                   onClick={handleSubmit}
                   disabled={placedTiles.length === 0}
-                  className="min-h-[2.75rem] py-2.5 px-6 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-[var(--color-primary-contrast)] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-md"
+                  className="py-2.5 px-6 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-md"
                 >
                   <Check className="w-3.5 h-3.5 stroke-[2.8]" />
                   <span>Kiểm tra</span>

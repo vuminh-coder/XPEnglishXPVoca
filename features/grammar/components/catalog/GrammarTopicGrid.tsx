@@ -71,7 +71,7 @@ function CuratedLevelRow({
     <section
       className={
         hasTopDivider
-          ? "pt-5 border-t border-theme space-y-4"
+          ? "pt-5 border-t border-slate-200/70 dark:border-slate-800/80 space-y-4"
           : "space-y-4"
       }
     >
@@ -95,7 +95,7 @@ function CuratedLevelRow({
             <button
               type="button"
               onClick={onViewAll}
-              className="min-h-[2.75rem] lg:min-h-[2rem] px-3 lg:px-2.5 rounded-lg text-xs font-semibold text-brand-text hover:bg-brand-tint cursor-pointer transition-colors"
+              className="h-8 px-2.5 rounded-lg text-xs font-semibold text-brand-text hover:bg-brand-tint cursor-pointer transition-colors"
             >
               Xem tất cả
             </button>
@@ -104,7 +104,7 @@ function CuratedLevelRow({
             type="button"
             onClick={onShuffle}
             disabled={isShuffling}
-            className="min-h-[2.75rem] lg:min-h-[2rem] px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub hover:border-brand-subtle inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
+            className="h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-xs font-semibold text-sub hover:border-brand-subtle inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 text-brand-text ${
@@ -172,14 +172,14 @@ export function GrammarTopicGrid({
   if (isFilteredView) {
     return (
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-3 flex-wrap pb-2.5 border-b border-theme">
+        <div className="flex items-center justify-between gap-3 flex-wrap pb-2.5 border-b border-slate-200/70 dark:border-slate-800">
           <div className="flex items-baseline gap-2.5 flex-wrap">
-            <h2 className="text-base sm:text-lg font-bold text-main font-display tracking-tight">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display tracking-tight">
               {trimmedQuery
                 ? `Kết quả cho “${trimmedQuery}”`
                 : LEVEL_SECTION_TITLES[activeLevel]}
             </h2>
-            <span className="text-xs font-medium text-sub tabular-nums">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
               {filteredTopics.length} chủ điểm
             </span>
           </div>
@@ -188,7 +188,7 @@ export function GrammarTopicGrid({
             <button
               type="button"
               onClick={onClearSearch}
-              className="min-h-[2.75rem] lg:min-h-[2rem] px-3 rounded-lg bg-canvas-subtle border border-theme text-xs font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
+              className="h-8 px-3 rounded-lg bg-canvas-subtle border border-theme text-xs font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
             >
               Xóa bộ lọc
             </button>
@@ -219,7 +219,7 @@ export function GrammarTopicGrid({
                 <button
                   type="button"
                   onClick={onSelectBasicTab}
-                  className="min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
+                  className="h-9 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-semibold cursor-pointer transition-colors"
                 >
                   Khám phá Nền tảng 500+
                 </button>
@@ -227,7 +227,7 @@ export function GrammarTopicGrid({
                 <button
                   type="button"
                   onClick={onClearSearch}
-                  className="min-h-[2.75rem] lg:min-h-[2.25rem] px-4 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
+                  className="h-9 px-4 rounded-lg bg-canvas-subtle border border-theme text-xs sm:text-sm font-semibold text-main hover:border-brand/40 cursor-pointer transition-colors"
                 >
                   Xem lại tất cả chủ điểm
                 </button>

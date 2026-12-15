@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { useAuthStore } from "@/stores/authStore";
+import { useUserStore } from "@/stores/userStore";
 import { useStudyPlanStore } from "@/stores/studyPlanStore";
 import { useDashboardStore } from "@/stores/dashboardStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -77,7 +77,7 @@ function syncUserSettingsGoal(
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { user, updateUserStats } = useAuthStore();
+  const { user, updateUserStats } = useUserStore();
   const setPlan = useStudyPlanStore((s) => s.setPlan);
   const resetDashboardState = useDashboardStore((s) => s.resetDashboardState);
   const { addToast } = useNotificationStore();

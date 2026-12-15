@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { formatCleanName } from "@/shared/components/feedback/UserAvatar";
+import { useNotificationStore } from "@/stores/notificationStore";
 import { LeaderboardUser } from "../types";
 
 export type LeaderboardPeriod = "week" | "month" | "all";
@@ -110,6 +111,18 @@ export function useLeaderboardData(user: any) {
   const [searchQuery, setSearchQuery] = useState("");
   const resetKey = `${userId ?? ""}:${period}:${criterion}`;
   const [prevResetKey, setPrevResetKey] = useState(resetKey);
+  const lastToastedErrorRef = useRef<string | null>(null);
+
+  const notifyLoadError = useCallback((message: string) => {
+    setLoadError(message);
+    if (lastToastedErrorRef.current === message) return;
+    lastToastedErrorRef.current = message;
+    useNotificationStore.getState?.()?.addToast?.({
+      type: "warning",
+      title: "Lỗi tải bảng xếp hạng",
+      message,
+    });
+  }, []);
 
   // Isolate state synchronously on account switch or query change (CM-06)
   if (resetKey !== prevResetKey) {
@@ -130,39 +143,42 @@ export function useLeaderboardData(user: any) {
     try {
       const { ok, data } = await requestLeaderboardPayload();
       if (!ok) {
-        setLoadError(
+        notifyLoadError(
           data?.error ||
             "Không thể tải bảng xếp hạng lúc này do hệ thống dữ liệu đang gián đoạn."
         );
         return;
       }
       if (data.success && Array.isArray(data.data)) {
+        lastToastedErrorRef.current = null;
         setLoadError(null);
         setLeaders(data.data);
         setServerCurrentUser(data.currentUser ?? null);
       }
     } catch (err) {
       console.error("Error fetching live leaderboard:", err);
-      setLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
+      notifyLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
     } finally {
       setLoading(false);
     }
-  }, [requestLeaderboardPayload]);
+  }, [requestLeaderboardPayload, notifyLoadError]);
 
   useEffect(() => {
     let active = true;
+    lastToastedErrorRef.current = null;
     const syncOnce = () => {
       requestLeaderboardPayload()
         .then(({ ok, data }) => {
           if (!active) return;
           if (!ok) {
-            setLoadError(
+            notifyLoadError(
               data?.error ||
                 "Không thể tải bảng xếp hạng lúc này do hệ thống dữ liệu đang gián đoạn."
             );
             return;
           }
           if (data.success && Array.isArray(data.data)) {
+            lastToastedErrorRef.current = null;
             setLoadError(null);
             setLeaders(data.data);
             setServerCurrentUser(data.currentUser ?? null);
@@ -170,7 +186,7 @@ export function useLeaderboardData(user: any) {
         })
         .catch((err) => {
           console.error("Error fetching live leaderboard:", err);
-          if (active) setLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
+          if (active) notifyLoadError("Không thể kết nối máy chủ để tải bảng xếp hạng.");
         })
         .finally(() => {
           if (active) setLoading(false);
@@ -194,7 +210,7 @@ export function useLeaderboardData(user: any) {
       clearInterval(interval);
       window.removeEventListener("focus", onFocus);
     };
-  }, [requestLeaderboardPayload, userId]);
+  }, [requestLeaderboardPayload, userId, notifyLoadError]);
 
   const processedLeaders = useMemo<LeaderboardUser[]>(() => {
     return processLeaderboardWithUser(leaders, user, criterion, period);

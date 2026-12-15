@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { sanitizeInput } from "@/infrastructure/security/validation";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 const PROFILE_SAFE_SELECT = {
   id: true,
@@ -53,7 +56,14 @@ export async function GET(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
+    }
+
+    if (await isDistributedRateLimited(`profile_get_${userId}`, 60, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn gửi yêu cầu quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
     }
 
     let profile = await prisma.profile.findUnique({
@@ -87,10 +97,10 @@ export async function GET(request: Request) {
       });
     }
 
-    return NextResponse.json({ success: true, data: profile });
+    return NextResponse.json({ success: true, data: profile }, { headers: NO_STORE_HEADERS });
   } catch (error: unknown) {
     const { error: errorMsg, status } = handlePrismaError(error);
-    return NextResponse.json({ error: errorMsg }, { status });
+    return NextResponse.json({ error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }
 
@@ -103,10 +113,25 @@ export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
     if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
     }
 
-    const body = await request.json();
+    if (await isDistributedRateLimited(`profile_post_${userId}`, 20, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn cập nhật hồ sơ quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        { error: "Dữ liệu gửi lên không hợp lệ." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
     const {
       fullName,
       username,
@@ -126,7 +151,7 @@ export async function POST(request: Request) {
     if (trimmedAvatar && !/^(\/[^\s]+|https?:\/\/[^\s]+)$/i.test(trimmedAvatar)) {
       return NextResponse.json(
         { error: "Đường dẫn ảnh đại diện không hợp lệ." },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
     const finalAvatar = trimmedAvatar && trimmedAvatar.length > 0 ? trimmedAvatar.slice(0, 500) : undefined;
@@ -137,7 +162,7 @@ export async function POST(request: Request) {
       if (sanitizedFullName.length < 2) {
         return NextResponse.json(
           { error: "Tên hiển thị cần ít nhất 2 ký tự." },
-          { status: 400 }
+          { status: 400, headers: NO_STORE_HEADERS }
         );
       }
     }
@@ -152,7 +177,7 @@ export async function POST(request: Request) {
       if (sanitizedUsername.length < 3) {
         return NextResponse.json(
           { error: "Username cần ít nhất 3 ký tự (chữ cái, số hoặc dấu _)." },
-          { status: 400 }
+          { status: 400, headers: NO_STORE_HEADERS }
         );
       }
     }
@@ -180,7 +205,7 @@ export async function POST(request: Request) {
       if (conflictProfile) {
         return NextResponse.json(
           { error: "Tên người dùng (username) này đã được sử dụng. Vui lòng chọn tên khác." },
-          { status: 409 }
+          { status: 409, headers: NO_STORE_HEADERS }
         );
       }
     }
@@ -194,7 +219,7 @@ export async function POST(request: Request) {
       if (!ownedFrame) {
         return NextResponse.json(
           { error: "Bạn chưa sở hữu khung avatar này trong Kho đồ." },
-          { status: 403 }
+          { status: 403, headers: NO_STORE_HEADERS }
         );
       }
     }
@@ -207,9 +232,24 @@ export async function POST(request: Request) {
       if (!ownedBubble) {
         return NextResponse.json(
           { error: "Bạn chưa sở hữu khung chat này trong Kho đồ." },
-          { status: 403 }
+          { status: 403, headers: NO_STORE_HEADERS }
         );
       }
+    }
+
+    let mergedPreferences = sanitizedPreferences;
+    if (sanitizedPreferences !== undefined && typeof prisma.profile.findUnique === "function") {
+      const existingForPrefs = await prisma.profile.findUnique({
+        where: { id: userId },
+        select: { preferences: true },
+      });
+      const prevPrefs =
+        existingForPrefs?.preferences &&
+        typeof existingForPrefs.preferences === "object" &&
+        !Array.isArray(existingForPrefs.preferences)
+          ? (existingForPrefs.preferences as Record<string, unknown>)
+          : {};
+      mergedPreferences = { ...prevPrefs, ...sanitizedPreferences };
     }
 
     const updatedProfile = await prisma.profile.upsert({
@@ -218,7 +258,7 @@ export async function POST(request: Request) {
         ...(sanitizedFullName ? { fullName: sanitizedFullName } : {}),
         ...(sanitizedUsername ? { username: sanitizedUsername } : {}),
         ...(sanitizedBio !== undefined ? { bio: sanitizedBio } : {}),
-        ...(sanitizedPreferences !== undefined ? { preferences: sanitizedPreferences as any } : {}),
+        ...(mergedPreferences !== undefined ? { preferences: mergedPreferences as any } : {}),
         ...(sanitizedAvatarEmoji ? { avatarEmoji: sanitizedAvatarEmoji } : {}),
         ...(clearAvatarRequested ? { avatarUrl: null } : finalAvatar ? { avatarUrl: finalAvatar } : {}),
         ...(activeAvatarFrame !== undefined ? { activeAvatarFrame } : {}),
@@ -229,7 +269,7 @@ export async function POST(request: Request) {
         fullName: sanitizedFullName || defaultFullName,
         username: sanitizedUsername || defaultUsername,
         ...(sanitizedBio !== undefined ? { bio: sanitizedBio } : {}),
-        ...(sanitizedPreferences !== undefined ? { preferences: sanitizedPreferences as any } : {}),
+        ...(mergedPreferences !== undefined ? { preferences: mergedPreferences as any } : {}),
         avatarEmoji: sanitizedAvatarEmoji ?? null,
         avatarUrl: finalAvatar || null,
         level: 1,
@@ -246,10 +286,10 @@ export async function POST(request: Request) {
 
     invalidateDashboardCache(userId);
 
-    return NextResponse.json({ success: true, data: updatedProfile });
+    return NextResponse.json({ success: true, data: updatedProfile }, { headers: NO_STORE_HEADERS });
   } catch (error: unknown) {
     const { error: errorMsg, status } = handlePrismaError(error);
-    return NextResponse.json({ error: errorMsg }, { status });
+    return NextResponse.json({ error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }
 

@@ -112,10 +112,10 @@ export function ThemeDetailHeaderBanner({
           </div>
 
           <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.75rem] font-semibold text-sub tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[0.75rem] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
               <span>{totalVocabs} từ vựng</span>
               <span aria-hidden="true">·</span>
-              <span className="text-emerald-text">
+              <span className="text-emerald-700 dark:text-emerald-300">
                 {learnedCount}/{totalVocabs} từ đã thuộc ({progressPercent}%)
               </span>
               {favoriteCount > 0 && (
@@ -126,11 +126,11 @@ export function ThemeDetailHeaderBanner({
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl lg:text-[1.625rem] font-extrabold text-main font-display tracking-tight leading-tight break-words">
+            <h1 className="text-xl sm:text-2xl lg:text-[1.625rem] font-extrabold text-slate-900 dark:text-white font-display tracking-tight leading-tight break-words">
               {theme.name}
             </h1>
 
-            <p className="text-[0.78125rem] sm:text-[0.8125rem] text-sub leading-snug line-clamp-1">
+            <p className="text-[0.78125rem] sm:text-[0.8125rem] text-slate-500 dark:text-slate-400 leading-snug line-clamp-1">
               {theme.nameEn}
               {theme.description ? ` — ${theme.description}` : ""}
             </p>
@@ -152,7 +152,7 @@ export function ThemeDetailHeaderBanner({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onSwitchViewMode(tab.id)}
-                  className={`relative min-h-[2.75rem] sm:min-h-0 px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  className={`relative px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     active
                       ? "font-bold text-brand-text"
                       : "font-medium text-sub hover:text-main"
@@ -178,14 +178,14 @@ export function ThemeDetailHeaderBanner({
             />
             <Link
               href={`/study/practice?theme=${encodeURIComponent(theme.id)}&tab=word-link&from=vocab`}
-              className="min-h-[2.75rem] sm:min-h-0 px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <Link2 className="hidden sm:inline w-3.5 h-3.5 text-muted-theme shrink-0" />
               <span>Nối từ</span>
             </Link>
             <Link
               href={`/study/practice?theme=${encodeURIComponent(theme.id)}&tab=sentence&from=vocab`}
-              className="min-h-[2.75rem] sm:min-h-0 px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+              className="px-2.5 sm:px-3 py-2.5 text-[0.8125rem] sm:text-[0.84375rem] font-medium text-sub hover:text-brand-text inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
             >
               <Puzzle className="hidden sm:inline w-3.5 h-3.5 text-muted-theme shrink-0" />
               <span>Ghép câu</span>

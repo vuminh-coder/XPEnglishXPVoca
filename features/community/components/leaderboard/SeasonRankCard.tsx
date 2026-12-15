@@ -31,10 +31,10 @@ interface SeasonPayload {
 }
 
 const TIER_TEXT_ACCENT: Record<RankTier["id"], string> = {
-  bronze: "text-amber-text",
-  silver: "text-main",
-  gold: "text-amber-accent",
-  platinum: "text-brand-text",
+  bronze: "text-amber-800 dark:text-amber-400",
+  silver: "text-slate-700 dark:text-slate-200",
+  gold: "text-amber-600 dark:text-amber-400",
+  platinum: "text-sky-700 dark:text-sky-300",
   diamond: "text-brand-text",
 };
 
@@ -216,7 +216,7 @@ export const SeasonRankCard: React.FC = () => {
                 để lên {progress.nextTier.name}
               </>
             ) : (
-              <span className="font-semibold text-emerald-text">
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                 Đã đạt hạng cao nhất mùa giải
               </span>
             )}
@@ -248,7 +248,7 @@ export const SeasonRankCard: React.FC = () => {
                 key={t.id}
                 className={`py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
                   isCurrent
-                    ? "border-l-2 border-l-brand pl-2.5 bg-brand-tint -mx-1 pr-1"
+                    ? "border-l-2 border-l-brand pl-2.5 bg-brand-tint/60 -mx-1 pr-1"
                     : "px-0.5 text-sub"
                 }`}
               >
@@ -297,7 +297,7 @@ export const SeasonRankCard: React.FC = () => {
           </div>
 
           {prev.claimed ? (
-            <div className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-text">
+            <div className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
               <Check className="w-3.5 h-3.5" />
               <span>Đã nhận thưởng mùa trước</span>
             </div>
@@ -307,7 +307,7 @@ export const SeasonRankCard: React.FC = () => {
               id="season-claim-reward"
               onClick={handleClaim}
               disabled={claiming}
-              className="w-full min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-amber-tint text-amber-text border border-amber-accent/45 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="w-full h-8 px-3 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-900/60 text-amber-800 dark:text-amber-200 border border-amber-300/80 dark:border-amber-700/70 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
             >
               {claiming ? "Đang nhận..." : `Nhận ${prev.rewardCoins} Coins thưởng`}
             </button>

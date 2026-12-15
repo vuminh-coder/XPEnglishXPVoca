@@ -99,19 +99,19 @@ export function WritingStudioWorkspace({
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       {/* LEFT COLUMN (6/12): UNBOXED PROMPT & SAMPLE */}
       <div className="lg:col-span-6 space-y-3.5">
-        <div className="flex items-center gap-2 border-b border-theme pb-2.5">
-          <Wand2 className="w-4 h-4 text-ai-accent shrink-0" strokeWidth={2} />
-          <h3 className="text-xs sm:text-sm font-bold uppercase font-display text-main truncate">
+        <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2.5">
+          <Wand2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" strokeWidth={2} />
+          <h3 className="text-xs sm:text-sm font-bold uppercase font-display text-slate-900 dark:text-white truncate">
             Writing AI Studio — {question.partTitle}
           </h3>
         </div>
 
-        <p className="text-xs sm:text-sm text-main font-bold leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-bold leading-relaxed">
           {question.writingPrompt || question.questionText}
         </p>
 
         {question.imageUrl && (
-          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[15rem] sm:max-h-[17.5rem] rounded-xl overflow-hidden border border-theme bg-canvas-subtle relative flex items-center justify-center">
+          <div className="w-full max-w-md mx-auto aspect-[4/3] max-h-[15rem] sm:max-h-[17.5rem] rounded-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 relative flex items-center justify-center">
             <img
               src={question.imageUrl}
               alt={`Writing Task Image ${currentQuestionIndex + 1} / ${totalQuestions}`}
@@ -126,18 +126,18 @@ export function WritingStudioWorkspace({
         )}
 
         {question.passageText && (
-          <div className="p-4 rounded-xl bg-canvas-subtle border border-theme text-xs sm:text-sm font-mono leading-relaxed text-main whitespace-pre-line select-text">
+          <div className="p-4 rounded-xl bg-slate-50/75 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm font-mono leading-relaxed text-slate-900 dark:text-slate-100 whitespace-pre-line select-text">
             {question.passageText}
           </div>
         )}
 
         {question.sampleEssay && (
-          <div className="border-t border-theme pt-2.5 space-y-2">
+          <div className="border-t border-slate-200/75 dark:border-slate-800 pt-2.5 space-y-2">
             <button
               type="button"
               onClick={() => setShowSample(!showSample)}
               aria-expanded={showSample}
-              className="min-h-[2.75rem] sm:min-h-0 w-full flex items-center justify-between text-xs font-semibold text-ai-accent cursor-pointer hover:underline"
+              className="w-full flex items-center justify-between text-xs font-semibold text-purple-700 dark:text-purple-300 cursor-pointer hover:underline"
             >
               <span className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4" />
@@ -147,7 +147,7 @@ export function WritingStudioWorkspace({
             </button>
 
             {showSample && (
-              <div className="border-l-2 border-ai-accent pl-3.5 py-1 text-xs sm:text-[0.8125rem] text-main whitespace-pre-line leading-relaxed font-sans">
+              <div className="border-l-2 border-purple-400 pl-3.5 py-1 text-xs sm:text-[0.8125rem] text-slate-800 dark:text-slate-200 whitespace-pre-line leading-relaxed font-sans">
                 {question.sampleEssay}
               </div>
             )}
@@ -160,18 +160,18 @@ export function WritingStudioWorkspace({
         {/* Word Count Progress Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-bold font-sans">
-            <label htmlFor={essayEditorId} className="text-sub">
+            <label htmlFor={essayEditorId} className="text-slate-700 dark:text-slate-300">
               Bài viết ({examType}) • Số từ:{" "}
-              <span className="text-ai-accent font-black font-mono">{wordCount}</span> / {targetWordCount} từ
+              <span className="text-purple-600 dark:text-purple-400 font-black font-mono">{wordCount}</span> / {targetWordCount} từ
             </label>
-            <span className="text-[0.6875rem] text-muted-theme font-medium font-mono">
+            <span className="text-[0.6875rem] text-slate-400 font-medium font-mono">
               {progressPercent}% chỉ tiêu
             </span>
           </div>
 
-          <div className="w-full h-1.5 rounded-full bg-surface-hover overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div
-              className="h-full bg-[var(--color-accent-ai)] transition-all duration-300 rounded-full"
+              className="h-full bg-purple-600 transition-all duration-300 rounded-full"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -189,12 +189,12 @@ export function WritingStudioWorkspace({
             const nextWords = nextVal.trim().split(/\s+/).filter(Boolean).length;
             onSelectAnswer(nextWords >= 5 ? "A" : undefined);
           }}
-          className="w-full p-3.5 text-base sm:text-sm font-sans rounded-xl bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-ai-accent focus:ring-1 focus:ring-[var(--color-accent-ai)]/30 leading-relaxed min-h-[10rem] sm:min-h-[13.75rem]"
+          className="w-full p-3.5 text-xs sm:text-sm font-sans rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/90 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 leading-relaxed min-h-[10rem] sm:min-h-[13.75rem]"
         />
 
         {/* Evaluation Action Button */}
         <div className="flex items-center justify-between gap-2 pt-0.5">
-          <span className="text-xs text-muted-theme font-sans hidden sm:inline">
+          <span className="text-xs text-slate-400 font-sans hidden sm:inline">
             Tự động đánh dấu hoàn thành từ 5 từ trở lên
           </span>
 
@@ -202,7 +202,7 @@ export function WritingStudioWorkspace({
             type="button"
             disabled={isEvaluating}
             onClick={handleEvaluate}
-            className="min-h-[2.75rem] sm:min-h-0 px-4 py-2.5 rounded-xl bg-[var(--color-accent-ai)] hover:opacity-90 active:scale-95 text-[var(--color-primary-contrast)] text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-xs ml-auto disabled:opacity-50"
+            className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-xs ml-auto disabled:opacity-50"
           >
             {isEvaluating ? (
               <>
@@ -221,15 +221,15 @@ export function WritingStudioWorkspace({
         {/* AI Evaluation Report Card */}
         <div aria-live="polite">
           {evaluation && (
-            <div className="p-4 sm:p-5 rounded-2xl bg-[var(--color-secondary-tint)] border border-ai-accent/35 text-xs space-y-3">
-              <div className="flex items-center justify-between border-b border-ai-accent/25 pb-2.5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/40 text-xs space-y-3">
+              <div className="flex items-center justify-between border-b border-purple-200/80 dark:border-purple-800/40 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-ai-accent" />
-                  <span className="font-bold text-main font-display text-xs sm:text-sm">
+                  <Award className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                  <span className="font-bold text-purple-900 dark:text-purple-300 font-display text-xs sm:text-sm">
                     Báo Cáo Điểm Viết AI ({examType})
                   </span>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-md bg-[var(--color-accent-ai)] text-[var(--color-primary-contrast)] font-black text-xs font-mono shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-md bg-purple-600 text-white font-black text-xs font-mono shadow-2xs">
                   Band {evaluation.overallBand || "N/A"}
                 </span>
               </div>
@@ -237,34 +237,34 @@ export function WritingStudioWorkspace({
               {/* Criteria Score Metrics */}
               {evaluation.criteria && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                  <div className="p-2.5 rounded-xl bg-surface border border-ai-accent/25 shadow-2xs">
-                    <span className="text-[0.625rem] font-bold text-muted-theme block font-sans">Nội Dung / Đề Bài</span>
-                    <span className="font-black text-xs sm:text-sm text-ai-accent font-mono">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
+                    <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Nội Dung / Đề Bài</span>
+                    <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                       {evaluation.criteria.taskAchievement ?? "--"}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-surface border border-ai-accent/25 shadow-2xs">
-                    <span className="text-[0.625rem] font-bold text-muted-theme block font-sans">Liên Kết Đoạn</span>
-                    <span className="font-black text-xs sm:text-sm text-ai-accent font-mono">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
+                    <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Liên Kết Đoạn</span>
+                    <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                       {evaluation.criteria.coherenceCohesion ?? "--"}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-surface border border-ai-accent/25 shadow-2xs">
-                    <span className="text-[0.625rem] font-bold text-muted-theme block font-sans">Từ Vựng C1/C2</span>
-                    <span className="font-black text-xs sm:text-sm text-ai-accent font-mono">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
+                    <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Từ Vựng C1/C2</span>
+                    <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                       {evaluation.criteria.lexicalResource ?? "--"}
                     </span>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-surface border border-ai-accent/25 shadow-2xs">
-                    <span className="text-[0.625rem] font-bold text-muted-theme block font-sans">Ngữ Pháp</span>
-                    <span className="font-black text-xs sm:text-sm text-ai-accent font-mono">
+                  <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200/80 dark:border-purple-900/30 shadow-2xs">
+                    <span className="text-[0.625rem] font-bold text-slate-400 block font-sans">Ngữ Pháp</span>
+                    <span className="font-black text-xs sm:text-sm text-purple-600 font-mono">
                       {evaluation.criteria.grammaticalAccuracy ?? "--"}
                     </span>
                   </div>
                 </div>
               )}
 
-              <p className="text-sub font-medium leading-relaxed text-xs sm:text-[0.8125rem] font-sans">
+              <p className="text-slate-700 dark:text-slate-300 font-medium leading-relaxed text-xs sm:text-[0.8125rem] font-sans">
                 {evaluation.feedbackText}
               </p>
             </div>

@@ -115,7 +115,7 @@ export function PvPArena({
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Unboxed Scoreboard & Timer Strip */}
-      <div className="pb-5 border-b border-theme space-y-4">
+      <div className="pb-5 border-b border-slate-200/80 dark:border-slate-800 space-y-4">
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold uppercase tracking-wider text-sub">
@@ -130,7 +130,7 @@ export function PvPArena({
             <span className="tabular-nums">
               Câu {currentQuestionIndex + 1} / {totalQuestions}
             </span>
-            <span className="text-crimson-accent font-bold">VS</span>
+            <span className="text-rose-500 font-bold">VS</span>
             {onToggleSound && (
               <button
                 type="button"
@@ -148,7 +148,7 @@ export function PvPArena({
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="text-2xl font-display font-bold text-crimson-accent font-mono tabular-nums">
+            <span className="text-2xl font-display font-bold text-rose-500 font-mono tabular-nums">
               {opponentScore}
             </span>
             <span className="text-xs font-bold text-sub truncate max-w-[7.5rem]">
@@ -169,9 +169,9 @@ export function PvPArena({
                     idx === currentQuestionIndex
                       ? "bg-brand ring-2 ring-[var(--color-primary-ring)]"
                       : res === true
-                      ? "bg-emerald-accent"
+                      ? "bg-[#10b981]"
                       : res === false
-                      ? "bg-crimson-accent"
+                      ? "bg-rose-500"
                       : "bg-surface-hover"
                   }`}
                 />
@@ -195,11 +195,11 @@ export function PvPArena({
                   key={`opp_dot_${idx}`}
                   className={`w-2.5 h-2.5 rounded-full ${
                     idx === currentQuestionIndex
-                      ? "bg-crimson-accent ring-2 ring-[var(--color-danger)]/30"
+                      ? "bg-rose-500 ring-2 ring-rose-500/30"
                       : res === true
-                      ? "bg-emerald-accent"
+                      ? "bg-[#10b981]"
                       : res === false
-                      ? "bg-crimson-accent"
+                      ? "bg-rose-500"
                       : "bg-surface-hover"
                   }`}
                 />
@@ -212,7 +212,7 @@ export function PvPArena({
         <div className="w-full h-1.5 rounded-full bg-surface-hover overflow-hidden">
           <div
             className={`h-full transition-all duration-300 ${
-              timer <= 3 ? "bg-crimson-accent" : timer <= 6 ? "bg-amber-accent" : "bg-brand"
+              timer <= 3 ? "bg-rose-500" : timer <= 6 ? "bg-amber-500" : "bg-brand"
             }`}
             style={{ width: `${timerPercentage}%` }}
           />
@@ -226,28 +226,28 @@ export function PvPArena({
             <button
               type="button"
               onClick={onPlayAudio}
-              className="w-16 h-16 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] flex items-center justify-center mx-auto transition-colors cursor-pointer"
+              className="w-16 h-16 rounded-full bg-brand hover:bg-brand-hover text-white flex items-center justify-center mx-auto transition-colors cursor-pointer"
             >
               <Volume2 className="w-7 h-7" />
             </button>
-            <p className="text-xs text-sub font-medium">
+            <p className="text-xs text-slate-500 font-medium">
               Nhấn để nghe lại từ vựng (Phím 1–4 để chọn nhanh)
             </p>
           </div>
         ) : (
           <div className="space-y-1.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-sub">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {gameMode === "spelling"
                 ? `Nghĩa: "${currentPackage.question.meaning}" — Ghép chữ cái thành từ đúng`
                 : "Chọn nghĩa tiếng Việt chính xác (Phím 1–4 hoặc A–D)"}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-main tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
               {gameMode === "spelling"
                 ? "*".repeat(currentPackage.question.word.length)
                 : currentPackage.question.word}
             </h2>
             {currentPackage.question.ipa && (
-              <span className="text-sm font-mono text-sub block">
+              <span className="text-sm font-mono text-slate-500 dark:text-slate-400 block">
                 {currentPackage.question.ipa}
               </span>
             )}
@@ -266,7 +266,7 @@ export function PvPArena({
                   type="button"
                   onClick={onRemoveLastLetter}
                   aria-label="Xóa ký tự cuối"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-sub hover:text-crimson-accent cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-sub hover:text-rose-500 cursor-pointer"
                 >
                   <Delete className="w-3.5 h-3.5" />
                   Xóa
@@ -283,7 +283,7 @@ export function PvPArena({
                     type="button"
                     disabled={answered || isUsed}
                     onClick={() => onLetterClick(letter, idx)}
-                    className={`w-11 h-11 rounded-xl border font-mono text-base font-bold uppercase transition-all cursor-pointer ${
+                    className={`w-10 h-10 rounded-xl border font-mono text-base font-bold uppercase transition-all cursor-pointer ${
                       isUsed
                         ? "border-theme/50 text-muted-theme/50 bg-canvas-subtle"
                         : "bg-surface border-theme hover:border-brand hover:text-brand-text"
@@ -305,10 +305,10 @@ export function PvPArena({
               if (answered) {
                 if (opt.isCorrect) {
                   btnStyle =
-                    "bg-emerald-tint border-emerald-accent text-emerald-text";
+                    "bg-emerald-50/70 dark:bg-emerald-950/50 border-[#10b981] text-emerald-800 dark:text-emerald-300";
                 } else if (isSelected && !opt.isCorrect) {
                   btnStyle =
-                    "bg-crimson-tint border-crimson-accent text-crimson-text";
+                    "bg-rose-50/70 dark:bg-rose-950/50 border-rose-500 text-rose-800 dark:text-rose-300";
                 }
               }
 
@@ -318,19 +318,19 @@ export function PvPArena({
                   type="button"
                   disabled={answered}
                   onClick={() => onSelectOption(opt.id, opt.isCorrect)}
-                  className={`min-h-[2.75rem] p-4 rounded-xl border font-semibold text-sm transition-colors cursor-pointer flex items-center justify-between gap-3 ${btnStyle}`}
+                  className={`p-4 rounded-xl border font-semibold text-sm transition-colors cursor-pointer flex items-center justify-between gap-3 ${btnStyle}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-6 h-6 rounded-lg bg-surface-hover text-sub font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">
                       {String.fromCharCode(65 + optIdx)}
                     </span>
                     <span className="truncate">{opt.text}</span>
                   </div>
                   {answered && opt.isCorrect && (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-accent shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#10b981] shrink-0" />
                   )}
                   {answered && isSelected && !opt.isCorrect && (
-                    <XCircle className="w-4 h-4 text-crimson-accent shrink-0" />
+                    <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
                   )}
                 </button>
               );
@@ -342,7 +342,7 @@ export function PvPArena({
           <button
             type="button"
             onClick={onGiveUp}
-            className="text-xs font-semibold text-sub hover:text-crimson-text inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="text-xs font-semibold text-slate-500 hover:text-rose-600 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Flag className="w-3.5 h-3.5" />
             <span>Đầu hàng &amp; Thoát trận</span>

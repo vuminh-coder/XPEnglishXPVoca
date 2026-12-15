@@ -279,14 +279,9 @@ export function AiConversationScoreCard({
       {/* 3. Editorial Coach Tip & SM-2 Sync Note */}
       <section className="p-4 sm:p-5 rounded-2xl bg-surface border border-theme shadow-xs space-y-2.5">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-brand-tint text-brand-text border border-brand-subtle">
-              AI Coach
-            </span>
-            <h2 className="text-xs font-semibold text-sub">
-              Lời khuyên giao tiếp từ {currentPersona.name}
-            </h2>
-          </div>
+          <h2 className="text-xs font-semibold text-sub">
+            Lời khuyên giao tiếp từ {currentPersona.name}
+          </h2>
           {uniqueCorrections.length > 0 && (
             sm2SyncedCount && sm2SyncedCount > 0 ? (
               <Link

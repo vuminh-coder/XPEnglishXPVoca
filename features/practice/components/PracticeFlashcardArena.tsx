@@ -72,7 +72,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Phát âm từ vựng (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
+                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -86,15 +86,15 @@ export function PracticeFlashcardArena({
                     }}
                     title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay (Phím B)"}
                     aria-label="Lưu vào sổ tay"
-                    className={`w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                       isCurrentBookmarked
-                        ? "bg-amber-tint text-amber-accent border border-amber-accent/40 shadow-2xs"
-                        : "text-muted-theme/50 hover:text-amber-accent hover:bg-surface-hover"
+                        ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
+                        : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"
                     }`}
                   >
                     <Star
                       className={`w-4 h-4 stroke-[2.2] ${
-                        isCurrentBookmarked ? "fill-amber-accent stroke-amber-accent" : ""
+                        isCurrentBookmarked ? "fill-amber-400 stroke-amber-500" : ""
                       }`}
                     />
                   </button>
@@ -138,7 +138,7 @@ export function PracticeFlashcardArena({
                   }}
                   title="Nghe lại phát âm (Phím A)"
                   aria-label="Phát âm từ vựng"
-                  className="w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
+                  className="w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-muted-theme hover:text-brand-text hover:bg-brand-tint transition-all cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4 stroke-[2.2]" />
                 </button>
@@ -152,15 +152,15 @@ export function PracticeFlashcardArena({
                     }}
                     title={isCurrentBookmarked ? "Đã lưu vào sổ tay" : "Lưu vào sổ tay (Phím B)"}
                     aria-label="Lưu vào sổ tay"
-                    className={`w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    className={`w-9 h-9 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                       isCurrentBookmarked
-                        ? "bg-amber-tint text-amber-accent border border-amber-accent/40 shadow-2xs"
-                        : "text-muted-theme/50 hover:text-amber-accent hover:bg-surface-hover"
+                        ? "bg-amber-100 dark:bg-amber-950/60 text-amber-500 dark:text-amber-400 border border-amber-300 dark:border-amber-700 shadow-2xs"
+                        : "text-muted-theme/50 hover:text-amber-500 hover:bg-surface-hover"
                     }`}
                   >
                     <Star
                       className={`w-4 h-4 stroke-[2.2] ${
-                        isCurrentBookmarked ? "fill-amber-accent stroke-amber-accent" : ""
+                        isCurrentBookmarked ? "fill-amber-400 stroke-amber-500" : ""
                       }`}
                     />
                   </button>
@@ -193,7 +193,7 @@ export function PracticeFlashcardArena({
                       e.stopPropagation();
                       onPlayAudio(currentWord.example);
                     }}
-                    className="w-11 h-11 sm:w-6 sm:h-6 rounded-md bg-brand-tint text-brand-text flex items-center justify-center shrink-0 mt-0.5 hover:bg-brand hover:text-[var(--color-primary-contrast)] transition-colors cursor-pointer"
+                    className="w-9 h-9 sm:w-6 sm:h-6 rounded-md bg-brand-tint text-brand-text flex items-center justify-center shrink-0 mt-0.5 hover:bg-brand hover:text-white transition-colors cursor-pointer"
                     title="Nghe câu ví dụ"
                     aria-label="Nghe câu ví dụ"
                   >
@@ -220,7 +220,7 @@ export function PracticeFlashcardArena({
       </div>
 
       {/* Subtle shortcut caption beneath card (primary CTA anchored in full-width bottom bar) */}
-      <p className="text-center text-xs font-medium text-muted-theme pt-3">
+      <p className="text-center text-xs font-medium text-slate-400 dark:text-slate-500 pt-3">
         {fIsFlipped
           ? "Chọn mức độ ghi nhớ bên dưới hoặc nhấn phím 1–3"
           : "Chạm thẻ hoặc nhấn Space để lật xem nghĩa"}

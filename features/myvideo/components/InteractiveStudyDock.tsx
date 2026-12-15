@@ -80,10 +80,10 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
   onOpenExportModal,
 }) => {
   return (
-    <aside className="flex flex-col h-full lg:relative min-h-[26.25rem] lg:min-h-0 lg:border-l lg:border-theme lg:pl-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-theme">
+    <aside className="flex flex-col h-full lg:relative min-h-[26.25rem] lg:min-h-0 lg:border-l lg:border-slate-200/80 lg:dark:border-slate-800 lg:pl-6 pt-4 lg:pt-0 border-t lg:border-t-0 border-slate-200/80 dark:border-slate-800">
       <div className="lg:absolute lg:inset-y-0 lg:left-6 lg:right-0 flex flex-col h-full min-h-0">
         {/* Clean Editorial Underline Tabs + Rescue/Export Hairline Actions */}
-        <div className="h-[2.625rem] border-b border-theme flex items-center justify-between gap-2 shrink-0">
+        <div className="h-[2.625rem] border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-3 sm:gap-5 h-full min-w-0 flex-1 overflow-x-auto scrollbar-none pr-1">
             <button
               type="button"
@@ -109,7 +109,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
                   : "border-transparent text-sub hover:text-main"
               }`}
             >
-              <Brain className="w-4 h-4 text-ai-accent shrink-0" />
+              <Brain className="w-4 h-4 text-purple-500 dark:text-violet-400 shrink-0" />
               <span>Chép Chính Tả</span>
             </button>
 
@@ -124,7 +124,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
                     : "border-transparent text-sub hover:text-main"
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-accent shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>Bộ Thẻ AI</span>
               </button>
             )}
@@ -137,7 +137,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
                   type="button"
                   onClick={onOpenSrtImport}
                   title="Nhập file .SRT / .VTT hoặc dán Transcript thật"
-                  className="min-h-[2.75rem] sm:min-h-0 sm:h-7 px-2 rounded-lg border border-theme text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
+                  className="h-7 px-2 rounded-lg border border-theme text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <Upload className="w-3 h-3" />
                   <span className="hidden xl:inline">SRT</span>
@@ -148,7 +148,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
                   type="button"
                   onClick={onOpenExportModal}
                   title="Xuất phụ đề (.SRT / .VTT / .JSON)"
-                  className="min-h-[2.75rem] sm:min-h-0 sm:h-7 px-2 rounded-lg border border-theme text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
+                  className="h-7 px-2 rounded-lg border border-theme text-[0.6875rem] font-bold text-sub hover:text-main hover:bg-surface-hover transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <Download className="w-3 h-3" />
                   <span className="hidden xl:inline">Xuất</span>
@@ -159,7 +159,7 @@ export const InteractiveStudyDock: React.FC<InteractiveStudyDockProps> = ({
         </div>
 
         {/* Scrollable Editorial Study Area */}
-        <div className="pt-3 pb-2 space-y-2.5 overflow-y-auto flex-1 min-h-0 max-h-[30rem] sm:max-h-[32.5rem] lg:max-h-none">
+        <div className="pt-3 pb-2 space-y-2.5 overflow-y-auto flex-1 min-h-0 max-h-[30rem] sm:max-h-[32.5rem] lg:max-h-none scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700 scrollbar-track-transparent">
           {rightPanelTab === "subtitles" && (
             <SubtitlesTabPane
               key="tab-subtitles"

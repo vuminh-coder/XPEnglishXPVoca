@@ -67,6 +67,7 @@ import { getStageMatchedVocab, saveStageMatchedVocab } from "@/features/roadmap/
 import { prefetchRouteData } from "@/shared/utils/prefetchEngine";
 import { useAuthStore } from "@/stores/authStore";
 import { DEFAULT_LEARNER_USER, useUserStore } from "@/stores/userStore";
+import { useNotificationStore } from "@/stores/notificationStore";
 import { useStudyPlanStore } from "@/stores/studyPlanStore";
 import type { User } from "@/shared/types";
 
@@ -247,7 +248,8 @@ describe("Roadmap Audit Remediation Regression (__tests__/roadmap_audit_remediat
     expect(screen.getByText(/Không tìm thấy chủ đề hoặc chặng nào khớp/i)).toBeTruthy();
   });
 
-  it("4. RM-06: Renders single <h1>, StudyPlan goal strip, 4 quick jump buttons, and 503 alert banner", async () => {
+  it("4. RM-06: Preserves 67384e50 roadmap UI without quick-jump injection and surfaces 503 via warning toast", async () => {
+    useNotificationStore.setState({ toasts: [] });
     useAuthStore.setState({ user: createTestUser("usr_roadmap_ui", "ui@xp.test") });
     useStudyPlanStore.setState({
       plan: {
@@ -282,49 +284,35 @@ describe("Roadmap Audit Remediation Regression (__tests__/roadmap_audit_remediat
 
     render(<RoadmapPage />);
 
-    const h1 = screen.getByRole("heading", { level: 1 });
-    expect(h1.textContent).toContain("Lộ Trình Học 144 Chặng");
-    expect(screen.getByText(/TOEIC 750/i)).toBeTruthy();
-    expect(screen.getByRole("button", { name: "A1 (U1)" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "A1+ (U7)" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "A2 (U13)" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "A2+ (U19)" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    expect(screen.queryByRole("button", { name: "A1 (U1)" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "A1+ (U7)" })).toBeNull();
 
     await waitFor(() => {
-      const alertEl = screen.getByRole("alert");
-      expect(alertEl.textContent).toContain("Máy chủ Lộ trình đang tạm gián đoạn");
+      const toasts = useNotificationStore.getState().toasts;
+      expect(
+        toasts.some(
+          (t) => t.type === "warning" && t.title.includes("Chưa đồng bộ được lộ trình")
+        )
+      ).toBe(true);
     });
   });
 
-  it("5. RM-07: Guidebook modal uses useDialogA11y (initial focus, Escape close, focus restore) and >= 44px touch targets", async () => {
+  it("5. RM-07: Guidebook modal opens and closes cleanly on restored 67384e50 ZiczacUnitHeader", async () => {
     const unit1 = getCuratedUnitGroups()[0];
     render(<ZiczacUnitHeader unit={unit1} />);
 
     const openBtn = screen.getByRole("button", { name: /Mở sổ tay hướng dẫn/i });
-    openBtn.focus();
     fireEvent.click(openBtn);
 
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.getAttribute("aria-modal")).toBe("true");
+    const closeBtn = await screen.findByRole("button", { name: "Đóng hướng dẫn" });
+    expect(closeBtn).toBeTruthy();
 
-    const closeBtn = screen.getByRole("button", { name: "Đóng hướng dẫn" });
-    expect(closeBtn.className).toContain("w-11");
-    expect(closeBtn.className).toContain("h-11");
+    fireEvent.click(closeBtn);
 
     await waitFor(() => {
-      expect(document.activeElement).toBe(closeBtn);
+      expect(screen.queryByRole("button", { name: "Đóng hướng dẫn" })).toBeNull();
     });
-
-    const speakerBtns = screen.getAllByRole("button", { name: /Nghe phát âm/i });
-    expect(speakerBtns[0].className).toContain("w-11");
-    expect(speakerBtns[0].className).toContain("h-11");
-
-    fireEvent.keyDown(document, { key: "Escape" });
-
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).toBeNull();
-    });
-    expect(document.activeElement).toBe(openBtn);
   });
 
   it("6. RM-07 & RM-08: Prefetches /api/roadmap/progress for /roadmap and confirms all 13 legacy roadmap files are removed", () => {

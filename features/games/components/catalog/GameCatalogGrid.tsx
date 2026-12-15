@@ -70,7 +70,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "60 giây tăng tốc",
     rewardText: "+20–60 XP",
     icon: Flame,
-    accentClass: "bg-amber-tint text-amber-text",
+    accentClass: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400",
   },
   {
     id: "memory",
@@ -94,7 +94,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "6 lượt suy luận",
     rewardText: "+25–50 XP",
     icon: Grid3X3,
-    accentClass: "bg-emerald-tint text-emerald-text",
+    accentClass: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400",
   },
   {
     id: "sentence",
@@ -106,7 +106,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "5 câu ngữ cảnh",
     rewardText: "+25–50 XP",
     icon: Puzzle,
-    accentClass: "bg-[var(--color-ai-accent)]/10 text-ai-accent",
+    accentClass: "bg-violet-50 dark:bg-violet-950/40 text-violet-600 dark:text-violet-400",
   },
   {
     id: "picture",
@@ -118,7 +118,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "8 ảnh · 25s/câu",
     rewardText: "+20–55 XP",
     icon: ImageIcon,
-    accentClass: "bg-emerald-tint text-emerald-text",
+    accentClass: "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400",
   },
   {
     id: "audio",
@@ -142,7 +142,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "Live PIN 1v1",
     rewardText: "+20–50 XP · +20 Vàng",
     icon: Swords,
-    accentClass: "bg-crimson-tint text-crimson-text",
+    accentClass: "bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400",
   },
   {
     id: "daily_quest",
@@ -154,7 +154,7 @@ const CATALOG_GAMES: GameCatalogItem[] = [
     meta: "Ngẫu nhiên 7 chế độ",
     rewardText: "+15–60 XP",
     icon: Sparkles,
-    accentClass: "bg-amber-tint text-amber-text",
+    accentClass: "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400",
   },
 ];
 
@@ -220,7 +220,7 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
   return (
     <section aria-label="Danh mục Mini Games" className="space-y-5">
       {/* Unboxed Editorial Controls Bar: Underline Tabs + Search */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-theme">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800">
         <div
           role="tablist"
           aria-label="Phân loại trò chơi"
@@ -258,14 +258,14 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Tìm trò chơi, chính tả, nghe..."
-            className="w-full h-11 sm:h-9 pl-9 pr-11 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+            className="w-full h-9 pl-9 pr-9 sm:pr-8 rounded-xl bg-surface-input border border-theme text-base sm:text-xs font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
-              className="absolute right-0 sm:right-2.5 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-auto sm:h-auto inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer"
+              className="absolute right-0 sm:right-2.5 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -310,7 +310,7 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
                     <span
                       className={`text-[0.6875rem] font-semibold tabular-nums ${
                         record && record.bestScore > 0
-                          ? "text-emerald-text"
+                          ? "text-emerald-600 dark:text-emerald-400"
                           : "text-muted-theme"
                       }`}
                     >
@@ -332,7 +332,7 @@ export function GameCatalogGrid({ onSelectGame }: GameCatalogGridProps) {
                 </div>
 
                 <div className="pt-3 mt-4 border-t border-theme flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-amber-text">
+                  <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                     {game.rewardText}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text group-hover:translate-x-0.5 transition-transform">

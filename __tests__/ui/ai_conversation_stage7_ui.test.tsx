@@ -88,9 +88,9 @@ describe("Stage 7 UI, UX & Cross-Module Remediation", () => {
     cleanup();
   });
 
-  it("AC-UX-02 + AGENTS #14: TopBar renders desktop speechSpeed (0.75x/1.0x/1.25x) and direct Difficulty options", () => {
-    const onChangeSpeed = vi.fn();
-    const onSelectDiff = vi.fn();
+  it("AC-UX-02 + AGENTS #14: TopBar renders original single-row Difficulty cycle button & Persona toggle cleanly", () => {
+    const onCycleDiff = vi.fn();
+    const onCyclePersona = vi.fn();
 
     render(
       <AiConversationTopBar
@@ -98,20 +98,19 @@ describe("Stage 7 UI, UX & Cross-Module Remediation", () => {
         allTopics={aiTopics}
         currentPersona={DEFAULT_AI_PERSONA}
         currentDifficulty="Beginner"
-        onSelectDifficulty={onSelectDiff}
-        speechSpeed={1.0}
-        onChangeSpeechSpeed={onChangeSpeed}
+        onCyclePersona={onCyclePersona}
+        onCycleDifficulty={onCycleDiff}
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "1.25x" }));
-    expect(onChangeSpeed).toHaveBeenCalledWith(1.25);
+    fireEvent.click(screen.getByRole("button", { name: DEFAULT_AI_PERSONA.name }));
+    expect(onCyclePersona).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Khó" }));
-    expect(onSelectDiff).toHaveBeenCalledWith("Advanced");
+    fireEvent.click(screen.getByRole("button", { name: "Dễ" }));
+    expect(onCycleDiff).toHaveBeenCalledTimes(1);
   });
 
-  it("AC-UX-05 + AI-CONV-13: ShareModal sets role='dialog', >=40px close button, and copies public invite link", () => {
+  it("AC-UX-05 + AI-CONV-13: ShareModal sets role='dialog', compact close button, and copies public invite link", () => {
     const writeTextMock = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", {
       writable: true,
@@ -145,8 +144,8 @@ describe("Stage 7 UI, UX & Cross-Module Remediation", () => {
     expect(dialog).toBeInTheDocument();
 
     const closeBtn = screen.getByRole("button", { name: "Đóng thẻ chứng nhận" });
-    expect(closeBtn.className).toContain("w-10");
-    expect(closeBtn.className).toContain("h-10");
+    expect(closeBtn.className).toContain("w-8");
+    expect(closeBtn.className).toContain("h-8");
 
     fireEvent.click(screen.getByRole("button", { name: /Sao chép liên kết luyện tập/i }));
     expect(writeTextMock).toHaveBeenCalledWith(expect.stringMatching(/\/ai\/conversation$/));

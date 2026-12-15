@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { useAuthStore } from "./authStore";
+import { useUserStore } from "./userStore";
 
 export interface DailyTask {
   id: string;
@@ -27,6 +27,7 @@ interface StudyPlanState {
   plan: StudyPlan | null;
   isLoading: boolean;
   setPlan: (plan: StudyPlan | null) => void;
+  resetForUser: (nextUserId?: string | null) => void;
   loadPlan: () => Promise<void>;
   generatePlan: (params: {
     targetExam: string;
@@ -52,7 +53,7 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
     const normalized = plan ? normalizeStudyPlan(plan) : null;
     set({ plan: normalized });
     if (typeof window !== "undefined") {
-      const userId = useAuthStore.getState().user?.id || "local_user";
+      const userId = useUserStore.getState().user?.id || "local_user";
       if (normalized) {
         localStorage.setItem(`xp_voca_study_plan_${userId}`, JSON.stringify(normalized));
       } else {
@@ -60,8 +61,15 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
       }
     }
   },
+  resetForUser: (nextUserId) => {
+    const prevPlanUser = get().plan?.userId;
+    if (typeof window !== "undefined" && prevPlanUser && prevPlanUser !== nextUserId) {
+      localStorage.removeItem(`xp_voca_study_plan_${prevPlanUser}`);
+    }
+    set({ plan: null, isLoading: false });
+  },
   loadPlan: async () => {
-    const user = useAuthStore.getState().user;
+    const user = useUserStore.getState().user;
     const userId = user?.id || "local_user";
     if (typeof window !== "undefined") {
       try {
@@ -98,8 +106,14 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
   },
   generatePlan: async (params) => {
     set({ isLoading: true });
-    const user = useAuthStore.getState().user;
+    const user = useUserStore.getState().user;
     const userId = user?.id || "local_user";
+    const isGuest =
+      !user?.id ||
+      user.id === "local_user" ||
+      user.id.startsWith("local_user") ||
+      user.id === "guest_user" ||
+      user.id.startsWith("guest");
 
     try {
       const res = await fetch("/api/study-plan/generate", {
@@ -121,7 +135,10 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
       }
       throw new Error("Invalid study plan payload");
     } catch (e) {
-      console.error("Error generating study plan API, executing local fallback:", e);
+      console.error("Error generating study plan API:", e);
+      if (!isGuest) {
+        return false;
+      }
       const fallbackPlanId = `plan_local_${Date.now()}`;
       const localPlan: StudyPlan = {
         id: fallbackPlanId,
@@ -165,7 +182,7 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
 
     set({ plan: updatedPlan });
 
-    const user = useAuthStore.getState().user;
+    const user = useUserStore.getState().user;
     const userId = user?.id || "local_user";
     if (typeof window !== "undefined") {
       localStorage.setItem(`xp_voca_study_plan_${userId}`, JSON.stringify(updatedPlan));
@@ -183,9 +200,9 @@ export const useStudyPlanStore = create<StudyPlanState>((set, get) => ({
       const json = await res.json();
 
       if (json.success && json.profile) {
-        const currentLocalUser = useAuthStore.getState().user;
+        const currentLocalUser = useUserStore.getState().user;
         if (currentLocalUser) {
-          useAuthStore.setState({
+          useUserStore.setState({
             user: {
               ...currentLocalUser,
               totalXp: json.profile.totalXp,

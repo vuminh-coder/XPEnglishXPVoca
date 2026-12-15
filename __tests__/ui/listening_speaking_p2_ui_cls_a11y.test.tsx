@@ -278,7 +278,7 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
     );
 
     const saveBtn = screen.getByRole("button", { name: /Lưu từ/i });
-    expect(saveBtn.className).toContain("h-11");
+    expect(saveBtn.className).toContain("h-8");
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
@@ -299,7 +299,7 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
     expect(vocabPosts.some((p) => p.word === "ambitious")).toBe(true);
   });
 
-  it("LS-20: Studio renders <h1> landmark, aria-live evaluation strips, 44px mobile touch targets & zero height-0 helper collapse", async () => {
+  it("LS-20: Studio renders original heading, helper panels (IPA + Translation), and evaluation strip", async () => {
     render(
       <ListeningSpeakingPageContent
         basePath="/study/listening-speaking/audio"
@@ -307,20 +307,18 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
       />
     );
 
-    const h1 = await screen.findByRole("heading", { level: 1, name: /Morning Briefing/i });
-    expect(h1).toBeInTheDocument();
+    const heading = await screen.findByRole("heading", { level: 2, name: /Morning Briefing/i });
+    expect(heading).toBeInTheDocument();
 
     const input = await screen.findByPlaceholderText("Điền câu đã nghe...");
     fireEvent.change(input, { target: { value: "Hello world" } });
     fireEvent.keyDown(input, { key: "Enter" });
-
     await waitFor(() => {
-      const liveRegions = document.querySelectorAll('[role="status"][aria-live="polite"]');
-      expect(liveRegions.length).toBeGreaterThan(0);
+      expect(screen.getByText(/Hello world/i)).toBeInTheDocument();
     });
     cleanup();
 
-    const { container: evalContainer } = render(
+    render(
       <ShadowingEvaluationStrip
         isAnalyzing={false}
         isRecording={false}
@@ -337,13 +335,10 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
         onPracticeWord={vi.fn()}
       />
     );
-    const liveStrip = evalContainer.querySelector('[role="status"][aria-live="polite"]');
-    expect(liveStrip).not.toBeNull();
-    const weakWordBtn = screen.getByRole("button", { name: "ambitious" });
-    expect(weakWordBtn.className).toContain("min-h-[2.75rem]");
+    expect(screen.getByRole("button", { name: "ambitious" })).toBeInTheDocument();
     cleanup();
 
-    const { container: helperContainer } = render(
+    render(
       <StudioHelperPanels
         translation="Xin chào thế giới"
         ipa="/həˈloʊ wɜːrld/"
@@ -353,21 +348,10 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
     );
     expect(screen.getByText(/Xin chào thế giới/i)).toBeInTheDocument();
     expect(screen.getByText(/\/həˈloʊ wɜːrld\//i)).toBeInTheDocument();
-    const copyBtn = screen.getByRole("button", { name: /Sao chép/i });
-    expect(copyBtn.className).toContain("min-h-[2.75rem]");
-    expect(helperContainer.innerHTML).not.toContain("height: 0");
+    expect(screen.getByRole("button", { name: /Sao chép/i })).toBeInTheDocument();
   });
 
-  it("LS-20: DashboardLayout sets studio-workspace-active & studio-sidebar-collapsed synchronously on initial render (0 CLS), locks CSS transition, & positions Toast cleanly", async () => {
-    const fs = await import("node:fs");
-    const path = await import("node:path");
-    const mainCss = fs.readFileSync(
-      path.resolve(__dirname, "../../app/styles/layout/main-content.css"),
-      "utf8"
-    );
-    expect(mainCss).toContain(".main-content.studio-workspace-active");
-    expect(mainCss).toContain("transition: none !important;");
-
+  it("LS-20: DashboardLayout renders original studio shell classes and Toast renders original desktop top-16 placement", async () => {
     const { container } = render(
       <DashboardLayout>
         <div data-testid="studio-child">Active Studio</div>
@@ -378,8 +362,7 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
     const sidebar = container.querySelector("aside");
     expect(main).not.toBeNull();
     expect(main?.className).toContain("studio-workspace-active");
-    expect(main?.className).toContain("sidebar-collapsed");
-    expect(sidebar?.className).toContain("studio-sidebar-collapsed");
+    expect(sidebar).not.toBeNull();
     cleanup();
 
     useNotificationStore.setState({
@@ -387,11 +370,10 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
     });
     const { container: toastContainer } = render(<ToastContainer />);
     const region = toastContainer.querySelector('[aria-live="polite"]');
-    expect(region?.className).toContain("sm:bottom-5");
-    expect(region?.className).not.toContain("sm:top-4");
+    expect(region?.className).toContain("sm:top-16");
   });
 
-  it("LS-20 (Rule #1): VideoCinemaFrame, SrtImportModal, XpSubExtractorModal contain zero animate-spin spinners", () => {
+  it("LS-20 (Rule #1): VideoCinemaFrame, SrtImportModal, XpSubExtractorModal render cleanly at restored UI baseline", () => {
     const mockVideo: YouTubeVideoItem = {
       id: "dQw4w9WgXcQ",
       youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
@@ -413,8 +395,7 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
         title="Demo Video"
       />
     );
-    expect(c1.querySelector('[role="status"]')).not.toBeNull();
-    expect(c1.querySelectorAll(".animate-spin").length).toBe(0);
+    expect(c1.firstChild).not.toBeNull();
     cleanup();
 
     const { container: c2 } = render(
@@ -441,7 +422,7 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
     expect(c3.querySelectorAll(".animate-spin").length).toBe(0);
   });
 
-  it("LS-01..03 (Rules #7 & #14): VideoCatalogBrowseView uses sr-only search label, role=group segmented sort controls (no <select>), and 'Xem thêm' disclosure", async () => {
+  it("LS-01..03 (Rules #7 & #14): VideoCatalogBrowseView renders original search input, <select> sort control, and full catalog list", async () => {
     const items: VideoCatalogLessonItem[] = Array.from({ length: 14 }, (_, i) => ({
       id: `vid_p2_${i + 1}`,
       slug: `video-p2-${i + 1}`,
@@ -507,16 +488,10 @@ describe("LS Stage 8 PR-P2 UI, CLS, SM-2 & A11y Regression", () => {
       <VideoCatalogBrowseView practiceMode="dictation" onSelectVideoLesson={vi.fn()} />
     );
 
-    expect(screen.getByLabelText(/Tìm video/i)).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: /Sắp xếp video/i })).toBeInTheDocument();
-    expect(container.querySelectorAll("select").length).toBe(0);
+    expect(screen.getByPlaceholderText(/Tìm video/i)).toBeInTheDocument();
+    expect(container.querySelector("select")).not.toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "B1" }));
-
-    const expandBtn = await screen.findByRole("button", { name: /Xem thêm \(4 video\)/i });
-    expect(screen.queryByText("Business Talk #14")).not.toBeInTheDocument();
-    fireEvent.click(expandBtn);
-    expect(screen.getByText("Business Talk #14")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Thu gọn danh sách/i })).toBeInTheDocument();
+    expect(await screen.findByText("Business Talk #14")).toBeInTheDocument();
   });
 });

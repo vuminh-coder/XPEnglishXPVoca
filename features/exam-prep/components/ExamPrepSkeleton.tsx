@@ -210,10 +210,10 @@ export function SpeakingWorkspaceSkeleton() {
       {/* Unboxed Studio Header Bar */}
       <div className="flex items-center justify-between border-b border-theme pb-2.5">
         <div className="flex items-center gap-2 min-w-0">
-          <ShimmerBox className="w-4 h-4 rounded bg-amber-tint shrink-0" />
+          <ShimmerBox className="w-4 h-4 rounded bg-amber-500/25 shrink-0" />
           <ShimmerText className="h-4 w-56 max-w-full" />
         </div>
-        <ShimmerBox className="h-6 w-22 rounded-full bg-amber-tint shrink-0" />
+        <ShimmerBox className="h-6 w-22 rounded-full bg-amber-500/20 shrink-0" />
       </div>
 
       {/* Unboxed Task Prompt + Native Guide */}
@@ -235,14 +235,14 @@ export function SpeakingWorkspaceSkeleton() {
         </div>
 
         <div className="flex flex-col items-center justify-center py-2 space-y-2.5">
-          <ShimmerCircle className="w-20 h-20 sm:w-24 sm:h-24 bg-amber-tint" />
+          <ShimmerCircle className="w-20 h-20 sm:w-24 sm:h-24 bg-amber-500/20" />
           <ShimmerBox className="w-full max-w-xs h-1.5 rounded-full" />
         </div>
 
         <ShimmerBox className="h-12 w-full rounded-xl" />
 
         <div className="flex justify-center pt-1">
-          <ShimmerBox className="w-full sm:w-52 h-11 rounded-xl bg-brand-tint" />
+          <ShimmerBox className="w-full sm:w-52 h-11 rounded-xl bg-amber-500/30" />
         </div>
       </div>
     </div>
@@ -258,7 +258,7 @@ export function WritingWorkspaceSkeleton() {
       {/* LEFT COLUMN (6/12): UNBOXED PROMPT & PASSAGE */}
       <div className="lg:col-span-6 space-y-3.5">
         <div className="flex items-center gap-2 border-b border-theme pb-2.5">
-          <ShimmerBox className="w-4 h-4 rounded bg-[var(--color-secondary-tint)] shrink-0" />
+          <ShimmerBox className="w-4 h-4 rounded bg-purple-500/25 shrink-0" />
           <ShimmerText className="h-4 w-52" />
         </div>
 
@@ -293,7 +293,7 @@ export function WritingWorkspaceSkeleton() {
 
         <div className="flex items-center justify-between pt-0.5">
           <ShimmerText className="hidden sm:block h-3.5 w-44" />
-          <ShimmerBox className="h-10 w-44 rounded-xl bg-[var(--color-secondary-tint)] ml-auto" />
+          <ShimmerBox className="h-10 w-44 rounded-xl bg-purple-600/30 dark:bg-purple-600/40 ml-auto" />
         </div>
       </div>
     </div>
@@ -397,7 +397,7 @@ export function ExamResultSkeleton() {
             <div className="flex items-center gap-4 sm:gap-5">
               <ShimmerCircle className="w-[5.75rem] h-[5.75rem] sm:w-24 sm:h-24 bg-brand/20 border-4 border-brand/40 shrink-0" />
               <div className="space-y-2">
-                <ShimmerBox className="h-4 w-36 rounded-md bg-amber-tint" />
+                <ShimmerBox className="h-4 w-36 rounded-md bg-amber-400/30" />
                 <ShimmerText className="h-8 w-36 sm:w-48" />
                 <ShimmerText className="h-3.5 w-44 sm:w-56 opacity-75" />
               </div>
@@ -409,8 +409,8 @@ export function ExamResultSkeleton() {
                 <ShimmerBox className="h-8 w-32 rounded-xl bg-surface-hover" />
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-emerald-tint" />
-                <ShimmerBox className="h-8 w-32 rounded-xl bg-amber-tint" />
+                <ShimmerBox className="h-8 w-32 rounded-xl bg-emerald-500/20" />
+                <ShimmerBox className="h-8 w-32 rounded-xl bg-amber-500/20" />
               </div>
             </div>
           </div>
@@ -419,10 +419,10 @@ export function ExamResultSkeleton() {
         {/* 3. Unboxed 4 Metrics Row (py-3 border-y border-theme) */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-3 border-y border-theme">
           {[
-            "bg-emerald-tint",
-            "bg-crimson-tint",
-            "bg-surface-hover",
-            "bg-brand-tint",
+            "bg-emerald-500/20",
+            "bg-rose-500/20",
+            "bg-slate-400/20",
+            "bg-brand/20",
           ].map((accent, i) => (
             <div key={i} className="flex items-center gap-3">
               <ShimmerCircle className={`w-5 h-5 shrink-0 ${accent}`} />

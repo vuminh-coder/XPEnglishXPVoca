@@ -39,11 +39,11 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
   if (requests.length === 0) {
     return (
       <div className="py-12 text-center space-y-2">
-        <Inbox className="w-8 h-8 text-muted-theme mx-auto" />
-        <p className="text-sm font-bold text-main">
+        <Inbox className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto" />
+        <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
           Không có lời mời kết bạn nào đang chờ
         </p>
-        <p className="text-xs text-sub">
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Các lời mời kết bạn mới từ học viên khác sẽ hiển thị tại đây.
         </p>
       </div>
@@ -51,7 +51,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
   }
 
   return (
-    <ul className="divide-y divide-[var(--xp-border)]">
+    <ul className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
       {requests.map((req) => {
         const sender = req.sender;
         const senderName = formatCleanName(sender?.fullName || sender?.username || "Học viên XP");
@@ -65,13 +65,13 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
                 emoji={sender?.avatarEmoji}
                 name={senderName}
                 size="w-10 h-10"
-                className="shrink-0 ring-1 ring-[var(--xp-border)]"
+                className="shrink-0 ring-1 ring-slate-200/80 dark:ring-slate-700"
               />
               <div className="min-w-0">
-                <p className="text-sm font-bold text-main truncate">
+                <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
                   {senderName}
                 </p>
-                <p className="text-xs font-medium text-sub">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   Muốn đồng hành học tập cùng bạn
                 </p>
               </div>
@@ -81,7 +81,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
               <button
                 type="button"
                 onClick={() => onProcessRequest(req.id, "ACCEPT")}
-                className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 sm:px-3 rounded-lg bg-emerald-tint hover:bg-emerald-accent/15 border border-emerald-accent/35 text-emerald-text text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="h-9 sm:h-8 px-3 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 border border-emerald-200/90 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Chấp nhận</span>
@@ -90,7 +90,7 @@ export const PendingRequestsList: React.FC<PendingRequestsListProps> = ({
                 type="button"
                 onClick={() => onProcessRequest(req.id, "DECLINE")}
                 aria-label={`Từ chối lời mời từ ${senderName}`}
-                className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3 sm:px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                className="h-9 sm:h-8 px-2.5 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition-colors"
               >
                 <X className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Từ chối</span>

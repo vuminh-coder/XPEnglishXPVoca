@@ -436,14 +436,14 @@ export function SentenceBuilderGame({
 
   // ── Flat 2D Apple-style tokens (Crisp 1px border, zero 3D bottom ledge) ──
   const chipBase =
-    "min-h-[2.75rem] h-11 px-3.5 sm:px-4 rounded-xl border text-sm sm:text-base font-bold font-display leading-snug transition-all duration-150 select-none flex items-center justify-center";
+    "h-10 sm:h-11 px-3.5 sm:px-4 rounded-xl border text-sm sm:text-base font-bold font-display leading-snug transition-all duration-150 select-none flex items-center justify-center";
   const chipIdle =
-    "border-theme bg-surface text-main cursor-pointer hover:border-theme-strong hover:bg-surface-hover active:scale-[0.98]";
+    "border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 cursor-pointer hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 active:scale-[0.98]";
   const chipPlacedTone =
     feedback === "correct"
-      ? "border-emerald-accent bg-emerald-tint text-emerald-text"
+      ? "border-emerald-500/80 bg-emerald-50/90 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-600"
       : feedback === "wrong"
-      ? "border-crimson-accent bg-crimson-tint text-crimson-text"
+      ? "border-rose-400 bg-rose-50/90 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200 dark:border-rose-600"
       : chipIdle;
 
   const ROW_PITCH = 52;
@@ -454,9 +454,9 @@ export function SentenceBuilderGame({
 
   const footerTone =
     feedback === "correct"
-      ? "bg-emerald-tint border-emerald-accent/35"
+      ? "bg-emerald-50/95 dark:bg-[#133818] border-emerald-200/80 dark:border-[#1e5a27]"
       : feedback === "wrong"
-      ? "bg-crimson-tint border-crimson-accent/35"
+      ? "bg-rose-50/95 dark:bg-[#3d1417] border-rose-200/80 dark:border-[#631e24]"
       : "bg-transparent border-theme/60";
 
   return (
@@ -475,19 +475,19 @@ export function SentenceBuilderGame({
             onClick={onBack}
             title="Thoát bài"
             aria-label="Thoát bài"
-            className="w-11 h-11 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-muted-theme hover:text-main hover:bg-surface-hover cursor-pointer transition-colors active:scale-90"
+            className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer transition-colors active:scale-90"
           >
             <X className="w-6 h-6 stroke-[2.6]" />
           </button>
 
-          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-surface-hover overflow-hidden">
+          <div className="relative flex-1 h-3.5 sm:h-4 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
             <motion.div
-              className="absolute inset-y-0 left-0 rounded-full bg-emerald-accent"
+              className="absolute inset-y-0 left-0 rounded-full bg-emerald-500"
               initial={{ width: 0 }}
               animate={{ width: `${Math.max(progressPct, 6)}%` }}
               transition={{ type: "spring", stiffness: 80, damping: 15 }}
             >
-              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-[var(--color-primary-contrast)]/40" />
+              <div className="absolute inset-x-2 top-[3px] h-[3px] rounded-full bg-white/40" />
             </motion.div>
           </div>
 
@@ -513,7 +513,7 @@ export function SentenceBuilderGame({
               <motion.div
                 initial={{ scale: 0.8, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="hidden sm:flex items-center gap-1 text-emerald-text font-black text-xs tabular-nums"
+                className="hidden sm:flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-black text-xs tabular-nums"
               >
                 <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>+{score} XP</span>
@@ -558,7 +558,7 @@ export function SentenceBuilderGame({
               <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0 w-full">
                 <div className="shrink-0 flex items-center justify-center">
                   <div className="relative w-14 h-20 sm:w-20 sm:h-26 lg:w-22 lg:h-28 flex items-end justify-center select-none pointer-events-none">
-                    <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-[var(--color-text-primary)]/15 blur-[2px]" />
+                    <div className="absolute bottom-0 w-11 sm:w-15 lg:w-16 h-2 rounded-[100%] bg-slate-400/25 dark:bg-black/40 blur-[2px]" />
                     <img
                       src={activeCharacter.avatarUrl}
                       alt={activeCharacter.name}
@@ -575,28 +575,28 @@ export function SentenceBuilderGame({
                       onClick={() => speakSentence(currentPkg.originalSentence)}
                       title={`Nghe giọng ${activeCharacter.name} - Tốc độ chuẩn (Phím A)`}
                       aria-label={`Nghe giọng ${activeCharacter.name} tốc độ chuẩn`}
-                      className="min-w-[2.75rem] min-h-[2.75rem] p-2 rounded-xl text-brand-text hover:bg-brand-tint transition-all active:scale-90 cursor-pointer flex items-center justify-center"
+                      className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
                     >
-                      <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-[var(--color-primary)]/15 stroke-[2.2]" aria-hidden="true" />
+                      <Volume2 className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => speakSentenceSlow(currentPkg.originalSentence)}
                       title="Nghe phát âm chậm rãi (Phím S)"
                       aria-label="Nghe phát âm chậm rãi"
-                      className="min-w-[2.75rem] min-h-[2.75rem] p-2 rounded-xl text-brand-text hover:bg-brand-tint transition-all active:scale-90 cursor-pointer flex items-center justify-center"
+                      className="p-1.5 rounded-xl text-sky-500 hover:text-sky-600 hover:bg-sky-50/80 dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-950/40 transition-all active:scale-90 cursor-pointer focus:outline-none"
                     >
-                      <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-[var(--color-primary)]/15 stroke-[2.2]" aria-hidden="true" />
+                      <Snail className="w-7 h-7 sm:w-8 sm:h-8 fill-sky-500/15 stroke-[2.2]" aria-hidden="true" />
                     </button>
                   </div>
 
-                  <div className="h-7 sm:h-8 w-px bg-[var(--color-border)] shrink-0" />
+                  <div className="h-7 sm:h-8 w-px bg-slate-200/80 dark:bg-slate-800 shrink-0" />
 
                   <div className="min-w-0 flex-1 space-y-0.5">
-                    <h2 className="text-xs sm:text-sm font-semibold text-sub leading-snug">
+                    <h2 className="text-xs sm:text-sm font-semibold text-slate-500 dark:text-slate-400 leading-snug">
                       Dịch câu này sang tiếng Anh:
                     </h2>
-                    <p className="text-lg sm:text-xl lg:text-[1.375rem] font-bold font-display text-main leading-snug break-words">
+                    <p className="text-lg sm:text-xl lg:text-[1.375rem] font-bold font-display text-slate-900 dark:text-white leading-snug break-words">
                       {currentPkg.translationVn}
                     </p>
                   </div>
@@ -619,7 +619,7 @@ export function SentenceBuilderGame({
                     onClick={() => handleRemovePlacedToken(token, i)}
                     className={`${chipBase} ${
                       wrongPositions.has(i)
-                        ? "border-crimson-accent bg-crimson-tint text-crimson-text underline decoration-wavy decoration-[var(--color-danger)] underline-offset-4"
+                        ? "border-rose-500 bg-rose-50/90 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-700 underline decoration-wavy decoration-rose-400 underline-offset-4"
                         : chipPlacedTone
                     }`}
                   >
@@ -639,7 +639,7 @@ export function SentenceBuilderGame({
                     disabled={token.isUsed || feedback !== null}
                     className={`${chipBase} ${
                       token.isUsed
-                        ? "border-dashed border-theme bg-canvas-subtle text-transparent cursor-default"
+                        ? "border-dashed border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/40 text-transparent cursor-default"
                         : `${chipIdle} disabled:cursor-default`
                     }`}
                   >
@@ -685,9 +685,9 @@ export function SentenceBuilderGame({
                   type="button"
                   onClick={handleSubmit}
                   disabled={!canSubmit}
-                  className={`flex-1 sm:max-w-xs h-11 px-6 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ml-auto ${
+                  className={`flex-1 sm:max-w-xs h-10 sm:h-11 px-6 rounded-xl text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center gap-2 transition-all ml-auto ${
                     canSubmit
-                      ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] cursor-pointer active:scale-[0.98]"
+                      ? "bg-brand hover:bg-brand-hover text-white cursor-pointer active:scale-[0.98]"
                       : "bg-surface-hover border border-theme text-muted-theme cursor-not-allowed"
                   }`}
                 >
@@ -705,10 +705,10 @@ export function SentenceBuilderGame({
               >
                 <div className="flex-1 min-w-0 flex items-center gap-3 w-full">
                   <div
-                    className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center text-[var(--color-primary-contrast)] ${
+                    className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center text-white ${
                       feedback === "correct"
-                        ? "bg-emerald-accent"
-                        : "bg-crimson-accent"
+                        ? "bg-[#00b533] dark:bg-[#22c55e]"
+                        : "bg-[#ff4b4b] dark:bg-[#f43f5e]"
                     }`}
                   >
                     {feedback === "correct" ? (
@@ -722,13 +722,13 @@ export function SentenceBuilderGame({
                     <div
                       className={`flex items-center gap-2 leading-tight text-base sm:text-lg font-black font-display ${
                         feedback === "correct"
-                          ? "text-emerald-text"
-                          : "text-crimson-text"
+                          ? "text-[#15803d] dark:text-[#86efac]"
+                          : "text-[#be123c] dark:text-[#fda4af]"
                       }`}
                     >
                       <span>{feedback === "correct" ? "Chính xác!" : "Đáp án đúng:"}</span>
                       {feedback === "correct" && (
-                        <span className="px-2 py-0.5 rounded-full bg-amber-tint border border-amber-accent/30 text-amber-text text-[0.6875rem] font-black">
+                        <span className="px-2 py-0.5 rounded-full bg-[#fcd34d] text-[#78350f] text-[0.6875rem] font-black">
                           +20 XP
                         </span>
                       )}
@@ -736,8 +736,8 @@ export function SentenceBuilderGame({
                     <p
                       className={`text-xs sm:text-sm font-semibold leading-snug pt-0.5 line-clamp-2 ${
                         feedback === "correct"
-                          ? "text-emerald-text"
-                          : "text-crimson-text"
+                          ? "text-[#166534] dark:text-[#bbf7d0]"
+                          : "text-[#be123c] dark:text-[#fecdd3]"
                       }`}
                     >
                       {currentPkg.originalSentence}
@@ -749,10 +749,10 @@ export function SentenceBuilderGame({
                     onClick={() => speakSentence(currentPkg.originalSentence)}
                     title="Nghe cả câu"
                     aria-label="Nghe cả câu"
-                    className={`min-w-[2.75rem] min-h-[2.75rem] p-2 flex items-center justify-center transition-transform cursor-pointer hover:scale-110 active:scale-95 shrink-0 ${
+                    className={`p-2 transition-transform cursor-pointer hover:scale-110 active:scale-95 shrink-0 ${
                       feedback === "correct"
-                        ? "text-emerald-text"
-                        : "text-crimson-text"
+                        ? "text-[#15803d] dark:text-[#86efac]"
+                        : "text-[#be123c] dark:text-[#fda4af]"
                     }`}
                   >
                     <Volume2 className="w-6 h-6 stroke-[2.3]" />
@@ -763,10 +763,10 @@ export function SentenceBuilderGame({
                   type="button"
                   onClick={handleContinue}
                   autoFocus
-                  className={`w-full sm:w-auto h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-xl text-[var(--color-primary-contrast)] text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
+                  className={`w-full sm:w-auto h-10 sm:h-11 min-w-[7.5rem] sm:min-w-[8.75rem] px-5 sm:px-7 rounded-xl text-white text-xs sm:text-sm font-black font-display uppercase tracking-wider flex items-center justify-center cursor-pointer transition-all active:scale-[0.98] shrink-0 ${
                     feedback === "correct"
-                      ? "bg-emerald-accent hover:opacity-90"
-                      : "bg-crimson-accent hover:opacity-90"
+                      ? "bg-[#00b533] hover:bg-[#009e2c]"
+                      : "bg-rose-600 hover:bg-rose-700"
                   }`}
                 >
                   <span>{currentIdx + 1 < packages.length ? "Tiếp tục" : "Xem kết quả"}</span>

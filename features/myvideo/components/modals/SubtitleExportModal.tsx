@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   FileCode,
@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { SubtitleExtractionResult } from "@/features/listening/services/youtubeSubtitleService";
 import { Toast } from "@/stores/notificationStore";
-import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 
 interface SubtitleExportModalProps {
   isOpen: boolean;
@@ -57,13 +56,6 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
 }) => {
   const [exportActiveTab, setExportActiveTab] = useState<"json" | "srt" | "webvtt" | "all">("json");
   const [exportFontSize, setExportFontSize] = useState<"sm" | "base" | "lg">("base");
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useDialogA11y({
-    isOpen: Boolean(isOpen && activeSubtitleResult),
-    onClose,
-    containerRef: dialogRef,
-  });
 
   if (!isOpen || !activeSubtitleResult) return null;
 
@@ -74,10 +66,6 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
         onClick={onClose}
       >
         <motion.div
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="subtitle-export-modal-title"
           initial={{ opacity: 0, scale: 0.95, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 12 }}
@@ -93,7 +81,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 id="subtitle-export-modal-title" className="text-base sm:text-lg font-bold font-display tracking-tight text-main">
+                <h2 className="text-base sm:text-lg font-bold font-display tracking-tight text-main">
                   Báo Cáo & Xuất Phụ Đề Song Ngữ
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-md bg-emerald-tint text-emerald-text border border-emerald-accent/30 text-[0.65625rem] font-mono font-bold flex items-center gap-1 shadow-2xs">
@@ -118,7 +106,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file JSON!", message: "File JSON đã được tải về máy thành công." });
               }}
-              className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
               <Download className="w-3.5 h-3.5 text-emerald-text" />
               <span>.JSON</span>
@@ -133,7 +121,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file SRT!", message: "File SRT Song Ngữ đã tải về máy." });
               }}
-              className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
               <Download className="w-3.5 h-3.5 text-brand-text" />
               <span>.SRT</span>
@@ -148,7 +136,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
                 );
                 addToast({ type: "success", title: "Đã tải file WEBVTT!", message: "File WEBVTT Song Ngữ đã tải về máy." });
               }}
-              className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="h-9 px-3 sm:px-3.5 rounded-xl bg-surface-hover hover:bg-canvas-subtle text-main border border-theme text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95"
             >
               <Download className="w-3.5 h-3.5 text-amber-text" />
               <span>.VTT</span>
@@ -156,7 +144,7 @@ export const SubtitleExportModal: React.FC<SubtitleExportModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[2.75rem] sm:min-h-0 h-11 sm:h-9 px-3.5 sm:px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+              className="h-9 px-3.5 sm:px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold shadow-md flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
             >
               <X className="w-4 h-4" />
               <span>Quay Lại (ESC)</span>

@@ -168,7 +168,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -196,7 +196,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                 >
                   {group?.name || "Chi Tiết Nhóm Học"}
                 </h2>
-                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0">
+                <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200/60 dark:border-indigo-900/40 shrink-0">
                   {group?.themeName || group?.tag || "General"}
                 </span>
               </div>
@@ -211,7 +211,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             type="button"
             aria-label="Đóng cửa sổ"
             onClick={onClose}
-            className="w-11 h-11 sm:w-9 sm:h-9 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)]"
+            className="w-9 h-9 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -260,7 +260,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text font-bold border border-brand-subtle">
                       Tổng: {totalMins}m
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-tint text-emerald-text font-bold border border-emerald-accent/35">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 font-bold border border-emerald-200/60 dark:border-emerald-800/40">
                       Đỉnh: {bestDay}m
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-surface text-sub border border-theme font-bold">
@@ -347,7 +347,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
               <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-amber-accent stroke-[2.2]" />
+                    <Trophy className="w-4 h-4 text-amber-500 stroke-[2.2]" />
                     <h3 className="text-xs sm:text-sm font-bold text-main font-display">
                       Bảng Xếp Hạng Thành Viên ({leaderboard.length})
                     </h3>
@@ -358,7 +358,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCriterion("time")}
-                      className={`min-h-[2.75rem] sm:min-h-0 pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
+                      className={`pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
                         criterion === "time"
                           ? "border-brand text-brand-text font-extrabold"
                           : "border-transparent text-sub font-semibold"
@@ -370,7 +370,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCriterion("xp")}
-                      className={`min-h-[2.75rem] sm:min-h-0 pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
+                      className={`pb-2 pt-1 -mb-px text-xs font-mono border-b-2 transition-colors cursor-pointer flex items-center gap-1 ${
                         criterion === "xp"
                           ? "border-brand text-brand-text font-extrabold"
                           : "border-transparent text-sub font-semibold"
@@ -394,7 +394,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                         key={member.id || member.rank}
                         className={`flex items-center justify-between p-2.5 sm:p-3 rounded-xl border transition-colors ${
                           isTop1
-                            ? "bg-amber-tint border-amber-accent/40"
+                            ? "bg-amber-50/60 dark:bg-amber-950/30 border-amber-200/80 dark:border-amber-900/50"
                             : "bg-canvas-subtle border-transparent"
                         }`}
                       >
@@ -402,11 +402,11 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                           <span
                             className={`w-5 h-5 rounded-md flex items-center justify-center font-mono text-xs font-black shrink-0 ${
                               isTop1
-                                ? "bg-amber-accent/20 text-amber-text border border-amber-accent/40"
+                                ? "bg-amber-400/20 text-amber-600 dark:text-amber-400 border border-amber-400/40"
                                 : isTop2
                                 ? "bg-surface text-main border border-theme"
                                 : isTop3
-                                ? "bg-amber-tint text-amber-text border border-amber-accent/30"
+                                ? "bg-amber-600/15 text-amber-700 dark:text-amber-500 border border-amber-600/30"
                                 : "text-muted-theme"
                             }`}
                           >
@@ -426,7 +426,7 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
                                 {member.fullName}
                               </span>
                               {member.role === "ADMIN" && (
-                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-brand-tint text-ai-accent border border-brand-subtle">
+                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                                   Trưởng nhóm
                                 </span>
                               )}
@@ -462,10 +462,10 @@ export const GroupDetailModal: React.FC<GroupDetailModalProps> = ({
             onClick={() => {
               if (groupId) onJoinToggle(groupId);
             }}
-            className={`min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+            className={`h-8 px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
               isJoined
-                ? "bg-emerald-tint text-emerald-text border border-emerald-accent/35 hover:bg-crimson-tint hover:text-crimson-text hover:border-crimson-accent/40"
-                : "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200"
+                : "bg-brand hover:bg-brand-hover text-white"
             }`}
           >
             {isJoined ? (

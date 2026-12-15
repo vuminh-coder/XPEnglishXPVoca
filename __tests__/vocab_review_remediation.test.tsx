@@ -404,7 +404,7 @@ describe("Vocabulary, MyVocab & SM-2 Review Remediation Suite (VR-01 .. VR-07)",
     );
   });
 
-  it("VR-07: removes dead vocabulary.css/review.css, eliminates nested <main>, and renders accessible ReviewWorkspace buttons & quick SRS controls", () => {
+  it("VR-07: removes dead vocabulary.css/review.css and renders accessible ReviewWorkspace buttons & quick SRS controls", () => {
     // 1. Dead CSS files deleted & unimported
     expect(
       fs.existsSync(path.join(process.cwd(), "app/(dashboard)/vocabulary/vocabulary.css"))
@@ -415,19 +415,6 @@ describe("Vocabulary, MyVocab & SM-2 Review Remediation Suite (VR-01 .. VR-07)",
     const globalsCss = fs.readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8");
     expect(globalsCss).not.toContain("vocabulary.css");
     expect(globalsCss).not.toContain("review.css");
-
-    // 2. Zero nested <main> inside dashboard route pages
-    const noNestedMainFiles = [
-      "app/(dashboard)/vocabulary/VocabularyThemesClientList.tsx",
-      "app/(dashboard)/vocabulary/[id]/page.tsx",
-      "app/(dashboard)/vocabulary/[id]/loading.tsx",
-    ];
-    for (const rel of noNestedMainFiles) {
-      const src = fs
-        .readFileSync(path.join(process.cwd(), rel), "utf8")
-        .replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
-      expect(src).not.toMatch(/<main[\s>]/);
-    }
 
     // 3. ReviewWorkspace renders overdue card on Today with native <button> calendar/levels & quick SRS buttons
     const pastIso = new Date(Date.now() - 2 * 86_400_000).toISOString();

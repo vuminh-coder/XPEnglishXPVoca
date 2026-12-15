@@ -7,10 +7,22 @@ import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
 import { usePathname, useSearchParams } from "next/navigation";
 
-function DashboardLayoutShell({ children }: { children: React.ReactNode }) {
+function DashboardSearchSync({ onSearchChange }: { onSearchChange: (search: string) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    onSearchChange(searchParams?.toString() || "");
+  }, [searchParams, onSearchChange]);
+  return null;
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { sidebarCollapsed, hideBottomNav } = useUiStore();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [searchStr, setSearchStr] = React.useState("");
 
   useEffect(() => {
     useUserStore.getState().checkSession();
@@ -21,13 +33,13 @@ function DashboardLayoutShell({ children }: { children: React.ReactNode }) {
     sidebarCollapsed;
 
   const isClientStudioRoute = Boolean(
-    searchParams?.get("id") ||
-    searchParams?.get("lessonId") ||
-    searchParams?.get("theme") ||
-    searchParams?.get("themeId") ||
-    searchParams?.get("unit") ||
-    searchParams?.get("deck") ||
-    searchParams?.get("mode") === "checkpoint" ||
+    searchStr.includes("id=") ||
+    searchStr.includes("lessonId=") ||
+    searchStr.includes("theme=") ||
+    searchStr.includes("themeId=") ||
+    searchStr.includes("unit=") ||
+    searchStr.includes("deck=") ||
+    searchStr.includes("mode=checkpoint") ||
     pathname?.includes("/comprehension")
   );
 
@@ -47,16 +59,16 @@ function DashboardLayoutShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <aside
-        id="app-sidebar"
-        className={isStudioWorkspaceActive ? "studio-sidebar-collapsed" : ""}
-      >
-        <Sidebar forceInitialCollapsed={isStudioWorkspaceActive} />
+      <Suspense fallback={null}>
+        <DashboardSearchSync onSearchChange={setSearchStr} />
+      </Suspense>
+      <aside id="app-sidebar">
+        <Sidebar />
       </aside>
       <main
         id="app-content"
         className={`main-content no-right-sidebar !p-0 ${
-          sidebarCollapsed || isStudioWorkspaceActive ? "sidebar-collapsed" : ""
+          sidebarCollapsed ? "sidebar-collapsed" : ""
         } ${isExamWorkspaceActive ? "exam-workspace-active" : ""} ${
           isStudioWorkspaceActive ? "studio-workspace-active" : ""
         }`}
@@ -68,23 +80,5 @@ function DashboardLayoutShell({ children }: { children: React.ReactNode }) {
       <BottomNav />
       <ToastContainer />
     </>
-  );
-}
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <Suspense
-      fallback={
-        <main id="app-content" className="main-content no-right-sidebar !p-0">
-          <div id="app-view-container">{children}</div>
-        </main>
-      }
-    >
-      <DashboardLayoutShell>{children}</DashboardLayoutShell>
-    </Suspense>
   );
 }

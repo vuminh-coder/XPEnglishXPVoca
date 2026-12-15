@@ -61,7 +61,7 @@ export function QuizArenaPane({
           <Trophy
             className={`w-11 h-11 ${
               isStrong
-                ? "text-amber-text"
+                ? "text-amber-500 dark:text-amber-400"
                 : isMedium
                 ? "text-brand-text"
                 : "text-muted-theme"
@@ -100,7 +100,7 @@ export function QuizArenaPane({
           <button
             type="button"
             onClick={onResetQuiz}
-            className="inline-flex items-center gap-2 min-h-[2.75rem] px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-[0.84375rem] font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-[0.84375rem] font-semibold transition-colors cursor-pointer"
           >
             <RotateCw className="w-4 h-4" />
             <span>Làm lại bài kiểm tra</span>
@@ -140,7 +140,7 @@ export function QuizArenaPane({
             <span className="font-semibold text-main">
               Câu {quizIndex + 1} / {totalQuestions}
             </span>
-            <span className="font-semibold text-emerald-text">
+            <span className="font-semibold text-emerald-600 dark:text-emerald-400">
               {quizScore} câu đúng
             </span>
           </div>
@@ -174,7 +174,7 @@ export function QuizArenaPane({
               type="button"
               onClick={() => onSpeak(currentQuizItem.word)}
               aria-label={`Nghe phát âm ${currentQuizItem.word}`}
-              className="w-11 h-11 sm:w-8 sm:h-8 rounded-full border border-theme text-sub hover:border-brand-subtle hover:text-brand-text hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full border border-theme text-sub hover:border-brand-subtle hover:text-brand-text hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
             >
               <Volume2 className="w-4 h-4" />
             </button>
@@ -192,13 +192,13 @@ export function QuizArenaPane({
             if (isQuizSubmitted) {
               if (isCorrectOption) {
                 styleClasses =
-                  "border-2 border-emerald-accent bg-emerald-tint text-emerald-text";
+                  "border-2 border-emerald-500 dark:border-emerald-400 bg-emerald-50/85 dark:bg-emerald-950/35 text-emerald-950 dark:text-emerald-100";
               } else if (isSelected) {
                 styleClasses =
-                  "border-2 border-crimson-accent bg-crimson-tint text-crimson-text";
+                  "border-2 border-rose-500 dark:border-rose-400 bg-rose-50/85 dark:bg-rose-950/35 text-rose-950 dark:text-rose-100";
               } else {
                 styleClasses =
-                  "border border-theme bg-canvas-subtle text-sub opacity-60";
+                  "border border-slate-200/70 dark:border-slate-800/70 bg-white/50 dark:bg-slate-900/30 text-slate-500 dark:text-slate-400 opacity-60";
               }
             }
 
@@ -208,17 +208,17 @@ export function QuizArenaPane({
                 type="button"
                 disabled={isQuizSubmitted}
                 onClick={() => onAnswerQuiz(idx)}
-                className={`w-full min-h-[3rem] text-left px-4 py-3.5 rounded-xl flex items-start gap-3 transition-colors ${
+                className={`w-full text-left px-4 py-3.5 rounded-xl flex items-start gap-3 transition-colors ${
                   !isQuizSubmitted ? "cursor-pointer" : "cursor-default"
                 } ${styleClasses}`}
               >
                 <span
                   className={`w-6 h-6 rounded-md text-[0.6875rem] font-bold flex items-center justify-center shrink-0 mt-0.5 border ${
                     isQuizSubmitted && isCorrectOption
-                      ? "border-emerald-accent bg-emerald-accent text-[var(--color-primary-contrast)]"
+                      ? "border-emerald-500 bg-emerald-500 text-white"
                       : isQuizSubmitted && isSelected
-                      ? "border-crimson-accent bg-crimson-accent text-[var(--color-primary-contrast)]"
-                      : "border-theme text-sub"
+                      ? "border-rose-500 bg-rose-500 text-white"
+                      : "border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400"
                   }`}
                 >
                   {isQuizSubmitted && isCorrectOption ? (
@@ -240,18 +240,17 @@ export function QuizArenaPane({
 
         {isQuizSubmitted && (
           <div
-            aria-live="polite"
             className={`pl-4 py-1 border-l-2 space-y-1 ${
               isCorrectChoice
-                ? "border-emerald-accent"
-                : "border-crimson-accent"
+                ? "border-emerald-500 dark:border-emerald-400"
+                : "border-rose-500 dark:border-rose-400"
             }`}
           >
             <p
               className={`text-[0.8125rem] font-bold ${
                 isCorrectChoice
-                  ? "text-emerald-text"
-                  : "text-crimson-text"
+                  ? "text-emerald-700 dark:text-emerald-300"
+                  : "text-rose-700 dark:text-rose-300"
               }`}
             >
               {isCorrectChoice
@@ -259,19 +258,19 @@ export function QuizArenaPane({
                 : `Đáp án đúng: ${currentQuizItem.definitionVn}`}
             </p>
             {currentQuizItem.examples && currentQuizItem.examples.length > 0 && (
-              <p className="text-[0.78125rem] italic text-sub">
+              <p className="text-[0.78125rem] italic text-slate-600 dark:text-slate-400">
                 Ví dụ: “{currentQuizItem.examples[0]}”
               </p>
             )}
           </div>
         )}
 
-        <div className="pt-4 border-t border-theme flex items-center justify-between gap-3">
+        <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onPrevQuestion}
             disabled={quizIndex === 0}
-            className="inline-flex items-center gap-1.5 min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-lg border border-theme text-[0.8125rem] font-semibold text-sub hover:border-theme-strong hover:text-main disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-[0.8125rem] font-semibold text-slate-600 dark:text-slate-300 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             <span>Câu trước</span>
@@ -281,7 +280,7 @@ export function QuizArenaPane({
             type="button"
             onClick={onNextQuestion}
             disabled={!isQuizSubmitted}
-            className="inline-flex items-center gap-1.5 min-h-[2.75rem] sm:min-h-0 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-[0.8125rem] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-[0.8125rem] font-semibold disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <span>{quizIndex + 1 === totalQuestions ? "Xem kết quả" : "Câu tiếp theo"}</span>
             <ChevronRight className="w-4 h-4" />
@@ -303,7 +302,7 @@ export function QuizArenaPane({
               <div className="text-[0.6875rem] text-sub">Đã trả lời</div>
             </div>
             <div className="border-x border-theme">
-              <div className="text-lg font-extrabold text-emerald-text tabular-nums">
+              <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {quizScore}
               </div>
               <div className="text-[0.6875rem] text-sub">Câu đúng</div>
@@ -332,9 +331,9 @@ export function QuizArenaPane({
                   title={labelWord ? `Câu ${idx + 1}: ${labelWord}` : `Câu ${idx + 1}`}
                   className={`h-7 min-w-7 px-2 rounded-md text-xs font-bold inline-flex items-center justify-center border tabular-nums ${
                     isCurrent
-                      ? "bg-brand border-brand text-[var(--color-primary-contrast)]"
+                      ? "bg-brand border-brand text-white"
                       : isDone
-                      ? "bg-emerald-tint border-emerald-accent/40 text-emerald-text"
+                      ? "bg-emerald-50/85 dark:bg-emerald-950/45 border-emerald-300/80 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
                       : "bg-surface border-theme text-sub"
                   }`}
                 >
@@ -343,10 +342,10 @@ export function QuizArenaPane({
               );
             })}
           </div>
-          <p className="text-[0.71875rem] text-muted-theme pt-1 leading-relaxed">
-            Phím tắt nhanh: nhấn <kbd className="font-mono font-semibold text-sub">1–4</kbd> chọn đáp án,{" "}
-            <kbd className="font-mono font-semibold text-sub">Enter</kbd> qua câu,{" "}
-            <kbd className="font-mono font-semibold text-sub">P</kbd> nghe phát âm.
+          <p className="text-[0.71875rem] text-slate-400 dark:text-slate-500 pt-1 leading-relaxed">
+            Phím tắt nhanh: nhấn <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">1–4</kbd> chọn đáp án,{" "}
+            <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">Enter</kbd> qua câu,{" "}
+            <kbd className="font-mono font-semibold text-slate-500 dark:text-slate-400">P</kbd> nghe phát âm.
           </p>
         </div>
       </aside>

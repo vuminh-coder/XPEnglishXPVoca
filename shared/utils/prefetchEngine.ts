@@ -51,7 +51,9 @@ const ROUTE_API_MAP: Record<string, string[]> = {
   "/community/leaderboard": ["/api/leaderboard?period=week", "/api/season"],
   "/community/friends": ["/api/friends", "/api/friends/requests", "/api/friends/suggestions"],
   "/community/groups": ["/api/groups"],
-  "/profile": ["/api/user/analytics", "/api/user/profile"],
+  "/profile": ["/api/user/analytics", "/api/user/profile", "/api/user/profile/overview"],
+  "/profile/achievements": ["/api/user/profile/overview"],
+  "/shop": ["/api/shop/inventory"],
 };
 
 /**

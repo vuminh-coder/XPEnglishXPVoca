@@ -60,9 +60,14 @@ export function useFeedData(
       .catch((err) => {
         console.error("Error fetching posts:", err);
         if (active) {
-          setLoadError(
-            err instanceof Error ? err.message : "Không thể tải bảng tin cộng đồng lúc này."
-          );
+          const message =
+            err instanceof Error ? err.message : "Không thể tải bảng tin cộng đồng lúc này.";
+          setLoadError(message);
+          useNotificationStore.getState?.()?.addToast?.({
+            type: "warning",
+            title: "Lỗi tải bảng tin",
+            message,
+          });
         }
       })
       .finally(() => {

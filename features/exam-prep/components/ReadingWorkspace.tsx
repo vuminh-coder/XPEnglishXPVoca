@@ -58,7 +58,7 @@ export function ReadingWorkspace({
           <button
             type="button"
             onClick={() => setIsPassageExpandedMobile(!isPassageExpandedMobile)}
-            className="lg:hidden min-h-[2.75rem] px-3 py-1 rounded-lg bg-surface-hover text-xs font-semibold text-sub border border-theme cursor-pointer"
+            className="lg:hidden px-2.5 py-1 rounded-lg bg-surface-hover text-xs font-semibold text-sub border border-theme cursor-pointer"
           >
             {isPassageExpandedMobile ? "Thu gọn ▲" : "Xem bài đọc ▼"}
           </button>
@@ -74,9 +74,9 @@ export function ReadingWorkspace({
                 role="tab"
                 aria-selected={activePassageTab === docIdx}
                 onClick={() => setActivePassageTab(docIdx)}
-                className={`min-h-[2.75rem] lg:min-h-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   activePassageTab === docIdx
-                    ? "bg-brand text-[var(--color-primary-contrast)]"
+                    ? "bg-brand text-white"
                     : "text-sub hover:bg-surface-hover hover:text-main"
                 }`}
               >
@@ -123,7 +123,7 @@ export function ReadingWorkspace({
                 <div className="flex items-center gap-3">
                   <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 transition-colors ${
                     isSelected
-                      ? "bg-brand text-[var(--color-primary-contrast)] border-brand"
+                      ? "bg-brand text-white border-brand"
                       : "bg-canvas-subtle border-theme text-sub group-hover:border-brand/60 group-hover:text-brand-text"
                   }`}>
                     {opt.key}

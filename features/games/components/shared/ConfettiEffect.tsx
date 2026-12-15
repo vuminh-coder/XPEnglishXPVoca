@@ -19,16 +19,17 @@ export function ConfettiEffect({ active = false }: { active?: boolean }) {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const rootStyles = getComputedStyle(document.documentElement);
-    const readCssVar = (name: string) => rootStyles.getPropertyValue(name).trim();
-    const fallbackPalette = ["rgb(11 78 162)", "rgb(14 107 71)", "rgb(166 91 0)", "rgb(197 31 36)"];
+    const resolvedAiAccent =
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--color-accent-ai")
+        .trim() || "#0b4ea2";
     const colors = [
-      readCssVar("--color-primary") || fallbackPalette[0],
-      readCssVar("--color-success") || fallbackPalette[1],
-      readCssVar("--color-warning") || fallbackPalette[2],
-      readCssVar("--color-danger") || fallbackPalette[3],
-      readCssVar("--color-accent-ai") || fallbackPalette[0],
-      readCssVar("--color-secondary") || fallbackPalette[0],
+      "#0059bb", // Royal Blue
+      "#10b981", // Emerald
+      "#f59e0b", // Amber
+      "#ec4899", // Pink
+      resolvedAiAccent, // AI Accent Token
+      "#06b6d4", // Cyan
     ];
 
     interface Particle {

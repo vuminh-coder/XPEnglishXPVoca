@@ -1,8 +1,9 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import { getShiftedAppDateString } from "@/shared/utils/dateUtils";
 import {
   buildCurriculumTasks,
   clampStudyPlanTargetScore,
@@ -11,13 +12,33 @@ import {
   resolveValidTargetDate,
 } from "@/features/study-plan/curriculumGenerator";
 
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
+
 export async function POST(request: Request) {
   try {
     const rawUserId = await getAuthenticatedUserId(request);
     const isGuest =
       !rawUserId || rawUserId === "guest_user" || rawUserId === "local_user";
 
-    const body = await request.json();
+    if (!isGuest && rawUserId) {
+      if (await isDistributedRateLimited(`study_plan_gen_${rawUserId}`, 10, 60_000)) {
+        return NextResponse.json(
+          { error: "Bạn gửi yêu cầu quá nhanh. Vui lòng đợi giây lát." },
+          { status: 429, headers: NO_STORE_HEADERS }
+        );
+      }
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        { error: "Dữ liệu gửi lên không hợp lệ." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const { targetExam, targetScore, targetDate, currentLevel, weeklyHours } = body;
 
     const examType = normalizeExamType(targetExam);
@@ -41,7 +62,7 @@ export async function POST(request: Request) {
         dailyTasks: generatedTasks.map((t, idx) => ({
           id: `task_${fallbackPlanId}_${idx + 1}`,
           planId: fallbackPlanId,
-          date: new Date(Date.now() + (t.dayIndex - 1) * 86400000).toISOString(),
+          date: new Date(`${getShiftedAppDateString(t.dayIndex - 1)}T12:00:00.000+07:00`).toISOString(),
           taskType: t.taskType,
           description: t.description,
           isCompleted: false,
@@ -52,28 +73,30 @@ export async function POST(request: Request) {
 
     // Never write a shared "guest_user" row into PostgreSQL for unauthenticated sessions
     if (isGuest || !rawUserId) {
-      return NextResponse.json({
-        success: true,
-        guest: true,
-        message: "Study plan generated for guest session",
-        data: buildGuestFallbackPlan(rawUserId || "local_user"),
-      });
+      return NextResponse.json(
+        {
+          success: true,
+          guest: true,
+          message: "Study plan generated for guest session",
+          data: buildGuestFallbackPlan(rawUserId || "local_user"),
+        },
+        { headers: NO_STORE_HEADERS }
+      );
     }
 
     const userId = rawUserId;
 
-    try {
-      await prisma.profile.upsert({
-        where: { id: userId },
-        update: {},
-        create: {
-          id: userId,
-          fullName: "Học Viên",
-          avatarEmoji: "🎓",
-          totalXp: 100,
-          level: 1,
-        },
-      });
+    await prisma.profile.upsert({
+      where: { id: userId },
+      update: {},
+      create: {
+        id: userId,
+        fullName: "Học Viên",
+        avatarEmoji: "🎓",
+        totalXp: 0,
+        level: 1,
+      },
+    });
 
       const result = await prisma.$transaction(async (tx) => {
         const existingPlan = await tx.studyPlan.findUnique({
@@ -102,8 +125,8 @@ export async function POST(request: Request) {
         });
 
         const tasksData = generatedTasks.map((t) => {
-          const taskDate = new Date();
-          taskDate.setDate(taskDate.getDate() + (t.dayIndex - 1));
+          const dateStr = getShiftedAppDateString(t.dayIndex - 1);
+          const taskDate = new Date(`${dateStr}T12:00:00.000+07:00`);
           return {
             planId: newPlan.id,
             date: taskDate,
@@ -146,29 +169,18 @@ export async function POST(request: Request) {
         };
       });
 
-      invalidateDashboardCache(userId);
+    invalidateDashboardCache(userId);
 
-      return NextResponse.json({
+    return NextResponse.json(
+      {
         success: true,
         message: "Study plan generated successfully",
         data: result,
-      });
-    } catch (dbError: unknown) {
-      console.warn(
-        "DB operation failed on study plan generate, returning client fallback payload:",
-        dbError
-      );
-
-      return NextResponse.json({
-        success: true,
-        message: "Study plan generated with local fallback",
-        data: buildGuestFallbackPlan(userId),
-      });
-    }
-  } catch (error: unknown) {
-    return NextResponse.json(
-      { error: safeApiErrorMessage(error, "Không thể tạo lộ trình học tập mới lúc này.") },
-      { status: 500 }
+      },
+      { headers: NO_STORE_HEADERS }
     );
+  } catch (error: unknown) {
+    const { error: errorMsg, status } = handlePrismaError(error);
+    return NextResponse.json({ error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }

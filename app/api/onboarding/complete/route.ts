@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
-import { isRateLimited } from "@/infrastructure/security/rateLimit";
-import { getLocalDateString } from "@/shared/utils/dateUtils";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
+import { getLocalDateString, getShiftedAppDateString } from "@/shared/utils/dateUtils";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 import { calculateLevelProgression } from "@/shared/utils/xp";
 import { PUBLIC_PLACEMENT_QUESTIONS } from "@/features/onboarding/data/placementQuestions";
 import {
@@ -24,17 +26,17 @@ export async function POST(request: Request) {
     if (!userId || userId === "guest_user" || userId === "local_user") {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
-        { status: 401 }
+        { status: 401, headers: NO_STORE_HEADERS }
       );
     }
 
-    if (isRateLimited(`onboarding_complete_${userId}`, 10, 60_000)) {
+    if (await isDistributedRateLimited(`onboarding_complete_${userId}`, 10, 60_000)) {
       return NextResponse.json(
         {
           success: false,
           error: "Bạn gửi yêu cầu quá nhanh. Vui lòng đợi vài giây rồi thử lại.",
         },
-        { status: 429 }
+        { status: 429, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
     } catch {
       return NextResponse.json(
         { success: false, error: "Dữ liệu gửi lên không hợp lệ." },
-        { status: 400 }
+        { status: 400, headers: NO_STORE_HEADERS }
       );
     }
 
@@ -63,7 +65,7 @@ export async function POST(request: Request) {
       if (!answers) {
         return NextResponse.json(
           { success: false, error: "Vui lòng hoàn thành đủ 10 câu hỏi đánh giá năng lực." },
-          { status: 400 }
+          { status: 400, headers: NO_STORE_HEADERS }
         );
       }
 
@@ -80,7 +82,7 @@ export async function POST(request: Request) {
       if (missingAny) {
         return NextResponse.json(
           { success: false, error: "Vui lòng hoàn thành đủ 10 câu hỏi đánh giá năng lực." },
-          { status: 400 }
+          { status: 400, headers: NO_STORE_HEADERS }
         );
       }
     }
@@ -144,8 +146,8 @@ export async function POST(request: Request) {
         });
 
         const tasksData = generatedTasks.map((t) => {
-          const taskDate = new Date();
-          taskDate.setDate(taskDate.getDate() + (t.dayIndex - 1));
+          const dateStr = getShiftedAppDateString(t.dayIndex - 1);
+          const taskDate = new Date(`${dateStr}T12:00:00.000+07:00`);
           return {
             planId: newPlan.id,
             date: taskDate,
@@ -275,21 +277,24 @@ export async function POST(request: Request) {
 
     invalidateDashboardCache(userId);
 
-    return NextResponse.json({
-      success: true,
-      data: {
-        mode,
-        evaluation,
-        studyPlan: txResult.studyPlan,
-        profile: txResult.profile,
-        xpAwarded: txResult.xpAwarded,
-        multiplier: txResult.multiplier,
-        isRetake: txResult.isRetake,
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          mode,
+          evaluation,
+          studyPlan: txResult.studyPlan,
+          profile: txResult.profile,
+          xpAwarded: txResult.xpAwarded,
+          multiplier: txResult.multiplier,
+          isRetake: txResult.isRetake,
+        },
       },
-    });
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error: unknown) {
     console.error("POST /api/onboarding/complete error:", error);
     const { error: errorMsg, status } = handlePrismaError(error);
-    return NextResponse.json({ success: false, error: errorMsg }, { status });
+    return NextResponse.json({ success: false, error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }

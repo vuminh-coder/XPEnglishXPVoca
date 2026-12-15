@@ -72,7 +72,7 @@ export function ExamPaperCover({ exam, className = "" }: ExamPaperCoverProps) {
 
   return (
     <div
-      className={`relative w-full aspect-[16/10] overflow-hidden shrink-0 rounded-xl bg-canvas-subtle border border-theme select-none ${className}`}
+      className={`relative w-full aspect-[16/10] overflow-hidden shrink-0 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/75 dark:border-slate-800 select-none ${className}`}
     >
       {/* Pure 3D Minimalist Artwork without text/pill clutter overlaid on the image */}
       <img

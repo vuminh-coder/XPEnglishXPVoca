@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
-import { prisma, safeDbExecute } from "@/infrastructure/database/prisma";
-import { safeApiErrorMessage } from "@/infrastructure/security/validation";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 
 export const dynamic = "force-dynamic";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 export async function GET(request: Request) {
   try {
@@ -11,45 +13,52 @@ export async function GET(request: Request) {
     if (!userId || userId === "guest_user" || userId === "local_user") {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
-        { status: 401 }
+        { status: 401, headers: NO_STORE_HEADERS }
       );
     }
 
-    const statusData = await safeDbExecute(async () => {
-      const [existingPlan, placementRecord] = await Promise.all([
-        prisma.studyPlan.findUnique({
-          where: { userId },
-          select: {
-            id: true,
-            targetExam: true,
-            targetScore: true,
-            targetDate: true,
-            currentLevel: true,
-            weeklyHours: true,
-            updatedAt: true,
-          },
-        }),
-        prisma.dailySkillPractice.findFirst({
-          where: { userId, skill: "placement" },
-          select: { id: true, date: true, xpEarned: true },
-        }),
-      ]);
+    if (await isDistributedRateLimited(`onboarding_status_${userId}`, 60, 60_000)) {
+      return NextResponse.json(
+        { success: false, error: "Bạn gửi yêu cầu quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
 
-      return {
-        existingPlan,
-        hasCompletedPlacement: Boolean(placementRecord),
-        placementRecord,
-      };
-    }, "GET /api/onboarding/status");
+    const [existingPlan, placementRecord] = await Promise.all([
+      prisma.studyPlan.findUnique({
+        where: { userId },
+        select: {
+          id: true,
+          targetExam: true,
+          targetScore: true,
+          targetDate: true,
+          currentLevel: true,
+          weeklyHours: true,
+          updatedAt: true,
+        },
+      }),
+      prisma.dailySkillPractice.findFirst({
+        where: { userId, skill: "placement" },
+        select: { id: true, date: true, xpEarned: true },
+      }),
+    ]);
 
-    return NextResponse.json({
-      success: true,
-      data: statusData,
-    });
-  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: safeApiErrorMessage(error, "Không thể tải trạng thái khởi tạo lộ trình.") },
-      { status: 500 }
+      {
+        success: true,
+        data: {
+          existingPlan,
+          hasCompletedPlacement: Boolean(placementRecord),
+          placementRecord,
+        },
+      },
+      { headers: NO_STORE_HEADERS }
+    );
+  } catch (error: unknown) {
+    const { error: errorMsg, status } = handlePrismaError(error);
+    return NextResponse.json(
+      { success: false, error: errorMsg },
+      { status, headers: NO_STORE_HEADERS }
     );
   }
 }

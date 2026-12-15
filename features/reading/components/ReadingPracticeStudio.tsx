@@ -588,9 +588,9 @@ export function ReadingPracticeStudio({
             <button
               type="button"
               onClick={handleTogglePassageAudio}
-              className={`h-11 min-w-11 lg:h-8 lg:min-w-0 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
+              className={`h-8 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
                 isPlayingPassageAudio
-                  ? "bg-brand text-[var(--color-primary-contrast)] border-brand"
+                  ? "bg-brand text-white border-brand"
                   : "bg-surface border-theme text-main hover:bg-surface-hover"
               }`}
               title={isPlayingPassageAudio ? "Dừng đọc audio" : "Nghe toàn bộ bài đọc qua audio"}
@@ -606,7 +606,7 @@ export function ReadingPracticeStudio({
             <button
               type="button"
               onClick={() => setShowBilingual((prev) => !prev)}
-              className={`h-11 min-w-11 lg:h-8 lg:min-w-0 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1 transition-all cursor-pointer active:scale-95 ${
+              className={`h-8 px-2.5 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all cursor-pointer active:scale-95 ${
                 showBilingual
                   ? "bg-brand-tint border-brand-subtle text-brand-text font-extrabold"
                   : "bg-surface border-theme text-main hover:bg-surface-hover"
@@ -634,7 +634,7 @@ export function ReadingPracticeStudio({
           <button
             type="button"
             onClick={() => setMobileViewTab("passage")}
-            className={`min-h-[2.75rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[2.25rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "passage"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
@@ -650,7 +650,7 @@ export function ReadingPracticeStudio({
               setMobileViewTab("questions");
               setActiveRightTab("questions");
             }}
-            className={`min-h-[2.75rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[2.25rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "questions"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
@@ -666,7 +666,7 @@ export function ReadingPracticeStudio({
               setMobileViewTab("dictionary");
               setActiveRightTab("dictionary");
             }}
-            className={`min-h-[2.75rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
+            className={`min-h-[2.25rem] px-1 rounded-xl text-[0.6875rem] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 transition-all cursor-pointer ${
               mobileViewTab === "dictionary"
                 ? "bg-surface text-brand-text shadow-2xs font-extrabold"
                 : "text-sub hover:text-main"
@@ -856,7 +856,7 @@ export function ReadingPracticeStudio({
                                         onClick={() => handleWordClick(core)}
                                         className={`cursor-pointer transition-colors duration-150 inline ${
                                           isSelected
-                                            ? "bg-brand text-[var(--color-primary-contrast)] font-medium rounded px-1 -mx-0.5 py-0.5 shadow-2xs"
+                                            ? "bg-brand text-white font-medium rounded px-1 -mx-0.5 py-0.5 shadow-2xs"
                                             : isKeyVocab
                                             ? "text-brand-text font-semibold underline underline-offset-4 decoration-[var(--color-primary)]/45 hover:bg-brand-tint rounded-xs"
                                             : "hover:text-brand-text hover:underline underline-offset-4 decoration-[var(--color-primary)]/35"
@@ -894,7 +894,7 @@ export function ReadingPracticeStudio({
                 setMobileViewTab("questions");
                 setActiveRightTab("questions");
               }}
-              className="w-full h-11 rounded-2xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs active:scale-98 transition-all cursor-pointer"
+              className="w-full h-11 rounded-2xl bg-brand hover:bg-brand-hover text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs active:scale-98 transition-all cursor-pointer"
             >
               <span>Làm câu hỏi đọc hiểu ({Object.keys(answers).length}/{passage.questions.length})</span>
               <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -976,18 +976,18 @@ export function ReadingPracticeStudio({
                               type="button"
                               aria-label={`Câu ${idx + 1}`}
                               onClick={() => setCurrentQuestionIndex(idx)}
-                              className={`h-11 min-w-11 lg:h-6 lg:min-w-6 px-1.5 rounded-md text-xs font-bold font-mono transition-all cursor-pointer ${
+                              className={`h-9 min-w-9 lg:h-6 lg:min-w-6 px-1.5 rounded-md text-xs font-bold font-mono transition-all cursor-pointer ${
                                 isCorrectItem
-                                  ? `bg-emerald-tint text-emerald-text ${
+                                  ? `bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 ${
                                       isCurrent
-                                        ? "ring-2 ring-emerald-accent"
-                                        : "border border-emerald-accent/40"
+                                        ? "ring-2 ring-emerald-500 dark:ring-emerald-400"
+                                        : "border border-emerald-200/80 dark:border-emerald-800/60"
                                     }`
                                   : isWrongItem
-                                  ? `bg-crimson-tint text-crimson-text ${
+                                  ? `bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300 ${
                                       isCurrent
-                                        ? "ring-2 ring-crimson-accent"
-                                        : "border border-crimson-accent/40"
+                                        ? "ring-2 ring-rose-500 dark:ring-rose-400"
+                                        : "border border-rose-200/80 dark:border-rose-800/60"
                                     }`
                                   : isCurrent
                                   ? "bg-brand-tint text-brand-text ring-1 ring-[var(--color-primary-ring)]"
@@ -1022,11 +1022,11 @@ export function ReadingPracticeStudio({
                             disabled={isSubmitted}
                             type="button"
                             onClick={() => handleSelectOption(q.id, optIdx)}
-                            className={`w-full min-h-[2.75rem] py-2.5 px-3 rounded-xl border text-left text-xs sm:text-[0.8125rem] font-medium flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                            className={`w-full py-2.5 px-3 rounded-xl border text-left text-xs sm:text-[0.8125rem] font-medium flex items-center justify-between gap-2 transition-all cursor-pointer ${
                               isThisCorrect
-                                ? "bg-emerald-tint border-emerald-accent text-emerald-text font-bold"
+                                ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-bold"
                                 : isThisWrongChosen
-                                ? "bg-crimson-tint border-crimson-accent text-crimson-text font-bold"
+                                ? "bg-rose-50/70 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-100 font-bold"
                                 : isOptionChosen
                                 ? "bg-brand-tint border-brand text-brand-text font-bold"
                                 : "bg-surface border-theme text-main hover:border-brand/40 hover:bg-surface-hover"
@@ -1036,11 +1036,11 @@ export function ReadingPracticeStudio({
                               <span
                                 className={`w-5.5 h-5.5 rounded-md flex items-center justify-center text-[0.6875rem] font-mono font-bold shrink-0 transition-colors ${
                                   isThisCorrect
-                                    ? "bg-emerald-accent text-[var(--color-primary-contrast)]"
+                                    ? "bg-emerald-600 text-white"
                                     : isThisWrongChosen
-                                    ? "bg-crimson-accent text-[var(--color-primary-contrast)]"
+                                    ? "bg-rose-600 text-white"
                                     : isOptionChosen
-                                    ? "bg-brand text-[var(--color-primary-contrast)]"
+                                    ? "bg-brand text-white"
                                     : "bg-surface-hover text-sub"
                                 }`}
                               >
@@ -1050,10 +1050,10 @@ export function ReadingPracticeStudio({
                             </div>
 
                             {isThisCorrect && (
-                              <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0" />
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             )}
                             {isThisWrongChosen && (
-                              <XCircle className="w-4 h-4 text-crimson-text shrink-0" />
+                              <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                             )}
                           </button>
                         );
@@ -1081,7 +1081,7 @@ export function ReadingPracticeStudio({
                           type="button"
                           disabled={currentQuestionIndex === 0}
                           onClick={() => setCurrentQuestionIndex((prev) => Math.max(0, prev - 1))}
-                          className="h-11 lg:h-9 px-2.5 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
+                          className="h-9 px-2 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                           <span>Trước</span>
@@ -1091,7 +1091,7 @@ export function ReadingPracticeStudio({
                           type="button"
                           onClick={handleSubmitQuiz}
                           disabled={isSubmitting}
-                          className="flex-1 h-11 lg:h-9 px-3 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-75 text-[var(--color-primary-contrast)] font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                          className="flex-1 h-9 px-3 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-75 text-white font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
                         >
                           {isSubmitting ? (
                             <>
@@ -1114,7 +1114,7 @@ export function ReadingPracticeStudio({
                               Math.min(passage.questions.length - 1, prev + 1)
                             )
                           }
-                          className="h-11 lg:h-9 px-2.5 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
+                          className="h-9 px-2 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover flex items-center gap-0.5 cursor-pointer transition-colors shrink-0"
                         >
                           <span>Tiếp</span>
                           <ChevronRight className="w-3.5 h-3.5" />
@@ -1127,8 +1127,8 @@ export function ReadingPracticeStudio({
                             <div
                               className={`w-9 h-9 rounded-lg border flex items-center justify-center font-black text-xs tabular-nums ${
                                 (serverFeedback?.isPassed ?? quizScore.percent >= 60)
-                                  ? "bg-emerald-tint text-emerald-text border-emerald-accent/30"
-                                  : "bg-amber-tint text-amber-text border-amber-accent/30"
+                                  ? "bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 border-emerald-200/70 dark:border-emerald-800/60"
+                                  : "bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 border-amber-200/70 dark:border-amber-800/60"
                               }`}
                             >
                               {serverFeedback?.accuracy ?? quizScore.percent}%
@@ -1140,7 +1140,7 @@ export function ReadingPracticeStudio({
                               <span
                                 className={`text-[0.6875rem] font-semibold ${
                                   (serverFeedback?.xpEarned ?? 0) > 0
-                                    ? "text-emerald-text"
+                                    ? "text-emerald-600 dark:text-emerald-400"
                                     : "text-sub"
                                 }`}
                               >
@@ -1152,7 +1152,7 @@ export function ReadingPracticeStudio({
                           <button
                             type="button"
                             onClick={handleResetQuiz}
-                            className="h-11 lg:h-8 px-3 rounded-lg border border-theme text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                            className="px-2.5 py-1.5 rounded-lg border border-theme text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Làm lại</span>
@@ -1162,7 +1162,7 @@ export function ReadingPracticeStudio({
                         {roadmapReturnUrl ? (
                           <Link
                             href={roadmapReturnUrl}
-                            className="w-full h-11 lg:h-9 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                            className="w-full h-9 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
                           >
                             <span>
                               {roadmapUnitNumber
@@ -1175,7 +1175,7 @@ export function ReadingPracticeStudio({
                           <button
                             type="button"
                             onClick={() => router.push(`/study/reading/${nextPassage.id}`)}
-                            className="w-full h-11 lg:h-9 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                            className="w-full h-9 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
                           >
                             <span>Bài đọc tiếp theo</span>
                             <ArrowRight className="w-4 h-4 stroke-[2.5]" />
@@ -1184,7 +1184,7 @@ export function ReadingPracticeStudio({
                           <button
                             type="button"
                             onClick={handleBack}
-                            className="w-full h-11 lg:h-9 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                            className="w-full h-9 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                           >
                             <span>Quay lại danh mục</span>
                           </button>
@@ -1216,13 +1216,13 @@ export function ReadingPracticeStudio({
                         handleWordClick(dictSearchQuery.trim());
                       }
                     }}
-                    className="w-full h-11 pl-10 pr-20 text-base sm:text-sm font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
+                    className="w-full h-10 pl-10 pr-20 text-base sm:text-sm font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:bg-surface transition-all"
                   />
                   {dictSearchQuery.trim() && (
                     <button
                       type="button"
                       onClick={() => handleWordClick(dictSearchQuery.trim())}
-                      className="absolute right-0 lg:right-1 top-1/2 -translate-y-1/2 h-11 lg:h-9 px-3.5 lg:px-3 rounded-full bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold cursor-pointer transition-colors"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 sm:py-1 rounded-full bg-brand hover:bg-brand-hover text-white text-xs font-bold cursor-pointer transition-colors"
                     >
                       Tra từ
                     </button>
@@ -1259,11 +1259,11 @@ export function ReadingPracticeStudio({
                               type="button"
                               onClick={() => handleCopyIpa(selectedDeepWord.ipa)}
                               aria-label="Sao chép phiên âm IPA"
-                              className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-muted-theme hover:text-main cursor-pointer"
+                              className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
                               title="Sao chép phiên âm IPA"
                             >
                               {copiedIpa ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-text" />
+                                <Check className="w-3.5 h-3.5 text-emerald-500" />
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
@@ -1275,15 +1275,15 @@ export function ReadingPracticeStudio({
                           type="button"
                           disabled={isWordSaved(selectedDeepWord.word) || isSavingWord}
                           onClick={() => handleSaveToNotebook(selectedDeepWord)}
-                          className={`h-11 lg:h-8 px-3 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 active:scale-95 ${
+                          className={`h-8 px-3 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 active:scale-95 ${
                             isWordSaved(selectedDeepWord.word)
-                              ? "bg-emerald-tint border-emerald-accent/40 text-emerald-text cursor-default"
-                              : "bg-surface border-theme text-main hover:border-brand/50 hover:text-brand-text cursor-pointer"
+                              ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                              : "bg-surface border-theme text-main hover:border-brand/50 hover:text-brand-text"
                           }`}
                         >
                           {isWordSaved(selectedDeepWord.word) ? (
                             <>
-                              <BookmarkCheck className="w-3.5 h-3.5 text-emerald-text" />
+                              <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600" />
                               <span>Đã lưu</span>
                             </>
                           ) : (
@@ -1300,7 +1300,7 @@ export function ReadingPracticeStudio({
                         <button
                           type="button"
                           onClick={() => speakLessonText(selectedDeepWord.word, { rate: 1.0 })}
-                          className="min-h-[2.75rem] lg:min-h-[2.25rem] px-3 py-1.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="min-h-[2.25rem] px-3 py-1.5 rounded-full bg-brand-tint hover:bg-brand text-brand-text hover:text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Volume2 className="w-3.5 h-3.5" />
                           <span>Nghe chuẩn (1.0x)</span>
@@ -1308,7 +1308,7 @@ export function ReadingPracticeStudio({
                         <button
                           type="button"
                           onClick={() => speakLessonText(selectedDeepWord.word, { rate: 0.75 })}
-                          className="min-h-[2.75rem] lg:min-h-[2.25rem] px-3 py-1.5 rounded-full bg-surface-hover hover:bg-surface border border-theme text-sub hover:text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="min-h-[2.25rem] px-3 py-1.5 rounded-full bg-surface-hover hover:bg-surface border border-theme text-sub hover:text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Volume1 className="w-3.5 h-3.5" />
                           <span>Nghe chậm (0.75x)</span>
@@ -1342,7 +1342,7 @@ export function ReadingPracticeStudio({
                             type="button"
                             aria-label="Nghe câu ví dụ"
                             onClick={() => speakLessonText(selectedDeepWord.example)}
-                            className="w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center rounded-md text-brand-text hover:bg-brand-tint cursor-pointer"
+                            className="p-1 rounded-md text-brand-text hover:bg-brand-tint cursor-pointer"
                             title="Nghe câu ví dụ"
                           >
                             <Volume2 className="w-3.5 h-3.5" />
@@ -1357,7 +1357,7 @@ export function ReadingPracticeStudio({
                     {/* Real Synonyms Only */}
                     {selectedDeepWord.synonyms && selectedDeepWord.synonyms.length > 0 && (
                       <div className="space-y-2">
-                        <span className="text-[0.6875rem] font-bold text-muted-theme uppercase tracking-wider block">
+                        <span className="text-[0.6875rem] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider block">
                           Từ đồng nghĩa
                         </span>
                         <div className="flex flex-wrap gap-1.5">
@@ -1366,7 +1366,7 @@ export function ReadingPracticeStudio({
                               key={sIdx}
                               type="button"
                               onClick={() => handleWordClick(s)}
-                              className="min-h-[2.75rem] lg:min-h-0 px-3 py-1 rounded-full bg-surface-hover text-xs font-semibold text-main hover:bg-brand hover:text-[var(--color-primary-contrast)] cursor-pointer transition-colors"
+                              className="px-3 py-1 rounded-full bg-surface-hover text-xs font-semibold text-main hover:bg-brand hover:text-white cursor-pointer transition-colors"
                             >
                               {s}
                             </button>
@@ -1393,7 +1393,7 @@ export function ReadingPracticeStudio({
                             key={i}
                             type="button"
                             onClick={() => handleWordClick(v.word)}
-                            className={`min-h-[2.75rem] lg:min-h-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                               isThisSelected
                                 ? "bg-brand-tint text-brand-text border-brand-subtle font-bold"
                                 : "bg-canvas-subtle border-theme text-main hover:border-brand/50"

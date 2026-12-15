@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAuthStore } from "@/stores/authStore";
+import { useUserStore } from "@/stores/userStore";
 import { useVocabularyStore } from "@/stores/vocabularyStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { LEVEL_TITLES } from "@/shared/constants";
@@ -61,10 +61,10 @@ function readLocalSkillMinutes(userId?: string): SkillMinutes {
 }
 
 export function useProfileManager() {
-  const user = useAuthStore((state) => state.user);
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const checkSession = useAuthStore((state) => state.checkSession);
-  const updateProfile = useAuthStore((state) => state.updateProfile);
+  const user = useUserStore((state) => state.user);
+  const isAuthenticated = useUserStore((state) => state.isAuthenticated);
+  const checkSession = useUserStore((state) => state.checkSession);
+  const updateProfile = useUserStore((state) => state.updateProfile);
   const learned = useVocabularyStore((state) => state.learned);
   const { addToast } = useNotificationStore();
 
@@ -90,7 +90,7 @@ export function useProfileManager() {
   const inFlightOverviewRef = useRef<Promise<void> | null>(null);
 
   const refreshOverview = useCallback(async () => {
-    const authState = useAuthStore.getState();
+    const authState = useUserStore.getState();
     const activeUser = authState.user;
     if (!authState.isAuthenticated || !isAuthenticatedUserId(activeUser?.id)) {
       setLocalSkillMinutes(readLocalSkillMinutes(activeUser?.id));
@@ -114,9 +114,9 @@ export function useProfileManager() {
           setOverview(json.data as ProfileOverviewResponse);
           const p = json.data.profile;
           if (p) {
-            const currentStoreUser = useAuthStore.getState().user;
+            const currentStoreUser = useUserStore.getState().user;
             if (currentStoreUser && currentStoreUser.id === p.id) {
-              useAuthStore.setState({
+              useUserStore.setState({
                 user: {
                   ...currentStoreUser,
                   level: p.level,
@@ -325,19 +325,32 @@ export function useProfileManager() {
         }
 
         const nextEmoji =
-          data.data?.avatarEmoji ??
-          (equip ? EQUIPPED_COSMETIC_EMOJI[itemId] || user?.avatarEmoji || "" : "");
+          data.data && "avatarEmoji" in data.data
+            ? (data.data.avatarEmoji ?? "")
+            : equip
+            ? EQUIPPED_COSMETIC_EMOJI[itemId] || user?.avatarEmoji || ""
+            : "";
         setSelectedEmoji(nextEmoji);
 
         if (user) {
-          useAuthStore.setState({
-            user: {
-              ...user,
-              avatarEmoji: nextEmoji,
-              activeAvatarFrame: data.data?.activeAvatarFrame ?? user.activeAvatarFrame,
-              activeChatBubble: data.data?.activeChatBubble ?? user.activeChatBubble,
-            },
-          });
+          const updatedUser = {
+            ...user,
+            avatarEmoji: nextEmoji,
+            activeAvatarFrame:
+              data.data && "activeAvatarFrame" in data.data
+                ? data.data.activeAvatarFrame
+                : user.activeAvatarFrame,
+            activeChatBubble:
+              data.data && "activeChatBubble" in data.data
+                ? data.data.activeChatBubble
+                : user.activeChatBubble,
+          };
+          useUserStore.setState({ user: updatedUser });
+          if (typeof window !== "undefined") {
+            try {
+              localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
+            } catch {}
+          }
         }
 
         addToast({

@@ -52,10 +52,10 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
           onClick={handleNodeClick}
           className="absolute -top-9 z-20 flex flex-col items-center cursor-pointer animate-bounce motion-reduce:animate-none whitespace-nowrap"
         >
-          <div className="px-3.5 py-1 rounded-xl bg-amber-accent text-[var(--text-inverse)] text-xs font-bold font-display uppercase tracking-wider shadow-md whitespace-nowrap">
+          <div className="px-3.5 py-1 rounded-xl bg-amber-500 text-white text-xs font-bold font-display uppercase tracking-wider shadow-md shadow-amber-500/30 whitespace-nowrap">
             THI THỬ TỔNG HỢP!
           </div>
-          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-[var(--color-warning)]" />
+          <div className="w-0 h-0 border-x-4 border-x-transparent border-t-6 border-t-amber-500" />
         </Link>
       )}
 
@@ -77,7 +77,7 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
                 cx="50"
                 cy="50"
                 r="46"
-                className="stroke-[var(--color-warning)] transition-all duration-500 ease-out"
+                className="stroke-amber-500 dark:stroke-amber-400 transition-all duration-500 ease-out"
                 strokeWidth="6"
                 strokeDasharray="289"
                 strokeDashoffset={Math.round(
@@ -102,9 +102,9 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             aria-disabled="true"
             title={`Cột Mốc ${step.stepNumber} đang khóa — Hoàn thành các chặng trước đó để mở khóa`}
             aria-label={`Chặng ${step.stepNumber}: ${step.title} (Đang khóa)`}
-            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface-hover text-muted-theme border-b-[6px] border-theme-strong shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-primary-ring)]"
+            className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-not-allowed bg-surface-hover text-muted-theme border-b-[6px] border-theme-strong shadow-xs active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-slate-300/60"
           >
-            <div className="absolute inset-x-3 top-1.5 h-6 bg-[var(--color-primary-contrast)]/20 rounded-t-full pointer-events-none" />
+            <div className="absolute inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
             <div className="relative z-10 flex items-center justify-center">
               {step.stepNumber === 144 ? (
                 <Crown className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] text-muted-theme fill-transparent" />
@@ -119,27 +119,27 @@ const ZiczacMilestoneCheckpointComponent: React.FC<ZiczacMilestoneCheckpointProp
             onClick={handleNodeClick}
             title={step.title}
             aria-label={`Chặng ${step.stepNumber}: ${step.title}`}
-            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-primary-ring)] ${
+            className={`relative w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/40 ${
               isCompleted
-                ? "bg-emerald-accent hover:bg-[var(--color-success-hover)] text-[var(--color-primary-contrast)] border-b-[6px] border-[var(--color-success-lip)] shadow-md active:translate-y-[4px] active:border-b-[2px]"
-                : "bg-amber-accent hover:opacity-95 text-[var(--text-inverse)] border-b-[6px] border-[var(--warning-600)] shadow-lg active:translate-y-[4px] active:border-b-[2px] scale-105"
+                ? "bg-emerald-500 hover:bg-emerald-400 text-white border-b-[6px] border-emerald-700 shadow-md shadow-emerald-600/20 active:translate-y-[4px] active:border-b-[2px]"
+                : "bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-white border-b-[6px] border-amber-700 shadow-lg shadow-amber-500/30 active:translate-y-[4px] active:border-b-[2px] scale-105"
             }`}
           >
             {/* Specular Gloss Curve */}
-            <div className="absolute inset-x-3 top-1.5 h-6 bg-[var(--color-primary-contrast)]/20 rounded-t-full pointer-events-none" />
+            <div className="absolute inset-x-3 top-1.5 h-6 bg-white/20 rounded-t-full pointer-events-none" />
 
             {/* Icon: Luôn hiển thị Trophy/Crown; kích thước w-7 h-7 đồng bộ nút thường */}
             <div className="relative z-10 flex items-center justify-center">
               {step.stepNumber === 144 ? (
                 <Crown
                   className={`w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] ${
-                    isCompleted ? "text-[var(--color-primary-contrast)]" : "text-[var(--text-inverse)]"
+                    isCompleted ? "fill-emerald-100 text-white" : "fill-amber-100 text-white"
                   }`}
                 />
               ) : (
                 <Trophy
                   className={`w-7 h-7 sm:w-8 sm:h-8 stroke-[2.4] ${
-                    isCompleted ? "text-[var(--color-primary-contrast)]" : "text-[var(--text-inverse)]"
+                    isCompleted ? "fill-emerald-100 text-white" : "fill-amber-100 text-white"
                   }`}
                 />
               )}

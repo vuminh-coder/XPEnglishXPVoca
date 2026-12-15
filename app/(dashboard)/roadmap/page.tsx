@@ -3,30 +3,17 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, Compass, Play, Search, Target, X } from "lucide-react";
+import { Play, Search, X } from "lucide-react";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { ProgressSuiteNavTabs } from "@/shared/components/layout/nav-tabs";
 import { useNotificationStore } from "@/stores/notificationStore";
-import { useStudyPlanStore } from "@/stores/studyPlanStore";
-import { useAuthStore } from "@/stores/authStore";
 import { useRoadmapManager } from "@/features/roadmap/hooks/useRoadmapManager";
 import { ZiczacRoadmapPathway } from "@/features/roadmap/components/ziczac/ZiczacRoadmapPathway";
 import { getStepPracticeUrl } from "@/features/roadmap/components/ziczac/ZiczacStepNode";
-import { isAuthenticatedRoadmapUser } from "@/features/roadmap/utils/roadmapSessionSync";
-import {
-  getHeaderDockOffset,
-  parseInitialUnitNumber,
-} from "@/features/roadmap/utils/unitScrollSpy";
+import { parseInitialUnitNumber } from "@/features/roadmap/utils/unitScrollSpy";
 import { ZiczacPathStep } from "@/features/roadmap/types";
 import RoadmapLoading from "./loading";
-
-const SECTION_QUICK_JUMPS = [
-  { id: "a1", label: "A1 (U1)", unit: 1 },
-  { id: "a1plus", label: "A1+ (U7)", unit: 7 },
-  { id: "a2", label: "A2 (U13)", unit: 13 },
-  { id: "a2plus", label: "A2+ (U19)", unit: 19 },
-] as const;
 
 function RoadmapContent() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -42,22 +29,20 @@ function RoadmapContent() {
     getStepProgress,
     nextActiveStep,
     roadmapLoadError,
-    overallProgress,
-    completedStepsCount,
-    totalStepsCount,
   } = useRoadmapManager();
 
-  const user = useAuthStore((s) => s.user);
-  const studyPlan = useStudyPlanStore((s) => s.plan);
-  const loadStudyPlan = useStudyPlanStore((s) => s.loadPlan);
+  const addToast = useNotificationStore((s) => s.addToast);
 
   useEffect(() => {
-    if (isAuthenticatedRoadmapUser(user?.id)) {
-      void loadStudyPlan();
+    if (roadmapLoadError) {
+      addToast({
+        type: "warning",
+        title: "Chưa đồng bộ được lộ trình",
+        message: roadmapLoadError,
+      });
     }
-  }, [user?.id, loadStudyPlan]);
+  }, [roadmapLoadError, addToast]);
 
-  const addToast = useNotificationStore((s) => s.addToast);
   const nextActiveStepUrl = nextActiveStep
     ? getStepPracticeUrl(
         nextActiveStep,
@@ -76,22 +61,6 @@ function RoadmapContent() {
     },
     [addToast, nextActiveStep]
   );
-
-  const handleJumpToUnit = useCallback((unitNumber: number) => {
-    if (typeof window === "undefined") return;
-    setSearchQuery("");
-    window.requestAnimationFrame(() => {
-      const targetEl = document.getElementById(`unit-${unitNumber}`);
-      if (!targetEl) return;
-      const offset = getHeaderDockOffset(window.innerWidth);
-      const top = targetEl.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
-    });
-  }, []);
-
-  const planGoalText = studyPlan?.targetExam
-    ? `${studyPlan.targetExam}${studyPlan.targetScore ? ` ${studyPlan.targetScore}` : ""}${studyPlan.currentLevel ? ` · ${studyPlan.currentLevel}` : ""}`
-    : "Chưa thiết lập mục tiêu cá nhân";
 
   return (
     <PageEntranceWrapper
@@ -112,7 +81,7 @@ function RoadmapContent() {
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href={nextActiveStepUrl}
-              className="min-h-[2.75rem] h-11 sm:h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0 font-display"
+              className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shrink-0 font-display"
               title={`Tiếp tục: Chặng ${nextActiveStep?.stepNumber ?? 1} - ${nextActiveStep?.title ?? ""}`}
             >
               <Play className="w-3.5 h-3.5 fill-current shrink-0" />
@@ -124,60 +93,9 @@ function RoadmapContent() {
         <ProgressSuiteNavTabs />
       </AppTopHeader>
 
-      {/* 2. UNIFIED MAIN CONTAINER */}
-      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-3 sm:space-y-4 pt-2 sm:pt-3 lg:pt-6">
-        {/* Editorial Heading + StudyPlan Goal Strip & Quick Level Jumps (RM-06 & RM-07) */}
-        <header className="space-y-3 pb-3 border-b border-theme">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-baseline gap-2.5 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-extrabold font-display text-main tracking-tight">
-                  Lộ Trình Học 144 Chặng
-                </h1>
-                <span className="text-xs font-mono font-bold text-brand-text tabular-nums">
-                  {completedStepsCount}/{totalStepsCount} chặng · {overallProgress}%
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-sub flex items-center gap-1.5 flex-wrap">
-                <Target className="w-3.5 h-3.5 text-brand-text shrink-0" />
-                <span>Mục tiêu: {planGoalText}</span>
-                <span className="text-muted-theme" aria-hidden="true">·</span>
-                <Link
-                  href="/onboarding"
-                  className="font-semibold text-brand-text hover:underline inline-flex items-center gap-1 min-h-[2.75rem] sm:min-h-0"
-                >
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>Đánh giá &amp; chọn mục tiêu</span>
-                </Link>
-              </p>
-            </div>
-
-            <div className="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Nhảy nhanh theo trình độ">
-              {SECTION_QUICK_JUMPS.map((sec) => (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => handleJumpToUnit(sec.unit)}
-                  className="min-h-[2.75rem] sm:min-h-[2rem] px-3 sm:px-2.5 rounded-lg bg-surface border border-theme hover:border-brand/50 hover:bg-surface-hover text-xs font-semibold text-sub hover:text-main transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {sec.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {roadmapLoadError && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-amber-tint border border-amber-accent/35 text-xs font-medium text-amber-text flex items-center gap-2"
-            >
-              <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>{roadmapLoadError}</span>
-            </div>
-          )}
-        </header>
-
-        {/* Desktop-only Inline Search & Primary Continue CTA */}
+      {/* 2. UNIFIED MAIN CONTAINER (Matching SentenceBuilder & WordLink max-width & margins) */}
+      <div className="w-full max-w-3xl lg:max-w-4xl mx-auto px-4 sm:px-6 space-y-2 sm:space-y-4 pt-0 sm:pt-1 lg:pt-5">
+        {/* Desktop-only Inline Search & Primary Continue CTA (No AppTopHeader chrome on Desktop) */}
         <div className="hidden lg:flex items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <label htmlFor="roadmap-desktop-search" className="sr-only">
@@ -190,14 +108,14 @@ function RoadmapContent() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm kiếm bài học, chủ đề..."
-              className="w-full h-10 pl-10 pr-9 rounded-xl bg-surface border border-theme text-base sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all shadow-2xs"
+              className="w-full h-10 pl-10 pr-9 rounded-xl bg-surface border border-theme text-sm font-medium text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all shadow-2xs"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -206,7 +124,7 @@ function RoadmapContent() {
 
           <Link
             href={nextActiveStepUrl}
-            className="h-10 px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-sm font-bold shadow-xs flex items-center gap-2 cursor-pointer active:scale-95 transition-all shrink-0 font-display"
+            className="h-10 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-bold shadow-xs flex items-center gap-2 cursor-pointer active:scale-95 transition-all shrink-0 font-display"
             title={`Tiếp tục: Chặng ${nextActiveStep?.stepNumber ?? 1} - ${nextActiveStep?.title ?? ""}`}
           >
             <Play className="w-3.5 h-3.5 fill-current shrink-0" />

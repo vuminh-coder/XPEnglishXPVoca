@@ -662,6 +662,9 @@ export const useUserStore = create<UserState>((set, get) => ({
       void import("./examCatalogStore")
         .then((m) => m.useExamCatalogStore.getState().resetUserSession(mergedUser.id))
         .catch(() => {});
+      void import("./studyPlanStore")
+        .then((m) => m.useStudyPlanStore.getState().resetForUser(mergedUser.id))
+        .catch(() => {});
     }
     useVocabularyStore.getState().loadLearnedWords(mergedUser.id);
     if (isRealAuthenticatedId(mergedUser.id)) {
@@ -982,6 +985,9 @@ export const useUserStore = create<UserState>((set, get) => ({
     useStudyRoomStore.getState().resetForUser(null);
     useAnalyticsCatalogStore.getState().resetCatalog(null);
     useReadingCatalogStore.getState().resetForUser(null);
+    void import("./studyPlanStore")
+      .then((m) => m.useStudyPlanStore.getState().resetForUser(null))
+      .catch(() => {});
     if (typeof window !== "undefined") {
       localStorage.removeItem("xp_voca_active_userId");
       if (prevUserId) {
@@ -994,6 +1000,9 @@ export const useUserStore = create<UserState>((set, get) => ({
         localStorage.removeItem(`xp_voca_bookmarked_${prevUserId}`);
         localStorage.removeItem(`xp_bookmarked_words_${prevUserId}`);
         localStorage.removeItem(`xp_grammar_progress_${prevUserId}`);
+        localStorage.removeItem(`xp_user_settings_${prevUserId}`);
+        localStorage.removeItem(`xp_daily_challenges_${prevUserId}`);
+        localStorage.removeItem(`xp_voca_study_plan_${prevUserId}`);
         try {
           const quickPrefix = `xp_quick_vocab_reward_${prevUserId}_`;
           for (let i = localStorage.length - 1; i >= 0; i--) {

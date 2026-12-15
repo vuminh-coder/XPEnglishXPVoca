@@ -18,10 +18,10 @@ export default function CommunityError({ error, reset }: ErrorProps) {
     <div className="flex flex-col items-center justify-center min-h-[70vh] px-4 py-12 text-center select-none animate-fade-in">
       <div className="w-full max-w-md p-6 sm:p-8 rounded-2xl bg-surface/95 backdrop-blur-2xl border border-theme shadow-xl flex flex-col items-center space-y-5 relative overflow-hidden">
         {/* Top ambient glow line */}
-        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[var(--color-warning)]/60 to-transparent" />
+        <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-amber-500/60 to-transparent" />
 
         {/* Hero Icon Badge */}
-        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-tint border border-amber-accent/40 flex items-center justify-center text-amber-text shadow-sm shrink-0">
+        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/80 dark:border-amber-800/80 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-sm shrink-0">
           <AlertCircle className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.2]" />
         </div>
 
@@ -35,7 +35,7 @@ export default function CommunityError({ error, reset }: ErrorProps) {
           </p>
 
           {error.message && (
-            <div className="text-xs font-mono p-3 rounded-xl bg-amber-tint border border-amber-accent/40 text-amber-text max-h-24 overflow-y-auto break-all mt-3 text-left">
+            <div className="text-xs font-mono p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-900/40 text-amber-800 dark:text-amber-300 max-h-24 overflow-y-auto break-all mt-3 text-left">
               {error.message}
             </div>
           )}
@@ -46,7 +46,7 @@ export default function CommunityError({ error, reset }: ErrorProps) {
           <button
             type="button"
             onClick={() => reset()}
-            className="flex-1 h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs active:scale-95"
+            className="flex-1 h-11 px-4 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs active:scale-95"
           >
             <RotateCcw className="w-4 h-4" />
             <span>Thử lại</span>

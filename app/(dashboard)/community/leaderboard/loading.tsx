@@ -5,7 +5,7 @@ import { CommunityHeaderSkeleton } from "@/features/community/components/Communi
 export default function LeaderboardLoading() {
   return (
     <div
-      className="min-h-screen bg-canvas pb-44 lg:pb-12 px-0 font-sans select-none"
+      className="min-h-screen bg-canvas pb-20 sm:pb-12 px-0 font-sans select-none"
       aria-busy="true"
       aria-label="Đang tải bảng xếp hạng học viên"
     >
@@ -16,7 +16,7 @@ export default function LeaderboardLoading() {
           <div className="lg:col-span-8 lg:pr-8 space-y-6">
             {/* Period + Criterion Stacked Mobile / Split Desktop Filter Bar */}
             <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-theme">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-200/80 dark:border-slate-800/80">
                 <div className="flex gap-5">
                   <ShimmerBox className="h-4 w-16 rounded" />
                   <ShimmerBox className="h-4 w-20 rounded" />
@@ -43,7 +43,7 @@ export default function LeaderboardLoading() {
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="border-b sm:border border-theme sm:rounded-xl py-4 px-3 flex items-center gap-3"
+                    className="border-b sm:border border-slate-200/80 dark:border-slate-800/80 sm:rounded-xl py-4 px-3 flex items-center gap-3"
                   >
                     <ShimmerCircle size="w-10 h-10" />
                     <div className="space-y-1.5 flex-1">
@@ -58,7 +58,7 @@ export default function LeaderboardLoading() {
             {/* Ranks Table Section + Header */}
             <div className="space-y-2.5">
               <ShimmerBox className="h-4 w-36 rounded" />
-              <div className="divide-y divide-[var(--xp-border)] border-t border-theme">
+              <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70 border-t border-slate-200/80 dark:border-slate-800/80">
                 {[0, 1, 2, 3, 4].map((i) => (
                   <div key={i} className="py-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -76,7 +76,7 @@ export default function LeaderboardLoading() {
             </div>
           </div>
 
-          <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-5 divide-y divide-[var(--xp-border)] [&>*:not(:first-child)]:pt-5">
+          <div className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
             <div className="space-y-3">
               <ShimmerBox className="h-4 w-28 rounded" />
               <div className="grid grid-cols-2 gap-3">

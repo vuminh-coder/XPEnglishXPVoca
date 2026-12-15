@@ -43,14 +43,14 @@ export function GrammarAiCompanion({
       className={`space-y-4 ${className}`}
     >
       {/* Unboxed Header with 4-point Diamond Mark matching AI Conversation */}
-      <div className="flex items-start justify-between gap-3 pb-3 border-b border-theme">
+      <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex items-center gap-2.5 min-w-0">
           <AiSparkleAvatar label="AI Tutor" isActive={chatLoading} size="sm" />
           <div className="min-w-0">
-            <h2 className="text-sm font-bold text-main font-display">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white font-display">
               AI Tutor · Ngữ pháp
             </h2>
-            <p className="text-xs text-sub truncate">
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
               Hỏi đáp trực tiếp về {topicName}
             </p>
           </div>
@@ -62,7 +62,7 @@ export function GrammarAiCompanion({
             onClick={onClearChat}
             title="Xóa đoạn hội thoại"
             aria-label="Xóa hội thoại AI Tutor"
-            className="min-h-[2.75rem] lg:min-h-[1.75rem] px-3 lg:px-2 rounded-lg text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+            className="h-7 px-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 inline-flex items-center gap-1 cursor-pointer transition-colors shrink-0"
           >
             <RotateCcw className="w-3 h-3" />
             <span>Mới</span>
@@ -73,17 +73,17 @@ export function GrammarAiCompanion({
       {/* Conversation History OR Unboxed Editorial Hairline Prompt Links */}
       {chatMessages.length === 0 ? (
         <div className="space-y-1.5">
-          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme">
+          <p className="text-[0.6875rem] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Gợi ý câu hỏi nhanh
           </p>
-          <div className="divide-y divide-[var(--xp-border)] border-t border-theme">
+          <div className="divide-y divide-slate-200/70 dark:divide-slate-800/80 border-t border-slate-200/75 dark:border-slate-800">
             {prompts.map((promptText, idx) => (
               <button
                 key={`${promptText}-${idx}`}
                 type="button"
                 disabled={chatLoading}
                 onClick={() => onSendMessage(promptText)}
-                className="w-full min-h-[2.75rem] lg:min-h-0 py-2.5 flex items-center justify-between gap-2 text-left text-xs sm:text-[0.8125rem] font-medium text-sub hover:text-brand-text cursor-pointer transition-colors group disabled:opacity-50"
+                className="w-full py-2.5 flex items-center justify-between gap-2 text-left text-xs sm:text-[0.8125rem] font-medium text-sub hover:text-brand-text cursor-pointer transition-colors group disabled:opacity-50"
               >
                 <span className="leading-snug">{promptText}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-muted-theme group-hover:text-brand-text shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -92,7 +92,7 @@ export function GrammarAiCompanion({
           </div>
         </div>
       ) : (
-        <div role="log" aria-live="polite" aria-label="Lịch sử hội thoại AI Tutor" className="space-y-3 max-h-[22.5rem] overflow-y-auto pr-1">
+        <div className="space-y-3 max-h-[22.5rem] overflow-y-auto pr-1">
           {chatMessages.map((msg, idx) => {
             const isUser = msg.role === "user";
             return (
@@ -104,7 +104,7 @@ export function GrammarAiCompanion({
                 <div
                   className={`max-w-[90%] text-xs sm:text-[0.8125rem] leading-relaxed whitespace-pre-wrap ${
                     isUser
-                      ? "rounded-xl px-3.5 py-2 bg-brand text-[var(--color-primary-contrast)] font-medium"
+                      ? "rounded-xl px-3.5 py-2 bg-brand text-white font-medium"
                       : "py-0.5 text-main"
                   }`}
                 >
@@ -115,7 +115,7 @@ export function GrammarAiCompanion({
           })}
 
           {chatLoading && (
-            <div role="status" aria-live="polite" className="flex items-center gap-2 text-xs text-sub">
+            <div className="flex items-center gap-2 text-xs text-sub">
               <AiSparkleAvatar label="AI Tutor" isActive size="sm" />
               <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-text" />
               <span>AI Tutor đang phân tích...</span>
@@ -167,7 +167,7 @@ export function GrammarAiCompanion({
               type="button"
               onClick={() => onSendMessage(chatInput)}
               disabled={!chatInput.trim() || chatLoading}
-              className="min-h-[2.75rem] lg:min-h-[2rem] px-3.5 lg:px-3 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-surface-hover disabled:text-muted-theme text-[var(--color-primary-contrast)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+              className="h-9 sm:h-8 px-3 rounded-lg bg-brand hover:bg-brand-hover disabled:bg-surface-hover disabled:text-muted-theme text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
             >
               {chatLoading ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

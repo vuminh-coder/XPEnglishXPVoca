@@ -102,7 +102,7 @@ export function AiConversationShareModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng thẻ chứng nhận"
-            className="w-10 h-10 rounded-xl hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center cursor-pointer transition-colors shrink-0"
+            className="w-8 h-8 rounded-xl hover:bg-surface-hover text-sub hover:text-main flex items-center justify-center cursor-pointer transition-colors"
             title="Đóng modal"
           >
             <X className="w-4 h-4" aria-hidden="true" />

@@ -10,7 +10,7 @@ import {
   User,
   Volume2,
 } from "lucide-react";
-import { useAuthStore } from "@/stores/authStore";
+import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { AppTopHeader } from "@/shared/components/layout/AppTopHeader";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
@@ -154,10 +154,23 @@ function subscribeTtsSettings(onStoreChange: () => void): () => void {
   };
 }
 
+const EMPTY_OVERRIDE: Partial<UserSettings> = {};
+
 export default function SettingsPage() {
-  const { user, isAuthenticated, updateUserStats, logout, checkSession } = useAuthStore();
+  const { user, isAuthenticated, updateUserStats, logout, checkSession } = useUserStore();
   const { addToast } = useNotificationStore();
-  const [localOverride, setLocalOverride] = useState<Partial<UserSettings>>({});
+  const [localOverrideState, setLocalOverrideState] = useState<{
+    userId: string;
+    values: Partial<UserSettings>;
+  } | null>(null);
+  const activeUserKey = user?.id || "anon";
+  const localOverride = useMemo(
+    () =>
+      localOverrideState && localOverrideState.userId === activeUserKey
+        ? localOverrideState.values
+        : EMPTY_OVERRIDE,
+    [localOverrideState, activeUserKey]
+  );
   const [aliasDraftState, setAliasDraftState] = useState<{ userId: string; value: string } | null>(
     null
   );
@@ -230,23 +243,56 @@ export default function SettingsPage() {
     return <SettingsPageSkeleton />;
   }
 
-  const updateSetting = <K extends keyof UserSettings>(key: K, value: UserSettings[K]) => {
-    const updated = { ...settings, [key]: value };
-    setLocalOverride((prev) => ({ ...prev, [key]: value }));
+  const updateSetting = async <K extends keyof UserSettings>(key: K, value: UserSettings[K]) => {
+    const prevSettings = settings;
+    const prevPreferences = user?.preferences;
+    const updated = { ...prevSettings, [key]: value };
+    setLocalOverrideState((prev) => ({
+      userId: activeUserKey,
+      values: {
+        ...(prev && prev.userId === activeUserKey ? prev.values : {}),
+        [key]: value,
+      },
+    }));
     saveSettings(updated, user?.id);
     updateUserStats({ preferences: updated });
-    if (
+
+    const isRealUser =
       isAuthenticated &&
-      user?.id &&
-      !user.id.startsWith("local_user") &&
-      !user.id.startsWith("guest")
-    ) {
-      void fetch("/api/user/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ preferences: updated }),
-      }).catch(() => {});
+      Boolean(user?.id) &&
+      !user!.id.startsWith("local_user") &&
+      !user!.id.startsWith("guest");
+
+    if (isRealUser) {
+      try {
+        const res = await fetch("/api/user/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preferences: updated }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.success) {
+          throw new Error(json?.error || `HTTP ${res.status}`);
+        }
+      } catch {
+        setLocalOverrideState((prev) => ({
+          userId: activeUserKey,
+          values: {
+            ...(prev && prev.userId === activeUserKey ? prev.values : {}),
+            [key]: prevSettings[key],
+          },
+        }));
+        saveSettings(prevSettings, user?.id);
+        updateUserStats({ preferences: prevPreferences ?? prevSettings });
+        addToast({
+          type: "error",
+          title: "Chưa thể lưu cài đặt",
+          message: "Không thể đồng bộ cài đặt lên máy chủ. Thay đổi đã được hoàn tác.",
+        });
+        return;
+      }
     }
+
     addToast({
       type: "success",
       title: "Đã lưu cài đặt",

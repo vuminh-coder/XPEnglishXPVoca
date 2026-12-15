@@ -21,12 +21,8 @@
   }
 
   @media (min-width: 1024px) {
-    .left-sidebar.collapsed,
-    .studio-sidebar-collapsed .left-sidebar {
+    .left-sidebar.collapsed {
       width: var(--sidebar-collapsed-width) !important;
-    }
-    .studio-sidebar-collapsed .left-sidebar {
-      transition: none !important;
     }
   }
 

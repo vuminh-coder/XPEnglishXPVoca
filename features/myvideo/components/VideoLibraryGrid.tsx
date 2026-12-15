@@ -62,12 +62,12 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
   const [fallbackThumbs, setFallbackThumbs] = React.useState<Record<string, boolean>>({});
 
   return (
-    <div className="space-y-4 pt-2 border-t border-theme">
+    <div className="space-y-4 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
       {/* Unboxed Library Header + Underline Status Tabs + Search Input */}
       <div className="space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-1 border-b border-theme">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-1 border-b border-slate-200/80 dark:border-slate-800">
           <div className="flex flex-wrap items-center gap-4 min-w-0">
-            <h2 className="text-base sm:text-lg font-extrabold text-main font-display shrink-0">
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white font-display shrink-0">
               Thư viện bài học
             </h2>
 
@@ -95,7 +95,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                     {f.isFav && (
                       <Star
                         className={`w-3 h-3 ${
-                          active ? "fill-[var(--color-warning)] text-amber-accent" : "text-muted-theme"
+                          active ? "fill-amber-400 text-amber-500" : "text-muted-theme"
                         }`}
                       />
                     )}
@@ -117,7 +117,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm video hoặc tên kênh..."
-                className="w-full h-11 sm:h-9 pl-9 pr-3.5 rounded-xl bg-surface-input border border-theme text-base sm:text-xs font-medium text-main focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
+                className="w-full h-9 pl-9 pr-3.5 rounded-xl bg-surface-input border border-theme text-xs font-medium text-main focus:border-brand focus:ring-1 focus:ring-brand focus:outline-hidden transition-colors placeholder:text-muted-theme"
               />
             </div>
           </div>
@@ -172,18 +172,18 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                   {/* Clean Unboxed Thumbnail (Zero permanent middle-face circles or top star overlays) */}
                   <div
                     data-testid="editorial-card-thumb"
-                    className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-[var(--neutral-950)] shrink-0 transition-all duration-300 ${
+                    className={`relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-900 shrink-0 transition-all duration-300 ${
                       isActive
                         ? "ring-2 ring-brand"
-                        : "ring-1 ring-[var(--color-border)] lg:group-hover:ring-brand/40"
+                        : "ring-1 ring-slate-900/[0.06] dark:ring-white/[0.08] lg:group-hover:ring-brand/40"
                     }`}
                   >
                     {fallbackThumbs[video.id] ? (
-                      <div className="w-full h-full bg-gradient-to-br from-[var(--neutral-800)] via-[var(--xp-brand)] to-[var(--neutral-950)] flex flex-col items-start justify-end p-3 text-left select-none">
-                        <span className="text-[var(--color-primary-contrast)] opacity-80 text-[0.6875rem] font-semibold truncate max-w-full">
+                      <div className="w-full h-full bg-gradient-to-br from-slate-800 via-[var(--xp-brand)] to-slate-950 flex flex-col items-start justify-end p-3 text-left select-none">
+                        <span className="text-sky-200 text-[0.6875rem] font-semibold truncate max-w-full">
                           {video.authorName}
                         </span>
-                        <p className="text-[var(--color-primary-contrast)] text-xs font-bold font-display line-clamp-1">
+                        <p className="text-white text-xs font-bold font-display line-clamp-1">
                           {video.title}
                         </p>
                       </div>
@@ -206,21 +206,21 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
 
                     {/* Subtle Hover Play Pill */}
                     <div
-                      className={`absolute inset-0 bg-[var(--bg-modal-overlay)]/30 transition-opacity flex items-center justify-center ${
+                      className={`absolute inset-0 bg-slate-950/15 transition-opacity flex items-center justify-center ${
                         isActive ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                       }`}
                     >
-                      <div className="w-10 h-10 rounded-full bg-brand/90 text-[var(--color-primary-contrast)] flex items-center justify-center backdrop-blur-xs">
+                      <div className="w-10 h-10 rounded-full bg-brand/90 text-white flex items-center justify-center backdrop-blur-xs">
                         <Play className="w-4 h-4 fill-current ml-0.5" />
                       </div>
                     </div>
 
-                    <span className="absolute right-2 bottom-2 px-1.5 py-0.5 rounded bg-[var(--neutral-950)]/80 text-[var(--color-primary-contrast)] text-[0.6875rem] font-mono font-bold tabular-nums">
+                    <span className="absolute right-2 bottom-2 px-1.5 py-0.5 rounded bg-slate-950/80 text-white text-[0.6875rem] font-mono font-bold tabular-nums">
                       {video.duration}
                     </span>
 
                     {video.progressPercent > 0 && (
-                      <div className="absolute inset-x-0 bottom-0 h-1 bg-[var(--neutral-950)]/40 overflow-hidden">
+                      <div className="absolute inset-x-0 bottom-0 h-1 bg-slate-950/40 overflow-hidden">
                         <div
                           className="h-full bg-brand"
                           style={{ width: `${video.progressPercent}%` }}
@@ -266,10 +266,10 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                       onClick={() => onToggleFavorite(video.id)}
                       aria-label={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
                       title={video.isFavorite ? "Bỏ yêu thích" : "Đánh dấu yêu thích"}
-                      className={`min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 rounded-md transition-colors cursor-pointer ${
+                      className={`p-1 rounded-md transition-colors cursor-pointer ${
                         video.isFavorite
-                          ? "text-amber-accent"
-                          : "text-muted-theme hover:text-amber-accent"
+                          ? "text-amber-500"
+                          : "text-slate-400 hover:text-amber-500"
                       }`}
                     >
                       <Star className={`w-3.5 h-3.5 ${video.isFavorite ? "fill-current" : ""}`} />
@@ -279,7 +279,7 @@ export const VideoLibraryGrid: React.FC<VideoLibraryGridProps> = ({
                       onClick={() => onRemoveVideo(video.id)}
                       aria-label="Xóa khỏi danh sách"
                       title="Xóa khỏi danh sách"
-                      className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 rounded-md text-muted-theme hover:text-crimson-text transition-colors cursor-pointer"
+                      className="p-1 rounded-md text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

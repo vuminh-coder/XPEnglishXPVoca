@@ -45,22 +45,22 @@ function getPosBadge(pos?: string) {
     return { label: "n.", color: "bg-brand-tint text-brand-text border-brand-subtle" };
   }
   if (p.includes("verb") || p === "v" || p === "v.") {
-    return { label: "v.", color: "bg-emerald-tint text-emerald-text border-emerald-accent/25" };
+    return { label: "v.", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20" };
   }
   if (p.includes("adj") || p === "a" || p === "a.") {
-    return { label: "adj.", color: "bg-amber-tint text-amber-text border-amber-accent/25" };
+    return { label: "adj.", color: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20" };
   }
   if (p.includes("adv")) {
-    return { label: "adv.", color: "bg-ai-accent/10 text-ai-accent border-ai-accent/25" };
+    return { label: "adv.", color: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20" };
   }
   return { label: pos, color: "bg-canvas-subtle text-sub border-theme" };
 }
 
 const SRS_QUICK_ACTIONS = [
-  { quality: 0, label: "Quên", style: "bg-crimson-tint text-crimson-text border-crimson-accent/30 hover:bg-crimson-accent hover:text-[var(--color-primary-contrast)]" },
-  { quality: 2, label: "Khó", style: "bg-amber-tint text-amber-text border-amber-accent/30 hover:bg-amber-accent hover:text-[var(--color-primary-contrast)]" },
-  { quality: 4, label: "Tốt", style: "bg-brand-tint text-brand-text border-brand-subtle hover:bg-brand hover:text-[var(--color-primary-contrast)]" },
-  { quality: 5, label: "Dễ", style: "bg-emerald-tint text-emerald-text border-emerald-accent/30 hover:bg-emerald-accent hover:text-[var(--color-primary-contrast)]" },
+  { quality: 0, label: "Quên", style: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25 hover:bg-rose-600 hover:text-white" },
+  { quality: 2, label: "Khó", style: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25 hover:bg-amber-600 hover:text-white" },
+  { quality: 4, label: "Tốt", style: "bg-brand-tint text-brand-text border-brand-subtle hover:bg-brand hover:text-white" },
+  { quality: 5, label: "Dễ", style: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 hover:bg-emerald-600 hover:text-white" },
 ] as const;
 
 export default function MyVocabularyPage() {
@@ -270,31 +270,31 @@ export default function MyVocabularyPage() {
       id: "due",
       label: "Cần Ôn",
       count: dueWords.length,
-      icon: <Sparkles className="w-3.5 h-3.5 text-amber-text" />,
+      icon: <Sparkles className="w-3.5 h-3.5 text-amber-500 fill-amber-500/20" />,
     },
     {
       id: "learning",
       label: "Đang Học",
       count: learningWords.length,
-      icon: <RefreshCw className="w-3.5 h-3.5 text-brand-text" />,
+      icon: <RefreshCw className="w-3.5 h-3.5 text-sky-500" />,
     },
     {
       id: "mastered",
       label: "Đã Thuộc",
       count: masteredWords.length,
-      icon: <Crown className="w-3.5 h-3.5 text-emerald-text" />,
+      icon: <Crown className="w-3.5 h-3.5 text-emerald-500" />,
     },
     {
       id: "favorite",
       label: "Yêu Thích",
       count: favoriteWords.length,
-      icon: <Heart className="w-3.5 h-3.5 text-crimson-text fill-crimson-accent" />,
+      icon: <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />,
     },
   ];
 
   return (
     <PageEntranceWrapper
-      className="min-h-screen w-full overflow-x-clip bg-canvas space-y-4 pb-24 md:pb-12 font-sans antialiased text-main select-none"
+      className="min-h-screen bg-canvas space-y-4 pb-24 md:pb-12 font-sans antialiased text-main select-none"
       suppressHydrationWarning
     >
       {/* ─── APP TOP HEADER (56px Baseline with VocabSuiteNavTabs) ─── */}
@@ -304,9 +304,9 @@ export default function MyVocabularyPage() {
         rightDesktopContent={
           <Link
             href="/study/practice"
-            className="h-11 sm:h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-[var(--color-primary-contrast)] text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
+            className="h-9 px-3.5 rounded-xl bg-brand hover:bg-brand-hover border border-transparent border-b-2 border-b-[var(--color-primary-lip)] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:translate-y-[1px] shrink-0 font-display"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-tint stroke-[2]" />
+            <Sparkles className="w-3.5 h-3.5 text-amber-300 stroke-[2] fill-amber-300" />
             <span>Luyện Tập Ngay</span>
           </Link>
         }
@@ -324,7 +324,7 @@ export default function MyVocabularyPage() {
           <div
             role="alert"
             aria-live="polite"
-            className="p-3 rounded-xl bg-amber-tint border border-amber-accent/30 text-amber-text text-xs font-semibold flex items-center justify-between gap-3"
+            className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-2 min-w-0">
               <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -338,7 +338,7 @@ export default function MyVocabularyPage() {
                   useVocabularyStore.getState().invalidateVocabCache();
                   loadLearnedWords(user?.id || "local_user");
                 }}
-                className="min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer"
               >
                 Thử lại
               </button>
@@ -346,7 +346,7 @@ export default function MyVocabularyPage() {
                 type="button"
                 onClick={clearVocabSyncError}
                 aria-label="Đóng thông báo lỗi đồng bộ"
-                className="w-11 h-11 sm:w-7 sm:h-7 rounded-lg inline-flex items-center justify-center hover:bg-surface-hover cursor-pointer"
+                className="p-1 rounded-lg hover:bg-surface-hover cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -372,12 +372,12 @@ export default function MyVocabularyPage() {
 
           <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto text-xs bg-canvas-subtle border border-theme px-3 py-1.5 rounded-xl max-w-full">
             <span className="text-sub font-medium">Đã làm chủ:</span>
-            <span className="font-bold text-emerald-text font-mono tabular-nums">
+            <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
               {masteredWords.length}/{enrichedLearned.length} từ
             </span>
             <div className="w-20 sm:w-28 h-2 bg-surface-hover rounded-full overflow-hidden">
               <div
-                className="h-full bg-linear-to-r from-[var(--color-primary)] to-[var(--color-success)] rounded-full transition-all duration-500"
+                className="h-full bg-linear-to-r from-[var(--color-primary)] to-emerald-500 rounded-full transition-all duration-500"
                 style={{ width: `${masteryPercent}%` }}
               />
             </div>
@@ -397,7 +397,7 @@ export default function MyVocabularyPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setFilter(item.id)}
-                  className={`relative min-h-[2.75rem] sm:min-h-0 px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                  className={`relative px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
                     isActive
                       ? "text-brand-text font-display shadow-2xs"
                       : "text-sub hover:text-main"
@@ -451,14 +451,14 @@ export default function MyVocabularyPage() {
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Tìm kiếm theo từ vựng hoặc nghĩa tiếng Việt"
               placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..."
-              className="w-full min-h-[2.75rem] sm:min-h-0 pl-10 pr-11 py-2 rounded-xl bg-surface-input border border-theme text-base sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
+              className="w-full pl-10 pr-8 py-2 rounded-xl bg-surface-input border border-theme text-base sm:text-sm font-medium text-main placeholder:text-muted-theme focus:outline-hidden focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand transition-all"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-0.5 sm:right-2 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-7 sm:h-7 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer rounded-md hover:bg-surface-hover transition-colors"
+                className="absolute right-0.5 sm:right-2 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center text-muted-theme hover:text-main cursor-pointer rounded-md hover:bg-surface-hover transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -478,7 +478,7 @@ export default function MyVocabularyPage() {
 
             <Link
               href="/study/practice"
-              className="h-11 sm:h-9 px-3.5 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
+              className="h-9 px-3.5 rounded-xl border border-theme bg-surface hover:bg-surface-hover text-main text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
               title="Luyện tập Flashcard"
             >
               <Layers className="w-3.5 h-3.5 text-brand-text" />
@@ -492,7 +492,7 @@ export default function MyVocabularyPage() {
                 loadLearnedWords(user?.id || "local_user");
               }}
               aria-label="Làm mới danh sách từ vựng"
-              className="h-11 w-11 sm:h-9 sm:w-9 rounded-xl border border-theme bg-surface text-sub hover:text-main hover:bg-surface-hover text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
+              className="h-9 w-9 rounded-xl border border-theme bg-surface text-sub hover:text-main hover:bg-surface-hover text-xs font-semibold flex items-center justify-center cursor-pointer transition-colors shadow-2xs shrink-0 select-none"
               title="Làm mới danh sách từ vựng"
             >
               <RefreshCw className="w-3.5 h-3.5 text-brand-text" />
@@ -518,7 +518,7 @@ export default function MyVocabularyPage() {
             </div>
             <Link
               href="/vocabulary"
-              className="inline-flex items-center gap-1.5 h-11 sm:h-10 px-5 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all font-display"
+              className="inline-flex items-center gap-1.5 h-10 px-5 bg-brand hover:bg-brand-hover text-white text-xs font-bold rounded-xl shadow-xs active:scale-95 transition-all font-display"
             >
               <span>Khám phá từ mới</span>
               <ArrowRight className="w-4 h-4" />
@@ -567,14 +567,14 @@ export default function MyVocabularyPage() {
                         )}
 
                         {proficiency === 5 && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-emerald-tint text-emerald-text border border-emerald-accent/25 flex items-center gap-1">
-                            <Crown className="w-3 h-3 text-emerald-text" />
+                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 flex items-center gap-1">
+                            <Crown className="w-3 h-3 text-emerald-500" />
                             <span>Làm chủ</span>
                           </span>
                         )}
 
                         {overdueDays > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-crimson-tint text-crimson-text border border-crimson-accent/25">
+                          <span className="px-1.5 py-0.5 rounded-md text-[0.625rem] font-bold bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
                             Quá hạn {overdueDays} ngày
                           </span>
                         )}
@@ -585,9 +585,9 @@ export default function MyVocabularyPage() {
                         type="button"
                         onClick={() => toggleFavorite(v.vocabId)}
                         aria-label={item.isFavorite ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
-                        className={`w-11 h-11 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
+                        className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center border transition-all cursor-pointer shrink-0 active:scale-90 ${
                           item.isFavorite
-                            ? "border-crimson-accent/40 bg-crimson-tint text-crimson-text"
+                            ? "border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 text-rose-500"
                             : "border-theme bg-transparent text-muted-theme hover:text-main hover:bg-surface-hover"
                         }`}
                         title={item.isFavorite ? "Bỏ yêu thích" : "Lưu vào yêu thích"}
@@ -595,7 +595,7 @@ export default function MyVocabularyPage() {
                         <Heart
                           className={`w-3.5 h-3.5 transition-transform ${
                             item.isFavorite
-                              ? "fill-crimson-accent text-crimson-text scale-110"
+                              ? "fill-rose-500 text-rose-500 scale-110"
                               : "text-muted-theme"
                           }`}
                         />
@@ -613,9 +613,9 @@ export default function MyVocabularyPage() {
                           type="button"
                           onClick={() => handleSpeak(v.word || "", `word_${v.vocabId}`)}
                           aria-label={`Phát âm ${v.word}`}
-                          className={`w-11 h-11 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                          className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center shrink-0 transition-all cursor-pointer ${
                             isWordPlaying
-                              ? "bg-brand text-[var(--color-primary-contrast)] border-brand animate-pulse"
+                              ? "bg-brand text-white border-brand animate-pulse"
                               : "border-theme bg-canvas-subtle text-sub hover:text-brand-text hover:border-brand-subtle"
                           }`}
                           title="Phát âm từ vựng"
@@ -659,7 +659,7 @@ export default function MyVocabularyPage() {
                           type="button"
                           onClick={() => handleSpeak(firstExample, `ex_${v.vocabId}`)}
                           aria-label="Nghe câu ví dụ mẫu"
-                          className={`w-11 h-11 sm:w-7 sm:h-7 inline-flex items-center justify-center rounded-md transition-all cursor-pointer shrink-0 ${
+                          className={`w-9 h-9 sm:w-auto sm:h-auto sm:p-1 inline-flex items-center justify-center rounded-md transition-all cursor-pointer shrink-0 ${
                             isExamplePlaying
                               ? "text-brand-text bg-brand-tint animate-pulse"
                               : "text-muted-theme hover:text-main"
@@ -687,7 +687,7 @@ export default function MyVocabularyPage() {
                                 key={i}
                                 className={`w-2 h-1.5 rounded-sm transition-all ${
                                   i < proficiency
-                                    ? "bg-emerald-accent"
+                                    ? "bg-emerald-500"
                                     : "bg-surface-hover"
                                 }`}
                               />
@@ -709,7 +709,7 @@ export default function MyVocabularyPage() {
                           type="button"
                           disabled={submittingVocabId === v.vocabId}
                           onClick={() => handleQuickSrsReview(v.vocabId, action.quality)}
-                          className={`min-h-[2.75rem] sm:min-h-0 h-11 sm:h-7 px-1.5 rounded-lg border text-[0.6875rem] font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-50 ${action.style}`}
+                          className={`min-h-[2.25rem] sm:min-h-0 h-8 sm:h-7 px-1.5 rounded-lg border text-[0.6875rem] font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-50 ${action.style}`}
                           title={`Đánh giá SM-2 mức ${action.label} (quality=${action.quality})`}
                         >
                           {action.label}

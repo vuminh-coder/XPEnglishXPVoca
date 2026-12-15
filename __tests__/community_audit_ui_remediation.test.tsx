@@ -412,13 +412,13 @@ describe("/community Audit Remediation — UI, Hooks Isolation, A11y & Navigatio
     });
   });
 
-  describe("CM-05 & CM-06: Legacy CSS deletion, router.push navigation, cross-links & prefetch", () => {
-    it("removed legacy community.css from disk and app/globals.css", () => {
+  describe("CM-05 & CM-06: Restored stylesheet, router.push navigation, cross-links & prefetch", () => {
+    it("preserves restored community.css and app/globals.css import at 67384e50 UI baseline", () => {
       const legacyCssPath = path.join(process.cwd(), "app", "(dashboard)", "community", "community.css");
       const globalsCss = fs.readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
 
-      expect(fs.existsSync(legacyCssPath)).toBe(false);
-      expect(globalsCss).not.toContain("community.css");
+      expect(fs.existsSync(legacyCssPath)).toBe(true);
+      expect(globalsCss).toContain("community.css");
     });
 
     it("CommunityHub pushes real sub-routes via Next Router and DashboardLeaderboardCard links to /community/friends", async () => {

@@ -51,7 +51,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           <span>Vị trí của bạn</span>
         </div>
         {isAuthenticatedUser && currentUserItem && (
-          <span className="text-[0.6875rem] font-bold text-emerald-text">
+          <span className="text-[0.6875rem] font-bold text-emerald-600 dark:text-emerald-400">
             Đang xếp hạng
           </span>
         )}
@@ -59,12 +59,12 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
 
       {!isAuthenticatedUser ? (
         <div className="space-y-2.5">
-          <p className="text-xs font-medium text-sub leading-relaxed">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 leading-relaxed">
             Bạn đang xem bảng xếp hạng với tư cách Khách. Đăng nhập để lưu XP và ghi danh cạnh tranh top đầu.
           </p>
           <Link
             href="/login"
-            className="w-full min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <span>Đăng nhập để lưu hạng</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />
@@ -74,16 +74,16 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div>
-              <div className="text-[0.6875rem] font-semibold text-sub">
+              <div className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
                 {rankLabel}
               </div>
-              <div className="mt-0.5 text-2xl font-black tabular-nums text-main leading-tight">
+              <div className="mt-0.5 text-2xl font-black tabular-nums text-slate-900 dark:text-white leading-tight">
                 {currentUserItem ? `#${userRankNum}` : "-"}
               </div>
             </div>
 
             <div>
-              <div className="text-[0.6875rem] font-semibold text-sub">
+              <div className="text-[0.6875rem] font-semibold text-slate-500 dark:text-slate-400">
                 {metricLabel}
               </div>
               <div className="mt-0.5 text-2xl font-black tabular-nums text-brand-text leading-tight">
@@ -94,7 +94,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           </div>
 
           {!currentUserItem && (
-            <p className="text-xs font-medium text-sub leading-relaxed">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400 leading-relaxed">
               Bạn chưa ghi nhận hoạt động trong chu kỳ này. Hãy hoàn thành 1 bài học để góp mặt.
             </p>
           )}
@@ -102,7 +102,7 @@ export const LeaderboardUserStatusWidget: React.FC<LeaderboardUserStatusWidgetPr
           {/* Mobile-only quick practice link */}
           <Link
             href="/study/practice"
-            className="sm:hidden w-full min-h-[2.75rem] px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="sm:hidden w-full h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-sub hover:text-brand-text text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <span>Vào luyện tập</span>
             <ArrowUpRight className="w-3.5 h-3.5 opacity-70" />

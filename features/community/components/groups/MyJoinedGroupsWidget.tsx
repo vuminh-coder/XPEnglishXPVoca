@@ -17,7 +17,7 @@ export const MyJoinedGroupsWidget: React.FC<MyJoinedGroupsWidgetProps> = ({
     <section aria-label="Nhóm bạn đang tham gia" className="space-y-2.5">
       <div className="flex items-center justify-between">
         <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted-theme">
-          <Users className="w-4 h-4 text-ai-accent" />
+          <Users className="w-4 h-4 text-indigo-500 dark:text-indigo-400" />
           <span>Nhóm Của Bạn</span>
         </div>
         <span className="text-xs font-extrabold tabular-nums text-brand-text">

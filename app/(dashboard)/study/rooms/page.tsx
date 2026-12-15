@@ -492,7 +492,7 @@ export default function StudyRoomsPage() {
           <HeaderPillContainer>
             <HeaderPillItem
               label="Tạo Phòng Mới"
-              icon={<Plus className="w-4 h-4 text-emerald-accent" />}
+              icon={<Plus className="w-4 h-4 text-emerald-500" />}
               active={isCreateOpen}
               onClick={() => setIsCreateOpen(true)}
             />
@@ -508,7 +508,7 @@ export default function StudyRoomsPage() {
           />
           <HeaderPillItem
             label="Luyện từ vựng"
-            icon={<BookOpen className="w-4 h-4 text-emerald-accent" />}
+            icon={<BookOpen className="w-4 h-4 text-emerald-500" />}
             href="/study/practice"
           />
         </HeaderPillContainer>
@@ -537,11 +537,11 @@ export default function StudyRoomsPage() {
                     <span>Mã phòng: <strong className="font-mono text-main">{activeRoom.id}</strong></span>
                     <button
                       onClick={copyRoomCode}
-                      className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 p-1 hover:bg-surface-hover rounded-md text-muted-theme hover:text-main transition-colors cursor-pointer inline-flex items-center justify-center"
+                      className="p-1 hover:bg-surface-hover rounded-md text-muted-theme hover:text-main transition-colors cursor-pointer"
                       title="Sao chép mã phòng"
                       aria-label="Sao chép mã phòng"
                     >
-                      {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-accent" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
@@ -573,7 +573,7 @@ export default function StudyRoomsPage() {
 
                 <button
                   onClick={handleLeaveRoom}
-                  className="px-4 min-h-[2.75rem] sm:min-h-0 h-11 sm:h-10 rounded-xl font-bold text-xs text-crimson-text bg-crimson-tint hover:opacity-90 border border-crimson-accent/40 transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-2xs"
+                  className="px-4 h-10 rounded-xl font-bold text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-900/50 transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-2xs"
                 >
                   <LogOut className="w-3.5 h-3.5" /> Rời phòng
                 </button>
@@ -585,8 +585,8 @@ export default function StudyRoomsPage() {
               <div className="lg:col-span-5 space-y-6">
                 {/* Pomodoro Focus Card */}
                 <div className="p-6 bg-surface border-[1.5px] border-theme rounded-2xl text-center space-y-4 shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-tint rounded-full border border-amber-accent/40 text-xs font-black text-amber-text shadow-2xs">
-                    <Flame className="w-3.5 h-3.5 text-amber-accent fill-current" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 dark:bg-amber-950/60 rounded-full border border-amber-200 dark:border-amber-800 text-xs font-black text-amber-600 dark:text-amber-400 shadow-2xs">
+                    <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                     {timerMode === "FOCUS" ? "Chu Kỳ Tập Trung (25m)" : "Nghỉ Giải Lao (5m)"}
                   </div>
 
@@ -597,7 +597,7 @@ export default function StudyRoomsPage() {
                   <div className="flex items-center justify-center gap-3 pt-2">
                     <button
                       onClick={toggleTimer}
-                      className="min-h-[2.75rem] h-11 px-6 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-[var(--color-primary-contrast)] font-extrabold text-xs sm:text-sm rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
+                      className="h-11 px-6 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold text-xs sm:text-sm rounded-xl transition-all cursor-pointer flex items-center gap-1.5"
                     >
                       {isTimerRunning ? (
                         <>
@@ -645,19 +645,19 @@ export default function StudyRoomsPage() {
                           <div className="text-xs font-bold text-main truncate">
                             {user?.fullName || user?.username || "Bạn"} (Bạn)
                           </div>
-                          <div className="text-xs text-emerald-text font-bold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-accent animate-pulse" />
+                          <div className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             Đang tập trung
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {voice.isConnected && voice.isMuted && (
-                          <span className="px-2 py-0.5 rounded-md bg-crimson-tint border border-crimson-accent/40 text-crimson-text text-xs font-bold">
+                          <span className="px-2 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-bold">
                             🔇 Muted
                           </span>
                         )}
-                        <span className="px-2 py-0.5 rounded-md bg-amber-tint border border-amber-accent/40 text-amber-text text-xs font-bold">
+                        <span className="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 text-xs font-bold">
                           Host
                         </span>
                       </div>
@@ -698,9 +698,9 @@ export default function StudyRoomsPage() {
                         <div
                           className={`p-3.5 rounded-2xl text-xs sm:text-sm max-w-[85%] leading-relaxed ${
                             m.isAi
-                              ? "bg-[var(--color-ai-accent)]/10 border border-[var(--color-ai-accent)]/30 text-main"
+                              ? "bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-900/50 text-purple-900 dark:text-purple-200"
                               : m.user?.id === user?.id
-                              ? "bg-brand text-[var(--color-primary-contrast)] rounded-br-sm"
+                              ? "bg-brand text-white rounded-br-sm"
                               : "bg-surface-hover text-main rounded-bl-sm"
                           }`}
                         >
@@ -723,13 +723,13 @@ export default function StudyRoomsPage() {
                     }}
                     aria-label="Nhập tin nhắn phòng tự học"
                     placeholder="Gõ tin nhắn hoặc hỏi @AI giải thích từ vựng..."
-                    className="flex-1 h-11 px-4 text-base sm:text-sm font-medium rounded-xl border-[1.5px] border-theme bg-surface-input text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all"
+                    className="flex-1 h-11 px-4 text-sm font-medium rounded-xl border-[1.5px] border-theme bg-surface-input text-main placeholder:text-muted-theme focus:bg-surface focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--color-primary-ring)] transition-all"
                   />
                   <button
                     type="submit"
                     disabled={!inputMessage.trim() || isSending}
                     aria-label="Gửi tin nhắn"
-                    className="min-w-[2.75rem] h-11 px-5 bg-brand hover:bg-brand-hover border border-transparent border-b-[3px] border-b-brand-lip disabled:opacity-50 text-[var(--color-primary-contrast)] rounded-xl cursor-pointer active:translate-y-[1px] transition-all shadow-xs flex items-center justify-center"
+                    className="h-11 px-5 bg-brand hover:bg-brand-hover border border-transparent border-b-[3px] border-b-brand-lip disabled:opacity-50 text-white rounded-xl cursor-pointer active:translate-y-[1px] transition-all shadow-xs flex items-center justify-center"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -740,16 +740,15 @@ export default function StudyRoomsPage() {
         ) : (
           /* ─── LOBBY VIEW (ROOM LIST) ─── */
           <div className="space-y-6">
-            <h1 className="sr-only">Phòng Học Nhóm &amp; Đồng Hồ Pomodoro</h1>
             {/* Category Filter Tabs */}
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {categories.map((c) => (
                 <button
                   key={c.id}
                   onClick={() => handleSelectCategory(c.id)}
-                  className={`min-h-[2.75rem] sm:min-h-0 px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-4 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer ${
                     selectedCategory === c.id
-                      ? "bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip font-extrabold text-[var(--color-primary-contrast)]"
+                      ? "bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip font-extrabold text-white"
                       : "bg-surface border-[1.5px] border-theme font-bold text-sub hover:bg-surface-hover hover:text-main"
                   }`}
                 >
@@ -795,7 +794,7 @@ export default function StudyRoomsPage() {
                 </p>
                 <button
                   onClick={() => setIsCreateOpen(true)}
-                  className="min-h-[2.75rem] h-11 px-5 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-[var(--color-primary-contrast)] text-xs font-extrabold rounded-xl cursor-pointer inline-flex items-center gap-1.5 transition-all"
+                  className="h-10 px-5 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold rounded-xl cursor-pointer inline-flex items-center gap-1.5 transition-all"
                 >
                   <Plus className="w-4 h-4" /> Tạo phòng ngay
                 </button>
@@ -814,10 +813,10 @@ export default function StudyRoomsPage() {
                         </span>
                         {r.isPrivate ? (
                           <span className="text-xs font-bold text-sub flex items-center gap-1">
-                            <Lock className="w-3 h-3 text-amber-accent" /> Riêng tư
+                            <Lock className="w-3 h-3 text-amber-500" /> Riêng tư
                           </span>
                         ) : (
-                          <span className="text-xs font-bold text-emerald-text flex items-center gap-1">
+                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                             <Globe className="w-3 h-3" /> Công khai
                           </span>
                         )}
@@ -840,7 +839,7 @@ export default function StudyRoomsPage() {
                       <button
                         onClick={() => handleEnterRoom(r)}
                         disabled={isJoiningRoom}
-                        className="min-h-[2.75rem] h-11 sm:h-9 sm:min-h-0 px-4 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-[var(--color-primary-contrast)] text-xs font-extrabold rounded-xl cursor-pointer inline-flex items-center gap-1 transition-all disabled:opacity-60"
+                        className="h-9 px-4 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white text-xs font-extrabold rounded-xl cursor-pointer inline-flex items-center gap-1 transition-all disabled:opacity-60"
                       >
                         Tham gia <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -854,7 +853,7 @@ export default function StudyRoomsPage() {
             <AnimatePresence>
               {isCreateOpen && (
                 <div
-                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-xs"
+                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
                   onClick={() => setIsCreateOpen(false)}
                 >
                   <motion.div
@@ -875,7 +874,7 @@ export default function StudyRoomsPage() {
                       <button
                         onClick={() => setIsCreateOpen(false)}
                         aria-label="Đóng hộp thoại tạo phòng"
-                        className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -895,7 +894,7 @@ export default function StudyRoomsPage() {
                           placeholder="VD: Cày 200 từ vựng TOEIC 800+"
                           value={newRoomName}
                           onChange={(e) => setNewRoomName(e.target.value)}
-                          className="w-full h-11 px-4 text-base sm:text-sm rounded-xl border-[1.5px] border-theme bg-surface-input text-main placeholder:text-muted-theme font-medium focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
+                          className="w-full h-11 px-4 rounded-xl border-[1.5px] border-theme bg-surface-input text-main placeholder:text-muted-theme font-medium focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
                         />
                       </div>
 
@@ -908,7 +907,7 @@ export default function StudyRoomsPage() {
                           value={newRoomCategory}
                           onChange={(e) => setNewRoomCategory(e.target.value)}
                           aria-label="Danh mục học tập"
-                          className="w-full h-11 px-4 text-base sm:text-sm rounded-xl border-[1.5px] border-theme bg-surface-input text-main font-bold focus:outline-none focus:bg-surface focus:border-brand cursor-pointer"
+                          className="w-full h-11 px-4 rounded-xl border-[1.5px] border-theme bg-surface-input text-main font-bold focus:outline-none focus:bg-surface focus:border-brand cursor-pointer"
                         >
                           <option value="TOEIC">TOEIC 4K</option>
                           <option value="IELTS">IELTS Academic</option>
@@ -928,7 +927,7 @@ export default function StudyRoomsPage() {
                           placeholder="Mục tiêu buổi học và nội quy phòng..."
                           value={newRoomDesc}
                           onChange={(e) => setNewRoomDesc(e.target.value)}
-                          className="w-full p-3.5 text-base sm:text-sm rounded-xl border-[1.5px] border-theme bg-surface-input text-main placeholder:text-muted-theme font-medium focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all resize-none"
+                          className="w-full p-3.5 rounded-xl border-[1.5px] border-theme bg-surface-input text-main placeholder:text-muted-theme font-medium focus:outline-none focus:bg-surface focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all resize-none"
                         />
                       </div>
 
@@ -936,13 +935,13 @@ export default function StudyRoomsPage() {
                         <button
                           type="button"
                           onClick={() => setIsCreateOpen(false)}
-                          className="h-11 px-4 rounded-xl text-sub hover:text-main font-bold hover:bg-surface-hover transition-all cursor-pointer"
+                          className="h-10 px-4 rounded-xl text-sub hover:text-main font-bold hover:bg-surface-hover transition-all cursor-pointer"
                         >
                           Hủy
                         </button>
                         <button
                           type="submit"
-                          className="h-11 px-5 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-[var(--color-primary-contrast)] font-extrabold rounded-xl transition-all cursor-pointer"
+                          className="h-10 px-5 bg-brand hover:bg-brand-hover border-b-[3px] border-brand-lip active:translate-y-[1px] active:border-b-[2px] text-white font-extrabold rounded-xl transition-all cursor-pointer"
                         >
                           Tạo phòng ngay
                         </button>
@@ -957,7 +956,7 @@ export default function StudyRoomsPage() {
             <AnimatePresence>
               {passcodeModalRoom && (
                 <div
-                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-xs"
+                  className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
                   onClick={() => setPasscodeModalRoom(null)}
                 >
                   <motion.div
@@ -979,7 +978,7 @@ export default function StudyRoomsPage() {
                         type="button"
                         onClick={() => setPasscodeModalRoom(null)}
                         aria-label="Đóng hộp thoại nhập mật khẩu phòng"
-                        className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-muted-theme hover:text-main hover:bg-surface-hover transition-colors cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -1005,21 +1004,21 @@ export default function StudyRoomsPage() {
                           value={joinPasscodeInput}
                           onChange={(e) => setJoinPasscodeInput(e.target.value)}
                           placeholder="Nhập mật khẩu..."
-                          className="w-full h-11 px-4 text-base sm:text-sm rounded-xl border-[1.5px] border-theme bg-surface-input text-main focus:outline-none focus:border-brand"
+                          className="w-full h-11 px-4 rounded-xl border-[1.5px] border-theme bg-surface-input text-main focus:outline-none focus:border-brand"
                         />
                       </div>
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setPasscodeModalRoom(null)}
-                          className="h-11 px-4 rounded-xl text-xs font-bold text-sub hover:bg-surface-hover cursor-pointer"
+                          className="h-10 px-4 rounded-xl text-xs font-bold text-sub hover:bg-surface-hover cursor-pointer"
                         >
                           Hủy
                         </button>
                         <button
                           type="submit"
                           disabled={isJoiningRoom || !joinPasscodeInput.trim()}
-                          className="h-11 px-5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                          className="h-10 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold cursor-pointer disabled:opacity-50"
                         >
                           {isJoiningRoom ? "Đang xác thực..." : "Vào phòng"}
                         </button>

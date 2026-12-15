@@ -15,7 +15,6 @@ import {
 import { parseSrtContent, validateSrtContent } from "@/features/listening/services/srtParser";
 import { SubtitleSentence, YouTubeVideoItem } from "@/stores/videoStore";
 import { Toast } from "@/stores/notificationStore";
-import { useDialogA11y } from "@/shared/hooks/useDialogA11y";
 
 interface SrtImportModalProps {
   isOpen: boolean;
@@ -48,9 +47,6 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
   const [srtImportError, setSrtImportError] = useState<string | null>(null);
   const [srtPreviewCount, setSrtPreviewCount] = useState(0);
   const srtFileInputRef = useRef<HTMLInputElement>(null);
-  const dialogRef = useRef<HTMLDivElement>(null);
-
-  useDialogA11y({ isOpen, onClose, containerRef: dialogRef });
 
   const parsedSrtPreview = useMemo(() => {
     if (srtPasteContent.trim().length < 20) return [];
@@ -174,36 +170,32 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-[var(--bg-modal-overlay)] backdrop-blur-md"
+        className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center lg:pl-64 p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md"
         onClick={onClose}
       >
         <motion.div
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="srt-import-modal-title"
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-4xl bg-surface rounded-2xl border border-theme shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] select-none font-sans"
+          className="w-full max-w-4xl bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] select-none font-sans"
         >
           {/* Modal Header */}
-          <div className="p-4 sm:p-5 border-b border-theme flex items-center justify-between shrink-0 bg-surface">
+          <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0 bg-white dark:bg-slate-900">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-brand-tint text-brand-text border border-brand-subtle flex items-center justify-center shrink-0 shadow-2xs">
                 <Upload className="w-5 h-5 stroke-[2.2]" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 id="srt-import-modal-title" className="text-base font-bold font-display text-main">
+                  <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">
                     Nhập Phụ Đề Song Ngữ
                   </h3>
                   <span className="px-2 py-0.5 rounded-md bg-brand-tint text-brand-text text-[0.625rem] font-mono font-bold border border-brand-subtle">
                     .SRT / .VTT / .TXT
                   </span>
                 </div>
-                <p className="text-xs font-medium text-sub truncate mt-0.5">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
                   {activeVideo
                     ? `Áp dụng vào video: ${activeVideo.title}`
                     : "Tự động đồng bộ mốc thời gian mili-giây chuẩn xác 100%"}
@@ -213,8 +205,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng cửa sổ"
-              className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-xl bg-canvas-subtle hover:bg-surface-hover text-muted-theme hover:text-main border border-theme transition-all cursor-pointer"
+              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-700 dark:hover:text-white transition-all cursor-pointer"
               title="Đóng cửa sổ"
             >
               <X className="w-4 h-4" />
@@ -225,35 +216,35 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
           <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
             {/* 1. Target Video Indicator Banner */}
             {activeVideo && (
-              <div className="p-3 rounded-xl bg-canvas-subtle border border-theme flex items-center justify-between gap-3">
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-brand-tint text-brand-text flex items-center justify-center shrink-0">
                     <Video className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[0.625rem] font-bold text-muted-theme uppercase tracking-wider block">
+                    <span className="text-[0.625rem] font-bold text-slate-400 uppercase tracking-wider block">
                       Video Đích Nhận Phụ Đề
                     </span>
-                    <p className="text-xs font-bold text-main truncate">
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
                       {activeVideo.title}
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-tint text-emerald-text text-[0.625rem] font-bold border border-emerald-accent/30 shrink-0">
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[0.625rem] font-bold border border-emerald-500/20 shrink-0">
                   Đang chọn
                 </span>
               </div>
             )}
 
             {/* 2. Modern 3-Tab Switcher (.SRT File | .SRT Paste | Real Transcript Align) */}
-            <div className="p-1 rounded-xl bg-canvas-subtle border border-theme grid grid-cols-3 gap-1">
+            <div className="p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/60 grid grid-cols-3 gap-1">
               <button
                 type="button"
                 onClick={() => {
                   setSrtImportTab("file");
                   setSrtImportError(null);
                 }}
-                className={`min-h-[2.75rem] sm:min-h-0 py-2 rounded-lg text-[0.6875rem] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                className={`py-2 rounded-lg text-[0.6875rem] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
                   srtImportTab === "file"
                     ? "bg-surface text-brand-text shadow-2xs font-bold"
                     : "text-sub hover:text-main"
@@ -268,7 +259,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                   setSrtImportTab("paste");
                   setSrtImportError(null);
                 }}
-                className={`min-h-[2.75rem] sm:min-h-0 py-2 rounded-lg text-[0.6875rem] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                className={`py-2 rounded-lg text-[0.6875rem] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
                   srtImportTab === "paste"
                     ? "bg-surface text-brand-text shadow-2xs font-bold"
                     : "text-sub hover:text-main"
@@ -283,13 +274,13 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                   setSrtImportTab("transcript");
                   setSrtImportError(null);
                 }}
-                className={`min-h-[2.75rem] sm:min-h-0 py-2 rounded-lg text-[0.6875rem] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                className={`py-2 rounded-lg text-[0.6875rem] sm:text-xs font-bold font-display transition-all cursor-pointer flex items-center justify-center gap-1 ${
                   srtImportTab === "transcript"
                     ? "bg-surface text-brand-text shadow-2xs font-bold"
                     : "text-sub hover:text-main"
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-ai-accent shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-purple-500 shrink-0" />
                 <span className="truncate">Transcript thật</span>
               </button>
             </div>
@@ -347,7 +338,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                   <p className="text-xs text-sub mt-1 max-w-sm">
                     Hoặc bấm vào khung để mở trình duyệt file trên máy tính của bạn
                   </p>
-                  <div className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface text-brand-text text-xs font-bold border border-theme shadow-2xs group-hover:bg-brand group-hover:text-[var(--color-primary-contrast)] transition-all">
+                  <div className="mt-3.5 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface text-brand-text text-xs font-bold border border-theme shadow-2xs group-hover:bg-[var(--xp-brand)] group-hover:text-white transition-all">
                     <Upload className="w-3.5 h-3.5" />
                     <span>Chọn File từ máy tính</span>
                   </div>
@@ -373,8 +364,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                         setSrtPasteContent("");
                         setSrtPreviewCount(0);
                       }}
-                      aria-label="Xóa file đã chọn"
-                      className="min-w-[2.75rem] min-h-[2.75rem] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1 rounded-lg hover:bg-surface-hover text-muted-theme hover:text-main transition-colors cursor-pointer"
+                      className="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -386,9 +376,9 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="transcript-textarea-input"
-                    className="text-xs font-bold text-main flex items-center gap-1.5 font-display"
+                    className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 font-display"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-ai-accent" />
+                    <Sparkles className="w-3.5 h-3.5 text-purple-500" />
                     Dán Transcript thật từ YouTube / Ghi âm
                   </label>
                   {rawTranscriptInput && (
@@ -398,7 +388,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                         setRawTranscriptInput("");
                         setSrtImportError(null);
                       }}
-                      className="text-[0.6875rem] font-bold text-crimson-text hover:underline cursor-pointer"
+                      className="text-[0.6875rem] font-bold text-rose-500 hover:underline cursor-pointer"
                     >
                       Xóa trắng
                     </button>
@@ -412,7 +402,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                     setSrtImportError(null);
                   }}
                   placeholder="Dán nội dung transcript gốc của video tại đây (tối thiểu 10 ký tự). Hệ thống sẽ tự tách câu, gán mốc thời gian và dịch song ngữ..."
-                  className="w-full h-44 p-3.5 rounded-xl bg-surface-input border border-theme text-base sm:text-xs font-sans text-main resize-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden transition-all placeholder:text-muted-theme"
+                  className="w-full h-44 p-3.5 rounded-xl bg-surface-input border border-theme text-xs font-sans text-main resize-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden transition-all placeholder:text-muted-theme"
                 />
               </div>
             ) : (
@@ -420,9 +410,9 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="srt-textarea-input"
-                    className="text-xs font-bold text-main flex items-center gap-1.5 font-display"
+                    className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 font-display"
                   >
-                    <FileText className="w-3.5 h-3.5 text-ai-accent" />
+                    <FileText className="w-3.5 h-3.5 text-purple-500" />
                     Nội dung phụ đề SubRip / WebVTT
                   </label>
                   {srtPasteContent && (
@@ -432,7 +422,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                         setSrtPasteContent("");
                         setSrtPreviewCount(0);
                       }}
-                      className="text-[0.6875rem] font-bold text-crimson-text hover:underline cursor-pointer"
+                      className="text-[0.6875rem] font-bold text-rose-500 hover:underline cursor-pointer"
                     >
                       Xóa trắng
                     </button>
@@ -453,7 +443,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                     }
                   }}
                   placeholder={`1\n00:00:01,000 --> 00:00:04,500\nWelcome to this English lesson.\n\n2\n00:00:05,000 --> 00:00:09,200\nToday we will learn key business vocabulary.`}
-                  className="w-full h-44 p-3.5 rounded-xl bg-surface-input border border-theme text-base sm:text-xs font-mono text-main resize-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden transition-all placeholder:text-muted-theme"
+                  className="w-full h-44 p-3.5 rounded-xl bg-surface-input border border-theme text-xs font-mono text-main resize-none focus:ring-2 focus:ring-[var(--color-primary-ring)] focus:border-brand focus:outline-hidden transition-all placeholder:text-muted-theme"
                   spellCheck={false}
                 />
               </div>
@@ -461,13 +451,13 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
 
             {/* 4. Live Parser Success & Preview Box */}
             {srtImportTab !== "transcript" && srtPreviewCount > 0 && (
-              <div className="p-3.5 rounded-xl bg-emerald-tint border border-emerald-accent/30 space-y-2">
+              <div className="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-text">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span>Đã nhận diện thành công {srtPreviewCount} câu phụ đề hợp lệ!</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded-md bg-surface text-emerald-text text-[0.625rem] font-mono font-bold border border-emerald-accent/30">
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[0.625rem] font-mono font-bold border border-emerald-500/20">
                     Sẵn sàng nạp
                   </span>
                 </div>
@@ -479,16 +469,16 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                     .map((cue, idx) => (
                       <div
                         key={idx}
-                        className="p-2.5 rounded-lg bg-surface border border-emerald-accent/30 text-[0.6875rem] font-sans flex items-start gap-2"
+                        className="p-2.5 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-emerald-200/50 dark:border-emerald-900/40 text-[0.6875rem] font-sans flex items-start gap-2"
                       >
-                        <span className="font-mono font-bold text-emerald-text shrink-0">
+                        <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0">
                           #{idx + 1}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-main font-bold truncate">
+                          <p className="text-slate-800 dark:text-slate-200 font-bold truncate">
                             {cue.textEn}
                           </p>
-                          <span className="text-[0.625rem] font-mono text-muted-theme">
+                          <span className="text-[0.625rem] font-mono text-slate-400">
                             {formatSubTime(cue.startTime)} ➔ {formatSubTime(cue.endTime)}
                           </span>
                         </div>
@@ -500,23 +490,19 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
 
             {/* 5. Error Alert */}
             {srtImportError && (
-              <div
-                role="alert"
-                aria-live="polite"
-                className="p-3 rounded-xl bg-crimson-tint border border-crimson-accent/40 text-crimson-text text-xs font-medium flex items-center gap-2"
-              >
-                <AlertTriangle className="w-4 h-4 text-crimson-text shrink-0" />
+              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-medium flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-500 shrink-0" />
                 <span>{srtImportError}</span>
               </div>
             )}
           </div>
 
           {/* Modal Footer */}
-          <div className="p-4 sm:p-5 bg-canvas-subtle border-t border-theme flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0 rounded-b-2xl">
+          <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 shrink-0 rounded-b-2xl">
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[2.75rem] sm:min-h-[2.25rem] h-11 sm:h-9 px-4 rounded-xl bg-surface hover:bg-surface-hover text-main border border-theme text-xs font-bold transition-all cursor-pointer"
+              className="min-h-[2.25rem] h-9 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
             >
               Hủy Bỏ
             </button>
@@ -526,7 +512,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 type="button"
                 onClick={handleImportTranscript}
                 disabled={isAligningTranscript || rawTranscriptInput.trim().length < 10}
-                className="min-h-[2.75rem] sm:min-h-[2.25rem] h-11 sm:h-9 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+                className="min-h-[2.25rem] h-9 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
                 {isAligningTranscript ? (
                   <span className="w-3.5 h-3.5 rounded-full bg-[var(--color-primary-contrast)]/75 animate-pulse shrink-0" />
@@ -540,7 +526,7 @@ export const SrtImportModal: React.FC<SrtImportModalProps> = ({
                 type="button"
                 onClick={handleImportSrt}
                 disabled={srtPasteContent.trim().length < 20}
-                className="min-h-[2.75rem] sm:min-h-[2.25rem] h-11 sm:h-9 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-[var(--color-primary-contrast)] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
+                className="min-h-[2.25rem] h-9 px-4 sm:px-5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer font-display active:scale-95"
               >
                 <Download className="w-4 h-4" />
                 <span>

@@ -36,7 +36,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
   return (
     <section
       aria-label="Soạn bài viết chia sẻ cộng đồng"
-      className="pb-4 border-b border-theme space-y-2.5"
+      className="pb-4 border-b border-slate-200/80 dark:border-slate-800/80 space-y-2.5"
     >
       <div className="flex items-start gap-3">
         <UserAvatar
@@ -45,13 +45,13 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
           emoji={user?.avatarEmoji}
           name={currentUserName}
           size="w-9 h-9"
-          className="shrink-0 mt-1 ring-1 ring-[var(--xp-border)]"
+          className="shrink-0 mt-1 ring-1 ring-slate-200 dark:ring-slate-700"
         />
 
         <div className="flex-1 min-w-0 space-y-1.5">
           <label
             htmlFor="post-textarea"
-            className="block text-[0.6875rem] font-bold uppercase tracking-wider text-muted-theme"
+            className="block text-[0.6875rem] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
           >
             Chia sẻ kinh nghiệm học tập
           </label>
@@ -87,7 +87,7 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
         {!isAuthenticatedUser ? (
           <Link
             href="/login"
-            className="min-h-[2.75rem] sm:min-h-0 sm:h-8 px-3.5 sm:px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center transition-colors"
+            className="h-9 sm:h-8 px-3 rounded-lg bg-canvas-subtle hover:bg-surface-hover border border-theme text-main hover:text-brand-text text-xs font-semibold inline-flex items-center transition-colors"
           >
             Đăng nhập để đăng bài
           </Link>
@@ -96,9 +96,9 @@ export const CreatePostBox: React.FC<CreatePostBoxProps> = ({
             type="button"
             onClick={onCreatePost}
             disabled={!canSubmit}
-            className={`min-h-[2.75rem] sm:min-h-0 sm:h-8 px-4 sm:px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed ${
+            className={`h-9 sm:h-8 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed ${
               canSubmit
-                ? "bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)]"
+                ? "bg-brand hover:bg-brand-hover text-white"
                 : "bg-canvas-subtle border border-theme text-muted-theme"
             }`}
           >

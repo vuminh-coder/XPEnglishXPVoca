@@ -43,12 +43,12 @@ export function ExamMobileThumbBar({
           onClick={onToggleFlag}
           className={`py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer border transition-colors active:scale-95 min-h-[2.75rem] ${
             isFlagged
-              ? "bg-amber-tint text-amber-text border-amber-accent/40"
+              ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700"
               : "bg-surface text-sub border-theme"
           }`}
           aria-label="Đánh dấu câu hỏi"
         >
-          <Star className={`w-3.5 h-3.5 ${isFlagged ? "fill-[var(--color-warning)] text-amber-text" : ""}`} />
+          <Star className={`w-3.5 h-3.5 ${isFlagged ? "fill-amber-400 text-amber-500" : ""}`} />
         </button>
 
         <button
@@ -68,7 +68,7 @@ export function ExamMobileThumbBar({
         <button
           type="button"
           onClick={onNextQuestion}
-          className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95 font-display shrink-0 min-h-[2.75rem]"
+          className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95 font-display shrink-0 min-h-[2.75rem]"
         >
           <span>Tiếp</span> <ChevronRight className="w-4 h-4" />
         </button>
@@ -76,7 +76,7 @@ export function ExamMobileThumbBar({
         <button
           type="button"
           onClick={onRequestSubmit}
-          className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95 font-display shrink-0 min-h-[2.75rem]"
+          className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95 font-display shrink-0 min-h-[2.75rem]"
         >
           <span>Nộp bài</span>
         </button>

@@ -35,7 +35,7 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
   return (
     <div className="space-y-3">
       {/* Row 1: Editorial Hairline Underline Filters (Period + Criterion) */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 border-b border-theme">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 border-b border-slate-200/80 dark:border-slate-800/80">
         <div
           role="tablist"
           aria-label="Chu kỳ xếp hạng"
@@ -50,7 +50,7 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
                 role="tab"
                 aria-selected={active}
                 onClick={() => setPeriod(tab.id)}
-                className={`min-h-[2.75rem] sm:min-h-0 pb-2.5 pt-1 text-xs sm:text-[0.8125rem] whitespace-nowrap cursor-pointer border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                className={`pb-2.5 pt-1 text-xs sm:text-[0.8125rem] whitespace-nowrap cursor-pointer border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                   active
                     ? "border-brand text-brand-text font-extrabold"
                     : "border-transparent text-sub hover:text-main font-semibold"
@@ -76,9 +76,9 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
                 role="tab"
                 aria-selected={active}
                 onClick={() => setCriterion(id)}
-                className={`min-h-[2.75rem] sm:min-h-0 pb-2 sm:pb-2.5 pt-1 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+                className={`pb-2 sm:pb-2.5 pt-1 text-xs inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
                   active
-                    ? "border-emerald-accent text-emerald-text font-extrabold"
+                    ? "border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400 font-extrabold"
                     : "border-transparent text-sub hover:text-main font-semibold"
                 }`}
               >
@@ -106,15 +106,15 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Nhập tên học viên..."
-              className="w-full h-11 sm:h-9 pl-9 pr-11 sm:pr-8 rounded-xl border border-theme bg-surface-input text-base sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
+              placeholder="Nhập tên, hạng #1 hoặc username..."
+              className="w-full h-9 pl-9 pr-8 rounded-xl border border-theme bg-surface-input text-xs sm:text-sm text-main placeholder:text-muted-theme focus:outline-none focus:border-brand transition-colors"
             />
             {searchQuery.trim().length > 0 && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Xóa tìm kiếm"
-                className="w-11 h-11 sm:w-6 sm:h-6 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center absolute right-0 sm:right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                className="w-6 h-6 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -122,7 +122,7 @@ export const LeaderboardPeriodFilter: React.FC<LeaderboardPeriodFilterProps> = (
           </div>
         </div>
 
-        <div className="hidden md:inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-muted-theme shrink-0">
+        <div className="hidden md:inline-flex items-center gap-1.5 text-[0.6875rem] font-medium text-slate-400 dark:text-slate-500 shrink-0">
           <Calendar className="w-3.5 h-3.5" />
           <span>Cập nhật trực tiếp · Múi giờ VN</span>
         </div>

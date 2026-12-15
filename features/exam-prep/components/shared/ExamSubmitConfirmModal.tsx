@@ -33,7 +33,7 @@ export function ExamSubmitConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[var(--bg-modal-overlay)] backdrop-blur-md flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget && !isSubmitting) onClose();
       }}
@@ -61,11 +61,11 @@ export function ExamSubmitConfirmModal({
 
         {/* Statistics Summary Chips */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="p-3 rounded-xl bg-emerald-tint border border-emerald-accent/35 text-center">
-            <span className="text-[0.625rem] font-bold text-emerald-text block uppercase font-sans tracking-wider">
+          <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/40 text-center">
+            <span className="text-[0.625rem] font-bold text-emerald-600 dark:text-emerald-400 block uppercase font-sans tracking-wider">
               Đã Làm
             </span>
-            <span className="text-sm sm:text-base font-black text-emerald-text font-mono">
+            <span className="text-sm sm:text-base font-black text-emerald-700 dark:text-emerald-300 font-mono">
               {answeredCount}/{totalCount}
             </span>
           </div>
@@ -73,7 +73,7 @@ export function ExamSubmitConfirmModal({
           <div
             className={`p-3 rounded-xl border text-center ${
               unansweredCount > 0
-                ? "bg-amber-tint border-amber-accent/40 text-amber-text"
+                ? "bg-amber-50/70 dark:bg-amber-950/40 border-amber-300 dark:border-amber-900/40 text-amber-700 dark:text-amber-300"
                 : "bg-canvas-subtle border-theme text-muted-theme"
             }`}
           >
@@ -101,7 +101,7 @@ export function ExamSubmitConfirmModal({
             type="button"
             disabled={isSubmitting}
             onClick={onClose}
-            className="min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl bg-surface-hover text-main text-xs font-semibold hover:bg-canvas-subtle border border-theme cursor-pointer transition-colors font-sans disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-surface-hover text-main text-xs font-semibold hover:bg-canvas-subtle border border-theme cursor-pointer transition-colors font-sans disabled:opacity-50"
           >
             Làm tiếp
           </button>
@@ -109,7 +109,7 @@ export function ExamSubmitConfirmModal({
             type="button"
             disabled={isSubmitting}
             onClick={onQuit}
-            className="min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl bg-crimson-tint text-crimson-text border border-crimson-accent/40 text-xs font-semibold hover:opacity-90 cursor-pointer transition-opacity font-sans disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-[#e11d48] dark:text-rose-400 border border-rose-200 dark:border-rose-900/50 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-950 cursor-pointer transition-colors font-sans disabled:opacity-50"
           >
             Thoát bài thi
           </button>
@@ -117,7 +117,7 @@ export function ExamSubmitConfirmModal({
             type="button"
             disabled={isSubmitting}
             onClick={onSubmit}
-            className="min-h-[2.75rem] sm:min-h-0 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold cursor-pointer font-display transition-all active:scale-95 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold cursor-pointer font-display transition-all active:scale-95 disabled:opacity-50"
           >
             {isSubmitting ? "Đang nộp bài..." : "Xác nhận nộp bài"}
           </button>

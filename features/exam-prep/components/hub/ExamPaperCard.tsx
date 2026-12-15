@@ -65,13 +65,13 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
               <Headphones className="w-3.5 h-3.5 text-brand-text" strokeWidth={2} />
             )}
             {exam.supportedSkills.includes("READING") && (
-              <BookOpen className="w-3.5 h-3.5 text-emerald-text" strokeWidth={2} />
+              <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" strokeWidth={2} />
             )}
             {exam.supportedSkills.includes("SPEAKING") && (
-              <Mic className="w-3.5 h-3.5 text-amber-text" strokeWidth={2} />
+              <Mic className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" strokeWidth={2} />
             )}
             {exam.supportedSkills.includes("WRITING") && (
-              <PenTool className="w-3.5 h-3.5 text-ai-accent" strokeWidth={2} />
+              <PenTool className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" strokeWidth={2} />
             )}
           </div>
         </div>
@@ -84,7 +84,7 @@ export function ExamPaperCard({ exam, onStartExam }: ExamPaperCardProps) {
           <span className="truncate">
             {exam.timeLimitMinutes} phút · {exam.totalQuestions} câu
           </span>
-          <span className="font-semibold text-amber-text shrink-0 group-hover:text-brand-text transition-colors">
+          <span className="font-semibold text-amber-700 dark:text-amber-300 shrink-0 group-hover:text-brand-text transition-colors">
             {maxScoreLabel}
           </span>
         </div>

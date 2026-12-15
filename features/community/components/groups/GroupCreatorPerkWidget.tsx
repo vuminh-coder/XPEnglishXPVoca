@@ -15,7 +15,7 @@ export const GroupCreatorPerkWidget: React.FC<GroupCreatorPerkWidgetProps> = ({
   return (
     <section aria-label="Điều kiện lập câu lạc bộ" className="space-y-2">
       <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-muted-theme">
-        <ShieldCheck className="w-4 h-4 text-emerald-accent" />
+        <ShieldCheck className="w-4 h-4 text-emerald-500" />
         <span>Quyền Trưởng Nhóm</span>
       </div>
       <p className="text-xs text-sub leading-relaxed">

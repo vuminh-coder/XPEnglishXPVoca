@@ -5,7 +5,7 @@ import { CommunityHeaderSkeleton } from "@/features/community/components/Communi
 export default function GroupsLoading() {
   return (
     <div
-      className="min-h-screen bg-canvas pb-44 lg:pb-12 px-0 font-sans select-none"
+      className="min-h-screen bg-canvas pb-20 sm:pb-12 px-0 font-sans select-none"
       aria-busy="true"
       aria-label="Đang tải câu lạc bộ và nhóm học"
     >
@@ -15,7 +15,7 @@ export default function GroupsLoading() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-0">
           <div className="lg:col-span-8 lg:pr-8 space-y-5">
             {/* 4 Filter Tabs + Mobile "Tạo nhóm" trigger */}
-            <div className="flex items-center justify-between gap-3 border-b border-theme">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80">
               <div className="flex gap-5 pb-2.5 overflow-x-auto no-scrollbar">
                 <ShimmerBox className="h-4 w-24 rounded shrink-0" />
                 <ShimmerBox className="h-4 w-24 rounded shrink-0" />
@@ -25,7 +25,7 @@ export default function GroupsLoading() {
               <ShimmerBox className="sm:hidden h-7 w-20 rounded-lg mb-2 shrink-0" />
             </div>
 
-            <div className="divide-y divide-[var(--xp-border)]">
+            <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                   <div className="space-y-2 flex-1">
@@ -40,7 +40,7 @@ export default function GroupsLoading() {
           </div>
 
           {/* 2-Widget Sidebar: MyJoinedGroupsWidget + GroupCreatorPerkWidget */}
-          <div className="lg:col-span-4 lg:border-l border-theme lg:pl-7 space-y-5 divide-y divide-[var(--xp-border)] [&>*:not(:first-child)]:pt-5">
+          <div className="lg:col-span-4 lg:border-l border-slate-200/80 dark:border-slate-800/80 lg:pl-7 space-y-5 divide-y divide-slate-200/70 dark:divide-slate-800/70 [&>*:not(:first-child)]:pt-5">
             <div className="space-y-3">
               <ShimmerBox className="h-4 w-32 rounded" />
               <ShimmerBox className="h-16 w-full rounded-lg" />

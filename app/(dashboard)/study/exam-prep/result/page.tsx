@@ -410,9 +410,9 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
         mobileSubNav={
           <div className="flex items-center gap-1 w-full">
             {[
-              { id: "OVERVIEW" as const, label: "1. Điểm Số", Icon: BarChart3, color: "text-brand-text" },
-              { id: "REVIEW" as const, label: "2. Lời Giải", Icon: BookOpen, color: "text-emerald-text" },
-              { id: "DIAGNOSTIC" as const, label: "3. Lộ Trình AI", Icon: Brain, color: "text-ai-accent" },
+              { id: "OVERVIEW" as const, label: "1. Điểm Số", Icon: BarChart3, color: "text-blue-500" },
+              { id: "REVIEW" as const, label: "2. Lời Giải", Icon: BookOpen, color: "text-emerald-500" },
+              { id: "DIAGNOSTIC" as const, label: "3. Lộ Trình AI", Icon: Brain, color: "text-purple-500" },
             ].map(({ id, label, Icon, color }) => {
               const active = reportTab === id;
               return (
@@ -420,7 +420,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
                   key={id}
                   type="button"
                   onClick={() => setReportTab(id)}
-                  className={`flex-1 min-h-[2.75rem] sm:min-h-[2.25rem] px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`flex-1 min-h-[2.25rem] px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1 whitespace-nowrap transition-colors cursor-pointer ${
                     active
                       ? "bg-surface text-main shadow-2xs border border-theme"
                       : "text-sub hover:text-main"
@@ -439,21 +439,21 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
             active={reportTab === "OVERVIEW"}
             onClick={() => setReportTab("OVERVIEW")}
             layoutId="examResultActiveTabMobile"
-            icon={<BarChart3 className="w-3.5 h-3.5 text-brand-text" />}
+            icon={<BarChart3 className="w-3.5 h-3.5 text-blue-500" />}
             label="1. Điểm Số"
           />
           <HeaderPillItem
             active={reportTab === "REVIEW"}
             onClick={() => setReportTab("REVIEW")}
             layoutId="examResultActiveTabMobile"
-            icon={<BookOpen className="w-3.5 h-3.5 text-emerald-text" />}
+            icon={<BookOpen className="w-3.5 h-3.5 text-emerald-500" />}
             label="2. Lời Giải"
           />
           <HeaderPillItem
             active={reportTab === "DIAGNOSTIC"}
             onClick={() => setReportTab("DIAGNOSTIC")}
             layoutId="examResultActiveTabMobile"
-            icon={<Brain className="w-3.5 h-3.5 text-ai-accent" />}
+            icon={<Brain className="w-3.5 h-3.5 text-purple-500" />}
             label="3. Lộ Trình AI"
           />
         </HeaderPillContainer>
@@ -525,7 +525,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
           <button
             type="button"
             onClick={handleReturnToHub}
-            className="w-[48%] sm:w-auto min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl bg-surface-hover border border-theme text-main text-xs font-bold hover:bg-surface cursor-pointer shadow-2xs text-center truncate font-sans transition-colors"
+            className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-surface-hover border border-theme text-main text-xs font-bold hover:bg-surface cursor-pointer shadow-2xs text-center truncate font-sans transition-colors"
           >
             <span className="sm:hidden">← Danh Sách Đề</span>
             <span className="hidden sm:inline">← Quay Lại Danh Sách Đề</span>
@@ -535,7 +535,7 @@ Văn phong truyền cảm hứng, ngắn gọn, súc tích, định dạng markd
             <button
               type="button"
               onClick={() => handleStartExam(selectedExam)}
-              className="w-[48%] sm:w-auto min-h-[2.75rem] sm:min-h-0 px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display text-center truncate transition-colors"
+              className="w-[48%] sm:w-auto px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer font-display text-center truncate transition-colors"
             >
               <RotateCcw className="w-4 h-4 shrink-0" strokeWidth={1.8} />
               <span className="sm:hidden">Thi Lại Đề Này</span>

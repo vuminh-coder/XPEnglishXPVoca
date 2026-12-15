@@ -28,7 +28,7 @@ export function ExamWorkspaceTopBar({
         <button
           type="button"
           onClick={onRequestSubmitConfirm}
-          className="min-h-[2.75rem] sm:min-h-0 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover shrink-0 cursor-pointer flex items-center gap-1 transition-colors active:scale-95 font-sans"
+          className="px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sub hover:text-main hover:bg-surface-hover shrink-0 cursor-pointer flex items-center gap-1 transition-colors active:scale-95 font-sans"
           title="Thoát khỏi bài thi và quay lại danh sách đề"
           aria-label="Thoát bài thi"
         >
@@ -42,9 +42,9 @@ export function ExamWorkspaceTopBar({
           <span className="px-2 py-0.5 rounded-md text-[0.625rem] font-bold bg-brand-tint text-brand-text border border-brand-subtle shrink-0 font-mono tracking-wide">
             {selectedExam.categoryBadge || "EXAM"}
           </span>
-          <h1 className="text-xs sm:text-sm font-bold text-main font-display truncate max-w-[8.75rem] sm:max-w-xs md:max-w-md lg:max-w-lg">
+          <h2 className="text-xs sm:text-sm font-bold text-main font-display truncate max-w-[8.75rem] sm:max-w-xs md:max-w-md lg:max-w-lg">
             {selectedExam.title}
-          </h1>
+          </h2>
         </div>
       </div>
 
@@ -70,17 +70,15 @@ export function ExamWorkspaceTopBar({
 
         {/* Tabular Countdown Timer (Cherry Rose ONLY when <= 5 mins per Rule 20) */}
         <div
-          aria-live={isUrgent ? "polite" : "off"}
-          aria-label={`Thời gian còn lại ${formatTime(secondsRemaining)}`}
           className={`px-2.5 sm:px-3 py-1 rounded-xl text-xs sm:text-sm font-bold font-mono tabular-nums flex items-center gap-1.5 ${
             isUrgent
-              ? "bg-crimson-tint text-crimson-text border border-crimson-accent/40 animate-pulse"
+              ? "bg-rose-50 dark:bg-rose-950/60 text-[#e11d48] dark:text-rose-400 border border-rose-200 dark:border-rose-800 animate-pulse"
               : "text-main bg-canvas-subtle border border-theme"
           }`}
         >
           <Clock
             className={`w-3.5 sm:w-4 h-3.5 sm:h-4 stroke-[2] ${
-              isUrgent ? "text-crimson-text" : "text-brand-text"
+              isUrgent ? "text-[#e11d48] dark:text-rose-400" : "text-brand-text"
             }`}
           />
           <span>{formatTime(secondsRemaining)}</span>
@@ -90,7 +88,7 @@ export function ExamWorkspaceTopBar({
         <button
           type="button"
           onClick={onRequestSubmitConfirm}
-          className="flex lg:hidden min-h-[2.75rem] px-3.5 sm:px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] text-xs font-semibold transition-all cursor-pointer font-display active:scale-95 items-center gap-1"
+          className="flex lg:hidden px-3.5 sm:px-4 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold transition-all cursor-pointer font-display active:scale-95 items-center gap-1"
         >
           <span>Nộp bài</span>
         </button>

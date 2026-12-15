@@ -1,29 +1,54 @@
 import { getAuthenticatedUserId } from "@/infrastructure/auth/auth";
 import { NextResponse } from "next/server";
-import { prisma } from "@/infrastructure/database/prisma";
+import { prisma, handlePrismaError } from "@/infrastructure/database/prisma";
 import { invalidateDashboardCache } from "@/infrastructure/cache/dashboardCache";
+import { isDistributedRateLimited } from "@/infrastructure/security/distributedRateLimit";
 import { getLocalDateString } from "@/shared/utils/dateUtils";
 import { calculateLevelAndTitle } from "@/shared/utils/xp";
+
+const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
   try {
     const userId = await getAuthenticatedUserId(request);
-    if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: NO_STORE_HEADERS });
+    }
 
-    const body = await request.json();
+    if (await isDistributedRateLimited(`study_plan_task_${userId}`, 30, 60_000)) {
+      return NextResponse.json(
+        { error: "Bạn thao tác quá nhanh. Vui lòng đợi giây lát." },
+        { status: 429, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    let body: Record<string, unknown>;
+    try {
+      body = (await request.json()) as Record<string, unknown>;
+    } catch {
+      return NextResponse.json(
+        { error: "Dữ liệu gửi lên không hợp lệ." },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
     const taskId = typeof body?.taskId === "string" ? body.taskId : "";
     const isCompleted = body?.isCompleted;
-    if (!taskId) return NextResponse.json({ error: "Task ID is required" }, { status: 400 });
+    if (!taskId) {
+      return NextResponse.json({ error: "Task ID is required" }, { status: 400, headers: NO_STORE_HEADERS });
+    }
     if (isCompleted !== undefined && typeof isCompleted !== "boolean") {
-      return NextResponse.json({ error: "isCompleted must be a boolean" }, { status: 400 });
+      return NextResponse.json({ error: "isCompleted must be a boolean" }, { status: 400, headers: NO_STORE_HEADERS });
     }
 
     const task = await prisma.dailyTask.findUnique({
       where: { id: taskId },
       select: { id: true, isCompleted: true, xpReward: true, taskType: true, plan: { select: { userId: true } } },
     });
-    if (!task) return NextResponse.json({ error: "Task not found" }, { status: 404 });
-    if (task.plan.userId !== userId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    if (!task) return NextResponse.json({ error: "Task not found" }, { status: 404, headers: NO_STORE_HEADERS });
+    if (task.plan.userId !== userId) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403, headers: NO_STORE_HEADERS });
+    }
 
     const targetState = typeof isCompleted === "boolean" ? isCompleted : !task.isCompleted;
     const result = await prisma.$transaction(async (tx) => {
@@ -98,9 +123,13 @@ export async function POST(request: Request) {
 
     invalidateDashboardCache(userId);
 
-    return NextResponse.json({ success: true, data: result.updatedTask, profile: result.updatedProfile, xpAwarded: result.xpAwarded });
+    return NextResponse.json(
+      { success: true, data: result.updatedTask, profile: result.updatedProfile, xpAwarded: result.xpAwarded },
+      { headers: NO_STORE_HEADERS }
+    );
   } catch (error) {
     console.error("POST /api/study-plan/task-complete error:", error);
-    return NextResponse.json({ error: "Unable to update task completion" }, { status: 500 });
+    const { error: errorMsg, status } = handlePrismaError(error);
+    return NextResponse.json({ error: errorMsg }, { status, headers: NO_STORE_HEADERS });
   }
 }

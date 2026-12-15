@@ -35,7 +35,7 @@ export const FeedCategoryFilter: React.FC<FeedCategoryFilterProps> = ({
             role="tab"
             aria-selected={isActive}
             onClick={() => onSelectCategory(cat.id)}
-            className={`relative min-h-[2.75rem] sm:min-h-0 sm:pb-2.5 sm:pt-1 -mb-px text-xs sm:text-[0.8125rem] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
+            className={`relative pb-2.5 pt-1 -mb-px text-xs sm:text-[0.8125rem] inline-flex items-center gap-1 whitespace-nowrap cursor-pointer border-b-2 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-ring)] ${
               isActive
                 ? "border-brand text-brand-text font-extrabold"
                 : "border-transparent text-sub hover:text-main font-semibold"

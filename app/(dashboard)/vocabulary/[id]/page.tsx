@@ -101,7 +101,7 @@ export default function ThemeDetailPage({
       icon: "⛺",
       difficulty: 2,
       totalVocabs: vocabs.length || 20,
-      color: "var(--color-primary)",
+      color: "#0059bb",
     };
   }, [id, vocabs.length, fetchThemeDetail]);
 
@@ -424,7 +424,7 @@ export default function ThemeDetailPage({
             className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] sm:bottom-6 right-4 sm:right-6 z-[600] pointer-events-none"
           >
             <div className="bg-surface text-main border border-theme px-3.5 py-2.5 rounded-xl shadow-md flex items-center gap-2.5 max-w-xs pointer-events-auto">
-              <CheckCircle2 className="w-4 h-4 text-emerald-text shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div className="min-w-0">
                 <div className="text-[0.78125rem] font-bold leading-tight">{toast.title}</div>
                 <div className="text-[0.71875rem] text-sub truncate mt-0.5">
@@ -451,7 +451,7 @@ export default function ThemeDetailPage({
           nextTheme ? (
             <Link
               href={`/vocabulary/${nextTheme.id}`}
-              className="min-h-[2.75rem] px-2 inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
+              className="min-h-[2.25rem] px-1.5 inline-flex items-center gap-1 text-xs font-semibold text-sub hover:text-brand-text transition-colors whitespace-nowrap"
             >
               <span>Bài tiếp</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -460,8 +460,8 @@ export default function ThemeDetailPage({
         }
       />
 
-      {/* Centered Unboxed Editorial Workspace (div inside shell <main id="app-content"> to prevent nested <main>) */}
-      <div className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-24 md:pb-10 space-y-5">
+      {/* Centered Unboxed Editorial Workspace */}
+      <main className="flex-1 w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-3.5 sm:pt-4 lg:pt-5 pb-24 md:pb-10 space-y-5">
         <ThemeDetailHeaderBanner
           theme={theme}
           totalVocabs={vocabs.length}
@@ -501,7 +501,7 @@ export default function ThemeDetailPage({
                   useVocabularyStore.getState().invalidateVocabCache();
                   loadLearnedWords(userId || "local_user");
                 }}
-                className="min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-main hover:bg-surface-hover cursor-pointer"
               >
                 Thử lại
               </button>
@@ -509,7 +509,7 @@ export default function ThemeDetailPage({
                 type="button"
                 onClick={clearVocabSyncError}
                 aria-label="Đóng thông báo lỗi đồng bộ"
-                className="min-h-[2.75rem] sm:min-h-0 px-2.5 py-1 rounded-lg bg-surface border border-theme text-sub hover:text-main hover:bg-surface-hover cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-sub hover:text-main hover:bg-surface-hover cursor-pointer"
               >
                 Đóng
               </button>
@@ -610,7 +610,7 @@ export default function ThemeDetailPage({
             vocabs={vocabs}
           />
         )}
-      </div>
+      </main>
     </div>
   );
 }

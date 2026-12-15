@@ -123,12 +123,12 @@ export function PvPLobby({
       {/* 1. Open Editorial Arena Header + Combat Metrics */}
       <section
         aria-label="Tổng quan đấu trường PvP"
-        className="pb-6 border-b border-theme space-y-6"
+        className="pb-6 border-b border-slate-200/80 dark:border-slate-800 space-y-6"
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-bold uppercase tracking-wider text-crimson-text">
+              <p className="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
                 Đấu trường đối kháng 1v1
               </p>
               {onToggleSound && (
@@ -162,14 +162,14 @@ export function PvPLobby({
           <div className="flex flex-wrap items-center gap-6 text-xs tabular-nums shrink-0">
             <div>
               <span className="text-sub block">Thắng trận</span>
-              <strong className="text-sm font-bold text-emerald-text">
+              <strong className="text-sm font-bold text-[#10b981] dark:text-emerald-400">
                 +20–50 XP · +20 Vàng
               </strong>
             </div>
             <div className="h-7 w-px bg-theme hidden sm:block" />
             <div>
               <span className="text-sub block">Hòa trận</span>
-              <strong className="text-sm font-bold text-amber-text">
+              <strong className="text-sm font-bold text-amber-600 dark:text-amber-400">
                 +10 XP · +10 Vàng
               </strong>
             </div>
@@ -189,7 +189,7 @@ export function PvPLobby({
               <span className="text-xs font-medium text-sub block">
                 Tỉ lệ thắng
               </span>
-              <span className="text-2xl font-display font-bold text-emerald-text tabular-nums">
+              <span className="text-2xl font-display font-bold text-[#10b981] dark:text-emerald-400 tabular-nums">
                 {matchStats.winRate}%
               </span>
             </div>
@@ -213,7 +213,7 @@ export function PvPLobby({
               <span className="text-xs font-medium text-sub block">
                 Tổng XP đấu trường
               </span>
-              <span className="text-2xl font-display font-bold text-amber-accent tabular-nums">
+              <span className="text-2xl font-display font-bold text-amber-500 tabular-nums">
                 +{matchStats.totalXpGained} XP
               </span>
             </div>
@@ -229,7 +229,7 @@ export function PvPLobby({
           <div
             role="tablist"
             aria-label="Hình thức ghép trận"
-            className="flex items-center gap-6 border-b border-theme"
+            className="flex items-center gap-6 border-b border-slate-200/80 dark:border-slate-800"
           >
             <button
               type="button"
@@ -342,7 +342,7 @@ export function PvPLobby({
               <button
                 type="button"
                 onClick={onStartMatch}
-                className="w-full sm:w-auto min-h-[2.75rem] h-11 px-7 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full sm:w-auto h-11 px-7 bg-brand hover:bg-brand-hover text-white font-semibold text-sm rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Swords className="w-4 h-4" />
                 <span>Tìm trận đấu ngay</span>
@@ -350,11 +350,11 @@ export function PvPLobby({
               </button>
             </div>
           ) : (
-            <div className="pt-4 border-t border-theme space-y-4">
+            <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-4">
               {roomError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-crimson-accent/40 bg-crimson-tint px-3.5 py-2.5 text-xs font-medium text-crimson-text"
+                  className="flex items-start gap-2 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{roomError}</span>
@@ -398,7 +398,7 @@ export function PvPLobby({
                       type="button"
                       onClick={onJoinRoom}
                       disabled={!roomCodeInput.trim() || isRoomLoading}
-                      className="min-h-[2.75rem] h-11 px-5 bg-brand hover:bg-brand-hover text-[var(--color-primary-contrast)] font-semibold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                      className="h-11 px-5 bg-brand hover:bg-brand-hover text-white font-semibold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                     >
                       Vào phòng
                     </button>
@@ -447,24 +447,24 @@ export function PvPLobby({
                       <span
                         className={`px-2 py-0.5 rounded-md font-semibold shrink-0 ${
                           isWin
-                            ? "bg-emerald-tint text-emerald-text"
+                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
                             : isDraw
-                            ? "bg-amber-tint text-amber-text"
-                            : "bg-crimson-tint text-crimson-text"
+                            ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                            : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
                         }`}
                       >
                         {isWin ? "Thắng" : isDraw ? "Hòa" : "Thua"}
                       </span>
-                      <span className="font-semibold text-main truncate">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
                         vs {match.opponent}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3 shrink-0 tabular-nums">
-                      <span className="font-mono font-bold text-sub">
+                      <span className="font-mono font-bold text-slate-600 dark:text-slate-400">
                         {match.userScore} – {match.oppScore}
                       </span>
-                      <span className="font-semibold text-emerald-text">
+                      <span className="font-semibold text-[#10b981] dark:text-emerald-400">
                         +{match.xpGained} XP
                       </span>
                     </div>

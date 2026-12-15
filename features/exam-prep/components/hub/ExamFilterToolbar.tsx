@@ -114,9 +114,9 @@ export function ExamFilterToolbar({
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterType(tab.id)}
-                  className={`relative min-h-[2.75rem] sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs sm:text-[0.8125rem] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
+                  className={`relative px-3.5 py-1.5 rounded-full text-xs sm:text-[0.8125rem] font-semibold transition-colors cursor-pointer whitespace-nowrap select-none flex items-center justify-center shrink-0 ${
                     isActive
-                      ? "bg-brand text-[var(--color-primary-contrast)]"
+                      ? "bg-brand text-white"
                       : "bg-surface border border-theme text-sub hover:border-brand/50 hover:text-brand-text"
                   }`}
                 >
@@ -140,14 +140,14 @@ export function ExamFilterToolbar({
               aria-label="Tìm kiếm tên đề thi"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-11 sm:h-9 pl-9 pr-10 text-base sm:text-sm font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
+              className="w-full h-9 pl-9 pr-8 text-xs sm:text-sm font-medium rounded-full bg-surface-input border border-theme text-main placeholder:text-muted-theme focus:outline-none focus:border-brand focus:ring-2 focus:ring-[var(--color-primary-ring)] transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 min-w-[2.25rem] min-h-[2.25rem] sm:min-w-0 sm:min-h-0 p-1 flex items-center justify-center rounded-full hover:bg-surface-hover text-muted-theme hover:text-main cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-surface-hover text-muted-theme hover:text-main cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -158,7 +158,7 @@ export function ExamFilterToolbar({
             type="button"
             onClick={handleRefreshClick}
             disabled={isRefreshing}
-            className="w-11 h-11 sm:w-9 sm:h-9 rounded-full border border-theme bg-surface text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95 disabled:opacity-60"
+            className="w-9 h-9 rounded-full border border-theme bg-surface text-sub hover:border-brand/50 hover:text-brand-text flex items-center justify-center cursor-pointer transition-colors shrink-0 active:scale-95 disabled:opacity-60"
             title={`Làm mới (${totalCount ?? 0} đề thi)`}
             aria-label="Làm mới danh sách bộ đề"
           >

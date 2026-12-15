@@ -313,13 +313,13 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
       <div className="space-y-6 sm:space-y-10">
         {units.length === 0 ? (
           <div className="py-20 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-canvas-subtle border border-theme text-amber-accent mx-auto flex items-center justify-center">
-              <Sparkles className="w-6 h-6 stroke-[1.8]" />
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+              <Sparkles className="w-6 h-6 stroke-[1.8] text-amber-500" />
             </div>
-            <p className="text-sm font-bold text-main">
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
               Không tìm thấy chủ đề hoặc chặng nào khớp với &quot;{searchQuery}&quot;
             </p>
-            <p className="text-xs text-sub font-sans">
+            <p className="text-xs text-slate-400 font-sans">
               Hãy thử tìm theo tên chủ đề (VD: Giao tiếp, Ẩm thực, Sân bay) hoặc số Unit.
             </p>
           </div>
@@ -405,10 +405,10 @@ export const ZiczacRoadmapPathway: React.FC<ZiczacRoadmapPathwayProps> = ({
       {/* Finishing Line Monument (hidden when filtering/searching or 0 matches — RM-05) */}
       {!searchQuery?.trim() && units.length > 0 && (
         <div className="mt-8 sm:mt-14 mb-4 sm:mb-8 pb-24 lg:pb-28 text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-tint border border-amber-accent/35 text-amber-text text-xs font-bold font-display shadow-2xs">
-            <Trophy className="w-3.5 h-3.5 text-amber-accent" />
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 text-xs font-bold font-display shadow-2xs">
+            <Trophy className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
             <span>ĐÍCH ĐẾN: HOÀN THÀNH TOÀN DIỆN {steps.length} CHẶNG HỌC TẬP</span>
-            <Sparkles className="w-3.5 h-3.5 text-amber-accent" />
+            <Sparkles className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
           </div>
           <p className="hidden sm:block text-xs text-sub font-sans">
             Bạn sẽ sẵn sàng bước vào kỳ thi chuẩn hóa quốc tế hoặc giao tiếp công sở tự tin.

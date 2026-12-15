@@ -32,10 +32,10 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
     contextTag: "Đời sống & Phản xạ",
     avatarUrl: "/images/characters/minh.png",
     themeColor: {
-      badgeBg: "bg-brand-tint",
-      badgeText: "text-brand-text",
-      badgeBorder: "border-brand-subtle",
-      ringColor: "ring-[var(--color-primary-ring)]",
+      badgeBg: "bg-blue-50 dark:bg-blue-950/50",
+      badgeText: "text-blue-700 dark:text-blue-300",
+      badgeBorder: "border-blue-200 dark:border-blue-800",
+      ringColor: "ring-blue-500/40",
     },
     voice: {
       accent: "en-US",
@@ -51,10 +51,10 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
     contextTag: "IELTS & Học thuật",
     avatarUrl: "/images/characters/linh.png",
     themeColor: {
-      badgeBg: "bg-[var(--color-ai-accent)]/10",
-      badgeText: "text-ai-accent",
-      badgeBorder: "border-[var(--color-ai-accent)]/30",
-      ringColor: "ring-[var(--color-ai-accent)]/30",
+      badgeBg: "bg-purple-50 dark:bg-purple-950/50",
+      badgeText: "text-purple-700 dark:text-purple-300",
+      badgeBorder: "border-purple-200 dark:border-purple-800",
+      ringColor: "ring-purple-500/40",
     },
     voice: {
       accent: "en-US",
@@ -70,10 +70,10 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
     contextTag: "Công nghệ & Công sở",
     avatarUrl: "/images/characters/nam.png",
     themeColor: {
-      badgeBg: "bg-surface-hover",
-      badgeText: "text-sub",
-      badgeBorder: "border-theme-strong",
-      ringColor: "ring-[var(--color-primary-ring)]",
+      badgeBg: "bg-slate-100 dark:bg-slate-800",
+      badgeText: "text-slate-700 dark:text-slate-200",
+      badgeBorder: "border-slate-300 dark:border-slate-700",
+      ringColor: "ring-slate-500/40",
     },
     voice: {
       accent: "en-US",
@@ -89,10 +89,10 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
     contextTag: "Du lịch & Cảm xúc",
     avatarUrl: "/images/characters/mai.png",
     themeColor: {
-      badgeBg: "bg-crimson-tint",
-      badgeText: "text-crimson-text",
-      badgeBorder: "border-crimson-accent/40",
-      ringColor: "ring-[var(--color-danger)]/30",
+      badgeBg: "bg-pink-50 dark:bg-pink-950/50",
+      badgeText: "text-pink-700 dark:text-pink-300",
+      badgeBorder: "border-pink-200 dark:border-pink-800",
+      ringColor: "ring-pink-500/40",
     },
     voice: {
       accent: "en-US",
@@ -108,10 +108,10 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
     contextTag: "Văn học & Chuyện kể",
     avatarUrl: "/images/characters/robert.png",
     themeColor: {
-      badgeBg: "bg-amber-tint",
-      badgeText: "text-amber-text",
-      badgeBorder: "border-amber-accent/40",
-      ringColor: "ring-[var(--color-warning)]/30",
+      badgeBg: "bg-amber-50 dark:bg-amber-950/50",
+      badgeText: "text-amber-700 dark:text-amber-300",
+      badgeBorder: "border-amber-200 dark:border-amber-800",
+      ringColor: "ring-amber-500/40",
     },
     voice: {
       accent: "en-GB",
@@ -127,10 +127,10 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
     contextTag: "Từ vựng Căn bản",
     avatarUrl: "/images/characters/an.png",
     themeColor: {
-      badgeBg: "bg-emerald-tint",
-      badgeText: "text-emerald-text",
-      badgeBorder: "border-emerald-accent/40",
-      ringColor: "ring-[var(--color-success)]/30",
+      badgeBg: "bg-emerald-50 dark:bg-emerald-950/50",
+      badgeText: "text-emerald-700 dark:text-emerald-300",
+      badgeBorder: "border-emerald-200 dark:border-emerald-800",
+      ringColor: "ring-emerald-500/40",
     },
     voice: {
       accent: "en-US",
@@ -146,10 +146,10 @@ export const XP_CHARACTERS: CompanionCharacter[] = [
     contextTag: "Thể thao & Sân bay",
     avatarUrl: "/images/characters/sam.png",
     themeColor: {
-      badgeBg: "bg-brand-tint",
-      badgeText: "text-brand-text",
-      badgeBorder: "border-brand-subtle",
-      ringColor: "ring-[var(--color-primary-ring)]",
+      badgeBg: "bg-cyan-50 dark:bg-cyan-950/50",
+      badgeText: "text-cyan-700 dark:text-cyan-300",
+      badgeBorder: "border-cyan-200 dark:border-cyan-800",
+      ringColor: "ring-cyan-500/40",
     },
     voice: {
       accent: "en-AU",

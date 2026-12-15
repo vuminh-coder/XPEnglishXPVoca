@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useAuthStore } from "@/stores/authStore";
+import { useUserStore } from "@/stores/userStore";
 import { PageEntranceWrapper } from "@/shared/components/feedback/PageEntranceAnimation";
 import {
   Coins,
@@ -34,9 +34,19 @@ interface ShopItem {
   comingSoon?: boolean;
 }
 
+function isAuthenticatedShopUser(userId?: string | null): boolean {
+  if (!userId) return false;
+  return (
+    userId !== "local_user" &&
+    !userId.startsWith("local_user") &&
+    !userId.startsWith("guest")
+  );
+}
+
 export default function ShopPage() {
   const { addToast } = useNotificationStore();
-  const { user } = useAuthStore();
+  const { user } = useUserStore();
+  const activeShopUserId = isAuthenticatedShopUser(user?.id) ? user!.id : null;
   const [purchasingId, setPurchasingId] = useState<string | null>(null);
   const [successId, setSuccessId] = useState<string | null>(null);
   const [purchasedItems, setPurchasedItems] = useState<Set<string>>(new Set());
@@ -50,19 +60,26 @@ export default function ShopPage() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    setPurchasedItems(new Set());
+    if (!activeShopUserId) return;
+
+    let cancelled = false;
     fetch("/api/shop/inventory")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data.success && data.purchaseLogs) {
+        if (!cancelled && data?.success && Array.isArray(data.purchaseLogs)) {
           const purchased = new Set<string>(
-            data.purchaseLogs.map((log: any) => log.itemId)
+            data.purchaseLogs.map((log: { itemId: string }) => log.itemId)
           );
           setPurchasedItems(purchased);
         }
       })
       .catch((err) => console.error("Error loading shop inventory:", err));
-  }, [user]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeShopUserId]);
 
   const shopItems: ShopItem[] = [
     {
@@ -169,6 +186,15 @@ export default function ShopPage() {
   });
 
   const handlePurchase = async (itemId: string, cost: number) => {
+    if (!isAuthenticatedShopUser(user?.id)) {
+      addToast({
+        type: "info",
+        title: "Cần đăng nhập",
+        message: "Vui lòng đăng nhập để mua và đồng bộ vật phẩm từ XP Shop.",
+      });
+      return;
+    }
+
     const currentCoins = user?.coins ?? 0;
     if (currentCoins < cost) {
       addToast({
@@ -188,9 +214,9 @@ export default function ShopPage() {
         body: JSON.stringify({ itemId }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
-      if (data.success) {
+      if (res.ok && data.success) {
         setPurchasingId(null);
         setSuccessId(itemId);
         setPurchasedItems((prev) => new Set([...prev, itemId]));
@@ -202,22 +228,26 @@ export default function ShopPage() {
         });
 
         if (user) {
-          useAuthStore.setState({
-            user: {
-              ...user,
-              coins: typeof data.coins === "number" ? data.coins : currentCoins - cost,
-              streakFreezes:
-                typeof data.streakFreezes === "number"
-                  ? data.streakFreezes
-                  : itemId === "streak_freeze"
-                  ? (user.streakFreezes || 0) + 1
-                  : itemId === "super_streak_shield"
-                  ? (user.streakFreezes || 0) + 3
-                  : user.streakFreezes,
-              doubleXpUntil:
-                data.doubleXpUntil !== undefined ? data.doubleXpUntil : user.doubleXpUntil,
-            },
-          });
+          const updatedUser = {
+            ...user,
+            coins: typeof data.coins === "number" ? data.coins : currentCoins - cost,
+            streakFreezes:
+              typeof data.streakFreezes === "number"
+                ? data.streakFreezes
+                : itemId === "streak_freeze"
+                ? (user.streakFreezes || 0) + 1
+                : itemId === "super_streak_shield"
+                ? (user.streakFreezes || 0) + 3
+                : user.streakFreezes,
+            doubleXpUntil:
+              data.doubleXpUntil !== undefined ? data.doubleXpUntil : user.doubleXpUntil,
+          };
+          useUserStore.setState({ user: updatedUser });
+          if (typeof window !== "undefined") {
+            try {
+              localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
+            } catch {}
+          }
         }
 
         setTimeout(() => setSuccessId(null), 2500);
@@ -241,6 +271,15 @@ export default function ShopPage() {
   };
 
   const handleEquip = async (itemId: string, equip: boolean) => {
+    if (!isAuthenticatedShopUser(user?.id)) {
+      addToast({
+        type: "info",
+        title: "Cần đăng nhập",
+        message: "Vui lòng đăng nhập để trang bị vật phẩm cho Avatar.",
+      });
+      return;
+    }
+
     setIsEquipping(itemId);
     try {
       const res = await fetch("/api/shop/equip", {
@@ -248,24 +287,42 @@ export default function ShopPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ itemId, equip }),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
         const itemInfo = itemEmojiMap[itemId];
         addToast({
           type: "success",
           title: equip ? "Trang bị thành công! ✨" : "Tháo trang bị thành công",
           message: equip
-            ? `${itemInfo.name} đã được trang bị cho Avatar của bạn.`
+            ? `${itemInfo?.name || "Trang phục"} đã được trang bị cho Avatar của bạn.`
             : "Đã khôi phục Avatar mặc định.",
         });
 
         if (user) {
-          useAuthStore.setState({
-            user: {
-              ...user,
-              avatarEmoji: equip ? itemInfo.emoji : "",
-            },
-          });
+          const nextEmoji =
+            data.data && "avatarEmoji" in data.data
+              ? (data.data.avatarEmoji ?? "")
+              : equip
+              ? itemInfo?.emoji || ""
+              : "";
+          const updatedUser = {
+            ...user,
+            avatarEmoji: nextEmoji,
+            activeAvatarFrame:
+              data.data && "activeAvatarFrame" in data.data
+                ? data.data.activeAvatarFrame
+                : user.activeAvatarFrame,
+            activeChatBubble:
+              data.data && "activeChatBubble" in data.data
+                ? data.data.activeChatBubble
+                : user.activeChatBubble,
+          };
+          useUserStore.setState({ user: updatedUser });
+          if (typeof window !== "undefined") {
+            try {
+              localStorage.setItem(`xp_voca_user_${user.id}`, JSON.stringify(updatedUser));
+            } catch {}
+          }
         }
       } else {
         addToast({
